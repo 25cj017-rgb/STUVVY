@@ -69,8 +69,43 @@ export function parseDateFlexible(dateInput?: string | Date): Date {
     return new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
   }
 
+  // Pattern: DD Mon YYYY or DD Month YYYY (e.g. "13 Nov 2026" or "12 Dec 2026")
+  const dMyMatch = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  if (dMyMatch) {
+    const [, d, mStr, y] = dMyMatch;
+    const monthIndex = [
+      'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+      'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
+    ].findIndex(m => mStr.toLowerCase().startsWith(m));
+    if (monthIndex >= 0) {
+      const year = parseInt(y, 10);
+      return new Date(year < 2024 ? new Date().getFullYear() : year, monthIndex, parseInt(d, 10));
+    }
+  }
+
+  // Pattern: DD Mon or DD Month without year (e.g. "12 Dec" or "13 Nov")
+  const dMMatch = raw.match(/^(\d{1,2})\s+([A-Za-z]+)$/);
+  if (dMMatch) {
+    const [, d, mStr] = dMMatch;
+    const monthIndex = [
+      'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+      'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
+    ].findIndex(m => mStr.toLowerCase().startsWith(m));
+    if (monthIndex >= 0) {
+      const currentYear = new Date().getFullYear();
+      return new Date(currentYear, monthIndex, parseInt(d, 10));
+    }
+  }
+
   const parsed = new Date(raw);
-  return isNaN(parsed.getTime()) ? new Date() : parsed;
+  if (!isNaN(parsed.getTime())) {
+    // Prevent JavaScript engine from defaulting missing or invalid years to 2001!
+    if (parsed.getFullYear() < 2024) {
+      parsed.setFullYear(new Date().getFullYear());
+    }
+    return parsed;
+  }
+  return new Date();
 }
 
 /**

@@ -86,13 +86,27 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
   }, [customer.startDate]);
 
   const currentEndDate = useMemo(() => {
+    let d: Date;
     if (pauseState?.currentEndDate) {
-      const d = parseDateFlexible(pauseState.currentEndDate);
-      return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+      d = parseDateFlexible(pauseState.currentEndDate);
+    } else if (customer.endDate) {
+      d = parseDateFlexible(customer.endDate);
+    } else {
+      const dur = customer.durationDays || 30;
+      d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dur - 1);
     }
-    const d = parseDateFlexible(customer.endDate);
+
+    // Safety guard: ensure year is not corrupted (e.g. 2001) and end date is after start date
+    if (d.getFullYear() < startDate.getFullYear()) {
+      d.setFullYear(startDate.getFullYear());
+    }
+    if (d.getTime() < startDate.getTime()) {
+      const dur = customer.durationDays || 30;
+      d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + dur - 1);
+    }
+
     return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
-  }, [customer.endDate, pauseState?.currentEndDate]);
+  }, [customer.endDate, customer.durationDays, startDate, pauseState?.currentEndDate]);
 
   // Active paused dates set for fast lookup
   const activePausedDatesSet = useMemo(() => {
@@ -374,7 +388,14 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             <div>
               <span className="text-[10px] uppercase font-bold text-zinc-400 block">Original End Date</span>
               <span className="font-black text-zinc-900 text-sm mt-0.5 block">
-                {formatDisplayDate(parseDateFlexible(pauseState?.originalEndDate || customer.endDate))}
+                {(() => {
+                  const origStr = pauseState?.originalEndDate || customer.endDate;
+                  let d = parseDateFlexible(origStr);
+                  if (d.getFullYear() < startDate.getFullYear()) {
+                    d.setFullYear(startDate.getFullYear());
+                  }
+                  return formatDisplayDate(d);
+                })()}
               </span>
             </div>
             <div>

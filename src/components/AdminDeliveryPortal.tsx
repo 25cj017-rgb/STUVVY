@@ -339,6 +339,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
           paymentStatus?: string;
           orderStatus?: string;
           startDate?: string;
+          endDate?: string;
+          durationDays?: number;
           isClosed?: boolean;
           closeReason?: string;
           closeReasonTag?: string;
@@ -418,6 +420,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
           paymentStatus: c.paymentStatus,
           orderStatus: c.orderStatus,
           startDate: c.startDate,
+          endDate: formatDisplayDate(lastActiveDate),
+          durationDays: duration,
           isClosed,
           closeReason,
           closeReasonTag,
@@ -812,7 +816,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
         previousPlansList.push({
           name: p.plan || 'Daily / Previous Plan',
           startDate: p.startDate,
-          endDate: pEnd.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+          endDate: formatDisplayDate(pEnd),
           durationDays: pDuration,
           status: 'Upgraded & Completed',
         });
@@ -833,8 +837,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
         locality: currentSub.locality || '',
         currentPlan: {
           name: planName,
-          startDate: currentSub.startDate || startObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
-          endDate: endObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+          startDate: currentSub.startDate || formatDisplayDate(startObj),
+          endDate: formatDisplayDate(endObj),
           durationDays: duration,
           status: currentStatus,
           paymentStatus: currentSub.paymentStatus || 'Paid',
