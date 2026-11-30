@@ -5,8 +5,12 @@
 export interface SubscriptionSchedule {
   purchaseDateStr: string;      // Form submission / Payment date e.g. "29 Oct 2026"
   startDateStr: string;         // Customer's selected delivery start date e.g. "01 Nov 2026"
-  endDateStr: string;           // Calculated end date e.g. "30 Nov 2026"
+  endDateStr: string;           // Calculated current/extended end date e.g. "30 Nov 2026"
+  originalEndDateStr: string;   // Original end date before extensions
   durationDays: number;         // 1 (Daily), 7 (Weekly), 30 (Monthly)
+  totalDaysWithExtension: number; // durationDays + extendedDays
+  extendedDays: number;         // Total active paused days extending subscription
+  pausedDatesCount: number;     // Count of paused dates
   remainingDays: number;        // Days left from today
   elapsedDays: number;          // Days passed since start date
   status: 'Active' | 'Upcoming' | 'Expired';
@@ -14,7 +18,9 @@ export interface SubscriptionSchedule {
   progressPercent: number;      // 0 - 100%
   startDate: Date;
   endDate: Date;
+  originalEndDate: Date;
   purchaseDate: Date;
+  isExtended: boolean;
 }
 
 /**
@@ -98,6 +104,22 @@ export function getPlanDurationDays(planName?: string): number {
 }
 
 /**
+ * Calculates extended end date:
+ * For every active paused date, adds 1 day to the end date.
+ * If original end date is Dec 7 and 2 dates are paused, new end date is Dec 9.
+ */
+export function calculateExtendedEndDate(
+  originalEndDateStr: string,
+  pausedDatesCount: number
+): string {
+  if (pausedDatesCount <= 0) return originalEndDateStr;
+
+  const baseEnd = parseDateFlexible(originalEndDateStr);
+  const extended = new Date(baseEnd.getFullYear(), baseEnd.getMonth(), baseEnd.getDate() + pausedDatesCount);
+  return `${extended.getFullYear()}-${String(extended.getMonth() + 1).padStart(2, '0')}-${String(extended.getDate()).padStart(2, '0')}`;
+}
+
+/**
  * Computes the complete subscription schedule based on delivery start date and plan duration.
  *
  * Example:
@@ -110,7 +132,8 @@ export function calculateSubscriptionSchedule(
   startDateInput?: string | Date,
   purchaseDateInput?: string | Date,
   planInput?: string,
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  pausedDaysExtension: number = 0
 ): SubscriptionSchedule {
   const durationDays = getPlanDurationDays(planInput);
 
@@ -121,10 +144,20 @@ export function calculateSubscriptionSchedule(
   const parsedPurchase = purchaseDateInput ? parseDateFlexible(purchaseDateInput) : new Date(startDate.getTime() - 2 * 24 * 60 * 60 * 1000);
   const purchaseDate = new Date(parsedPurchase.getFullYear(), parsedPurchase.getMonth(), parsedPurchase.getDate(), 0, 0, 0);
 
-  // End Date = Start Date + (durationDays - 1) days
-  const endDate = new Date(startDate.getTime());
-  endDate.setDate(startDate.getDate() + (durationDays - 1));
-  endDate.setHours(23, 59, 59, 999);
+  // Original unextended End Date = Start Date + (durationDays - 1) days
+  const originalEndDate = new Date(startDate.getTime());
+  originalEndDate.setDate(startDate.getDate() + (durationDays - 1));
+  originalEndDate.setHours(23, 59, 59, 999);
+
+  // Extended End Date = Original End Date + pausedDaysExtension
+  const endDate = new Date(originalEndDate.getTime());
+  if (pausedDaysExtension > 0) {
+    endDate.setDate(originalEndDate.getDate() + pausedDaysExtension);
+    endDate.setHours(23, 59, 59, 999);
+  }
+
+  const isExtended = pausedDaysExtension > 0;
+  const totalDaysWithExtension = durationDays + Math.max(0, pausedDaysExtension);
 
   const today = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate(), 0, 0, 0);
 
@@ -145,7 +178,7 @@ export function calculateSubscriptionSchedule(
   } else if (today.getTime() > endDate.getTime()) {
     status = 'Expired';
     remainingDays = 0;
-    elapsedDays = durationDays;
+    elapsedDays = totalDaysWithExtension;
     progressPercent = 100;
     statusMessage = `Subscription ended on ${formatDisplayDate(endDate)}. Please renew to continue meals.`;
   } else {
@@ -154,15 +187,24 @@ export function calculateSubscriptionSchedule(
     remainingDays = Math.max(1, Math.ceil(remainingMs / (1000 * 60 * 60 * 24)));
     const elapsedMs = today.getTime() - startDate.getTime();
     elapsedDays = Math.max(0, Math.floor(elapsedMs / (1000 * 60 * 60 * 24))) + 1;
-    progressPercent = Math.min(100, Math.round((elapsedDays / durationDays) * 100));
-    statusMessage = `${remainingDays} day${remainingDays > 1 ? 's' : ''} remaining of wholesome home food delivery.`;
+    progressPercent = Math.min(100, Math.round((elapsedDays / totalDaysWithExtension) * 100));
+
+    if (isExtended) {
+      statusMessage = `${remainingDays} day${remainingDays > 1 ? 's' : ''} remaining (extended by +${pausedDaysExtension} paused day${pausedDaysExtension > 1 ? 's' : ''}).`;
+    } else {
+      statusMessage = `${remainingDays} day${remainingDays > 1 ? 's' : ''} remaining of wholesome home food delivery.`;
+    }
   }
 
   return {
     purchaseDateStr: formatDisplayDate(purchaseDate),
     startDateStr: formatDisplayDate(startDate),
     endDateStr: formatDisplayDate(endDate),
+    originalEndDateStr: formatDisplayDate(originalEndDate),
     durationDays,
+    totalDaysWithExtension,
+    extendedDays: pausedDaysExtension,
+    pausedDatesCount: pausedDaysExtension,
     remainingDays,
     elapsedDays,
     status,
@@ -170,7 +212,9 @@ export function calculateSubscriptionSchedule(
     progressPercent,
     startDate,
     endDate,
-    purchaseDate
+    originalEndDate,
+    purchaseDate,
+    isExtended,
   };
 }
 

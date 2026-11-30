@@ -89,8 +89,34 @@ export async function GET(request: Request) {
     }
 
     const finalLogs = Array.from(mergedMap.values());
-    // If no customers were active on filterDate, fallback to all saved logs
-    const outputLogs = finalLogs.length > 0 ? finalLogs : savedLogs;
+    let outputLogs = finalLogs;
+
+    // Guaranteed safeguard: If no date match was made, generate dispatches for all known subscribers
+    if (outputLogs.length === 0 && allSubmissions.length > 0) {
+      for (const c of allSubmissions) {
+        const mob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
+        if (!mob) continue;
+        for (const session of allSessions) {
+          outputLogs.push({
+            id: `EXPORT-${filterDate}-${mob}-${session.toLowerCase()}`,
+            date: filterDate,
+            customerName: c.name || 'Subscriber',
+            customerMobile: mob,
+            planName: c.plan || 'Monthly',
+            deliveryAddress: c.address || '',
+            locality: c.locality || '',
+            mealSession: session,
+            status: 'pending',
+            markedBy: 'admin',
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      }
+    }
+
+    if (outputLogs.length === 0) {
+      outputLogs = savedLogs;
+    }
 
     // CSV Header with exact requested fields
     const headers = [
