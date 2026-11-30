@@ -438,32 +438,35 @@ export async function recordMealPause(params: {
           normalizeMobile(l.customerMobile) === norm
       );
 
-      if (matchingLogs.length > 0) {
+        const allSessions: Array<'Breakfast' | 'Lunch' | 'Dinner'> = ['Breakfast', 'Lunch', 'Dinner'];
+        const existingSessions = new Set(matchingLogs.map(l => l.mealSession));
+
         for (const log of matchingLogs) {
           log.status = 'paused';
           log.issueReason = `Meal paused by ${performerName} (${reason})`;
           log.markedBy = performedBy;
           log.updatedAt = nowIso;
         }
+
+        // Add any sessions not yet in delivery logs as paused placeholders
+        for (const session of allSessions) {
+          if (!existingSessions.has(session)) {
+            deliveryLogs.push({
+              id: `LOG-${pDate}-${norm}-${session.toLowerCase()}-paused`,
+              date: pDate,
+              customerName,
+              customerMobile: norm,
+              planName: existingState.planName || planName,
+              deliveryAddress: 'Customer Subscription',
+              mealSession: session,
+              status: 'paused',
+              issueReason: `Meal paused by ${performerName} (${reason})`,
+              markedBy: performedBy,
+              updatedAt: nowIso,
+            });
+          }
+        }
         logsModified = true;
-      } else {
-        // Create paused placeholder delivery log so kitchen sees it as paused
-        const newLog: DeliveryLogItem = {
-          id: `LOG-${pDate}-${norm}-paused`,
-          date: pDate,
-          customerName,
-          customerMobile: norm,
-          planName: existingState.planName || planName,
-          deliveryAddress: 'Customer Subscription',
-          mealSession: 'Lunch',
-          status: 'paused',
-          issueReason: `Meal paused by ${performerName} (${reason})`,
-          markedBy: performedBy,
-          updatedAt: nowIso,
-        };
-        deliveryLogs.push(newLog);
-        logsModified = true;
-      }
     }
 
     if (logsModified) {

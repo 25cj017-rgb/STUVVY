@@ -75,8 +75,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       setLoadingPauseState(true);
       const res = await fetch(`/api/meal-pauses?mobile=${cleanMobile}`, { cache: 'no-store' });
       const data = await res.json();
-      if (data.success && data.pauseState) {
-        setPauseState(data.pauseState);
+      const pState = data.state || data.pauseState;
+      if (data.success && pState) {
+        setPauseState(pState);
       }
     } catch (err) {
       console.warn('Failed to fetch meal pause state:', err);

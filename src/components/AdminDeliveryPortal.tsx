@@ -62,13 +62,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
       const data = await res.json();
       if (data.success) {
         setCustomerPauseStates(data.customers || {});
-        setGlobalPauseEvents(data.globalEvents || []);
-        setPauseMetrics(data.metrics || null);
+        const evts = data.events || data.globalEvents || [];
+        setGlobalPauseEvents(evts);
+        setPauseMetrics(data.stats || data.metrics || null);
       }
     } catch (err) {
       console.warn('Failed to fetch admin meal pauses:', err);
     }
   };
+
+  const filteredAuditEvents = useMemo(() => {
+    return globalPauseEvents.filter((e) => {
+      if (auditFilterPerformedBy === 'all') return true;
+      return e.performedBy === auditFilterPerformedBy;
+    });
+  }, [globalPauseEvents, auditFilterPerformedBy]);
 
   // Issue modal state
   const [activeIssueLog, setActiveIssueLog] = useState<DeliveryLogItem | null>(null);
@@ -268,12 +276,28 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
   const fetchLogs = async () => {
     setLoading(true);
     try {
-      const [logsRes, custRes] = await Promise.all([
+      const [logsRes, custRes, pauseRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}`, { cache: 'no-store' }),
         fetch('/api/customers', { cache: 'no-store' }).catch(() => null),
+        fetch('/api/meal-pauses?admin=true', { cache: 'no-store' }).catch(() => null),
       ]);
       const data = await logsRes.json();
       const existingLogs: DeliveryLogItem[] = data.success && Array.isArray(data.logs) ? data.logs : [];
+
+      // Update pause states from fresh fetch
+      let latestPauseStates: Record<string, CustomerPauseState> = {};
+      if (pauseRes && pauseRes.ok) {
+        try {
+          const pauseData = await pauseRes.json();
+          if (pauseData?.success) {
+            latestPauseStates = pauseData.customers || {};
+            setCustomerPauseStates(latestPauseStates);
+            const evts = pauseData.events || pauseData.globalEvents || [];
+            setGlobalPauseEvents(evts);
+            setPauseMetrics(pauseData.stats || pauseData.metrics || null);
+          }
+        } catch {}
+      }
 
       // Merge any locally persisted logs for this date (ensures persistence even on serverless cold starts)
       let localLogsForDate: DeliveryLogItem[] = [];
@@ -457,6 +481,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
       const mergedLogs: DeliveryLogItem[] = [];
 
       for (const [planKey, info] of customerMap.entries()) {
+        const cleanMob = (info.mobile || '').replace(/\D/g, '').slice(-10);
+        const pState = latestPauseStates[cleanMob] || customerPauseStates[cleanMob];
+        const isDatePaused = (pState?.activePausedDates || []).includes(selectedDate);
+        const pauseDetail = pState?.pausedDatesDetails?.find((d: any) => d.date === selectedDate);
+        const pausePerformer = pauseDetail?.performerName || (pauseDetail?.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer');
+        const pauseReasonText = `Meal paused by ${pausePerformer} (${pauseDetail?.reason || 'Personal Leave / On Hold'})`;
+
         const cleanNameSlug = (info.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
         const cleanPlanSlug = (info.plan || 'plan').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -480,17 +511,39 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
             return true;
           });
 
-          if (found) {
+          if (isDatePaused) {
+            // Meal is paused on this date: exclude from kitchen prep & mark paused
+            mergedLogs.push({
+              id: found?.id || `LOG-${selectedDate}-${cleanNameSlug}-${info.mobile}-${session.toLowerCase()}-${cleanPlanSlug}`,
+              planKey,
+              date: selectedDate,
+              customerName: info.name,
+              customerMobile: info.mobile,
+              planName: info.plan,
+              deliveryAddress: info.address || found?.deliveryAddress || '',
+              locality: info.locality || found?.locality,
+              mealSession: session,
+              status: 'paused',
+              issueReason: pauseReasonText,
+              markedBy: pauseDetail?.performedBy || 'admin',
+              updatedAt: found?.updatedAt || new Date().toISOString(),
+            });
+          } else if (found) {
+            // Revert 'paused' status back to 'pending' if it was unpaused
+            const wasPauseCanceled = found.status === 'paused' && (found.issueReason || '').toLowerCase().includes('meal pause');
             mergedLogs.push({
               ...found,
               id: found.id || `LOG-${selectedDate}-${cleanNameSlug}-${info.mobile}-${session.toLowerCase()}-${cleanPlanSlug}`,
               planKey,
+              date: selectedDate,
               customerName: info.name,
               customerMobile: info.mobile,
               planName: info.plan,
               deliveryAddress: info.address || found.deliveryAddress,
               locality: info.locality || found.locality,
               mealSession: session,
+              status: wasPauseCanceled ? 'pending' : found.status,
+              issueReason: wasPauseCanceled ? undefined : found.issueReason,
             });
           } else {
             mergedLogs.push({
@@ -829,16 +882,22 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
         });
       }
 
+      const cleanCustMob = (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10);
+      const custPState = customerPauseStates[cleanCustMob];
+      const effectiveEndDate = custPState?.currentEndDate
+        ? formatDisplayDate(parseDateFlexible(custPState.currentEndDate))
+        : formatDisplayDate(endObj);
+
       result.push({
         customerKey: key,
         name: currentSub.name || 'Subscriber',
-        mobile: (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10),
+        mobile: cleanCustMob,
         address: currentSub.address || '',
         locality: currentSub.locality || '',
         currentPlan: {
           name: planName,
           startDate: currentSub.startDate || formatDisplayDate(startObj),
-          endDate: formatDisplayDate(endObj),
+          endDate: effectiveEndDate,
           durationDays: duration,
           status: currentStatus,
           paymentStatus: currentSub.paymentStatus || 'Paid',
@@ -1527,22 +1586,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
               </div>
             </div>
 
-            {globalPauseEvents.length === 0 ? (
+            {filteredAuditEvents.length === 0 ? (
               <div className="p-10 text-center space-y-2">
                 <CalendarRange className="w-8 h-8 text-zinc-300 mx-auto" />
-                <h4 className="text-sm font-black text-zinc-800">No Meal Pause Actions Logged Yet</h4>
+                <h4 className="text-sm font-black text-zinc-800">
+                  {auditFilterPerformedBy === 'all'
+                    ? 'No Meal Pause Actions Logged Yet'
+                    : `No ${auditFilterPerformedBy === 'admin' ? 'Admin' : 'Customer'}-Initiated Pause Actions Yet`}
+                </h4>
                 <p className="text-xs text-zinc-500 max-w-md mx-auto">
-                  When either a customer in their dashboard or an admin here pauses meal deliveries, the complete two-way audit trail will populate here in real-time.
+                  {auditFilterPerformedBy === 'all'
+                    ? 'When either a customer in their dashboard or an admin here pauses meal deliveries, the complete two-way audit trail will populate here in real-time.'
+                    : `No meal pause actions initiated by ${auditFilterPerformedBy === 'admin' ? 'Stuvvy Admins' : 'Customers'} have been recorded.`}
                 </p>
               </div>
             ) : (
               <div className="space-y-2.5">
-                {globalPauseEvents
-                  .filter((e) => {
-                    if (auditFilterPerformedBy === 'all') return true;
-                    return e.performedBy === auditFilterPerformedBy;
-                  })
-                  .map((evt: MealPauseEvent, eIdx) => {
+                {filteredAuditEvents.map((evt: MealPauseEvent, eIdx) => {
                     const isByCustomer = evt.performedBy === 'customer';
                     const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
                     return (
@@ -1654,13 +1714,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
           {/* MANUAL REFRESH BUTTON */}
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setRefreshing(true);
-              fetchLogs();
+              await Promise.all([fetchLogs(), fetchMealPauses()]);
             }}
             disabled={refreshing}
             className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2.5 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Refresh logs from Google Sheets & server"
+            title="Refresh logs & meal pauses from server"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-purple-700 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>

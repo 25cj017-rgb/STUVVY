@@ -31,7 +31,9 @@ export async function GET(request: Request) {
           success: true,
           mobile: norm,
           state,
+          pauseState: state,
           events: state.events || [],
+          globalEvents: state.events || [],
         },
         {
           headers: {
@@ -58,19 +60,23 @@ export async function GET(request: Request) {
       const customerInitiatedCount = (store.events || []).filter((e) => e.actionType === 'customer_meal_pause').length;
       const adminInitiatedCount = (store.events || []).filter((e) => e.actionType === 'admin_meal_pause').length;
 
+      const statsObj = {
+        totalCustomersWithPauses,
+        totalPausedDaysAcrossAll,
+        upcomingPausedDatesCount,
+        customerInitiatedCount,
+        adminInitiatedCount,
+        totalEventsCount: (store.events || []).length,
+      };
+
       return NextResponse.json(
         {
           success: true,
-          stats: {
-            totalCustomersWithPauses,
-            totalPausedDaysAcrossAll,
-            upcomingPausedDatesCount,
-            customerInitiatedCount,
-            adminInitiatedCount,
-            totalEventsCount: (store.events || []).length,
-          },
+          stats: statsObj,
+          metrics: statsObj,
           customers: store.customers || {},
           events: store.events || [],
+          globalEvents: store.events || [],
         },
         {
           headers: {
@@ -86,6 +92,7 @@ export async function GET(request: Request) {
       success: true,
       customers: store.customers || {},
       events: store.events || [],
+      globalEvents: store.events || [],
     });
   } catch (error: any) {
     console.error('Error fetching meal pause records:', error);

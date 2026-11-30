@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSavedLogs, DeliveryLogItem } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { parseDateFlexible, getPlanDurationDays } from '@/utils/subscriptionUtils';
+import { getSavedPauseStore } from '@/lib/pauseStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -21,15 +22,21 @@ export async function GET(request: Request) {
     const savedLogs = await getSavedLogs();
     const dateLogs = savedLogs.filter((l) => l.date === filterDate);
 
-    // 2. Fetch customer directory to build full scheduled deliveries for this date
+    // 2. Fetch customer directory & pause store to build full scheduled deliveries for this date
     let allSubmissions: any[] = [];
+    let pauseStore: any = null;
     try {
-      const custData = await fetchCustomersFromSource();
+      const [custData, pStore] = await Promise.all([
+        fetchCustomersFromSource().catch(() => ({ allSubmissions: [], customers: [] })),
+        getSavedPauseStore().catch(() => null),
+      ]);
+      pauseStore = pStore;
+      const rawCust = custData as any;
       allSubmissions =
-        Array.isArray(custData.allSubmissions) && custData.allSubmissions.length > 0
-          ? custData.allSubmissions
-          : Array.isArray(custData.customers)
-          ? custData.customers
+        Array.isArray(rawCust?.allSubmissions) && rawCust.allSubmissions.length > 0
+          ? rawCust.allSubmissions
+          : Array.isArray(rawCust?.customers)
+          ? rawCust.customers
           : [];
     } catch (err) {
       console.warn('Could not fetch customers from source in export-excel:', err);
@@ -67,9 +74,14 @@ export async function GET(request: Request) {
             ? c.requestedMeals.filter((m: any) => allSessions.includes(m))
             : allSessions;
 
+        const isDatePaused = (pauseStore?.customers?.[mob]?.activePausedDates || []).includes(filterDate);
+        const pauseDetail = pauseStore?.customers?.[mob]?.pausedDatesDetails?.find((d: any) => d.date === filterDate);
+        const pauseReasonText = `Meal paused by ${pauseDetail?.performerName || 'Admin'} (${pauseDetail?.reason || 'On Hold'})`;
+
         for (const session of optedMeals) {
           const key = `${mob}_${session}`;
-          if (!mergedMap.has(key)) {
+          const existing = mergedMap.get(key);
+          if (!existing) {
             mergedMap.set(key, {
               id: `EXPORT-${filterDate}-${mob}-${String(session).toLowerCase()}`,
               date: filterDate,
@@ -79,10 +91,14 @@ export async function GET(request: Request) {
               deliveryAddress: c.address || '',
               locality: c.locality || '',
               mealSession: session,
-              status: 'pending',
-              markedBy: 'admin',
+              status: isDatePaused ? 'paused' : 'pending',
+              issueReason: isDatePaused ? pauseReasonText : undefined,
+              markedBy: isDatePaused ? (pauseDetail?.performedBy || 'admin') : 'admin',
               updatedAt: new Date().toISOString(),
             });
+          } else if (isDatePaused) {
+            existing.status = 'paused';
+            existing.issueReason = pauseReasonText;
           }
         }
       }
