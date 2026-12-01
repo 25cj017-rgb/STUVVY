@@ -1247,10 +1247,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 type="button"
                 onClick={() => setShowMealPauseModal(true)}
                 className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-2xs cursor-pointer border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-950 self-start sm:self-center"
-                title="Select dates on calendar to pause meals and automatically extend subscription"
+                title="Select dates on calendar to pause or unpause meals and manage subscription validity"
               >
                 <PauseCircle className="w-4 h-4 text-purple-700" />
-                <span>Pause Meals & Extend Plan</span>
+                <span>{pauseState?.totalPausedDays ? 'Pause / Unpause Meals' : 'Pause Meals & Extend Plan'}</span>
                 {pauseState?.totalPausedDays ? (
                   <span className="text-[10px] bg-purple-900 text-white px-2 py-0.5 rounded-full font-mono">
                     +{pauseState.totalPausedDays}d
@@ -1265,7 +1265,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="text-xs font-black uppercase tracking-wider text-emerald-800">
-                    Meal Pause Request Confirmed
+                    {pauseSuccessNotification.toLowerCase().includes('resume') ? 'Meals Unpaused & Resumed' : 'Meal Pause Request Confirmed'}
                   </div>
                   <p className="text-xs font-semibold mt-0.5">
                     {pauseSuccessNotification}

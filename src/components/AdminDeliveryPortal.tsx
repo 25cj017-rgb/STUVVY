@@ -71,6 +71,39 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
     }
   };
 
+  const handleQuickUnpause = async (mobile: string, datesToResume: string[]) => {
+    const cleanMob = (mobile || '').replace(/\D/g, '').slice(-10);
+    if (!cleanMob || datesToResume.length === 0) return;
+
+    try {
+      const res = await fetch('/api/meal-pauses', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerMobile: cleanMob,
+          datesToResume,
+          performedBy: 'admin',
+          performerName: 'Stuvvy Kitchen Admin',
+          reason: 'Admin unpaused meals',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCustomerPauseStates((prev) => ({
+          ...prev,
+          [cleanMob]: data.state,
+        }));
+        showToast(data.message || 'Meals unpaused & schedule restored.');
+        fetchMealPauses();
+        fetchLogs();
+      } else {
+        showToast(data.error || 'Could not unpause meals.');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Network error while unpausing meals.');
+    }
+  };
+
   const filteredAuditEvents = useMemo(() => {
     return globalPauseEvents.filter((e) => {
       if (auditFilterPerformedBy === 'all') return true;
@@ -1498,7 +1531,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                               return (
                                 <span
                                   key={dateStr}
-                                  className="text-[11px] bg-purple-100 border border-purple-200 text-purple-950 px-2 py-0.5 rounded-lg font-mono font-bold flex items-center gap-1"
+                                  className="text-[11px] bg-purple-100 border border-purple-200 text-purple-950 px-2 py-0.5 rounded-lg font-mono font-bold inline-flex items-center gap-1"
                                   title={`${dateStr} paused by ${isByAdmin ? 'Stuvvy Admin' : 'Customer'}: ${detail?.reason || 'No reason specified'}`}
                                 >
                                   <PauseCircle className="w-3 h-3 text-purple-700" />
@@ -1508,6 +1541,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                                   }`}>
                                     {isByAdmin ? 'Admin' : 'User'}
                                   </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickUnpause(cust.mobile, [dateStr])}
+                                    title={`Unpause ${dateStr}`}
+                                    className="ml-0.5 text-purple-700 hover:text-emerald-700 hover:bg-emerald-100 rounded p-0.5 transition-colors cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
                                 </span>
                               );
                             })}
@@ -1520,7 +1561,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2 self-start lg:self-center shrink-0">
+                      <div className="flex items-center gap-2 self-start lg:self-center shrink-0 flex-wrap">
+                        {hasActivePauses && (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickUnpause(cust.mobile, pState.activePausedDates)}
+                            className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                            title="Unpause all paused dates for this customer"
+                          >
+                            <PlayCircle className="w-3.5 h-3.5 text-emerald-200" />
+                            <span>Unpause ({pState.activePausedDates.length})</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => {
@@ -1537,7 +1589,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                           className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-3.5 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
                         >
                           <PauseCircle className="w-3.5 h-3.5 text-purple-300" />
-                          <span>Pause / Extend Plan</span>
+                          <span>Pause / Unpause</span>
                         </button>
                         <button
                           type="button"
@@ -2106,42 +2158,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                     ) : (() => {
                         const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
                         const custPauseState = customerPauseStates[cleanCustMob];
-                        const isMealDatePaused = (custPauseState?.activePausedDates || []).includes(selectedDate);
-                        if (!isMealDatePaused) return null;
-                        const pauseDetail = custPauseState?.pausedDatesDetails?.find((d: any) => d.date === selectedDate);
-                        const isByAdmin = pauseDetail?.performedBy === 'admin';
-                        return (
-                          <div className="bg-purple-50/90 border border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-purple-900 font-bold">
-                            <div className="flex items-center gap-2">
-                              <PauseCircle className="w-4 h-4 text-purple-700 shrink-0" />
-                              <span>
-                                Meal Paused for {selectedDate}. Kitchen prep excluded & subscription extended by +1 day.
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-950 shrink-0 font-black">
-                                {isByAdmin ? 'Paused by Admin' : 'Paused by Customer'}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActivePauseCustomer({
-                                    name: primary.customerName,
-                                    mobile: primary.customerMobile,
-                                    planName: primary.planName,
-                                    startDate: custDetails?.startDate || selectedDate,
-                                    endDate: custDetails?.endDate || selectedDate,
-                                    durationDays: custDetails?.durationDays || 30
-                                  });
-                                  setShowAdminPauseModal(true);
-                                }}
-                                className="text-[10px] bg-purple-900 hover:bg-purple-950 text-white font-bold px-2.5 py-1 rounded-md cursor-pointer transition-all"
-                              >
-                                Manage Pause
-                              </button>
-                            </div>
-                          </div>
-                        );
+                        return (custPauseState?.activePausedDates || []).includes(selectedDate);
                       })() ? (
                         (() => {
                           const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
@@ -2156,10 +2173,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                                   Meal Paused for {selectedDate}. Kitchen prep excluded & subscription extended by +1 day.
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-950 shrink-0 font-black">
                                   {isByAdmin ? 'Paused by Admin' : 'Paused by Customer'}
                                 </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleQuickUnpause(primary.customerMobile, [selectedDate])}
+                                  className="text-[10px] bg-emerald-700 hover:bg-emerald-800 text-white font-black px-2.5 py-1 rounded-md cursor-pointer transition-all inline-flex items-center gap-1"
+                                >
+                                  <PlayCircle className="w-3 h-3" />
+                                  <span>Unpause Day</span>
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => {

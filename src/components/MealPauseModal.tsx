@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Calendar as CalendarIcon,
   X,
@@ -59,25 +59,19 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
   onSuccess,
 }) => {
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
+  const [selectedUnpauseDates, setSelectedUnpauseDates] = useState<string[]>([]);
   const [selectedReason, setSelectedReason] = useState<string>(PAUSE_REASONS[0]);
   const [customReason, setCustomReason] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [showConfirmStep, setShowConfirmStep] = useState(false);
-
-  // Resume modal state
-  const [resumingDate, setResumingDate] = useState<string | null>(null);
-  const [submittingResume, setSubmittingResume] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'pause' | 'unpause' | null>(null);
+  const confirmBoxRef = useRef<HTMLDivElement | null>(null);
 
   // Today normalized to midnight
   const today = useMemo(() => {
     const t = new Date();
     return new Date(t.getFullYear(), t.getMonth(), t.getDate(), 0, 0, 0);
   }, []);
-
-  const todayStr = useMemo(() => {
-    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  }, [today]);
 
   // Normalized Start & End Dates
   const startDate = useMemo(() => {
@@ -109,9 +103,13 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
   }, [customer.endDate, customer.durationDays, startDate, pauseState?.currentEndDate]);
 
   // Active paused dates set for fast lookup
-  const activePausedDatesSet = useMemo(() => {
-    return new Set(pauseState?.activePausedDates || []);
+  const activePausedDates = useMemo(() => {
+    return (pauseState?.activePausedDates || []).slice().sort();
   }, [pauseState?.activePausedDates]);
+
+  const activePausedDatesSet = useMemo(() => {
+    return new Set(activePausedDates);
+  }, [activePausedDates]);
 
   // Paused date details map
   const pausedDetailsMap = useMemo(() => {
@@ -124,22 +122,43 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     return map;
   }, [pauseState?.pausedDatesDetails]);
 
-  // Calendar month state (defaults to start date month or current month)
+  // Calendar month state (opens on current month if plan is active today, else start date month)
   const [viewYear, setViewYear] = useState(() => {
     const startM = parseDateFlexible(customer.startDate);
+    const now = new Date();
+    if (now.getTime() >= startM.getTime() && now.getTime() <= currentEndDate.getTime()) {
+      return now.getFullYear();
+    }
     return startM.getFullYear();
   });
   const [viewMonth, setViewMonth] = useState(() => {
     const startM = parseDateFlexible(customer.startDate);
+    const now = new Date();
+    if (now.getTime() >= startM.getTime() && now.getTime() <= currentEndDate.getTime()) {
+      return now.getMonth();
+    }
     return startM.getMonth();
   });
 
-  // Calculate extended end date with newly selected dates
+  useEffect(() => {
+    if (confirmAction && confirmBoxRef.current) {
+      confirmBoxRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [confirmAction]);
+
+  // Calculate extended end date with newly selected pause dates
   const projectedEndDateStr = useMemo(() => {
     const totalPausedCount = (pauseState?.totalPausedDays || 0) + selectedDates.length;
     const baseEnd = pauseState?.originalEndDate || formatDisplayDate(parseDateFlexible(customer.endDate));
     return calculateExtendedEndDate(baseEnd, totalPausedCount);
   }, [pauseState, customer.endDate, selectedDates.length]);
+
+  // Calculate adjusted end date if selected paused dates are unpaused
+  const projectedUnpauseEndDateStr = useMemo(() => {
+    const remainingPausedCount = Math.max(0, (pauseState?.totalPausedDays || 0) - selectedUnpauseDates.length);
+    const baseEnd = pauseState?.originalEndDate || formatDisplayDate(parseDateFlexible(customer.endDate));
+    return calculateExtendedEndDate(baseEnd, remainingPausedCount);
+  }, [pauseState, customer.endDate, selectedUnpauseDates.length]);
 
   if (!isOpen) return null;
 
@@ -162,11 +181,23 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     }
   };
 
-  // Toggle date selection
+  // Toggle paused date for unpausing
+  const toggleUnpauseDate = (dateStr: string) => {
+    setErrorMessage('');
+    setConfirmAction(null);
+    if (selectedUnpauseDates.includes(dateStr)) {
+      setSelectedUnpauseDates(selectedUnpauseDates.filter((d) => d !== dateStr));
+    } else {
+      setSelectedUnpauseDates([...selectedUnpauseDates, dateStr].sort());
+    }
+  };
+
+  // Toggle date selection on calendar
   const handleDateClick = (dateStr: string, isSelectable: boolean, isAlreadyPaused: boolean) => {
     setErrorMessage('');
+    setConfirmAction(null);
     if (isAlreadyPaused) {
-      setResumingDate(dateStr);
+      toggleUnpauseDate(dateStr);
       return;
     }
     if (!isSelectable) return;
@@ -214,7 +245,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
       if (data.success) {
         onSuccess(data.state, data.message);
         setSelectedDates([]);
-        setShowConfirmStep(false);
+        setSelectedUnpauseDates([]);
+        setConfirmAction(null);
         onClose();
       } else {
         setErrorMessage(data.error || 'Failed to submit meal pause request.');
@@ -226,12 +258,15 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     }
   };
 
-  // Resume Meals for a specific paused date
-  const handleConfirmResume = async () => {
-    if (!resumingDate) return;
+  // Unpause / Resume Meals for one or more paused dates
+  const handleConfirmUnpause = async (datesToUnpause: string[] = selectedUnpauseDates) => {
+    if (datesToUnpause.length === 0) {
+      setErrorMessage('Please select at least one paused date to unpause.');
+      return;
+    }
 
     try {
-      setSubmittingResume(true);
+      setSubmitting(true);
       setErrorMessage('');
 
       const res = await fetch('/api/meal-pauses', {
@@ -239,24 +274,27 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customerMobile: customer.mobile,
-          datesToResume: [resumingDate],
+          datesToResume: datesToUnpause,
           performedBy: mode,
           performerName: mode === 'admin' ? adminName : `Customer (${customer.name})`,
-          reason: 'Customer/Admin resumed meals',
+          reason: mode === 'admin' ? 'Admin unpaused meals' : 'Customer resumed meals',
         }),
       });
 
       const data = await res.json();
       if (data.success) {
         onSuccess(data.state, data.message);
-        setResumingDate(null);
+        setSelectedUnpauseDates([]);
+        setSelectedDates([]);
+        setConfirmAction(null);
+        onClose();
       } else {
-        setErrorMessage(data.error || 'Failed to resume meals.');
+        setErrorMessage(data.error || 'Failed to unpause meals.');
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Network error occurred while resuming meals.');
+      setErrorMessage(err.message || 'Network error occurred while unpausing meals.');
     } finally {
-      setSubmittingResume(false);
+      setSubmitting(false);
     }
   };
 
@@ -274,6 +312,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
       isInSubscription: boolean;
       isAlreadyPaused: boolean;
       isSelected: boolean;
+      isSelectedToUnpause: boolean;
       isSelectable: boolean;
       isSunday: boolean;
       pausedDetail?: { performedBy: 'customer' | 'admin'; performerName: string; pausedAt: string; reason?: string };
@@ -288,6 +327,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         isInSubscription: false,
         isAlreadyPaused: false,
         isSelected: false,
+        isSelectedToUnpause: false,
         isSelectable: false,
         isSunday: false,
       });
@@ -304,6 +344,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
 
       const isAlreadyPaused = activePausedDatesSet.has(curStr);
       const isSelected = selectedDates.includes(curStr);
+      const isSelectedToUnpause = isAlreadyPaused && selectedUnpauseDates.includes(curStr);
 
       // Selectable: not past, in subscription, not already paused
       const isSelectable = !isPast && isInSubscription && !isAlreadyPaused;
@@ -315,6 +356,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         isInSubscription,
         isAlreadyPaused,
         isSelected,
+        isSelectedToUnpause,
         isSelectable,
         isSunday,
         pausedDetail: pausedDetailsMap.get(curStr),
@@ -322,7 +364,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     }
 
     return days;
-  }, [viewYear, viewMonth, today, startDate, currentEndDate, activePausedDatesSet, selectedDates, pausedDetailsMap]);
+  }, [viewYear, viewMonth, today, startDate, currentEndDate, activePausedDatesSet, selectedDates, selectedUnpauseDates, pausedDetailsMap]);
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -353,7 +395,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               <span>{customer.name} • Meal Pause & Extension</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
-              Select one or multiple dates to pause food delivery. Every paused day automatically extends subscription validity.
+              Click available dates to <strong>pause</strong>, or click paused dates to <strong>unpause</strong> &amp; resume delivery.
             </p>
           </div>
 
@@ -412,6 +454,53 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
           </div>
 
+          {/* ACTIVE PAUSED DATES QUICK-UNPAUSE BAR */}
+          {activePausedDates.length > 0 && (
+            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 mr-1">
+                  Paused Dates ({activePausedDates.length}):
+                </span>
+                {activePausedDates.map((dStr) => {
+                  const isMarked = selectedUnpauseDates.includes(dStr);
+                  return (
+                    <button
+                      key={dStr}
+                      type="button"
+                      onClick={() => toggleUnpauseDate(dStr)}
+                      title={isMarked ? 'Click to deselect unpause' : 'Click to select for unpause'}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black transition-all cursor-pointer border ${
+                        isMarked
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow-2xs'
+                          : 'bg-white text-amber-950 border-amber-300 hover:border-emerald-500 hover:bg-emerald-50'
+                      }`}
+                    >
+                      <PlayCircle className={`w-3 h-3 ${isMarked ? 'text-emerald-100' : 'text-emerald-600'}`} />
+                      <span>{formatDisplayDate(parseDateFlexible(dStr))}</span>
+                      {isMarked && <CheckCircle2 className="w-3 h-3 text-white" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMessage('');
+                  setConfirmAction(null);
+                  if (selectedUnpauseDates.length === activePausedDates.length) {
+                    setSelectedUnpauseDates([]);
+                  } else {
+                    setSelectedUnpauseDates([...activePausedDates]);
+                  }
+                }}
+                className="text-[11px] font-black text-emerald-800 hover:text-emerald-950 bg-white border border-emerald-200 hover:bg-emerald-50 px-2.5 py-1 rounded-lg transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+              >
+                {selectedUnpauseDates.length === activePausedDates.length ? 'Clear Unpause' : 'Select All to Unpause'}
+              </button>
+            </div>
+          )}
+
           {/* CALENDAR NAVIGATION */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -460,8 +549,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 // Styling logic based on state
                 let bgClasses = 'bg-zinc-50 text-zinc-900 border border-zinc-200/80 hover:border-purple-400 cursor-pointer';
 
-                if (cell.isAlreadyPaused) {
-                  bgClasses = 'bg-amber-100/90 text-amber-950 border-2 border-amber-400 font-black cursor-pointer shadow-2xs';
+                if (cell.isSelectedToUnpause) {
+                  bgClasses = 'bg-emerald-600 text-white border-2 border-emerald-800 font-black shadow-sm scale-[1.02] cursor-pointer';
+                } else if (cell.isAlreadyPaused) {
+                  bgClasses = 'bg-amber-100/90 text-amber-950 border-2 border-amber-400 hover:border-emerald-500 font-black cursor-pointer shadow-2xs';
                 } else if (cell.isSelected) {
                   bgClasses = 'bg-purple-900 text-white border-2 border-purple-950 font-black shadow-sm scale-[1.02] cursor-pointer';
                 } else if (cell.isPast || !cell.isInSubscription) {
@@ -475,8 +566,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     disabled={!cell.isSelectable && !cell.isAlreadyPaused}
                     onClick={() => handleDateClick(cell.dateStr, cell.isSelectable, cell.isAlreadyPaused)}
                     title={
-                      cell.isAlreadyPaused
-                        ? `Paused on ${cell.dateStr} by ${cell.pausedDetail?.performerName || 'User'}. Click to resume meals.`
+                      cell.isSelectedToUnpause
+                        ? `Selected to unpause on ${cell.dateStr}. Click to keep paused.`
+                        : cell.isAlreadyPaused
+                        ? `Paused on ${cell.dateStr} by ${cell.pausedDetail?.performerName || 'User'}. Click to unpause meals.`
                         : cell.isSelected
                         ? `Selected to pause on ${cell.dateStr}`
                         : cell.isSelectable
@@ -486,15 +579,19 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     className={`h-12 sm:h-14 rounded-xl p-1 sm:p-1.5 flex flex-col justify-between transition-all relative text-left select-none ${bgClasses}`}
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className={`text-xs sm:text-sm font-bold ${cell.isSunday ? 'text-red-600' : ''}`}>
+                      <span className={`text-xs sm:text-sm font-bold ${cell.isSunday && !cell.isSelected && !cell.isSelectedToUnpause ? 'text-red-600' : ''}`}>
                         {cell.dayNum}
                       </span>
 
-                      {cell.isAlreadyPaused && (
+                      {cell.isSelectedToUnpause ? (
+                        <span className="text-[8px] uppercase tracking-wider bg-emerald-800 text-white px-1 py-0.2 rounded font-black">
+                          UNPAUSE
+                        </span>
+                      ) : cell.isAlreadyPaused ? (
                         <span className="text-[8px] uppercase tracking-wider bg-amber-200 text-amber-950 px-1 py-0.2 rounded font-black">
                           PAUSED
                         </span>
-                      )}
+                      ) : null}
 
                       {cell.isSelected && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-purple-200 shrink-0" />
@@ -502,9 +599,11 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     </div>
 
                     <div className="text-[8px] sm:text-[9px] truncate">
-                      {cell.isAlreadyPaused ? (
+                      {cell.isSelectedToUnpause ? (
+                        <span className="text-emerald-100 font-bold block truncate">Resume</span>
+                      ) : cell.isAlreadyPaused ? (
                         <span className="text-amber-800 font-bold block truncate">
-                          {cell.pausedDetail?.performedBy === 'admin' ? 'Admin' : 'You'}
+                          {cell.pausedDetail?.performedBy === 'admin' ? 'Admin' : 'You'} • Tap
                         </span>
                       ) : cell.isSelected ? (
                         <span className="text-purple-200 font-bold block truncate">Pause</span>
@@ -532,7 +631,11 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-amber-100 border border-amber-400" />
-              <span>Already Paused (Click to Resume)</span>
+              <span>Paused (Click to Unpause)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded bg-emerald-600" />
+              <span>Selected to Unpause</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-zinc-100 opacity-60" />
@@ -540,7 +643,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
           </div>
 
-          {/* SELECTED DATES REVIEW & EXTENSION PREVIEW */}
+          {/* SELECTED DATES REVIEW & EXTENSION PREVIEW (PAUSE) */}
           {selectedDates.length > 0 && (
             <div className="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4 text-left">
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -552,7 +655,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedDates([])}
+                  onClick={() => {
+                    setSelectedDates([]);
+                    if (confirmAction === 'pause') setConfirmAction(null);
+                  }}
                   className="text-xs font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer"
                 >
                   Clear Selection
@@ -623,9 +729,68 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
           )}
 
+          {/* SELECTED DATES REVIEW & VALIDITY ADJUSTMENT (UNPAUSE) */}
+          {selectedUnpauseDates.length > 0 && (
+            <div className="bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-4 text-left">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <PlayCircle className="w-4 h-4 text-emerald-700" />
+                  <span className="font-heading font-black text-sm text-emerald-950">
+                    {selectedUnpauseDates.length} Paused Date(s) Selected to Unpause
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedUnpauseDates([]);
+                    if (confirmAction === 'unpause') setConfirmAction(null);
+                  }}
+                  className="text-xs font-bold text-emerald-700 hover:text-emerald-950 underline cursor-pointer"
+                >
+                  Clear Selection
+                </button>
+              </div>
+
+              {/* LIST OF SELECTED UNPAUSE DATES */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {selectedUnpauseDates.map((dateStr) => (
+                  <span
+                    key={dateStr}
+                    className="inline-flex items-center gap-1.5 bg-white border border-emerald-300 text-emerald-950 px-2.5 py-1 rounded-lg text-xs font-black shadow-2xs"
+                  >
+                    <span>{formatDisplayDate(parseDateFlexible(dateStr))}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedUnpauseDates(selectedUnpauseDates.filter((d) => d !== dateStr))}
+                      className="text-zinc-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              {/* ADJUSTED END DATE SUMMARY */}
+              <div className="bg-white p-3.5 rounded-xl border border-emerald-200 flex items-center justify-between gap-3 flex-wrap text-xs">
+                <div>
+                  <span className="text-[10px] text-zinc-400 uppercase font-bold block">Current End Date</span>
+                  <span className="font-bold text-zinc-700">{formatDisplayDate(currentEndDate)}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] text-emerald-700 uppercase font-black block">
+                    ➔ Adjusted End Date (-{selectedUnpauseDates.length} Paused Day{selectedUnpauseDates.length > 1 ? 's' : ''})
+                  </span>
+                  <span className="font-black text-emerald-950 text-sm">
+                    {formatDisplayDate(parseDateFlexible(projectedUnpauseEndDateStr))}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* CONFIRMATION STEP */}
-          {showConfirmStep && selectedDates.length > 0 && (
-            <div className="p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl space-y-2 text-left">
+          {confirmAction === 'pause' && selectedDates.length > 0 && (
+            <div ref={confirmBoxRef} className="p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl space-y-2 text-left">
               <div className="flex items-center gap-2 text-xs font-black text-amber-900">
                 <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
                 <span>Confirm Subscription Extension</span>
@@ -637,45 +802,16 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
           )}
 
-          {/* RESUME MEALS DIALOG (WHEN CLICKING AN ALREADY PAUSED DATE) */}
-          {resumingDate && (
-            <div className="p-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl space-y-3 text-left">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-black text-emerald-900">
-                  <PlayCircle className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Resume Meals for {formatDisplayDate(parseDateFlexible(resumingDate))}?</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setResumingDate(null)}
-                  className="text-zinc-400 hover:text-zinc-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+          {confirmAction === 'unpause' && selectedUnpauseDates.length > 0 && (
+            <div ref={confirmBoxRef} className="p-4 bg-emerald-50 border-2 border-emerald-400 rounded-2xl space-y-2 text-left">
+              <div className="flex items-center gap-2 text-xs font-black text-emerald-950">
+                <PlayCircle className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>Confirm Unpause &amp; Resume Meals</span>
               </div>
-
-              <p className="text-xs text-emerald-800 font-medium leading-relaxed">
-                This date was previously paused. Clicking resume will restore food delivery for this day and automatically adjust your subscription end date.
+              <p className="text-xs text-emerald-900 leading-relaxed font-medium">
+                You are about to unpause meals for <strong>{selectedUnpauseDates.length} day(s)</strong> ({selectedUnpauseDates.map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}).
+                Kitchen delivery will resume on these dates and subscription validity will adjust to <strong>{formatDisplayDate(parseDateFlexible(projectedUnpauseEndDateStr))}</strong>.
               </p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={submittingResume}
-                  onClick={handleConfirmResume}
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{submittingResume ? 'Resuming...' : 'Yes, Resume Meals'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResumingDate(null)}
-                  className="bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 font-bold text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
             </div>
           )}
 
@@ -740,7 +876,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         </div>
 
         {/* 3. FOOTER ACTIONS */}
-        <div className="p-4 sm:p-5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-2.5 flex-wrap shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -749,23 +885,57 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             Close
           </button>
 
-          <div className="flex items-center gap-2">
-            {!showConfirmStep ? (
-              <button
-                type="button"
-                disabled={selectedDates.length === 0}
-                onClick={() => setShowConfirmStep(true)}
-                className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <PauseCircle className="w-4 h-4 text-purple-300" />
-                <span>Review & Pause ({selectedDates.length} Days)</span>
-              </button>
-            ) : (
+          <div className="flex items-center gap-2 flex-wrap">
+            {!confirmAction ? (
+              <>
+                {(activePausedDates.length > 0 || selectedUnpauseDates.length > 0) && (
+                  selectedUnpauseDates.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmAction('unpause')}
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                    >
+                      <PlayCircle className="w-4 h-4 text-emerald-200" />
+                      <span>
+                        Review &amp; Unpause ({selectedUnpauseDates.length} {selectedUnpauseDates.length === 1 ? 'Day' : 'Days'})
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedUnpauseDates([...activePausedDates]);
+                        setConfirmAction('unpause');
+                      }}
+                      className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-black text-xs px-4 py-2.5 rounded-xl shadow-2xs transition-all flex items-center gap-2 cursor-pointer"
+                      title="Unpause all currently paused dates or tap specific paused dates above"
+                    >
+                      <PlayCircle className="w-4 h-4 text-emerald-700" />
+                      <span>
+                        Unpause All ({activePausedDates.length} {activePausedDates.length === 1 ? 'Day' : 'Days'})
+                      </span>
+                    </button>
+                  )
+                )}
+
+                <button
+                  type="button"
+                  disabled={selectedDates.length === 0}
+                  onClick={() => setConfirmAction('pause')}
+                  className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <PauseCircle className="w-4 h-4 text-purple-300" />
+                  <span>
+                    Review &amp; Pause ({selectedDates.length} {selectedDates.length === 1 ? 'Day' : 'Days'})
+                  </span>
+                </button>
+              </>
+            ) : confirmAction === 'pause' ? (
               <>
                 <button
                   type="button"
-                  onClick={() => setShowConfirmStep(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-200"
+                  onClick={() => setConfirmAction(null)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-200 cursor-pointer"
                 >
                   Back
                 </button>
@@ -773,10 +943,33 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={handleSubmitPause}
+                  className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-purple-200" />
+                  <span>{submitting ? 'Submitting...' : 'Confirm & Submit Pause'}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction(null)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-200 cursor-pointer"
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting || selectedUnpauseDates.length === 0}
+                  onClick={() => handleConfirmUnpause(selectedUnpauseDates)}
                   className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{submitting ? 'Submitting...' : 'Confirm & Submit Pause'}</span>
+                  <PlayCircle className="w-4 h-4 text-emerald-100" />
+                  <span>
+                    {submitting
+                      ? 'Unpausing...'
+                      : `Confirm & Unpause (${selectedUnpauseDates.length} ${selectedUnpauseDates.length === 1 ? 'Day' : 'Days'})`}
+                  </span>
                 </button>
               </>
             )}
