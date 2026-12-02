@@ -1,0 +1,165 @@
+import { NextResponse } from 'next/server';
+import {
+  getSavedAttendanceStore,
+  saveAttendanceStore,
+  recordExecutiveAttendance,
+  getTodayIstDate,
+  AttendanceShift,
+} from '@/lib/attendanceStorage';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+/**
+ * GET /api/admin/attendance
+ * Query params:
+ * - ?date=YYYY-MM-DD (optional filter for daily summary)
+ */
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const filterDate = searchParams.get('date') || getTodayIstDate();
+
+    const store = await getSavedAttendanceStore();
+
+    const dailyRecords = store.records.filter((r) => r.date === filterDate);
+    const presentCount = dailyRecords.filter((r) => r.status === 'present').length;
+    const halfDayCount = dailyRecords.filter((r) => r.status === 'half_day').length;
+    const absentCount = dailyRecords.filter((r) => r.status === 'absent').length;
+    const checkedOutCount = dailyRecords.filter((r) => !!r.checkOutTime).length;
+
+    return NextResponse.json(
+      {
+        success: true,
+        date: filterDate,
+        executives: store.executives,
+        records: store.records,
+        dailyRecords,
+        events: store.events,
+        stats: {
+          totalExecutives: store.executives.length,
+          presentCount,
+          halfDayCount,
+          absentCount,
+          checkedOutCount,
+          totalRecords: store.records.length,
+        },
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0',
+        },
+      }
+    );
+  } catch (error: any) {
+    console.error('Error fetching executive attendance:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to fetch attendance logs' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST /api/admin/attendance
+ * Mark check-in, check-out, half_day, or absent for a delivery executive.
+ */
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const {
+      executiveName,
+      executiveMobile,
+      date,
+      action = 'check_in',
+      shift = 'Full Day',
+      route,
+      note,
+      loggedBy = 'executive',
+    } = body;
+
+    if (!executiveName || typeof executiveName !== 'string' || !executiveName.trim()) {
+      return NextResponse.json(
+        { success: false, error: 'Delivery executive name is required' },
+        { status: 400 }
+      );
+    }
+
+    const result = await recordExecutiveAttendance({
+      executiveName,
+      executiveMobile,
+      date,
+      action,
+      shift: shift as AttendanceShift,
+      route,
+      note,
+      loggedBy,
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        record: result.record,
+        event: result.event,
+        executives: result.store.executives,
+        records: result.store.records,
+        events: result.store.events,
+        message: result.message,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+        },
+      }
+    );
+  } catch (error: any) {
+    console.error('Error recording attendance:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to save attendance' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/admin/attendance
+ * Admin action to delete a single attendance log record or remove an executive from roster.
+ */
+export async function DELETE(request: Request) {
+  try {
+    const body = await request.json();
+    const { recordId, executiveId } = body;
+
+    const store = await getSavedAttendanceStore();
+
+    if (recordId) {
+      store.records = store.records.filter((r) => r.id !== recordId);
+      store.events = store.events.filter((e) => e.logId !== recordId);
+    } else if (executiveId) {
+      store.executives = store.executives.filter((e) => e.id !== executiveId);
+    } else {
+      return NextResponse.json(
+        { success: false, error: 'recordId or executiveId is required' },
+        { status: 400 }
+      );
+    }
+
+    await saveAttendanceStore(store);
+
+    return NextResponse.json({
+      success: true,
+      executives: store.executives,
+      records: store.records,
+      events: store.events,
+      message: recordId ? 'Attendance record deleted' : 'Delivery executive removed from roster',
+    });
+  } catch (error: any) {
+    console.error('Error deleting attendance record:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to delete attendance entry' },
+      { status: 500 }
+    );
+  }
+}

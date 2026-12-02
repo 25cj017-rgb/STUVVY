@@ -7,11 +7,12 @@ import {
   MapPin, User, ChevronRight, ChevronLeft, Lock, Key, ArrowLeft, Plus,
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
-  PauseCircle, PlayCircle, History, Info, CalendarRange, Timer
+  PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
+import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 
 interface AdminDeliveryPortalProps {
@@ -42,9 +43,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'dispatches' | 'customer-plans' | 'meal-pauses'>('dispatches');
+  const [adminNavScreen, setAdminNavScreen] = useState<'dispatches' | 'customer-plans' | 'meal-pauses' | 'attendance'>('dispatches');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
+  const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
 
   // Meal pause & centralized extension state
   const [customerPauseStates, setCustomerPauseStates] = useState<Record<string, CustomerPauseState>>({});
@@ -612,6 +614,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
     if (isAuthenticated) {
       fetchLogs();
       fetchMealPauses();
+      fetch(`/api/admin/attendance?date=${selectedDate}`, { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.success && d.stats) {
+            setAttendanceBadge({
+              presentToday: (d.stats.presentCount || 0) + (d.stats.halfDayCount || 0),
+              totalExecutives: d.stats.totalExecutives || 0,
+            });
+          }
+        })
+        .catch(() => {});
     }
   }, [isAuthenticated, selectedDate]);
 
@@ -979,7 +992,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
               Delivery Logs & Dispatch Portal
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-1">
-              Authorized access only. Enter your Kitchen Admin PIN to verify delivery logs.
+              Authorized access only. Enter your Kitchen Admin PIN to verify delivery logs &amp; executive attendance.
             </p>
           </div>
 
@@ -1042,58 +1055,85 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
         </div>
       )}
 
-      {/* SEPARATE SCREEN NAVIGATION TABS */}
-      <div className="flex items-center gap-2 bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-2xl border border-zinc-200/90 shadow-2xs w-fit flex-wrap">
-        <button
-          type="button"
-          onClick={() => setAdminNavScreen('dispatches')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-            adminNavScreen === 'dispatches'
-              ? 'bg-purple-900 text-white shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
-          }`}
-        >
-          <Truck className="w-4 h-4" />
-          <span>Daily Delivery Dispatches</span>
-        </button>
+      {/* TOP NAVIGATION ROW: LEFT ADMIN TABS + TOP-RIGHT DELIVERY ATTENDANCE */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full">
+        {/* LEFT: ADMIN / KITCHEN NAVIGATION TABS */}
+        <div className="flex items-center gap-2 bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-2xl border border-zinc-200/90 shadow-2xs w-fit flex-wrap">
+          <button
+            type="button"
+            onClick={() => setAdminNavScreen('dispatches')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+              adminNavScreen === 'dispatches'
+                ? 'bg-purple-900 text-white shadow-xs'
+                : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>Daily Delivery Dispatches</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setAdminNavScreen('customer-plans')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-            adminNavScreen === 'customer-plans'
-              ? 'bg-purple-900 text-white shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
-          }`}
-        >
-          <Package className="w-4 h-4" />
-          <span>Customer Plans</span>
-          <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
-            adminNavScreen === 'customer-plans' ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-900'
-          }`}>
-            {allPlansDirectory.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setAdminNavScreen('meal-pauses')}
-          className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
-            adminNavScreen === 'meal-pauses'
-              ? 'bg-purple-900 text-white shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
-          }`}
-        >
-          <PauseCircle className="w-4 h-4" />
-          <span>Meal Pause Management</span>
-          {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length > 0 && (
+          <button
+            type="button"
+            onClick={() => setAdminNavScreen('customer-plans')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+              adminNavScreen === 'customer-plans'
+                ? 'bg-purple-900 text-white shadow-xs'
+                : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+            }`}
+          >
+            <Package className="w-4 h-4" />
+            <span>Customer Plans</span>
             <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
-              adminNavScreen === 'meal-pauses' ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-900'
+              adminNavScreen === 'customer-plans' ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-900'
             }`}>
-              {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length} Paused
+              {allPlansDirectory.length}
             </span>
-          )}
-        </button>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminNavScreen('meal-pauses')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+              adminNavScreen === 'meal-pauses'
+                ? 'bg-purple-900 text-white shadow-xs'
+                : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+            }`}
+          >
+            <PauseCircle className="w-4 h-4" />
+            <span>Meal Pause Management</span>
+            {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length > 0 && (
+              <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
+                adminNavScreen === 'meal-pauses' ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-900'
+              }`}>
+                {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length} Paused
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* TOP RIGHT CORNER: DELIVERY ATTENDANCE BUTTON (FOR DELIVERY EXECUTIVES & ADMIN LOGS) */}
+        <div className="flex items-center bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-2xl border border-zinc-200/90 shadow-2xs w-fit self-end lg:self-auto">
+          <button
+            type="button"
+            onClick={() => setAdminNavScreen('attendance')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+              adminNavScreen === 'attendance'
+                ? 'bg-purple-900 text-white shadow-xs'
+                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border border-emerald-200/80'
+            }`}
+            title="Delivery Executives: Mark daily attendance & check-in/out logs"
+          >
+            <UserCheck className={`w-4 h-4 ${adminNavScreen === 'attendance' ? 'text-emerald-300' : 'text-emerald-700'}`} />
+            <span>Delivery Attendance</span>
+            {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
+              <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
+                adminNavScreen === 'attendance' ? 'bg-purple-800 text-white' : 'bg-emerald-600 text-white'
+              }`}>
+                {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       {adminNavScreen === 'customer-plans' ? (
@@ -1729,6 +1769,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
             )}
           </div>
         </div>
+      ) : adminNavScreen === 'attendance' ? (
+        <AdminAttendanceTracker
+          onShowToast={showToast}
+          onStatsChange={(stats) => setAttendanceBadge(stats)}
+        />
       ) : (
         <>
           {/* TOP HEADER: NORMAL STUVVY HEADING TYPOGRAPHY */}
