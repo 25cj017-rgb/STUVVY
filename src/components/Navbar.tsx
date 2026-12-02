@@ -1,16 +1,18 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Sparkles, User, ShoppingBag, Utensils, LogOut, ChevronDown, CreditCard, ShieldCheck, Package } from 'lucide-react';
+import { ArrowRight, Sparkles, User, ShoppingBag, Utensils, LogOut, ChevronDown, CreditCard, ShieldCheck, Package, Truck } from 'lucide-react';
 import { UserProfile } from '../types';
 
 interface NavbarProps {
-  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin';
-  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin') => void;
+  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive';
+  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive') => void;
   selectedPlan: { name: string; price: number; period: string } | null;
   cartCount?: number;
   user?: UserProfile;
   isGuestUser?: boolean;
+  executiveName?: string;
+  onExecutiveLogout?: () => void;
   onOpenCart?: () => void;
   onCheckout?: () => void;
   onLogout?: () => void;
@@ -23,6 +25,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   cartCount = 0,
   user,
   isGuestUser = false,
+  executiveName,
+  onExecutiveLogout,
   onOpenCart,
   onCheckout,
   onLogout
@@ -66,8 +70,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isAdminActive = activeTab === 'admin';
+  const isExecutiveActive = activeTab === 'executive';
   const displayName = isAdminActive
     ? 'Admin'
+    : isExecutiveActive
+    ? (executiveName || 'Delivery Exec')
     : (isGuestUser || !user?.isVerified)
     ? 'Guest'
     : (user?.fullName || 'Guest');
@@ -89,8 +96,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </div>
 
-        {/* Center Navigation Tabs (Hidden in Admin Mode to avoid confusion with Subscriptions) */}
-        {!isAdminActive && (
+        {/* Center Navigation Tabs (Hidden in Admin or Executive Mode to keep portals isolated) */}
+        {!isAdminActive && !isExecutiveActive && (
           <nav className="flex items-center gap-1 sm:gap-2 text-xs font-black">
             <button 
               onClick={() => setActiveTab('discover')}
@@ -196,6 +203,30 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span>Exit Admin Portal</span>
                       </button>
                     </>
+                  ) : isExecutiveActive ? (
+                    <>
+                      <button
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          setActiveTab('executive');
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs font-bold text-zinc-800 hover:bg-zinc-100 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      >
+                        <Truck className="w-4 h-4 text-emerald-700" />
+                        <span>Delivery Dashboard</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          onExecutiveLogout?.();
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer border-t border-zinc-100 mt-1 pt-1.5"
+                      >
+                        <LogOut className="w-4 h-4 text-red-500" />
+                        <span>Logout Executive</span>
+                      </button>
+                    </>
                   ) : (
                     <>
                       {/* Option 1: My Account */}
@@ -252,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Cart Tray Button */}
-          {onOpenCart && (
+          {!isExecutiveActive && onOpenCart && (
             <button
               onClick={onOpenCart}
               className="relative p-2 rounded-full hover:bg-zinc-100 text-zinc-800 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs"
@@ -268,6 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Action Button: Checkout → */}
+          {!isExecutiveActive && (
           <button
             id="navbar-checkout-btn"
             onClick={() => {
@@ -284,6 +316,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Checkout</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
           </button>
+          )}
         </div>
 
       </div>

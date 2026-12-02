@@ -1,0 +1,820 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Truck,
+  Phone,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  Ban,
+  LogOut,
+  RefreshCw,
+  Calendar,
+  Key,
+  Lock,
+  Utensils,
+  Sparkles,
+  Package,
+  RotateCcw,
+  UserCheck,
+  LogIn,
+  Eye,
+  EyeOff,
+  FileText,
+  X,
+} from 'lucide-react';
+import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
+
+export interface AuthenticatedExecutive {
+  id: string;
+  name: string;
+  mobile: string;
+  areas: string[];
+  lastLoginAt?: string;
+}
+
+interface ExecutiveLoginFormProps {
+  onLoginSuccess: (exec: AuthenticatedExecutive) => void;
+  onSwitchToCustomer?: () => void;
+  onSwitchToAdmin?: () => void;
+  compact?: boolean;
+}
+
+export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
+  onLoginSuccess,
+  onSwitchToCustomer,
+  onSwitchToAdmin,
+  compact = false,
+}) => {
+  const [accessCode, setAccessCode] = useState('');
+  const [showCode, setShowCode] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accessCode.trim()) {
+      setErrorMsg('Please enter your permanent Access Code.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setErrorMsg('');
+      const res = await fetch('/api/executive/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessCode: accessCode.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.executive) {
+        onLoginSuccess(data.executive);
+      } else {
+        setErrorMsg(data.error || 'Invalid Access Code');
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Network error while verifying code');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className={compact ? 'space-y-3 text-left' : 'space-y-5 text-center'}>
+      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-left">
+        <div className="text-[11px] font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
+          <Truck className="w-3.5 h-3.5 text-emerald-700" />
+          <span>Delivery Executive Access</span>
+        </div>
+        <p className="text-[11px] text-emerald-800 font-medium mt-0.5">
+          Enter the permanent Access Code assigned to you by Kitchen Admin to view your assigned deliveries &amp; mark attendance.
+        </p>
+      </div>
+
+      {errorMsg && (
+        <div className="py-2.5 px-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-xs font-black text-center">
+          {errorMsg}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="text-left">
+          <label className="block text-[11px] font-bold text-zinc-700 mb-1 uppercase tracking-wider">
+            Permanent Access Code
+          </label>
+          <div className="relative">
+            <Key className="w-4 h-4 text-emerald-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type={showCode ? 'text' : 'password'}
+              autoFocus
+              required
+              value={accessCode}
+              onChange={(e) => {
+                setAccessCode(e.target.value.toUpperCase());
+                setErrorMsg('');
+              }}
+              placeholder="e.g. STV-4K9M2B"
+              className="w-full pl-10 pr-10 py-3 bg-white border-2 border-zinc-200 rounded-2xl text-sm font-mono font-black tracking-wider text-zinc-950 uppercase placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 transition-colors"
+            />
+            <button
+              type="button"
+              onClick={() => setShowCode(!showCode)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              title={showCode ? 'Hide code' : 'Show code'}
+            >
+              {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black py-3.5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <Lock className="w-4 h-4 text-emerald-200" />
+          <span>{loading ? 'Verifying Access Code...' : 'Sign In as Delivery Executive'}</span>
+        </button>
+      </form>
+
+      {(onSwitchToCustomer || onSwitchToAdmin) && (
+        <div className="flex items-center justify-center gap-4 pt-1 text-[11px] font-bold text-zinc-500">
+          {onSwitchToCustomer && (
+            <button
+              type="button"
+              onClick={onSwitchToCustomer}
+              className="hover:text-zinc-900 underline cursor-pointer"
+            >
+              Customer Login
+            </button>
+          )}
+          {onSwitchToAdmin && (
+            <button
+              type="button"
+              onClick={onSwitchToAdmin}
+              className="hover:text-purple-900 underline cursor-pointer"
+            >
+              Admin Login
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface ExecutiveDashboardProps {
+  executive: AuthenticatedExecutive;
+  onLogout: () => void;
+  onSessionExpired?: () => void;
+}
+
+export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
+  executive,
+  onLogout,
+  onSessionExpired,
+}) => {
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === 'year')?.value;
+    const m = parts.find((p) => p.type === 'month')?.value;
+    const d = parts.find((p) => p.type === 'day')?.value;
+    return `${y}-${m}-${d}`;
+  });
+
+  const [activeMealTab, setActiveMealTab] = useState<'Breakfast' | 'Lunch' | 'Dinner'>(() => {
+    const hour = new Date().getHours();
+    if (hour < 11) return 'Breakfast';
+    if (hour < 17) return 'Lunch';
+    return 'Dinner';
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [deliveries, setDeliveries] = useState<ExecutiveDeliveryCardItem[]>([]);
+  const [metrics, setMetrics] = useState({
+    totalAssigned: 0,
+    pending: 0,
+    completed: 0,
+    cancelled: 0,
+    notDelivered: 0,
+  });
+  const [attendance, setAttendance] = useState<any | null>(null);
+  const [toastMsg, setToastMsg] = useState('');
+  const [notDeliveredCard, setNotDeliveredCard] = useState<ExecutiveDeliveryCardItem | null>(null);
+  const [issueReason, setIssueReason] = useState('');
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(''), 3200);
+  };
+
+  const fetchDashboard = async () => {
+    try {
+      const res = await fetch(`/api/executive/dashboard?date=${selectedDate}`, {
+        cache: 'no-store',
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setDeliveries(data.deliveries || []);
+        setMetrics(
+          data.metrics || {
+            totalAssigned: 0,
+            pending: 0,
+            completed: 0,
+            cancelled: 0,
+            notDelivered: 0,
+          }
+        );
+        setAttendance(data.attendance || null);
+      }
+    } catch (err) {
+      console.warn('Error loading executive dashboard:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    fetchDashboard();
+  }, [selectedDate]);
+
+  const mealCounts = useMemo(
+    () => ({
+      Breakfast: deliveries.filter((d) => d.mealSession === 'Breakfast').length,
+      Lunch: deliveries.filter((d) => d.mealSession === 'Lunch').length,
+      Dinner: deliveries.filter((d) => d.mealSession === 'Dinner').length,
+    }),
+    [deliveries]
+  );
+
+  const visibleDeliveries = useMemo(
+    () => deliveries.filter((d) => d.mealSession === activeMealTab),
+    [deliveries, activeMealTab]
+  );
+
+  const formattedDateDisplay = useMemo(() => {
+    try {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    } catch {
+      return selectedDate;
+    }
+  }, [selectedDate]);
+
+  const handleUpdateDeliveryStatus = async (
+    card: ExecutiveDeliveryCardItem,
+    nextStatus: 'out_for_delivery' | 'delivered' | 'not_received' | 'pending',
+    reasonText?: string
+  ) => {
+    try {
+      setUpdatingId(card.id);
+      const targetStatus = card.status === nextStatus ? 'pending' : nextStatus;
+      const res = await fetch('/api/executive/dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'delivery_status',
+          date: selectedDate,
+          deliveryId: card.id,
+          customerKey: card.customerKey,
+          mealSession: card.mealSession,
+          status: targetStatus,
+          issueReason: reasonText,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Delivery status updated!');
+        await fetchDashboard();
+      } else {
+        showToast(data.error || 'Could not update delivery');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Network error');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleSelfAttendance = async (action: 'check_in' | 'check_out' | 'half_day') => {
+    try {
+      const res = await fetch('/api/executive/dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'attendance',
+          date: selectedDate,
+          action,
+          shift: 'Full Day',
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setAttendance(data.attendance);
+        showToast(data.message || 'Attendance marked & saved.');
+      } else {
+        showToast(data.error || 'Could not update attendance');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Network error');
+    }
+  };
+
+  const handleLogoutClick = async () => {
+    await fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => {});
+    onLogout();
+  };
+
+  const attendanceLabel = attendance
+    ? attendance.status === 'present'
+      ? attendance.checkOutTime
+        ? `Checked Out (${attendance.checkOutTime})`
+        : `Present • In ${attendance.checkInTime || ''}`
+      : attendance.status === 'half_day'
+      ? `Half Day • ${attendance.checkInTime || ''}`
+      : 'Marked Absent'
+    : 'Not Marked Yet';
+
+  return (
+    <div className="w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5 font-sans">
+      {/* TOAST */}
+      {toastMsg && (
+        <div className="fixed top-5 right-5 z-50 bg-zinc-950 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border border-zinc-800">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {/* 1. TOP EXECUTIVE HEADER CARD */}
+      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[28px] p-5 sm:p-6 shadow-sm space-y-5 text-left">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                <Truck className="w-3 h-3" />
+                Delivery Executive Portal
+              </span>
+              <span className="text-[11px] font-mono font-bold text-zinc-500">
+                +91 {executive.mobile}
+              </span>
+              {executive.areas && executive.areas.length > 0 && (
+                <span className="text-[10px] font-bold bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-full">
+                  Areas: {executive.areas.join(', ')}
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-black font-heading text-zinc-950 tracking-tight">
+              {executive.name}
+            </h1>
+            <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 flex-wrap">
+              <Calendar className="w-3.5 h-3.5 text-purple-700" />
+              <span>{formattedDateDisplay}</span>
+              <span>•</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${
+                  attendance?.status === 'present'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : attendance?.status === 'half_day'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                }`}
+              >
+                Attendance: {attendanceLabel}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap self-start sm:self-center">
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-900 outline-none focus:border-emerald-600 cursor-pointer"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setRefreshing(true);
+                fetchDashboard();
+              }}
+              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-purple-700 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogoutClick}
+              className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5 text-orange-400" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        {/* SELF ATTENDANCE QUICK BAR */}
+        <div className="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs">
+            <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+            <div>
+              <span className="font-black text-zinc-950">Daily Attendance Status: </span>
+              <span className="font-bold text-emerald-800">{attendanceLabel}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {(!attendance || attendance.status === 'absent') && (
+              <button
+                type="button"
+                onClick={() => handleSelfAttendance('check_in')}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Mark Check In</span>
+              </button>
+            )}
+            {attendance && attendance.status === 'present' && !attendance.checkOutTime && (
+              <button
+                type="button"
+                onClick={() => handleSelfAttendance('check_out')}
+                className="bg-blue-700 hover:bg-blue-800 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Mark Check Out</span>
+              </button>
+            )}
+            {!attendance && (
+              <button
+                type="button"
+                onClick={() => handleSelfAttendance('half_day')}
+                className="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs px-3 py-2 rounded-xl cursor-pointer"
+              >
+                Half Day
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 5 REQUIRED DELIVERY SUMMARY COUNTERS */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+            <span className="text-[10px] font-black uppercase text-zinc-500 block">
+              Total Assigned
+            </span>
+            <span className="text-2xl font-black font-heading text-zinc-950 mt-0.5 block">
+              {metrics.totalAssigned}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+            <span className="text-[10px] font-black uppercase text-amber-800 block">
+              Pending
+            </span>
+            <span className="text-2xl font-black font-heading text-amber-950 mt-0.5 block">
+              {metrics.pending}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <span className="text-[10px] font-black uppercase text-emerald-800 block">
+              Completed
+            </span>
+            <span className="text-2xl font-black font-heading text-emerald-950 mt-0.5 block">
+              {metrics.completed}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-zinc-100/80 border border-zinc-200">
+            <span className="text-[10px] font-black uppercase text-zinc-600 block">
+              Cancelled
+            </span>
+            <span className="text-2xl font-black font-heading text-zinc-800 mt-0.5 block">
+              {metrics.cancelled}
+            </span>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-red-50/70 border border-red-200 col-span-2 sm:col-span-1">
+            <span className="text-[10px] font-black uppercase text-red-800 block">
+              Not Delivered
+            </span>
+            <span className="text-2xl font-black font-heading text-red-950 mt-0.5 block">
+              {metrics.notDelivered}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. THREE MEAL TABS: BREAKFAST | LUNCH | DINNER */}
+      <div className="grid grid-cols-3 gap-2 bg-white/95 backdrop-blur-xl p-1.5 rounded-2xl border border-zinc-200/90 shadow-2xs">
+        {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+          const isActive = activeMealTab === meal;
+          const count = mealCounts[meal];
+          return (
+            <button
+              key={meal}
+              type="button"
+              onClick={() => setActiveMealTab(meal)}
+              className={`py-3 px-2 sm:px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                isActive
+                  ? 'bg-purple-900 text-white shadow-sm'
+                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
+              }`}
+            >
+              <Utensils className="w-3.5 h-3.5 shrink-0" />
+              <span>{meal}</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  isActive ? 'bg-purple-800 text-white' : 'bg-zinc-200 text-zinc-800'
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3. CUSTOMER DELIVERY CARDS (ISOLATED TO THIS EXECUTIVE + SELECTED MEAL) */}
+      {loading ? (
+        <div className="bg-white/95 rounded-[28px] border border-zinc-200/90 p-12 text-center space-y-3">
+          <RefreshCw className="w-7 h-7 text-emerald-700 animate-spin mx-auto" />
+          <p className="text-xs font-bold text-zinc-500">
+            Loading your assigned {activeMealTab} deliveries...
+          </p>
+        </div>
+      ) : visibleDeliveries.length === 0 ? (
+        <div className="bg-white/95 rounded-[28px] border border-zinc-200/90 p-12 text-center space-y-2">
+          <Package className="w-8 h-8 text-zinc-300 mx-auto" />
+          <h3 className="text-sm font-black text-zinc-900">
+            No Assigned {activeMealTab} Deliveries
+          </h3>
+          <p className="text-xs text-zinc-500 max-w-md mx-auto">
+            You have no customers assigned for {activeMealTab} on {formattedDateDisplay}. Check the other meal tabs or contact Admin for assignments.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {visibleDeliveries.map((card) => {
+            const isDelivered = card.status === 'delivered';
+            const isOut = card.status === 'out_for_delivery';
+            const isNotDelivered = card.status === 'not_received';
+            const isPaused = card.isPaused || card.status === 'paused';
+
+            return (
+              <div
+                key={card.id}
+                className={`bg-white/95 backdrop-blur-xl rounded-[24px] border p-5 shadow-xs space-y-4 text-left transition-all ${
+                  isDelivered
+                    ? 'border-emerald-300 bg-emerald-50/30'
+                    : isNotDelivered
+                    ? 'border-red-300 bg-red-50/20'
+                    : isPaused
+                    ? 'border-zinc-300 bg-zinc-50/80 opacity-85'
+                    : 'border-zinc-200/90'
+                }`}
+              >
+                {/* Top Card Header */}
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-lg font-black font-heading text-zinc-950">
+                        {card.customerName}
+                      </h3>
+                      <span className="text-[10px] font-black uppercase bg-purple-100 text-purple-950 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                        {card.planName}
+                      </span>
+                      <span className="text-[10px] font-black uppercase bg-zinc-100 text-zinc-800 border border-zinc-200 px-2.5 py-0.5 rounded-full">
+                        Area: {card.area}
+                      </span>
+                      {card.isOverride && (
+                        <span className="text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">
+                          Date Override
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Complete Delivery Address */}
+                    <div className="flex items-start gap-1.5 text-xs text-zinc-700 font-medium">
+                      <MapPin className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                      <span>{card.deliveryAddress}</span>
+                    </div>
+
+                    {/* Delivery Instructions */}
+                    <div className="flex items-start gap-1.5 text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200/70 px-3 py-2 rounded-xl">
+                      <FileText className="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Instructions:</strong> {card.deliveryInstructions}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Call Button & Status Pill */}
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                    <span
+                      className={`text-[10px] font-black uppercase px-3 py-1 rounded-full border ${
+                        isDelivered
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                          : isOut
+                          ? 'bg-purple-100 text-purple-900 border-purple-300'
+                          : isNotDelivered
+                          ? 'bg-red-100 text-red-900 border-red-300'
+                          : isPaused
+                          ? 'bg-zinc-200 text-zinc-700 border-zinc-300'
+                          : 'bg-amber-100 text-amber-900 border-amber-300'
+                      }`}
+                    >
+                      {isDelivered
+                        ? `Delivered (${card.deliveredAt || 'Done'})`
+                        : isOut
+                        ? 'Out for Delivery'
+                        : isNotDelivered
+                        ? 'Not Delivered'
+                        : isPaused
+                        ? 'Cancelled / Paused'
+                        : 'Pending'}
+                    </span>
+
+                    <a
+                      href={`tel:${card.customerMobile}`}
+                      className="inline-flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-white font-mono font-black text-xs px-3.5 py-2 rounded-xl shadow-2xs transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>+91 {card.customerMobile}</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Delivery Action Buttons */}
+                {!isPaused && (
+                  <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-zinc-100">
+                    <button
+                      type="button"
+                      disabled={updatingId === card.id}
+                      onClick={() => handleUpdateDeliveryStatus(card, 'delivered')}
+                      className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 ${
+                        isDelivered
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{isDelivered ? 'Delivered ✓' : 'Mark Delivered'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={updatingId === card.id}
+                      onClick={() => handleUpdateDeliveryStatus(card, 'out_for_delivery')}
+                      className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 ${
+                        isOut
+                          ? 'bg-purple-900 text-white shadow-xs'
+                          : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200'
+                      }`}
+                    >
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>Out for Delivery</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={updatingId === card.id}
+                      onClick={() => {
+                        setNotDeliveredCard(card);
+                        setIssueReason('');
+                      }}
+                      className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 ${
+                        isNotDelivered
+                          ? 'bg-red-700 text-white shadow-xs'
+                          : 'bg-red-50 hover:bg-red-100 text-red-900 border border-red-200'
+                      }`}
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>Not Delivered</span>
+                    </button>
+
+                    {card.status !== 'pending' && (
+                      <button
+                        type="button"
+                        disabled={updatingId === card.id}
+                        onClick={() => handleUpdateDeliveryStatus(card, 'pending')}
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* NOT DELIVERED REASON MODAL */}
+      {notDeliveredCard && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black font-heading text-zinc-950">
+                Report Not Delivered — {notDeliveredCard.customerName}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setNotDeliveredCard(null)}
+                className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-zinc-500">
+              Specify why {notDeliveredCard.mealSession} could not be delivered:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                'Customer not reachable on phone',
+                'Door locked / No response',
+                'Customer asked to skip meal',
+                'Address entry restricted',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setIssueReason(preset)}
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${
+                    issueReason === preset
+                      ? 'bg-red-700 text-white border-red-800'
+                      : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={issueReason}
+              onChange={(e) => setIssueReason(e.target.value)}
+              placeholder="Or type custom reason..."
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-red-600"
+            />
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setNotDeliveredCard(null)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = notDeliveredCard;
+                  setNotDeliveredCard(null);
+                  await handleUpdateDeliveryStatus(
+                    target,
+                    'not_received',
+                    issueReason.trim() || 'Not delivered by executive'
+                  );
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-black bg-red-700 hover:bg-red-800 text-white cursor-pointer"
+              >
+                Confirm Not Delivered
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

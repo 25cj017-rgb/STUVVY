@@ -7,19 +7,35 @@ import {
   MapPin, User, ChevronRight, ChevronLeft, Lock, Key, ArrowLeft, Plus,
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
-  PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck
+  PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
+import {
+  AdminDeliveryManagement,
+  AssignExecutiveModal,
+  AdminExecutiveSummary,
+  AdminCustomerDirectorySummary,
+} from './AdminDeliveryManagement';
+import {
+  ExecutiveDashboard,
+  ExecutiveLoginForm,
+  AuthenticatedExecutive,
+} from './ExecutiveDashboard';
+import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 
 interface AdminDeliveryPortalProps {
   onBackToApp?: () => void;
+  onSwitchToCustomerLogin?: () => void;
 }
 
-export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBackToApp }) => {
+export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
+  onBackToApp,
+  onSwitchToCustomerLogin,
+}) => {
   // Passcode authentication state
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -43,10 +59,28 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'dispatches' | 'customer-plans' | 'meal-pauses' | 'attendance'>('dispatches');
+  const [adminNavScreen, setAdminNavScreen] = useState<'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance'>('dispatches');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
+
+  // Delivery Executive login gate & management state
+  const [gateLoginMode, setGateLoginMode] = useState<'admin' | 'executive'>('admin');
+  const [portalExecutive, setPortalExecutive] = useState<AuthenticatedExecutive | null>(null);
+  const [executivesList, setExecutivesList] = useState<AdminExecutiveSummary[]>([]);
+  const [execCustomersList, setExecCustomersList] = useState<AdminCustomerDirectorySummary[]>([]);
+  const [execAssignmentsMap, setExecAssignmentsMap] = useState<Record<string, any>>({});
+  const [execOverridesList, setExecOverridesList] = useState<any[]>([]);
+  const [assignModalCustomer, setAssignModalCustomer] = useState<{
+    customerKey: string;
+    name: string;
+    mobile: string;
+    area: string;
+    address?: string;
+    assignedExecutiveId?: string | null;
+    assignedExecutiveName?: string | null;
+  } | null>(null);
+  const [assignModalMeal, setAssignModalMeal] = useState<'Breakfast' | 'Lunch' | 'Dinner' | 'ALL'>('ALL');
 
   // Meal pause & centralized extension state
   const [customerPauseStates, setCustomerPauseStates] = useState<Record<string, CustomerPauseState>>({});
@@ -610,10 +644,77 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
     }
   };
 
+  const fetchExecutivesData = async () => {
+    try {
+      const res = await fetch(`/api/admin/executives?date=${selectedDate}`, {
+        cache: 'no-store',
+        headers: { 'x-admin-pin': '8825' },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setExecutivesList(data.executives || []);
+        setExecCustomersList(data.customers || []);
+        setExecAssignmentsMap(data.assignments || {});
+        setExecOverridesList(data.overrides || []);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch delivery executives data:', err);
+    }
+  };
+
+  const getCustomerAssignmentInfo = (name: string, mobile: string, dateStr?: string) => {
+    const cleanMob = (mobile || '').replace(/\D/g, '').slice(-10);
+    const key = makeCustomerKey(name, cleanMob);
+    const override = dateStr
+      ? execOverridesList.find(
+          (ov) =>
+            ov.date === dateStr &&
+            (ov.customerKey === key ||
+              (ov.customerMobile === cleanMob && areCustomerNamesMatching(ov.customerName, name)))
+        )
+      : undefined;
+
+    if (override) {
+      return {
+        executiveId: override.executiveId,
+        executiveName: override.executiveName,
+        isOverride: true,
+      };
+    }
+
+    const direct =
+      execAssignmentsMap[key] ||
+      Object.values(execAssignmentsMap).find(
+        (a: any) =>
+          a.customerMobile === cleanMob && areCustomerNamesMatching(a.customerName, name)
+      );
+
+    if (direct) {
+      return {
+        executiveId: direct.executiveId,
+        executiveName: direct.executiveName,
+        isOverride: false,
+      };
+    }
+
+    const fromCust = execCustomersList.find(
+      (c) => c.mobile === cleanMob && areCustomerNamesMatching(c.name, name)
+    );
+    if (fromCust?.assignedExecutiveId) {
+      return {
+        executiveId: fromCust.assignedExecutiveId,
+        executiveName: fromCust.assignedExecutiveName,
+        isOverride: false,
+      };
+    }
+    return null;
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       fetchLogs();
       fetchMealPauses();
+      fetchExecutivesData();
       fetch(`/api/admin/attendance?date=${selectedDate}`, { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => {
@@ -974,58 +1075,135 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
   }, [allPlansDirectory, directorySearch]);
 
   // =========================================================================
-  // 1. PIN AUTHENTICATION GATE
+  // 1. PIN AUTHENTICATION & 3-OPTION LOGIN GATE (ADMIN | EXECUTIVE | CUSTOMER)
   // =========================================================================
+  if (!isAuthenticated && portalExecutive) {
+    return (
+      <ExecutiveDashboard
+        executive={portalExecutive}
+        onLogout={() => {
+          setPortalExecutive(null);
+          setGateLoginMode('admin');
+        }}
+        onSessionExpired={() => {
+          setPortalExecutive(null);
+          setGateLoginMode('executive');
+        }}
+      />
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-4">
-        <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-7 sm:p-9 max-w-md w-full shadow-2xl space-y-6 text-center">
-          <div className="w-16 h-16 rounded-3xl bg-purple-900 text-white flex items-center justify-center mx-auto shadow-lg">
-            <Lock className="w-8 h-8 text-purple-200" />
+        <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-7 sm:p-9 max-w-md w-full shadow-2xl space-y-5 text-center">
+          <div className={`w-16 h-16 rounded-3xl text-white flex items-center justify-center mx-auto shadow-lg ${
+            gateLoginMode === 'executive' ? 'bg-emerald-700' : 'bg-purple-900'
+          }`}>
+            {gateLoginMode === 'executive' ? (
+              <Truck className="w-8 h-8 text-emerald-100" />
+            ) : (
+              <Lock className="w-8 h-8 text-purple-200" />
+            )}
           </div>
 
           <div>
             <span className="font-heading text-xl sm:text-2xl font-black text-purple-950 tracking-tight block">
-              STUVVY KITCHEN ADMIN
+              STUVVY PORTAL ACCESS
             </span>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-              Delivery Logs & Dispatch Portal
+              {gateLoginMode === 'executive' ? 'Delivery Executive Login' : 'Admin Dispatch Portal'}
             </h2>
-            <p className="text-xs text-zinc-500 font-medium mt-1">
-              Authorized access only. Enter your Kitchen Admin PIN to verify delivery logs &amp; executive attendance.
-            </p>
           </div>
 
-          <form onSubmit={handlePinSubmit} className="space-y-4">
-            <div className="relative">
-              <input
-                type="password"
-                inputMode="numeric"
-                autoFocus
-                placeholder="Enter 4-Digit Admin PIN"
-                value={pinInput}
-                onChange={(e) => {
-                  setPinInput(e.target.value);
-                  setPinError('');
-                }}
-                className="w-full text-center tracking-widest font-mono text-lg font-black px-4 py-3.5 bg-zinc-50 border-2 border-zinc-200 rounded-2xl outline-none focus:border-purple-600 focus:bg-white transition-all text-zinc-950"
-              />
-            </div>
-
-            {pinError && (
-              <p className="text-xs text-red-600 font-bold bg-red-50 py-2 px-3 rounded-xl border border-red-200">
-                {pinError}
-              </p>
-            )}
-
+          {/* THREE LOGIN OPTIONS */}
+          <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
             <button
-              type="submit"
-              className="w-full bg-purple-900 hover:bg-purple-950 text-white font-black py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+              type="button"
+              onClick={() => {
+                if (onSwitchToCustomerLogin) {
+                  onSwitchToCustomerLogin();
+                } else if (onBackToApp) {
+                  onBackToApp();
+                } else if (typeof window !== 'undefined') {
+                  window.location.href = '/';
+                }
+              }}
+              className="py-2 px-1 rounded-xl text-[11px] font-black text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all cursor-pointer"
             >
-              <Key className="w-4 h-4 text-purple-300" />
-              <span>Unlock Dispatch Portal</span>
+              Customer Login
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => {
+                setGateLoginMode('admin');
+                setPinError('');
+              }}
+              className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                gateLoginMode === 'admin'
+                  ? 'bg-purple-900 text-white shadow-xs'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              Admin Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGateLoginMode('executive');
+                setPinError('');
+              }}
+              className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+                gateLoginMode === 'executive'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              Delivery Exec
+            </button>
+          </div>
+
+          {gateLoginMode === 'executive' ? (
+            <ExecutiveLoginForm
+              compact
+              onLoginSuccess={(exec) => setPortalExecutive(exec)}
+            />
+          ) : (
+            <form onSubmit={handlePinSubmit} className="space-y-4">
+              <p className="text-xs text-zinc-500 font-medium">
+                Authorized access only. Enter your Kitchen Admin PIN to verify delivery logs &amp; executive management.
+              </p>
+
+              <div className="relative">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoFocus
+                  placeholder="Enter 4-Digit Admin PIN"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    setPinError('');
+                  }}
+                  className="w-full text-center tracking-widest font-mono text-lg font-black px-4 py-3.5 bg-zinc-50 border-2 border-zinc-200 rounded-2xl outline-none focus:border-purple-600 focus:bg-white transition-all text-zinc-950"
+                />
+              </div>
+
+              {pinError && (
+                <p className="text-xs text-red-600 font-bold bg-red-50 py-2 px-3 rounded-xl border border-red-200">
+                  {pinError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full bg-purple-900 hover:bg-purple-950 text-white font-black py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
+              >
+                <Key className="w-4 h-4 text-purple-300" />
+                <span>Unlock Dispatch Portal</span>
+              </button>
+            </form>
+          )}
 
           {onBackToApp && (
             <button
@@ -1108,6 +1286,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                 {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length} Paused
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminNavScreen('delivery-management')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+              adminNavScreen === 'delivery-management'
+                ? 'bg-purple-900 text-white shadow-xs'
+                : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Delivery Management</span>
+            <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
+              adminNavScreen === 'delivery-management' ? 'bg-purple-800 text-white' : 'bg-purple-100 text-purple-900'
+            }`}>
+              {executivesList.length} Execs
+            </span>
           </button>
         </div>
 
@@ -1220,11 +1416,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                     key={item.customerKey || idx}
                     className="p-4 sm:p-5 rounded-2xl border border-zinc-200/90 bg-white hover:bg-zinc-50/70 transition-all text-left flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                   >
-                    {/* 1. NAME & NUMBER */}
-                    <div className="space-y-1 min-w-[200px]">
-                      <div className="text-base font-black font-heading text-zinc-950">
+                    {/* 1. NAME, NUMBER & ASSIGNED EXECUTIVE */}
+                    <div className="space-y-1 min-w-[210px]">
+                      <button
+                        type="button"
+                        onClick={() => setActivePlanDetailsModalCustomer(item)}
+                        className="text-base font-black font-heading text-zinc-950 hover:text-purple-900 underline decoration-dotted text-left cursor-pointer"
+                        title="Open Customer Profile & Assign Delivery Executive"
+                      >
                         {item.name}
-                      </div>
+                      </button>
                       <a
                         href={`tel:${item.mobile}`}
                         className="text-xs font-mono font-bold text-purple-700 flex items-center gap-1.5 hover:underline"
@@ -1232,6 +1433,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                         <Phone className="w-3.5 h-3.5" />
                         <span>+91 {item.mobile}</span>
                       </a>
+                      {(() => {
+                        const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                        return assigned ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full">
+                            <Truck className="w-3 h-3" />
+                            <span>Exec: {assigned.executiveName}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+                            No Exec Assigned
+                          </span>
+                        );
+                      })()}
                     </div>
 
                     {/* 2. CURRENT PLAN & PAID STATUS (ONLY FOR CURRENT PLAN) */}
@@ -1304,8 +1518,29 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                       )}
                     </div>
 
-                    {/* 5. ACTIONS: VIEW PLAN DETAILS & PAUSE (REQUIREMENT 5) */}
-                    <div className="flex items-center gap-2 self-start lg:self-center shrink-0">
+                    {/* 5. ACTIONS: VIEW PLAN DETAILS, ASSIGN EXEC & PAUSE */}
+                    <div className="flex items-center gap-2 self-start lg:self-center shrink-0 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                          setAssignModalMeal('ALL');
+                          setAssignModalCustomer({
+                            customerKey: makeCustomerKey(item.name, item.mobile),
+                            name: item.name,
+                            mobile: item.mobile,
+                            area: item.locality || 'Coimbatore',
+                            address: item.address,
+                            assignedExecutiveId: assigned?.executiveId || null,
+                            assignedExecutiveName: assigned?.executiveName || null,
+                          });
+                        }}
+                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                        title="Assign or change delivery executive"
+                      >
+                        <Truck className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Assign Exec</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => setActivePlanDetailsModalCustomer(item)}
@@ -1769,6 +2004,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
             )}
           </div>
         </div>
+      ) : adminNavScreen === 'delivery-management' ? (
+        <AdminDeliveryManagement
+          executives={executivesList}
+          customers={execCustomersList}
+          overrides={execOverridesList}
+          selectedDate={selectedDate}
+          onRefreshData={fetchExecutivesData}
+          onShowToast={showToast}
+          onOpenAssignModal={(cust) => {
+            setAssignModalMeal('ALL');
+            setAssignModalCustomer(cust);
+          }}
+        />
       ) : adminNavScreen === 'attendance' ? (
         <AdminAttendanceTracker
           onShowToast={showToast}
@@ -2136,6 +2384,44 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                             Paid: ₹{custDetails.paymentAmount} ({custDetails.paymentStatus || 'PAID'})
                           </span>
                         )}
+                        {/* ASSIGNED DELIVERY EXECUTIVE PILL & OVERRIDE */}
+                        {(() => {
+                          const assigned = getCustomerAssignmentInfo(
+                            primary.customerName,
+                            primary.customerMobile,
+                            selectedDate
+                          );
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAssignModalMeal('ALL');
+                                setAssignModalCustomer({
+                                  customerKey: makeCustomerKey(primary.customerName, primary.customerMobile),
+                                  name: primary.customerName,
+                                  mobile: primary.customerMobile,
+                                  area: primary.locality || custDetails?.locality || 'Coimbatore',
+                                  address: primary.deliveryAddress,
+                                  assignedExecutiveId: assigned?.executiveId || null,
+                                  assignedExecutiveName: assigned?.executiveName || null,
+                                });
+                              }}
+                              className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md border flex items-center gap-1 cursor-pointer transition-colors ${
+                                assigned
+                                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200'
+                                  : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                              }`}
+                              title="Click to assign or override delivery executive for this customer/date"
+                            >
+                              <Truck className="w-3 h-3" />
+                              <span>
+                                {assigned
+                                  ? `Exec: ${assigned.executiveName}${assigned.isOverride ? ' (Override)' : ''}`
+                                  : 'Assign Exec'}
+                              </span>
+                            </button>
+                          );
+                        })()}
                         {/* CLOSED OR UPCOMING PLAN BADGE */}
                         {custDetails?.isClosed && (
                           <span className="text-[10px] font-black uppercase bg-zinc-200 text-zinc-700 border border-zinc-300 px-2.5 py-0.5 rounded-md">
@@ -2577,6 +2863,37 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
                       {totalPausedDays > 0 ? 'Active (Paused Extended)' : 'Active & Running'}
                     </span>
                   </div>
+                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                      <span className="text-[10px] text-emerald-800 block font-bold uppercase">
+                        Assigned Delivery Executive
+                      </span>
+                      <span className="font-black text-emerald-950">
+                        {getCustomerAssignmentInfo(item.name, item.mobile)?.executiveName || 'Not Assigned Yet'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                        setActivePlanDetailsModalCustomer(null);
+                        setAssignModalMeal('ALL');
+                        setAssignModalCustomer({
+                          customerKey: makeCustomerKey(item.name, item.mobile),
+                          name: item.name,
+                          mobile: item.mobile,
+                          area: item.locality || 'Coimbatore',
+                          address: item.address,
+                          assignedExecutiveId: assigned?.executiveId || null,
+                          assignedExecutiveName: assigned?.executiveName || null,
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black cursor-pointer flex items-center gap-1"
+                    >
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>Assign Delivery Executive</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -2724,6 +3041,22 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({ onBack
           }}
         />
       )}
+
+      {/* ========================================================================= */}
+      {/* 7. ASSIGN DELIVERY EXECUTIVE MODAL                                        */}
+      {/* ========================================================================= */}
+      <AssignExecutiveModal
+        isOpen={!!assignModalCustomer}
+        onClose={() => setAssignModalCustomer(null)}
+        customer={assignModalCustomer}
+        executives={executivesList}
+        defaultDate={selectedDate}
+        defaultMealSession={assignModalMeal}
+        onAssignSuccess={async (msg) => {
+          showToast(msg);
+          await fetchExecutivesData();
+        }}
+      />
 
     </div>
   );

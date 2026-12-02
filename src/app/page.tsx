@@ -13,10 +13,11 @@ import { LandingReviewPopup } from '../components/LandingReviewPopup';
 import { Stuvvy3Plus1Popup } from '../components/Stuvvy3Plus1Popup';
 import { CartDrawer } from '../components/CartDrawer';
 import { AdminDeliveryPortal } from '../components/AdminDeliveryPortal';
+import { ExecutiveDashboard, ExecutiveLoginForm, AuthenticatedExecutive } from '../components/ExecutiveDashboard';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -24,10 +25,10 @@ import { CalendarDay } from '../components/SubscriptionCalendar';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
 
 export default function Home() {
-  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin'>('landing');
+  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive'>('landing');
 
   // Push tab transitions into browser history so Back button returns to the previous page
-  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin', pushHistory = true) => {
+  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive', pushHistory = true) => {
     _setActiveTab(tab);
     if (typeof window !== 'undefined' && pushHistory) {
       if (window.history.state?.tab !== tab) {
@@ -43,7 +44,8 @@ export default function Home() {
   const [showLandingReviewPopup, setShowLandingReviewPopup] = useState(true);
   const [show3Plus1Popup, setShow3Plus1Popup] = useState(false);
   const [claim3Plus1Pending, setClaim3Plus1Pending] = useState(false);
-  const [loginMode, setLoginMode] = useState<'subscriber' | 'admin'>('subscriber');
+  const [loginMode, setLoginMode] = useState<'subscriber' | 'admin' | 'executive'>('subscriber');
+  const [authenticatedExecutive, setAuthenticatedExecutive] = useState<AuthenticatedExecutive | null>(null);
   const [adminCodeInput, setAdminCodeInput] = useState('');
   const [adminCodeError, setAdminCodeError] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -80,8 +82,8 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin')[] = [
-      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin'
+    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive')[] = [
+      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive'
     ];
 
     // Read URL hash (#discover, #checkout, etc.) or fallback to landing
@@ -90,6 +92,16 @@ export default function Home() {
 
     _setActiveTab(initialTab);
     window.history.replaceState({ tab: initialTab }, '', initialTab === 'landing' ? window.location.pathname : '#' + initialTab);
+
+    // Check existing delivery executive HttpOnly session
+    fetch('/api/executive/auth', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data.executive) {
+          setAuthenticatedExecutive(data.executive);
+        }
+      })
+      .catch(() => {});
 
     try {
       const savedUser = localStorage.getItem('stuvvy_user');
@@ -484,6 +496,12 @@ export default function Home() {
           cartCount={totalCartCount}
           user={user}
           isGuestUser={isGuestUser}
+          executiveName={authenticatedExecutive?.name}
+          onExecutiveLogout={() => {
+            fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => {});
+            setAuthenticatedExecutive(null);
+            setActiveTab('landing');
+          }}
           onOpenCart={() => setIsCartOpen(true)}
           onCheckout={() => {
             if (totalCartCount > 0) {
@@ -545,7 +563,7 @@ export default function Home() {
                     className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-md hover:scale-105"
                   >
                     <LogIn className="w-3.5 h-3.5 text-orange-400" />
-                    <span>Subscriber Login</span>
+                    <span>Customer Login</span>
                   </button>
 
                   <button
@@ -557,6 +575,21 @@ export default function Home() {
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-purple-200" />
                     <span>Admin Login</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      if (authenticatedExecutive) {
+                        setActiveTab('executive');
+                      } else {
+                        setLoginMode('executive');
+                        setShowLoginCard(true);
+                      }
+                    }}
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-md hover:scale-105"
+                  >
+                    <Truck className="w-3.5 h-3.5 text-emerald-200" />
+                    <span>Delivery Executive Login</span>
                   </button>
                 </div>
               </div>
@@ -588,21 +621,21 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {/* SUBSCRIBER VS ADMIN LOGIN SWITCHER */}
-                  <div className="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
+                  {/* 3 LOGIN OPTIONS: CUSTOMER | ADMIN | DELIVERY EXECUTIVE */}
+                  <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
                     <button
                       type="button"
                       onClick={() => {
                         setLoginMode('subscriber');
                         setAdminCodeError('');
                       }}
-                      className={`py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
                         loginMode === 'subscriber'
                           ? 'bg-zinc-950 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
                       }`}
                     >
-                      Subscriber Login
+                      Customer
                     </button>
                     <button
                       type="button"
@@ -610,18 +643,43 @@ export default function Home() {
                         setLoginMode('admin');
                         setAuthStatusMessage('');
                       }}
-                      className={`py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
                         loginMode === 'admin'
                           ? 'bg-purple-900 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
                       }`}
                     >
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>Admin Login</span>
+                      <ShieldCheck className="w-3 h-3" />
+                      <span>Admin</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginMode('executive');
+                        setAuthStatusMessage('');
+                        setAdminCodeError('');
+                      }}
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                        loginMode === 'executive'
+                          ? 'bg-emerald-700 text-white shadow-xs'
+                          : 'text-zinc-600 hover:text-zinc-950'
+                      }`}
+                    >
+                      <Truck className="w-3 h-3" />
+                      <span>Delivery</span>
                     </button>
                   </div>
 
-                  {loginMode === 'admin' ? (
+                  {loginMode === 'executive' ? (
+                    <ExecutiveLoginForm
+                      compact
+                      onLoginSuccess={(exec) => {
+                        setAuthenticatedExecutive(exec);
+                        setShowLoginCard(false);
+                        setActiveTab('executive');
+                      }}
+                    />
+                  ) : loginMode === 'admin' ? (
                     <form onSubmit={handleAdminCodeLogin} className="space-y-3 pt-1">
                       <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-left">
                         <div className="text-[11px] font-black text-purple-950 uppercase tracking-wider">
@@ -955,7 +1013,63 @@ export default function Home() {
             </div>
 
             <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8">
-              <AdminDeliveryPortal onBackToApp={() => setActiveTab('dashboard')} />
+              <AdminDeliveryPortal
+                onBackToApp={() => setActiveTab('dashboard')}
+                onSwitchToCustomerLogin={() => {
+                  setLoginMode('subscriber');
+                  setShowLoginCard(true);
+                  setActiveTab('landing');
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 7. DELIVERY EXECUTIVE DASHBOARD (ISOLATED BY PERMANENT ACCESS CODE) */}
+        {activeTab === 'executive' && (
+          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-4 sm:pt-6 pb-20 sm:pb-12">
+            <div className="fixed inset-0 pointer-events-none z-0">
+              <img
+                src="/stuvvy-bg-img.jpeg?v=2"
+                alt="Stuvvy Background"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-white/40" />
+            </div>
+
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6">
+              {authenticatedExecutive ? (
+                <ExecutiveDashboard
+                  executive={authenticatedExecutive}
+                  onLogout={() => {
+                    setAuthenticatedExecutive(null);
+                    setActiveTab('landing');
+                  }}
+                  onSessionExpired={() => {
+                    setAuthenticatedExecutive(null);
+                    setLoginMode('executive');
+                    setShowLoginCard(true);
+                    setActiveTab('landing');
+                  }}
+                />
+              ) : (
+                <div className="min-h-[75vh] flex items-center justify-center p-4">
+                  <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-4">
+                    <h2 className="text-xl font-black font-heading text-zinc-950 text-center">
+                      Delivery Executive Login
+                    </h2>
+                    <ExecutiveLoginForm
+                      onLoginSuccess={(exec) => setAuthenticatedExecutive(exec)}
+                      onSwitchToCustomer={() => {
+                        setLoginMode('subscriber');
+                        setShowLoginCard(true);
+                        setActiveTab('landing');
+                      }}
+                      onSwitchToAdmin={() => setActiveTab('admin')}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

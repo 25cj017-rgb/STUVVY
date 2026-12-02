@@ -4,8 +4,8 @@ import React from 'react';
 import { Utensils, Sparkles, User, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 interface MobileBottomNavProps {
-  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin';
-  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin') => void;
+  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive';
+  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive') => void;
   cartCount: number;
   onOpenCart?: () => void;
   isAdminMode?: boolean;
@@ -18,6 +18,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   onOpenCart,
   isAdminMode = false
 }) => {
+  if (activeTab === 'executive') return null;
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-2xl border-t border-zinc-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] px-2 py-1.5 select-none">
       <div className="max-w-md mx-auto grid grid-cols-4 items-center gap-1">

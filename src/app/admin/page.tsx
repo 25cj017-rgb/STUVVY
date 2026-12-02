@@ -20,7 +20,10 @@ export default function AdminPage() {
       </div>
 
       <div className="relative z-10 py-6 sm:py-8">
-        <AdminDeliveryPortal onBackToApp={() => router.push('/')} />
+        <AdminDeliveryPortal
+          onBackToApp={() => router.push('/')}
+          onSwitchToCustomerLogin={() => router.push('/')}
+        />
       </div>
     </main>
   );
