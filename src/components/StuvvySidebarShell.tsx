@@ -61,7 +61,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       </svg>
 
       {/* TOP LOGO & NAVIGATION */}
-      <div className="relative z-10 p-4 space-y-5">
+      <div className="relative z-10 p-4 space-y-5 flex-1 overflow-y-auto min-h-0">
         {/* Existing Stuvvy Logo Preserved Unchanged */}
         <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/15">
           <div
@@ -144,7 +144,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       </div>
 
       {/* BOTTOM MOTTO & ACTION */}
-      <div className="relative z-10 p-4 space-y-3 border-t border-white/15 bg-[#0F3F1E]/60">
+      <div className="relative z-10 p-4 space-y-3 border-t border-white/15 bg-[#0F3F1E]/75 shrink-0">
         {bottomAction}
         <div className="pt-1 text-left">
           <p className="font-heading italic text-sm leading-snug text-[#EAF7EE]">
@@ -157,9 +157,9 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF8F4] text-[#181A18] flex flex-col lg:flex-row">
-      {/* DESKTOP FIXED FOREST-GREEN SIDEBAR */}
-      <aside className="hidden lg:block w-60 xl:w-64 shrink-0 lg:sticky lg:top-0 lg:h-screen shadow-sm z-30">
+    <div className="min-h-screen w-full bg-[#FAF8F4] text-[#181A18]">
+      {/* DESKTOP FIXED FULL-HEIGHT FOREST-GREEN SIDEBAR */}
+      <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 xl:w-64 h-screen shadow-md z-40">
         {renderSidebarContent(false)}
       </aside>
 
@@ -176,8 +176,8 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
         </div>
       )}
 
-      {/* RIGHT CONTENT CANVAS */}
-      <div className="flex-1 min-w-0 flex flex-col bg-[#FAF8F4]">
+      {/* RIGHT CONTENT CANVAS OFFSET BY FIXED SIDEBAR WIDTH */}
+      <div className="min-h-screen w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#FAF8F4]">
         {/* CLEAN TOP BAR */}
         {(headerTitle || topRightActions) && (
           <header className="sticky top-0 z-20 bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#EAE6DF] px-4 sm:px-6 lg:px-8 py-3.5">

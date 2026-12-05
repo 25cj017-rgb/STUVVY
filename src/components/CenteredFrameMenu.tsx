@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { 
+import {
   ChevronRight, Plus, Minus, Star, Sparkles, UtensilsCrossed, Lock, Phone, UserCheck, ArrowRight, ShoppingBag, Calendar, CheckCircle2, Clock, CalendarDays
 } from 'lucide-react';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
@@ -192,10 +192,10 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
 
     // 2. Fallback to day of week from Week 1 (nov9-15) for dates before Nov 9 (e.g. Nov 5-8):
     const week1Fallback = items.filter(i => {
-      const isWeek1 = i.id.startsWith('nov9-') || i.id.startsWith('nov10-') || 
-                      i.id.startsWith('nov11-') || i.id.startsWith('nov12-') || 
-                      i.id.startsWith('nov13-') || i.id.startsWith('nov14-') || 
-                      i.id.startsWith('nov15-');
+      const isWeek1 = i.id.startsWith('nov9-') || i.id.startsWith('nov10-') ||
+        i.id.startsWith('nov11-') || i.id.startsWith('nov12-') ||
+        i.id.startsWith('nov13-') || i.id.startsWith('nov14-') ||
+        i.id.startsWith('nov15-');
       return isWeek1 && i.days.includes(dow);
     });
 
@@ -252,21 +252,11 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen text-zinc-950 relative flex flex-col font-sans select-none">
-      
-      {/* STUVVY CUSTOM BACKGROUND IMAGE */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <img
-          src="/stuvvy-bg-img.jpeg?v=2"
-          alt="Stuvvy Background"
-          className="w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-white/40" />
-      </div>
+    <div className="w-full text-zinc-950 relative flex flex-col font-sans select-none">
 
-      {/* MAIN SINGLE MENU CONTAINER (FULL FIT MAX-W-7XL) */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8 py-6 sm:py-8 pb-32 sm:pb-36 flex-1 flex flex-col gap-6">
-        
+      {/* MAIN SINGLE MENU CONTAINER (CLEAN WARM CREAM CANVAS) */}
+      <div className="relative z-10 w-full flex-1 flex flex-col gap-6 pb-20 sm:pb-12">
+
         {/* FULL 4-WEEK MONTH CALENDAR SELECTOR BAR */}
         {showWeekBar && (
           <div className="space-y-3">
@@ -296,55 +286,50 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               <button
                 onClick={() => setSelectedWeekFilter('all')}
-                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedWeekFilter === 'all'
+                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${selectedWeekFilter === 'all'
                     ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                  }`}
               >
                 All Weeks
               </button>
 
               <button
                 onClick={() => handleJumpToWeek(1)}
-                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedWeekFilter === 1
+                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${selectedWeekFilter === 1
                     ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                  }`}
               >
                 Week 1
               </button>
 
               <button
                 onClick={() => handleJumpToWeek(2)}
-                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedWeekFilter === 2
+                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${selectedWeekFilter === 2
                     ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                  }`}
               >
                 Week 2
               </button>
 
               <button
                 onClick={() => handleJumpToWeek(3)}
-                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedWeekFilter === 3
+                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${selectedWeekFilter === 3
                     ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                  }`}
               >
                 Week 3
               </button>
 
               <button
                 onClick={() => handleJumpToWeek(4)}
-                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
-                  selectedWeekFilter === 4
+                className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${selectedWeekFilter === 4
                     ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                  }`}
               >
                 Week 4
               </button>
@@ -359,15 +344,14 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                   <button
                     key={dayItem.offsetDays}
                     onClick={() => handleSelectOffset(dayItem.offsetDays)}
-                    className={`min-w-[110px] py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex flex-col items-center gap-1 cursor-pointer whitespace-nowrap relative shrink-0 ${
-                      isSelected
+                    className={`min-w-[110px] py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex flex-col items-center gap-1 cursor-pointer whitespace-nowrap relative shrink-0 ${isSelected
                         ? 'bg-[#134E26] text-white shadow-md scale-[1.02]'
                         : dayItem.isLocked
-                        ? 'text-zinc-400 hover:text-zinc-700 bg-zinc-50 border border-zinc-200/60'
-                        : dayItem.isWithinSubscription
-                        ? 'text-[#102A18] bg-[#EAF7EE] border border-[#C9E7D2] hover:bg-[#DCF1E3]'
-                        : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 bg-white border border-[#EAE6DF]'
-                    }`}
+                          ? 'text-zinc-400 hover:text-zinc-700 bg-zinc-50 border border-zinc-200/60'
+                          : dayItem.isWithinSubscription
+                            ? 'text-[#102A18] bg-[#EAF7EE] border border-[#C9E7D2] hover:bg-[#DCF1E3]'
+                            : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 bg-white border border-[#EAE6DF]'
+                      }`}
                   >
                     <div className="flex items-center gap-1">
                       <span className="text-[10px] uppercase font-bold tracking-wider">
@@ -384,15 +368,14 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
 
                     <span className="text-xs font-black">{dayItem.dateStr}</span>
 
-                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.2 rounded-md ${
-                      isSelected
+                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.2 rounded-md ${isSelected
                         ? 'bg-white/20 text-white'
                         : dayItem.isLocked
-                        ? 'bg-zinc-200/70 text-zinc-500'
-                        : dayItem.isWithinSubscription
-                        ? 'bg-[#134E26] text-white'
-                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    }`}>
+                          ? 'bg-zinc-200/70 text-zinc-500'
+                          : dayItem.isWithinSubscription
+                            ? 'bg-[#134E26] text-white'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      }`}>
                       {dayItem.isLocked ? 'Locked' : dayItem.isWithinSubscription ? 'Subscribed' : 'Available'}
                     </span>
                   </button>
@@ -402,29 +385,17 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
           </div>
         )}
 
-        {/* HEADER SECTION WITH TITLE & STAMP BADGE */}
+        {/* HEADER SECTION */}
         <div className="flex items-start justify-between gap-4 border-b border-[#EAE6DF] pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950 tracking-tight">
+              <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-black text-zinc-950 tracking-tight">
                 {activeDayOfWeek === 'Sun' ? 'Sunday Royal Non-Veg Feast' : `${activeDayInfo.fullDayName} Home Meal Menu`}
               </h1>
             </div>
             <p className="text-xs text-zinc-500 font-medium mt-1">
               {activeDayInfo.dateStr} • Week {activeDayInfo.weekNumber} Schedule • Prepared fresh daily in our certified kitchen.
             </p>
-          </div>
-
-          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3 shadow-xs shrink-0 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-black">
-              🍲
-            </div>
-            <div className="text-right">
-              <div className="text-[10px] font-extrabold uppercase text-zinc-400">Meals Today</div>
-              <div className="text-sm font-black text-zinc-950">
-                {activeDayInfo.isLocked ? 'Locked' : `${currentItems.length} Dishes`}
-              </div>
-            </div>
           </div>
         </div>
 
@@ -541,7 +512,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                   key={item.id}
                   className="bg-white border border-[#EAE6DF] rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex gap-4 items-start relative group"
                 >
-                  <div 
+                  <div
                     onClick={() => onSelectItemDetails(item)}
                     className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-zinc-100 shrink-0 cursor-pointer border border-zinc-100 relative"
                   >
@@ -566,7 +537,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                     </div>
 
                     <div className="flex items-start justify-between gap-2">
-                      <h4 
+                      <h4
                         onClick={() => onSelectItemDetails(item)}
                         className="font-black text-sm sm:text-base text-zinc-950 hover:text-orange-600 transition-colors cursor-pointer line-clamp-2 leading-snug"
                       >

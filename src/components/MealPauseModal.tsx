@@ -160,7 +160,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     return calculateExtendedEndDate(baseEnd, remainingPausedCount);
   }, [pauseState, customer.endDate, selectedUnpauseDates.length]);
 
-  if (!isOpen) return null;
+  // Navigation & interaction handlers (placed before conditional return only after all hooks)
 
   // Navigate calendar month
   const handlePrevMonth = () => {
@@ -365,6 +365,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
 
     return days;
   }, [viewYear, viewMonth, today, startDate, currentEndDate, activePausedDatesSet, selectedDates, selectedUnpauseDates, pausedDetailsMap]);
+
+  if (!isOpen) return null;
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',

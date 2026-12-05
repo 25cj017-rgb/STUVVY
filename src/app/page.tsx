@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from '../components/Navbar';
 import { PricingSection, SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from '../components/PricingSection';
 import { CheckoutFlow } from '../components/CheckoutFlow';
-import { AccountDashboard } from '../components/AccountDashboard';
+import { AccountDashboard, AccountSubScreen } from '../components/AccountDashboard';
 import { CenteredFrameMenu } from '../components/CenteredFrameMenu';
 import { PlanMenuModal } from '../components/PlanMenuModal';
 import { AdminContactModal } from '../components/AdminContactModal';
@@ -18,7 +18,7 @@ import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -51,6 +51,9 @@ export default function Home() {
   const [adminCodeError, setAdminCodeError] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [checkoutMode, setCheckoutMode] = useState<'subscription' | 'cart'>('subscription');
+  const [customerSubScreen, setCustomerSubScreen] = useState<AccountSubScreen>('menu');
+  const [accountNavTick, setAccountNavTick] = useState(0);
+  const [openPauseModalTick, setOpenPauseModalTick] = useState(0);
   const [user, setUser] = useState<UserProfile>(INITIAL_USER);
   const [selectedPlan, setSelectedPlan] = useState<PlanOption>(SUBSCRIPTION_PLANS[1]); // Weekly by default
   const [selectedDays, setSelectedDays] = useState<number>(7);
@@ -102,14 +105,14 @@ export default function Home() {
           setAuthenticatedExecutive(data.executive);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     try {
       const savedUser = localStorage.getItem('stuvvy_user');
       if (savedUser) {
         setUser(JSON.parse(savedUser));
       }
-    } catch {}
+    } catch { }
 
     // Check promotional popup session dismissal
     try {
@@ -120,7 +123,7 @@ export default function Home() {
         }, 1200);
         // Note: timer runs once on load
       }
-    } catch {}
+    } catch { }
 
     // Load customer database directly from customers.csv via API for validation
     fetch('/api/customers')
@@ -239,7 +242,7 @@ export default function Home() {
       } else {
         sessionStorage.setItem('stuvvy_tab', activeTab);
       }
-    } catch {}
+    } catch { }
   }, [activeTab]);
 
   // Touch/Click anywhere on landing page to reveal login card
@@ -251,7 +254,7 @@ export default function Home() {
 
   const handleVerifyAndStart = () => {
     const authResult = validateCustomerLogin(fullName, mobileNumber, dob);
-    
+
     if (!authResult.isValid) {
       setAuthStatusMessage(authResult.message || 'Invalid login details.');
       return;
@@ -263,7 +266,7 @@ export default function Home() {
       setIsVerifying(false);
       setIsSuccess(true);
       setIsGuestUser(false); // Full subscriber mode
-      
+
       setTimeout(() => {
         const custAddrs = authResult.customer?.addresses && authResult.customer.addresses.length > 0
           ? authResult.customer.addresses
@@ -299,7 +302,7 @@ export default function Home() {
         // If customer has a pre-assigned plan in CSV, automatically initialize selectedPlan
         if (authResult.customer?.plan) {
           const normPlan = authResult.customer.plan.toLowerCase().trim();
-          const matchedPlan = SUBSCRIPTION_PLANS.find(p => 
+          const matchedPlan = SUBSCRIPTION_PLANS.find(p =>
             p.id === normPlan || normPlan.includes(p.id) || p.name.toLowerCase().includes(normPlan)
           );
           if (matchedPlan) {
@@ -314,7 +317,7 @@ export default function Home() {
 
         try {
           localStorage.setItem('stuvvy_user', JSON.stringify(updatedUser));
-        } catch {}
+        } catch { }
 
         if (claim3Plus1Pending) {
           setClaim3Plus1Pending(false);
@@ -335,7 +338,7 @@ export default function Home() {
   const handleClaim3Plus1 = () => {
     try {
       sessionStorage.setItem(STUVVY_3_PLUS_1_CONFIG.popupDismissKey, 'true');
-    } catch {}
+    } catch { }
     setShow3Plus1Popup(false);
 
     // If guest or not verified, guide through login/registration first
@@ -358,7 +361,7 @@ export default function Home() {
     setIsGuestUser(true);
     try {
       localStorage.removeItem('stuvvy_user');
-    } catch {}
+    } catch { }
     setUser({
       ...INITIAL_USER,
       fullName: 'Guest Explorer',
@@ -452,7 +455,7 @@ export default function Home() {
     setAuthStatusMessage('');
     try {
       localStorage.removeItem('stuvvy_user');
-    } catch {}
+    } catch { }
     setUser({
       ...INITIAL_USER,
       fullName: 'Guest Explorer',
@@ -480,11 +483,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
-      
+
       {/* NAVBAR PRESENT IN EXECUTIVE VIEW */}
       {activeTab === 'executive' && (
-        <Navbar 
-          activeTab={activeTab} 
+        <Navbar
+          activeTab={activeTab}
           setActiveTab={(tab) => {
             if (tab === 'landing') {
               setShowLoginCard(false);
@@ -499,7 +502,7 @@ export default function Home() {
           isGuestUser={isGuestUser}
           executiveName={authenticatedExecutive?.name}
           onExecutiveLogout={() => {
-            fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => {});
+            fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => { });
             setAuthenticatedExecutive(null);
             setActiveTab('landing');
           }}
@@ -517,12 +520,12 @@ export default function Home() {
       )}
 
       <main className="flex-1 flex flex-col relative">
-        
+
         {/* ========================================================= */}
         {/* VIEW 1: LANDING PAGE WITH LOGIN CARD & HERO AFFORDANCE */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div 
+          <div
             onClick={handleLandingScreenClick}
             className="w-screen h-screen bg-white relative flex items-center justify-center overflow-hidden select-none cursor-pointer"
           >
@@ -543,7 +546,7 @@ export default function Home() {
 
             {/* FLOATING HERO QUICK ACTIONS (SHOWN BEFORE LOGIN IS EXPANDED) */}
             {!showLoginCard && (
-              <div 
+              <div
                 onClick={(e) => e.stopPropagation()}
                 className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-3xl p-2.5 px-3.5"
               >
@@ -598,12 +601,12 @@ export default function Home() {
 
             {/* LOGIN CARD SLIDES SMOOTHLY IN ON RIGHT MIDDLE */}
             {showLoginCard && (
-              <div 
+              <div
                 onClick={(e) => e.stopPropagation()}
                 className="absolute right-4 sm:right-12 md:right-24 top-1/2 z-20 w-full max-w-[400px] px-2 sm:px-0 login-card-slide-in"
               >
                 <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[32px] p-6 sm:p-8 text-center space-y-4">
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="text-left">
                       <h2 className="text-2xl sm:text-3xl font-normal font-serif italic text-zinc-950 tracking-tight">
@@ -630,11 +633,10 @@ export default function Home() {
                         setLoginMode('subscriber');
                         setAdminCodeError('');
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
-                        loginMode === 'subscriber'
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${loginMode === 'subscriber'
                           ? 'bg-zinc-950 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
-                      }`}
+                        }`}
                     >
                       Customer
                     </button>
@@ -644,11 +646,10 @@ export default function Home() {
                         setLoginMode('admin');
                         setAuthStatusMessage('');
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                        loginMode === 'admin'
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${loginMode === 'admin'
                           ? 'bg-purple-900 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
-                      }`}
+                        }`}
                     >
                       <ShieldCheck className="w-3 h-3" />
                       <span>Admin</span>
@@ -660,11 +661,10 @@ export default function Home() {
                         setAuthStatusMessage('');
                         setAdminCodeError('');
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                        loginMode === 'executive'
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${loginMode === 'executive'
                           ? 'bg-emerald-700 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
-                      }`}
+                        }`}
                     >
                       <Truck className="w-3 h-3" />
                       <span>Delivery</span>
@@ -727,88 +727,88 @@ export default function Home() {
                     </form>
                   ) : (
                     <>
-                  {authStatusMessage && (
-                    <div className="py-2 px-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-black tracking-wider text-center animate-shake uppercase">
-                      {authStatusMessage}
-                    </div>
-                  )}
-
-                  <form 
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleVerifyAndStart();
-                    }} 
-                    className="space-y-3 pt-1"
-                  >
-                    <div>
-                      <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Enter your full name"
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                        MOBILE NUMBER
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        value={mobileNumber}
-                        onChange={(e) => setMobileNumber(e.target.value)}
-                        placeholder="MOBILE NO (e.g. 9344795832)"
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                        DATE OF BIRTH (YYYY/MM/DD)
-                      </label>
-                      <input
-                        type="text"
-                        value={dob}
-                        onChange={(e) => setDob(e.target.value)}
-                        placeholder="DOB (YYYY/MM/DD, optional if not in Form)"
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                      />
-                    </div>
-
-                    <div className="pt-2 space-y-2">
-                      {isSuccess ? (
-                        <div className="bg-emerald-600 text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-md animate-bounce">
-                          <CheckCircle2 className="w-4 h-4 text-white" />
-                          <span>Verified! Opening Menu...</span>
+                      {authStatusMessage && (
+                        <div className="py-2 px-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-black tracking-wider text-center animate-shake uppercase">
+                          {authStatusMessage}
                         </div>
-                      ) : (
-                        <button
-                          type="submit"
-                          disabled={isVerifying}
-                          className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
-                        >
-                          <LogIn className="w-4 h-4 text-orange-400" />
-                          <span>{isVerifying ? 'Verifying...' : 'Verify and Enter'}</span>
-                        </button>
                       )}
 
-                      {/* GUEST PERSPECTIVE SELECTION BUTTON */}
-                      <button
-                        type="button"
-                        onClick={handleContinueAsGuest}
-                        className="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold py-2.5 rounded-2xl text-xs border border-zinc-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleVerifyAndStart();
+                        }}
+                        className="space-y-3 pt-1"
                       >
-                        <Eye className="w-4 h-4 text-zinc-700" />
-                        <span>Continue as Guest (Preview Mon–Wed)</span>
-                      </button>
-                    </div>
-                  </form>
+                        <div>
+                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
+                            Full Name
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={fullName}
+                            onChange={(e) => setFullName(e.target.value)}
+                            placeholder="Enter your full name"
+                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
+                            MOBILE NUMBER
+                          </label>
+                          <input
+                            type="tel"
+                            required
+                            value={mobileNumber}
+                            onChange={(e) => setMobileNumber(e.target.value)}
+                            placeholder="MOBILE NO (e.g. 9344795832)"
+                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
+                            DATE OF BIRTH (YYYY/MM/DD)
+                          </label>
+                          <input
+                            type="text"
+                            value={dob}
+                            onChange={(e) => setDob(e.target.value)}
+                            placeholder="DOB (YYYY/MM/DD, optional if not in Form)"
+                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
+                          />
+                        </div>
+
+                        <div className="pt-2 space-y-2">
+                          {isSuccess ? (
+                            <div className="bg-emerald-600 text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-md animate-bounce">
+                              <CheckCircle2 className="w-4 h-4 text-white" />
+                              <span>Verified! Opening Menu...</span>
+                            </div>
+                          ) : (
+                            <button
+                              type="submit"
+                              disabled={isVerifying}
+                              className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
+                            >
+                              <LogIn className="w-4 h-4 text-orange-400" />
+                              <span>{isVerifying ? 'Verifying...' : 'Verify and Enter'}</span>
+                            </button>
+                          )}
+
+                          {/* GUEST PERSPECTIVE SELECTION BUTTON */}
+                          <button
+                            type="button"
+                            onClick={handleContinueAsGuest}
+                            className="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold py-2.5 rounded-2xl text-xs border border-zinc-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Eye className="w-4 h-4 text-zinc-700" />
+                            <span>Continue as Guest (Preview Mon–Wed)</span>
+                          </button>
+                        </div>
+                      </form>
                     </>
                   )}
 
@@ -840,17 +840,46 @@ export default function Home() {
               { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
               { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
               { id: 'meal-pause', label: 'Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
+              { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
+              { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
             ]}
-            activeId={activeTab}
+            activeId={
+              activeTab === 'dashboard'
+                ? customerSubScreen === 'stuvvy-cards'
+                  ? 'stuvvy-card'
+                  : customerSubScreen === 'calendar-schedule'
+                    ? 'meal-pause'
+                    : customerSubScreen === 'delivery-logs'
+                      ? 'delivery-logs'
+                      : customerSubScreen === 'subscription-logs'
+                        ? 'subscription-logs'
+                        : 'dashboard'
+                : activeTab
+            }
             onSelect={(id) => {
               if (id === 'landing') {
                 setShowLoginCard(false);
                 setActiveTab('landing');
+              } else if (id === 'dashboard') {
+                setCustomerSubScreen('menu');
+                setAccountNavTick((t) => t + 1);
+                setActiveTab('dashboard');
               } else if (id === 'stuvvy-card') {
-                if (typeof window !== 'undefined') window.location.hash = '#stuvvy-cards';
+                setCustomerSubScreen('stuvvy-cards');
+                setAccountNavTick((t) => t + 1);
                 setActiveTab('dashboard');
               } else if (id === 'meal-pause') {
-                if (typeof window !== 'undefined') window.location.hash = '#calendar';
+                setCustomerSubScreen('calendar-schedule');
+                setAccountNavTick((t) => t + 1);
+                setOpenPauseModalTick((t) => t + 1);
+                setActiveTab('dashboard');
+              } else if (id === 'delivery-logs') {
+                setCustomerSubScreen('delivery-logs');
+                setAccountNavTick((t) => t + 1);
+                setActiveTab('dashboard');
+              } else if (id === 'subscription-logs') {
+                setCustomerSubScreen('subscription-logs');
+                setAccountNavTick((t) => t + 1);
                 setActiveTab('dashboard');
               } else {
                 setActiveTab(id as any);
@@ -861,10 +890,10 @@ export default function Home() {
               activeTab === 'discover'
                 ? 'Daily Rotating Menu'
                 : activeTab === 'plans'
-                ? 'Subscription Plans'
-                : activeTab === 'checkout'
-                ? 'Confirm Your Order'
-                : 'My Stuvvy Account'
+                  ? 'Subscription Plans'
+                  : activeTab === 'checkout'
+                    ? 'Confirm Your Order'
+                    : 'My Stuvvy Account'
             }
             headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
             onLogoClick={() => {
@@ -1047,7 +1076,7 @@ export default function Home() {
                       };
                       try {
                         localStorage.setItem('stuvvy_user', JSON.stringify(updated));
-                      } catch {}
+                      } catch { }
                       return updated;
                     });
                     setActiveTab('dashboard');
@@ -1074,6 +1103,10 @@ export default function Home() {
                     setActiveTab('landing');
                   }}
                   isGuestUser={isGuestUser && (!user?.fullName || user.fullName.toLowerCase() === 'guest explorer')}
+                  requestedScreen={customerSubScreen}
+                  navigationTick={accountNavTick}
+                  openPauseModalTick={openPauseModalTick}
+                  onActiveScreenChange={(s) => setCustomerSubScreen(s)}
                 />
               </div>
             )}
@@ -1165,23 +1198,23 @@ export default function Home() {
             <p>© 2026 Stuvvy Food Platform Inc. All rights reserved.</p>
 
             <div className="flex items-center gap-4 text-zinc-500 font-bold">
-              <button 
+              <button
                 onClick={() => {
                   setShowLoginCard(false);
                   setActiveTab('landing');
-                }} 
+                }}
                 className="hover:text-zinc-900 cursor-pointer"
               >
                 Landing
               </button>
-              <button 
-                onClick={() => setActiveTab('discover')} 
+              <button
+                onClick={() => setActiveTab('discover')}
                 className="hover:text-zinc-900 cursor-pointer"
               >
                 Menu
               </button>
-              <button 
-                onClick={() => setActiveTab('dashboard')} 
+              <button
+                onClick={() => setActiveTab('dashboard')}
                 className="hover:text-zinc-900 cursor-pointer"
               >
                 Account
@@ -1191,13 +1224,13 @@ export default function Home() {
         </footer>
       )}
 
-      {/* STUVVY 3+1 MEAL PASS PROMOTIONAL POPUP (PURE BLACK & WHITE LAUNCH MODAL) */}
+      {/* STUVVY 3+1 MEAL PASS PROMOTIONAL POPUP (HIDDEN IN ADMIN/EXECUTIVE PORTALS) */}
       <Stuvvy3Plus1Popup
-        isOpen={show3Plus1Popup}
+        isOpen={show3Plus1Popup && activeTab !== 'admin' && activeTab !== 'executive'}
         onClose={() => {
           try {
             sessionStorage.setItem(STUVVY_3_PLUS_1_CONFIG.popupDismissKey, 'true');
-          } catch {}
+          } catch { }
           setShow3Plus1Popup(false);
         }}
         onClaimPass={handleClaim3Plus1}

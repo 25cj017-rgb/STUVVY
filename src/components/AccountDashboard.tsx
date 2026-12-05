@@ -12,13 +12,15 @@ import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, getPlanDurationDays } from '../utils/subscriptionUtils';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { getFreeMonthStatus } from '../config/subscriptionConfig';
-import { 
-  User, Calendar, CreditCard, MapPin, PauseCircle, PlayCircle, 
-  RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle, 
+import {
+  User, Calendar, CreditCard, MapPin, PauseCircle, PlayCircle,
+  RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle,
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
   Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History
 } from 'lucide-react';
+
+export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support';
 
 interface AccountDashboardProps {
   activePlan: PlanOption | null;
@@ -28,20 +30,30 @@ interface AccountDashboardProps {
   onLogout?: () => void;
   onOpenLoginModal?: () => void;
   isGuestUser?: boolean;
+  requestedScreen?: AccountSubScreen;
+  navigationTick?: number;
+  openPauseModalTick?: number;
+  onActiveScreenChange?: (screen: AccountSubScreen) => void;
 }
 
-type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support';
-
-export const AccountDashboard: React.FC<AccountDashboardProps> = ({ 
-  activePlan, 
+export const AccountDashboard: React.FC<AccountDashboardProps> = ({
+  activePlan,
   onNavigateToPlans,
   savedCalendar,
   user,
   onLogout,
   onOpenLoginModal,
-  isGuestUser = false
+  isGuestUser = false,
+  requestedScreen,
+  navigationTick = 0,
+  openPauseModalTick = 0,
+  onActiveScreenChange
 }) => {
-  const [activeScreen, setActiveScreen] = useState<AccountSubScreen>('menu');
+  const [activeScreen, _setActiveScreen] = useState<AccountSubScreen>(requestedScreen || 'menu');
+  const setActiveScreen = (screen: AccountSubScreen) => {
+    _setActiveScreen(screen);
+    onActiveScreenChange?.(screen);
+  };
   const [isPaused, setIsPaused] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
 
@@ -206,7 +218,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 );
               }
             }
-          } catch {}
+          } catch { }
 
           const merged = new Map<string, DeliveryLogItem>();
           for (const l of serverLogs) merged.set(l.id, l);
@@ -236,7 +248,22 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     fetchCustomerPauses(user?.mobileNumber || currentUser?.mobileNumber);
   }, [user?.mobileNumber, currentUser?.mobileNumber]);
 
-  // Hash change detection (e.g. from navbar "Stuvvy Card" button)
+  // Sync requested screen from left sidebar / parent props reliably
+  useEffect(() => {
+    if (requestedScreen) {
+      _setActiveScreen(requestedScreen);
+    }
+  }, [requestedScreen, navigationTick]);
+
+  // Open Meal Pause Calendar Modal when user triggers Meal Pause from left sidebar
+  useEffect(() => {
+    if (openPauseModalTick > 0) {
+      _setActiveScreen('calendar-schedule');
+      setShowMealPauseModal(true);
+    }
+  }, [openPauseModalTick]);
+
+  // Hash change detection (fallback)
   useEffect(() => {
     const handleHash = () => {
       if (typeof window !== 'undefined') {
@@ -247,30 +274,62 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           setActiveScreen('subscription-logs');
         } else if (hash.includes('log') || hash.includes('order')) {
           setActiveScreen('delivery-logs');
-        } else if (hash.includes('calendar') || hash.includes('schedule')) {
+        } else if (hash.includes('calendar') || hash.includes('schedule') || hash.includes('pause')) {
           setActiveScreen('calendar-schedule');
         }
       }
     };
 
-    handleHash();
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
-  const isVerifiedSubscriber = 
-    !isGuestUser && 
-    !!user?.fullName && 
-    user.fullName.toLowerCase() !== 'guest explorer' && 
+  const isVerifiedSubscriber =
+    !isGuestUser &&
+    !!user?.fullName &&
+    user.fullName.toLowerCase() !== 'guest explorer' &&
     user.fullName.trim() !== '';
 
   // =========================================================================
   // 1. GUEST EXPLORER VIEW (WHEN USER HAS NOT LOGGED IN OR IS EXPLORING)
   // =========================================================================
   if (!isVerifiedSubscriber) {
+    const requestedFeatureLabel =
+      activeScreen === 'stuvvy-cards'
+        ? 'Digital Stuvvy Card & Loyalty Stars'
+        : activeScreen === 'calendar-schedule'
+          ? 'Meal Pause & Subscription Extension'
+          : activeScreen === 'delivery-logs'
+            ? 'Live Order & Delivery Logs'
+            : activeScreen === 'subscription-logs'
+              ? 'Subscription History'
+              : null;
+
     return (
-      <div className="py-6 sm:py-8 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8 space-y-6 select-none">
-        
+      <div className="py-4 sm:py-6 w-full space-y-6 select-none">
+        {requestedFeatureLabel && (
+          <div className="bg-[#FFF4E6] border border-[#FADCB9] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-left">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#B44F06]">
+                Subscriber Feature
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-[#181A18] mt-0.5">
+                Sign in with your registered subscriber phone &amp; name to access <strong>{requestedFeatureLabel}</strong>.
+              </p>
+            </div>
+            {onOpenLoginModal && (
+              <button
+                type="button"
+                onClick={onOpenLoginModal}
+                className="bg-[#EA7317] hover:bg-[#D56510] text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-center"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Subscriber Log In</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {/* GUEST PROFILE HEADER */}
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#EAE6DF] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
@@ -445,11 +504,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Extract Initials (e.g. "Yamuna J N" -> "Y J N")
   const initials = currentUser.fullName
     ? currentUser.fullName
-        .trim()
-        .split(/\s+/)
-        .map(w => w[0]?.toUpperCase())
-        .filter(Boolean)
-        .join(' ')
+      .trim()
+      .split(/\s+/)
+      .map(w => w[0]?.toUpperCase())
+      .filter(Boolean)
+      .join(' ')
     : 'Y';
 
   const handleTogglePause = () => {
@@ -531,8 +590,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   }, [currentUser.startDate, currentPlan.defaultDays, deliveryLogs]);
 
   return (
-    <div className="py-6 sm:py-8 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8 space-y-6 select-none font-sans">
-      
+    <div className="w-full space-y-6 select-none font-sans">
+
       {/* ========================================================================= */}
       {/* 1. TOP PROFILE CARD (CLEAN VERTICAL HIERARCHY, MOBILE RESPONSIVE)         */}
       {/* ========================================================================= */}
@@ -659,11 +718,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             setStatusMessage(`Delivery location switched to Location ${idx + 1}`);
                             setTimeout(() => setStatusMessage(''), 3000);
                           }}
-                          className={`text-xs p-2.5 sm:px-3 sm:py-1.5 rounded-xl border font-bold transition-all cursor-pointer flex items-start sm:items-center gap-2 text-left w-full sm:w-auto ${
-                            isSelected
+                          className={`text-xs p-2.5 sm:px-3 sm:py-1.5 rounded-xl border font-bold transition-all cursor-pointer flex items-start sm:items-center gap-2 text-left w-full sm:w-auto ${isSelected
                               ? 'bg-orange-500 text-white border-orange-500 shadow-xs'
                               : 'bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200'
-                          }`}
+                            }`}
                         >
                           <span className="text-[10px] font-black uppercase shrink-0 mt-0.5 sm:mt-0">Loc {idx + 1}:</span>
                           <span className="break-words line-clamp-2 text-xs flex-1">{locAddr}</span>
@@ -719,7 +777,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             className="inline-flex items-center gap-2 text-xs font-black text-[#134E26] hover:text-[#134E26] bg-[#EAF7EE] hover:bg-[#DCF1E3] px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer border border-[#C9E7D2]"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-            <span>← Back to My Account</span>
+            <span>Back to My Account</span>
           </button>
 
           <div className="text-xs font-semibold text-zinc-400">
@@ -728,197 +786,82 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* 3. VERTICAL NAVIGATION MENU (CLEAN STACKED HEADINGS, NO STRAIGHT-LINE CRAM)*/}
-      {/* ========================================================================= */}
+      {/* 3. CLEAN ACCOUNT QUICK SUMMARY & ACTIONS (FULL DETAILS VIA SIDEBAR) */}
       {activeScreen === 'menu' && (
         <div className="space-y-4">
-          <div className="space-y-1 px-1 text-left">
-            <h2 className="text-xl font-black font-heading text-zinc-950 tracking-tight">
-              Account Services & Passes
-            </h2>
-            <p className="text-xs text-zinc-500 font-medium">
-              Select any option below to view pass details, live delivery logs, and plan settings.
-            </p>
-          </div>
-
-          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 sm:p-5 shadow-sm divide-y divide-zinc-100">
-            
-            {/* OPTION 1: STUVVY CARDS (SUBSCRIBER PASS & 12 STARS MERGED ON BACK) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
             <button
               type="button"
               onClick={() => setActiveScreen('stuvvy-cards')}
-              className="w-full py-4 px-3 sm:px-4 flex items-center justify-between text-left hover:bg-[#EAF7EE]/50 rounded-2xl transition-all group cursor-pointer"
+              className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#134E26] text-white flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform">
-                  <CreditCard className="w-6 h-6 text-[#D5F2DD]" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5 text-[#D5F2DD]" />
                 </div>
-                <div className="space-y-0.5">
-                  <div className="font-heading text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight leading-snug">
-                    Stuvvy Cards
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full border border-[#C9E7D2]">
-                      Subscriber Pass & 12 Stars
-                    </span>
-                    <span className="text-xs text-zinc-500 font-medium">
-                      Front & Back flip card with merged loyalty stars
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Stuvvy Card</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">Pass &amp; 12 Stars</div>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="hidden sm:inline-block text-xs font-bold text-zinc-400 group-hover:text-[#1A5D30]">
-                  View Pass
-                </span>
-                <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-[#134E26] group-hover:text-white flex items-center justify-center transition-colors">
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-white stroke-[2.5]" />
-                </div>
-              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#134E26] shrink-0" />
             </button>
 
-            {/* OPTION 2: MY ORDER & DELIVERY LOGS (NEW REQUIREMENT) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveScreen('calendar-schedule');
+                setShowMealPauseModal(true);
+              }}
+              className="bg-white border border-[#EAE6DF] hover:border-[#EA7317] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#FFF4E6] text-[#EA7317] border border-[#FADCB9] flex items-center justify-center shrink-0">
+                  <PauseCircle className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Meal Pause</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">
+                    {pauseState?.totalPausedDays ? `${pauseState.totalPausedDays}d Paused` : 'Pause / Unpause'}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#EA7317] shrink-0" />
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveScreen('delivery-logs')}
-              className="w-full py-4 px-3 sm:px-4 flex items-center justify-between text-left hover:bg-[#EAF7EE]/50 rounded-2xl transition-all group cursor-pointer"
+              className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform border border-blue-200">
-                  <Package className="w-6 h-6 text-blue-700" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] flex items-center justify-center shrink-0">
+                  <Package className="w-5 h-5" />
                 </div>
-                <div className="space-y-0.5">
-                  <div className="font-heading text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight leading-snug">
-                    My Order & Delivery Logs
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black uppercase bg-blue-100 text-blue-900 px-2 py-0.5 rounded-full border border-blue-200">
-                      Subscribed Dates Only
-                    </span>
-                    <span className="text-xs text-zinc-500 font-medium">
-                      Doorstep delivery records, timestamps & live receipts
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Delivery Logs</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">{deliveryLogs.length} Records</div>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="hidden sm:inline-block text-xs font-bold text-zinc-400 group-hover:text-[#1A5D30]">
-                  View Logs
-                </span>
-                <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-[#134E26] group-hover:text-white flex items-center justify-center transition-colors">
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-white stroke-[2.5]" />
-                </div>
-              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#134E26] shrink-0" />
             </button>
 
-            {/* OPTION 3: DELIVERY CALENDAR & PLAN SCHEDULE */}
-            <button
-              type="button"
-              onClick={() => setActiveScreen('calendar-schedule')}
-              className="w-full py-4 px-3 sm:px-4 flex items-center justify-between text-left hover:bg-[#EAF7EE]/50 rounded-2xl transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform border border-emerald-200">
-                  <Calendar className="w-6 h-6 text-emerald-700" />
-                </div>
-                <div className="space-y-0.5">
-                  <div className="font-heading text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight leading-snug">
-                    Delivery Calendar & Plan Schedule
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black uppercase bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                      {schedule.remainingDays} Days Active • 1st–30th Tracking
-                    </span>
-                    <span className="text-xs text-zinc-500 font-medium">
-                      Start & end dates, meal pause control & 30-day calendar
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="hidden sm:inline-block text-xs font-bold text-zinc-400 group-hover:text-[#1A5D30]">
-                  View Calendar
-                </span>
-                <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-[#134E26] group-hover:text-white flex items-center justify-center transition-colors">
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-white stroke-[2.5]" />
-                </div>
-              </div>
-            </button>
-
-            {/* OPTION 4: SUBSCRIPTION LOGS */}
-            <button
-              type="button"
-              onClick={() => setActiveScreen('subscription-logs')}
-              className="w-full py-4 px-3 sm:px-4 flex items-center justify-between text-left hover:bg-[#EAF7EE]/50 rounded-2xl transition-all group cursor-pointer"
-            >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform border border-amber-200">
-                  <FileText className="w-6 h-6 text-amber-700" />
-                </div>
-                <div className="space-y-0.5">
-                  <div className="font-heading text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight leading-snug">
-                    Subscription Logs
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black uppercase bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-200">
-                      {subscriptionLogs.length > 0 ? `${subscriptionLogs.length} Plans Recorded` : 'Current & Past Plans'}
-                    </span>
-                    <span className="text-xs text-zinc-500 font-medium">
-                      Start & end dates, duration, order status & payment records
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="hidden sm:inline-block text-xs font-bold text-zinc-400 group-hover:text-[#1A5D30]">
-                  View Logs
-                </span>
-                <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-[#134E26] group-hover:text-white flex items-center justify-center transition-colors">
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-white stroke-[2.5]" />
-                </div>
-              </div>
-            </button>
-
-            {/* OPTION 5: KITCHEN ADMIN & HOTLINE HELP */}
             <button
               type="button"
               onClick={() => setActiveScreen('support')}
-              className="w-full py-4 px-3 sm:px-4 flex items-center justify-between text-left hover:bg-[#EAF7EE]/50 rounded-2xl transition-all group cursor-pointer"
+              className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform border border-blue-200">
-                  <Phone className="w-6 h-6 text-blue-700" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EEF5FF] text-[#1E56A0] border border-[#D4E4FC] flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5" />
                 </div>
-                <div className="space-y-0.5">
-                  <div className="font-heading text-xl sm:text-2xl font-bold text-zinc-950 tracking-tight leading-snug">
-                    Kitchen Admin & Hotline Help
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black uppercase bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full border border-blue-200">
-                      Direct Support
-                    </span>
-                    <span className="text-xs text-zinc-500 font-medium">
-                      Phone & WhatsApp hotline with kitchen manager
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Kitchen Hotline</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">+91 9344795832</div>
                 </div>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="hidden sm:inline-block text-xs font-bold text-zinc-400 group-hover:text-[#1A5D30]">
-                  Contact
-                </span>
-                <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-[#134E26] group-hover:text-white flex items-center justify-center transition-colors">
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-white stroke-[2.5]" />
-                </div>
-              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#134E26] shrink-0" />
             </button>
-
           </div>
         </div>
       )}
@@ -1045,15 +988,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 return (
                   <div
                     key={item.dayIndex}
-                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      isNotDelivered
+                    className={`p-4 rounded-2xl border transition-all text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isNotDelivered
                         ? 'bg-red-50/70 border-red-200'
                         : item.isToday
-                        ? 'bg-[#EAF7EE] border-[#C9E7D2] shadow-xs'
-                        : isDelivered
-                        ? 'bg-zinc-50/90 border-[#EAE6DF] hover:bg-zinc-100/70'
-                        : 'bg-white border-[#EAE6DF]'
-                    }`}
+                          ? 'bg-[#EAF7EE] border-[#C9E7D2] shadow-xs'
+                          : isDelivered
+                            ? 'bg-zinc-50/90 border-[#EAE6DF] hover:bg-zinc-100/70'
+                            : 'bg-white border-[#EAE6DF]'
+                      }`}
                   >
                     {/* LEFT: DAY NUMBER, DATE, DISH INFO */}
                     <div className="space-y-1">
@@ -1071,11 +1013,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         )}
                       </div>
 
-                      <div className={`text-sm font-black font-heading ${
-                        isDelivered
+                      <div className={`text-sm font-black font-heading ${isDelivered
                           ? 'line-through decoration-zinc-400 font-bold text-zinc-400'
                           : 'text-zinc-950'
-                      }`}>
+                        }`}>
                         {item.displayDate}
                       </div>
 
@@ -1130,15 +1071,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         return (
                           <div
                             key={session}
-                            className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg text-xs border transition-all ${
-                              isDelivered
+                            className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg text-xs border transition-all ${isDelivered
                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-950 font-bold'
                                 : isCanceled
-                                ? 'bg-red-50 border-red-200 text-red-950 font-bold'
-                                : isOut
-                                ? 'bg-[#EAF7EE] border-[#C9E7D2] text-[#102A18] font-bold'
-                                : 'bg-zinc-50 border-zinc-200 text-zinc-500 font-medium'
-                            }`}
+                                  ? 'bg-red-50 border-red-200 text-red-950 font-bold'
+                                  : isOut
+                                    ? 'bg-[#EAF7EE] border-[#C9E7D2] text-[#102A18] font-bold'
+                                    : 'bg-zinc-50 border-zinc-200 text-zinc-500 font-medium'
+                              }`}
                           >
                             <span className="text-[11px] font-extrabold uppercase tracking-wide">
                               {session}
@@ -1211,15 +1151,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span 
-                    className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-[#F2CAE2]"
-                    style={{
-                      background: '#F2CAE2',
-                      color: '#24044A'
-                    }}
+                  <span
+                    className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-[#C9E7D2] bg-[#EAF7EE] text-[#134E26]"
                   >
-                    {pauseState && pauseState.activePausedDates.length > 0 
-                      ? `MEAL PAUSED (${pauseState.activePausedDates.length} DAYS) • EXTENDED` 
+                    {pauseState && pauseState.activePausedDates.length > 0
+                      ? `MEAL PAUSED (${pauseState.activePausedDates.length} DAYS) • EXTENDED`
                       : `${schedule.status.toUpperCase()} & PAID`}
                   </span>
                   <span className="text-xs font-bold text-zinc-500">Daily Kitchen Priority</span>
@@ -1364,9 +1300,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 ...deliveryLogs.filter((l) => l.status === 'delivered').map((l) => l.date),
                 ...(currentUser.orderStatus?.toLowerCase().includes('delivered') && currentUser.startDate
                   ? [(() => {
-                      const d = parseDateFlexible(currentUser.startDate);
-                      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    })()]
+                    const d = parseDateFlexible(currentUser.startDate);
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                  })()]
                   : [])
               ])
             )}
@@ -1402,9 +1338,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       <div>
                         <div className="text-xs font-black font-heading text-[#102A18] flex items-center justify-between">
                           <span>{formatDisplayDate(parseDateFlexible(dateStr))}</span>
-                          <span className={`text-[9px] uppercase px-2 py-0.5 rounded-md font-mono font-bold ${
-                            isPausedByAdmin ? 'bg-amber-100 text-amber-900' : 'bg-purple-200 text-[#102A18]'
-                          }`}>
+                          <span className={`text-[9px] uppercase px-2 py-0.5 rounded-md font-mono font-bold ${isPausedByAdmin ? 'bg-amber-100 text-amber-900' : 'bg-purple-200 text-[#102A18]'
+                            }`}>
                             {isPausedByAdmin ? 'By Stuvvy Admin' : 'By You'}
                           </span>
                         </div>
@@ -1461,9 +1396,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     >
                       <div className="space-y-1 min-w-[200px]">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${
-                            isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'
-                          }`}>
+                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'
+                            }`}>
                             {evt.actionType.replace(/_/g, ' ')}
                           </span>
                           <span className="text-[10px] text-zinc-400 font-mono">
@@ -1595,13 +1529,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 return (
                   <div
                     key={index}
-                    className={`rounded-2xl p-5 sm:p-6 border transition-all ${
-                      isCurrent
+                    className={`rounded-2xl p-5 sm:p-6 border transition-all ${isCurrent
                         ? 'bg-[#EAF7EE]/40 border-[#C9E7D2] shadow-xs'
                         : entry.isClosed
-                        ? 'bg-zinc-50 border-[#EAE6DF]'
-                        : 'bg-white border-zinc-200'
-                    }`}
+                          ? 'bg-zinc-50 border-[#EAE6DF]'
+                          : 'bg-white border-zinc-200'
+                      }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200/70">
                       <div className="space-y-1">
@@ -1771,7 +1704,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               value={adminNote}
               onChange={(e) => setAdminNote(e.target.value)}
               placeholder="e.g. Please add extra sambar tomorrow, or pause delivery on Friday..."
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-purple-600 resize-none"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-[#134E26] resize-none"
             />
 
             {requestSent ? (

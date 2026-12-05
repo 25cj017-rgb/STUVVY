@@ -34,14 +34,15 @@
   text-transform: none;
 }
 
-html, body {
-  overflow-x: hidden;
+html {
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   scroll-behavior: smooth;
 }
 
 body {
+  overflow-x: clip;
   background-color: #FAF8F4;
   color: var(--text-primary);
   font-family: var(--font-sans);
