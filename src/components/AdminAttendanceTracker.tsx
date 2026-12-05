@@ -268,17 +268,17 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. HEADER & DAILY ATTENDANCE SUMMARY METRICS */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-6 text-left">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-left">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 px-3 py-1 rounded-full border border-purple-200">
+              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
                 Delivery Executive Attendance
               </span>
               <span className="text-xs font-bold text-zinc-500">Live Shift Logs • IST</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
-              <UserCheck className="w-6 h-6 text-purple-700" />
+              <UserCheck className="w-6 h-6 text-[#134E26]" />
               <span>Delivery Team Attendance Tracker</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
@@ -288,7 +288,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
-              <Calendar className="w-3.5 h-3.5 text-purple-700" />
+              <Calendar className="w-3.5 h-3.5 text-[#134E26]" />
               <input
                 type="date"
                 value={selectedDate}
@@ -305,7 +305,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               }}
               className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-purple-700 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#134E26] ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
 
@@ -322,7 +322,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
         {/* METRIC CARDS FOR SELECTED DATE */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="p-4 rounded-2xl bg-zinc-50/80 border border-zinc-200/80">
+          <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
             <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
               Registered Team
             </div>
@@ -375,11 +375,11 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
       </div>
 
       {/* 2. MARK ATTENDANCE FORM (FOR DELIVERY EXECUTIVES) */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-5 text-left">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5 text-left">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
           <div>
             <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-purple-700" />
+              <Clock className="w-5 h-5 text-[#134E26]" />
               <span>Mark Daily Attendance</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -411,8 +411,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-purple-900 text-white border-purple-950 shadow-xs'
-                        : 'bg-zinc-50 hover:bg-purple-50 text-zinc-900 border-zinc-200'
+                        ? 'bg-[#134E26] text-white border-[#134E26] shadow-xs'
+                        : 'bg-zinc-50 hover:bg-[#EAF7EE] text-zinc-900 border-zinc-200'
                     }`}
                   >
                     <span
@@ -428,7 +428,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     />
                     <span>{ex.name}</span>
                     {todayRec?.checkInTime && (
-                      <span className={`text-[10px] font-mono ${isSelected ? 'text-purple-200' : 'text-zinc-400'}`}>
+                      <span className={`text-[10px] font-mono ${isSelected ? 'text-[#D5F2DD]' : 'text-zinc-400'}`}>
                         ({todayRec.checkInTime})
                       </span>
                     )}
@@ -450,7 +450,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execName}
               onChange={(e) => setExecName(e.target.value)}
               placeholder="e.g. Karthik / Vignesh"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
             />
           </div>
 
@@ -463,7 +463,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execMobile}
               onChange={(e) => setExecMobile(e.target.value)}
               placeholder="10-digit mobile (optional)"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
             />
           </div>
 
@@ -474,7 +474,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <select
               value={selectedShift}
               onChange={(e) => setSelectedShift(e.target.value as AttendanceShift)}
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white transition-all cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all cursor-pointer"
             >
               {SHIFTS.map((s) => (
                 <option key={s} value={s}>
@@ -493,7 +493,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execRoute}
               onChange={(e) => setExecRoute(e.target.value)}
               placeholder="e.g. Saravanampatti, RS Puram"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -507,7 +507,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             value={attendanceNote}
             onChange={(e) => setAttendanceNote(e.target.value)}
             placeholder="e.g. Picked up lunch boxes on time / Vehicle check done"
-            className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white transition-all"
+            className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
           />
         </div>
 
@@ -557,11 +557,11 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
       {/* 3. TODAY'S 1-TAP ROSTER CARDS */}
       {executives.length > 0 && (
-        <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4 text-left">
+        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
           <div className="flex items-center justify-between gap-2 flex-wrap border-b border-zinc-100 pb-3">
             <div>
               <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-                <Users className="w-5 h-5 text-purple-700" />
+                <Users className="w-5 h-5 text-[#134E26]" />
                 <span>Quick Attendance Roster for {selectedDate}</span>
               </h3>
               <p className="text-xs text-zinc-500">
@@ -579,7 +579,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="p-4 rounded-2xl border border-zinc-200/90 bg-zinc-50/50 space-y-3 flex flex-col justify-between"
+                  className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/50 space-y-3 flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -587,13 +587,13 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                       <div className="text-[11px] font-mono text-zinc-500 flex items-center gap-2 flex-wrap mt-0.5">
                         {ex.mobile && (
                           <span className="inline-flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-purple-700" />
+                            <Phone className="w-3 h-3 text-[#134E26]" />
                             +91 {ex.mobile}
                           </span>
                         )}
                         {ex.route && (
                           <span className="inline-flex items-center gap-1 font-sans text-zinc-600">
-                            <MapPin className="w-3 h-3 text-purple-700" />
+                            <MapPin className="w-3 h-3 text-[#134E26]" />
                             {ex.route}
                           </span>
                         )}
@@ -677,11 +677,11 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
       )}
 
       {/* 4. SAVED ATTENDANCE LOGS & ADMIN AUDIT TRAIL */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4 text-left">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
             <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-              <History className="w-5 h-5 text-purple-700" />
+              <History className="w-5 h-5 text-[#134E26]" />
               <span>Saved Attendance Logs (Admin View)</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -697,7 +697,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 onClick={() => setLogViewMode('records')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
                   logViewMode === 'records'
-                    ? 'bg-purple-900 text-white shadow-2xs'
+                    ? 'bg-[#134E26] text-white shadow-2xs'
                     : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
@@ -708,7 +708,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 onClick={() => setLogViewMode('timeline')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
                   logViewMode === 'timeline'
-                    ? 'bg-purple-900 text-white shadow-2xs'
+                    ? 'bg-[#134E26] text-white shadow-2xs'
                     : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
@@ -749,7 +749,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search attendance logs by executive name, mobile, route, or note..."
-              className="w-full pl-9 pr-8 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-purple-600 focus:bg-white text-zinc-950"
+              className="w-full pl-9 pr-8 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white text-zinc-950"
             />
             {searchQuery && (
               <button
@@ -771,7 +771,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                   onClick={() => setStatusFilter(st)}
                   className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase cursor-pointer transition-all border ${
                     statusFilter === st
-                      ? 'bg-purple-900 text-white border-purple-950'
+                      ? 'bg-[#134E26] text-white border-[#134E26]'
                       : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'
                   }`}
                 >
@@ -800,7 +800,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 return (
                   <div
                     key={rec.id}
-                    className="p-4 rounded-2xl border border-zinc-200/90 bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                    className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
                   >
                     {/* Date & Name */}
                     <div className="space-y-1 min-w-[200px]">
@@ -827,7 +827,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                             ? 'Half Day'
                             : 'Absent / Leave'}
                         </span>
-                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200">
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]">
                           {rec.loggedBy === 'admin' ? 'Logged by Admin' : 'Logged by Executive'}
                         </span>
                       </div>
@@ -870,8 +870,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     {/* Route & Note */}
                     <div className="flex-1 text-zinc-600 space-y-0.5">
                       {rec.route && (
-                        <div className="text-[11px] font-bold text-purple-900 flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-purple-700 shrink-0" />
+                        <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#134E26] shrink-0" />
                           <span>{rec.route}</span>
                         </div>
                       )}
@@ -923,7 +923,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             {filteredEvents.map((evt) => (
               <div
                 key={evt.id}
-                className="p-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span
@@ -946,7 +946,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                   <span className="text-[10px] bg-white border border-zinc-200 px-2 py-0.5 rounded-md font-bold text-zinc-700">
                     {evt.shift}
                   </span>
-                  <span className="text-[9px] bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-full font-black uppercase">
+                  <span className="text-[9px] bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full font-black uppercase">
                     {evt.loggedBy === 'admin' ? 'By Admin' : 'By Executive'}
                   </span>
                 </div>

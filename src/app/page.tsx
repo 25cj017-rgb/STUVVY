@@ -14,10 +14,11 @@ import { Stuvvy3Plus1Popup } from '../components/Stuvvy3Plus1Popup';
 import { CartDrawer } from '../components/CartDrawer';
 import { AdminDeliveryPortal } from '../components/AdminDeliveryPortal';
 import { ExecutiveDashboard, ExecutiveLoginForm, AuthenticatedExecutive } from '../components/ExecutiveDashboard';
+import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -478,10 +479,10 @@ export default function Home() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950 flex flex-col font-sans relative overflow-x-hidden selection:bg-orange-500 selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F4] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
       
-      {/* NAVBAR PRESENT ON ALL MAIN APP SCREENS */}
-      {activeTab !== 'landing' && (
+      {/* NAVBAR PRESENT IN EXECUTIVE VIEW */}
+      {activeTab === 'executive' && (
         <Navbar 
           activeTab={activeTab} 
           setActiveTab={(tab) => {
@@ -828,216 +829,275 @@ export default function Home() {
         )}
 
         {/* ========================================================= */}
-        {/* VIEW 2: DISCOVER MENU (EXACT MATCH MENU.PNG DESIGN) */}
+        {/* CUSTOMER APP VIEWS (FOREST GREEN SIDEBAR + CREAM CANVAS)  */}
         {/* ========================================================= */}
-        {activeTab === 'discover' && (
-          <div className="w-screen min-h-screen overflow-y-auto page-fade-in">
-            {/* GUEST BANNER */}
-            {isGuestUser && (
-              <div className="bg-zinc-900 text-white px-4 py-2 text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2 border-b border-zinc-800">
-                <div className="flex items-center gap-2">
-                  <Eye className="w-4 h-4 text-orange-400" />
-                  <span>Viewing as <strong>Guest Explorer</strong> • Preview available for Today & Next 3 Days (Rolling 4-Day Window)</span>
-                </div>
-                <div className="flex items-center gap-3">
+        {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard') && (
+          <StuvvySidebarShell
+            navItems={[
+              { id: 'landing', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
+              { id: 'discover', label: 'Daily Menu', icon: <Utensils className="w-4 h-4" /> },
+              { id: 'plans', label: 'Subscription Plans', icon: <Sparkles className="w-4 h-4" /> },
+              { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
+              { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
+              { id: 'meal-pause', label: 'Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
+            ]}
+            activeId={activeTab}
+            onSelect={(id) => {
+              if (id === 'landing') {
+                setShowLoginCard(false);
+                setActiveTab('landing');
+              } else if (id === 'stuvvy-card') {
+                if (typeof window !== 'undefined') window.location.hash = '#stuvvy-cards';
+                setActiveTab('dashboard');
+              } else if (id === 'meal-pause') {
+                if (typeof window !== 'undefined') window.location.hash = '#calendar';
+                setActiveTab('dashboard');
+              } else {
+                setActiveTab(id as any);
+              }
+            }}
+            subtitle="Taste of Home Food"
+            headerTitle={
+              activeTab === 'discover'
+                ? 'Daily Rotating Menu'
+                : activeTab === 'plans'
+                ? 'Subscription Plans'
+                : activeTab === 'checkout'
+                ? 'Confirm Your Order'
+                : 'My Stuvvy Account'
+            }
+            headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
+            onLogoClick={() => {
+              setShowLoginCard(false);
+              setActiveTab('landing');
+            }}
+            topRightActions={
+              <>
+                {isGuestUser ? (
                   <button
+                    type="button"
                     onClick={() => {
                       setShowLoginCard(true);
                       setActiveTab('landing');
                     }}
-                    className="bg-white text-zinc-950 px-3 py-1 rounded-xl text-[11px] font-black hover:bg-zinc-200 transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#EAF7EE] text-xs font-black text-[#134E26] flex items-center gap-1.5 cursor-pointer"
                   >
-                    Subscriber Log In
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Customer Login</span>
                   </button>
+                ) : (
                   <button
-                    onClick={() => setIsAdminContactOpen(true)}
-                    className="text-zinc-300 hover:text-white underline text-[11px] font-bold cursor-pointer"
+                    type="button"
+                    onClick={() => setActiveTab('dashboard')}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
                   >
-                    Contact Admin
+                    <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black">
+                      {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="max-w-[110px] truncate">{user?.fullName || 'Account'}</span>
                   </button>
-                </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsCartOpen(true)}
+                  className="relative p-2 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#F3F0EA] text-[#181A18] cursor-pointer"
+                  title="View Meal Tray"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  {totalCartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-[#EA7317] text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">
+                      {totalCartCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (totalCartCount > 0) setCheckoutMode('cart');
+                    else setCheckoutMode('subscription');
+                    setActiveTab('checkout');
+                  }}
+                  className="bg-[#134E26] hover:bg-[#0F3F1E] text-white text-xs font-black px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <span>Checkout</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </>
+            }
+            bottomAction={
+              !isGuestUser && user?.isVerified ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#FADCB9] hover:bg-white/10 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Log Out</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLoginCard(true);
+                    setActiveTab('landing');
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Subscriber Sign In</span>
+                </button>
+              )
+            }
+          >
+            {activeTab === 'discover' && (
+              <div className="space-y-4 page-fade-in pb-16 lg:pb-6">
+                {isGuestUser && (
+                  <div className="bg-[#134E26] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-[#F8C25C]" />
+                      <span>Viewing as <strong>Guest Explorer</strong> • Preview available for Today &amp; Next 3 Days</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => {
+                          setShowLoginCard(true);
+                          setActiveTab('landing');
+                        }}
+                        className="bg-white text-[#134E26] px-3 py-1 rounded-xl text-[11px] font-black hover:bg-[#EAF7EE] cursor-pointer"
+                      >
+                        Subscriber Log In
+                      </button>
+                      <button
+                        onClick={() => setIsAdminContactOpen(true)}
+                        className="text-[#D5E8DA] hover:text-white underline text-[11px] font-bold cursor-pointer"
+                      >
+                        Contact Admin
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <CenteredFrameMenu
+                  items={MOCK_MENU_ITEMS}
+                  user={user}
+                  cart={cart}
+                  onAddToCart={handleAddToCart}
+                  onRemoveFromCart={handleRemoveFromCart}
+                  onSelectItemDetails={() => setActiveTab('plans')}
+                  selectedDay={selectedDay}
+                  onSelectDay={(day) => setSelectedDay(day)}
+                  selectedMealTime={selectedMealTime}
+                  onSelectMealTime={(meal) => setSelectedMealTime(meal)}
+                  onOpenSubscriptions={() => setActiveTab('plans')}
+                  isGuestUser={isGuestUser}
+                  onOpenLoginModal={() => {
+                    setShowLoginCard(true);
+                    setActiveTab('landing');
+                  }}
+                  onOpenAdminContact={() => setIsAdminContactOpen(true)}
+                  onOpenCart={() => setIsCartOpen(true)}
+                  onProceedToCheckout={() => {
+                    setCheckoutMode('cart');
+                    setActiveTab('checkout');
+                  }}
+                />
               </div>
             )}
 
-            <CenteredFrameMenu
-              items={MOCK_MENU_ITEMS}
-              user={user}
-              cart={cart}
-              onAddToCart={handleAddToCart}
-              onRemoveFromCart={handleRemoveFromCart}
-              onSelectItemDetails={() => setActiveTab('plans')}
-              selectedDay={selectedDay}
-              onSelectDay={(day) => setSelectedDay(day)}
-              selectedMealTime={selectedMealTime}
-              onSelectMealTime={(meal) => setSelectedMealTime(meal)}
-              onOpenSubscriptions={() => setActiveTab('plans')}
-              isGuestUser={isGuestUser}
-              onOpenLoginModal={() => {
+            {activeTab === 'plans' && (
+              <div className="page-fade-in pb-16 lg:pb-6">
+                <PricingSection
+                  selectedPlan={selectedPlan}
+                  onSelectPlan={handleSelectPlan}
+                  onViewMenu={(planType) => setPlanMenuModal({ isOpen: true, planType })}
+                  isCompactView={false}
+                  user={user}
+                />
+              </div>
+            )}
+
+            {activeTab === 'checkout' && (
+              <div className="page-fade-in pb-16 lg:pb-6">
+                <CheckoutFlow
+                  plan={selectedPlan}
+                  selectedDays={selectedDays}
+                  initialPrice={calculatedPrice}
+                  user={user}
+                  cart={cart}
+                  checkoutMode={checkoutMode}
+                  onBack={() => setActiveTab(checkoutMode === 'cart' ? 'discover' : 'plans')}
+                  onCompleteCheckout={(calendar, orderMeta) => {
+                    if (calendar) {
+                      setSavedCalendar(calendar);
+                    }
+                    setUser((prev) => {
+                      const is3Plus1 = selectedPlan.id === '3plus1';
+                      const updated: UserProfile = {
+                        ...prev,
+                        currentPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
+                        plan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
+                        consecutiveMonths: is3Plus1 ? Math.max(4, prev.consecutiveMonths || 4) : prev.consecutiveMonths,
+                        planDurationDays: is3Plus1 ? 120 : (selectedPlan.defaultDays || 7),
+                        hasInsulatedLunchBox: orderMeta?.insulatedLunchBox ?? prev.hasInsulatedLunchBox,
+                        lunchBoxDeposit: orderMeta?.depositAmount ?? prev.lunchBoxDeposit,
+                        paymentAmount: orderMeta?.totalPaid ? String(orderMeta.totalPaid) : (calculatedPrice ? String(calculatedPrice) : prev.paymentAmount),
+                        paymentStatus: 'PAID',
+                      };
+                      try {
+                        localStorage.setItem('stuvvy_user', JSON.stringify(updated));
+                      } catch {}
+                      return updated;
+                    });
+                    setActiveTab('dashboard');
+                  }}
+                  onSwitchPlan={(newPlan, newDays, newPrice) => {
+                    setSelectedPlan(newPlan);
+                    setSelectedDays(newDays);
+                    setCalculatedPrice(newPrice);
+                  }}
+                />
+              </div>
+            )}
+
+            {activeTab === 'dashboard' && (
+              <div className="page-fade-in pb-16 lg:pb-6">
+                <AccountDashboard
+                  activePlan={selectedPlan}
+                  onNavigateToPlans={() => setActiveTab('plans')}
+                  savedCalendar={savedCalendar}
+                  user={user}
+                  onLogout={handleLogout}
+                  onOpenLoginModal={() => {
+                    setShowLoginCard(true);
+                    setActiveTab('landing');
+                  }}
+                  isGuestUser={isGuestUser && (!user?.fullName || user.fullName.toLowerCase() === 'guest explorer')}
+                />
+              </div>
+            )}
+          </StuvvySidebarShell>
+        )}
+
+        {/* 6. ADMIN DELIVERY LOGS & DISPATCH PORTAL */}
+        {activeTab === 'admin' && (
+          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto">
+            <AdminDeliveryPortal
+              onBackToApp={() => setActiveTab('dashboard')}
+              onSwitchToCustomerLogin={() => {
+                setLoginMode('subscriber');
                 setShowLoginCard(true);
                 setActiveTab('landing');
-              }}
-              onOpenAdminContact={() => setIsAdminContactOpen(true)}
-              onOpenCart={() => setIsCartOpen(true)}
-              onProceedToCheckout={() => {
-                setCheckoutMode('cart');
-                setActiveTab('checkout');
               }}
             />
           </div>
         )}
 
-        {/* ========================================================= */}
-        {/* VIEW 3: SUBSCRIPTION PLANS */}
-        {/* ========================================================= */}
-        {activeTab === 'plans' && (
-          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-6 sm:pt-8 pb-28 sm:pb-12">
-            <div className="fixed inset-0 pointer-events-none z-0">
-              <img
-                src="/stuvvy-bg-img.jpeg?v=2"
-                alt="Stuvvy Background"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-white/40" />
-            </div>
-
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8">
-              <PricingSection
-                selectedPlan={selectedPlan}
-                onSelectPlan={handleSelectPlan}
-                onViewMenu={(planType) => setPlanMenuModal({ isOpen: true, planType })}
-                isCompactView={false}
-                user={user}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* VIEW 4: CHECKOUT FLOW */}
-        {/* ========================================================= */}
-        {activeTab === 'checkout' && (
-          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-6 sm:pt-8 pb-28 sm:pb-12">
-            <div className="fixed inset-0 pointer-events-none z-0">
-              <img
-                src="/stuvvy-bg-img.jpeg?v=2"
-                alt="Stuvvy Background"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-white/40" />
-            </div>
-
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8">
-              <CheckoutFlow
-                plan={selectedPlan}
-                selectedDays={selectedDays}
-                initialPrice={calculatedPrice}
-                user={user}
-                cart={cart}
-                checkoutMode={checkoutMode}
-                onBack={() => setActiveTab(checkoutMode === 'cart' ? 'discover' : 'plans')}
-                onCompleteCheckout={(calendar, orderMeta) => {
-                  if (calendar) {
-                    setSavedCalendar(calendar);
-                  }
-                  setUser((prev) => {
-                    const is3Plus1 = selectedPlan.id === '3plus1';
-                    const updated: UserProfile = {
-                      ...prev,
-                      currentPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
-                      plan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
-                      consecutiveMonths: is3Plus1 ? Math.max(4, prev.consecutiveMonths || 4) : prev.consecutiveMonths,
-                      planDurationDays: is3Plus1 ? 120 : (selectedPlan.defaultDays || 7),
-                      hasInsulatedLunchBox: orderMeta?.insulatedLunchBox ?? prev.hasInsulatedLunchBox,
-                      lunchBoxDeposit: orderMeta?.depositAmount ?? prev.lunchBoxDeposit,
-                      paymentAmount: orderMeta?.totalPaid ? String(orderMeta.totalPaid) : (calculatedPrice ? String(calculatedPrice) : prev.paymentAmount),
-                      paymentStatus: 'PAID',
-                    };
-                    try {
-                      localStorage.setItem('stuvvy_user', JSON.stringify(updated));
-                    } catch {}
-                    return updated;
-                  });
-                  setActiveTab('dashboard');
-                }}
-                onSwitchPlan={(newPlan, newDays, newPrice) => {
-                  setSelectedPlan(newPlan);
-                  setSelectedDays(newDays);
-                  setCalculatedPrice(newPrice);
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================= */}
-        {/* VIEW 5: ACCOUNT DASHBOARD */}
-        {/* ========================================================= */}
-        {activeTab === 'dashboard' && (
-          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-6 sm:pt-8 pb-28 sm:pb-12">
-            <div className="fixed inset-0 pointer-events-none z-0">
-              <img
-                src="/stuvvy-bg-img.jpeg?v=2"
-                alt="Stuvvy Background"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-white/40" />
-            </div>
-
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8">
-              <AccountDashboard
-                activePlan={selectedPlan}
-                onNavigateToPlans={() => setActiveTab('plans')}
-                savedCalendar={savedCalendar}
-                user={user}
-                onLogout={handleLogout}
-                onOpenLoginModal={() => {
-                  setShowLoginCard(true);
-                  setActiveTab('landing');
-                }}
-                isGuestUser={isGuestUser && (!user?.fullName || user.fullName.toLowerCase() === 'guest explorer')}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* 6. ADMIN DELIVERY LOGS & DISPATCH PORTAL */}
-        {activeTab === 'admin' && (
-          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-6 sm:pt-8 pb-28 sm:pb-12">
-            <div className="fixed inset-0 pointer-events-none z-0">
-              <img
-                src="/stuvvy-bg-img.jpeg?v=2"
-                alt="Stuvvy Background"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-white/40" />
-            </div>
-
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 sm:px-8">
-              <AdminDeliveryPortal
-                onBackToApp={() => setActiveTab('dashboard')}
-                onSwitchToCustomerLogin={() => {
-                  setLoginMode('subscriber');
-                  setShowLoginCard(true);
-                  setActiveTab('landing');
-                }}
-              />
-            </div>
-          </div>
-        )}
-
         {/* 7. DELIVERY EXECUTIVE DASHBOARD (ISOLATED BY PERMANENT ACCESS CODE) */}
         {activeTab === 'executive' && (
-          <div className="w-full flex-1 relative flex flex-col items-center bg-transparent page-fade-in overflow-y-auto pt-4 sm:pt-6 pb-20 sm:pb-12">
-            <div className="fixed inset-0 pointer-events-none z-0">
-              <img
-                src="/stuvvy-bg-img.jpeg?v=2"
-                alt="Stuvvy Background"
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-white/40" />
-            </div>
-
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6">
+          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto pt-4 sm:pt-6 pb-20 sm:pb-12">
+            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
               {authenticatedExecutive ? (
                 <ExecutiveDashboard
                   executive={authenticatedExecutive}
@@ -1054,8 +1114,8 @@ export default function Home() {
                 />
               ) : (
                 <div className="min-h-[75vh] flex items-center justify-center p-4">
-                  <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-4">
-                    <h2 className="text-xl font-black font-heading text-zinc-950 text-center">
+                  <div className="bg-white border border-[#EAE6DF] rounded-[28px] p-6 sm:p-8 max-w-md w-full shadow-lg space-y-4">
+                    <h2 className="text-xl font-black font-heading text-[#181A18] text-center">
                       Delivery Executive Login
                     </h2>
                     <ExecutiveLoginForm
@@ -1091,9 +1151,9 @@ export default function Home() {
         selectedDay={selectedDay}
       />
 
-      {/* Footer on Subscriptions / Checkout / Dashboard screens */}
-      {activeTab !== 'landing' && activeTab !== 'discover' && (
-        <footer className="bg-white/90 backdrop-blur-md border-t border-zinc-200/80 py-6 px-6 text-center text-xs text-zinc-400 font-medium relative z-20">
+      {/* Footer on Executive screen only (Sidebar Shell handles customer & admin footers) */}
+      {activeTab === 'executive' && (
+        <footer className="bg-[#FAF8F4] border-t border-[#EAE6DF] py-6 px-6 text-center text-xs text-[#6B726C] font-medium relative z-20">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 font-bold text-zinc-900 font-heading">
               <div className="w-5 h-5 rounded-full bg-zinc-950 text-white text-[10px] flex items-center justify-center font-black">

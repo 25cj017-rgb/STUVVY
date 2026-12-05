@@ -231,7 +231,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           
           {/* VIEW A: CART ITEMS SUMMARY */}
           {currentMode === 'cart' ? (
-            <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-7 shadow-md space-y-4">
+            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-full bg-orange-500 text-white font-black text-xs flex items-center justify-center">
@@ -259,7 +259,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <button
                       type="button"
                       onClick={onBack}
-                      className="inline-flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
                     >
                       <span>Browse Menu</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -314,7 +314,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             </div>
           ) : (
             /* VIEW B: SUBSCRIPTION CALENDAR WINDOW */
-            <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-7 shadow-md space-y-5">
+            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-full bg-orange-500 text-white font-black text-xs flex items-center justify-center">
@@ -344,10 +344,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           {isEligibleForDeposit && (
             <div 
               id="lunchbox-deposit-section"
-              className={`bg-white/95 backdrop-blur-xl border rounded-[32px] p-5 sm:p-7 shadow-md transition-all space-y-3.5 ${
+              className={`bg-white border rounded-2xl p-5 sm:p-7 shadow-md transition-all space-y-3.5 ${
                 includeLunchBoxDeposit 
                   ? 'border-orange-500 ring-4 ring-orange-500/10 bg-orange-50/10' 
-                  : 'border-zinc-200/90'
+                  : 'border-[#EAE6DF]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-zinc-100">
@@ -399,9 +399,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           )}
 
           {/* SUBSCRIBER DELIVERY DETAILS FORM */}
-          <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-7 shadow-md space-y-4">
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <span className="w-7 h-7 rounded-full bg-zinc-950 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-xs flex items-center justify-center">
                 2
               </span>
               <h2 className="text-lg font-black font-heading text-zinc-950">
@@ -510,9 +510,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           </div>
 
           {/* PAYMENT OPTION / INSTRUCTIONS (ADMIN SETTLEMENT) */}
-          <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-7 shadow-md space-y-4">
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <span className="w-7 h-7 rounded-full bg-zinc-950 text-white font-black text-xs flex items-center justify-center">
+              <span className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-xs flex items-center justify-center">
                 3
               </span>
               <h2 className="text-lg font-black font-heading text-zinc-950">
@@ -522,7 +522,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
             <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0 shadow-xs">
                   <ShieldCheck className="w-5 h-5 text-amber-400" />
                 </div>
                 <div className="space-y-1">
@@ -580,7 +580,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
         {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS) */}
         <div className="lg:col-span-5 sticky top-24 space-y-4">
-          <div className="bg-zinc-950 text-white rounded-[32px] p-6 sm:p-8 shadow-2xl border border-zinc-900 space-y-6">
+          <div className="bg-[#134E26] text-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-900 space-y-6">
             
             <div className="border-b border-zinc-800 pb-4">
               <span className="text-[10px] font-black uppercase tracking-widest text-orange-400">
@@ -695,7 +695,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       {/* NOTIFY TO CONTACT ADMINISTRATOR FOR PAYMENT MODAL */}
       {showAdminPaymentNotify && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none">
-          <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-lg p-6 sm:p-8 shadow-2xl relative space-y-6">
+          <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-lg p-6 sm:p-8 shadow-2xl relative space-y-6">
             
             {/* CLOSE BUTTON */}
             <button
@@ -720,7 +720,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             </div>
 
             {/* ORDER SUMMARY BOX */}
-            <div className="bg-zinc-50 border border-zinc-200/90 rounded-2xl p-4 space-y-2.5 text-xs">
+            <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-4 space-y-2.5 text-xs">
               <div className="flex justify-between items-center text-zinc-600">
                 <span>Selected Service:</span>
                 <span className="font-black text-zinc-950">
@@ -777,7 +777,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <a
                 id="modal-call-admin-btn"
                 href="tel:+919344795832"
-                className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
+                className="w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
               >
                 <Phone className="w-4 h-4" />
                 <span>Call Hotline (+91 9344795832)</span>
@@ -815,7 +815,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-md p-6 sm:p-7 shadow-2xl relative space-y-5 animate-in zoom-in-95 duration-150">
+          <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-md p-6 sm:p-7 shadow-2xl relative space-y-5 animate-in zoom-in-95 duration-150">
             <button
               onClick={() => setShowSkipDepositModal(false)}
               className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition-colors cursor-pointer"
@@ -855,7 +855,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }
                 }}
-                className="flex-1 bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
+                className="flex-1 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
               >
                 <span>Go Back & Select Deposit</span>
               </button>

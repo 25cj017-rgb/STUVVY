@@ -368,14 +368,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     <div className="w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5 font-sans">
       {/* TOAST */}
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 bg-zinc-950 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border border-zinc-800">
+        <div className="fixed top-5 right-5 z-50 bg-[#134E26] text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border border-zinc-800">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* 1. TOP EXECUTIVE HEADER CARD */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[28px] p-5 sm:p-6 shadow-sm space-y-5 text-left">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 text-left">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -387,7 +387,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 +91 {executive.mobile}
               </span>
               {executive.areas && executive.areas.length > 0 && (
-                <span className="text-[10px] font-bold bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full">
                   Areas: {executive.areas.join(', ')}
                 </span>
               )}
@@ -397,7 +397,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               {executive.name}
             </h1>
             <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 flex-wrap">
-              <Calendar className="w-3.5 h-3.5 text-purple-700" />
+              <Calendar className="w-3.5 h-3.5 text-[#134E26]" />
               <span>{formattedDateDisplay}</span>
               <span>•</span>
               <span
@@ -429,13 +429,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               }}
               className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-purple-700 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#134E26] ${refreshing ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
             <button
               type="button"
               onClick={handleLogoutClick}
-              className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5 text-orange-400" />
               <span>Logout</span>
@@ -444,7 +444,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </div>
 
         {/* SELF ATTENDANCE QUICK BAR */}
-        <div className="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs">
             <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
             <div>
@@ -487,7 +487,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
         {/* 5 REQUIRED DELIVERY SUMMARY COUNTERS */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          <div className="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+          <div className="p-3.5 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
             <span className="text-[10px] font-black uppercase text-zinc-500 block">
               Total Assigned
             </span>
@@ -535,7 +535,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       </div>
 
       {/* 2. THREE MEAL TABS: BREAKFAST | LUNCH | DINNER */}
-      <div className="grid grid-cols-3 gap-2 bg-white/95 backdrop-blur-xl p-1.5 rounded-2xl border border-zinc-200/90 shadow-2xs">
+      <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs">
         {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
           const isActive = activeMealTab === meal;
           const count = mealCounts[meal];
@@ -546,7 +546,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               onClick={() => setActiveMealTab(meal)}
               className={`py-3 px-2 sm:px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 isActive
-                  ? 'bg-purple-900 text-white shadow-sm'
+                  ? 'bg-[#134E26] text-white shadow-sm'
                   : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'
               }`}
             >
@@ -554,7 +554,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <span>{meal}</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isActive ? 'bg-purple-800 text-white' : 'bg-zinc-200 text-zinc-800'
+                  isActive ? 'bg-[#196331] text-white' : 'bg-zinc-200 text-zinc-800'
                 }`}
               >
                 {count}
@@ -566,14 +566,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
       {/* 3. CUSTOMER DELIVERY CARDS (ISOLATED TO THIS EXECUTIVE + SELECTED MEAL) */}
       {loading ? (
-        <div className="bg-white/95 rounded-[28px] border border-zinc-200/90 p-12 text-center space-y-3">
+        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-12 text-center space-y-3">
           <RefreshCw className="w-7 h-7 text-emerald-700 animate-spin mx-auto" />
           <p className="text-xs font-bold text-zinc-500">
             Loading your assigned {activeMealTab} deliveries...
           </p>
         </div>
       ) : visibleDeliveries.length === 0 ? (
-        <div className="bg-white/95 rounded-[28px] border border-zinc-200/90 p-12 text-center space-y-2">
+        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-12 text-center space-y-2">
           <Package className="w-8 h-8 text-zinc-300 mx-auto" />
           <h3 className="text-sm font-black text-zinc-900">
             No Assigned {activeMealTab} Deliveries
@@ -593,14 +593,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             return (
               <div
                 key={card.id}
-                className={`bg-white/95 backdrop-blur-xl rounded-[24px] border p-5 shadow-xs space-y-4 text-left transition-all ${
+                className={`bg-white rounded-2xl border p-5 shadow-xs space-y-4 text-left transition-all ${
                   isDelivered
                     ? 'border-emerald-300 bg-emerald-50/30'
                     : isNotDelivered
                     ? 'border-red-300 bg-red-50/20'
                     : isPaused
                     ? 'border-zinc-300 bg-zinc-50/80 opacity-85'
-                    : 'border-zinc-200/90'
+                    : 'border-[#EAE6DF]'
                 }`}
               >
                 {/* Top Card Header */}
@@ -610,7 +610,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       <h3 className="text-lg font-black font-heading text-zinc-950">
                         {card.customerName}
                       </h3>
-                      <span className="text-[10px] font-black uppercase bg-purple-100 text-purple-950 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#102A18] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
                         {card.planName}
                       </span>
                       <span className="text-[10px] font-black uppercase bg-zinc-100 text-zinc-800 border border-zinc-200 px-2.5 py-0.5 rounded-full">
@@ -625,7 +625,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
                     {/* Complete Delivery Address */}
                     <div className="flex items-start gap-1.5 text-xs text-zinc-700 font-medium">
-                      <MapPin className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                      <MapPin className="w-4 h-4 text-[#134E26] shrink-0 mt-0.5" />
                       <span>{card.deliveryAddress}</span>
                     </div>
 
@@ -645,7 +645,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         isDelivered
                           ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
                           : isOut
-                          ? 'bg-purple-100 text-purple-900 border-purple-300'
+                          ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
                           : isNotDelivered
                           ? 'bg-red-100 text-red-900 border-red-300'
                           : isPaused
@@ -666,7 +666,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
                     <a
                       href={`tel:${card.customerMobile}`}
-                      className="inline-flex items-center gap-1.5 bg-zinc-950 hover:bg-zinc-800 text-white font-mono font-black text-xs px-3.5 py-2 rounded-xl shadow-2xs transition-colors"
+                      className="inline-flex items-center gap-1.5 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-mono font-black text-xs px-3.5 py-2 rounded-xl shadow-2xs transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5 text-emerald-400" />
                       <span>+91 {card.customerMobile}</span>
@@ -697,8 +697,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       onClick={() => handleUpdateDeliveryStatus(card, 'out_for_delivery')}
                       className={`flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 ${
                         isOut
-                          ? 'bg-purple-900 text-white shadow-xs'
-                          : 'bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200'
+                          ? 'bg-[#134E26] text-white shadow-xs'
+                          : 'bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
                       }`}
                     >
                       <Truck className="w-3.5 h-3.5" />
@@ -744,7 +744,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       {/* NOT DELIVERED REASON MODAL */}
       {notDeliveredCard && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black font-heading text-zinc-950">
                 Report Not Delivered — {notDeliveredCard.customerName}

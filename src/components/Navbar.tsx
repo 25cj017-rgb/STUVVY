@@ -80,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     : (user?.fullName || 'Guest');
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-zinc-200/90 shadow-2xs">
+    <header className="sticky top-0 z-40 bg-white border-b border-[#EAE6DF] shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         
         {/* Brand Logo with authentic Stuvvy horizontal logo asset */}
@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('plans')}
               className={`px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'plans' 
-                  ? 'bg-zinc-950 text-white shadow-xs' 
+                  ? 'bg-[#134E26] text-white shadow-xs' 
                   : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
               }`}
             >
@@ -127,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('dashboard')}
               className={`px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'dashboard' 
-                  ? 'bg-zinc-950 text-white shadow-xs' 
+                  ? 'bg-[#134E26] text-white shadow-xs' 
                   : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
               }`}
             >
@@ -139,9 +139,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* In Admin Mode: Dedicated Admin Portal Badge */}
         {isAdminActive && (
-          <div className="flex items-center gap-2 bg-purple-50 border border-purple-200 px-3.5 py-1.5 rounded-full">
-            <ShieldCheck className="w-4 h-4 text-purple-900" />
-            <span className="text-xs font-black text-purple-950 uppercase tracking-wider">
+          <div className="flex items-center gap-2 bg-[#EAF7EE] border border-[#C9E7D2] px-3.5 py-1.5 rounded-full">
+            <ShieldCheck className="w-4 h-4 text-[#134E26]" />
+            <span className="text-xs font-black text-[#102A18] uppercase tracking-wider">
               Kitchen Admin Dispatch Portal
             </span>
           </div>
@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-2 bg-zinc-100 hover:bg-zinc-200/90 px-3 py-1.5 rounded-full text-[11px] font-black text-zinc-800 border border-zinc-200 cursor-pointer transition-all shadow-2xs"
               title="Click to view Account, Stuvvy Card, or Log Out"
             >
-              <span className="w-6 h-6 rounded-full bg-zinc-950 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#134E26] text-white flex items-center justify-center text-[10px] font-black shrink-0">
                 {displayName.slice(0, 2).toUpperCase()}
               </span>
               <span className="max-w-[100px] truncate hidden sm:inline">
@@ -168,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* 3-Option Profile Dropdown Menu */}
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-zinc-200/90 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-[#EAE6DF] py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-3.5 py-2 border-b border-zinc-100">
                   <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Signed in as</div>
                   <div className="text-xs font-black text-zinc-900 truncate mt-0.5">{displayName}</div>
@@ -185,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className="w-full px-3 py-2 text-left text-xs font-bold text-zinc-800 hover:bg-zinc-100 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <ShieldCheck className="w-4 h-4 text-purple-900" />
+                        <ShieldCheck className="w-4 h-4 text-[#134E26]" />
                         <span>Admin Dispatch Board</span>
                       </button>
 
@@ -234,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => handleNavigateToSection('dashboard')}
                         className="w-full px-3 py-2 text-left text-xs font-bold text-zinc-800 hover:bg-zinc-100 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <User className="w-4 h-4 text-purple-600" />
+                        <User className="w-4 h-4 text-[#134E26]" />
                         <span>My Account</span>
                       </button>
 
@@ -243,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => handleNavigateToSection('dashboard', 'stuvvy-card-section')}
                         className="w-full px-3 py-2 text-left text-xs font-bold text-zinc-800 hover:bg-zinc-100 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <CreditCard className="w-4 h-4 text-purple-600" />
+                        <CreditCard className="w-4 h-4 text-[#134E26]" />
                         <span>Stuvvy Card</span>
                       </button>
 
@@ -286,7 +286,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {!isExecutiveActive && onOpenCart && (
             <button
               onClick={onOpenCart}
-              className="relative p-2 rounded-full hover:bg-zinc-100 text-zinc-800 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs"
+              className="relative p-2 rounded-full hover:bg-zinc-100 text-zinc-800 transition-colors cursor-pointer border border-[#EAE6DF] bg-white shadow-2xs"
               title="View Meal Tray"
             >
               <ShoppingBag className="w-4 h-4 text-zinc-800" />
@@ -311,7 +311,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setActiveTab('checkout');
               }
             }}
-            className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black px-4 py-2 rounded-full transition-all flex items-center gap-1.5 shadow-xs hover:scale-105 cursor-pointer active:scale-95"
+            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black px-4 py-2 rounded-full transition-all flex items-center gap-1.5 shadow-xs hover:scale-105 cursor-pointer active:scale-95"
           >
             <span>Checkout</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />

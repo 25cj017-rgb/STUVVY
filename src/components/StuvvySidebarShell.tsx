@@ -1,0 +1,224 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+
+export interface SidebarNavItem {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  badge?: string | number;
+  badgeColor?: 'orange' | 'green' | 'neutral';
+}
+
+interface StuvvySidebarShellProps {
+  navItems: SidebarNavItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  subtitle?: string;
+  headerTitle?: string;
+  headerSubtitle?: string;
+  topRightActions?: React.ReactNode;
+  bottomAction?: React.ReactNode;
+  onLogoClick?: () => void;
+  children: React.ReactNode;
+}
+
+export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
+  navItems,
+  activeId,
+  onSelect,
+  subtitle = 'Taste of Home Food',
+  headerTitle,
+  headerSubtitle,
+  topRightActions,
+  bottomAction,
+  onLogoClick,
+  children,
+}) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex flex-col h-full justify-between bg-[#134E26] text-white relative overflow-hidden">
+      {/* Subtle botanical leaf accent pattern at bottom */}
+      <svg
+        viewBox="0 0 220 180"
+        className="absolute bottom-0 left-0 w-full h-44 pointer-events-none opacity-15 select-none"
+        fill="none"
+      >
+        <path
+          d="M-10 175C30 140 55 110 110 120C80 155 40 175 -10 175Z"
+          fill="#6FD18E"
+        />
+        <path
+          d="M15 180C25 135 60 95 95 80C90 125 60 160 15 180Z"
+          fill="#4CAF6E"
+        />
+        <path
+          d="M120 180C145 145 185 130 225 140C195 165 160 180 120 180Z"
+          fill="#6FD18E"
+        />
+      </svg>
+
+      {/* TOP LOGO & NAVIGATION */}
+      <div className="relative z-10 p-4 space-y-5">
+        {/* Existing Stuvvy Logo Preserved Unchanged */}
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/15">
+          <div
+            onClick={() => {
+              onLogoClick?.();
+              if (isMobile) setMobileMenuOpen(false);
+            }}
+            className="flex items-center gap-2.5 cursor-pointer group min-w-0"
+          >
+            <div className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-white/25 shadow-xs shrink-0 flex items-center justify-center">
+              <img
+                src="/STUVVY-LOGO.jpeg"
+                alt="Stuvvy Logo"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0 text-left">
+              <div className="font-heading text-xl font-black tracking-tight text-white leading-none">
+                Stuvvy
+              </div>
+              <div className="text-[10px] font-semibold text-[#BBE0C6] tracking-wide mt-0.5 truncate">
+                {subtitle}
+              </div>
+            </div>
+          </div>
+
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* NAVIGATION ITEMS */}
+        <nav className="space-y-1">
+          {navItems.map((item) => {
+            const isActive = item.id === activeId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onSelect(item.id);
+                  if (isMobile) setMobileMenuOpen(false);
+                }}
+                className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-left ${
+                  isActive
+                    ? 'bg-[#EA7317] text-white font-black shadow-xs'
+                    : 'text-[#DCEEE1] hover:bg-[#1B6032] hover:text-white'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="shrink-0">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </span>
+
+                {item.badge !== undefined && item.badge !== '' && (
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-black shrink-0 ${
+                      isActive
+                        ? 'bg-white/25 text-white'
+                        : item.badgeColor === 'green'
+                        ? 'bg-[#1E8E3E] text-white'
+                        : item.badgeColor === 'orange'
+                        ? 'bg-[#EA7317] text-white'
+                        : 'bg-white/15 text-[#EAF7EE]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* BOTTOM MOTTO & ACTION */}
+      <div className="relative z-10 p-4 space-y-3 border-t border-white/15 bg-[#0F3F1E]/60">
+        {bottomAction}
+        <div className="pt-1 text-left">
+          <p className="font-heading italic text-sm leading-snug text-[#EAF7EE]">
+            Sit back and relax, let{' '}
+            <span className="text-[#F8C25C] font-semibold">Stuvvy</span> serve you.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen w-full bg-[#FAF8F4] text-[#181A18] flex flex-col lg:flex-row">
+      {/* DESKTOP FIXED FOREST-GREEN SIDEBAR */}
+      <aside className="hidden lg:block w-60 xl:w-64 shrink-0 lg:sticky lg:top-0 lg:h-screen shadow-sm z-30">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* MOBILE SLIDE-OVER SIDEBAR */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+          />
+          <div className="relative z-10 w-64 max-w-[82vw] h-full shadow-2xl">
+            {renderSidebarContent(true)}
+          </div>
+        </div>
+      )}
+
+      {/* RIGHT CONTENT CANVAS */}
+      <div className="flex-1 min-w-0 flex flex-col bg-[#FAF8F4]">
+        {/* CLEAN TOP BAR */}
+        {(headerTitle || topRightActions) && (
+          <header className="sticky top-0 z-20 bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#EAE6DF] px-4 sm:px-6 lg:px-8 py-3.5">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="lg:hidden w-9 h-9 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-2xs"
+                  aria-label="Open navigation"
+                >
+                  <Menu className="w-4 h-4" />
+                </button>
+                <div className="min-w-0 text-left">
+                  {headerTitle && (
+                    <h1 className="text-lg sm:text-xl font-black font-heading text-[#181A18] tracking-tight truncate">
+                      {headerTitle}
+                    </h1>
+                  )}
+                  {headerSubtitle && (
+                    <p className="text-[11px] sm:text-xs text-[#6B726C] font-medium truncate">
+                      {headerSubtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {topRightActions && (
+                <div className="flex items-center gap-2 flex-wrap self-end sm:self-center">
+                  {topRightActions}
+                </div>
+              )}
+            </div>
+          </header>
+        )}
+
+        {/* PAGE CONTENT */}
+        <div className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+          <div className="max-w-7xl mx-auto">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+};

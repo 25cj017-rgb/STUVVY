@@ -169,7 +169,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
       <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 text-left max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 px-2.5 py-0.5 rounded-full border border-purple-200">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
               Assign Delivery Executive
             </span>
             <h3 className="text-xl font-black font-heading text-zinc-950 mt-1">
@@ -178,7 +178,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
             <p className="text-xs text-zinc-500 font-medium mt-0.5 flex items-center gap-2 flex-wrap">
               <span className="font-mono">+91 {customer.mobile}</span>
               <span>•</span>
-              <span className="inline-flex items-center gap-1 text-purple-900 font-bold">
+              <span className="inline-flex items-center gap-1 text-[#134E26] font-bold">
                 <MapPin className="w-3 h-3" />
                 Area: {customer.area || 'Coimbatore'}
               </span>
@@ -208,7 +208,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
             onClick={() => setAssignmentScope('permanent')}
             className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
               assignmentScope === 'permanent'
-                ? 'bg-purple-900 text-white shadow-2xs'
+                ? 'bg-[#134E26] text-white shadow-2xs'
                 : 'text-zinc-600 hover:text-zinc-950'
             }`}
           >
@@ -300,7 +300,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
                     onClick={() => setSelectedExecId(exec.id)}
                     className={`w-full p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-purple-50 border-2 border-purple-900 shadow-xs'
+                        ? 'bg-[#EAF7EE] border-2 border-[#134E26] shadow-xs'
                         : 'bg-white border-zinc-200 hover:bg-zinc-50'
                     }`}
                   >
@@ -313,7 +313,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
                           +91 {exec.mobile}
                         </span>
                         {isSelected && (
-                          <span className="text-[9px] font-black uppercase bg-purple-900 text-white px-2 py-0.5 rounded-full">
+                          <span className="text-[9px] font-black uppercase bg-[#134E26] text-white px-2 py-0.5 rounded-full">
                             Selected
                           </span>
                         )}
@@ -358,9 +358,9 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
             type="button"
             disabled={saving || !selectedExecId}
             onClick={handleConfirm}
-            className="px-5 py-2.5 rounded-xl bg-purple-900 hover:bg-purple-950 text-white font-black text-xs shadow-md flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+            className="px-5 py-2.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shadow-md flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
           >
-            <CheckCircle2 className="w-4 h-4 text-purple-200" />
+            <CheckCircle2 className="w-4 h-4 text-[#D5F2DD]" />
             <span>
               {saving
                 ? 'Saving...'
@@ -600,14 +600,14 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
   return (
     <div className="space-y-6 text-left">
       {/* 1. SECTION HEADER & SUMMARY */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 px-3 py-1 rounded-full border border-purple-200">
+            <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
               Admin Control • Fleet &amp; Route Assignment
             </span>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
-              <Truck className="w-6 h-6 text-purple-700" />
+              <Truck className="w-6 h-6 text-[#134E26]" />
               <span>Delivery Management &amp; Executive Accounts</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
@@ -620,13 +620,13 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             onClick={onRefreshData}
             className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer self-start md:self-center"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-purple-700" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#134E26]" />
             <span>Refresh Delivery Management</span>
           </button>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+          <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
             <span className="text-[10px] font-black uppercase text-zinc-500 block">
               Total Executives
             </span>
@@ -637,14 +637,14 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               {activeExecs.length} Active Accounts
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80">
-            <span className="text-[10px] font-black uppercase text-purple-800 block">
+          <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
+            <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
               Assigned Customers
             </span>
-            <span className="text-2xl font-black font-heading text-purple-950 mt-1 block">
+            <span className="text-2xl font-black font-heading text-[#102A18] mt-1 block">
               {customers.filter((c) => !!c.assignedExecutiveId).length}
             </span>
-            <span className="text-[10px] text-purple-700 font-bold">Mapped to routes</span>
+            <span className="text-[10px] text-[#134E26] font-bold">Mapped to routes</span>
           </div>
           <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
             <span className="text-[10px] font-black uppercase text-amber-800 block">
@@ -668,7 +668,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       </div>
 
       {/* 2. A. ADD NEW DELIVERY EXECUTIVE + PERMANENT ACCESS CODE GENERATOR */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
         <div className="border-b border-zinc-100 pb-3">
           <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-emerald-700" />
@@ -690,7 +690,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Karthik R"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white"
             />
           </div>
           <div>
@@ -703,7 +703,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               value={newMobile}
               onChange={(e) => setNewMobile(e.target.value)}
               placeholder="10-digit mobile"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white"
             />
           </div>
           <div>
@@ -715,26 +715,26 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               value={newAreas}
               onChange={(e) => setNewAreas(e.target.value)}
               placeholder="e.g. Saravanampatti, Kalapatti"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-600 focus:bg-white"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white"
             />
           </div>
           <button
             type="submit"
             disabled={creating}
-            className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 h-[38px]"
+            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 h-[38px]"
           >
-            <Key className="w-4 h-4 text-purple-200" />
+            <Key className="w-4 h-4 text-[#D5F2DD]" />
             <span>{creating ? 'Generating...' : 'Add & Generate Code'}</span>
           </button>
         </form>
       </div>
 
       {/* 3. DELIVERY EXECUTIVES DIRECTORY (WITH ACCESS CODES, WORKLOAD, ATTENDANCE & PERFORMANCE) */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
         <div className="border-b border-zinc-100 pb-3 flex items-center justify-between flex-wrap gap-2">
           <div>
             <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-              <Users className="w-5 h-5 text-purple-700" />
+              <Users className="w-5 h-5 text-[#134E26]" />
               <span>Delivery Executives Directory ({executives.length})</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -768,7 +768,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                   key={exec.id}
                   className={`p-4 sm:p-5 rounded-2xl border transition-all space-y-3 ${
                     exec.active
-                      ? 'bg-white border-zinc-200/90 hover:bg-zinc-50/50'
+                      ? 'bg-white border-[#EAE6DF] hover:bg-zinc-50/50'
                       : 'bg-zinc-100/70 border-zinc-300 opacity-85'
                   }`}
                 >
@@ -791,12 +791,12 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                       </div>
                       <div className="text-xs font-mono font-bold text-zinc-600 flex items-center gap-2 flex-wrap">
                         <span className="inline-flex items-center gap-1">
-                          <Phone className="w-3.5 h-3.5 text-purple-700" />
+                          <Phone className="w-3.5 h-3.5 text-[#134E26]" />
                           +91 {exec.mobile}
                         </span>
                       </div>
                       <div className="text-[11px] text-zinc-600 flex items-center gap-1 flex-wrap">
-                        <MapPin className="w-3 h-3 text-purple-700 shrink-0" />
+                        <MapPin className="w-3 h-3 text-[#134E26] shrink-0" />
                         <span>{exec.areas.length > 0 ? exec.areas.join(', ') : 'No areas tagged yet'}</span>
                       </div>
                     </div>
@@ -823,7 +823,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                         <button
                           type="button"
                           onClick={() => handleCopyCode(exec.id, exec.accessCode)}
-                          className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-[11px] font-black flex items-center gap-1 cursor-pointer"
                         >
                           {copiedId === exec.id ? (
                             <Check className="w-3 h-3 text-emerald-700" />
@@ -837,19 +837,19 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
                     {/* Daily Delivery Performance & Attendance */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80">
+                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF]">
                         <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
                           Customers
                         </span>
                         <button
                           type="button"
                           onClick={() => setViewingExecCustomers(exec)}
-                          className="font-black text-purple-900 underline cursor-pointer"
+                          className="font-black text-[#134E26] underline cursor-pointer"
                         >
                           {exec.assignedCustomersCount} Assigned
                         </button>
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80">
+                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF]">
                         <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
                           Deliveries ({selectedDate})
                         </span>
@@ -862,7 +862,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                           </span>
                         )}
                       </div>
-                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80 col-span-2 sm:col-span-1">
+                      <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF] col-span-2 sm:col-span-1">
                         <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
                           Attendance
                         </span>
@@ -888,7 +888,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                     <button
                       type="button"
                       onClick={() => setViewingExecCustomers(exec)}
-                      className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-950 border border-purple-200 text-xs font-black flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] text-xs font-black flex items-center gap-1 cursor-pointer"
                     >
                       <Users className="w-3.5 h-3.5" />
                       <span>View Assigned Customers ({exec.assignedCustomersCount})</span>
@@ -949,10 +949,10 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       </div>
 
       {/* 4. B. ASSIGN BY AREA / LOCATION & CUSTOMER ASSIGNMENT MATRIX */}
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
         <div className="border-b border-zinc-100 pb-3">
           <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-purple-700" />
+            <MapPin className="w-5 h-5 text-[#134E26]" />
             <span>Assign Delivery to Executives (Area &amp; Customer Mapping)</span>
           </h3>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -963,10 +963,10 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
         {/* Bulk Area Assignment Bar */}
         <form
           onSubmit={handleBulkAssignArea}
-          className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
+          className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2] grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
         >
           <div>
-            <label className="block text-[10px] font-black uppercase text-purple-950 mb-1">
+            <label className="block text-[10px] font-black uppercase text-[#102A18] mb-1">
               Delivery Area / Location Keyword
             </label>
             <input
@@ -975,7 +975,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               value={bulkAreaQuery}
               onChange={(e) => setBulkAreaQuery(e.target.value)}
               placeholder="e.g. Saravanampatti, Kuniyamuthur..."
-              className="w-full px-3.5 py-2.5 bg-white border border-purple-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-700"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#C9E7D2] rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26]"
             />
             <datalist id="stuvvy-area-suggestions">
               {uniqueAreas.map((a) => (
@@ -984,13 +984,13 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             </datalist>
           </div>
           <div>
-            <label className="block text-[10px] font-black uppercase text-purple-950 mb-1">
+            <label className="block text-[10px] font-black uppercase text-[#102A18] mb-1">
               Assign To Active Executive
             </label>
             <select
               value={bulkAreaExecId}
               onChange={(e) => setBulkAreaExecId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-white border border-purple-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-purple-700 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-white border border-[#C9E7D2] rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] cursor-pointer"
             >
               <option value="">Select Executive...</option>
               {activeExecs.map((e) => (
@@ -1002,7 +1002,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           </div>
           <button
             type="submit"
-            className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer h-[38px]"
+            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs cursor-pointer h-[38px]"
           >
             Assign All Customers in Area
           </button>
@@ -1017,7 +1017,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               value={custSearch}
               onChange={(e) => setCustSearch(e.target.value)}
               placeholder="Search customers by name, area, address, or assigned executive..."
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-purple-600 focus:bg-white"
+              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -1028,7 +1028,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 onClick={() => setFilterAssignment(f)}
                 className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase cursor-pointer border ${
                   filterAssignment === f
-                    ? 'bg-purple-900 text-white border-purple-950'
+                    ? 'bg-[#134E26] text-white border-[#134E26]'
                     : 'bg-zinc-50 text-zinc-600 border-zinc-200'
                 }`}
               >
@@ -1043,14 +1043,14 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           {filteredCustomers.map((cust) => (
             <div
               key={cust.customerKey}
-              className="p-3.5 rounded-2xl border border-zinc-200/90 bg-white hover:bg-zinc-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
             >
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => onOpenAssignModal(cust)}
-                    className="font-black text-sm text-zinc-950 font-heading hover:text-purple-900 underline decoration-dotted cursor-pointer"
+                    className="font-black text-sm text-zinc-950 font-heading hover:text-[#134E26] underline decoration-dotted cursor-pointer"
                   >
                     {cust.name}
                   </button>
@@ -1085,7 +1085,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 <button
                   type="button"
                   onClick={() => onOpenAssignModal(cust)}
-                  className="bg-purple-900 hover:bg-purple-950 text-white font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer"
+                  className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer"
                 >
                   {cust.assignedExecutiveName ? 'Change / Override' : 'Assign Executive'}
                 </button>
@@ -1191,7 +1191,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-black bg-purple-900 text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer"
                 >
                   Save Changes
                 </button>
@@ -1312,7 +1312,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 type="button"
                 disabled={!reassignToExecId}
                 onClick={handleConfirmReassign}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-purple-900 text-white cursor-pointer disabled:opacity-40"
+                className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-40"
               >
                 Confirm Reassignment
               </button>

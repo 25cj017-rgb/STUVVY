@@ -20,7 +20,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => {
   if (activeTab === 'executive') return null;
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-2xl border-t border-zinc-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] px-2 py-1.5 select-none">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#EAE6DF] shadow-[0_-8px_24px_rgba(0,0,0,0.06)] px-2 py-1.5 select-none">
       <div className="max-w-md mx-auto grid grid-cols-4 items-center gap-1">
         
         {/* TAB 1: MENU / MEALS */}
@@ -29,12 +29,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           onClick={() => setActiveTab('discover')}
           className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all cursor-pointer ${
             activeTab === 'discover'
-              ? 'text-purple-900 font-black'
+              ? 'text-[#134E26] font-black'
               : 'text-zinc-500 hover:text-zinc-900 font-bold'
           }`}
         >
           <div className={`p-1.5 rounded-xl transition-all ${
-            activeTab === 'discover' ? 'bg-purple-100 text-purple-900 shadow-2xs' : 'text-zinc-500'
+            activeTab === 'discover' ? 'bg-[#EAF7EE] text-[#134E26] shadow-2xs' : 'text-zinc-500'
           }`}>
             <Utensils className="w-4 h-4 stroke-[2.2]" />
           </div>
@@ -49,12 +49,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           onClick={() => setActiveTab('plans')}
           className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all cursor-pointer ${
             activeTab === 'plans'
-              ? 'text-purple-900 font-black'
+              ? 'text-[#134E26] font-black'
               : 'text-zinc-500 hover:text-zinc-900 font-bold'
           }`}
         >
           <div className={`p-1.5 rounded-xl transition-all ${
-            activeTab === 'plans' ? 'bg-purple-100 text-purple-900 shadow-2xs' : 'text-zinc-500'
+            activeTab === 'plans' ? 'bg-[#EAF7EE] text-[#134E26] shadow-2xs' : 'text-zinc-500'
           }`}>
             <Sparkles className="w-4 h-4 stroke-[2.2]" />
           </div>
@@ -69,12 +69,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           onClick={() => setActiveTab('dashboard')}
           className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all cursor-pointer ${
             activeTab === 'dashboard'
-              ? 'text-purple-900 font-black'
+              ? 'text-[#134E26] font-black'
               : 'text-zinc-500 hover:text-zinc-900 font-bold'
           }`}
         >
           <div className={`p-1.5 rounded-xl transition-all ${
-            activeTab === 'dashboard' ? 'bg-purple-100 text-purple-900 shadow-2xs' : 'text-zinc-500'
+            activeTab === 'dashboard' ? 'bg-[#EAF7EE] text-[#134E26] shadow-2xs' : 'text-zinc-500'
           }`}>
             <User className="w-4 h-4 stroke-[2.2]" />
           </div>
@@ -90,12 +90,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             onClick={() => setActiveTab('admin')}
             className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all cursor-pointer ${
               activeTab === 'admin'
-                ? 'text-purple-900 font-black'
+                ? 'text-[#134E26] font-black'
                 : 'text-zinc-500 hover:text-zinc-900 font-bold'
             }`}
           >
             <div className={`p-1.5 rounded-xl transition-all ${
-              activeTab === 'admin' ? 'bg-purple-900 text-white shadow-2xs' : 'text-zinc-500'
+              activeTab === 'admin' ? 'bg-[#134E26] text-white shadow-2xs' : 'text-zinc-500'
             }`}>
               <ShieldCheck className="w-4 h-4 stroke-[2.2]" />
             </div>
@@ -112,12 +112,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             }}
             className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all cursor-pointer ${
               activeTab === 'checkout'
-                ? 'text-purple-900 font-black'
+                ? 'text-[#134E26] font-black'
                 : 'text-zinc-500 hover:text-zinc-900 font-bold'
             }`}
           >
             <div className={`p-1.5 rounded-xl transition-all relative ${
-              activeTab === 'checkout' ? 'bg-purple-100 text-purple-900 shadow-2xs' : 'text-zinc-500'
+              activeTab === 'checkout' ? 'bg-[#EAF7EE] text-[#134E26] shadow-2xs' : 'text-zinc-500'
             }`}>
               <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
               {cartCount > 0 && (

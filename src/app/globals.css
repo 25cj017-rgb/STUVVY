@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  /* Quiet Luxury Editorial Color Palette */
-  --bg-main: #0B0F17;
-  --bg-card: #131B2A;
-  --text-primary: #F9FAFB;
-  --text-secondary: #9CA3AF;
-  --brand-primary: #F97316;
-  --brand-hover: #EA580C;
-  --brand-light: #FFF7ED;
-  --brand-border: #FFEDD5;
-  --accent-emerald: #10B981;
-  --accent-amber: #F59E0B;
+  /* Stuvvy Botanical Minimalist Palette (Forest Green + Warm Cream + Harvest Orange) */
+  --bg-main: #FAF8F4;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #134E26;
+  --bg-sidebar-hover: #1B6032;
+  --text-primary: #181A18;
+  --text-secondary: #6B726C;
+  --border-hairline: #EAE6DF;
+  --brand-forest: #134E26;
+  --brand-primary: #EA7317;
+  --brand-hover: #D4630E;
+  --brand-light: #FFF4E6;
+  --brand-border: #FADCB9;
+  --accent-emerald: #1E8E3E;
+  --accent-amber: #EA7317;
 
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   --font-heading: var(--font-fraunces), Georgia, 'Times New Roman', serif;
@@ -19,7 +23,7 @@
   --font-ostrich: var(--font-fraunces), Georgia, serif;
 }
 
-/* Quiet Luxury Editorial Display Classes */
+/* Editorial Display Classes */
 .font-editorial,
 .font-ostrich,
 .font-ostrich-black,
@@ -38,40 +42,37 @@ html, body {
 }
 
 body {
-  background-color: #090D16;
+  background-color: #FAF8F4;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
 }
 
-/* Glassmorphic Surfaces */
-.glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(228, 228, 231, 0.9);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 10px -2px rgba(0, 0, 0, 0.02);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+/* Crisp Minimalist Bento Surfaces */
+.glass-card,
+.stuvvy-card {
+  background: #FFFFFF;
+  border: 1px solid #EAE6DF;
+  box-shadow: 0 2px 10px rgba(19, 78, 38, 0.03);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
-.glass-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px -10px rgba(249, 115, 22, 0.08), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+.glass-card:hover,
+.stuvvy-card:hover {
+  box-shadow: 0 6px 20px rgba(19, 78, 38, 0.06);
 }
 
 .glass-card-dark {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  background: #134E26;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 30px rgba(19, 78, 38, 0.16);
 }
 
 /* Dynamic Glowing Ambient Light */
@@ -80,7 +81,7 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   border-radius: 50%;
   filter: blur(90px);
   pointer-events: none;
-  opacity: 0.25;
+  opacity: 0.18;
 }
 
 /* Custom page motion transitions */
@@ -176,10 +177,10 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.4);
+  background: rgba(19, 78, 38, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(249, 115, 22, 0.6);
+  background: rgba(234, 115, 23, 0.6);
 }

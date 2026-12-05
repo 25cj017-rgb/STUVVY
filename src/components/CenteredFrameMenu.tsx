@@ -272,12 +272,12 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
           <div className="space-y-3">
             {/* TOP BAR: DATE DISPLAY & SUBSCRIBER STATUS */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-[11px] font-extrabold text-zinc-700 bg-white/95 px-3.5 py-1.5 rounded-full border border-zinc-200/90 shadow-2xs flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-purple-600" />
+              <div className="text-[11px] font-extrabold text-zinc-700 bg-white px-3.5 py-1.5 rounded-full border border-[#EAE6DF] shadow-2xs flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#1D6D36]" />
                 <span>
                   Viewing: <strong className="text-zinc-950 font-black">{activeDayInfo.fullDayName}, {activeDayInfo.dateStr}</strong>
                 </span>
-                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+                <span className="text-[10px] font-bold text-[#1D6D36] bg-[#EAF7EE] px-2 py-0.5 rounded-full border border-[#C9E7D2]">
                   Week {activeDayInfo.weekNumber}
                 </span>
                 {activeDayInfo.isToday && (
@@ -287,7 +287,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 )}
               </div>
 
-              <div className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#134E26] bg-[#EAF7EE] px-3 py-1 rounded-full border border-[#C9E7D2]">
                 {isVerifiedSubscriber ? `✓ ${user.plan?.toUpperCase() || 'SUBSCRIBER'} (Unlocked: ${schedule.startDateStr} – ${schedule.endDateStr})` : 'Guest Preview Mode'}
               </div>
             </div>
@@ -298,7 +298,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onClick={() => setSelectedWeekFilter('all')}
                 className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
                   selectedWeekFilter === 'all'
-                    ? 'bg-zinc-950 text-white shadow-xs'
+                    ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
                 }`}
               >
@@ -309,7 +309,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onClick={() => handleJumpToWeek(1)}
                 className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
                   selectedWeekFilter === 1
-                    ? 'bg-purple-900 text-white shadow-xs'
+                    ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
                 }`}
               >
@@ -320,7 +320,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onClick={() => handleJumpToWeek(2)}
                 className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
                   selectedWeekFilter === 2
-                    ? 'bg-purple-900 text-white shadow-xs'
+                    ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
                 }`}
               >
@@ -331,7 +331,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onClick={() => handleJumpToWeek(3)}
                 className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
                   selectedWeekFilter === 3
-                    ? 'bg-purple-900 text-white shadow-xs'
+                    ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
                 }`}
               >
@@ -342,7 +342,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onClick={() => handleJumpToWeek(4)}
                 className={`px-3.5 py-1.5 rounded-xl font-black transition-all cursor-pointer whitespace-nowrap ${
                   selectedWeekFilter === 4
-                    ? 'bg-purple-900 text-white shadow-xs'
+                    ? 'bg-[#134E26] text-white shadow-xs'
                     : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
                 }`}
               >
@@ -351,7 +351,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
             </div>
 
             {/* HORIZONTAL DATE PILLS BAR FOR THE MONTH */}
-            <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-2xl p-2 shadow-xs flex items-center gap-2 overflow-x-auto scrollbar-thin">
+            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-2 shadow-xs flex items-center gap-2 overflow-x-auto scrollbar-thin">
               {displayedDays.map((dayItem) => {
                 const isSelected = selectedDayOffset === dayItem.offsetDays;
 
@@ -361,12 +361,12 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                     onClick={() => handleSelectOffset(dayItem.offsetDays)}
                     className={`min-w-[110px] py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex flex-col items-center gap-1 cursor-pointer whitespace-nowrap relative shrink-0 ${
                       isSelected
-                        ? 'bg-zinc-950 text-white shadow-md scale-[1.02]'
+                        ? 'bg-[#134E26] text-white shadow-md scale-[1.02]'
                         : dayItem.isLocked
                         ? 'text-zinc-400 hover:text-zinc-700 bg-zinc-50 border border-zinc-200/60'
                         : dayItem.isWithinSubscription
-                        ? 'text-purple-950 bg-purple-50/70 border border-purple-200 hover:bg-purple-100'
-                        : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 bg-white border border-zinc-200/80'
+                        ? 'text-[#102A18] bg-[#EAF7EE] border border-[#C9E7D2] hover:bg-[#DCF1E3]'
+                        : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 bg-white border border-[#EAE6DF]'
                     }`}
                   >
                     <div className="flex items-center gap-1">
@@ -376,7 +376,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                       {dayItem.isLocked ? (
                         <Lock className="w-3 h-3 text-amber-500" />
                       ) : dayItem.isWithinSubscription ? (
-                        <span className="w-2 h-2 rounded-full bg-purple-600 animate-pulse" />
+                        <span className="w-2 h-2 rounded-full bg-[#134E26] animate-pulse" />
                       ) : (
                         <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-orange-500' : 'bg-emerald-500'}`} />
                       )}
@@ -390,7 +390,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                         : dayItem.isLocked
                         ? 'bg-zinc-200/70 text-zinc-500'
                         : dayItem.isWithinSubscription
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-[#134E26] text-white'
                         : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     }`}>
                       {dayItem.isLocked ? 'Locked' : dayItem.isWithinSubscription ? 'Subscribed' : 'Available'}
@@ -403,7 +403,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
         )}
 
         {/* HEADER SECTION WITH TITLE & STAMP BADGE */}
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-200/80 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#EAE6DF] pb-4">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-black text-zinc-950 tracking-tight">
@@ -415,7 +415,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
             </p>
           </div>
 
-          <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-2xl p-3 shadow-xs shrink-0 flex items-center gap-3">
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3 shadow-xs shrink-0 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center font-black">
               🍲
             </div>
@@ -433,8 +433,8 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
         {/* ========================================================================= */}
         {activeDayInfo.isLocked ? (
           /* LOCKED STATE CARD: WHEN DATE IS BEYOND ACCESSIBLE WINDOW */
-          <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-8 sm:p-12 text-center space-y-6 shadow-sm max-w-xl mx-auto w-full my-4">
-            <div className="w-16 h-16 rounded-3xl bg-amber-50 border-2 border-amber-200 text-amber-600 mx-auto flex items-center justify-center shadow-inner">
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-8 sm:p-12 text-center space-y-6 shadow-sm max-w-xl mx-auto w-full my-4">
+            <div className="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-600 mx-auto flex items-center justify-center shadow-inner">
               <Lock className="w-8 h-8" />
             </div>
 
@@ -472,7 +472,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 onOpenSubscriptions && (
                   <button
                     onClick={onOpenSubscriptions}
-                    className="w-full sm:w-auto bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs py-3.5 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-105"
+                    className="w-full sm:w-auto bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs py-3.5 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-105"
                   >
                     <Sparkles className="w-4 h-4 text-orange-400" />
                     <span>Explore Subscription Plans</span>
@@ -482,7 +482,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                 <>
                   <button
                     onClick={() => handleSelectOffset(0)}
-                    className="w-full sm:w-auto bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs py-3.5 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full sm:w-auto bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs py-3.5 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <ArrowRight className="w-4 h-4 rotate-180" />
                     <span>Back to Today&apos;s Menu</span>
@@ -501,7 +501,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
               )}
             </div>
 
-            <div className="bg-zinc-50 border border-zinc-200/80 rounded-2xl p-4 max-w-md mx-auto text-xs text-zinc-600 flex items-center justify-center gap-3">
+            <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-4 max-w-md mx-auto text-xs text-zinc-600 flex items-center justify-center gap-3">
               <Phone className="w-4 h-4 text-orange-500" />
               <span>Kitchen Hotline: <strong>+91 9344795832</strong></span>
               <span>•</span>
@@ -511,8 +511,8 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
             </div>
           </div>
         ) : currentItems.length === 0 ? (
-          <div className="bg-zinc-50 border border-zinc-200/90 rounded-[28px] p-8 sm:p-12 text-center space-y-4 shadow-xs">
-            <div className="w-16 h-16 rounded-3xl bg-zinc-100 text-zinc-800 mx-auto flex items-center justify-center text-3xl font-black border border-zinc-200">
+          <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-8 sm:p-12 text-center space-y-4 shadow-xs">
+            <div className="w-16 h-16 rounded-2xl bg-zinc-100 text-zinc-800 mx-auto flex items-center justify-center text-3xl font-black border border-zinc-200">
               🍲
             </div>
             <div className="space-y-1">
@@ -539,7 +539,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[28px] p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex gap-4 items-start relative group"
+                  className="bg-white border border-[#EAE6DF] rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex gap-4 items-start relative group"
                 >
                   <div 
                     onClick={() => onSelectItemDetails(item)}
@@ -593,7 +593,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                       </div>
 
                       {quantity > 0 ? (
-                        <div className="flex items-center gap-2 bg-zinc-950 text-white rounded-xl p-1 shadow-xs">
+                        <div className="flex items-center gap-2 bg-[#134E26] text-white rounded-xl p-1 shadow-xs">
                           <button
                             onClick={() => onRemoveFromCart(item.id, activeDayOfWeek)}
                             className="w-6 h-6 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white cursor-pointer"
@@ -611,7 +611,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                       ) : (
                         <button
                           onClick={() => onAddToCart(item, activeDayOfWeek)}
-                          className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-3.5 py-1.5 rounded-xl transition-all shadow-xs flex items-center gap-1 cursor-pointer hover:scale-105"
+                          className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-3.5 py-1.5 rounded-xl transition-all shadow-xs flex items-center gap-1 cursor-pointer hover:scale-105"
                         >
                           <Plus className="w-3.5 h-3.5 text-orange-400" />
                           <span>Add</span>
@@ -628,7 +628,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
 
       {/* FLOATING CART BAR ON BOTTOM IF CART HAS ITEMS (ABOVE MOBILE BOTTOM NAV) */}
       {totalCartItems > 0 && (
-        <div className="fixed bottom-20 md:bottom-6 inset-x-4 max-w-xl mx-auto z-40 bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 text-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-2xl flex items-center justify-between gap-4">
+        <div className="fixed bottom-20 md:bottom-6 inset-x-4 max-w-xl mx-auto z-40 bg-zinc-950/95 backdrop-blur-xl border border-zinc-800 text-white p-3.5 sm:p-4 rounded-2xl sm:rounded-2xl shadow-2xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white font-black">
               <ShoppingBag className="w-5 h-5" />

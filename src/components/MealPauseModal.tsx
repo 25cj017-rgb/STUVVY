@@ -373,7 +373,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-[28px] border border-zinc-200/90 shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto text-left flex flex-col max-h-[92vh]">
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto text-left flex flex-col max-h-[92vh]">
 
         {/* 1. TOP HEADER */}
         <div className="p-5 sm:p-6 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-4 shrink-0">
@@ -381,7 +381,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             <div className="flex items-center gap-2 mb-1">
               <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
                 mode === 'admin'
-                  ? 'bg-purple-100 text-purple-900 border-purple-200'
+                  ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
                   : 'bg-emerald-100 text-emerald-900 border-emerald-200'
               }`}>
                 {mode === 'admin' ? 'Admin Meal Pause Management' : 'My Account Meal Pause'}
@@ -391,7 +391,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
-              <PauseCircle className="w-5 h-5 text-purple-700" />
+              <PauseCircle className="w-5 h-5 text-[#134E26]" />
               <span>{customer.name} • Meal Pause & Extension</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
@@ -420,7 +420,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
           )}
 
           {/* ACTIVE SUBSCRIPTION & EXTENSION SUMMARY CARD */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-zinc-50/80 p-4 rounded-2xl border border-zinc-200/80">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-zinc-50/80 p-4 rounded-2xl border border-[#EAE6DF]">
             <div>
               <span className="text-[10px] uppercase font-bold text-zinc-400 block">Subscription Start</span>
               <span className="font-black text-zinc-900 text-sm mt-0.5 block">
@@ -547,14 +547,14 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 }
 
                 // Styling logic based on state
-                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-zinc-200/80 hover:border-purple-400 cursor-pointer';
+                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-[#EAE6DF] hover:border-purple-400 cursor-pointer';
 
                 if (cell.isSelectedToUnpause) {
                   bgClasses = 'bg-emerald-600 text-white border-2 border-emerald-800 font-black shadow-sm scale-[1.02] cursor-pointer';
                 } else if (cell.isAlreadyPaused) {
                   bgClasses = 'bg-amber-100/90 text-amber-950 border-2 border-amber-400 hover:border-emerald-500 font-black cursor-pointer shadow-2xs';
                 } else if (cell.isSelected) {
-                  bgClasses = 'bg-purple-900 text-white border-2 border-purple-950 font-black shadow-sm scale-[1.02] cursor-pointer';
+                  bgClasses = 'bg-[#134E26] text-white border-2 border-[#134E26] font-black shadow-sm scale-[1.02] cursor-pointer';
                 } else if (cell.isPast || !cell.isInSubscription) {
                   bgClasses = 'bg-zinc-100/50 text-zinc-300 border border-zinc-200/40 cursor-not-allowed opacity-50';
                 }
@@ -594,7 +594,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                       ) : null}
 
                       {cell.isSelected && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-200 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#D5F2DD] shrink-0" />
                       )}
                     </div>
 
@@ -606,7 +606,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                           {cell.pausedDetail?.performedBy === 'admin' ? 'Admin' : 'You'} • Tap
                         </span>
                       ) : cell.isSelected ? (
-                        <span className="text-purple-200 font-bold block truncate">Pause</span>
+                        <span className="text-[#D5F2DD] font-bold block truncate">Pause</span>
                       ) : cell.isSelectable ? (
                         <span className="text-zinc-400 font-medium block truncate">Available</span>
                       ) : cell.isPast ? (
@@ -626,7 +626,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               <span>Available Meal Date</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded bg-purple-900" />
+              <div className="w-3 h-3 rounded bg-[#134E26]" />
               <span>Selected to Pause</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -645,11 +645,11 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
 
           {/* SELECTED DATES REVIEW & EXTENSION PREVIEW (PAUSE) */}
           {selectedDates.length > 0 && (
-            <div className="bg-purple-50/70 border-2 border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4 text-left">
+            <div className="bg-[#EAF7EE] border-2 border-[#C9E7D2] rounded-2xl p-4 sm:p-5 space-y-4 text-left">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-700" />
-                  <span className="font-heading font-black text-sm text-purple-950">
+                  <Sparkles className="w-4 h-4 text-[#134E26]" />
+                  <span className="font-heading font-black text-sm text-[#102A18]">
                     {selectedDates.length} Date(s) Selected for Meal Pause
                   </span>
                 </div>
@@ -659,7 +659,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     setSelectedDates([]);
                     if (confirmAction === 'pause') setConfirmAction(null);
                   }}
-                  className="text-xs font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                  className="text-xs font-bold text-[#134E26] hover:text-[#134E26] underline cursor-pointer"
                 >
                   Clear Selection
                 </button>
@@ -670,7 +670,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 {selectedDates.map((dateStr) => (
                   <span
                     key={dateStr}
-                    className="inline-flex items-center gap-1.5 bg-white border border-purple-200 text-purple-950 px-2.5 py-1 rounded-lg text-xs font-black shadow-2xs"
+                    className="inline-flex items-center gap-1.5 bg-white border border-[#C9E7D2] text-[#102A18] px-2.5 py-1 rounded-lg text-xs font-black shadow-2xs"
                   >
                     <span>{formatDisplayDate(parseDateFlexible(dateStr))}</span>
                     <button
@@ -711,7 +711,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               </div>
 
               {/* REVISED EXTENSION SUMMARY */}
-              <div className="bg-white p-3.5 rounded-xl border border-purple-200 flex items-center justify-between gap-3 flex-wrap text-xs">
+              <div className="bg-white p-3.5 rounded-xl border border-[#C9E7D2] flex items-center justify-between gap-3 flex-wrap text-xs">
                 <div>
                   <span className="text-[10px] text-zinc-400 uppercase font-bold block">Current End Date</span>
                   <span className="font-bold text-zinc-700">{formatDisplayDate(currentEndDate)}</span>
@@ -820,7 +820,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             <div className="space-y-2.5 pt-2 border-t border-zinc-100">
               <div className="flex items-center justify-between">
                 <span className="font-heading font-black text-xs text-zinc-950 uppercase tracking-wider flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-purple-700" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#134E26]" />
                   <span>Meal Pause & Extension Audit History</span>
                 </span>
                 <span className="text-[10px] text-zinc-400 font-mono">
@@ -832,13 +832,13 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 {pauseState.events.map((evt) => (
                   <div
                     key={evt.id}
-                    className="p-3 bg-zinc-50 border border-zinc-200/80 rounded-xl text-xs space-y-1 text-left"
+                    className="p-3 bg-zinc-50 border border-[#EAE6DF] rounded-xl text-xs space-y-1 text-left"
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <span className={`text-[9px] font-black uppercase px-2 py-0.2 rounded-full border ${
                           evt.performedBy === 'admin'
-                            ? 'bg-purple-100 text-purple-900 border-purple-200'
+                            ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
                             : 'bg-blue-100 text-blue-900 border-blue-200'
                         }`}>
                           Action by {evt.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer'}
@@ -922,9 +922,9 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   type="button"
                   disabled={selectedDates.length === 0}
                   onClick={() => setConfirmAction('pause')}
-                  className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <PauseCircle className="w-4 h-4 text-purple-300" />
+                  <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
                   <span>
                     Review &amp; Pause ({selectedDates.length} {selectedDates.length === 1 ? 'Day' : 'Days'})
                   </span>
@@ -943,9 +943,9 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={handleSubmitPause}
-                  className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-purple-200" />
+                  <CheckCircle2 className="w-4 h-4 text-[#D5F2DD]" />
                   <span>{submitting ? 'Submitting...' : 'Confirm & Submit Pause'}</span>
                 </button>
               </>
