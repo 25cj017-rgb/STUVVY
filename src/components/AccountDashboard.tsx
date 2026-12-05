@@ -252,6 +252,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   useEffect(() => {
     if (requestedScreen) {
       _setActiveScreen(requestedScreen);
+      if (requestedScreen !== 'calendar-schedule') {
+        setShowMealPauseModal(false);
+      }
     }
   }, [requestedScreen, navigationTick]);
 
