@@ -16,6 +16,7 @@ import { getSavedAttendanceStore, getTodayIstDate } from '@/lib/attendanceStorag
 import { getSavedPauseStore } from '@/lib/pauseStorage';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
+import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused } from '@/utils/mealScheduleUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -120,6 +121,7 @@ export async function GET(request: Request) {
         selDateObj.getTime() > effEnd.getTime();
       const isUpcoming = selDateObj.getTime() < startObj.getTime();
 
+      const scheduledMealsToday = getScheduledMealsForDate(dateStr, c.requestedMeals);
       return {
         customerKey,
         name: c.name,
@@ -130,7 +132,7 @@ export async function GET(request: Request) {
         plan: c.plan || 'Monthly',
         requestedMeals: c.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
         isActive: !isClosed && !isUpcoming,
-        isPausedToday: (pauseState?.activePausedDates || []).includes(dateStr),
+        isPausedToday: scheduledMealsToday.length > 0 && isWholeDatePaused(pauseState, dateStr, c.requestedMeals),
         assignedExecutiveId: assignment?.executiveId || null,
         assignedExecutiveName: assignment?.executiveName || null,
       };
@@ -158,8 +160,9 @@ export async function GET(request: Request) {
 
       for (const cust of customerList) {
         if (!cust.isActive) continue;
-        for (const session of ['Breakfast', 'Lunch', 'Dinner'] as const) {
-          if (!cust.requestedMeals.includes(session)) continue;
+        const pauseState = pauseStore.customers[cust.mobile];
+        const scheduledForDate = getScheduledMealsForDate(dateStr, cust.requestedMeals);
+        for (const session of scheduledForDate) {
           const resolved = resolveAssignedExecutiveForDelivery(
             store,
             cust.customerKey,
@@ -168,11 +171,11 @@ export async function GET(request: Request) {
           );
           if (resolved.executive?.id !== exec.id) continue;
 
-          todayTotalDeliveries++;
-          if (cust.isPausedToday) {
+          if (isMealPausedOnDate(pauseState, dateStr, session, cust.requestedMeals)) {
             todayPaused++;
             continue;
           }
+          todayTotalDeliveries++;
           const matchedLog = logsForDate.find(
             (l) =>
               (l.customerMobile || '').replace(/\D/g, '').slice(-10) === cust.mobile &&

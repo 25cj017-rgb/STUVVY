@@ -20,6 +20,7 @@ import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtil
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
+import { getScheduledMealsForDate, isMealPausedOnDate } from '@/utils/mealScheduleUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -124,6 +125,7 @@ async function buildDeliveriesForExecutive(
   const logsForDate = existingLogs.filter((l) => l.date === dateStr);
   const deliveries: ExecutiveDeliveryCardItem[] = [];
   const seenKeys = new Set<string>();
+  let pausedCancelledSlotsCount = 0;
 
   for (const c of submissionsToScan) {
     const cleanMob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
@@ -162,15 +164,15 @@ async function buildDeliveriesForExecutive(
     if (selDateObj.getTime() > effectiveEndObj.getTime()) continue; // Expired
 
     const customerKey = makeCustomerKey(c.name, cleanMob);
-    const isPausedOnDate = (pauseState?.activePausedDates || []).includes(dateStr);
-    const pauseDetail = pauseState?.pausedDatesDetails?.find((d) => d.date === dateStr);
+    // Respect Sunday Lunch-Only rule & customer's requestedMeals
+    const scheduledMeals = getScheduledMealsForDate(dateStr, c.requestedMeals);
+    if (scheduledMeals.length === 0) continue;
 
-    const optedMeals = normalizeMealsList(c.requestedMeals);
     const cleanNameSlug = (c.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const cleanPlanSlug = (c.plan || 'plan').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const area = inferAreaFromAddress(c.address, c.locality);
 
-    for (const mealSession of optedMeals) {
+    for (const mealSession of scheduledMeals) {
       // Find matching assignment (exact key or name/mobile alias fallback)
       let resolved = resolveAssignedExecutiveForDelivery(store, customerKey, dateStr, mealSession);
       if (!resolved.executive) {
@@ -204,29 +206,30 @@ async function buildDeliveriesForExecutive(
           l.mealSession === mealSession
       );
 
-      let status: ExecutiveDeliveryCardItem['status'] = matchedLog?.status || 'pending';
-      if (isPausedOnDate) {
-        status = 'paused';
+      const isThisMealPaused =
+        isMealPausedOnDate(pauseState, dateStr, mealSession, c.requestedMeals) ||
+        matchedLog?.status === 'paused';
+
+      // Exclude paused meals completely from active executive dispatch tabs
+      if (isThisMealPaused) {
+        pausedCancelledSlotsCount++;
+        continue;
       }
 
+      const status: ExecutiveDeliveryCardItem['status'] = matchedLog?.status || 'pending';
+
       const instructionParts: string[] = [];
-      if (isPausedOnDate) {
-        instructionParts.push(
-          `Paused (${pauseDetail?.reason || 'Customer requested pause'}) — Do NOT deliver`
-        );
-      } else {
-        if (resolved.isOverride) {
-          instructionParts.push(`Assigned to you for ${dateStr} (${mealSession} override)`);
-        }
-        if (matchedLog?.issueReason && status === 'not_received') {
-          instructionParts.push(`Reason: ${matchedLog.issueReason}`);
-        }
-        if (matchedLog?.recipientNote && status === 'delivered') {
-          instructionParts.push(matchedLog.recipientNote);
-        }
-        if (c.review && c.review.toLowerCase().includes('no ') && !c.review.toLowerCase().includes('already')) {
-          instructionParts.push(c.review);
-        }
+      if (resolved.isOverride) {
+        instructionParts.push(`Assigned to you for ${dateStr} (${mealSession} override)`);
+      }
+      if (matchedLog?.issueReason && status === 'not_received') {
+        instructionParts.push(`Reason: ${matchedLog.issueReason}`);
+      }
+      if (matchedLog?.recipientNote && status === 'delivered') {
+        instructionParts.push(matchedLog.recipientNote);
+      }
+      if (c.review && c.review.toLowerCase().includes('no ') && !c.review.toLowerCase().includes('already')) {
+        instructionParts.push(c.review);
       }
 
       deliveries.push({
@@ -246,7 +249,7 @@ async function buildDeliveriesForExecutive(
           instructionParts.join(' • ') ||
           `Standard ${c.plan || ''} meal handover at doorstep / reception`,
         isOverride: resolved.isOverride,
-        isPaused: isPausedOnDate,
+        isPaused: false,
         updatedAt: matchedLog?.updatedAt,
       });
     }
@@ -257,7 +260,7 @@ async function buildDeliveriesForExecutive(
   const pending = deliveries.filter(
     (d) => d.status === 'pending' || d.status === 'out_for_delivery'
   ).length;
-  const cancelled = deliveries.filter((d) => d.status === 'paused').length;
+  const cancelled = pausedCancelledSlotsCount;
   const notDelivered = deliveries.filter((d) => d.status === 'not_received').length;
 
   return {

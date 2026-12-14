@@ -13,6 +13,15 @@ import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, getPlanDurationDays } from '../utils/subscriptionUtils';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
+import {
+  getScheduledMealsForDate,
+  getPausedMealsForDate,
+  getActiveMealsForDate,
+  isMealPausedOnDate,
+  isWholeDatePaused,
+  isSundayDate,
+  formatPausedMealsSummary,
+} from '../utils/mealScheduleUtils';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { getFreeMonthStatus } from '../config/subscriptionConfig';
 import {
@@ -1138,18 +1147,26 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       )}
                     </div>
 
-                    {/* RIGHT: 3-MEAL STATUS LADDER (BREAKFAST, LUNCH, DINNER) */}
-                    <div className="flex flex-col gap-1.5 shrink-0 min-w-[130px] sm:min-w-[155px] self-start sm:self-center">
-                      {(['Breakfast', 'Lunch', 'Dinner'] as const).map((session) => {
+                    {/* RIGHT: SCHEDULED MEAL STATUS LADDER (SUNDAY = LUNCH ONLY, MEAL-WISE PAUSE SYNCED) */}
+                    <div className="flex flex-col gap-1.5 shrink-0 min-w-[140px] sm:min-w-[165px] self-start sm:self-center">
+                      {getScheduledMealsForDate(item.dateStr, currentUser.requestedMeals).map((session) => {
                         const sLog = deliveryLogs.find(
                           (l) => l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
+                        );
+                        const mealPausedBySchedule = isMealPausedOnDate(
+                          pauseState,
+                          item.dateStr,
+                          session,
+                          currentUser.requestedMeals
                         );
                         let isDelivered = false;
                         let isCanceled = false;
                         let isOut = false;
                         let sessionTime = '';
 
-                        if (sLog) {
+                        if (mealPausedBySchedule) {
+                          isCanceled = true;
+                        } else if (sLog) {
                           if (sLog.status === 'delivered') {
                             isDelivered = true;
                             sessionTime = sLog.deliveredAt || '';
@@ -1251,10 +1268,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-[#C9E7D2] bg-[#EAF7EE] text-[#134E26]"
                   >
                     {pauseState && pauseState.activePausedDates.length > 0
-                      ? `MEAL PAUSED (${pauseState.activePausedDates.length} DAYS) • EXTENDED`
+                      ? `MEAL PAUSES ACTIVE (${pauseState.activePausedDates.length} DATE${pauseState.activePausedDates.length > 1 ? 'S' : ''})`
                       : `${schedule.status.toUpperCase()} & PAID`}
                   </span>
-                  <span className="text-xs font-bold text-zinc-500">Daily Kitchen Priority</span>
+                  <span className="text-xs font-bold text-zinc-500">Sun: Lunch Only</span>
                   {pauseState && pauseState.totalPausedDays > 0 && (
                     <span className="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-emerald-600" />
@@ -1461,49 +1478,69 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           {pauseState && pauseState.activePausedDates.length > 0 && (
             <div className="bg-white border border-[#C9E7D2] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#C9E7D2] pb-3">
-                <div className="flex items-center gap-2">
-                  <PauseCircle className="w-5 h-5 text-[#134E26]" />
-                  <h3 className="text-base font-black font-heading text-zinc-950">
-                    Currently Paused Meal Dates ({pauseState.activePausedDates.length} Days)
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <PauseCircle className="w-5 h-5 text-[#134E26]" />
+                    <h3 className="text-base font-black font-heading text-zinc-950">
+                      Date-Wise Paused Meals ({pauseState.activePausedDates.length} Date{pauseState.activePausedDates.length > 1 ? 's' : ''})
+                    </h3>
+                  </div>
+                  <span className="text-[10px] uppercase font-black tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full self-start sm:self-center">
+                    Non-Paused Meals Stay Active • End Date Extended Only on Full Day Pause
+                  </span>
                 </div>
-                <span className="text-[10px] uppercase font-black tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full self-start sm:self-center">
-                  Kitchen Excluded • End Date Extended
-                </span>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                {pauseState.activePausedDates.map((dateStr) => {
-                  const detail = pauseState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
-                  const isPausedByAdmin = detail?.performedBy === 'admin';
-                  return (
-                    <div
-                      key={dateStr}
-                      className="p-3.5 rounded-2xl border border-[#C9E7D2] bg-[#EAF7EE]/50 flex flex-col justify-between gap-3 text-left"
-                    >
-                      <div>
-                        <div className="text-xs font-black font-heading text-[#102A18] flex items-center justify-between">
-                          <span>{formatDisplayDate(parseDateFlexible(dateStr))}</span>
-                          <span className={`text-[9px] uppercase px-2 py-0.5 rounded-md font-mono font-bold ${isPausedByAdmin ? 'bg-amber-100 text-amber-900' : 'bg-purple-200 text-[#102A18]'
-                            }`}>
-                            {isPausedByAdmin ? 'By Stuvvy Admin' : 'By You'}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-zinc-600 mt-1 line-clamp-1">
-                          {detail?.reason || 'Meal delivery paused'}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowMealPauseModal(true)}
-                        className="text-[10px] font-black text-[#1A5D30] hover:text-[#102A18] underline self-start cursor-pointer"
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  {pauseState.activePausedDates.map((dateStr) => {
+                    const detail = pauseState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
+                    const isPausedByAdmin = detail?.performedBy === 'admin';
+                    const pausedMeals = getPausedMealsForDate(pauseState, dateStr, currentUser.requestedMeals);
+                    const activeRemaining = getActiveMealsForDate(pauseState, dateStr, currentUser.requestedMeals);
+                    const fullDay = isWholeDatePaused(pauseState, dateStr, currentUser.requestedMeals);
+                    return (
+                      <div
+                        key={dateStr}
+                        className="p-3.5 rounded-2xl border border-[#C9E7D2] bg-[#EAF7EE]/50 flex flex-col justify-between gap-2.5 text-left"
                       >
-                        Manage / Resume Meal →
-                      </button>
-                    </div>
-                  );
-                })}
+                        <div className="space-y-1.5">
+                          <div className="text-xs font-black font-heading text-[#102A18] flex items-center justify-between gap-2">
+                            <span>{formatDisplayDate(parseDateFlexible(dateStr))}</span>
+                            <span className={`text-[9px] uppercase px-2 py-0.5 rounded-md font-mono font-bold ${isPausedByAdmin ? 'bg-amber-100 text-amber-900' : 'bg-[#D5EEDF] text-[#102A18]'
+                              }`}>
+                              {isPausedByAdmin ? 'By Admin' : 'By You'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 flex-wrap">
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-md border ${
+                              fullDay ? 'bg-amber-100 text-amber-950 border-amber-300' : 'bg-white text-red-700 border-red-200'
+                            }`}>
+                              Paused: {formatPausedMealsSummary(pausedMeals, dateStr, currentUser.requestedMeals)}
+                            </span>
+                            {isSundayDate(dateStr) && (
+                              <span className="text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded">
+                                Sun
+                              </span>
+                            )}
+                          </div>
+                          {activeRemaining.length > 0 && (
+                            <p className="text-[10px] font-bold text-emerald-800">
+                              Active: {activeRemaining.join(', ')}
+                            </p>
+                          )}
+                          <p className="text-[11px] text-zinc-600 line-clamp-1">
+                            {detail?.reason || 'Meal delivery paused'}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowMealPauseModal(true)}
+                          className="text-[10px] font-black text-[#1A5D30] hover:text-[#102A18] underline self-start cursor-pointer"
+                        >
+                          Modify / Resume Meals →
+                        </button>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -1557,9 +1594,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           </span>
                         </div>
                         <div className="font-bold text-zinc-900">
-                          {isResume ? 'Resumed meals for:' : 'Paused meals for:'}{' '}
+                          {isResume ? 'Resumed:' : 'Paused:'}{' '}
                           <span className="font-mono text-[#102A18] font-bold">
-                            {(evt.pausedDates || []).join(', ')}
+                            {evt.mealsSummary || (evt.pausedDates || []).join(', ')}
                           </span>
                         </div>
                       </div>
@@ -1891,6 +1928,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           startDate: currentUser.startDate || schedule.startDateStr,
           endDate: schedule.endDateStr,
           durationDays: schedule.durationDays,
+          requestedMeals: currentUser.requestedMeals,
         }}
         mode="customer"
         pauseState={pauseState}

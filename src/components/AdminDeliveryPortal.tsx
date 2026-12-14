@@ -30,6 +30,16 @@ import {
 } from './ExecutiveDashboard';
 import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
+import {
+  getScheduledMealsForDate,
+  getPausedMealsForDate,
+  getActiveMealsForDate,
+  isMealPausedOnDate,
+  isWholeDatePaused,
+  isSundayDate,
+  formatPausedMealsSummary,
+  MealSession,
+} from '../utils/mealScheduleUtils';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord, CancellationAuditEvent } from '../lib/cancellationStorage';
 
@@ -244,9 +254,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     const rows = exportData.map((l) => {
       let statusFormatted = 'PENDING';
       const cleanMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
-      const isDatePaused = (customerPauseStates[cleanMob]?.activePausedDates || []).includes(l.date || selectedDate);
+      const isDatePaused = isMealPausedOnDate(
+        customerPauseStates[cleanMob],
+        l.date || selectedDate,
+        l.mealSession as MealSession
+      );
 
-      if (isDatePaused) statusFormatted = 'PAUSED / CANCELED (Extended)';
+      if (isDatePaused) statusFormatted = `PAUSED (${l.mealSession})`;
       else if (l.status === 'delivered') statusFormatted = 'DELIVERED';
       else if (l.status === 'not_received') statusFormatted = 'NOT DELIVERED';
       else if (l.status === 'paused') statusFormatted = 'CANCELED';
@@ -641,29 +655,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         }
       }
 
-      const allSessions: Array<'Breakfast' | 'Lunch' | 'Dinner'> = ['Breakfast', 'Lunch', 'Dinner'];
       const mergedLogs: DeliveryLogItem[] = [];
 
       for (const [planKey, info] of customerMap.entries()) {
         const cleanMob = (info.mobile || '').replace(/\D/g, '').slice(-10);
         const pState = latestPauseStates[cleanMob] || customerPauseStates[cleanMob];
-        const isDatePaused = (pState?.activePausedDates || []).includes(selectedDate);
         const pauseDetail = pState?.pausedDatesDetails?.find((d: any) => d.date === selectedDate);
         const pausePerformer = pauseDetail?.performerName || (pauseDetail?.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer');
-        const pauseReasonText = `Meal paused by ${pausePerformer} (${pauseDetail?.reason || 'Personal Leave / On Hold'})`;
 
         const cleanNameSlug = (info.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
         const cleanPlanSlug = (info.plan || 'plan').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
-        // Respect the meals the customer opted for in Google Sheets (e.g. Breakfast, Lunch, Dinner)
-        const optedMeals =
-          info.requestedMeals && info.requestedMeals.length > 0
-            ? (info.requestedMeals.filter((m) =>
-              allSessions.includes(m as any)
-            ) as Array<'Breakfast' | 'Lunch' | 'Dinner'>)
-            : allSessions;
+        // Respect Sunday Lunch-Only rule AND customer's requestedMeals
+        const optedMeals = getScheduledMealsForDate(selectedDate, info.requestedMeals);
 
         for (const session of optedMeals) {
+          const isThisMealPaused = isMealPausedOnDate(pState, selectedDate, session, info.requestedMeals);
+          const pauseReasonText = `Meal paused (${session}) by ${pausePerformer} (${pauseDetail?.reason || 'Personal Leave / On Hold'})`;
+
           const found = combinedExisting.find((l) => {
             const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
             const lCustKey = makeCustKey(l.customerName, lMob);
@@ -675,8 +684,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             return true;
           });
 
-          if (isDatePaused) {
-            // Meal is paused on this date: exclude from kitchen prep & mark paused
+          if (isThisMealPaused) {
             mergedLogs.push({
               id: found?.id || `LOG-${selectedDate}-${cleanNameSlug}-${info.mobile}-${session.toLowerCase()}-${cleanPlanSlug}`,
               planKey,
@@ -693,7 +701,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               updatedAt: found?.updatedAt || new Date().toISOString(),
             });
           } else if (found) {
-            // Revert 'paused' status back to 'pending' if it was unpaused
             const wasPauseCanceled = found.status === 'paused' && (found.issueReason || '').toLowerCase().includes('meal pause');
             mergedLogs.push({
               ...found,
@@ -806,6 +813,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   };
 
   useEffect(() => {
+    if (isSundayDate(selectedDate) && (selectedMealSession === 'Breakfast' || selectedMealSession === 'Dinner')) {
+      setSelectedMealSession('All');
+    }
     if (isAuthenticated) {
       fetchLogs();
       fetchMealPauses();
@@ -931,7 +941,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return logs.filter((l) => {
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
-      return !det?.isClosed && !det?.isCancelled;
+      // Exclude closed, cancelled, and individually paused meals from active dispatch queue
+      return !det?.isClosed && !det?.isCancelled && l.status !== 'paused';
+    });
+  }, [logs, customerDetailsMap]);
+
+  // Keep reference to paused/canceled rows in non-closed plans so Admin can view them under Canceled filter
+  const pausedActivePlanLogs = useMemo(() => {
+    return logs.filter((l) => {
+      const pKey = getLogPlanKey(l);
+      const det = customerDetailsMap.get(pKey);
+      return !det?.isClosed && !det?.isCancelled && l.status === 'paused';
     });
   }, [logs, customerDetailsMap]);
 
@@ -945,7 +965,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   }, [closedLogs]);
 
   // The base set of logs for calculating counts on the current view queue:
-  const targetQueueLogs = showClosedPlans ? closedLogs : activeLogs;
+  const targetQueueLogs = showClosedPlans ? closedLogs : [...activeLogs, ...pausedActivePlanLogs];
 
   const deliveredCount = targetQueueLogs.filter(l => l.status === 'delivered').length;
   const outForDeliveryCount = targetQueueLogs.filter(l => l.status === 'out_for_delivery').length;
@@ -955,7 +975,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   const deliveredPercent = targetQueueLogs.length > 0 ? Math.round((deliveredCount / targetQueueLogs.length) * 100) : 0;
 
-  // Filtered logs calculation (strictly honors active queue vs closed plans, plus search)
+  // Filtered logs calculation (strictly honors active queue vs closed plans, plus excludes paused meals from active dispatch list)
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
       const pKey = getLogPlanKey(log);
@@ -965,6 +985,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       // Exclude closed plans when viewing active queue, and exclude active plans when viewing closed plans
       if (!showClosedPlans && isClosed) return false;
       if (showClosedPlans && !isClosed) return false;
+
+      // In Active Queue, paused meals only show when explicitly filtering by 'paused'; never appear under All/Pending/Delivered/Out
+      if (!showClosedPlans && selectedStatusFilter !== 'paused' && log.status === 'paused') {
+        return false;
+      }
 
       // Meal session filter
       if (selectedMealSession !== 'All' && log.mealSession !== selectedMealSession) {
@@ -1805,12 +1830,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               {pState.activePausedDates.map((dateStr) => {
                                 const detail = pState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
                                 const isByAdmin = detail?.performedBy === 'admin';
+                                const pMeals = getPausedMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
+                                const activeLeft = getActiveMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
+                                const mealTag = formatPausedMealsSummary(pMeals, dateStr, item.currentPlan.requestedMeals);
                                 return (
                                   <span
                                     key={dateStr}
+                                    title={activeLeft.length > 0 ? `Remaining active: ${activeLeft.join(', ')}` : 'Full day paused'}
                                     className="text-[10px] bg-[#EAF7EE] border border-[#C9E7D2] text-[#102A18] px-1.5 py-0.5 rounded-md font-mono font-bold inline-flex items-center gap-1"
                                   >
                                     <span>{dateStr}</span>
+                                    <span className="text-[9px] font-black text-red-700 bg-white px-1 rounded border border-red-200">
+                                      {mealTag}
+                                    </span>
                                     <span className={`text-[8px] uppercase px-1 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'}`}>
                                       {isByAdmin ? 'A' : 'U'}
                                     </span>
@@ -1924,6 +1956,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   startDate: item.currentPlan.startDate,
                                   endDate: item.currentPlan.endDate,
                                   durationDays: item.currentPlan.durationDays || 30,
+                                  requestedMeals: item.currentPlan.requestedMeals,
                                 });
                                 setShowAdminPauseModal(true);
                               }}
@@ -2137,10 +2170,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                           <div className="min-w-[180px] space-y-0.5">
                             <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                              {isResume ? 'Resumed Dates' : 'Paused Dates'}
+                              {isResume ? 'Resumed Meals' : 'Paused Meals'}
                             </div>
                             <div className="font-mono text-[#102A18] font-bold">
-                              {(evt.pausedDates || []).join(', ')}
+                              {evt.mealsSummary || (evt.pausedDates || []).join(', ')}
                             </div>
                           </div>
 
@@ -2392,27 +2425,37 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     </button>
                   </div>
 
-                  {/* Session buttons */}
-                  <div className="flex items-center bg-zinc-100 p-1 rounded-xl border border-zinc-200 text-xs font-bold">
-                    {(['All', 'Breakfast', 'Lunch', 'Dinner'] as const).map(session => (
-                      <button
-                        key={session}
-                        onClick={() => setSelectedMealSession(session)}
-                        className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${selectedMealSession === session
-                          ? 'bg-[#134E26] text-white shadow-xs'
-                          : 'text-zinc-600 hover:text-zinc-950'
-                          }`}
-                      >
-                        {session}
-                      </button>
-                    ))}
+                  {/* Session buttons (Sunday automatically shows Lunch Only) */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {isSundayDate(selectedDate) && (
+                      <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg">
+                        Sunday • Lunch Only
+                      </span>
+                    )}
+                    <div className="flex items-center bg-zinc-100 p-1 rounded-xl border border-zinc-200 text-xs font-bold">
+                      {(isSundayDate(selectedDate)
+                        ? (['All', 'Lunch'] as const)
+                        : (['All', 'Breakfast', 'Lunch', 'Dinner'] as const)
+                      ).map(session => (
+                        <button
+                          key={session}
+                          onClick={() => setSelectedMealSession(session)}
+                          className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${selectedMealSession === session
+                            ? 'bg-[#134E26] text-white shadow-xs'
+                            : 'text-zinc-600 hover:text-zinc-950'
+                            }`}
+                        >
+                          {session}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* STATUS FILTER PILLS & ACTIVE/CLOSED TOGGLE */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-zinc-100 text-xs">
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 text-xs">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 shrink-0">
                     Filter Status:
                   </span>
@@ -2665,19 +2708,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           ) : (() => {
                             const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
                             const custPauseState = customerPauseStates[cleanCustMob];
-                            return (custPauseState?.activePausedDates || []).includes(selectedDate);
+                            return isWholeDatePaused(custPauseState, selectedDate, custDetails?.requestedMeals);
                           })() ? (
                             (() => {
                               const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
                               const custPauseState = customerPauseStates[cleanCustMob];
                               const pauseDetail = custPauseState?.pausedDatesDetails?.find((d: any) => d.date === selectedDate);
                               const isByAdmin = pauseDetail?.performedBy === 'admin';
+                              const pMeals = getPausedMealsForDate(custPauseState, selectedDate, custDetails?.requestedMeals);
                               return (
                                 <div className="bg-[#EAF7EE] border border-[#C9E7D2] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#134E26] font-bold">
                                   <div className="flex items-center gap-2">
                                     <PauseCircle className="w-4 h-4 text-[#134E26] shrink-0" />
                                     <span>
-                                      Meal Paused for {selectedDate}. Kitchen prep excluded & subscription extended by +1 day.
+                                      All Meals Paused for {selectedDate} ({formatPausedMealsSummary(pMeals, selectedDate, custDetails?.requestedMeals)}).
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-2 flex-wrap">
@@ -2701,7 +2745,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           planName: primary.planName,
                                           startDate: custDetails?.startDate || selectedDate,
                                           endDate: custDetails?.endDate || selectedDate,
-                                          durationDays: custDetails?.durationDays || 30
+                                          durationDays: custDetails?.durationDays || 30,
+                                          requestedMeals: custDetails?.requestedMeals,
                                         });
                                         setShowAdminPauseModal(true);
                                       }}
@@ -2714,7 +2759,39 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               );
                             })()
                           ) : (
-                            sortedMeals.map((log) => {
+                            <>
+                              {(() => {
+                                const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
+                                const custPauseState = customerPauseStates[cleanCustMob];
+                                const pausedMealsToday = getPausedMealsForDate(custPauseState, selectedDate, custDetails?.requestedMeals);
+                                if (pausedMealsToday.length === 0) return null;
+                                return (
+                                  <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-[11px] text-amber-950 font-bold">
+                                    <span>
+                                      Paused Today: <strong>{pausedMealsToday.join(', ')}</strong> (Excluded from active dispatch)
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setActivePauseCustomer({
+                                          name: primary.customerName,
+                                          mobile: primary.customerMobile,
+                                          planName: primary.planName,
+                                          startDate: custDetails?.startDate || selectedDate,
+                                          endDate: custDetails?.endDate || selectedDate,
+                                          durationDays: custDetails?.durationDays || 30,
+                                          requestedMeals: custDetails?.requestedMeals,
+                                        });
+                                        setShowAdminPauseModal(true);
+                                      }}
+                                      className="text-[10px] bg-amber-200 hover:bg-amber-300 text-amber-950 px-2 py-0.5 rounded font-black cursor-pointer"
+                                    >
+                                      Modify / Unpause
+                                    </button>
+                                  </div>
+                                );
+                              })()}
+                              {sortedMeals.map((log) => {
                               const isDelivered = log.status === 'delivered';
                               const isOutForDelivery = log.status === 'out_for_delivery';
                               const isPending = log.status === 'pending';
@@ -2847,7 +2924,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   </div>
                                 </div>
                               );
-                            })
+                            })}
+                            </>
                           )}
                         </div>
                       </div>
@@ -3101,21 +3179,33 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <p className="text-zinc-500 italic text-[11px]">No paused dates recorded for this subscriber.</p>
                       ) : (
                         <div className="space-y-1.5">
-                          {pState.pausedDatesDetails.map((detail: any, dIdx: number) => (
-                            <div
-                              key={dIdx}
-                              className="p-2.5 rounded-xl bg-white border border-zinc-200 flex items-center justify-between gap-2 text-xs"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono font-black text-[#134E26]">{detail.date}</span>
-                                <span className="text-zinc-500 text-[11px]">({detail.reason || 'Personal Leave'})</span>
+                          {pState.pausedDatesDetails.map((detail: any, dIdx: number) => {
+                            const dMeals = getPausedMealsForDate(pState, detail.date, item.currentPlan.requestedMeals);
+                            const activeLeft = getActiveMealsForDate(pState, detail.date, item.currentPlan.requestedMeals);
+                            return (
+                              <div
+                                key={dIdx}
+                                className="p-2.5 rounded-xl bg-white border border-zinc-200 flex items-center justify-between gap-2 text-xs flex-wrap"
+                              >
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-mono font-black text-[#134E26]">{detail.date}</span>
+                                  <span className="text-[10px] font-black bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded">
+                                    Paused: {formatPausedMealsSummary(dMeals, detail.date, item.currentPlan.requestedMeals)}
+                                  </span>
+                                  {activeLeft.length > 0 && (
+                                    <span className="text-[10px] font-bold text-emerald-700">
+                                      Active: {activeLeft.join(', ')}
+                                    </span>
+                                  )}
+                                  <span className="text-zinc-500 text-[11px]">({detail.reason || 'Personal Leave'})</span>
+                                </div>
+                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${detail.performedBy === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'
+                                  }`}>
+                                  Initiated by: {detail.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer'}
+                                </span>
                               </div>
-                              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${detail.performedBy === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'
-                                }`}>
-                                Initiated by: {detail.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer'}
-                              </span>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -3164,7 +3254,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               planName: item.currentPlan.name,
                               startDate: item.currentPlan.startDate,
                               endDate: item.currentPlan.endDate,
-                              durationDays: duration
+                              durationDays: duration,
+                              requestedMeals: item.currentPlan.requestedMeals,
                             };
                             setActivePlanDetailsModalCustomer(null);
                             setActivePauseCustomer(custToPause);

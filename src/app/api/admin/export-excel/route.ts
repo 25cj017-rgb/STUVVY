@@ -3,6 +3,7 @@ import { getSavedLogs, DeliveryLogItem } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { parseDateFlexible, getPlanDurationDays } from '@/utils/subscriptionUtils';
 import { getSavedPauseStore } from '@/lib/pauseStorage';
+import { getScheduledMealsForDate, isMealPausedOnDate } from '@/utils/mealScheduleUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -69,16 +70,13 @@ export async function GET(request: Request) {
 
       // Check if targetDate falls within plan validity
       if (targetDateObj.getTime() >= startObj.getTime() && targetDateObj.getTime() <= endObj.getTime()) {
-        const optedMeals =
-          c.requestedMeals && c.requestedMeals.length > 0
-            ? c.requestedMeals.filter((m: any) => allSessions.includes(m))
-            : allSessions;
-
-        const isDatePaused = (pauseStore?.customers?.[mob]?.activePausedDates || []).includes(filterDate);
-        const pauseDetail = pauseStore?.customers?.[mob]?.pausedDatesDetails?.find((d: any) => d.date === filterDate);
-        const pauseReasonText = `Meal paused by ${pauseDetail?.performerName || 'Admin'} (${pauseDetail?.reason || 'On Hold'})`;
+        const optedMeals = getScheduledMealsForDate(filterDate, c.requestedMeals);
+        const custPauseState = pauseStore?.customers?.[mob];
+        const pauseDetail = custPauseState?.pausedDatesDetails?.find((d: any) => d.date === filterDate);
 
         for (const session of optedMeals) {
+          const isMealPaused = isMealPausedOnDate(custPauseState, filterDate, session, c.requestedMeals);
+          const pauseReasonText = `Meal paused (${session}) by ${pauseDetail?.performerName || 'Admin'} (${pauseDetail?.reason || 'On Hold'})`;
           const key = `${mob}_${session}`;
           const existing = mergedMap.get(key);
           if (!existing) {
@@ -91,12 +89,12 @@ export async function GET(request: Request) {
               deliveryAddress: c.address || '',
               locality: c.locality || '',
               mealSession: session,
-              status: isDatePaused ? 'paused' : 'pending',
-              issueReason: isDatePaused ? pauseReasonText : undefined,
-              markedBy: isDatePaused ? (pauseDetail?.performedBy || 'admin') : 'admin',
+              status: isMealPaused ? 'paused' : 'pending',
+              issueReason: isMealPaused ? pauseReasonText : undefined,
+              markedBy: isMealPaused ? (pauseDetail?.performedBy || 'admin') : 'admin',
               updatedAt: new Date().toISOString(),
             });
-          } else if (isDatePaused) {
+          } else if (isMealPaused) {
             existing.status = 'paused';
             existing.issueReason = pauseReasonText;
           }

@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
+import { isSundayDate } from '@/utils/mealScheduleUtils';
 
 export interface AuthenticatedExecutive {
   id: string;
@@ -248,8 +249,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
   };
 
+  const isSelectedSunday = useMemo(() => isSundayDate(selectedDate), [selectedDate]);
+
   useEffect(() => {
     setLoading(true);
+    if (isSelectedSunday && activeMealTab !== 'Lunch') {
+      setActiveMealTab('Lunch');
+    }
     fetchDashboard();
   }, [selectedDate]);
 
@@ -534,9 +540,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </div>
       </div>
 
-      {/* 2. THREE MEAL TABS: BREAKFAST | LUNCH | DINNER */}
-      <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs">
-        {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+      {/* 2. MEAL TABS: MON-SAT (BREAKFAST | LUNCH | DINNER) OR SUNDAY (LUNCH ONLY) */}
+      {isSelectedSunday && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-950 rounded-2xl px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2">
+          <span>Sunday Schedule: Stuvvy delivers ONLY Lunch on Sundays (Breakfast &amp; Dinner excluded).</span>
+          <span className="text-[10px] font-black uppercase bg-amber-200 px-2 py-0.5 rounded-full shrink-0">
+            Lunch Only
+          </span>
+        </div>
+      )}
+      <div className={`grid gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs ${isSelectedSunday ? 'grid-cols-1' : 'grid-cols-3'}`}>
+        {(isSelectedSunday ? (['Lunch'] as const) : (['Breakfast', 'Lunch', 'Dinner'] as const)).map((meal) => {
           const isActive = activeMealTab === meal;
           const count = mealCounts[meal];
           return (

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   getSavedPauseStore,
   getCustomerPauseState,
+  normalizeCustomerPauseState,
   recordMealPause,
   cancelMealPause,
   normalizeMobile,
@@ -11,9 +12,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 /**
- * GET: Retrieve pause state & audit history
- * - ?mobile=XXXXXXXXXX -> returns pause state & history for this customer
- * - ?admin=true -> returns all customer pause states, stats, and global audit events
+ * GET: Retrieve meal-wise pause state & audit history
+ * - ?mobile=XXXXXXXXXX -> returns normalized meal-wise pause state & history
+ * - ?admin=true -> returns all customer meal-wise pause states, stats, and global audit events
  */
 export async function GET(request: Request) {
   try {
@@ -25,7 +26,10 @@ export async function GET(request: Request) {
 
     if (mobile) {
       const norm = normalizeMobile(mobile);
-      const state = store.customers[norm] || (await getCustomerPauseState(norm));
+      const raw = store.customers[norm];
+      const state = raw
+        ? normalizeCustomerPauseState(raw)
+        : await getCustomerPauseState(norm);
       return NextResponse.json(
         {
           success: true,
@@ -45,11 +49,25 @@ export async function GET(request: Request) {
       );
     }
 
+    // Normalize all customer pause states consistently for Admin / callers
+    const normalizedCustomers: Record<string, ReturnType<typeof normalizeCustomerPauseState>> = {};
+    for (const [k, rawState] of Object.entries(store.customers || {})) {
+      normalizedCustomers[k] = normalizeCustomerPauseState(rawState);
+    }
+
     if (isAdmin) {
-      // Calculate dashboard reporting stats
-      const customersList = Object.values(store.customers || {});
-      const totalCustomersWithPauses = customersList.filter((c) => c.totalPausedDays > 0).length;
-      const totalPausedDaysAcrossAll = customersList.reduce((sum, c) => sum + c.totalPausedDays, 0);
+      const customersList = Object.values(normalizedCustomers);
+      const totalCustomersWithPauses = customersList.filter(
+        (c) => (c.activePausedDates || []).length > 0
+      ).length;
+      const totalPausedDaysAcrossAll = customersList.reduce(
+        (sum, c) => sum + (c.fullPausedDays ?? c.totalPausedDays ?? 0),
+        0
+      );
+      const totalPausedMealsAcrossAll = customersList.reduce(
+        (sum, c) => sum + (c.totalPausedMeals || 0),
+        0
+      );
 
       const todayStr = new Date().toISOString().split('T')[0];
       let upcomingPausedDatesCount = 0;
@@ -63,6 +81,7 @@ export async function GET(request: Request) {
       const statsObj = {
         totalCustomersWithPauses,
         totalPausedDaysAcrossAll,
+        totalPausedMealsAcrossAll,
         upcomingPausedDatesCount,
         customerInitiatedCount,
         adminInitiatedCount,
@@ -74,7 +93,7 @@ export async function GET(request: Request) {
           success: true,
           stats: statsObj,
           metrics: statsObj,
-          customers: store.customers || {},
+          customers: normalizedCustomers,
           events: store.events || [],
           globalEvents: store.events || [],
         },
@@ -90,7 +109,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
-      customers: store.customers || {},
+      customers: normalizedCustomers,
       events: store.events || [],
       globalEvents: store.events || [],
     });
@@ -104,12 +123,8 @@ export async function GET(request: Request) {
 }
 
 /**
- * POST: Record a new Meal Pause
- * Body: {
- *   customerMobile, customerName, planName, originalStartDate, originalEndDate,
- *   originalDurationDays, datesToPause: string[], performedBy: 'customer' | 'admin',
- *   performerName?, reason?, note?
- * }
+ * POST: Record Meal-wise Pause(s)
+ * Accepts `dateMeals` (`[{ date, meals }]`), `mealsByDate`, or legacy `datesToPause`.
  */
 export async function POST(request: Request) {
   try {
@@ -121,16 +136,25 @@ export async function POST(request: Request) {
       originalStartDate,
       originalEndDate,
       originalDurationDays,
+      requestedMeals,
       datesToPause,
+      dateMeals,
+      mealsByDate,
+      replaceForDates,
       performedBy = 'customer',
       performerName,
       reason,
       note,
     } = body;
 
-    if (!customerMobile || !Array.isArray(datesToPause) || datesToPause.length === 0) {
+    const hasMealPayload =
+      (Array.isArray(dateMeals) && dateMeals.length > 0) ||
+      (mealsByDate && typeof mealsByDate === 'object' && Object.keys(mealsByDate).length > 0) ||
+      (Array.isArray(datesToPause) && datesToPause.length > 0);
+
+    if (!customerMobile || !hasMealPayload) {
       return NextResponse.json(
-        { success: false, error: 'Customer mobile and at least one dateToPause are required' },
+        { success: false, error: 'Customer mobile and at least one date/meal selection are required' },
         { status: 400 }
       );
     }
@@ -142,7 +166,11 @@ export async function POST(request: Request) {
       originalStartDate: originalStartDate || new Date().toISOString().split('T')[0],
       originalEndDate: originalEndDate || new Date().toISOString().split('T')[0],
       originalDurationDays: originalDurationDays || 7,
+      requestedMeals,
       datesToPause,
+      dateMeals,
+      mealsByDate,
+      replaceForDates: Boolean(replaceForDates),
       performedBy,
       performerName,
       reason,
@@ -159,7 +187,8 @@ export async function POST(request: Request) {
           title: 'Meal Pause Confirmed',
           message: result.message,
           actionBy: performedBy,
-          pausedDates: datesToPause,
+          pausedDates: result.event?.pausedDates || [],
+          pausedMealsByDate: result.event?.pausedMealsByDate || {},
           revisedEndDate: result.state.currentEndDate,
         },
       },
@@ -179,11 +208,8 @@ export async function POST(request: Request) {
 }
 
 /**
- * DELETE: Cancel a Meal Pause / Resume Meals
- * Body: {
- *   customerMobile, datesToResume: string[], performedBy: 'customer' | 'admin',
- *   performerName?, reason?
- * }
+ * DELETE: Resume specific meals or full dates
+ * Accepts `dateMeals` (`[{ date, meals }]`), `mealsByDate`, or legacy `datesToResume`.
  */
 export async function DELETE(request: Request) {
   try {
@@ -191,14 +217,21 @@ export async function DELETE(request: Request) {
     const {
       customerMobile,
       datesToResume,
+      dateMeals,
+      mealsByDate,
       performedBy = 'customer',
       performerName,
       reason,
     } = body;
 
-    if (!customerMobile || !Array.isArray(datesToResume) || datesToResume.length === 0) {
+    const hasResumePayload =
+      (Array.isArray(dateMeals) && dateMeals.length > 0) ||
+      (mealsByDate && typeof mealsByDate === 'object' && Object.keys(mealsByDate).length > 0) ||
+      (Array.isArray(datesToResume) && datesToResume.length > 0);
+
+    if (!customerMobile || !hasResumePayload) {
       return NextResponse.json(
-        { success: false, error: 'Customer mobile and at least one dateToResume are required' },
+        { success: false, error: 'Customer mobile and at least one date/meal to resume are required' },
         { status: 400 }
       );
     }
@@ -206,6 +239,8 @@ export async function DELETE(request: Request) {
     const result = await cancelMealPause({
       customerMobile,
       datesToResume,
+      dateMeals,
+      mealsByDate,
       performedBy,
       performerName,
       reason,
@@ -221,7 +256,8 @@ export async function DELETE(request: Request) {
           title: 'Meals Resumed',
           message: result.message,
           actionBy: performedBy,
-          resumedDates: datesToResume,
+          resumedDates: result.event?.pausedDates || [],
+          resumedMealsByDate: result.event?.pausedMealsByDate || {},
           revisedEndDate: result.state.currentEndDate,
         },
       },

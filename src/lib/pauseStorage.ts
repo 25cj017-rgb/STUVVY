@@ -2,14 +2,27 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { parseDateFlexible, formatDisplayDate } from '@/utils/subscriptionUtils';
-import { getSavedLogs, saveLogs, DeliveryLogItem } from '@/lib/deliveryStorage';
+import { getSavedLogs, saveLogs } from '@/lib/deliveryStorage';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import {
+  ALL_MEAL_SESSIONS,
+  MealSession,
+  getScheduledMealsForDate,
+  isWholeDatePaused,
+  isSundayDate,
+  formatPausedMealsSummary,
+  normalizeRequestedMeals,
+} from '@/utils/mealScheduleUtils';
+
+export type { MealSession };
 
 /**
  * Audit event for every action performed in the Meal Pause & Extension System.
  */
 export interface MealPauseEvent {
-  id: string; // e.g. "PAUSE-EVT-1733000000000-abcd"
-  customerId: string; // Normalized 10-digit mobile
+  id: string;
+  customerId: string;
   customerName: string;
   customerMobile: string;
   subscriptionId?: string;
@@ -23,10 +36,12 @@ export interface MealPauseEvent {
     | 'subscription_extended';
 
   performedBy: 'customer' | 'admin';
-  performerName: string; // e.g. "Customer (Yamuna)" or "Stuvvy Admin"
+  performerName: string;
   performerId?: string;
 
   pausedDates: string[]; // YYYY-MM-DD format
+  pausedMealsByDate?: Record<string, MealSession[]>;
+  mealsSummary?: string;
   numberOfDays: number;
 
   originalStartDate: string;
@@ -34,14 +49,16 @@ export interface MealPauseEvent {
   previousEndDate: string;
   revisedEndDate: string;
 
-  reason?: string; // "Personal Leave", "Native Visit", "Holiday", "Emergency", etc.
+  reason?: string;
   note?: string;
   status: 'confirmed' | 'cancelled';
-  createdAt: string; // ISO string
+  createdAt: string;
 }
 
 export interface PausedDateDetail {
   date: string; // YYYY-MM-DD
+  meals?: MealSession[]; // Specific meals paused on this date
+  isFullDay?: boolean; // True only if ALL scheduled meals on this date are paused
   performedBy: 'customer' | 'admin';
   performerName: string;
   pausedAt: string;
@@ -50,18 +67,23 @@ export interface PausedDateDetail {
 }
 
 export interface CustomerPauseState {
-  customerId: string; // Normalized 10-digit mobile
+  customerId: string;
   customerName: string;
   customerMobile: string;
   planName: string;
+  requestedMeals?: MealSession[];
 
-  originalStartDate: string; // YYYY-MM-DD or display string
+  originalStartDate: string;
   originalEndDate: string;
-  currentEndDate: string; // Extended end date
+  currentEndDate: string;
   originalDurationDays: number;
 
-  totalPausedDays: number; // Count of unique active paused dates
-  activePausedDates: string[]; // Sorted YYYY-MM-DD strings
+  /** Count of full-day pauses (where ALL scheduled meals for that date are paused) triggering end-date extension */
+  totalPausedDays: number;
+  fullPausedDays?: number;
+  totalPausedMeals?: number;
+  activePausedDates: string[]; // Sorted YYYY-MM-DD dates with >= 1 paused meal
+  pausedMealsByDate?: Record<string, MealSession[]>;
   pausedDatesDetails: PausedDateDetail[];
 
   events: MealPauseEvent[];
@@ -69,8 +91,8 @@ export interface CustomerPauseState {
 }
 
 export interface PauseStoreData {
-  customers: Record<string, CustomerPauseState>; // keyed by 10-digit mobile
-  events: MealPauseEvent[]; // Global audit log
+  customers: Record<string, CustomerPauseState>;
+  events: MealPauseEvent[];
 }
 
 const REPO_PAUSE_PATH = path.join(process.cwd(), 'src', 'data', 'stuvvy_meal_pauses.json');
@@ -86,29 +108,108 @@ declare global {
 
 /**
  * Calculates extended end date:
- * For every active paused date, adds 1 day to the end date.
- * If original end date is Dec 7 and 2 dates are paused, new end date is Dec 9.
+ * Only fully-paused days (all scheduled meals paused) extend the end date by +1 day each.
  */
 export function calculateExtendedEndDate(
   originalEndDateStr: string,
-  pausedDatesCount: number
+  fullPausedDaysCount: number
 ): string {
-  if (pausedDatesCount <= 0) return originalEndDateStr;
+  if (fullPausedDaysCount <= 0) return originalEndDateStr;
 
   const baseEnd = parseDateFlexible(originalEndDateStr);
-  const extended = new Date(baseEnd.getFullYear(), baseEnd.getMonth(), baseEnd.getDate() + pausedDatesCount);
+  const extended = new Date(baseEnd.getFullYear(), baseEnd.getMonth(), baseEnd.getDate() + fullPausedDaysCount);
   return `${extended.getFullYear()}-${String(extended.getMonth() + 1).padStart(2, '0')}-${String(extended.getDate()).padStart(2, '0')}`;
 }
 
-/**
- * Normalize mobile to 10 digits
- */
 export function normalizeMobile(m?: string): string {
   if (!m) return '';
   return m.replace(/\D/g, '').slice(-10);
 }
 
-// 1. Fetch from GitHub Gist Cloud Store
+/**
+ * Normalizes any legacy or modern CustomerPauseState so consumers always get
+ * consistent `pausedMealsByDate`, `fullPausedDays`, `totalPausedMeals`, and Sunday rules.
+ */
+export function normalizeCustomerPauseState(
+  state: CustomerPauseState,
+  overrideRequestedMeals?: string[]
+): CustomerPauseState {
+  const reqMeals = overrideRequestedMeals
+    ? normalizeRequestedMeals(overrideRequestedMeals)
+    : state.requestedMeals
+    ? normalizeRequestedMeals(state.requestedMeals)
+    : undefined;
+
+  const map: Record<string, MealSession[]> = {};
+  const existingMap = state.pausedMealsByDate || {};
+
+  // Candidate dates from map + legacy activePausedDates + details
+  const allDates = new Set<string>([
+    ...Object.keys(existingMap),
+    ...(state.activePausedDates || []),
+  ]);
+
+  const normalizedDetails: PausedDateDetail[] = [];
+
+  for (const dateStr of Array.from(allDates).sort()) {
+    const scheduled = getScheduledMealsForDate(dateStr, reqMeals);
+    if (scheduled.length === 0) continue;
+
+    const existingDetail = (state.pausedDatesDetails || []).find((d) => d.date === dateStr);
+    let rawMeals: MealSession[] | undefined = Array.isArray(existingMap[dateStr])
+      ? existingMap[dateStr]
+      : existingDetail?.meals;
+
+    // Legacy compatibility: if activePausedDates had this date with no meal array, treat all scheduled meals as paused
+    if (!rawMeals && (state.activePausedDates || []).includes(dateStr)) {
+      rawMeals = [...scheduled];
+    }
+
+    const validMeals = scheduled.filter((m) => (rawMeals || []).includes(m));
+    if (validMeals.length === 0) continue;
+
+    map[dateStr] = validMeals;
+    const fullDay = scheduled.every((m) => validMeals.includes(m));
+
+    normalizedDetails.push({
+      date: dateStr,
+      meals: validMeals,
+      isFullDay: fullDay,
+      performedBy: existingDetail?.performedBy || 'customer',
+      performerName: existingDetail?.performerName || state.customerName || 'Customer',
+      pausedAt: existingDetail?.pausedAt || state.updatedAt || new Date().toISOString(),
+      reason: existingDetail?.reason,
+      eventId: existingDetail?.eventId || 'LEGACY-MIGRATED',
+    });
+  }
+
+  const activePausedDates = Object.keys(map).sort();
+  let fullPausedDays = 0;
+  let totalPausedMeals = 0;
+  for (const d of activePausedDates) {
+    const meals = map[d] || [];
+    totalPausedMeals += meals.length;
+    if (isWholeDatePaused({ pausedMealsByDate: map, requestedMeals: reqMeals }, d, reqMeals)) {
+      fullPausedDays++;
+    }
+  }
+
+  const baseEnd = state.originalEndDate || state.currentEndDate;
+  const revisedEnd = baseEnd ? calculateExtendedEndDate(baseEnd, fullPausedDays) : state.currentEndDate;
+
+  return {
+    ...state,
+    requestedMeals: reqMeals,
+    activePausedDates,
+    pausedMealsByDate: map,
+    pausedDatesDetails: normalizedDetails,
+    fullPausedDays,
+    totalPausedDays: fullPausedDays,
+    totalPausedMeals,
+    currentEndDate: revisedEnd || state.currentEndDate,
+  };
+}
+
 export async function fetchPauseStoreFromCloud(): Promise<PauseStoreData | null> {
   if (!GIST_ID) return null;
   try {
@@ -144,7 +245,6 @@ export async function fetchPauseStoreFromCloud(): Promise<PauseStoreData | null>
   return null;
 }
 
-// 2. Save to GitHub Gist Cloud Store
 export async function savePauseStoreToCloud(store: PauseStoreData): Promise<boolean> {
   if (!GIST_ID || !GITHUB_TOKEN) return false;
   try {
@@ -170,9 +270,7 @@ export async function savePauseStoreToCloud(store: PauseStoreData): Promise<bool
   }
 }
 
-// 3. Read store with multi-layer persistence
 export async function getSavedPauseStore(): Promise<PauseStoreData> {
-  // A. Check cloud gist first for global sync
   const cloudStore = await fetchPauseStoreFromCloud();
   if (cloudStore) {
     globalThis.__stuvvyPauseStore = cloudStore;
@@ -182,12 +280,10 @@ export async function getSavedPauseStore(): Promise<PauseStoreData> {
     return cloudStore;
   }
 
-  // B. In-memory cache
   if (globalThis.__stuvvyPauseStore && typeof globalThis.__stuvvyPauseStore === 'object') {
     return globalThis.__stuvvyPauseStore;
   }
 
-  // C. Writable /tmp container
   try {
     if (fs.existsSync(TMP_PAUSE_PATH)) {
       const raw = fs.readFileSync(TMP_PAUSE_PATH, 'utf-8');
@@ -203,7 +299,6 @@ export async function getSavedPauseStore(): Promise<PauseStoreData> {
     }
   } catch {}
 
-  // D. Repo file
   try {
     if (fs.existsSync(REPO_PAUSE_PATH)) {
       const raw = fs.readFileSync(REPO_PAUSE_PATH, 'utf-8');
@@ -219,13 +314,11 @@ export async function getSavedPauseStore(): Promise<PauseStoreData> {
     }
   } catch {}
 
-  // Initial empty store
   const fresh: PauseStoreData = { customers: {}, events: [] };
   globalThis.__stuvvyPauseStore = fresh;
   return fresh;
 }
 
-// 4. Save store with multi-layer persistence
 export async function savePauseStore(store: PauseStoreData): Promise<void> {
   globalThis.__stuvvyPauseStore = store;
   const json = JSON.stringify(store, null, 2);
@@ -241,9 +334,6 @@ export async function savePauseStore(store: PauseStoreData): Promise<void> {
   await savePauseStoreToCloud(store);
 }
 
-/**
- * Get or initialize customer pause state
- */
 export async function getCustomerPauseState(
   mobile: string,
   customerName: string = '',
@@ -256,11 +346,10 @@ export async function getCustomerPauseState(
   const store = await getSavedPauseStore();
 
   if (store.customers[norm]) {
-    return store.customers[norm];
+    return normalizeCustomerPauseState(store.customers[norm]);
   }
 
-  // Initialize fresh state
-  const fresh: CustomerPauseState = {
+  return {
     customerId: norm,
     customerName: customerName || norm,
     customerMobile: norm,
@@ -270,17 +359,43 @@ export async function getCustomerPauseState(
     currentEndDate: originalEndDateStr,
     originalDurationDays,
     totalPausedDays: 0,
+    fullPausedDays: 0,
+    totalPausedMeals: 0,
     activePausedDates: [],
+    pausedMealsByDate: {},
     pausedDatesDetails: [],
     events: [],
     updatedAt: new Date().toISOString(),
   };
+}
 
-  return fresh;
+async function resolveCustomerRequestedMeals(
+  normMobile: string,
+  customerName: string,
+  explicitMeals?: string[]
+): Promise<MealSession[]> {
+  if (explicitMeals && explicitMeals.length > 0) {
+    return normalizeRequestedMeals(explicitMeals);
+  }
+  try {
+    const { allSubmissions, customers } = await fetchCustomersFromSource();
+    const list = [...(allSubmissions || []), ...(customers || [])].reverse();
+    const matched = list.find(
+      (r) =>
+        normalizeMobile(r.mobileNo) === normMobile &&
+        (!customerName || areCustomerNamesMatching(r.name, customerName))
+    );
+    if (matched?.requestedMeals && matched.requestedMeals.length > 0) {
+      return normalizeRequestedMeals(matched.requestedMeals);
+    }
+  } catch {}
+  return [...ALL_MEAL_SESSIONS];
 }
 
 /**
- * Core operation: Record a Meal Pause Request (initiated by Customer or Admin)
+ * Core operation: Record a Meal-wise Pause Request (initiated by Customer or Admin).
+ * Supports per-date meal lists (`dateMeals` / `mealsByDate`) as well as legacy `datesToPause`.
+ * Strictly enforces customer requestedMeals AND Sunday Lunch-Only rule.
  */
 export async function recordMealPause(params: {
   customerMobile: string;
@@ -289,7 +404,11 @@ export async function recordMealPause(params: {
   originalStartDate: string;
   originalEndDate: string;
   originalDurationDays?: number;
-  datesToPause: string[]; // YYYY-MM-DD
+  requestedMeals?: string[];
+  datesToPause?: string[];
+  dateMeals?: Array<{ date: string; meals: string[] }>;
+  mealsByDate?: Record<string, string[]>;
+  replaceForDates?: boolean;
   performedBy: 'customer' | 'admin';
   performerName?: string;
   performerId?: string;
@@ -308,7 +427,11 @@ export async function recordMealPause(params: {
     originalStartDate,
     originalEndDate,
     originalDurationDays = 7,
-    datesToPause,
+    requestedMeals,
+    datesToPause = [],
+    dateMeals,
+    mealsByDate,
+    replaceForDates = false,
     performedBy,
     performerName = performedBy === 'admin' ? 'Stuvvy Admin' : `Customer (${customerName})`,
     performerId,
@@ -321,68 +444,153 @@ export async function recordMealPause(params: {
     throw new Error('Valid customer mobile number is required');
   }
 
+  const resolvedRequestedMeals = await resolveCustomerRequestedMeals(
+    norm,
+    customerName,
+    requestedMeals
+  );
+
   const store = await getSavedPauseStore();
-  const existingState = store.customers[norm] || {
+  const baseRaw: CustomerPauseState = store.customers[norm] || {
     customerId: norm,
     customerName,
     customerMobile: norm,
     planName,
+    requestedMeals: resolvedRequestedMeals,
     originalStartDate,
     originalEndDate,
     currentEndDate: originalEndDate,
     originalDurationDays,
     totalPausedDays: 0,
+    fullPausedDays: 0,
+    totalPausedMeals: 0,
     activePausedDates: [],
+    pausedMealsByDate: {},
     pausedDatesDetails: [],
     events: [],
     updatedAt: new Date().toISOString(),
   };
 
-  // Filter out duplicate dates and invalid dates
-  const currentActiveSet = new Set(existingState.activePausedDates);
-  const validNewDates: string[] = [];
+  const existingState = normalizeCustomerPauseState(baseRaw, resolvedRequestedMeals);
 
-  for (const date of datesToPause) {
-    const trimmed = date.trim();
-    if (trimmed && !currentActiveSet.has(trimmed)) {
-      validNewDates.push(trimmed);
+  // Build normalized date -> requested meals map from whichever input format was passed
+  const requestedMap = new Map<string, MealSession[]>();
+  if (Array.isArray(dateMeals) && dateMeals.length > 0) {
+    for (const entry of dateMeals) {
+      const d = (entry?.date || '').trim();
+      if (!d) continue;
+      const valid = getScheduledMealsForDate(d, resolvedRequestedMeals).filter((m) =>
+        (entry.meals || []).some((rm) => String(rm).trim().toLowerCase() === m.toLowerCase())
+      );
+      if (valid.length > 0) requestedMap.set(d, valid);
+    }
+  } else if (mealsByDate && Object.keys(mealsByDate).length > 0) {
+    for (const [dateStr, mList] of Object.entries(mealsByDate)) {
+      const d = dateStr.trim();
+      if (!d) continue;
+      const valid = getScheduledMealsForDate(d, resolvedRequestedMeals).filter((m) =>
+        (mList || []).some((rm) => String(rm).trim().toLowerCase() === m.toLowerCase())
+      );
+      if (valid.length > 0) requestedMap.set(d, valid);
+    }
+  } else {
+    for (const dateStr of datesToPause) {
+      const d = (dateStr || '').trim();
+      if (!d) continue;
+      const scheduled = getScheduledMealsForDate(d, resolvedRequestedMeals);
+      if (scheduled.length > 0) requestedMap.set(d, scheduled);
     }
   }
 
-  if (validNewDates.length === 0) {
+  if (requestedMap.size === 0) {
     return {
       success: false,
       state: existingState,
       event: {} as any,
-      message: 'All selected dates are already paused or invalid.',
+      message: 'No eligible scheduled meals selected to pause (Sundays serve Lunch only).',
+    };
+  }
+
+  const nextMealsByDate: Record<string, MealSession[]> = {
+    ...(existingState.pausedMealsByDate || {}),
+  };
+  const changedByDate: Record<string, MealSession[]> = {};
+
+  for (const [dateStr, mealsToAdd] of requestedMap.entries()) {
+    const scheduled = getScheduledMealsForDate(dateStr, resolvedRequestedMeals);
+    const prevMeals = nextMealsByDate[dateStr] || [];
+
+    const combined = replaceForDates
+      ? scheduled.filter((m) => mealsToAdd.includes(m))
+      : scheduled.filter((m) => prevMeals.includes(m) || mealsToAdd.includes(m));
+
+    const added = mealsToAdd.filter((m) => !prevMeals.includes(m));
+    if (added.length > 0 || (replaceForDates && combined.join(',') !== prevMeals.join(','))) {
+      if (combined.length > 0) {
+        nextMealsByDate[dateStr] = combined;
+      } else {
+        delete nextMealsByDate[dateStr];
+      }
+      changedByDate[dateStr] = added.length > 0 ? added : combined;
+    }
+  }
+
+  const changedDates = Object.keys(changedByDate).sort();
+  if (changedDates.length === 0) {
+    return {
+      success: false,
+      state: existingState,
+      event: {} as any,
+      message: 'All selected meal(s) on those date(s) are already paused.',
     };
   }
 
   const nowIso = new Date().toISOString();
   const eventId = `PAUSE-EVT-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
-  // Combine and sort active paused dates
-  const updatedActiveDates = Array.from(new Set([...existingState.activePausedDates, ...validNewDates])).sort();
-  const totalPausedDays = updatedActiveDates.length;
+  // Update per-date detail objects cleanly without duplicate entries
+  const detailMap = new Map<string, PausedDateDetail>();
+  for (const d of existingState.pausedDatesDetails || []) {
+    detailMap.set(d.date, d);
+  }
+  for (const dateStr of changedDates) {
+    const pausedList = nextMealsByDate[dateStr] || [];
+    if (pausedList.length === 0) {
+      detailMap.delete(dateStr);
+      continue;
+    }
+    const scheduled = getScheduledMealsForDate(dateStr, resolvedRequestedMeals);
+    detailMap.set(dateStr, {
+      date: dateStr,
+      meals: pausedList,
+      isFullDay: scheduled.length > 0 && scheduled.every((m) => pausedList.includes(m)),
+      performedBy,
+      performerName,
+      pausedAt: nowIso,
+      reason,
+      eventId,
+    });
+  }
 
-  // Calculate new extended end date
+  const updatedActiveDates = Object.keys(nextMealsByDate).sort();
+  let fullPausedDays = 0;
+  let totalPausedMeals = 0;
+  for (const d of updatedActiveDates) {
+    const mList = nextMealsByDate[d] || [];
+    totalPausedMeals += mList.length;
+    if (isWholeDatePaused({ pausedMealsByDate: nextMealsByDate, requestedMeals: resolvedRequestedMeals }, d, resolvedRequestedMeals)) {
+      fullPausedDays++;
+    }
+  }
+
   const baseEnd = existingState.originalEndDate || originalEndDate;
   const previousEnd = existingState.currentEndDate || baseEnd;
-  const revisedEndDate = calculateExtendedEndDate(baseEnd, totalPausedDays);
+  const revisedEndDate = calculateExtendedEndDate(baseEnd, fullPausedDays);
 
-  // Build new paused date detail objects
-  const newDetails: PausedDateDetail[] = validNewDates.map((d) => ({
-    date: d,
-    performedBy,
-    performerName,
-    pausedAt: nowIso,
-    reason,
-    eventId,
-  }));
+  const summaryParts = changedDates.map(
+    (d) => `${d}: ${formatPausedMealsSummary(changedByDate[d], d, resolvedRequestedMeals)}`
+  );
 
-  const updatedDetails = [...existingState.pausedDatesDetails, ...newDetails];
-
-  // Create audit event
   const event: MealPauseEvent = {
     id: eventId,
     customerId: norm,
@@ -393,8 +601,10 @@ export async function recordMealPause(params: {
     performedBy,
     performerName,
     performerId,
-    pausedDates: validNewDates,
-    numberOfDays: validNewDates.length,
+    pausedDates: changedDates,
+    pausedMealsByDate: changedByDate,
+    mealsSummary: summaryParts.join(' | '),
+    numberOfDays: changedDates.length,
     originalStartDate: existingState.originalStartDate || originalStartDate,
     originalEndDate: baseEnd,
     previousEndDate: previousEnd,
@@ -405,52 +615,53 @@ export async function recordMealPause(params: {
     createdAt: nowIso,
   };
 
-  // Update customer state
   const updatedCustomerState: CustomerPauseState = {
     ...existingState,
     customerName,
     planName: existingState.planName || planName,
+    requestedMeals: resolvedRequestedMeals,
     originalStartDate: existingState.originalStartDate || originalStartDate,
     originalEndDate: baseEnd,
     currentEndDate: revisedEndDate,
-    totalPausedDays,
+    totalPausedDays: fullPausedDays,
+    fullPausedDays,
+    totalPausedMeals,
     activePausedDates: updatedActiveDates,
-    pausedDatesDetails: updatedDetails,
+    pausedMealsByDate: nextMealsByDate,
+    pausedDatesDetails: Array.from(detailMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
     events: [event, ...existingState.events],
     updatedAt: nowIso,
   };
 
   store.customers[norm] = updatedCustomerState;
   store.events.unshift(event);
-
   await savePauseStore(store);
 
-  // Synchronize with Kitchen Delivery Storage: Mark meal delivery for these dates as paused
+  // Sync ONLY the newly paused meal sessions to deliveryStorage (never touching remaining active meals!)
   try {
     const deliveryLogs = await getSavedLogs();
     let logsModified = false;
 
-    for (const pDate of validNewDates) {
-      // Find matching delivery logs for this customer on paused date
-      const matchingLogs = deliveryLogs.filter(
-        (l) =>
-          l.date === pDate &&
-          normalizeMobile(l.customerMobile) === norm
-      );
+    for (const pDate of changedDates) {
+      const targetMeals = nextMealsByDate[pDate] || [];
+      const scheduled = getScheduledMealsForDate(pDate, resolvedRequestedMeals);
 
-        const allSessions: Array<'Breakfast' | 'Lunch' | 'Dinner'> = ['Breakfast', 'Lunch', 'Dinner'];
-        const existingSessions = new Set(matchingLogs.map(l => l.mealSession));
+      for (const session of scheduled) {
+        const shouldPause = targetMeals.includes(session);
+        const existingLog = deliveryLogs.find(
+          (l) =>
+            l.date === pDate &&
+            normalizeMobile(l.customerMobile) === norm &&
+            l.mealSession === session
+        );
 
-        for (const log of matchingLogs) {
-          log.status = 'paused';
-          log.issueReason = `Meal paused by ${performerName} (${reason})`;
-          log.markedBy = performedBy;
-          log.updatedAt = nowIso;
-        }
-
-        // Add any sessions not yet in delivery logs as paused placeholders
-        for (const session of allSessions) {
-          if (!existingSessions.has(session)) {
+        if (shouldPause) {
+          if (existingLog) {
+            existingLog.status = 'paused';
+            existingLog.issueReason = `Meal paused (${session}) by ${performerName} (${reason})`;
+            existingLog.markedBy = performedBy;
+            existingLog.updatedAt = nowIso;
+          } else {
             deliveryLogs.push({
               id: `LOG-${pDate}-${norm}-${session.toLowerCase()}-paused`,
               date: pDate,
@@ -460,36 +671,45 @@ export async function recordMealPause(params: {
               deliveryAddress: 'Customer Subscription',
               mealSession: session,
               status: 'paused',
-              issueReason: `Meal paused by ${performerName} (${reason})`,
+              issueReason: `Meal paused (${session}) by ${performerName} (${reason})`,
               markedBy: performedBy,
               updatedAt: nowIso,
             });
           }
+          logsModified = true;
         }
-        logsModified = true;
+      }
     }
 
     if (logsModified) {
       await saveLogs(deliveryLogs);
     }
   } catch (syncErr) {
-    console.error('Error synchronizing pause with deliveryStorage:', syncErr);
+    console.error('Error synchronizing meal pause with deliveryStorage:', syncErr);
   }
+
+  const totalNewlyPausedMeals = changedDates.reduce((sum, d) => sum + (changedByDate[d]?.length || 0), 0);
+  const fullDayMsg =
+    fullPausedDays > (existingState.fullPausedDays || 0)
+      ? ` End date extended to ${formatDisplayDate(parseDateFlexible(revisedEndDate))}.`
+      : ' Remaining meals on selected date(s) stay active for delivery.';
 
   return {
     success: true,
     state: updatedCustomerState,
     event,
-    message: `Successfully paused ${validNewDates.length} day(s). Subscription extended to ${formatDisplayDate(parseDateFlexible(revisedEndDate))}.`,
+    message: `Paused ${totalNewlyPausedMeals} meal slot(s) (${summaryParts.join('; ')}).${fullDayMsg}`,
   };
 }
 
 /**
- * Core operation: Cancel a Pause / Resume Meals (initiated by Customer or Admin)
+ * Core operation: Unpause / Resume specific meals or full dates.
  */
 export async function cancelMealPause(params: {
   customerMobile: string;
-  datesToResume: string[]; // YYYY-MM-DD
+  datesToResume?: string[];
+  dateMeals?: Array<{ date: string; meals: string[] }>;
+  mealsByDate?: Record<string, string[]>;
   performedBy: 'customer' | 'admin';
   performerName?: string;
   reason?: string;
@@ -501,7 +721,9 @@ export async function cancelMealPause(params: {
 }> {
   const {
     customerMobile,
-    datesToResume,
+    datesToResume = [],
+    dateMeals,
+    mealsByDate,
     performedBy,
     performerName = performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer',
     reason = 'Meals Resumed',
@@ -509,23 +731,107 @@ export async function cancelMealPause(params: {
 
   const norm = normalizeMobile(customerMobile);
   const store = await getSavedPauseStore();
-  const existingState = store.customers[norm];
+  const existingRaw = store.customers[norm];
 
-  if (!existingState) {
+  if (!existingRaw) {
     throw new Error('No active subscription pause records found for this customer');
   }
 
-  const resumeSet = new Set(datesToResume);
-  const remainingActiveDates = existingState.activePausedDates.filter((d) => !resumeSet.has(d));
-  const remainingDetails = existingState.pausedDatesDetails.filter((d) => !resumeSet.has(d.date));
+  const existingState = normalizeCustomerPauseState(existingRaw);
+  const nextMealsByDate: Record<string, MealSession[]> = {
+    ...(existingState.pausedMealsByDate || {}),
+  };
 
-  const totalPausedDays = remainingActiveDates.length;
-  const baseEnd = existingState.originalEndDate;
-  const previousEnd = existingState.currentEndDate;
-  const revisedEndDate = calculateExtendedEndDate(baseEnd, totalPausedDays);
+  // Resolve exact meals to resume per date
+  const resumeMap = new Map<string, MealSession[]>();
+  if (Array.isArray(dateMeals) && dateMeals.length > 0) {
+    for (const entry of dateMeals) {
+      const d = (entry?.date || '').trim();
+      if (!d || !nextMealsByDate[d]) continue;
+      const matches = (nextMealsByDate[d] || []).filter((m) =>
+        (entry.meals || []).some((rm) => String(rm).trim().toLowerCase() === m.toLowerCase())
+      );
+      if (matches.length > 0) resumeMap.set(d, matches);
+    }
+  } else if (mealsByDate && Object.keys(mealsByDate).length > 0) {
+    for (const [dateStr, mList] of Object.entries(mealsByDate)) {
+      const d = dateStr.trim();
+      if (!d || !nextMealsByDate[d]) continue;
+      const matches = (nextMealsByDate[d] || []).filter((m) =>
+        (mList || []).some((rm) => String(rm).trim().toLowerCase() === m.toLowerCase())
+      );
+      if (matches.length > 0) resumeMap.set(d, matches);
+    }
+  } else {
+    for (const d of datesToResume) {
+      const trimmed = (d || '').trim();
+      if (trimmed && nextMealsByDate[trimmed]?.length) {
+        resumeMap.set(trimmed, [...nextMealsByDate[trimmed]]);
+      }
+    }
+  }
+
+  const resumedDates = Array.from(resumeMap.keys()).sort();
+  if (resumedDates.length === 0) {
+    return {
+      success: false,
+      state: existingState,
+      event: {} as any,
+      message: 'No matching paused meals found to resume.',
+    };
+  }
+
+  const resumedByDateRecord: Record<string, MealSession[]> = {};
+  const detailMap = new Map<string, PausedDateDetail>();
+  for (const d of existingState.pausedDatesDetails || []) {
+    detailMap.set(d.date, d);
+  }
 
   const nowIso = new Date().toISOString();
   const eventId = `RESUME-EVT-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+
+  for (const d of resumedDates) {
+    const toRemove = resumeMap.get(d) || [];
+    resumedByDateRecord[d] = toRemove;
+    const remainingMeals = (nextMealsByDate[d] || []).filter((m) => !toRemove.includes(m));
+    if (remainingMeals.length === 0) {
+      delete nextMealsByDate[d];
+      detailMap.delete(d);
+    } else {
+      nextMealsByDate[d] = remainingMeals;
+      const prevDet = detailMap.get(d);
+      const scheduled = getScheduledMealsForDate(d, existingState.requestedMeals);
+      detailMap.set(d, {
+        date: d,
+        meals: remainingMeals,
+        isFullDay: scheduled.length > 0 && scheduled.every((m) => remainingMeals.includes(m)),
+        performedBy: prevDet?.performedBy || performedBy,
+        performerName: prevDet?.performerName || performerName,
+        pausedAt: prevDet?.pausedAt || nowIso,
+        reason: prevDet?.reason,
+        eventId: prevDet?.eventId || eventId,
+      });
+    }
+  }
+
+  const remainingActiveDates = Object.keys(nextMealsByDate).sort();
+  let fullPausedDays = 0;
+  let totalPausedMeals = 0;
+  for (const d of remainingActiveDates) {
+    const mList = nextMealsByDate[d] || [];
+    totalPausedMeals += mList.length;
+    if (isWholeDatePaused({ pausedMealsByDate: nextMealsByDate, requestedMeals: existingState.requestedMeals }, d, existingState.requestedMeals)) {
+      fullPausedDays++;
+    }
+  }
+
+  const baseEnd = existingState.originalEndDate;
+  const previousEnd = existingState.currentEndDate;
+  const revisedEndDate = calculateExtendedEndDate(baseEnd, fullPausedDays);
+
+  const summaryParts = resumedDates.map(
+    (d) => `${d}: ${formatPausedMealsSummary(resumedByDateRecord[d], d, existingState.requestedMeals)}`
+  );
 
   const event: MealPauseEvent = {
     id: eventId,
@@ -536,8 +842,10 @@ export async function cancelMealPause(params: {
     actionType: 'meals_resumed',
     performedBy,
     performerName,
-    pausedDates: datesToResume,
-    numberOfDays: datesToResume.length,
+    pausedDates: resumedDates,
+    pausedMealsByDate: resumedByDateRecord,
+    mealsSummary: summaryParts.join(' | '),
+    numberOfDays: resumedDates.length,
     originalStartDate: existingState.originalStartDate,
     originalEndDate: baseEnd,
     previousEndDate: previousEnd,
@@ -550,9 +858,12 @@ export async function cancelMealPause(params: {
   const updatedState: CustomerPauseState = {
     ...existingState,
     currentEndDate: revisedEndDate,
-    totalPausedDays,
+    totalPausedDays: fullPausedDays,
+    fullPausedDays,
+    totalPausedMeals,
     activePausedDates: remainingActiveDates,
-    pausedDatesDetails: remainingDetails,
+    pausedMealsByDate: nextMealsByDate,
+    pausedDatesDetails: Array.from(detailMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
     events: [event, ...existingState.events],
     updatedAt: nowIso,
   };
@@ -561,23 +872,25 @@ export async function cancelMealPause(params: {
   store.events.unshift(event);
   await savePauseStore(store);
 
-  // Synchronize with Delivery Storage: Revert meals on resumed dates from 'paused' to 'pending'
+  // Sync ONLY resumed meal sessions back to pending
   try {
     const deliveryLogs = await getSavedLogs();
     let modified = false;
 
-    for (const rDate of datesToResume) {
+    for (const rDate of resumedDates) {
+      const resumedSessions = resumedByDateRecord[rDate] || [];
       const matchingLogs = deliveryLogs.filter(
         (l) =>
           l.date === rDate &&
-          normalizeMobile(l.customerMobile) === norm
+          normalizeMobile(l.customerMobile) === norm &&
+          resumedSessions.includes(l.mealSession as MealSession)
       );
 
       for (const log of matchingLogs) {
         if (log.status === 'paused') {
           log.status = 'pending';
           log.issueReason = undefined;
-          log.recipientNote = `Meals resumed by ${performerName}`;
+          log.recipientNote = `Meal resumed (${log.mealSession}) by ${performerName}`;
           log.updatedAt = nowIso;
           modified = true;
         }
@@ -595,6 +908,6 @@ export async function cancelMealPause(params: {
     success: true,
     state: updatedState,
     event,
-    message: `Resumed meals for ${datesToResume.length} day(s). Subscription validity adjusted to ${formatDisplayDate(parseDateFlexible(revisedEndDate))}.`,
+    message: `Resumed (${summaryParts.join('; ')}). Subscription validity: ${formatDisplayDate(parseDateFlexible(revisedEndDate))}.`,
   };
 }
