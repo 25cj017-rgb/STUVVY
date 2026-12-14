@@ -5,6 +5,7 @@ import {
   saveLogs,
   DeliveryLogItem,
 } from '@/lib/deliveryStorage';
+import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -79,6 +80,23 @@ export async function POST(request: Request) {
 
     const logDate = date || new Date().toISOString().split('T')[0];
     const normMobile = customerMobile.replace(/\D/g, '').slice(-10);
+
+    // Prevent cancelled subscriptions from being dispatched or re-processed
+    const cancellationStore = await getMergedCancellationStore();
+    const activeCancellation = findActiveCancellationForCustomer(
+      cancellationStore.records,
+      customerName,
+      normMobile
+    );
+    if (activeCancellation) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Subscription is CANCELLED and cannot be dispatched or modified.',
+        },
+        { status: 400 }
+      );
+    }
     const cleanNameSlug = (customerName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const logId = id || `LOG-${logDate}-${cleanNameSlug}-${normMobile}-${String(mealSession).toLowerCase()}`;
 

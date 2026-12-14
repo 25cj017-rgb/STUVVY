@@ -9,7 +9,7 @@ import { CenteredFrameMenu } from '../components/CenteredFrameMenu';
 import { PlanMenuModal } from '../components/PlanMenuModal';
 import { AdminContactModal } from '../components/AdminContactModal';
 import { CustomerTestimonialPopup } from '../components/CustomerTestimonialPopup';
-import { LandingReviewPopup } from '../components/LandingReviewPopup';
+import { LandingReviewPopup, InlineLandingReviewCard } from '../components/LandingReviewPopup';
 import { Stuvvy3Plus1Popup } from '../components/Stuvvy3Plus1Popup';
 import { CartDrawer } from '../components/CartDrawer';
 import { AdminDeliveryPortal } from '../components/AdminDeliveryPortal';
@@ -178,6 +178,8 @@ export default function Home() {
                   paymentAmount: matched.paymentAmount || prevUser.paymentAmount,
                   orderStatus: matched.orderStatus || (prevUser as any).orderStatus,
                   requestedMeals: matched.requestedMeals || (prevUser as any).requestedMeals,
+                  hasInsulatedLunchBox: (matched as any).hasInsulatedLunchBox ?? prevUser.hasInsulatedLunchBox,
+                  lunchBoxDeposit: (matched as any).lunchBoxDeposit ?? prevUser.lunchBoxDeposit,
                   subscriberType: matched.subscriberType || (prevUser as any).subscriberType,
                   previousPlan: matched.previousPlan || (prevUser as any).previousPlan,
                   consecutiveMonths: (matched as any).consecutiveMonths || prevUser.consecutiveMonths || 1,
@@ -290,6 +292,8 @@ export default function Home() {
           paymentAmount: authResult.customer?.paymentAmount,
           orderStatus: (authResult.customer as any)?.orderStatus,
           requestedMeals: (authResult.customer as any)?.requestedMeals,
+          hasInsulatedLunchBox: (authResult.customer as any)?.hasInsulatedLunchBox,
+          lunchBoxDeposit: (authResult.customer as any)?.lunchBoxDeposit,
           subscriberType: (authResult.customer as any)?.subscriberType,
           previousPlan: (authResult.customer as any)?.previousPlan,
           consecutiveMonths: (authResult.customer as any)?.consecutiveMonths || ((authResult.customer as any)?.previousPlan || (authResult.customer as any)?.subscriberType === 'Upgrade' ? 2 : 1),
@@ -522,66 +526,68 @@ export default function Home() {
       <main className="flex-1 flex flex-col relative">
 
         {/* ========================================================= */}
-        {/* VIEW 1: LANDING PAGE WITH LOGIN CARD & HERO AFFORDANCE */}
+        {/* VIEW 1: LANDING PAGE WITH MOBILE-FIRST HERO + LOGIN CARD  */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div
-            onClick={handleLandingScreenClick}
-            className="w-screen h-screen bg-white relative flex items-center justify-center overflow-hidden select-none cursor-pointer"
-          >
-            {/* AUTO-OPENING LANDING PAGE REVIEW POPUP (SANJANA) */}
+          <div className="w-full min-h-screen bg-[#FAF8F4] md:bg-white relative flex flex-col md:items-center md:justify-center md:h-screen md:overflow-hidden select-none">
+
+            {/* DESKTOP AUTO-OPENING FLOATING REVIEW POPUP (HIDDEN ON MOBILE) */}
             <LandingReviewPopup
               isOpen={showLandingReviewPopup && !showLoginCard}
               onClose={() => setShowLandingReviewPopup(false)}
             />
 
-            {/* Steady Background Image Artwork (No jumping on login open) */}
-            <div className="w-full h-full flex items-center justify-center">
+            {/* DESKTOP & TABLET CLASSIC HERO VIEW */}
+            <div
+              onClick={handleLandingScreenClick}
+              className="hidden md:flex w-full h-full items-center justify-center cursor-pointer relative"
+            >
               <img
                 src="/landing_page.png"
                 alt="Stuvvy Home Food Landing Page"
-                className="w-full h-full object-contain max-h-screen p-2 sm:p-4"
+                className="w-full h-full object-contain max-h-screen p-4"
               />
-            </div>
 
-            {/* FLOATING HERO QUICK ACTIONS (SHOWN BEFORE LOGIN IS EXPANDED) */}
-            {!showLoginCard && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-3xl p-2.5 px-3.5"
-              >
-                <div className="flex items-center gap-2 flex-wrap justify-center">
+              {!showLoginCard && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-2 bg-white/95 backdrop-blur-xl border border-[#EAE6DF] shadow-2xl rounded-2xl p-2 px-3 max-w-[94vw] flex-wrap"
+                >
                   <button
+                    type="button"
                     onClick={handleContinueAsGuest}
-                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer border border-zinc-300 shadow-2xs"
+                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer border border-zinc-200 whitespace-nowrap"
                   >
                     <Eye className="w-3.5 h-3.5 text-zinc-700" />
                     <span>Explore as Guest</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setLoginMode('subscriber');
                       setShowLoginCard(true);
                     }}
-                    className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-md hover:scale-105"
+                    className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
                   >
-                    <LogIn className="w-3.5 h-3.5 text-orange-400" />
+                    <LogIn className="w-3.5 h-3.5 text-orange-300" />
                     <span>Customer Login</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setLoginMode('admin');
                       setShowLoginCard(true);
                     }}
-                    className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-md hover:scale-105"
+                    className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 text-purple-200" />
                     <span>Admin Login</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => {
                       if (authenticatedExecutive) {
                         setActiveTab('executive');
@@ -590,22 +596,206 @@ export default function Home() {
                         setShowLoginCard(true);
                       }
                     }}
-                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-md hover:scale-105"
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
                   >
                     <Truck className="w-3.5 h-3.5 text-emerald-200" />
                     <span>Delivery Executive Login</span>
                   </button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* LOGIN CARD SLIDES SMOOTHLY IN ON RIGHT MIDDLE */}
+            {/* MOBILE HOMEPAGE (REDESIGNED FIRST-SCREEN EXPERIENCE FOR WWW.STUVVY.IN) */}
+            <div className="md:hidden w-full min-h-screen flex flex-col bg-[#FAF8F4] text-[#181A18]">
+              {/* STICKY TOP NAVIGATION HEADER */}
+              <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAE6DF] px-4 py-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#EAE6DF] bg-white shrink-0">
+                    <img
+                      src="/STUVVY-LOGO.jpeg"
+                      alt="Stuvvy Logo"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 text-left">
+                    <div className="font-heading text-lg font-black text-[#134E26] leading-none">
+                      Stuvvy
+                    </div>
+                    <div className="text-[10px] font-bold text-[#6B726C] tracking-wide mt-0.5 truncate">
+                      Taste of Home Food
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsGuestUser(true);
+                      setActiveTab('discover');
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] font-black text-[#181A18] cursor-pointer"
+                  >
+                    Menu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsGuestUser(true);
+                      setActiveTab('plans');
+                    }}
+                    className="px-2.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] font-black text-[#181A18] cursor-pointer"
+                  >
+                    Plans
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginMode('subscriber');
+                      setShowLoginCard(true);
+                    }}
+                    className="px-3 py-2 rounded-xl bg-[#134E26] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer shadow-2xs"
+                  >
+                    <LogIn className="w-3 h-3 text-orange-300" />
+                    <span>Sign In</span>
+                  </button>
+                </div>
+              </header>
+
+              {/* HERO CONTENT CONTAINER */}
+              <div className="flex-1 px-4 py-4 space-y-4 max-w-md mx-auto w-full pb-8">
+                {/* BRAND HERO CARD */}
+                <div className="bg-white border border-[#EAE6DF] rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5 text-left">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-black uppercase tracking-wider text-[#134E26]">
+                    <Sparkles className="w-3 h-3 text-[#EA7317]" />
+                    <span>Coimbatore Fresh Home Kitchen</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h1 className="font-heading text-2xl font-black text-[#181A18] leading-tight tracking-tight">
+                      Authentic South Indian Home Food, Delivered Daily.
+                    </h1>
+                    <p className="text-xs text-[#6B726C] font-medium leading-relaxed">
+                      Stone-ground batters, balanced homely recipes, and flexible Breakfast, Lunch &amp; Dinner plans.
+                    </p>
+                  </div>
+
+                  {/* SIGNATURE BANNER ARTWORK FRAMED CLEANLY */}
+                  <div className="rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF] p-2 overflow-hidden flex items-center justify-center">
+                    <img
+                      src="/landing_page.png"
+                      alt="Stuvvy Home Food Illustration"
+                      className="w-full h-36 object-contain"
+                    />
+                  </div>
+
+                  {/* PRIMARY LOGIN & ORDER OPTIONS (CLEARLY ACCESSIBLE) */}
+                  <div className="space-y-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginMode('subscriber');
+                        setShowLoginCard(true);
+                      }}
+                      className="w-full py-3.5 px-4 rounded-2xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <LogIn className="w-4 h-4 text-orange-300" />
+                      <span>Customer Login (Manage Plan &amp; Meals)</span>
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleContinueAsGuest}
+                        className="py-3 px-3 rounded-2xl bg-[#FAF8F4] hover:bg-[#F1ECE2] text-[#181A18] border border-[#EAE6DF] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5 text-[#134E26]" />
+                        <span>Explore Menu</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsGuestUser(true);
+                          setActiveTab('plans');
+                        }}
+                        className="py-3 px-3 rounded-2xl bg-[#FFF4E6] hover:bg-[#FCE6CD] text-[#9A4205] border border-[#FADCB9] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Utensils className="w-3.5 h-3.5 text-[#EA7317]" />
+                        <span>View Plans (₹149+)</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* TEAM & PORTAL ACCESS ROW (ADMIN | DELIVERY EXECUTIVE) */}
+                <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3 space-y-2 text-left">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-[#6B726C] px-1">
+                    Operations &amp; Delivery Portals
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginMode('admin');
+                        setShowLoginCard(true);
+                      }}
+                      className="py-2.5 px-3 rounded-xl bg-purple-900 hover:bg-purple-950 text-white font-black text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 text-purple-200 shrink-0" />
+                      <span>Admin Login</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (authenticatedExecutive) {
+                          setActiveTab('executive');
+                        } else {
+                          setLoginMode('executive');
+                          setShowLoginCard(true);
+                        }
+                      }}
+                      className="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                    >
+                      <Truck className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
+                      <span>Delivery Exec</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* VERIFIED CUSTOMER REVIEW CARD (IN-FLOW, ZERO OVERLAP) */}
+                <InlineLandingReviewCard />
+
+                {/* QUICK SERVICE HIGHLIGHTS */}
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
+                    <div className="text-xs font-black text-[#134E26]">3 Meals</div>
+                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">Breakfast, Lunch, Dinner</div>
+                  </div>
+                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
+                    <div className="text-xs font-black text-[#134E26]">100% Home</div>
+                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">No Preservatives</div>
+                  </div>
+                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
+                    <div className="text-xs font-black text-[#134E26]">Flex Pause</div>
+                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">Extend Missed Days</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* LOGIN MODAL CARD (CENTERED ON MOBILE, SLIDES RIGHT ON DESKTOP) */}
             {showLoginCard && (
               <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute right-4 sm:right-12 md:right-24 top-1/2 z-20 w-full max-w-[400px] px-2 sm:px-0 login-card-slide-in"
+                onClick={() => setShowLoginCard(false)}
+                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 md:bg-transparent md:backdrop-blur-none md:pointer-events-none"
               >
-                <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[32px] p-6 sm:p-8 text-center space-y-4">
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-[400px] max-h-[90vh] overflow-y-auto md:pointer-events-auto md:absolute md:right-12 lg:right-24 md:top-1/2 login-card-slide-in"
+                >
+                <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 text-center space-y-4">
 
                   <div className="flex items-center justify-between">
                     <div className="text-left">
@@ -823,6 +1013,7 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
+                </div>
               </div>
             )}
           </div>
@@ -839,7 +1030,7 @@ export default function Home() {
               { id: 'plans', label: 'Subscription Plans', icon: <Sparkles className="w-4 h-4" /> },
               { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
               { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
-              { id: 'meal-pause', label: 'Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
+              { id: 'meal-pause', label: 'Plan & Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
               { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
               { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
             ]}
@@ -918,12 +1109,13 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('dashboard')}
-                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
+                    className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
+                    title={user?.fullName || 'Account'}
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black">
+                    <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black shrink-0">
                       {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
                     </span>
-                    <span className="max-w-[110px] truncate">{user?.fullName || 'Account'}</span>
+                    <span className="hidden sm:inline max-w-[110px] truncate">{user?.fullName || 'Account'}</span>
                   </button>
                 )}
 
@@ -948,7 +1140,7 @@ export default function Home() {
                     else setCheckoutMode('subscription');
                     setActiveTab('checkout');
                   }}
-                  className="bg-[#134E26] hover:bg-[#0F3F1E] text-white text-xs font-black px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="bg-[#134E26] hover:bg-[#0F3F1E] text-white text-[11px] sm:text-xs font-black px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1 cursor-pointer shadow-2xs shrink-0"
                 >
                   <span>Checkout</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1091,7 +1283,7 @@ export default function Home() {
             )}
 
             {activeTab === 'dashboard' && (
-              <div className="page-fade-in pb-16 lg:pb-6">
+              <div className="pb-16 lg:pb-6">
                 <AccountDashboard
                   activePlan={selectedPlan}
                   onNavigateToPlans={() => setActiveTab('plans')}

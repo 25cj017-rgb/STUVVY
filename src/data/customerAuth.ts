@@ -17,6 +17,8 @@ export interface CustomerRecord {
   paymentAmount?: string;
   orderStatus?: string;
   requestedMeals?: string[];
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
   subscriberType?: string;
   previousPlan?: string;
   consecutiveMonths?: number;

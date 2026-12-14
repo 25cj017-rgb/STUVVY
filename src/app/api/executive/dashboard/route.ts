@@ -18,6 +18,8 @@ import {
 } from '@/lib/attendanceStorage';
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
+import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
+import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -108,10 +110,11 @@ async function buildDeliveriesForExecutive(
   store: Awaited<ReturnType<typeof getSavedExecStore>>,
   dateStr: string
 ) {
-  const [{ allSubmissions, customers }, existingLogs, pauseStore] = await Promise.all([
+  const [{ allSubmissions, customers }, existingLogs, pauseStore, cancellationStore] = await Promise.all([
     fetchCustomersFromSource(),
     getSavedLogs(),
     getSavedPauseStore(),
+    getMergedCancellationStore(),
   ]);
 
   const submissionsToScan = allSubmissions.length > 0 ? allSubmissions : customers;
@@ -128,12 +131,19 @@ async function buildDeliveriesForExecutive(
 
     // Check active status on dateStr
     const rawOrderStatus = (c.orderStatus || '').trim().toLowerCase();
+    const activeCancellation = findActiveCancellationForCustomer(
+      cancellationStore.records,
+      c.name,
+      cleanMob
+    );
     const isExplicitlyClosed =
       rawOrderStatus.includes('closed') ||
       rawOrderStatus === 'delivered' ||
       rawOrderStatus === 'completed' ||
       rawOrderStatus === 'expired' ||
-      rawOrderStatus === 'inactive';
+      rawOrderStatus === 'inactive' ||
+      isCancelledOrderStatus(c.orderStatus) ||
+      Boolean(activeCancellation);
 
     const duration = getPlanDurationDays(c.plan);
     const startObj = parseDateFlexible(c.startDate);
@@ -379,6 +389,20 @@ export async function POST(request: Request) {
         (deliveryId && d.id === deliveryId) ||
         (d.customerKey === customerKey && d.mealSession === mealSession)
     );
+
+    // Extra server-side safety lock: verify not actively cancelled
+    const cancellationStore = await getMergedCancellationStore();
+    const activeCancel = findActiveCancellationForCustomer(
+      cancellationStore.records,
+      assignedCard?.customerName,
+      assignedCard?.customerMobile
+    );
+    if (activeCancel) {
+      return NextResponse.json(
+        { success: false, error: 'Subscription is CANCELLED and excluded from deliveries.' },
+        { status: 400 }
+      );
+    }
 
     if (!assignedCard) {
       return NextResponse.json(

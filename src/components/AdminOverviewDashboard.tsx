@@ -138,7 +138,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
         <button
           type="button"
-          onClick={() => onNavigate('meal-pauses')}
+          onClick={() => onNavigate('customer-plans')}
           className="p-4 rounded-2xl bg-[#F2EEFF] border border-[#E0D6FA] hover:border-purple-400 transition-all text-left cursor-pointer group"
         >
           <div className="w-9 h-9 rounded-xl bg-white/90 text-purple-700 flex items-center justify-center shadow-2xs">

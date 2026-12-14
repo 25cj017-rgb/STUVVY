@@ -1,5 +1,6 @@
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
+import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 
 export { areCustomerNamesMatching, makeCustomerKey };
 
@@ -34,6 +35,8 @@ export interface CustomerRow {
   paymentAmount?: string;
   orderStatus?: string;
   requestedMeals?: string[];
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
   subscriberType?: string;
   previousPlan?: string;
   consecutiveMonths?: number;
@@ -148,7 +151,12 @@ function buildHistoryEntry(sub: CustomerRow, isLatest: boolean): SubscriptionHis
   }
 
   const rawOrderStatus = (sub.orderStatus || '').toLowerCase();
-  if (rawOrderStatus.includes('closed') || rawOrderStatus === 'completed' || rawOrderStatus === 'expired') {
+  if (
+    rawOrderStatus.includes('closed') ||
+    rawOrderStatus === 'completed' ||
+    rawOrderStatus === 'expired' ||
+    isCancelledOrderStatus(sub.orderStatus)
+  ) {
     isClosed = true;
   }
 
@@ -345,6 +353,9 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
         h.endsWith('PAYMENT'))
   );
   const orderStatusIdx = headers.findIndex((h) => h.includes('ORDER STATUS'));
+  const tiffinBoxIdx = headers.findIndex(
+    (h) => h.includes('INSULATED') || h.includes('TIFFIN BOX') || h.includes('LUNCH BOX')
+  );
   const sNoIdx = headers.findIndex((h) => h.includes('S.NO') || h.includes('SNO') || h === 'ID');
   const subscriberTypeIdx = headers.findIndex(
     (h) => h.includes('NEW SUBSCRIBER OR UPGRADING') || h.includes('SUBSCRIBER TYPE') || h.includes('EXISTING')
@@ -400,6 +411,26 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
     const paymentAmount = paymentAmountIdx >= 0 && parts[paymentAmountIdx] ? parts[paymentAmountIdx].replace(/^"|"$/g, '').trim() : undefined;
     const orderStatus = orderStatusIdx >= 0 && parts[orderStatusIdx] ? parts[orderStatusIdx].replace(/^"|"$/g, '').trim() : undefined;
 
+    const rawTiffinBox =
+      tiffinBoxIdx >= 0 && parts[tiffinBoxIdx] ? parts[tiffinBoxIdx].replace(/^"|"$/g, '').trim() : '';
+    const tiffinUpper = rawTiffinBox.toUpperCase();
+    const declinedTiffinBox =
+      !rawTiffinBox ||
+      tiffinUpper.includes('ENOUGH OF PLASTIC') ||
+      tiffinUpper.includes('NO ') ||
+      tiffinUpper === 'NO';
+    const hasInsulatedLunchBox =
+      !declinedTiffinBox &&
+      (tiffinUpper.includes('INSULATED') ||
+        tiffinUpper.includes('NEED') ||
+        tiffinUpper.includes('699') ||
+        tiffinUpper.includes('599'));
+    let lunchBoxDeposit: number | undefined = undefined;
+    if (hasInsulatedLunchBox) {
+      const depMatch = rawTiffinBox.match(/\b(599|699|799|499)\b/);
+      lunchBoxDeposit = depMatch ? parseInt(depMatch[1], 10) : 699;
+    }
+
     // Parse requested meals (e.g. "BREAKFAST, LUNCH, DINNER" or "LUNCH")
     const rawMeals = mealsIdx >= 0 && parts[mealsIdx] ? parts[mealsIdx].replace(/^"|"$/g, '').trim() : '';
     const requestedMeals: string[] = [];
@@ -446,6 +477,8 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
         paymentAmount: paymentAmount || undefined,
         orderStatus: orderStatus || undefined,
         requestedMeals: requestedMeals.length > 0 ? requestedMeals : undefined,
+        hasInsulatedLunchBox: hasInsulatedLunchBox || undefined,
+        lunchBoxDeposit,
         subscriberType,
         previousPlan,
         review: review || undefined,

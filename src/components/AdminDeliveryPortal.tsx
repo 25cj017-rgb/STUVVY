@@ -13,6 +13,7 @@ import {
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
+import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
@@ -28,7 +29,9 @@ import {
   AuthenticatedExecutive,
 } from './ExecutiveDashboard';
 import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
+import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
+import type { SubscriptionCancellationRecord, CancellationAuditEvent } from '../lib/cancellationStorage';
 
 interface AdminDeliveryPortalProps {
   onBackToApp?: () => void;
@@ -94,6 +97,53 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [activePlanDetailsModalCustomer, setActivePlanDetailsModalCustomer] = useState<any | null>(null);
   const [pauseSearchQuery, setPauseSearchQuery] = useState('');
   const [auditFilterPerformedBy, setAuditFilterPerformedBy] = useState<'all' | 'customer' | 'admin'>('all');
+
+  // Two-way Subscription Cancellation state (Admin + Customer + Google Sheet)
+  const [cancellationRecords, setCancellationRecords] = useState<Record<string, SubscriptionCancellationRecord>>({});
+  const [globalCancelEvents, setGlobalCancelEvents] = useState<CancellationAuditEvent[]>([]);
+  const [activeCancelCustomer, setActiveCancelCustomer] = useState<any | null>(null);
+  const [showAdminCancelModal, setShowAdminCancelModal] = useState(false);
+  const [mergedPlanFilter, setMergedPlanFilter] = useState<'all' | 'active' | 'paused' | 'cancelled'>('all');
+  const [auditActivityKind, setAuditActivityKind] = useState<'all' | 'pauses' | 'cancellations'>('all');
+
+  const fetchCancellations = async () => {
+    try {
+      const res = await fetch('/api/subscription-cancellations?admin=true', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setCancellationRecords(data.records || {});
+        setGlobalCancelEvents(data.events || []);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch admin cancellations:', err);
+    }
+  };
+
+  const handleReactivatePlan = async (custName: string, custMobile: string, planName?: string, startDate?: string) => {
+    try {
+      const res = await fetch('/api/subscription-cancellations', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: custName,
+          customerMobile: custMobile,
+          planName,
+          startDate,
+          adminName: 'Stuvvy Kitchen Admin',
+          reason: 'Admin reactivated subscription',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCancellationRecords(data.records || {});
+        setGlobalCancelEvents(data.events || []);
+        showToast(data.message || `Reactivated subscription for ${custName}`);
+        fetchLogs();
+      }
+    } catch {
+      showToast('Failed to reactivate subscription.');
+    }
+  };
 
   const fetchMealPauses = async () => {
     try {
@@ -348,10 +398,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const fetchLogs = async () => {
     setLoading(true);
     try {
-      const [logsRes, custRes, pauseRes] = await Promise.all([
+      const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}`, { cache: 'no-store' }),
         fetch('/api/customers', { cache: 'no-store' }).catch(() => null),
         fetch('/api/meal-pauses?admin=true', { cache: 'no-store' }).catch(() => null),
+        fetch('/api/subscription-cancellations?admin=true', { cache: 'no-store' }).catch(() => null),
       ]);
       const data = await logsRes.json();
       const existingLogs: DeliveryLogItem[] = data.success && Array.isArray(data.logs) ? data.logs : [];
@@ -367,6 +418,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             const evts = pauseData.events || pauseData.globalEvents || [];
             setGlobalPauseEvents(evts);
             setPauseMetrics(pauseData.stats || pauseData.metrics || null);
+          }
+        } catch { }
+      }
+
+      // Update cancellation records from fresh fetch
+      let latestCancelRecords: Record<string, SubscriptionCancellationRecord> = {};
+      if (cancelRes && cancelRes.ok) {
+        try {
+          const cancelData = await cancelRes.json();
+          if (cancelData?.success) {
+            latestCancelRecords = cancelData.records || {};
+            setCancellationRecords(latestCancelRecords);
+            setGlobalCancelEvents(cancelData.events || []);
           }
         } catch { }
       }
@@ -438,6 +502,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           endDate?: string;
           durationDays?: number;
           isClosed?: boolean;
+          isCancelled?: boolean;
+          hasInsulatedLunchBox?: boolean;
+          lunchBoxDeposit?: number;
           closeReason?: string;
           closeReasonTag?: string;
           isUpcoming?: boolean;
@@ -454,12 +521,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         const planKey = makePlanKey(c.name, mob, c.plan, c.startDate, c.sNo || idx);
 
         const rawOrderStatus = (c.orderStatus || '').trim().toLowerCase();
+        const activeCancel =
+          latestCancelRecords[custKey] ||
+          Object.values(latestCancelRecords).find(
+            (rec) => rec.customerMobile === mob && areCustomerNamesMatching(rec.customerName, c.name)
+          );
+        const isCustCancelled = activeCancel?.status === 'cancelled' || (!activeCancel && isCancelledOrderStatus(c.orderStatus));
+
         const isExplicitlyClosed =
           rawOrderStatus.includes('closed') ||
           rawOrderStatus === 'delivered' ||
           rawOrderStatus === 'completed' ||
           rawOrderStatus === 'expired' ||
-          rawOrderStatus === 'inactive';
+          rawOrderStatus === 'inactive' ||
+          isCustCancelled;
 
         // Automatic Plan Date Check:
         // Daily = 1 day, Weekly = 7 days, Monthly = 30 days
@@ -486,7 +561,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         let closeReason = 'This plan is closed & fully delivered. No kitchen dispatch required.';
         let closeReasonTag = 'Plan Closed';
 
-        if (isExplicitlyClosed && (c.subscriberType?.toLowerCase().includes('upgrad') || c.previousPlan)) {
+        if (isCustCancelled) {
+          closeReason = activeCancel
+            ? `CANCELLED: ${activeCancel.reason}.`
+            : 'CANCELLED: Subscription marked Cancelled. Kitchen dispatch permanently stopped.';
+          closeReasonTag = 'CANCELLED';
+        } else if (isExplicitlyClosed && (c.subscriberType?.toLowerCase().includes('upgrad') || c.previousPlan)) {
           closeReason = 'This plan was upgraded to a new plan. No dispatch required for this old plan.';
           closeReasonTag = 'Completed / Upgraded';
         } else if (duration === 1) {
@@ -519,6 +599,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           endDate: formatDisplayDate(lastActiveDate),
           durationDays: duration,
           isClosed,
+          isCancelled: isCustCancelled,
+          hasInsulatedLunchBox: Boolean(c.hasInsulatedLunchBox),
+          lunchBoxDeposit: c.lunchBoxDeposit,
           closeReason,
           closeReasonTag,
           isUpcoming,
@@ -534,6 +617,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         if (!mob || existingMobileSet.has(mob)) continue;
         const custKey = makeCustKey(l.customerName, mob);
         const planKey = `OFFLINE_${custKey}_${(l.planName || 'PLAN').toUpperCase()}`;
+        const activeCancel =
+          latestCancelRecords[custKey] ||
+          Object.values(latestCancelRecords).find(
+            (rec) => rec.customerMobile === mob && areCustomerNamesMatching(rec.customerName, l.customerName)
+          );
+        const isOfflineCancelled = activeCancel?.status === 'cancelled';
         if (!customerMap.has(planKey)) {
           customerMap.set(planKey, {
             planKey,
@@ -543,7 +632,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             plan: l.planName || 'Monthly',
             address: l.deliveryAddress,
             locality: l.locality || '',
-            isClosed: false,
+            isClosed: isOfflineCancelled,
+            isCancelled: isOfflineCancelled,
+            closeReason: isOfflineCancelled ? 'CANCELLED: No kitchen dispatch required.' : undefined,
+            closeReasonTag: isOfflineCancelled ? 'CANCELLED' : undefined,
           });
           existingMobileSet.add(mob);
         }
@@ -717,6 +809,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (isAuthenticated) {
       fetchLogs();
       fetchMealPauses();
+      fetchCancellations();
       fetchExecutivesData();
       fetch(`/api/admin/attendance?date=${selectedDate}`, { cache: 'no-store' })
         .then((r) => r.json())
@@ -825,18 +918,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return `${l.customerName}_${mob}_${l.planName}`;
   };
 
-  // Categorize logs into active queue vs closed plans
+  // Categorize logs into active queue vs closed/cancelled plans
   const closedLogs = useMemo(() => {
     return logs.filter((l) => {
       const pKey = getLogPlanKey(l);
-      return customerDetailsMap.get(pKey)?.isClosed;
+      const det = customerDetailsMap.get(pKey);
+      return det?.isClosed || det?.isCancelled;
     });
   }, [logs, customerDetailsMap]);
 
   const activeLogs = useMemo(() => {
     return logs.filter((l) => {
       const pKey = getLogPlanKey(l);
-      return !customerDetailsMap.get(pKey)?.isClosed;
+      const det = customerDetailsMap.get(pKey);
+      return !det?.isClosed && !det?.isCancelled;
     });
   }, [logs, customerDetailsMap]);
 
@@ -865,7 +960,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return logs.filter(log => {
       const pKey = getLogPlanKey(log);
       const planDetails = customerDetailsMap.get(pKey);
-      const isClosed = !!planDetails?.isClosed;
+      const isClosed = !!(planDetails?.isClosed || planDetails?.isCancelled);
 
       // Exclude closed plans when viewing active queue, and exclude active plans when viewing closed plans
       if (!showClosedPlans && isClosed) return false;
@@ -944,6 +1039,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       mobile: string;
       address: string;
       locality: string;
+      isCancelled: boolean;
+      cancellationRecord: SubscriptionCancellationRecord | null;
       currentPlan: {
         name: string;
         startDate: string;
@@ -953,6 +1050,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         paymentStatus: string;
         paymentAmount: string;
         requestedMeals: string[];
+        hasInsulatedLunchBox?: boolean;
+        lunchBoxDeposit?: number;
       };
       isUpgraded: boolean;
       previousPlans: Array<{
@@ -975,10 +1074,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         return dA - dB;
       });
 
-      // Latest active plan is current plan (prioritize active over closed)
+      // Latest active plan is current plan (prioritize active over closed/cancelled)
       const currentSub = sorted.slice().reverse().find(s => {
         const st = (s.orderStatus || '').toLowerCase();
-        return !st.includes('closed') && !st.includes('inactive');
+        return !st.includes('closed') && !st.includes('inactive') && !isCancelledOrderStatus(s.orderStatus);
       }) || sorted[sorted.length - 1];
 
       const priorSubs = sorted.filter(s => s !== currentSub);
@@ -991,9 +1090,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
+      const cleanCustMob = (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10);
+      const cKey = makeCustomerKey(currentSub.name || 'Subscriber', cleanCustMob);
+      const activeCancel =
+        cancellationRecords[cKey] ||
+        Object.values(cancellationRecords).find(
+          (r) =>
+            r.customerMobile === cleanCustMob &&
+            areCustomerNamesMatching(r.customerName, currentSub.name)
+        );
+      const isCustCancelled =
+        activeCancel?.status === 'cancelled' ||
+        (!activeCancel && isCancelledOrderStatus(currentSub.orderStatus));
+
       const rawOrderStatus = (currentSub.orderStatus || '').toLowerCase();
-      let currentStatus: 'Active' | 'Closed' | 'Upcoming' = 'Active';
-      if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > endObj.getTime()) {
+      let currentStatus: 'Active' | 'Closed' | 'Upcoming' | 'Cancelled' = 'Active';
+      if (isCustCancelled) {
+        currentStatus = 'Cancelled';
+      } else if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > endObj.getTime()) {
         currentStatus = 'Closed';
       } else if (today.getTime() < startObj.getTime()) {
         currentStatus = 'Upcoming';
@@ -1021,7 +1135,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           startDate: p.startDate,
           endDate: formatDisplayDate(pEnd),
           durationDays: pDuration,
-          status: 'Upgraded & Completed',
+          status: isCancelledOrderStatus(p.orderStatus) ? 'Cancelled' : 'Upgraded & Completed',
         });
       }
 
@@ -1032,7 +1146,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         });
       }
 
-      const cleanCustMob = (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10);
       const custPState = customerPauseStates[cleanCustMob];
       const effectiveEndDate = custPState?.currentEndDate
         ? formatDisplayDate(parseDateFlexible(custPState.currentEndDate))
@@ -1044,15 +1157,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         mobile: cleanCustMob,
         address: currentSub.address || '',
         locality: currentSub.locality || '',
+        isCancelled: isCustCancelled,
+        cancellationRecord: activeCancel?.status === 'cancelled' ? activeCancel : null,
         currentPlan: {
           name: planName,
           startDate: currentSub.startDate || formatDisplayDate(startObj),
           endDate: effectiveEndDate,
           durationDays: duration,
-          status: currentStatus,
+          status: currentStatus as any,
           paymentStatus: currentSub.paymentStatus || 'Paid',
           paymentAmount: currentSub.paymentAmount || '',
           requestedMeals: currentSub.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+          hasInsulatedLunchBox: Boolean(currentSub.hasInsulatedLunchBox),
+          lunchBoxDeposit: currentSub.lunchBoxDeposit,
         },
         isUpgraded,
         previousPlans: previousPlansList,
@@ -1060,22 +1177,29 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     }
 
     return result;
-  }, [rawSubmissions, customerDetailsMap]);
+  }, [rawSubmissions, customerDetailsMap, cancellationRecords, customerPauseStates]);
 
   const filteredDirectory = useMemo(() => {
-    return allPlansDirectory.filter(item => {
+    return allPlansDirectory.filter((item: any) => {
+      const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
+      const pState = customerPauseStates[cleanMob];
+      const hasPaused = Boolean(pState && (pState.activePausedDates || []).length > 0);
+      if (mergedPlanFilter === 'paused' && !hasPaused) return false;
+      if (mergedPlanFilter === 'cancelled' && !item.isCancelled) return false;
+      if (mergedPlanFilter === 'active' && (item.isCancelled || item.currentPlan.status === 'Closed')) return false;
+
       if (directorySearch.trim()) {
         const q = directorySearch.toLowerCase().trim();
         const matchesName = item.name.toLowerCase().includes(q);
         const matchesMob = item.mobile.includes(q);
         const matchesPlan = item.currentPlan.name.toLowerCase().includes(q);
-        const matchesPrev = item.previousPlans.some(p => p.name.toLowerCase().includes(q));
+        const matchesPrev = item.previousPlans.some((p: any) => p.name.toLowerCase().includes(q));
         const matchesLoc = item.locality.toLowerCase().includes(q) || item.address.toLowerCase().includes(q);
         return matchesName || matchesMob || matchesPlan || matchesPrev || matchesLoc;
       }
       return true;
     });
-  }, [allPlansDirectory, directorySearch]);
+  }, [allPlansDirectory, directorySearch, mergedPlanFilter, customerPauseStates]);
 
   // =========================================================================
   // 1. PIN AUTHENTICATION & 3-OPTION LOGIN GATE (ADMIN | EXECUTIVE | CUSTOMER)
@@ -1230,6 +1354,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     0
   );
 
+  const cancelledCustomersCount = useMemo(
+    () => allPlansDirectory.filter((i: any) => i.isCancelled).length,
+    [allPlansDirectory]
+  );
+
   const sidebarNavItems: SidebarNavItem[] = [
     {
       id: 'overview',
@@ -1245,17 +1374,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     },
     {
       id: 'customer-plans',
-      label: 'Customer Plans',
+      label: 'Customer Plans & Pauses',
       icon: <Package className="w-4 h-4" />,
       badge: allPlansDirectory.length > 0 ? allPlansDirectory.length : undefined,
-      badgeColor: 'neutral',
-    },
-    {
-      id: 'meal-pauses',
-      label: 'Meal Pauses',
-      icon: <PauseCircle className="w-4 h-4" />,
-      badge: pausedCustomersCount > 0 ? `${pausedCustomersCount} Paused` : undefined,
-      badgeColor: 'orange',
+      badgeColor: pausedCustomersCount > 0 || cancelledCustomersCount > 0 ? 'orange' : 'neutral',
     },
     {
       id: 'delivery-management',
@@ -1286,12 +1408,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       subtitle: `Meal handover verification & dispatch logs for ${formattedDateDisplay}.`,
     },
     'customer-plans': {
-      title: 'Customer Plans & Profiles',
-      subtitle: 'Manage active subscribers, upgrade histories, and executive assignments.',
+      title: 'Customer Plans, Meal Pauses & Cancellations',
+      subtitle: 'Unified two-way management for active plans, meal pauses, cancellations & Google Sheet sync.',
     },
     'meal-pauses': {
-      title: 'Meal Pause & Extension Center',
-      subtitle: 'Two-way synchronized customer & admin pause management.',
+      title: 'Customer Plans, Meal Pauses & Cancellations',
+      subtitle: 'Unified two-way management for active plans, meal pauses, cancellations & Google Sheet sync.',
     },
     'delivery-management': {
       title: 'Delivery Management & Access Codes',
@@ -1355,7 +1477,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               type="button"
               onClick={async () => {
                 setRefreshing(true);
-                await Promise.all([fetchLogs(), fetchMealPauses(), fetchExecutivesData()]);
+                await Promise.all([fetchLogs(), fetchMealPauses(), fetchCancellations(), fetchExecutivesData()]);
               }}
               disabled={refreshing}
               className="p-2 rounded-xl bg-white hover:bg-[#F3F0EA] text-[#181A18] border border-[#EAE6DF] transition-colors cursor-pointer"
@@ -1412,68 +1534,162 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
             onNavigate={(screen) => setAdminNavScreen(screen)}
           />
-        ) : adminNavScreen === 'customer-plans' ? (
-          /* DEDICATED SEPARATE SCREEN: CUSTOMER PLANS */
+        ) : (adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses') ? (
+          /* ========================================================================= */
+          /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */
+          /* ========================================================================= */
           <div className="space-y-6">
-            {/* TOP SUMMARY CARD (STYLED EXACTLY LIKE DELIVERY LOGS IN USER PAGE) */}
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4 text-left">
+            {/* 1. TOP SUMMARY, KPI METRICS, SEARCH & FILTER TABS */}
+            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4 text-left">
                 <div>
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
+                      Merged Control Center
+                    </span>
+                    <span className="text-xs font-bold text-zinc-500">Customer Plans • Meal Pauses • Cancellations ⇄ Sheet Sync</span>
+                  </div>
                   <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
                     <Package className="w-6 h-6 text-[#134E26]" />
-                    <span>Customer Plans</span>
+                    <span>Customer Plans, Meal Pauses &amp; Cancellations</span>
                   </h2>
                   <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                    Locate all customer plans, past and current plans, paid status for current plan, contact number, and dates.
+                    Manage customer plans, assign delivery executives, pause/unpause meals, and process 5-day non-refundable cancellations in two-way sync with customers &amp; Google Sheets.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
+                <div className="flex items-center gap-2 self-start md:self-center flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      fetchMealPauses();
+                      fetchCancellations();
+                      showToast('Refreshed plans, meal pauses & cancellation records');
+                    }}
+                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-[#134E26]" />
+                    <span>Refresh</span>
+                  </button>
                   <button
                     type="button"
                     onClick={handleExportPlansCsv}
-                    className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+                    className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
                     title="Export all customer plans and upgrade history to Excel"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Export Plans Excel</span>
                   </button>
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                    {allPlansDirectory.length} Total Customers
-                  </span>
                 </div>
               </div>
 
-              {/* SEARCH INPUT */}
-              <div className="relative">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={directorySearch}
-                  onChange={(e) => setDirectorySearch(e.target.value)}
-                  placeholder="Search by customer name, phone number (+91), or plan..."
-                  className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white transition-all text-zinc-950"
-                />
-                {directorySearch && (
-                  <button
-                    onClick={() => setDirectorySearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
+              {/* 6-METRIC UNIFIED SUMMARY CARDS */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-left">
+                <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF]">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Total Plans</div>
+                  <div className="text-xl font-black font-heading text-zinc-950 mt-0.5">{allPlansDirectory.length}</div>
+                  <div className="text-[10px] text-zinc-400">Directory total</div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-[#1A5D30]">Active Queue</div>
+                  <div className="text-xl font-black font-heading text-[#102A18] mt-0.5">{activePlansCount}</div>
+                  <div className="text-[10px] text-[#1D6D36]">Deliveries running</div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[#FFF4E6] border border-[#FADCB9]">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-[#9A4205]">Paused Meals</div>
+                  <div className="text-xl font-black font-heading text-[#5C2D05] mt-0.5">{pausedCustomersCount}</div>
+                  <div className="text-[10px] text-[#B44F06]">{totalPausedDaysAll} total paused days</div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-red-50/80 border border-red-200">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-red-700">Cancelled Plans</div>
+                  <div className="text-xl font-black font-heading text-red-900 mt-0.5">{cancelledCustomersCount}</div>
+                  <div className="text-[10px] text-red-600">Customer / Admin / Sheet</div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">Extended Plans</div>
+                  <div className="text-xl font-black font-heading text-emerald-950 mt-0.5">
+                    {Object.values(customerPauseStates).filter(c => (c?.totalPausedDays || 0) > 0).length}
+                  </div>
+                  <div className="text-[10px] text-emerald-600">End dates shifted</div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF]">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Two-Way Actions</div>
+                  <div className="text-[11px] font-bold text-zinc-900 mt-1 flex items-center justify-between">
+                    <span>Cust:</span>
+                    <span className="font-mono font-black text-[#134E26]">
+                      {globalPauseEvents.filter(e => e.performedBy === 'customer').length + globalCancelEvents.filter(e => e.performedBy === 'customer').length}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-zinc-900 flex items-center justify-between">
+                    <span>Admin:</span>
+                    <span className="font-mono font-black text-[#134E26]">
+                      {globalPauseEvents.filter(e => e.performedBy === 'admin').length + globalCancelEvents.filter(e => e.performedBy === 'admin').length}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* SEARCH + FILTER PILLS */}
+              <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={directorySearch}
+                    onChange={(e) => setDirectorySearch(e.target.value)}
+                    placeholder="Search by customer name, phone (+91), locality, or plan..."
+                    className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white transition-all text-zinc-950"
+                  />
+                  {directorySearch && (
+                    <button
+                      onClick={() => setDirectorySearch('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { id: 'all', label: `All (${allPlansDirectory.length})` },
+                    { id: 'active', label: 'Active' },
+                    { id: 'paused', label: `Paused (${pausedCustomersCount})` },
+                    { id: 'cancelled', label: `Cancelled (${cancelledCustomersCount})` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setMergedPlanFilter(tab.id as any)}
+                      className={`px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                        mergedPlanFilter === tab.id
+                          ? tab.id === 'cancelled'
+                            ? 'bg-red-600 text-white shadow-xs'
+                            : 'bg-[#134E26] text-white shadow-xs'
+                          : 'bg-[#FAF8F4] text-zinc-700 border border-[#EAE6DF] hover:bg-[#EAF7EE]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* LIST OF SUBSCRIBERS (DELIVERY LOGS STYLE) */}
+            {/* 2. UNIFIED SUBSCRIBER PLAN, PAUSE & CANCELLATION RECORDS */}
             <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3 text-left">
                 <div>
                   <h3 className="text-base font-black font-heading text-zinc-950">
-                    Subscriber Plan Records
+                    Subscriber Plan, Meal Pause &amp; Cancellation Records
                   </h3>
                   <p className="text-xs text-zinc-500">
-                    Showing {filteredDirectory.length} of {allPlansDirectory.length} records.
+                    Showing {filteredDirectory.length} of {allPlansDirectory.length} records. Cancel Subscription, Pause/Unpause, and Assign Exec live right under each customer plan.
                   </p>
                 </div>
               </div>
@@ -1481,603 +1697,479 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               {loading ? (
                 <div className="p-12 text-center space-y-3">
                   <RefreshCw className="w-8 h-8 text-[#1D6D36] animate-spin mx-auto" />
-                  <p className="text-xs text-zinc-500 font-bold">Loading customer plans...</p>
+                  <p className="text-xs text-zinc-500 font-bold">Loading customer plans &amp; pauses...</p>
                 </div>
               ) : filteredDirectory.length === 0 ? (
                 <div className="p-12 text-center space-y-2">
                   <FileText className="w-8 h-8 text-zinc-300 mx-auto" />
-                  <h3 className="text-sm font-black text-zinc-900">No Customers Found</h3>
-                  <p className="text-xs text-zinc-500">Try adjusting your search query.</p>
+                  <h3 className="text-sm font-black text-zinc-900">No Matching Customers</h3>
+                  <p className="text-xs text-zinc-500">Try clearing the filter or search query.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {filteredDirectory.map((item, idx) => (
-                    <div
-                      key={item.customerKey || idx}
-                      className="p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-[#FAF8F4]/70 transition-all text-left grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.1fr)_auto] items-center gap-4"
-                    >
-                      {/* 1. NAME, NUMBER & ASSIGNED EXECUTIVE */}
-                      <div className="space-y-1 min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => setActivePlanDetailsModalCustomer(item)}
-                          className="text-base font-black font-heading text-zinc-950 hover:text-[#134E26] underline decoration-dotted text-left cursor-pointer break-words"
-                          title="Open Customer Profile & Assign Delivery Executive"
-                        >
-                          {item.name}
-                        </button>
-                        <a
-                          href={`tel:${item.mobile}`}
-                          className="text-xs font-mono font-bold text-[#134E26] flex items-center gap-1.5 hover:underline"
-                        >
-                          <Phone className="w-3.5 h-3.5 shrink-0" />
-                          <span>+91 {item.mobile}</span>
-                        </a>
-                        {(() => {
-                          const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                          return assigned ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full">
-                              <Truck className="w-3 h-3 shrink-0" />
-                              <span>Exec: {assigned.executiveName}</span>
-                            </span>
-                          ) : (
-                            <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
-                              No Exec Assigned
-                            </span>
-                          );
-                        })()}
-                      </div>
-
-                      {/* 2. CURRENT PLAN & PAID STATUS (ONLY FOR CURRENT PLAN) */}
-                      <div className="space-y-1 min-w-0">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                          Current Plan
-                        </div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-black text-[#102A18] bg-[#EAF7EE] px-2.5 py-1 rounded-full border border-[#C9E7D2]">
-                            {item.currentPlan.name}
-                          </span>
-                          {/* Paid status ONLY for current plan */}
-                          <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${(item.currentPlan.paymentStatus || '').toLowerCase().includes('paid')
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
-                            }`}>
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                            <span>{item.currentPlan.paymentStatus || 'Paid'}</span>
-                            {item.currentPlan.paymentAmount && (
-                              <span className="font-mono">({item.currentPlan.paymentAmount.includes('₹') ? '' : '₹'}{item.currentPlan.paymentAmount})</span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* 3. DATES */}
-                      <div className="space-y-1 min-w-0">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                          Date
-                        </div>
-                        <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
-                          <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                          <span>{item.currentPlan.startDate} ➔ {item.currentPlan.endDate}</span>
-                        </div>
-                      </div>
-
-                      {/* 4. PAST PLANS (HORIZONTAL) */}
-                      <div className="space-y-1 min-w-0">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                          Past Plans
-                        </div>
-                        {item.previousPlans && item.previousPlans.length > 0 ? (
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {item.previousPlans.map((prev, pIdx) => (
-                              <React.Fragment key={pIdx}>
-                                <div className="inline-flex items-center gap-1 text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-700 px-2.5 py-1 rounded-lg font-bold">
-                                  <span>{prev.name}</span>
-                                  {prev.startDate && (
-                                    <span className="text-[9.5px] text-zinc-400 font-mono">({prev.startDate})</span>
-                                  )}
-                                  <span className="text-[8.5px] uppercase tracking-wider bg-zinc-200 text-zinc-600 px-1 py-0.2 rounded font-black">
-                                    Past
-                                  </span>
-                                </div>
-                                {pIdx < item.previousPlans.length - 1 && (
-                                  <ArrowRight className="w-3 h-3 text-zinc-400 shrink-0" />
-                                )}
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        ) : item.isUpgraded ? (
-                          <span className="text-xs font-bold text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2 py-0.5 rounded-lg inline-block">
-                            Upgraded from Previous Plan
-                          </span>
-                        ) : (
-                          <span className="text-xs text-zinc-400 italic">
-                            None (Direct Plan)
-                          </span>
-                        )}
-                      </div>
-
-                      {/* 5. ACTIONS: VIEW PLAN DETAILS, ASSIGN EXEC & PAUSE */}
-                      <div className="flex items-center gap-2 md:col-span-2 xl:col-span-1 flex-wrap xl:justify-end">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                            setAssignModalMeal('ALL');
-                            setAssignModalCustomer({
-                              customerKey: makeCustomerKey(item.name, item.mobile),
-                              name: item.name,
-                              mobile: item.mobile,
-                              area: item.locality || 'Coimbatore',
-                              address: item.address,
-                              assignedExecutiveId: assigned?.executiveId || null,
-                              assignedExecutiveName: assigned?.executiveName || null,
-                            });
-                          }}
-                          className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                          title="Assign or change delivery executive"
-                        >
-                          <Truck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                          <span>Assign Exec</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActivePlanDetailsModalCustomer(item)}
-                          className="bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] font-black text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                          title="View comprehensive plan details, pause records, and extension history"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                          <span>Details</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActivePauseCustomer({
-                              name: item.name,
-                              mobile: item.mobile,
-                              planName: item.currentPlan.name,
-                              startDate: item.currentPlan.startDate,
-                              endDate: item.currentPlan.endDate,
-                              durationDays: item.currentPlan.durationDays || 30
-                            });
-                            setShowAdminPauseModal(true);
-                          }}
-                          className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                          title="Select & pause meal dates on behalf of customer"
-                        >
-                          <PauseCircle className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                          <span>Pause</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        ) : adminNavScreen === 'meal-pauses' ? (
-          /* ========================================================================= */
-          /* DEDICATED SEPARATE SCREEN: MEAL PAUSE & EXTENSION MANAGEMENT              */
-          /* ========================================================================= */
-          <div className="space-y-6">
-            {/* 1. TOP HEADER & REPORTING METRICS (REQUIREMENT 9) */}
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4 text-left">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                      Two-Way Synchronized Control
-                    </span>
-                    <span className="text-xs font-bold text-zinc-500">Live Customer ⇄ Admin Engine</span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
-                    <PauseCircle className="w-6 h-6 text-[#134E26]" />
-                    <span>Meal Pause & Subscription Extension Center</span>
-                  </h2>
-                  <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                    Select and pause dates on behalf of customers, resume active subscriptions, and audit full two-way activity records.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      fetchMealPauses();
-                      showToast('Refreshed meal pauses and extension records');
-                    }}
-                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#134E26]" />
-                    <span>Refresh Pauses</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* DASHBOARD REPORTING METRICS CARDS (REQUIREMENT 9) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-left">
-                {/* Metric 1: Total Active Subscriptions */}
-                <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-                    Active Plans
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-                    {activePlansCount}
-                  </div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">Subscribers in queue</div>
-                </div>
-
-                {/* Metric 2: Customers with Paused Meals */}
-                <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-[#1A5D30]">
-                    Paused Customers
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black font-heading text-[#102A18] mt-1">
-                    {Object.keys(customerPauseStates).filter(k => (customerPauseStates[k]?.activePausedDates || []).length > 0).length}
-                  </div>
-                  <div className="text-[10px] text-[#1D6D36] mt-0.5">Currently on hold</div>
-                </div>
-
-                {/* Metric 3: Total Paused Meal Days */}
-                <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-                    Total Paused Days
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-                    {Object.values(customerPauseStates).reduce((acc, c) => acc + (c?.totalPausedDays || 0), 0)}
-                  </div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">Preserved entitlements</div>
-                </div>
-
-                {/* Metric 4: Upcoming Paused Dates */}
-                <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-                    Upcoming Pauses
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-                    {(() => {
-                      const nowStr = new Date().toISOString().split('T')[0];
-                      let count = 0;
-                      Object.values(customerPauseStates).forEach(c => {
-                        (c?.activePausedDates || []).forEach(d => {
-                          if (d >= nowStr) count++;
-                        });
-                      });
-                      return count;
-                    })()}
-                  </div>
-                  <div className="text-[10px] text-zinc-400 mt-0.5">Future dates blocked</div>
-                </div>
-
-                {/* Metric 5: Customers with Extended Subscriptions */}
-                <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-                    Extended Plans
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black font-heading text-emerald-950 mt-1">
-                    {Object.values(customerPauseStates).filter(c => (c?.totalPausedDays || 0) > 0).length}
-                  </div>
-                  <div className="text-[10px] text-emerald-600 mt-0.5">End dates shifted</div>
-                </div>
-
-                {/* Metric 6: Customer vs Admin Initiated */}
-                <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-                    Initiated By
-                  </div>
-                  <div className="text-xs font-bold text-zinc-900 mt-1.5 flex items-center justify-between">
-                    <span>Customer:</span>
-                    <span className="font-mono font-black text-[#134E26]">
-                      {globalPauseEvents.filter(e => e.performedBy === 'customer').length}
-                    </span>
-                  </div>
-                  <div className="text-xs font-bold text-zinc-900 mt-0.5 flex items-center justify-between">
-                    <span>Admin:</span>
-                    <span className="font-mono font-black text-[#134E26]">
-                      {globalPauseEvents.filter(e => e.performedBy === 'admin').length}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. CUSTOMER PAUSE MANAGEMENT DIRECTORY (REQUIREMENT 3) */}
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-3">
-                <div>
-                  <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-                    <User className="w-5 h-5 text-[#134E26]" />
-                    <span>Customer Meal Pause Controls</span>
-                  </h3>
-                  <p className="text-xs text-zinc-500">
-                    Search by customer name, mobile, or ID. Select dates on their behalf or resume upcoming deliveries.
-                  </p>
-                </div>
-              </div>
-
-              {/* SEARCH INPUT */}
-              <div className="relative">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={pauseSearchQuery}
-                  onChange={(e) => setPauseSearchQuery(e.target.value)}
-                  placeholder="Search customers by name, phone (+91), or customer key..."
-                  className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white transition-all text-zinc-950"
-                />
-                {pauseSearchQuery && (
-                  <button
-                    onClick={() => setPauseSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* CUSTOMER PAUSE ROWS */}
-              <div className="space-y-3 pt-2">
-                {allPlansDirectory
-                  .filter((cust) => {
-                    if (!pauseSearchQuery) return true;
-                    const q = pauseSearchQuery.toLowerCase();
-                    return (
-                      cust.name.toLowerCase().includes(q) ||
-                      cust.mobile.includes(q) ||
-                      cust.currentPlan.name.toLowerCase().includes(q)
-                    );
-                  })
-                  .map((cust, cIdx) => {
-                    const cleanMob = cust.mobile.replace(/\D/g, '').slice(-10);
+                  {filteredDirectory.map((item: any, idx) => {
+                    const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
                     const pState = customerPauseStates[cleanMob];
-                    const hasActivePauses = pState && (pState.activePausedDates || []).length > 0;
+                    const hasActivePauses = Boolean(pState && (pState.activePausedDates || []).length > 0);
                     const totalPausedDays = pState?.totalPausedDays || 0;
-                    const revisedEndDate = pState?.currentEndDate || cust.currentPlan.endDate;
+                    const cancelRec: SubscriptionCancellationRecord | null = item.cancellationRecord || null;
+                    const isCancelled = Boolean(item.isCancelled);
 
                     return (
                       <div
-                        key={cust.customerKey || cIdx}
-                        className="p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left"
+                        key={item.customerKey || idx}
+                        className={`p-4 sm:p-5 rounded-2xl border transition-all text-left grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,1.15fr)_minmax(0,1.15fr)_auto] items-center gap-4 ${
+                          isCancelled
+                            ? 'bg-red-50/40 border-red-200'
+                            : 'bg-white border-[#EAE6DF] hover:bg-[#FAF8F4]/70'
+                        }`}
                       >
-                        {/* Name & Contact */}
-                        <div className="space-y-1 min-w-[200px]">
-                          <div className="text-base font-black font-heading text-zinc-950">
-                            {cust.name}
-                          </div>
-                          <div className="text-xs font-mono font-bold text-zinc-500 flex items-center gap-1.5">
-                            <Phone className="w-3.5 h-3.5 text-[#134E26]" />
-                            <span>+91 {cust.mobile}</span>
-                            <span className="text-[10px] text-zinc-400">({cust.currentPlan.name})</span>
-                          </div>
-                        </div>
-
-                        {/* Current Validity & Extension */}
-                        <div className="space-y-1 min-w-[200px]">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                            Subscription Validity
-                          </div>
-                          <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
-                            <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                            <span>{cust.currentPlan.startDate} ➔ {revisedEndDate}</span>
-                            {totalPausedDays > 0 && (
-                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded font-mono">
-                                +{totalPausedDays}d Extended
+                        {/* 1. NAME, NUMBER, EXEC & CANCELLATION BADGE */}
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => setActivePlanDetailsModalCustomer(item)}
+                              className="text-base font-black font-heading text-zinc-950 hover:text-[#134E26] underline decoration-dotted text-left cursor-pointer break-words"
+                              title="Open Customer Profile"
+                            >
+                              {item.name}
+                            </button>
+                            {isCancelled && (
+                              <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                                <Ban className="w-2.5 h-2.5" />
+                                <span>CANCELLED</span>
                               </span>
                             )}
                           </div>
-                          {totalPausedDays > 0 && (
-                            <div className="text-[10px] text-zinc-400">
-                              Orig End: {cust.currentPlan.endDate}
-                            </div>
-                          )}
+                          <a
+                            href={`tel:${item.mobile}`}
+                            className="text-xs font-mono font-bold text-[#134E26] flex items-center gap-1.5 hover:underline"
+                          >
+                            <Phone className="w-3.5 h-3.5 shrink-0" />
+                            <span>+91 {item.mobile}</span>
+                          </a>
+                          {!isCancelled && (() => {
+                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                            return assigned ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                <Truck className="w-3 h-3 shrink-0" />
+                                <span>Exec: {assigned.executiveName}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+                                No Exec Assigned
+                              </span>
+                            );
+                          })()}
                         </div>
 
-                        {/* Paused Dates List */}
-                        <div className="space-y-1 flex-1 lg:max-w-md">
+                        {/* 2. CURRENT PLAN & PAID STATUS */}
+                        <div className="space-y-1 min-w-0">
                           <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                            Active Paused Dates
+                            Current Plan
                           </div>
-                          {hasActivePauses ? (
-                            <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-black text-[#102A18] bg-[#EAF7EE] px-2.5 py-1 rounded-full border border-[#C9E7D2]">
+                              {item.currentPlan.name}
+                            </span>
+                            <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${(item.currentPlan.paymentStatus || '').toLowerCase().includes('paid')
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}>
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                              <span>{item.currentPlan.paymentStatus || 'Paid'}</span>
+                              {item.currentPlan.paymentAmount && (
+                                <span className="font-mono">({item.currentPlan.paymentAmount.includes('₹') ? '' : '₹'}{item.currentPlan.paymentAmount})</span>
+                              )}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* 3. VALIDITY DATES & ACTIVE PAUSED DATES */}
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                            Validity &amp; Meal Pauses
+                          </div>
+                          <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
+                            <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+                            <span>{item.currentPlan.startDate} ➔ {item.currentPlan.endDate}</span>
+                            {totalPausedDays > 0 && (
+                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded font-mono">
+                                +{totalPausedDays}d
+                              </span>
+                            )}
+                          </div>
+                          {hasActivePauses && (
+                            <div className="flex items-center gap-1 flex-wrap pt-0.5">
                               {pState.activePausedDates.map((dateStr) => {
                                 const detail = pState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
                                 const isByAdmin = detail?.performedBy === 'admin';
                                 return (
                                   <span
                                     key={dateStr}
-                                    className="text-[11px] bg-[#EAF7EE] border border-[#C9E7D2] text-[#102A18] px-2 py-0.5 rounded-lg font-mono font-bold inline-flex items-center gap-1"
-                                    title={`${dateStr} paused by ${isByAdmin ? 'Stuvvy Admin' : 'Customer'}: ${detail?.reason || 'No reason specified'}`}
+                                    className="text-[10px] bg-[#EAF7EE] border border-[#C9E7D2] text-[#102A18] px-1.5 py-0.5 rounded-md font-mono font-bold inline-flex items-center gap-1"
                                   >
-                                    <PauseCircle className="w-3 h-3 text-[#134E26]" />
                                     <span>{dateStr}</span>
-                                    <span className={`text-[8.5px] uppercase px-1 py-0.2 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'
-                                      }`}>
-                                      {isByAdmin ? 'Admin' : 'User'}
+                                    <span className={`text-[8px] uppercase px-1 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'}`}>
+                                      {isByAdmin ? 'A' : 'U'}
                                     </span>
                                     <button
                                       type="button"
-                                      onClick={() => handleQuickUnpause(cust.mobile, [dateStr])}
+                                      onClick={() => handleQuickUnpause(item.mobile, [dateStr])}
                                       title={`Unpause ${dateStr}`}
-                                      className="ml-0.5 text-[#134E26] hover:text-emerald-700 hover:bg-emerald-100 rounded p-0.5 transition-colors cursor-pointer"
+                                      className="text-[#134E26] hover:text-emerald-700 cursor-pointer"
                                     >
-                                      <X className="w-3 h-3" />
+                                      <X className="w-2.5 h-2.5" />
                                     </button>
                                   </span>
                                 );
                               })}
                             </div>
-                          ) : (
-                            <span className="text-xs text-zinc-400 italic">
-                              No paused dates (Regular kitchen schedule active)
-                            </span>
                           )}
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex items-center gap-2 self-start lg:self-center shrink-0 flex-wrap">
-                          {hasActivePauses && (
+                        {/* 4. PAST PLANS OR CANCELLATION DETAIL */}
+                        <div className="space-y-1 min-w-0">
+                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                            {isCancelled ? 'Cancellation Details' : 'Past Plans'}
+                          </div>
+                          {isCancelled ? (
+                            <div className="text-[11px] space-y-0.5">
+                              <div className="font-black text-red-800">
+                                {cancelRec
+                                  ? `${cancelRec.daysCompleted}d completed • Refund Eligible: ₹${(cancelRec.refundableAmount ?? 0).toLocaleString('en-IN')}`
+                                  : 'CANCELLED (No Refund Eligible)'}
+                              </div>
+                              {cancelRec?.tiffinBoxDeposit ? (
+                                <div className="text-[10px] font-bold text-[#134E26]">
+                                  Tiffin Deposit: ₹{cancelRec.tiffinBoxDeposit} (On box return)
+                                </div>
+                              ) : null}
+                              {cancelRec?.reason && (
+                                <div className="text-zinc-600 italic truncate" title={cancelRec.reason}>
+                                  “{cancelRec.reason}”
+                                </div>
+                              )}
+                            </div>
+                          ) : item.previousPlans && item.previousPlans.length > 0 ? (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {item.previousPlans.map((prev: any, pIdx: number) => (
+                                <React.Fragment key={pIdx}>
+                                  <div className="inline-flex items-center gap-1 text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded-lg font-bold">
+                                    <span>{prev.name}</span>
+                                    <span className="text-[8.5px] uppercase tracking-wider bg-zinc-200 text-zinc-600 px-1 rounded font-black">
+                                      Past
+                                    </span>
+                                  </div>
+                                  {pIdx < item.previousPlans.length - 1 && (
+                                    <ArrowRight className="w-3 h-3 text-zinc-400 shrink-0" />
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          ) : item.isUpgraded ? (
+                            <span className="text-xs font-bold text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2 py-0.5 rounded-lg inline-block">
+                              Upgraded from Previous Plan
+                            </span>
+                          ) : (
+                            <span className="text-xs text-zinc-400 italic">None (Direct Plan)</span>
+                          )}
+                        </div>
+
+                        {/* 5. ACTIONS UNDER CUSTOMER PLAN */}
+                        <div className="flex items-center gap-1.5 md:col-span-2 xl:col-span-1 flex-wrap xl:justify-end">
+                          {!isCancelled && (
                             <button
                               type="button"
-                              onClick={() => handleQuickUnpause(cust.mobile, pState.activePausedDates)}
-                              className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                              title="Unpause all paused dates for this customer"
+                              onClick={() => {
+                                const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                                setAssignModalMeal('ALL');
+                                setAssignModalCustomer({
+                                  customerKey: makeCustomerKey(item.name, item.mobile),
+                                  name: item.name,
+                                  mobile: item.mobile,
+                                  area: item.locality || 'Coimbatore',
+                                  address: item.address,
+                                  assignedExecutiveId: assigned?.executiveId || null,
+                                  assignedExecutiveName: assigned?.executiveName || null,
+                                });
+                              }}
+                              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title="Assign or change delivery executive"
                             >
-                              <PlayCircle className="w-3.5 h-3.5 text-emerald-200" />
-                              <span>Unpause ({pState.activePausedDates.length})</span>
+                              <Truck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                              <span>Assign</span>
                             </button>
                           )}
+
                           <button
                             type="button"
-                            onClick={() => {
-                              setActivePauseCustomer({
-                                name: cust.name,
-                                mobile: cust.mobile,
-                                planName: cust.currentPlan.name,
-                                startDate: cust.currentPlan.startDate,
-                                endDate: cust.currentPlan.endDate,
-                                durationDays: cust.currentPlan.durationDays || 30
-                              });
-                              setShowAdminPauseModal(true);
-                            }}
-                            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-3.5 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                            onClick={() => setActivePlanDetailsModalCustomer(item)}
+                            className="bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            title="View comprehensive plan details"
                           >
-                            <PauseCircle className="w-3.5 h-3.5 text-[#B8E6C5]" />
-                            <span>Pause / Unpause</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActivePlanDetailsModalCustomer(cust)}
-                            className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-zinc-600" />
+                            <Eye className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
                             <span>Details</span>
                           </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
 
-            {/* 3. CENTRALIZED TWO-WAY AUDIT TRAIL LOG (REQUIREMENT 4 & 6) */}
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-3">
-                <div>
-                  <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-                    <History className="w-5 h-5 text-[#134E26]" />
-                    <span>Centralized Two-Way Activity & Audit Trail</span>
-                  </h3>
-                  <p className="text-xs text-zinc-500">
-                    Every pause, extension, and resumption event is recorded here permanently. Identifies whether Customer or Admin performed the action.
-                  </p>
-                </div>
+                          {!isCancelled && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActivePauseCustomer({
+                                  name: item.name,
+                                  mobile: item.mobile,
+                                  planName: item.currentPlan.name,
+                                  startDate: item.currentPlan.startDate,
+                                  endDate: item.currentPlan.endDate,
+                                  durationDays: item.currentPlan.durationDays || 30,
+                                });
+                                setShowAdminPauseModal(true);
+                              }}
+                              className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title="Pause or unpause meals for this customer"
+                            >
+                              <PauseCircle className="w-3.5 h-3.5 text-[#B8E6C5] shrink-0" />
+                              <span>{hasActivePauses ? `Pause (${pState.activePausedDates.length})` : 'Pause'}</span>
+                            </button>
+                          )}
 
-                {/* Performer Filter */}
-                <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl self-start sm:self-center">
-                  {(['all', 'customer', 'admin'] as const).map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() => setAuditFilterPerformedBy(filter)}
-                      className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${auditFilterPerformedBy === filter
-                        ? 'bg-[#134E26] text-white shadow-2xs'
-                        : 'text-zinc-600 hover:text-zinc-950'
-                        }`}
-                    >
-                      {filter === 'all' ? 'All Activity' : `${filter} Initiated`}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                          {hasActivePauses && !isCancelled && (
+                            <button
+                              type="button"
+                              onClick={() => handleQuickUnpause(item.mobile, pState.activePausedDates)}
+                              className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title="Unpause all dates"
+                            >
+                              <PlayCircle className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
+                              <span>Unpause</span>
+                            </button>
+                          )}
 
-              {filteredAuditEvents.length === 0 ? (
-                <div className="p-10 text-center space-y-2">
-                  <CalendarRange className="w-8 h-8 text-zinc-300 mx-auto" />
-                  <h4 className="text-sm font-black text-zinc-800">
-                    {auditFilterPerformedBy === 'all'
-                      ? 'No Meal Pause Actions Logged Yet'
-                      : `No ${auditFilterPerformedBy === 'admin' ? 'Admin' : 'Customer'}-Initiated Pause Actions Yet`}
-                  </h4>
-                  <p className="text-xs text-zinc-500 max-w-md mx-auto">
-                    {auditFilterPerformedBy === 'all'
-                      ? 'When either a customer in their dashboard or an admin here pauses meal deliveries, the complete two-way audit trail will populate here in real-time.'
-                      : `No meal pause actions initiated by ${auditFilterPerformedBy === 'admin' ? 'Stuvvy Admins' : 'Customers'} have been recorded.`}
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {filteredAuditEvents.map((evt: MealPauseEvent, eIdx) => {
-                    const isByCustomer = evt.performedBy === 'customer';
-                    const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
-                    return (
-                      <div
-                        key={evt.id || eIdx}
-                        className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
-                      >
-                        {/* 1. Time & Action */}
-                        <div className="space-y-1 min-w-[200px]">
-                          <div className="flex items-center gap-2">
-                            <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'
-                              }`}>
-                              {evt.actionType.replace(/_/g, ' ')}
-                            </span>
-                            <span className="text-[10px] text-zinc-400 font-mono">
-                              {new Date(evt.createdAt).toLocaleString('en-IN', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </span>
-                          </div>
-                          <div className="font-bold text-zinc-900">
-                            {evt.customerName} <span className="text-zinc-400 font-mono text-[11px]">(+91 {evt.customerMobile})</span>
-                          </div>
-                        </div>
-
-                        {/* 2. Dates Paused/Resumed */}
-                        <div className="min-w-[190px] space-y-0.5">
-                          <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                            {isResume ? 'Resumed Dates' : 'Paused Dates'}
-                          </div>
-                          <div className="font-mono text-[#102A18] font-bold">
-                            {(evt.pausedDates || []).join(', ')}
-                          </div>
-                        </div>
-
-                        {/* 3. Action Performed By (CRITICAL REQUIREMENT 4) */}
-                        <div className="min-w-[180px] space-y-0.5">
-                          <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                            Action Performed By
-                          </div>
-                          <div className="flex items-center gap-1.5 font-bold">
-                            <span className={`w-2.5 h-2.5 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#134E26]'}`} />
-                            <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
-                              {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 4. Validity Adjustment */}
-                        <div className="min-w-[190px] space-y-0.5">
-                          <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                            End Date Adjustment
-                          </div>
-                          <div className="font-mono text-zinc-700 font-bold">
-                            {evt.previousEndDate} ➔ <span className="text-[#102A18] font-black">{evt.revisedEndDate}</span>
-                          </div>
-                        </div>
-
-                        {/* 5. Reason */}
-                        <div className="flex-1 lg:max-w-xs text-zinc-600 italic text-[11px]">
-                          {evt.reason ? `"${evt.reason}"` : <span className="text-zinc-300">No reason specified</span>}
+                          {!isCancelled && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveCancelCustomer({
+                                  name: item.name,
+                                  mobile: item.mobile,
+                                  planName: item.currentPlan.name,
+                                  startDate: item.currentPlan.startDate,
+                                  endDate: item.currentPlan.endDate,
+                                  paidAmount: item.currentPlan.paymentAmount,
+                                  hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                                  lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                                });
+                                setShowAdminCancelModal(true);
+                              }}
+                              className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title="Cancel customer subscription"
+                            >
+                              <Ban className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                              <span>Cancel</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
               )}
+            </div>
+
+            {/* 3. MERGED TWO-WAY AUDIT TRAIL (MEAL PAUSES + SUBSCRIPTION CANCELLATIONS) */}
+            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-100 pb-3">
+                <div>
+                  <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
+                    <History className="w-5 h-5 text-[#134E26]" />
+                    <span>Two-Way Activity Trail (Meal Pauses &amp; Cancellations)</span>
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    Tracks customer-initiated, admin-initiated, and Google Sheet imported pause/cancellation events permanently.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl">
+                    {(['all', 'pauses', 'cancellations'] as const).map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        onClick={() => setAuditActivityKind(kind)}
+                        className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${
+                          auditActivityKind === kind ? 'bg-[#EA7317] text-white shadow-2xs' : 'text-zinc-600 hover:text-zinc-950'
+                        }`}
+                      >
+                        {kind === 'all' ? 'All Events' : kind === 'pauses' ? 'Meal Pauses' : 'Cancellations'}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl">
+                    {(['all', 'customer', 'admin'] as const).map((filter) => (
+                      <button
+                        key={filter}
+                        type="button"
+                        onClick={() => setAuditFilterPerformedBy(filter)}
+                        className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${auditFilterPerformedBy === filter
+                          ? 'bg-[#134E26] text-white shadow-2xs'
+                          : 'text-zinc-600 hover:text-zinc-950'
+                          }`}
+                      >
+                        {filter === 'all' ? 'All Actors' : `${filter}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {(() => {
+                const combinedEvents = [
+                  ...(auditActivityKind !== 'cancellations'
+                    ? filteredAuditEvents.map((e) => ({ kind: 'pause' as const, createdAt: e.createdAt, raw: e }))
+                    : []),
+                  ...(auditActivityKind !== 'pauses'
+                    ? globalCancelEvents
+                        .filter((e) => auditFilterPerformedBy === 'all' || e.performedBy === auditFilterPerformedBy)
+                        .map((e) => ({ kind: 'cancel' as const, createdAt: e.createdAt, raw: e }))
+                    : []),
+                ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+                if (combinedEvents.length === 0) {
+                  return (
+                    <div className="p-10 text-center space-y-2">
+                      <CalendarRange className="w-8 h-8 text-zinc-300 mx-auto" />
+                      <h4 className="text-sm font-black text-zinc-800">No Pause or Cancellation Events Logged Yet</h4>
+                      <p className="text-xs text-zinc-500 max-w-md mx-auto">
+                        Actions submitted by customers in their dashboard, admins here, or Google Sheet updates appear here in real-time.
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-2.5">
+                    {combinedEvents.map((entry, idx) => {
+                      if (entry.kind === 'cancel') {
+                        const ce = entry.raw as CancellationAuditEvent;
+                        const isByCust = ce.performedBy === 'customer';
+                        const isReact = ce.actionType === 'admin_reactivated';
+                        return (
+                          <div
+                            key={ce.id || idx}
+                            className={`p-4 rounded-2xl border transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs ${
+                              isReact ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'
+                            }`}
+                          >
+                            <div className="space-y-1 min-w-[200px]">
+                              <div className="flex items-center gap-2">
+                                <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${
+                                  isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                                }`}>
+                                  {ce.actionType.replace(/_/g, ' ')}
+                                </span>
+                                <span className="text-[10px] text-zinc-400 font-mono">
+                                  {new Date(ce.createdAt).toLocaleString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
+                              </div>
+                              <div className="font-bold text-zinc-900">
+                                {ce.customerName} <span className="text-zinc-400 font-mono text-[11px]">(+91 {ce.customerMobile})</span>
+                              </div>
+                            </div>
+
+                            <div className="min-w-[180px] space-y-0.5">
+                              <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Refund / 5-Day Status</div>
+                              <div className={`font-black ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
+                                {ce.daysCompleted}d completed • {ce.hasCrossedFiveDays ? `Non-Refundable (₹${ce.nonRefundableAmount})` : 'Within 5-day window'}
+                              </div>
+                            </div>
+
+                            <div className="min-w-[170px] space-y-0.5">
+                              <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
+                              <div className="flex items-center gap-1.5 font-bold">
+                                <span className={`w-2.5 h-2.5 rounded-full ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
+                                <span>{ce.performerName}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex-1 lg:max-w-xs text-zinc-600 italic text-[11px]">
+                              {ce.reason ? `“${ce.reason}”` : 'No reason specified'}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      const evt = entry.raw as MealPauseEvent;
+                      const isByCustomer = evt.performedBy === 'customer';
+                      const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
+                      return (
+                        <div
+                          key={evt.id || idx}
+                          className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="space-y-1 min-w-[200px]">
+                            <div className="flex items-center gap-2">
+                              <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'}`}>
+                                {evt.actionType.replace(/_/g, ' ')}
+                              </span>
+                              <span className="text-[10px] text-zinc-400 font-mono">
+                                {new Date(evt.createdAt).toLocaleString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                            </div>
+                            <div className="font-bold text-zinc-900">
+                              {evt.customerName} <span className="text-zinc-400 font-mono text-[11px]">(+91 {evt.customerMobile})</span>
+                            </div>
+                          </div>
+
+                          <div className="min-w-[180px] space-y-0.5">
+                            <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
+                              {isResume ? 'Resumed Dates' : 'Paused Dates'}
+                            </div>
+                            <div className="font-mono text-[#102A18] font-bold">
+                              {(evt.pausedDates || []).join(', ')}
+                            </div>
+                          </div>
+
+                          <div className="min-w-[170px] space-y-0.5">
+                            <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
+                            <div className="flex items-center gap-1.5 font-bold">
+                              <span className={`w-2.5 h-2.5 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#134E26]'}`} />
+                              <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
+                                {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="min-w-[180px] space-y-0.5">
+                            <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
+                            <div className="font-mono text-zinc-700 font-bold">
+                              {evt.previousEndDate} ➔ <span className="text-[#102A18] font-black">{evt.revisedEndDate}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex-1 lg:max-w-xs text-zinc-600 italic text-[11px]">
+                            {evt.reason ? `"${evt.reason}"` : <span className="text-zinc-300">No reason specified</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         ) : adminNavScreen === 'delivery-management' ? (
@@ -2456,7 +2548,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 </span>
                               )}
                               {/* ASSIGNED DELIVERY EXECUTIVE PILL & OVERRIDE */}
-                              {(() => {
+                              {!custDetails?.isCancelled && (() => {
                                 const assigned = getCustomerAssignmentInfo(
                                   primary.customerName,
                                   primary.customerMobile,
@@ -2492,12 +2584,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   </button>
                                 );
                               })()}
-                              {/* CLOSED OR UPCOMING PLAN BADGE */}
-                              {custDetails?.isClosed && (
+                              {/* CANCELLED, CLOSED OR UPCOMING PLAN BADGE */}
+                              {custDetails?.isCancelled ? (
+                                <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-md">
+                                  CANCELLED
+                                </span>
+                              ) : custDetails?.isClosed ? (
                                 <span className="text-[10px] font-black uppercase bg-zinc-200 text-zinc-700 border border-zinc-300 px-2.5 py-0.5 rounded-md">
                                   ✓ Plan Closed ({custDetails.closeReasonTag || 'Completed'})
                                 </span>
-                              )}
+                              ) : null}
                               {custDetails?.isUpcoming && (
                                 <span className="text-[10px] font-black uppercase bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded-md">
                                   ⏱ Starts {custDetails.startDate}
@@ -2536,7 +2632,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                         {/* SEPARATE 3-MEAL STATUS ROWS (BREAKFAST, LUNCH, DINNER) */}
                         <div className="space-y-2.5">
-                          {custDetails?.isClosed ? (
+                          {custDetails?.isCancelled ? (
+                            <div className="bg-red-50/90 border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-900 font-bold">
+                              <div className="flex items-center gap-2">
+                                <Ban className="w-4 h-4 text-red-600 shrink-0" />
+                                <span>{custDetails?.closeReason || 'Subscription status is CANCELLED. Kitchen dispatch permanently stopped.'}</span>
+                              </div>
+                              <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-red-600 text-white shrink-0 self-start sm:self-center font-black">
+                                CANCELLED
+                              </span>
+                            </div>
+                          ) : custDetails?.isClosed ? (
                             <div className="bg-zinc-100/90 border border-zinc-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-600 font-bold">
                               <div className="flex items-center gap-2">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -2924,10 +3030,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     </div>
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                       <span className="text-[10px] text-zinc-400 block font-bold uppercase">Subscription Status</span>
-                      <span className="font-black text-zinc-900 capitalize">
-                        {totalPausedDays > 0 ? 'Active (Paused Extended)' : 'Active & Running'}
+                      <span className={`font-black ${item.isCancelled ? 'text-red-700 uppercase' : 'text-zinc-900 capitalize'}`}>
+                        {item.isCancelled ? 'CANCELLED' : totalPausedDays > 0 ? 'Active (Paused Extended)' : 'Active & Running'}
                       </span>
                     </div>
+                    {!item.isCancelled && (
                     <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
                       <div>
                         <span className="text-[10px] text-emerald-800 block font-bold uppercase">
@@ -2959,6 +3066,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <span>Assign Delivery Executive</span>
                       </button>
                     </div>
+                    )}
                   </div>
                 </div>
 
@@ -3044,26 +3152,61 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                 {/* Actions Footer */}
                 <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const custToPause = {
-                        name: item.name,
-                        mobile: item.mobile,
-                        planName: item.currentPlan.name,
-                        startDate: item.currentPlan.startDate,
-                        endDate: item.currentPlan.endDate,
-                        durationDays: duration
-                      };
-                      setActivePlanDetailsModalCustomer(null);
-                      setActivePauseCustomer(custToPause);
-                      setShowAdminPauseModal(true);
-                    }}
-                    className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
-                    <span>Manage Meal Pauses For Customer</span>
-                  </button>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {!item.isCancelled ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const custToPause = {
+                              name: item.name,
+                              mobile: item.mobile,
+                              planName: item.currentPlan.name,
+                              startDate: item.currentPlan.startDate,
+                              endDate: item.currentPlan.endDate,
+                              durationDays: duration
+                            };
+                            setActivePlanDetailsModalCustomer(null);
+                            setActivePauseCustomer(custToPause);
+                            setShowAdminPauseModal(true);
+                          }}
+                          className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
+                          <span>Manage Meal Pauses</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const custToCancel = {
+                              name: item.name,
+                              mobile: item.mobile,
+                              planName: item.currentPlan.name,
+                              startDate: item.currentPlan.startDate,
+                              endDate: item.currentPlan.endDate,
+                              paidAmount: item.currentPlan.paymentAmount,
+                              hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                              lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                            };
+                            setActivePlanDetailsModalCustomer(null);
+                            setActiveCancelCustomer(custToCancel);
+                            setShowAdminCancelModal(true);
+                          }}
+                          className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Ban className="w-4 h-4 text-red-600" />
+                          <span>Cancel Subscription</span>
+                        </button>
+                      </>
+                    ) : (
+                      <span className="px-4 py-2 rounded-xl text-xs font-black uppercase bg-red-600 text-white border border-red-700 inline-flex items-center gap-1.5">
+                        <Ban className="w-4 h-4" />
+                        <span>CANCELLED</span>
+                      </span>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => setActivePlanDetailsModalCustomer(null)}
@@ -3106,7 +3249,34 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         )}
 
         {/* ========================================================================= */}
-        {/* 7. ASSIGN DELIVERY EXECUTIVE MODAL                                        */}
+        {/* 7. ADMIN SUBSCRIPTION CANCELLATION MODAL (5-DAY NON-REFUNDABLE CHECK)     */}
+        {/* ========================================================================= */}
+        {showAdminCancelModal && activeCancelCustomer && (
+          <CancelSubscriptionModal
+            isOpen={showAdminCancelModal}
+            onClose={() => {
+              setShowAdminCancelModal(false);
+              setActiveCancelCustomer(null);
+            }}
+            customer={activeCancelCustomer}
+            mode="admin"
+            adminName="Stuvvy Kitchen Admin"
+            onSuccess={(record, msg) => {
+              setCancellationRecords((prev) => ({
+                ...prev,
+                [record.customerKey]: record,
+              }));
+              showToast(msg);
+              setShowAdminCancelModal(false);
+              setActiveCancelCustomer(null);
+              fetchCancellations();
+              fetchLogs();
+            }}
+          />
+        )}
+
+        {/* ========================================================================= */}
+        {/* 8. ASSIGN DELIVERY EXECUTIVE MODAL                                        */}
         {/* ========================================================================= */}
         <AssignExecutiveModal
           isOpen={!!assignModalCustomer}

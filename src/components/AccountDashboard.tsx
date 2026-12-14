@@ -8,8 +8,11 @@ import type { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { StuvvyCard } from './StuvvyCard';
 import { StuvvyStarRewards } from './StuvvyStarRewards';
 import { MealPauseModal } from './MealPauseModal';
+import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
+import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, getPlanDurationDays } from '../utils/subscriptionUtils';
+import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { getFreeMonthStatus } from '../config/subscriptionConfig';
 import {
@@ -17,7 +20,7 @@ import {
   RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle,
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
-  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History
+  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban
 } from 'lucide-react';
 
 export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support';
@@ -78,6 +81,29 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const [showMealPauseModal, setShowMealPauseModal] = useState(false);
   const [pauseSuccessNotification, setPauseSuccessNotification] = useState<string>('');
   const [loadingPauseState, setLoadingPauseState] = useState(false);
+
+  // Two-way Subscription Cancellation state (integrated with Admin + Google Sheet)
+  const [cancellationRecord, setCancellationRecord] = useState<SubscriptionCancellationRecord | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  const fetchCustomerCancellation = async (mobile?: string, name?: string) => {
+    const rawMobile = mobile || currentUser?.mobileNumber || user?.mobileNumber || '';
+    const cleanMobile = rawMobile.replace(/\D/g, '').slice(-10);
+    if (!cleanMobile) return;
+    const custName = name || currentUser?.fullName || user?.fullName || '';
+    try {
+      const res = await fetch(
+        `/api/subscription-cancellations?mobile=${cleanMobile}&name=${encodeURIComponent(custName)}`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setCancellationRecord(data.cancellationRecord || null);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch cancellation status:', err);
+    }
+  };
 
   const fetchCustomerPauses = async (mobile?: string) => {
     const rawMobile = mobile || currentUser?.mobileNumber || user?.mobileNumber || '';
@@ -163,7 +189,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   orderStatus === 'delivered' ||
                   orderStatus === 'completed' ||
                   orderStatus === 'expired' ||
-                  orderStatus === 'inactive';
+                  orderStatus === 'inactive' ||
+                  isCancelledOrderStatus(sub.orderStatus);
                 const now = new Date();
                 const isDateExpired = now.getTime() > end.getTime();
                 const isClosed = isExplicitlyClosed || isDateExpired;
@@ -243,10 +270,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     };
   }, [user?.mobileNumber, user?.fullName]);
 
-  // Fetch meal pause state and extensions for this subscriber
+  // Fetch meal pause state, extensions & cancellation status for this subscriber (two-way synced)
   useEffect(() => {
-    fetchCustomerPauses(user?.mobileNumber || currentUser?.mobileNumber);
-  }, [user?.mobileNumber, currentUser?.mobileNumber]);
+    const mob = user?.mobileNumber || currentUser?.mobileNumber;
+    const nm = user?.fullName || currentUser?.fullName;
+    fetchCustomerPauses(mob);
+    fetchCustomerCancellation(mob, nm);
+
+    const onUpdated = () => fetchCustomerCancellation(mob, nm);
+    window.addEventListener('stuvvy-cancellation-updated', onUpdated);
+    return () => window.removeEventListener('stuvvy-cancellation-updated', onUpdated);
+  }, [user?.mobileNumber, currentUser?.mobileNumber, user?.fullName]);
 
   // Sync requested screen from left sidebar / parent props reliably
   useEffect(() => {
@@ -254,6 +288,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       _setActiveScreen(requestedScreen);
       if (requestedScreen !== 'calendar-schedule') {
         setShowMealPauseModal(false);
+        setShowCancelModal(false);
       }
     }
   }, [requestedScreen, navigationTick]);
@@ -536,10 +571,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     menu: 'My Account',
     'stuvvy-cards': 'Stuvvy Card & Loyalty Stars',
     'delivery-logs': 'My Order & Delivery Logs',
-    'calendar-schedule': 'Delivery Calendar & Plan Schedule',
+    'calendar-schedule': 'Customer Plan, Meal Pause & Cancellation',
     'subscription-logs': 'Subscription Logs',
     support: 'Kitchen Admin & Support'
   };
+
+  const isSheetCancelled = isCancelledOrderStatus(currentUser.orderStatus);
+  const isSubscriptionCancelled =
+    cancellationRecord?.status === 'cancelled' ||
+    (!cancellationRecord && isSheetCancelled);
 
   // Generate the exact subscribed dates list (only for subscribed dates)
   const subscribedDaysList = React.useMemo(() => {
@@ -624,27 +664,36 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             {/* SUBSCRIBER ESSENTIAL DETAILS (STACKED HIERARCHY) */}
             <div className="space-y-1.5 text-left min-w-0 flex-1 w-full">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-200 shadow-2xs inline-block">
-                  ✓ {schedule.status} Subscriber
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[#C9E7D2]">
-                  {optedPlanName}
-                </span>
-                {currentUser.paymentAmount && (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
-                    Paid: ₹{currentUser.paymentAmount} ({currentUser.paymentStatus || 'PAID'})
+                {isSubscriptionCancelled ? (
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-3 py-1 rounded-full border border-red-700 shadow-2xs inline-flex items-center gap-1">
+                    <Ban className="w-3 h-3" />
+                    <span>CANCELLED</span>
                   </span>
-                )}
-                {(currentUser.previousPlan || currentUser.subscriberType === 'Upgrade') && (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
-                    Upgraded from {currentUser.previousPlan || 'Previous Plan'}
-                  </span>
-                )}
-                {currentUser.hasInsulatedLunchBox && (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-orange-50 text-orange-950 border border-orange-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs flex items-center gap-1">
-                    <Package className="w-3 h-3 text-orange-600" />
-                    <span>Insulated Lunch Box (₹699 Deposit Paid)</span>
-                  </span>
+                ) : (
+                  <>
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-200 shadow-2xs inline-block">
+                      ✓ {schedule.status} Subscriber
+                    </span>
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[#C9E7D2]">
+                      {optedPlanName}
+                    </span>
+                    {currentUser.paymentAmount && (
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
+                        Paid: ₹{currentUser.paymentAmount} ({currentUser.paymentStatus || 'PAID'})
+                      </span>
+                    )}
+                    {(currentUser.previousPlan || currentUser.subscriberType === 'Upgrade') && (
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
+                        Upgraded from {currentUser.previousPlan || 'Previous Plan'}
+                      </span>
+                    )}
+                    {currentUser.hasInsulatedLunchBox && (
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-orange-50 text-orange-950 border border-orange-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs flex items-center gap-1">
+                        <Package className="w-3 h-3 text-orange-600" />
+                        <span>Insulated Lunch Box (₹{currentUser.lunchBoxDeposit || 699} Deposit Paid)</span>
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -742,13 +791,25 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0 w-full sm:w-auto justify-start sm:justify-end pt-1 sm:pt-0">
+          <div className="flex items-center gap-2 self-start sm:self-center shrink-0 w-full sm:w-auto justify-start sm:justify-end pt-1 sm:pt-0 flex-wrap">
             <button
               onClick={onNavigateToPlans}
-              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-black px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs"
+              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs"
             >
               Change Plan
             </button>
+
+            {!isSubscriptionCancelled && (
+              <button
+                type="button"
+                onClick={() => setShowCancelModal(true)}
+                className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+                title="Cancel your active subscription"
+              >
+                <Ban className="w-3.5 h-3.5" />
+                <span>Cancel Plan</span>
+              </button>
+            )}
 
             {onLogout && (
               <button
@@ -792,6 +853,38 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 3. CLEAN ACCOUNT QUICK SUMMARY & ACTIONS (FULL DETAILS VIA SIDEBAR) */}
       {activeScreen === 'menu' && (
         <div className="space-y-4">
+          {isSubscriptionCancelled && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-red-50 border border-red-200 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+              <div className="space-y-1">
+                <div className="text-[10px] font-black uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+                  <Ban className="w-3.5 h-3.5" />
+                  <span>
+                    Subscription Cancelled •{' '}
+                    {cancellationRecord?.performedBy === 'admin'
+                      ? 'Cancelled by Stuvvy Admin'
+                      : cancellationRecord?.performedBy === 'sheet'
+                      ? 'Cancelled in Kitchen Records'
+                      : 'Cancelled by Customer'}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-red-900">
+                  {cancellationRecord
+                    ? `Cancelled (${cancellationRecord.reason}). ${cancellationRecord.daysCompleted} delivery day(s) completed — ${
+                        cancellationRecord.hasCrossedFiveDays ? 'Non-Refundable (5+ days crossed).' : 'Within 5-day window.'
+                      }`
+                    : 'Your subscription status is marked Cancelled. No upcoming meal deliveries are scheduled.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onNavigateToPlans}
+                className="px-4 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shrink-0 self-start sm:self-center cursor-pointer"
+              >
+                Renew / New Plan
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
             <button
               type="button"
@@ -1182,21 +1275,71 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowMealPauseModal(true)}
-                className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-2xs cursor-pointer border border-[#C9E7D2] bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] self-start sm:self-center"
-                title="Select dates on calendar to pause or unpause meals and manage subscription validity"
-              >
-                <PauseCircle className="w-4 h-4 text-[#134E26]" />
-                <span>{pauseState?.totalPausedDays ? 'Pause / Unpause Meals' : 'Pause Meals & Extend Plan'}</span>
-                {pauseState?.totalPausedDays ? (
-                  <span className="text-[10px] bg-[#134E26] text-white px-2 py-0.5 rounded-full font-mono">
-                    +{pauseState.totalPausedDays}d
+              <div className="flex items-center gap-2 flex-wrap self-start sm:self-center">
+                {!isSubscriptionCancelled && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMealPauseModal(true)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-2xs cursor-pointer border border-[#C9E7D2] bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18]"
+                    title="Select dates on calendar to pause or unpause meals and manage subscription validity"
+                  >
+                    <PauseCircle className="w-4 h-4 text-[#134E26]" />
+                    <span>{pauseState?.totalPausedDays ? 'Pause / Unpause Meals' : 'Pause Meals & Extend Plan'}</span>
+                    {pauseState?.totalPausedDays ? (
+                      <span className="text-[10px] bg-[#134E26] text-white px-2 py-0.5 rounded-full font-mono">
+                        +{pauseState.totalPausedDays}d
+                      </span>
+                    ) : null}
+                  </button>
+                )}
+
+                {!isSubscriptionCancelled ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowCancelModal(true)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer border border-red-200 bg-red-50 hover:bg-red-100 text-red-700"
+                    title="Cancel subscription & review refund policy"
+                  >
+                    <Ban className="w-4 h-4 text-red-600" />
+                    <span>Cancel Subscription</span>
+                  </button>
+                ) : (
+                  <span className="px-4 py-2.5 rounded-xl text-xs font-black uppercase border border-red-700 bg-red-600 text-white flex items-center gap-1.5">
+                    <Ban className="w-4 h-4" />
+                    <span>CANCELLED</span>
                   </span>
-                ) : null}
-              </button>
+                )}
+              </div>
             </div>
+
+            {isSubscriptionCancelled && (
+              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-black uppercase tracking-wider text-red-700 flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    <span>STATUS: CANCELLED</span>
+                  </div>
+                  <p className="text-xs font-semibold text-red-900">
+                    {cancellationRecord
+                      ? `Completed Days: ${cancellationRecord.daysCompleted} • Refund Eligible: ₹${(cancellationRecord.refundableAmount ?? 0).toLocaleString('en-IN')}${
+                          cancellationRecord.tiffinBoxDeposit
+                            ? ` (Includes ₹${cancellationRecord.tiffinBoxDeposit.toLocaleString('en-IN')} insulated box deposit, refundable on box return)`
+                            : ''
+                        } • No further meals will be dispatched.`
+                      : 'This subscription status is CANCELLED. No further meals will be dispatched.'}
+                  </p>
+                </div>
+                {cancellationRecord?.cancelledAt && (
+                  <span className="text-[10px] font-mono font-bold text-red-700 bg-white px-2.5 py-1 rounded-lg border border-red-200 shrink-0">
+                    {new Date(cancellationRecord.cancelledAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* ON-SCREEN CONFIRMATION NOTIFICATION (REQUIREMENT 8) */}
             {pauseSuccessNotification && (
@@ -1528,15 +1671,20 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           ) : (
             <div className="space-y-4">
               {subscriptionLogs.map((entry, index) => {
-                const isCurrent = !entry.isClosed && index === subscriptionLogs.length - 1;
+                const isEntryCancelled =
+                  isCancelledOrderStatus(entry.orderStatus) ||
+                  (isSubscriptionCancelled && index === subscriptionLogs.length - 1);
+                const isCurrent = !entry.isClosed && !isEntryCancelled && index === subscriptionLogs.length - 1;
                 return (
                   <div
                     key={index}
-                    className={`rounded-2xl p-5 sm:p-6 border transition-all ${isCurrent
-                        ? 'bg-[#EAF7EE]/40 border-[#C9E7D2] shadow-xs'
-                        : entry.isClosed
-                          ? 'bg-zinc-50 border-[#EAE6DF]'
-                          : 'bg-white border-zinc-200'
+                    className={`rounded-2xl p-5 sm:p-6 border transition-all ${isEntryCancelled
+                        ? 'bg-rose-50/40 border-rose-200'
+                        : isCurrent
+                          ? 'bg-[#EAF7EE]/40 border-[#C9E7D2] shadow-xs'
+                          : entry.isClosed
+                            ? 'bg-zinc-50 border-[#EAE6DF]'
+                            : 'bg-white border-zinc-200'
                       }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200/70">
@@ -1545,7 +1693,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           <span className="font-heading font-black text-lg sm:text-xl text-zinc-950 tracking-tight">
                             {entry.plan}
                           </span>
-                          {isCurrent ? (
+                          {isEntryCancelled ? (
+                            <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-md">
+                              CANCELLED
+                            </span>
+                          ) : isCurrent ? (
                             <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-md flex items-center gap-1">
                               <Sparkles className="w-3 h-3 text-emerald-600" />
                               <span>Current Active Subscription</span>
@@ -1747,6 +1899,30 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           setPauseSuccessNotification(message);
           setShowMealPauseModal(false);
           fetchCustomerPauses();
+        }}
+      />
+
+      {/* SUBSCRIPTION CANCELLATION MODAL (TWO-WAY SYNC + 5-DAY NON-REFUNDABLE POLICY) */}
+      <CancelSubscriptionModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        customer={{
+          name: currentUser.fullName || 'Subscriber',
+          mobile: currentUser.mobileNumber || '',
+          planName: optedPlanName,
+          startDate: currentUser.startDate || schedule.startDateStr,
+          endDate: schedule.endDateStr,
+          paidAmount: userPaidAmountNumber || optedPlanPrice,
+          hasInsulatedLunchBox: currentUser.hasInsulatedLunchBox,
+          lunchBoxDeposit: currentUser.lunchBoxDeposit,
+        }}
+        mode="customer"
+        onSuccess={(record, message) => {
+          setCancellationRecord(record);
+          setShowCancelModal(false);
+          setStatusMessage(message);
+          window.dispatchEvent(new Event('stuvvy-cancellation-updated'));
+          setTimeout(() => setStatusMessage(''), 5000);
         }}
       />
 

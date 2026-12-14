@@ -374,11 +374,11 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto text-left flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-2xl overflow-hidden text-left flex flex-col max-h-[88dvh]">
 
         {/* 1. TOP HEADER */}
-        <div className="p-5 sm:p-6 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-4 shrink-0">
+        <div className="p-4 sm:p-5 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-4 shrink-0">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${

@@ -61,17 +61,12 @@ interface LandingReviewPopupProps {
   reviews?: LandingReviewEntry[];
 }
 
-export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
-  isOpen,
-  onClose,
-  reviews: initialReviews,
-}) => {
+function useLandingReviews(initialReviews?: LandingReviewEntry[]) {
   const [reviews, setReviews] = useState<LandingReviewEntry[]>(
     initialReviews && initialReviews.length > 0 ? initialReviews : DEFAULT_LANDING_REVIEWS
   );
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Sync with live testimonials & feedback API
   useEffect(() => {
     let cancelled = false;
     fetch('/api/testimonials', { cache: 'no-store' })
@@ -109,23 +104,28 @@ export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
     };
   }, []);
 
-  if (!isOpen || reviews.length === 0) return null;
-
-  const currentReview = reviews[currentIndex] || reviews[0];
   const totalReviews = reviews.length;
+  const currentReview = reviews[currentIndex] || reviews[0];
+  const handlePrev = () => setCurrentIndex((prev) => (prev - 1 + totalReviews) % totalReviews);
+  const handleNext = () => setCurrentIndex((prev) => (prev + 1) % totalReviews);
 
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + totalReviews) % totalReviews);
-  };
+  return { reviews, currentReview, currentIndex, totalReviews, handlePrev, handleNext };
+}
 
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % totalReviews);
-  };
+export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
+  isOpen,
+  onClose,
+  reviews: initialReviews,
+}) => {
+  const { currentReview, currentIndex, totalReviews, handlePrev, handleNext } =
+    useLandingReviews(initialReviews);
+
+  if (!isOpen || !currentReview) return null;
 
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed top-4 right-4 sm:top-6 sm:right-6 z-40 w-[92vw] max-w-sm animate-in fade-in duration-200"
+      className="hidden md:block fixed top-5 right-5 z-40 w-[350px] max-w-[36vw] animate-in fade-in duration-200"
       role="dialog"
       aria-label="Customer Review"
     >
@@ -199,6 +199,63 @@ export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
           </p>
         </div>
       </div>
+    </div>
+  );
+};
+
+export const InlineLandingReviewCard: React.FC = () => {
+  const { currentReview, currentIndex, totalReviews, handlePrev, handleNext } =
+    useLandingReviews();
+
+  if (!currentReview) return null;
+
+  return (
+    <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-2xs space-y-2.5 text-left">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-[11px] flex items-center justify-center shrink-0">
+            {currentReview.name.slice(0, 1)}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1 flex-wrap">
+              <span className="text-xs font-black text-[#181A18] truncate">{currentReview.name}</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9A4205]">
+              <Heart className="w-2.5 h-2.5 fill-[#EA7317] text-[#EA7317]" />
+              <span>{currentReview.tag}</span>
+            </span>
+          </div>
+        </div>
+
+        {totalReviews > 1 && (
+          <div className="flex items-center gap-0.5 bg-[#FAF8F4] rounded-full p-0.5 border border-[#EAE6DF] shrink-0">
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous review"
+              className="w-6 h-6 rounded-full hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[10px] font-bold text-zinc-600 px-1">
+              {currentIndex + 1}/{totalReviews}
+            </span>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next review"
+              className="w-6 h-6 rounded-full hover:bg-zinc-200 flex items-center justify-center text-zinc-600 cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <p className="text-xs leading-relaxed font-medium text-[#4A4F4B] line-clamp-4">
+        &ldquo;{currentReview.reviewText}&rdquo;
+      </p>
     </div>
   );
 };

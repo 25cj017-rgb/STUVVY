@@ -132,12 +132,20 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   }
 }
 
-.login-card-slide-in {
-  animation: slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@media (min-width: 768px) {
+  .login-card-slide-in {
+    animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@media (max-width: 767px) {
+  .login-card-slide-in {
+    animation: fadeInPage 0.25s ease-out forwards;
+  }
 }
 
 .page-fade-in {
-  animation: fadeInPage 0.3s ease-out forwards;
+  animation: fadeInPage 0.25s ease-out;
 }
 
 .pulse-badge {

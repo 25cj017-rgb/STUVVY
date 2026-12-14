@@ -605,9 +605,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               >
                 {/* Top Card Header */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg font-black font-heading text-zinc-950">
+                      <h3 className="text-lg font-black font-heading text-zinc-950 break-words">
                         {card.customerName}
                       </h3>
                       <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#102A18] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
@@ -624,15 +624,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     </div>
 
                     {/* Complete Delivery Address */}
-                    <div className="flex items-start gap-1.5 text-xs text-zinc-700 font-medium">
+                    <div className="flex items-start gap-1.5 text-xs text-zinc-700 font-medium min-w-0">
                       <MapPin className="w-4 h-4 text-[#134E26] shrink-0 mt-0.5" />
-                      <span>{card.deliveryAddress}</span>
+                      <span className="break-words">{card.deliveryAddress}</span>
                     </div>
 
                     {/* Delivery Instructions */}
-                    <div className="flex items-start gap-1.5 text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200/70 px-3 py-2 rounded-xl">
+                    <div className="flex items-start gap-1.5 text-[11px] text-zinc-600 bg-zinc-50 border border-zinc-200/70 px-3 py-2 rounded-xl min-w-0">
                       <FileText className="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5" />
-                      <span>
+                      <span className="break-words">
                         <strong>Instructions:</strong> {card.deliveryInstructions}
                       </span>
                     </div>
