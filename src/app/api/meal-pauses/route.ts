@@ -175,7 +175,28 @@ export async function POST(request: Request) {
       performerName,
       reason,
       note,
+      allowCutoffOverride: Boolean(body.allowCutoffOverride),
     });
+
+    if (!result.success && result.statusCode === 422) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: result.code,
+          error: result.message,
+          used: result.used,
+          limit: result.limit,
+          remaining: result.remaining,
+          state: result.state,
+        },
+        {
+          status: 422,
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+          },
+        }
+      );
+    }
 
     return NextResponse.json(
       {

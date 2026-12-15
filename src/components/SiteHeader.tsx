@@ -1,0 +1,271 @@
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  LogIn,
+  ChevronDown,
+  User,
+  Package,
+  PauseCircle,
+  Headphones,
+  LogOut,
+  Menu,
+  X,
+  CalendarCheck,
+  ShieldCheck,
+} from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { formatTitleCase } from '@/utils/subscriptionUtils';
+
+interface SiteHeaderProps {
+  activePath?: string;
+}
+
+const NAV_ITEMS = [
+  { href: '/', label: 'Home' },
+  { href: '/menu', label: 'Menu' },
+  { href: '/plans', label: 'Plans & Pricing' },
+  { href: '/delivery-areas', label: 'Delivery Areas' },
+  { href: '/about-us', label: 'About Us' },
+  { href: '/contact-us', label: 'Contact Us' },
+];
+
+export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, openLogin, logout } = useAuth();
+  const currentPath = activePath || pathname || '/';
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const firstName = user?.fullName
+    ? formatTitleCase(user.fullName).split(/\s+/)[0]
+    : '';
+  const initial = (firstName || 'S').slice(0, 1).toUpperCase();
+  const isSubscriberActive = Boolean(
+    user?.isVerified &&
+      user.subscriptionStatus !== 'Cancelled' &&
+      user.subscriptionStatus !== 'Expired' &&
+      user.subscriptionStatus !== 'Visitor' &&
+      user.activeTillDisplay
+  );
+
+  return (
+    <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2DDD2]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
+          <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#C69A45]/60 bg-white shrink-0">
+            <img
+              src="/STUVVY-LOGO.jpeg"
+              alt="Stuvvy Logo"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="text-left min-w-0">
+            <div className="text-lg font-extrabold tracking-tight text-[#183B2B] leading-none">
+              STUVVY
+            </div>
+            <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden sm:block truncate">
+              Sit back and relax, let Stuvvy serve you.
+            </div>
+          </div>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => {
+            const active = currentPath === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-[#183B2B] text-white'
+                    : 'text-[#1A1F1C] hover:bg-[#F7F5F0] hover:text-[#183B2B]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {user?.isVerified ? (
+            <div className="flex items-center gap-2" ref={dropdownRef}>
+              {isSubscriberActive && user.activeTillDisplay && (
+                <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold whitespace-nowrap">
+                  <CalendarCheck className="w-3.5 h-3.5" />
+                  <span>Active till {user.activeTillDisplay}</span>
+                </span>
+              )}
+
+              {user.isDemo && (
+                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>Demo</span>
+                </span>
+              )}
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((o) => !o)}
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="menu"
+                  className="min-h-[44px] pl-1.5 pr-3 py-1 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] flex items-center gap-2 text-xs font-bold text-[#183B2B] cursor-pointer"
+                >
+                  <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                    {initial}
+                  </span>
+                  <span className="max-w-[96px] truncate">{firstName || 'Account'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#525B55]" />
+                </button>
+
+                {dropdownOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-60 bg-white border border-[#E2DDD2] rounded-2xl shadow-xl py-2 z-50 text-left"
+                  >
+                    <div className="px-4 py-2 border-b border-[#EFECE4]">
+                      <div className="text-xs font-extrabold text-[#183B2B] truncate">
+                        {formatTitleCase(user.fullName)}
+                      </div>
+                      {user.activeTillDisplay && (
+                        <div className="text-[11px] font-semibold text-[#155E34] mt-0.5">
+                          Active till {user.activeTillDisplay}
+                        </div>
+                      )}
+                    </div>
+
+                    <Link
+                      href="/#dashboard"
+                      onClick={() => setDropdownOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                    >
+                      <User className="w-4 h-4 text-[#183B2B]" />
+                      <span>My Subscription</span>
+                    </Link>
+
+                    <Link
+                      href="/menu"
+                      onClick={() => setDropdownOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                    >
+                      <Package className="w-4 h-4 text-[#183B2B]" />
+                      <span>Orders &amp; Full Menu</span>
+                    </Link>
+
+                    <Link
+                      href="/#meal-pause"
+                      onClick={() => setDropdownOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                    >
+                      <PauseCircle className="w-4 h-4 text-[#C62828]" />
+                      <span>Meal Pauses</span>
+                    </Link>
+
+                    <Link
+                      href="/help-and-support"
+                      onClick={() => setDropdownOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                    >
+                      <Headphones className="w-4 h-4 text-[#183B2B]" />
+                      <span>Support</span>
+                    </Link>
+
+                    <div className="border-t border-[#EFECE4] mt-1 pt-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={async () => {
+                          setDropdownOpen(false);
+                          await logout();
+                          router.refresh();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-[#C62828] hover:bg-[#FEF2F2] cursor-pointer text-left"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openLogin({ type: 'none' })}
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Login</span>
+            </button>
+          )}
+
+          {/* Mobile Drawer Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle site navigation"
+            className="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] flex items-center justify-center cursor-pointer shrink-0"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Links */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#E2DDD2] bg-white px-4 py-3 space-y-1.5">
+          {NAV_ITEMS.map((item) => {
+            const active = currentPath === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block px-3.5 py-3 rounded-xl text-sm font-bold ${
+                  active
+                    ? 'bg-[#183B2B] text-white'
+                    : 'text-[#1A1F1C] bg-[#F7F5F0]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <Link
+            href="/merchant-info"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3.5 py-3 rounded-xl text-sm font-bold text-[#1A1F1C] bg-[#F7F5F0]"
+          >
+            Merchant Info
+          </Link>
+        </div>
+      )}
+    </header>
+  );
+};

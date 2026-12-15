@@ -1,0 +1,745 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import {
+  Search,
+  Download,
+  MoreVertical,
+  PauseCircle,
+  PlayCircle,
+  Truck,
+  Eye,
+  Ban,
+  TrainFront,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  X,
+} from 'lucide-react';
+import {
+  formatDisplayDate,
+  formatTitleCase,
+  getPlanDurationDays,
+  getPlanPauseLimit,
+  parseDateFlexible,
+} from '@/utils/subscriptionUtils';
+import type { CustomerPauseState } from '@/lib/pauseStorage';
+import type { SubscriptionCancellationRecord } from '@/lib/cancellationStorage';
+import { TrainRouteTimeline } from './TrainRouteTimeline';
+
+export interface AdminSubscriberTableProps {
+  records: any[];
+  loading: boolean;
+  customerPauseStates: Record<string, CustomerPauseState>;
+  getCustomerAssignmentInfo: (name: string, mobile: string) => { executiveName: string } | null;
+  onAssignExec: (item: any) => void;
+  onOpenDetails: (item: any) => void;
+  onOpenPauseModal: (item: any) => void;
+  onQuickUnpause: (mobile: string, dates: string[]) => Promise<void> | void;
+  onOpenCancelModal: (item: any) => void;
+}
+
+export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
+  records,
+  loading,
+  customerPauseStates,
+  getCustomerAssignmentInfo,
+  onAssignExec,
+  onOpenDetails,
+  onOpenPauseModal,
+  onQuickUnpause,
+  onOpenCancelModal,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [planFilter, setPlanFilter] = useState<'all' | 'daily' | 'weekly' | 'monthly'>('all');
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'paid' | 'pending'>('all');
+  const [execFilter, setExecFilter] = useState<'all' | 'assigned' | 'unassigned'>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'active' | 'paused' | 'expired' | 'cancelled' | 'over_limit'
+  >('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
+
+  const [expandedJourneyKey, setExpandedJourneyKey] = useState<string | null>(null);
+  const [openKebabKey, setOpenKebabKey] = useState<string | null>(null);
+  const [confirmCancelItem, setConfirmCancelItem] = useState<any | null>(null);
+
+  const enrichedRows = useMemo(() => {
+    return records.map((item) => {
+      const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
+      const pState = customerPauseStates[cleanMob] || null;
+      const planName = item.currentPlan?.name || 'Monthly Plan';
+      const limit = getPlanPauseLimit(planName);
+      const pausedDates = Array.from(
+        new Set(pState?.activePausedDates || Object.keys(pState?.pausedMealsByDate || {}))
+      ).filter(Boolean);
+      const pauseDaysUsed = pausedDates.length;
+      const fullPausedDays =
+        typeof pState?.fullPausedDays === 'number'
+          ? pState.fullPausedDays
+          : pState?.totalPausedDays || pauseDaysUsed;
+      const needsLimitReview = limit > 0 ? pauseDaysUsed > limit : pauseDaysUsed > 0;
+
+      const startObj = parseDateFlexible(item.currentPlan?.startDate);
+      const durDays = getPlanDurationDays(planName);
+      const origEndObj = new Date(
+        startObj.getFullYear(),
+        startObj.getMonth(),
+        startObj.getDate() + Math.max(0, durDays - 1)
+      );
+      const extEndObj = new Date(
+        origEndObj.getFullYear(),
+        origEndObj.getMonth(),
+        origEndObj.getDate() + Math.max(0, fullPausedDays)
+      );
+
+      const nowMid = new Date();
+      nowMid.setHours(0, 0, 0, 0);
+      const isCancelled = Boolean(item.isCancelled);
+      const isExpired = !isCancelled && extEndObj.getTime() < nowMid.getTime();
+      const payStr = (item.currentPlan?.paymentStatus || 'PAID').toLowerCase();
+      const isPaid = payStr.includes('paid') || payStr.includes('success');
+      const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+
+      return {
+        raw: item,
+        cleanMob,
+        pState,
+        planName,
+        limit,
+        pausedDates,
+        pauseDaysUsed,
+        fullPausedDays,
+        needsLimitReview,
+        startDisplay: formatDisplayDate(startObj),
+        origEndDisplay: formatDisplayDate(origEndObj),
+        endDisplay: formatDisplayDate(extEndObj),
+        isCancelled,
+        isExpired,
+        isPaid,
+        assignedExec: assigned?.executiveName || null,
+        rowKey: item.customerKey || `${cleanMob}-${item.name}`,
+      };
+    });
+  }, [records, customerPauseStates, getCustomerAssignmentInfo]);
+
+  const overLimitRows = useMemo(
+    () => enrichedRows.filter((r) => r.needsLimitReview),
+    [enrichedRows]
+  );
+
+  const filteredRows = useMemo(() => {
+    return enrichedRows.filter((row) => {
+      if (planFilter !== 'all') {
+        const lowerPlan = row.planName.toLowerCase();
+        if (planFilter === 'daily' && !lowerPlan.includes('day') && !lowerPlan.includes('daily')) return false;
+        if (planFilter === 'weekly' && !lowerPlan.includes('week')) return false;
+        if (planFilter === 'monthly' && !lowerPlan.includes('month') && !lowerPlan.includes('3+1')) return false;
+      }
+      if (paymentFilter === 'paid' && !row.isPaid) return false;
+      if (paymentFilter === 'pending' && row.isPaid) return false;
+      if (execFilter === 'assigned' && !row.assignedExec) return false;
+      if (execFilter === 'unassigned' && row.assignedExec) return false;
+
+      if (statusFilter === 'active' && (row.isCancelled || row.isExpired)) return false;
+      if (statusFilter === 'paused' && row.pauseDaysUsed === 0) return false;
+      if (statusFilter === 'expired' && !row.isExpired) return false;
+      if (statusFilter === 'cancelled' && !row.isCancelled) return false;
+      if (statusFilter === 'over_limit' && !row.needsLimitReview) return false;
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const hitName = row.raw.name.toLowerCase().includes(q);
+        const hitMob = row.cleanMob.includes(q);
+        const hitPlan = row.planName.toLowerCase().includes(q);
+        const hitLoc = (row.raw.locality || '').toLowerCase().includes(q);
+        if (!hitName && !hitMob && !hitPlan && !hitLoc) return false;
+      }
+      return true;
+    });
+  }, [enrichedRows, planFilter, paymentFilter, execFilter, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const handleExportCsv = () => {
+    const header = [
+      'Subscriber Name',
+      'Mobile',
+      'Executive',
+      'Plan',
+      'Payment Status',
+      'Amount',
+      'Start Date',
+      'Extended End Date',
+      'Pause Days Used',
+      'Pause Limit',
+      'Needs Review (>Limit)',
+      'Status',
+    ];
+    const lines = [
+      header.join(','),
+      ...filteredRows.map((r) =>
+        [
+          `"${formatTitleCase(r.raw.name).replace(/"/g, '""')}"`,
+          `"+91 ${r.cleanMob}"`,
+          `"${r.assignedExec || 'Unassigned'}"`,
+          `"${r.planName}"`,
+          `"${r.isPaid ? 'PAID' : 'PENDING'}"`,
+          `"${r.raw.currentPlan?.paymentAmount || ''}"`,
+          `"${r.startDisplay}"`,
+          `"${r.endDisplay}"`,
+          String(r.pauseDaysUsed),
+          String(r.limit),
+          r.needsLimitReview ? 'YES' : 'NO',
+          r.isCancelled ? 'CANCELLED' : r.isExpired ? 'EXPIRED' : 'ACTIVE',
+        ].join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `stuvvy_subscribers_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-4 text-left">
+      {/* Data Hygiene Flag Banner (>5 Pauses e.g. Priyanka S) */}
+      {overLimitRows.length > 0 && (
+        <div className="p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 text-xs">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#C62828]" />
+            <div>
+              <span className="font-extrabold text-[#1A1F1C]">
+                Admin Review Flag ({overLimitRows.length} subscriber{overLimitRows.length > 1 ? 's' : ''} above 5-day pause limit):
+              </span>{' '}
+              <span>
+                {overLimitRows
+                  .map((r) => `${formatTitleCase(r.raw.name)} (${r.pauseDaysUsed}/${r.limit})`)
+                  .join(', ')}{' '}
+                — existing pauses preserved and flagged without silent modification.
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter(statusFilter === 'over_limit' ? 'all' : 'over_limit');
+              setPage(1);
+            }}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#183B2B] text-white font-bold text-xs shrink-0 cursor-pointer"
+          >
+            {statusFilter === 'over_limit' ? 'Show All Records' : 'Review Flagged'}
+          </button>
+        </div>
+      )}
+
+      {/* Search & Multi-Filter Toolbar */}
+      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#525B55] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search subscriber name, +91 number, locality, or plan..."
+              className="w-full min-h-[42px] pl-10 pr-8 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-semibold outline-none focus:border-[#183B2B] focus:bg-white"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#525B55] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter by plan"
+              value={planFilter}
+              onChange={(e) => {
+                setPlanFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+            >
+              <option value="all">All Plans</option>
+              <option value="monthly">Monthly / 3+1</option>
+              <option value="weekly">Weekly</option>
+              <option value="daily">Daily</option>
+            </select>
+
+            <select
+              aria-label="Filter by payment"
+              value={paymentFilter}
+              onChange={(e) => {
+                setPaymentFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+            >
+              <option value="all">All Payments</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+            </select>
+
+            <select
+              aria-label="Filter by executive"
+              value={execFilter}
+              onChange={(e) => {
+                setExecFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+            >
+              <option value="all">All Executives</option>
+              <option value="assigned">Assigned Exec</option>
+              <option value="unassigned">Unassigned</option>
+            </select>
+
+            <select
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as any);
+                setPage(1);
+              }}
+              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+            >
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="paused">Has Pauses</option>
+              <option value="over_limit">Flagged (&gt;5 Pauses)</option>
+              <option value="expired">Expired</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="min-h-[40px] px-3.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between text-xs text-[#525B55] pt-1">
+          <span>
+            Showing <strong>{pageRows.length}</strong> of <strong>{filteredRows.length}</strong> subscribers
+          </span>
+          <div className="flex items-center gap-2">
+            <span>Rows:</span>
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="px-2 py-1 rounded-lg border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold"
+            >
+              <option value={10}>10</option>
+              <option value={15}>15</option>
+              <option value={30}>30</option>
+              <option value={100}>All</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Fixed Column Grid Table */}
+      <div className="bg-white border border-[#E2DDD2] rounded-2xl shadow-sm overflow-hidden">
+        {loading ? (
+          <div className="p-6 space-y-3 animate-pulse">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="h-14 rounded-xl bg-[#F7F5F0]" />
+            ))}
+          </div>
+        ) : pageRows.length === 0 ? (
+          <div className="p-12 text-center space-y-2">
+            <FileText className="w-8 h-8 text-[#9CA3AF] mx-auto" />
+            <div className="text-sm font-extrabold text-[#183B2B]">No Matching Subscribers</div>
+            <p className="text-xs text-[#525B55]">Try clearing search or filter dropdowns.</p>
+          </div>
+        ) : (
+          <div className="w-full overflow-x-auto">
+            <table className="w-full border-collapse text-left table-fixed min-w-[780px]">
+              <thead className="sticky top-0 z-10 bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
+                <tr>
+                  <th className="py-3.5 px-4 w-[24%]">Subscriber</th>
+                  <th className="py-3.5 px-3 w-[19%]">Plan &amp; Payment</th>
+                  <th className="py-3.5 px-3 w-[20%]">Validity</th>
+                  <th className="py-3.5 px-3 w-[21%]">Journey</th>
+                  <th className="py-3.5 px-4 w-[16%] text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE4] text-xs">
+                {pageRows.map((row) => {
+                  const isExpanded = expandedJourneyKey === row.rowKey;
+                  const isMenuOpen = openKebabKey === row.rowKey;
+                  const cancelRec: SubscriptionCancellationRecord | null = row.raw.cancellationRecord || null;
+
+                  return (
+                    <React.Fragment key={row.rowKey}>
+                      <tr
+                        className={`min-h-[56px] transition-colors ${
+                          row.isCancelled
+                            ? 'bg-[#FEF2F2]/60'
+                            : row.needsLimitReview
+                            ? 'bg-[#FFFBEB]/60'
+                            : 'hover:bg-[#F7F5F0]/60'
+                        }`}
+                      >
+                        {/* 1. Subscriber */}
+                        <td className="py-3 px-4 align-middle">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => onOpenDetails(row.raw)}
+                                className="font-extrabold text-[#183B2B] hover:underline truncate max-w-[155px] cursor-pointer text-left"
+                              >
+                                {formatTitleCase(row.raw.name)}
+                              </button>
+                              {row.isCancelled && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#C62828] text-white text-[9px] font-extrabold uppercase">
+                                  Cancelled
+                                </span>
+                              )}
+                              {row.needsLimitReview && (
+                                <span
+                                  title={`Flagged for Admin Review: ${row.pauseDaysUsed}/${row.limit} pauses`}
+                                  className="px-1.5 py-0.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] text-[9px] font-extrabold"
+                                >
+                                  {row.pauseDaysUsed}/{row.limit} Flag
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] text-[#525B55] flex-wrap">
+                              <span className="font-mono">+91 {row.cleanMob}</span>
+                              {!row.isCancelled && (
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 ${
+                                    row.assignedExec
+                                      ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                                      : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                                  }`}
+                                >
+                                  <Truck className="w-2.5 h-2.5" />
+                                  <span className="truncate max-w-[80px]">
+                                    {row.assignedExec || 'Unassigned'}
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* 2. Plan & Payment */}
+                        <td className="py-3 px-3 align-middle">
+                          <div className="flex flex-col items-start gap-1">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-bold text-[11px] whitespace-nowrap">
+                              {row.planName}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${
+                                row.isPaid
+                                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                                  : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                              }`}
+                            >
+                              {row.isPaid ? 'PAID' : 'PENDING'}
+                              {row.raw.currentPlan?.paymentAmount
+                                ? ` Rs. ${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
+                                : ''}
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* 3. Validity (Single Strict Format: "13 Nov 2026") */}
+                        <td className="py-3 px-3 align-middle">
+                          <div className="space-y-0.5 text-[11px]">
+                            <div className="font-semibold text-[#1A1F1C] whitespace-nowrap">
+                              {row.startDisplay} → <strong>{row.endDisplay}</strong>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {row.fullPausedDays > 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[10px] font-bold">
+                                  +{row.fullPausedDays}d ext
+                                </span>
+                              )}
+                              {row.isExpired && (
+                                <span className="text-[10px] font-bold text-[#525B55]">Expired</span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* 4. Journey */}
+                        <td className="py-3 px-3 align-middle">
+                          {row.isCancelled ? (
+                            <div className="text-[11px] font-semibold text-[#C62828] truncate">
+                              {cancelRec
+                                ? `${cancelRec.daysCompleted}d done • Refund Rs. ${cancelRec.refundableAmount ?? 0}`
+                                : 'Subscription Cancelled'}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedJourneyKey(isExpanded ? null : row.rowKey)
+                              }
+                              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                                isExpanded
+                                  ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                                  : 'bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#183B2B] border-[#E2DDD2]'
+                              }`}
+                            >
+                              <TrainFront className="w-3.5 h-3.5" />
+                              <span>
+                                Pauses {row.pauseDaysUsed}/{row.limit}
+                                {row.fullPausedDays > 0 ? ` • +${row.fullPausedDays}d` : ''}
+                              </span>
+                            </button>
+                          )}
+                        </td>
+
+                        {/* 5. Actions (1 Primary Button + Kebab Menu) */}
+                        <td className="py-3 px-4 align-middle text-right relative">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {!row.isCancelled ? (
+                              <button
+                                type="button"
+                                onClick={() => onOpenPauseModal(row.raw)}
+                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <PauseCircle className="w-3.5 h-3.5" />
+                                <span>{row.pauseDaysUsed > 0 ? 'Manage' : 'Pause'}</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => onOpenDetails(row.raw)}
+                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold cursor-pointer"
+                              >
+                                Details
+                              </button>
+                            )}
+
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenKebabKey(isMenuOpen ? null : row.rowKey)
+                                }
+                                aria-label={`Actions for ${row.raw.name}`}
+                                className="min-h-[34px] w-8 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[#1A1F1C] inline-flex items-center justify-center cursor-pointer"
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </button>
+
+                              {isMenuOpen && (
+                                <div className="absolute right-0 mt-1 w-44 bg-white border border-[#E2DDD2] rounded-xl shadow-xl py-1.5 z-30 text-left text-xs font-semibold">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenKebabKey(null);
+                                      setExpandedJourneyKey(isExpanded ? null : row.rowKey);
+                                    }}
+                                    className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <TrainFront className="w-3.5 h-3.5 text-[#183B2B]" />
+                                    <span>{isExpanded ? 'Hide Journey' : 'View Journey'}</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenKebabKey(null);
+                                      onOpenDetails(row.raw);
+                                    }}
+                                    className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Eye className="w-3.5 h-3.5 text-[#183B2B]" />
+                                    <span>Subscriber Details</span>
+                                  </button>
+
+                                  {!row.isCancelled && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenKebabKey(null);
+                                          onAssignExec(row.raw);
+                                        }}
+                                        className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <Truck className="w-3.5 h-3.5 text-[#155E34]" />
+                                        <span>Assign Executive</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenKebabKey(null);
+                                          onOpenPauseModal(row.raw);
+                                        }}
+                                        className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <PauseCircle className="w-3.5 h-3.5 text-[#C62828]" />
+                                        <span>Pause Meals</span>
+                                      </button>
+
+                                      {row.pausedDates.length > 0 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenKebabKey(null);
+                                            onQuickUnpause(row.cleanMob, row.pausedDates);
+                                          }}
+                                          className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#155E34] flex items-center gap-2 cursor-pointer"
+                                        >
+                                          <PlayCircle className="w-3.5 h-3.5" />
+                                          <span>Unpause All ({row.pausedDates.length})</span>
+                                        </button>
+                                      )}
+
+                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenKebabKey(null);
+                                          setConfirmCancelItem(row.raw);
+                                        }}
+                                        className="w-full px-3.5 py-2 hover:bg-[#FEF2F2] text-[#C62828] font-bold flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <Ban className="w-3.5 h-3.5" />
+                                        <span>Cancel Subscription</span>
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {/* Expandable Train-Route Journey Row */}
+                      {isExpanded && (
+                        <tr className="bg-[#F7F5F0]/70">
+                          <td colSpan={5} className="p-4">
+                            <TrainRouteTimeline
+                              compact
+                              customerName={formatTitleCase(row.raw.name)}
+                              planName={row.planName}
+                              startDateInput={row.startDisplay}
+                              originalEndDateInput={row.origEndDisplay}
+                              currentEndDateInput={row.endDisplay}
+                              pauseState={row.pState}
+                              pastPlans={(row.raw.previousPlans || []).map((p: any) => ({
+                                planName: p.name || 'Plan',
+                                startDateDisplay: formatDisplayDate(parseDateFlexible(p.startDate)),
+                                endDateDisplay: formatDisplayDate(parseDateFlexible(p.endDate || p.startDate)),
+                              }))}
+                              onUndoPauseDates={async (dates) => {
+                                await onQuickUnpause(row.cleanMob, dates);
+                              }}
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Pagination Footer */}
+        {totalPages > 1 && (
+          <div className="px-4 py-3 border-t border-[#E2DDD2] bg-[#F7F5F0] flex items-center justify-between text-xs font-bold text-[#1A1F1C]">
+            <span>
+              Page {safePage} of {totalPages}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E2DDD2] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Prev</span>
+              </button>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E2DDD2] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Explicit Confirm Dialog on Cancel */}
+      {confirmCancelItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#E2DDD2] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2.5 text-[#C62828]">
+              <Ban className="w-5 h-5" />
+              <h3 className="text-lg font-extrabold text-[#183B2B]">
+                Cancel Subscription for {formatTitleCase(confirmCancelItem.name)}?
+              </h3>
+            </div>
+            <p className="text-xs text-[#525B55] leading-relaxed">
+              This will calculate refund eligibility according to Stuvvy’s 5-day delivery rule and stop future dispatches once you confirm inside the cancellation summary.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmCancelItem(null)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+              >
+                Keep Active
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = confirmCancelItem;
+                  setConfirmCancelItem(null);
+                  onOpenCancelModal(target);
+                }}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C62828] text-white text-xs font-bold cursor-pointer"
+              >
+                Proceed to Refund Review
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

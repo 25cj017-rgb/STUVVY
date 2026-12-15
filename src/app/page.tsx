@@ -30,8 +30,10 @@ import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { CalendarDay } from '../components/SubscriptionCalendar';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
+import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
+  const auth = useAuth();
   const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us'>('landing');
 
   // Push tab transitions into browser history so Back button returns to the previous page
@@ -96,11 +98,31 @@ export default function Home() {
       'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'about-us', 'our-team', 'contact-us'
     ];
 
-    // Read URL hash (#discover, #checkout, etc.) or fallback to landing
-    const initialHash = window.location.hash.replace('#', '') as any;
+    // Read URL hash (#discover, #checkout, #meal-pause, etc.) or fallback to landing
+    const rawHash = window.location.hash.replace('#', '');
+    const initialHash = rawHash === 'meal-pause' ? 'dashboard' : (rawHash as any);
     const initialTab = validTabs.includes(initialHash) ? initialHash : 'landing';
 
     _setActiveTab(initialTab);
+    if (rawHash === 'meal-pause') {
+      setCustomerSubScreen('calendar-schedule');
+      setOpenPauseModalTick((t) => t + 1);
+    }
+
+    const sp = new URLSearchParams(window.location.search);
+    const checkoutPlanId = sp.get('checkoutPlan');
+    if (checkoutPlanId) {
+      const targetPlan =
+        checkoutPlanId === '3plus1'
+          ? PLAN_3_PLUS_1
+          : SUBSCRIPTION_PLANS.find((p) => p.id === checkoutPlanId) || SUBSCRIPTION_PLANS[1];
+      setSelectedPlan(targetPlan);
+      setSelectedDays(targetPlan.defaultDays || 7);
+      setCalculatedPrice(targetPlan.price);
+      setCheckoutMode('subscription');
+      _setActiveTab('checkout');
+    }
+
     window.history.replaceState({ tab: initialTab }, '', initialTab === 'landing' ? window.location.pathname : '#' + initialTab);
 
     // Check existing delivery executive HttpOnly session
@@ -120,16 +142,7 @@ export default function Home() {
       }
     } catch { }
 
-    // Check promotional popup session dismissal
-    try {
-      const dismissed = sessionStorage.getItem(STUVVY_3_PLUS_1_CONFIG.popupDismissKey);
-      if (!dismissed && initialTab !== 'admin') {
-        const timer = setTimeout(() => {
-          setShow3Plus1Popup(true);
-        }, 1200);
-        // Note: timer runs once on load
-      }
-    } catch { }
+    // No blocking popups on load (only direct user CTA opens 3+1 Pass info)
 
     // Load customer database directly from customers.csv via API for validation
     fetch('/api/customers')
@@ -398,6 +411,20 @@ export default function Home() {
 
 
 
+  // Keep local page UserProfile synchronized with AuthContext OTP/Demo session
+  useEffect(() => {
+    if (auth.user?.isVerified) {
+      setIsGuestUser(false);
+      setUser((prev) => ({
+        ...prev,
+        ...auth.user,
+        fullName: auth.user!.fullName,
+        mobileNumber: auth.user!.mobileNumber,
+        isVerified: true,
+      } as UserProfile));
+    }
+  }, [auth.user]);
+
   const handleSelectPlan = (plan: PlanOption, customDays?: number, price?: number) => {
     const days = customDays || plan.defaultDays || 7;
     const calcPrice = price || Math.round(days * (plan.ratePerDay || 98.43));
@@ -405,6 +432,10 @@ export default function Home() {
     setSelectedDays(days);
     setCalculatedPrice(calcPrice);
     setCheckoutMode('subscription');
+    if (!user?.isVerified && !auth.user?.isVerified) {
+      auth.openLogin({ type: 'subscribe', planId: plan.id });
+      return;
+    }
     setActiveTab('checkout');
   };
 
@@ -543,12 +574,10 @@ export default function Home() {
                 setActiveTab('plans');
               }}
               onSelectPlan={(plan) => {
-                setIsGuestUser(true);
                 handleSelectPlan(plan);
               }}
               onOpenCustomerLogin={() => {
-                setLoginMode('subscriber');
-                setShowLoginCard(true);
+                auth.openLogin({ type: 'none' });
               }}
               onOpenAdminLogin={() => {
                 setLoginMode('admin');
@@ -562,7 +591,7 @@ export default function Home() {
                   setShowLoginCard(true);
                 }
               }}
-              isVerifiedUser={Boolean(!isGuestUser && user?.isVerified)}
+              isVerifiedUser={Boolean((!isGuestUser && user?.isVerified) || auth.user?.isVerified)}
               userName={user?.fullName}
               onOpenAccount={() => setActiveTab('dashboard')}
             />
@@ -1248,9 +1277,6 @@ export default function Home() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)}
-        onOpenCart={() => setIsCartOpen(true)}
-        isAdminMode={activeTab === 'admin'}
       />
     </div>
   );

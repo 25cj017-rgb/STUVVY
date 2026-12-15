@@ -10,6 +10,9 @@ import {
 import { SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
+import { SiteHeader } from './SiteHeader';
+import { MobileBottomNav } from './MobileBottomNav';
+import { Building2 } from 'lucide-react';
 
 interface ReviewItem {
   name: string;
@@ -84,7 +87,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   userName,
   onOpenAccount,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
 
   useEffect(() => {
@@ -99,102 +101,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F3E9] text-[#252820]">
-      {/* ================================================================= */}
-      {/* STICKY PREMIUM NAVIGATION HEADER                                  */}
-      {/* ================================================================= */}
-      <header className="sticky top-0 z-40 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Logo */}
-          <a href="#hero" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#C69A45]/60 bg-white shrink-0">
-              <img src="/STUVVY-LOGO.jpeg" alt="Stuvvy Logo" className="w-full h-full object-cover" />
-            </div>
-            <div className="text-left">
-              <div className="font-heading text-xl font-bold text-[#183B2B] leading-none">
-                STUVVY
-              </div>
-              <div className="text-[10px] font-semibold text-[#777B70] mt-0.5 hidden sm:block">
-                Sit back and relax, let Stuvvy serve you.
-              </div>
-            </div>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1 text-xs font-bold text-[#252820]">
-            <a href="#hero" className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors">
-              Home
-            </a>
-            <button
-              type="button"
-              onClick={onExploreMenu}
-              className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors cursor-pointer"
-            >
-              Our Menu
-            </button>
-            <a href="#meal-plans" className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors">
-              Meal Plans
-            </a>
-            <a href="#how-it-works" className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors">
-              How It Works
-            </a>
-            <Link href="/about-us" className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors">
-              About Us
-            </Link>
-            <Link href="/contact-us" className="px-3 py-2 rounded-xl hover:bg-[#EFE8D8] hover:text-[#183B2B] transition-colors">
-              Contact Us
-            </Link>
-          </nav>
-
-          {/* Right Action */}
-          <div className="flex items-center gap-2 shrink-0">
-            {isVerifiedUser ? (
-              <button
-                type="button"
-                onClick={onOpenAccount}
-                className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Users className="w-3.5 h-3.5 text-[#C69A45]" />
-                <span>{userName ? userName.split(' ')[0] : 'My Account'}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenCustomerLogin}
-                className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
-              >
-                <LogIn className="w-3.5 h-3.5 text-[#C69A45]" />
-                <span>Login / My Account</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((p) => !p)}
-              className="lg:hidden w-9 h-9 rounded-xl border border-[#E3DAC8] bg-white text-[#183B2B] flex items-center justify-center cursor-pointer"
-              aria-label="Toggle Menu"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E3DAC8] bg-white px-4 py-3 space-y-1.5 text-left">
-            <a href="#hero" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">Home</a>
-            <button type="button" onClick={() => { setMobileMenuOpen(false); onExploreMenu(); }} className="block w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">Our Menu</button>
-            <a href="#meal-plans" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">Meal Plans</a>
-            <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">How It Works</a>
-            <Link href="/about-us" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">About Us</Link>
-            <Link href="/our-team" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">Our Team</Link>
-            <Link href="/contact-us" onClick={() => setMobileMenuOpen(false)} className="block px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#F7F3E9]">Contact Us</Link>
-            <div className="pt-2 border-t border-[#EFE8D8] grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setMobileMenuOpen(false); onOpenAdminLogin(); }} className="py-2 rounded-xl bg-[#EFE8D8] text-[#183B2B] text-[11px] font-extrabold">Admin Portal</button>
-              <button type="button" onClick={() => { setMobileMenuOpen(false); onOpenExecutiveLogin(); }} className="py-2 rounded-xl bg-[#EFE8D8] text-[#183B2B] text-[11px] font-extrabold">Delivery Exec</button>
-            </div>
-          </div>
-        )}
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-16 md:pb-0">
+      <SiteHeader activePath="/" />
 
       <main className="flex-1">
         {/* ================================================================= */}
@@ -221,24 +129,22 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={onExploreMenu}
-                  className="px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
+                <Link
+                  href="/menu"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
                 >
                   <Utensils className="w-4 h-4 text-[#C69A45]" />
-                  <span>Explore Our Menu</span>
+                  <span>Explore 3-Day Menu</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </Link>
 
-                <button
-                  type="button"
-                  onClick={onViewPlans}
-                  className="px-6 py-3 rounded-xl bg-white hover:bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
+                <Link
+                  href="/plans"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
                 >
                   <Sparkles className="w-4 h-4 text-[#C69A45]" />
                   <span>View Meal Plans</span>
-                </button>
+                </Link>
               </div>
 
               <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] font-bold text-[#777B70]">
@@ -641,6 +547,47 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
 
         {/* ================================================================= */}
+        {/* FOR BUSINESS & CORPORATE TEAM MEAL PLANS                          */}
+        {/* ================================================================= */}
+        <section id="for-business" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 text-left">
+          <div className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-10 border border-[#C69A45]/40 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#C69A45]/40 text-[#F8C25C] text-[11px] font-bold uppercase tracking-wider">
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Stuvvy For Business</span>
+              </div>
+              <h2 className="heading-section text-white">
+                Corporate Meal Subscriptions for Teams &amp; IT Parks
+              </h2>
+              <p className="text-xs sm:text-sm text-[#EFECE4]/90 max-w-2xl leading-relaxed">
+                Equip your Coimbatore office, coworking space, or hostel group with reliable daily South Indian meals, centralized employee seat management, flexible pause billing, and consolidated monthly usage reports &amp; tax invoices.
+              </p>
+              <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#DCEEE1] pt-1">
+                <span className="px-3 py-1 rounded-full bg-white/10">Bulk Employee Plans</span>
+                <span className="px-3 py-1 rounded-full bg-white/10">Monthly Usage Reports</span>
+                <span className="px-3 py-1 rounded-full bg-white/10">Itemized Tax Invoices (PDF)</span>
+                <span className="px-3 py-1 rounded-full bg-white/10">Corporate Desk: +91 8438714796</span>
+              </div>
+            </div>
+            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <Link
+                href="/contact-us"
+                className="min-h-[48px] px-5 py-3 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2"
+              >
+                <span>Request Corporate Proposal</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/merchant-info"
+                className="min-h-[48px] px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs inline-flex items-center justify-center gap-2"
+              >
+                <span>View Pricing &amp; KYC Info</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
         {/* SECTION 10 – FINAL CTA + ROLE ACCESS STRIP                        */}
         {/* ================================================================= */}
         <section className="bg-[#EFE8D8] border-t border-[#E3DAC8] py-12 sm:py-16">
@@ -652,17 +599,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               Sit back and relax, let Stuvvy serve you.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={onExploreMenu}
-                className="px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
+              <Link
+                href="/menu"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-sm"
               >
-                Explore Menu
-              </button>
+                Explore 3-Day Menu
+              </Link>
               <button
                 type="button"
                 onClick={onOpenCustomerLogin}
-                className="px-6 py-3 rounded-xl bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
               >
                 Get Started
               </button>
@@ -672,6 +618,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <button type="button" onClick={onOpenCustomerLogin} className="hover:text-[#183B2B] underline cursor-pointer">
                 Customer Login
               </button>
+              <span>•</span>
+              <Link href="/merchant-info" className="hover:text-[#183B2B] underline">
+                Merchant Info
+              </Link>
               <span>•</span>
               <button type="button" onClick={onOpenAdminLogin} className="hover:text-[#183B2B] underline cursor-pointer">
                 Admin Login
@@ -685,8 +635,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
       </main>
 
-      {/* GLOBAL CONSISTENT FOOTER */}
+      {/* GLOBAL CONSISTENT FOOTER & MOBILE BOTTOM NAV */}
       <SiteFooter />
+      <MobileBottomNav activeTab="landing" />
     </div>
   );
 };

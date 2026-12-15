@@ -9,6 +9,7 @@ import { StuvvyCard } from './StuvvyCard';
 import { StuvvyStarRewards } from './StuvvyStarRewards';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
+import { TrainRouteTimeline } from './TrainRouteTimeline';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
@@ -1477,6 +1478,40 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           </div>
 
+          {/* TRAIN-ROUTE SUBSCRIPTION JOURNEY TIMELINE */}
+          <TrainRouteTimeline
+            customerName={currentUser.fullName}
+            planName={optedPlanName}
+            startDateInput={currentUser.startDate || new Date()}
+            originalEndDateInput={schedule.originalEndDateStr}
+            currentEndDateInput={schedule.endDateStr}
+            pauseState={pauseState}
+            pastPlans={(currentUser.subscriptionHistory || [])
+              .filter((h: any) => !h.isLatest && h.plan)
+              .map((h: any) => ({
+                planName: h.plan,
+                startDateDisplay: formatDisplayDate(parseDateFlexible(h.startDate)),
+                endDateDisplay: formatDisplayDate(parseDateFlexible(h.endDate || h.startDate)),
+              }))}
+            onUndoPauseDates={async (datesToResume) => {
+              const res = await fetch('/api/meal-pauses', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  customerMobile: currentUser.mobileNumber,
+                  datesToResume,
+                  performedBy: 'customer',
+                  performerName: `Customer (${currentUser.fullName})`,
+                  reason: 'Resumed from Train-Route Timeline',
+                }),
+              });
+              const data = await res.json();
+              if (data?.success && data.state) {
+                setPauseState(data.state);
+              }
+            }}
+          />
+
           {/* BOTTOM CARD: FULL 30-DAY DELIVERY TRACKING CALENDAR */}
           <SubscriptionCalendar
             totalRangeDays={schedule.durationDays}
@@ -1643,7 +1678,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           Validity Adjustment
                         </div>
                         <div className="font-mono text-zinc-700 font-bold">
-                          {evt.previousEndDate} ➔ <span className="text-[#183B2B]">{evt.revisedEndDate}</span>
+                          {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                          <span className="text-[#183B2B]">
+                            {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                          </span>
                         </div>
                       </div>
 

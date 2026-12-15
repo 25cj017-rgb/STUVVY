@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe
+  LayoutDashboard, LogOut, Globe, Building2
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
@@ -18,6 +18,8 @@ import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
+import { AdminSubscriberTable } from './AdminSubscriberTable';
+import { AdminCorporateManager } from './AdminCorporateManager';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   AdminDeliveryManagement,
@@ -61,6 +63,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     }
     return false;
   });
+  const [adminRole, setAdminRole] = useState<'admin' | 'corporate_manager'>(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('stuvvy_admin_role') === 'corporate_manager'
+        ? 'corporate_manager'
+        : 'admin';
+    }
+    return 'admin';
+  });
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
 
@@ -77,7 +87,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'website-profile'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'corporate' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -399,14 +409,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Check Admin PIN (8825)
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === '8825') {
+    const cleaned = pinInput.trim();
+    if (cleaned === '8825' || cleaned === '7725') {
+      const nextRole = cleaned === '7725' ? 'corporate_manager' : 'admin';
+      setAdminRole(nextRole);
       setIsAuthenticated(true);
+      if (nextRole === 'corporate_manager') {
+        setAdminNavScreen('corporate');
+      }
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('stuvvy_admin_auth', 'true');
+        sessionStorage.setItem('stuvvy_admin_role', nextRole);
       }
       setPinError('');
     } else {
-      setPinError('Invalid Admin Passcode. Please enter 8825 to verify.');
+      setPinError('Invalid Passcode. Enter 4-digit Admin or Corporate Manager passcode.');
     }
   };
 
@@ -1429,11 +1446,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       icon: <Sparkles className="w-4 h-4" />,
     },
     {
+      id: 'corporate',
+      label: 'Corporate & GST',
+      icon: <Building2 className="w-4 h-4" />,
+    },
+    {
       id: 'website-profile',
       label: 'Team & Enquiries',
       icon: <Globe className="w-4 h-4" />,
     },
   ];
+
+  const visibleSidebarNavItems =
+    adminRole === 'corporate_manager'
+      ? sidebarNavItems.filter((item) => item.id === 'corporate' || item.id === 'loyalty')
+      : sidebarNavItems;
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
@@ -1464,6 +1491,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       title: '12-Star Loyalty & Free Meal Passes',
       subtitle: 'Track consecutive Monthly subscriptions, lost-streak exclusions, claims & audited verification.',
     },
+    corporate: {
+      title: 'Corporate Groups, Usage Reports & GST Invoices',
+      subtitle: 'Bulk employee plans, seat usage tracking, CSV reports & printable PDF invoices.',
+    },
     'website-profile': {
       title: 'Team Profiles & Customer Enquiries',
       subtitle: 'Manage Our Team photos/profiles and respond to Contact Us enquiries.',
@@ -1481,10 +1512,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       )}
 
       <StuvvySidebarShell
-        navItems={sidebarNavItems}
+        navItems={visibleSidebarNavItems}
         activeId={adminNavScreen}
         onSelect={(id) => setAdminNavScreen(id as any)}
-        subtitle="Admin Operations"
+        subtitle={adminRole === 'corporate_manager' ? 'Corporate Manager Role' : 'Admin Operations'}
         headerTitle={screenMeta[adminNavScreen]?.title || 'Admin Dashboard'}
         headerSubtitle={screenMeta[adminNavScreen]?.subtitle}
         onLogoClick={() => setAdminNavScreen('overview')}
@@ -1678,378 +1709,55 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
               </div>
-
-              {/* SEARCH + FILTER PILLS */}
-              <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={directorySearch}
-                    onChange={(e) => setDirectorySearch(e.target.value)}
-                    placeholder="Search by customer name, phone (+91), locality, or plan..."
-                    className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white transition-all text-zinc-950"
-                  />
-                  {directorySearch && (
-                    <button
-                      onClick={() => setDirectorySearch('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {[
-                    { id: 'all', label: `All (${allPlansDirectory.length})` },
-                    { id: 'active', label: 'Active' },
-                    { id: 'paused', label: `Paused (${pausedCustomersCount})` },
-                    { id: 'cancelled', label: `Cancelled (${cancelledCustomersCount})` },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setMergedPlanFilter(tab.id as any)}
-                      className={`px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                        mergedPlanFilter === tab.id
-                          ? tab.id === 'cancelled'
-                            ? 'bg-red-600 text-white shadow-xs'
-                            : 'bg-[#134E26] text-white shadow-xs'
-                          : 'bg-[#FAF8F4] text-zinc-700 border border-[#EAE6DF] hover:bg-[#EAF7EE]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
 
-            {/* 2. UNIFIED SUBSCRIBER PLAN, PAUSE & CANCELLATION RECORDS */}
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-3 text-left">
-                <div>
-                  <h3 className="text-base font-black font-heading text-zinc-950">
-                    Subscriber Plan, Meal Pause &amp; Cancellation Records
-                  </h3>
-                  <p className="text-xs text-zinc-500">
-                    Showing {filteredDirectory.length} of {allPlansDirectory.length} records. Cancel Subscription, Pause/Unpause, and Assign Exec live right under each customer plan.
-                  </p>
-                </div>
-              </div>
-
-              {loading ? (
-                <div className="p-12 text-center space-y-3">
-                  <RefreshCw className="w-8 h-8 text-[#1D6D36] animate-spin mx-auto" />
-                  <p className="text-xs text-zinc-500 font-bold">Loading customer plans &amp; pauses...</p>
-                </div>
-              ) : filteredDirectory.length === 0 ? (
-                <div className="p-12 text-center space-y-2">
-                  <FileText className="w-8 h-8 text-zinc-300 mx-auto" />
-                  <h3 className="text-sm font-black text-zinc-900">No Matching Customers</h3>
-                  <p className="text-xs text-zinc-500">Try clearing the filter or search query.</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {filteredDirectory.map((item: any, idx) => {
-                    const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
-                    const pState = customerPauseStates[cleanMob];
-                    const hasActivePauses = Boolean(pState && (pState.activePausedDates || []).length > 0);
-                    const totalPausedDays = pState?.totalPausedDays || 0;
-                    const cancelRec: SubscriptionCancellationRecord | null = item.cancellationRecord || null;
-                    const isCancelled = Boolean(item.isCancelled);
-
-                    return (
-                      <div
-                        key={item.customerKey || idx}
-                        className={`p-4 sm:p-5 rounded-2xl border transition-all text-left flex flex-col xl:flex-row xl:items-stretch gap-4 xl:gap-0 ${
-                          isCancelled
-                            ? 'bg-red-50/40 border-red-200'
-                            : 'bg-white border-[#EAE6DF] hover:bg-[#FAF8F4]/70'
-                        }`}
-                      >
-                        {/* 1. NAME, NUMBER, EXEC & CANCELLATION BADGE */}
-                        <div className="xl:w-[21%] xl:pr-4 shrink-0 space-y-1.5 min-w-0">
-                          <div className="flex items-start gap-2 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => setActivePlanDetailsModalCustomer(item)}
-                              className="text-base font-black font-heading text-zinc-950 hover:text-[#134E26] underline decoration-dotted text-left cursor-pointer break-words leading-snug"
-                              title="Open Customer Profile"
-                            >
-                              {item.name}
-                            </button>
-                            {isCancelled && (
-                              <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
-                                <Ban className="w-2.5 h-2.5" />
-                                <span>CANCELLED</span>
-                              </span>
-                            )}
-                          </div>
-                          <div>
-                            <a
-                              href={`tel:${item.mobile}`}
-                              className="text-xs font-mono font-bold text-[#134E26] inline-flex items-center gap-1.5 hover:underline whitespace-nowrap"
-                            >
-                              <Phone className="w-3.5 h-3.5 shrink-0" />
-                              <span>+91 {item.mobile}</span>
-                            </a>
-                          </div>
-                          {!isCancelled && (() => {
-                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                            return assigned ? (
-                              <div>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                                  <Truck className="w-3 h-3 shrink-0" />
-                                  <span>Exec: {assigned.executiveName}</span>
-                                </span>
-                              </div>
-                            ) : (
-                              <div>
-                                <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                                  No Exec Assigned
-                                </span>
-                              </div>
-                            );
-                          })()}
-                        </div>
-
-                        {/* 2. CURRENT PLAN & PAID STATUS */}
-                        <div className="xl:w-[15%] xl:px-4 xl:border-l xl:border-zinc-100 shrink-0 space-y-1.5 min-w-0">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                            Current Plan
-                          </div>
-                          <div className="flex flex-wrap xl:flex-col xl:items-start items-center gap-1.5">
-                            <span className="text-xs font-black text-[#102A18] bg-[#EAF7EE] px-2.5 py-1 rounded-full border border-[#C9E7D2] whitespace-nowrap">
-                              {item.currentPlan.name}
-                            </span>
-                            <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 whitespace-nowrap ${(item.currentPlan.paymentStatus || '').toLowerCase().includes('paid')
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-amber-50 text-amber-800 border-amber-200'
-                              }`}>
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                              <span>{item.currentPlan.paymentStatus || 'Paid'}</span>
-                              {item.currentPlan.paymentAmount && (
-                                <span className="font-mono">({item.currentPlan.paymentAmount.includes('₹') ? '' : '₹'}{item.currentPlan.paymentAmount})</span>
-                              )}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* 3. VALIDITY DATES & DURATION */}
-                        <div className="xl:w-[17%] xl:px-4 xl:border-l xl:border-zinc-100 shrink-0 space-y-1.5 min-w-0">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400 leading-tight">
-                            Validity &amp; Meal Pauses
-                          </div>
-                          <div className="text-xs font-bold text-zinc-900 flex items-start gap-1.5 leading-snug">
-                            <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0 mt-0.5" />
-                            <div className="space-y-0.5">
-                              <div className="whitespace-nowrap">{item.currentPlan.startDate} ➔</div>
-                              <div className="whitespace-nowrap">{item.currentPlan.endDate}</div>
-                            </div>
-                          </div>
-                          {totalPausedDays > 0 && (
-                            <div>
-                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md font-mono inline-block">
-                                +{totalPausedDays}d
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* 4. PAST PLANS + ACTIVE MEAL PAUSES OR CANCELLATION DETAILS */}
-                        <div className="flex-1 min-w-0 xl:px-4 xl:border-l xl:border-zinc-100 space-y-2">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                            {isCancelled ? 'Cancellation Details' : 'Past Plans & Meal Pauses'}
-                          </div>
-                          {isCancelled ? (
-                            <div className="text-xs space-y-1">
-                              <div className="font-black text-red-800">
-                                {cancelRec
-                                  ? `${cancelRec.daysCompleted}d completed • Refund Eligible: ₹${(cancelRec.refundableAmount ?? 0).toLocaleString('en-IN')}`
-                                  : 'CANCELLED (No Refund Eligible)'}
-                              </div>
-                              {cancelRec?.tiffinBoxDeposit ? (
-                                <div className="text-[11px] font-bold text-[#134E26]">
-                                  Tiffin Deposit: ₹{cancelRec.tiffinBoxDeposit} (On box return)
-                                </div>
-                              ) : null}
-                              {cancelRec?.reason && (
-                                <div className="text-zinc-600 italic text-[11px] break-words leading-relaxed">
-                                  “{cancelRec.reason}”
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            <div className="space-y-2">
-                              {item.previousPlans && item.previousPlans.length > 0 ? (
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {item.previousPlans.map((prev: any, pIdx: number) => (
-                                    <React.Fragment key={pIdx}>
-                                      <div className="inline-flex items-center gap-1 text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-700 px-2.5 py-0.5 rounded-lg font-bold whitespace-nowrap">
-                                        <span>{prev.name}</span>
-                                        <span className="text-[8.5px] uppercase tracking-wider bg-zinc-200 text-zinc-600 px-1 rounded font-black">
-                                          Past
-                                        </span>
-                                      </div>
-                                      {pIdx < item.previousPlans.length - 1 && (
-                                        <ArrowRight className="w-3 h-3 text-zinc-400 shrink-0" />
-                                      )}
-                                    </React.Fragment>
-                                  ))}
-                                </div>
-                              ) : item.isUpgraded ? (
-                                <span className="text-xs font-bold text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-lg inline-block">
-                                  Upgraded from Previous Plan
-                                </span>
-                              ) : (
-                                <span className="text-xs text-zinc-400 italic block">None (Direct Plan)</span>
-                              )}
-
-                              {hasActivePauses && (
-                                <div className="space-y-1.5 pt-0.5">
-                                  {pState.activePausedDates.map((dateStr) => {
-                                    const detail = pState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
-                                    const isByAdmin = detail?.performedBy === 'admin';
-                                    const pMeals = getPausedMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
-                                    const activeLeft = getActiveMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
-                                    const mealTag = formatPausedMealsSummary(pMeals, dateStr, item.currentPlan.requestedMeals);
-                                    return (
-                                      <div
-                                        key={dateStr}
-                                        title={activeLeft.length > 0 ? `Remaining active: ${activeLeft.join(', ')}` : 'Full day paused'}
-                                        className="flex items-center justify-between gap-2 bg-[#EAF7EE]/85 border border-[#C9E7D2] text-[#102A18] px-2.5 py-1.5 rounded-xl text-[11px] font-bold"
-                                      >
-                                        <span className="font-mono font-black text-zinc-900 whitespace-nowrap shrink-0">
-                                          {dateStr}
-                                        </span>
-                                        <span className="text-[10px] font-black text-red-700 bg-white px-2 py-0.5 rounded-md border border-red-200 text-center leading-tight">
-                                          {mealTag}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1.5 shrink-0">
-                                          <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'}`}>
-                                            {isByAdmin ? 'A' : 'U'}
-                                          </span>
-                                          <button
-                                            type="button"
-                                            onClick={() => handleQuickUnpause(item.mobile, [dateStr])}
-                                            title={`Unpause ${dateStr}`}
-                                            className="text-zinc-500 hover:text-red-600 cursor-pointer p-0.5"
-                                          >
-                                            <X className="w-3 h-3" />
-                                          </button>
-                                        </span>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* 5. VERTICAL ACTION RAIL UNDER CUSTOMER PLAN */}
-                        <div className="w-full xl:w-[138px] xl:pl-4 xl:border-l xl:border-zinc-100 shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap xl:flex xl:flex-col xl:justify-center gap-1.5 pt-3 border-t border-zinc-100 xl:border-t-0 xl:pt-0">
-                          {!isCancelled && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                                setAssignModalMeal('ALL');
-                                setAssignModalCustomer({
-                                  customerKey: makeCustomerKey(item.name, item.mobile),
-                                  name: item.name,
-                                  mobile: item.mobile,
-                                  area: item.locality || 'Coimbatore',
-                                  address: item.address,
-                                  assignedExecutiveId: assigned?.executiveId || null,
-                                  assignedExecutiveName: assigned?.executiveName || null,
-                                });
-                              }}
-                              className="w-full sm:w-auto xl:w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              title="Assign or change delivery executive"
-                            >
-                              <Truck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                              <span>Assign</span>
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => setActivePlanDetailsModalCustomer(item)}
-                            className="w-full sm:w-auto xl:w-full bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                            title="View comprehensive plan details"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                            <span>Details</span>
-                          </button>
-
-                          {!isCancelled && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActivePauseCustomer({
-                                  name: item.name,
-                                  mobile: item.mobile,
-                                  planName: item.currentPlan.name,
-                                  startDate: item.currentPlan.startDate,
-                                  endDate: item.currentPlan.endDate,
-                                  durationDays: item.currentPlan.durationDays || 30,
-                                  requestedMeals: item.currentPlan.requestedMeals,
-                                });
-                                setShowAdminPauseModal(true);
-                              }}
-                              className="w-full sm:w-auto xl:w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              title="Pause or unpause meals for this customer"
-                            >
-                              <PauseCircle className="w-3.5 h-3.5 text-[#B8E6C5] shrink-0" />
-                              <span>{hasActivePauses ? `Pause (${pState.activePausedDates.length})` : 'Pause'}</span>
-                            </button>
-                          )}
-
-                          {hasActivePauses && !isCancelled && (
-                            <button
-                              type="button"
-                              onClick={() => handleQuickUnpause(item.mobile, pState.activePausedDates)}
-                              className="w-full sm:w-auto xl:w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              title="Unpause all dates"
-                            >
-                              <PlayCircle className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                              <span>Unpause</span>
-                            </button>
-                          )}
-
-                          {!isCancelled && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveCancelCustomer({
-                                  name: item.name,
-                                  mobile: item.mobile,
-                                  planName: item.currentPlan.name,
-                                  startDate: item.currentPlan.startDate,
-                                  endDate: item.currentPlan.endDate,
-                                  paidAmount: item.currentPlan.paymentAmount,
-                                  hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
-                                  lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
-                                });
-                                setShowAdminCancelModal(true);
-                              }}
-                              className="w-full sm:w-auto xl:w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                              title="Cancel customer subscription"
-                            >
-                              <Ban className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                              <span>Cancel</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            {/* 2. REBUILT FIXED-GRID SUBSCRIBER TABLE WITH TRAIN-ROUTE JOURNEYS */}
+            <AdminSubscriberTable
+              records={allPlansDirectory}
+              loading={loading}
+              customerPauseStates={customerPauseStates}
+              getCustomerAssignmentInfo={getCustomerAssignmentInfo}
+              onAssignExec={(item) => {
+                const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                setAssignModalMeal('ALL');
+                setAssignModalCustomer({
+                  customerKey: makeCustomerKey(item.name, item.mobile),
+                  name: item.name,
+                  mobile: item.mobile,
+                  area: item.locality || 'Coimbatore',
+                  address: item.address,
+                  assignedExecutiveId: assigned?.executiveId || null,
+                  assignedExecutiveName: assigned?.executiveName || null,
+                });
+              }}
+              onOpenDetails={(item) => setActivePlanDetailsModalCustomer(item)}
+              onOpenPauseModal={(item) => {
+                setActivePauseCustomer({
+                  name: item.name,
+                  mobile: item.mobile,
+                  planName: item.currentPlan.name,
+                  startDate: item.currentPlan.startDate,
+                  endDate: item.currentPlan.endDate,
+                  durationDays: item.currentPlan.durationDays || 30,
+                  requestedMeals: item.currentPlan.requestedMeals,
+                });
+                setShowAdminPauseModal(true);
+              }}
+              onQuickUnpause={handleQuickUnpause}
+              onOpenCancelModal={(item) => {
+                setActiveCancelCustomer({
+                  name: item.name,
+                  mobile: item.mobile,
+                  planName: item.currentPlan.name,
+                  startDate: item.currentPlan.startDate,
+                  endDate: item.currentPlan.endDate,
+                  paidAmount: item.currentPlan.paymentAmount,
+                  hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                  lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                });
+                setShowAdminCancelModal(true);
+              }}
+            />
 
             {/* 3. MERGED TWO-WAY AUDIT TRAIL (MEAL PAUSES + SUBSCRIPTION CANCELLATIONS) */}
             <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
@@ -2265,6 +1973,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           />
         ) : adminNavScreen === 'loyalty' ? (
           <AdminLoyaltyManager onShowToast={showToast} />
+        ) : adminNavScreen === 'corporate' ? (
+          <AdminCorporateManager adminCode={adminRole === 'corporate_manager' ? '7725' : '8825'} />
         ) : adminNavScreen === 'website-profile' ? (
           <AdminWebsiteSettings onShowToast={showToast} />
         ) : (

@@ -51,6 +51,21 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
             </h3>
             <ul className="space-y-2 text-xs font-semibold text-[#DCEEE1]">
               <li>
+                <Link href="/menu" className="hover:text-white hover:underline transition-colors">
+                  3-Day Menu Preview
+                </Link>
+              </li>
+              <li>
+                <Link href="/plans" className="hover:text-white hover:underline transition-colors">
+                  Plans &amp; Pricing
+                </Link>
+              </li>
+              <li>
+                <Link href="/delivery-areas" className="hover:text-white hover:underline transition-colors">
+                  Delivery Areas
+                </Link>
+              </li>
+              <li>
                 <Link href="/about-us" className="hover:text-white hover:underline transition-colors">
                   About Us
                 </Link>
@@ -63,6 +78,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
               <li>
                 <Link href="/contact-us" className="hover:text-white hover:underline transition-colors">
                   Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/merchant-info" className="hover:text-white hover:underline transition-colors">
+                  Merchant Info &amp; KYC
                 </Link>
               </li>
             </ul>

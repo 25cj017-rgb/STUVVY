@@ -15,6 +15,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { parseDateFlexible, formatDisplayDate, calculateExtendedEndDate } from '@/utils/subscriptionUtils';
+import { computePauseLimitStatus } from '@/lib/pauseRules';
 import {
   MealSession,
   getScheduledMealsForDate,
@@ -135,6 +136,28 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     }
     return Array.from(set).filter((d) => getPausedMealsForDate(pauseState, d, effectiveRequestedMeals).length > 0).sort();
   }, [pauseState, effectiveRequestedMeals]);
+
+  const pendingNewPauseDatesCount = useMemo(() => {
+    const existingSet = new Set(activePausedDates);
+    return Object.keys(pendingPauseByDate).filter(
+      (d) => (pendingPauseByDate[d] || []).length > 0 && !existingSet.has(d)
+    ).length;
+  }, [activePausedDates, pendingPauseByDate]);
+
+  const limitStatus = useMemo(
+    () =>
+      computePauseLimitStatus({
+        planName: customer.planName,
+        originalStartDate: typeof customer.startDate === 'string' ? customer.startDate : formatDisplayDate(startDate),
+        originalDurationDays: customer.durationDays,
+        activePausedDates,
+        fullPausedDays: pauseState?.fullPausedDays ?? activePausedDates.length,
+      }),
+    [customer.planName, customer.startDate, customer.durationDays, activePausedDates, pauseState?.fullPausedDays, startDate]
+  );
+
+  const isPickerAtPauseLimit =
+    limitStatus.pauseDaysUsed + pendingNewPauseDatesCount >= limitStatus.pauseLimit;
 
   const pausedDetailsMap = useMemo(() => {
     const map = new Map<string, { performedBy: 'customer' | 'admin'; performerName: string; pausedAt: string; reason?: string }>();
@@ -448,8 +471,14 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
       const pendingPauseMeals = pendingPauseByDate[curStr] || [];
       const pendingResumeMeals = pendingResumeByDate[curStr] || [];
 
-      // Enable pausing for all today & upcoming scheduled dates (not disabled past original end date)
-      const isSelectable = !isPast && cur.getTime() >= startDate.getTime() && scheduledMeals.length > 0;
+      // Enable pausing for future dates unless cycle pause limit is reached (already-paused dates stay clickable for unpausing)
+      const isDateAlreadyPaused = alreadyPausedMeals.length > 0;
+      const canAddNewDate = !isPickerAtPauseLimit || pendingPauseMeals.length > 0;
+      const isSelectable =
+        !isPast &&
+        cur.getTime() >= startDate.getTime() &&
+        scheduledMeals.length > 0 &&
+        (isDateAlreadyPaused || canAddNewDate);
 
       days.push({
         dayNum: d,
@@ -558,6 +587,27 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               <span>{errorMessage}</span>
             </div>
           )}
+
+          {/* PAUSE CYCLE ALLOWANCE BANNER */}
+          <div
+            className={`p-3.5 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+              limitStatus.needsAdminReview
+                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C62828]'
+                : limitStatus.isLimitReached
+                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                : 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+            }`}
+          >
+            <div className="font-bold flex items-center gap-2">
+              <PauseCircle className="w-4 h-4 shrink-0" />
+              <span>{limitStatus.summaryText}</span>
+            </div>
+            {limitStatus.needsAdminReview && (
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-[#FECACA] text-[#C62828] shrink-0">
+                Admin Flagged: {limitStatus.pauseDaysUsed}/{limitStatus.pauseLimit} Exceeded
+              </span>
+            )}
+          </div>
 
           {/* SUBSCRIPTION & MEAL-WISE PAUSE SUMMARY */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-zinc-50/80 p-3.5 rounded-2xl border border-[#EAE6DF]">
@@ -692,15 +742,15 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 const hasPendingPause = cell.pendingPauseMeals.length > 0;
                 const hasPendingResume = cell.pendingResumeMeals.length > 0;
 
-                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-[#EAE6DF] hover:border-[#134E26] cursor-pointer';
+                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-[#EAE6DF] hover:border-[#183B2B] cursor-pointer';
                 if (hasPendingResume) {
-                  bgClasses = 'bg-emerald-600 text-white border-2 border-emerald-800 font-black shadow-sm cursor-pointer';
+                  bgClasses = 'bg-[#155E34] text-white border-2 border-[#183B2B] font-black shadow-sm cursor-pointer';
                 } else if (hasPendingPause) {
-                  bgClasses = 'bg-[#134E26] text-white border-2 border-[#134E26] font-black shadow-sm cursor-pointer';
+                  bgClasses = 'bg-[#183B2B] text-white border-2 border-[#183B2B] font-black shadow-sm cursor-pointer';
                 } else if (cell.isFullDayPaused) {
-                  bgClasses = 'bg-amber-100 text-amber-950 border-2 border-amber-400 hover:border-emerald-500 font-black cursor-pointer';
+                  bgClasses = 'bg-[#FEF2F2] text-[#C62828] border-2 border-[#C62828] hover:border-[#155E34] font-black cursor-pointer';
                 } else if (cell.isPartiallyPaused) {
-                  bgClasses = 'bg-amber-50 text-zinc-900 border-2 border-amber-300 hover:border-[#134E26] font-bold cursor-pointer';
+                  bgClasses = 'bg-[#FFFBEB] text-[#B45309] border-2 border-[#FDE68A] hover:border-[#183B2B] font-bold cursor-pointer';
                 } else if (!cell.isSelectable) {
                   bgClasses = 'bg-zinc-100/50 text-zinc-300 border border-zinc-200/40 cursor-not-allowed opacity-50';
                 }

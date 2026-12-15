@@ -109,14 +109,73 @@ export function parseDateFlexible(dateInput?: string | Date): Date {
 }
 
 /**
- * Formats a Date object to a clean human-readable date string, e.g. "01 Nov 2026"
+ * Standard monthly pause-day allowance per billing cycle.
+ */
+export const MAX_MONTHLY_PAUSE_DAYS = 5;
+export const MAX_WEEKLY_PAUSE_DAYS = 2;
+
+export function getPlanPauseLimit(planName?: string): number {
+  const norm = (planName || '').toLowerCase().trim();
+  if (norm.includes('daily') || norm.includes('day') || norm.includes('single')) return 0;
+  if (norm.includes('week')) return MAX_WEEKLY_PAUSE_DAYS;
+  if (norm.includes('3+1') || norm.includes('3plus1')) return MAX_MONTHLY_PAUSE_DAYS;
+  return MAX_MONTHLY_PAUSE_DAYS;
+}
+
+/**
+ * Formats any valid date input into Stuvvy's single standard format: "13 Nov 2026".
+ * Never returns YYYY-MM-DD or MM/DD/YYYY.
  */
 export function formatDisplayDate(date: Date): string {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const d = String(date.getDate()).padStart(2, '0');
+  const d = date.getDate();
   const m = months[date.getMonth()];
   const y = date.getFullYear();
-  return `${d} ${m} ${y}`;
+  return `${d < 10 ? '0' + d : d} ${m} ${y}`;
+}
+
+export function formatStandardDate(dateInput?: string | Date): string {
+  if (!dateInput) return '—';
+  const parsed = parseDateFlexible(dateInput);
+  return formatDisplayDate(parsed);
+}
+
+export function formatShortDayMonth(dateInput?: string | Date): string {
+  if (!dateInput) return '';
+  const parsed = parseDateFlexible(dateInput);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${parsed.getDate()} ${months[parsed.getMonth()]}`;
+}
+
+export function toIsoDateOnly(dateInput: Date | string): string {
+  const d = typeof dateInput === 'string' ? parseDateFlexible(dateInput) : dateInput;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function formatTitleCase(name?: string): string {
+  if (!name) return '';
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Computes extended validity using SERVICE DAYS:
+ * end_date = start_date + (serviceDays - 1) + pausedDaysCount
+ * Example: 01 Nov 2026 + 30 service days = 30 Nov 2026; + 3 paused days = 03 Dec 2026.
+ */
+export function calculateServiceEndDate(
+  startDateInput: string | Date,
+  serviceDays: number,
+  pausedDaysCount: number = 0
+): Date {
+  const start = parseDateFlexible(startDateInput);
+  const totalOffset = Math.max(0, serviceDays - 1) + Math.max(0, pausedDaysCount);
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + totalOffset, 0, 0, 0, 0);
 }
 
 /**

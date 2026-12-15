@@ -1,35 +1,59 @@
 @import "tailwindcss";
 
 :root {
-  /* Stuvvy Official Brand Design System */
+  /* Stuvvy Design System: Inter Font · 8px Grid · WCAG AA Tokens */
   --brand-forest: #183B2B;
-  --brand-forest-hover: #214F3A;
+  --brand-forest-hover: #1F4E39;
+  --brand-primary: #155E34;
   --brand-gold: #C69A45;
-  --bg-main: #F7F3E9;
-  --bg-secondary: #EFE8D8;
+  --bg-main: #F7F5F0;
+  --bg-secondary: #EFECE4;
   --bg-card: #FFFFFF;
   --bg-sidebar: #183B2B;
   --bg-sidebar-hover: #214F3A;
   --brand-terracotta: #873F2B;
-  --text-primary: #252820;
-  --text-secondary: #777B70;
-  --border-hairline: #E3DAC8;
 
-  /* Typography System */
-  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-dm-serif), Georgia, 'Times New Roman', serif;
-  --font-editorial: var(--font-dm-serif), Georgia, serif;
-  --font-ostrich: var(--font-dm-serif), Georgia, serif;
+  /* Semantic Status Tokens */
+  --status-green: #155E34;
+  --status-green-bg: #ECFDF5;
+  --status-red: #C62828;
+  --status-red-bg: #FEF2F2;
+  --status-blue: #1D4ED8;
+  --status-blue-bg: #EFF6FF;
+  --status-amber: #B45309;
+  --status-amber-bg: #FFFBEB;
+
+  /* Typography & Neutral Ink Tokens (WCAG AA) */
+  --text-primary: #1A1F1C;
+  --text-secondary: #525B55;
+  --border-hairline: #E2DDD2;
+
+  /* 8px Spacing Scale & Radius/Shadow Tokens */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 12px rgba(24, 59, 43, 0.05);
+  --shadow-elevated: 0 12px 32px rgba(24, 59, 43, 0.14);
+
+  /* Unified Typography System (Inter across UI & Headings) */
+  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-inter), system-ui, sans-serif;
+  --font-ostrich: var(--font-inter), system-ui, sans-serif;
 }
 
-/* Editorial Display Classes */
 .font-editorial,
 .font-ostrich,
 .font-ostrich-black,
 .font-ostrich-heavy,
 .font-ostrich-bold {
   font-family: var(--font-heading) !important;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 
@@ -45,41 +69,43 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+  font-size: clamp(0.875rem, 0.85rem + 0.12vw, 1rem);
   line-height: 1.55;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.18;
 }
 
 .heading-hero {
-  font-size: clamp(2rem, 1.45rem + 2.4vw, 3.35rem);
-  line-height: 1.1;
+  font-size: clamp(1.875rem, 1.35rem + 2.2vw, 3.125rem);
+  line-height: 1.12;
+  font-weight: 800;
 }
 
 .heading-section {
-  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
-  line-height: 1.18;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 2.125rem);
+  line-height: 1.2;
+  font-weight: 800;
 }
 
-/* Crisp Minimalist Bento Surfaces */
+/* Crisp Minimalist Cards */
 .glass-card,
 .stuvvy-card {
   background: var(--bg-card);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 2px 12px rgba(24, 59, 43, 0.04);
+  box-shadow: var(--shadow-card);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 .glass-card:hover,
 .stuvvy-card:hover {
-  box-shadow: 0 8px 24px rgba(24, 59, 43, 0.08);
+  box-shadow: 0 8px 24px rgba(24, 59, 43, 0.09);
 }
 
 .glass-card-dark {
@@ -88,120 +114,29 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   box-shadow: 0 12px 30px rgba(24, 59, 43, 0.18);
 }
 
-/* Dynamic Glowing Ambient Light */
 .ambient-glow {
   position: absolute;
   border-radius: 50%;
   filter: blur(90px);
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.16;
 }
 
-/* Custom page motion transitions */
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translate(60px, -50%) scale(0.96);
+@keyframes pulseSlow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.18); opacity: 0.78; }
+}
+
+.train-pulse {
+  animation: pulseSlow 1.8s ease-in-out infinite;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
-  to {
-    opacity: 1;
-    transform: translate(0, -50%) scale(1);
+  .no-print {
+    display: none !important;
   }
-}
-
-@keyframes fadeInPage {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 20px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.animate-slide-up {
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes pulseSubtle {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.04);
-    opacity: 0.9;
-  }
-}
-
-@media (min-width: 768px) {
-  .login-card-slide-in {
-    animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-}
-
-@media (max-width: 767px) {
-  .login-card-slide-in {
-    animation: fadeInPage 0.25s ease-out forwards;
-  }
-}
-
-.page-fade-in {
-  animation: fadeInPage 0.25s ease-out;
-}
-
-.pulse-badge {
-  animation: pulseSubtle 3s ease-in-out infinite;
-}
-
-.landing-image-transition {
-  transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes stuvvyLtrMarquee {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.animate-review-ltr {
-  display: inline-block;
-  white-space: nowrap;
-  animation: stuvvyLtrMarquee 26s linear infinite;
-}
-
-.animate-review-ltr:hover {
-  animation-play-state: paused;
-}
-
-/* Custom Scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(19, 78, 38, 0.22);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(234, 115, 23, 0.6);
 }

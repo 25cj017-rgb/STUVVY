@@ -81,6 +81,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [paymentStatusState, setPaymentStatusState] = useState<'ready' | 'pending' | 'failed' | 'paid'>('ready');
+  const [paymentStatusMsg, setPaymentStatusMsg] = useState('');
 
   // Cart Subtotal calculation
   const cartSubtotal = cart.reduce((acc, item) => {
@@ -759,6 +761,21 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </div>
             </div>
 
+            {/* PAYMENT STATUS & PHONEPE RETRY FEEDBACK */}
+            {paymentStatusState === 'failed' && (
+              <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] text-xs font-bold space-y-1">
+                <div>Payment did not complete</div>
+                <p className="font-medium text-[#7F1D1D]">{paymentStatusMsg || 'Bank authorization timed out or was cancelled. You have not been charged.'}</p>
+              </div>
+            )}
+
+            {paymentStatusState === 'pending' && (
+              <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-bold space-y-1">
+                <div>Payment Verification Pending</div>
+                <p className="font-medium">{paymentStatusMsg || 'Awaiting PhonePe UPI confirmation. You can retry or message our Kitchen Desk with your UTR.'}</p>
+              </div>
+            )}
+
             {/* QUICK CONTACT ACTIONS */}
             <div className="space-y-2.5">
               <a
@@ -784,23 +801,42 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </a>
             </div>
 
-            {/* CONFIRMATION / PROCEED */}
-            <div className="pt-2 border-t border-zinc-100 flex flex-col sm:flex-row items-center gap-3">
-              <button
-                id="modal-confirm-admin-btn"
-                onClick={handleFinalizeWithAdmin}
-                disabled={isProcessing}
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-black text-xs py-3.5 px-5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>{isProcessing ? 'Saving Schedule...' : 'I have Notified Admin • Proceed to Dashboard'}</span>
-              </button>
+            {/* CONFIRMATION / PHONEPE RETRY / PROCEED */}
+            <div className="pt-2 border-t border-zinc-100 flex flex-col gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  id="modal-confirm-admin-btn"
+                  onClick={() => {
+                    setPaymentStatusState('paid');
+                    setPaymentStatusMsg('');
+                    handleFinalizeWithAdmin();
+                  }}
+                  disabled={isProcessing}
+                  className="w-full min-h-[48px] bg-[#183B2B] hover:bg-[#1F4E39] text-white font-bold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
+                  <span>{isProcessing ? 'Activating Plan...' : paymentStatusState === 'failed' ? 'Retry & Activate Subscription' : 'Confirm Payment & Unlock Menu'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaymentStatusState((prev) => (prev === 'failed' ? 'pending' : 'failed'));
+                    setPaymentStatusMsg(
+                      'PhonePe UPI gateway timeout simulation / bank pending check. Use Retry & Activate when settlement completes.'
+                    );
+                  }}
+                  className="w-full min-h-[48px] bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs py-3 px-4 rounded-2xl transition-all cursor-pointer"
+                >
+                  Check / Retry Payment Status
+                </button>
+              </div>
 
               <button
                 onClick={() => setShowAdminPaymentNotify(false)}
-                className="w-full sm:w-auto bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs py-3.5 px-5 rounded-2xl transition-all cursor-pointer"
+                className="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs py-3 px-5 rounded-2xl transition-all cursor-pointer"
               >
-                Back
+                Back to Checkout Details
               </button>
             </div>
 

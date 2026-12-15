@@ -14,6 +14,7 @@ import {
   formatPausedMealsSummary,
   normalizeRequestedMeals,
 } from '@/utils/mealScheduleUtils';
+import { computePauseLimitStatus, validatePauseRequestRules } from '@/lib/pauseRules';
 
 export type { MealSession };
 
@@ -82,6 +83,15 @@ export interface CustomerPauseState {
   totalPausedDays: number;
   fullPausedDays?: number;
   totalPausedMeals?: number;
+  pauseDaysUsed?: number;
+  pause_days?: number;
+  pauseLimit?: number;
+  pauseDaysRemaining?: number;
+  needsAdminReview?: boolean;
+  originalStartDateDisplay?: string;
+  originalEndDateDisplay?: string;
+  extended_end_date?: string;
+  currentEndDateDisplay?: string;
   activePausedDates: string[]; // Sorted YYYY-MM-DD dates with >= 1 paused meal
   pausedMealsByDate?: Record<string, MealSession[]>;
   pausedDatesDetails: PausedDateDetail[];
@@ -196,6 +206,14 @@ export function normalizeCustomerPauseState(
 
   const baseEnd = state.originalEndDate || state.currentEndDate;
   const revisedEnd = baseEnd ? calculateExtendedEndDate(baseEnd, fullPausedDays) : state.currentEndDate;
+  const limitMeta = computePauseLimitStatus({
+    planName: state.planName,
+    originalStartDate: state.originalStartDate,
+    originalEndDate: baseEnd,
+    originalDurationDays: state.originalDurationDays,
+    activePausedDates,
+    fullPausedDays,
+  });
 
   return {
     ...state,
@@ -206,7 +224,16 @@ export function normalizeCustomerPauseState(
     fullPausedDays,
     totalPausedDays: fullPausedDays,
     totalPausedMeals,
-    currentEndDate: revisedEnd || state.currentEndDate,
+    pauseDaysUsed: limitMeta.pauseDaysUsed,
+    pause_days: limitMeta.pauseDaysUsed,
+    pauseLimit: limitMeta.pauseLimit,
+    pauseDaysRemaining: limitMeta.pauseDaysRemaining,
+    needsAdminReview: limitMeta.needsAdminReview,
+    originalStartDateDisplay: limitMeta.originalStartDateDisplay,
+    originalEndDateDisplay: limitMeta.originalEndDateDisplay,
+    extended_end_date: limitMeta.extendedEndDateDisplay,
+    currentEndDateDisplay: limitMeta.extendedEndDateDisplay,
+    currentEndDate: revisedEnd || limitMeta.extendedEndDateIso || state.currentEndDate,
   };
 }
 
@@ -414,8 +441,14 @@ export async function recordMealPause(params: {
   performerId?: string;
   reason?: string;
   note?: string;
+  allowCutoffOverride?: boolean;
 }): Promise<{
   success: boolean;
+  statusCode?: number;
+  code?: string;
+  used?: number;
+  limit?: number;
+  remaining?: number;
   state: CustomerPauseState;
   event: MealPauseEvent;
   message: string;
@@ -505,9 +538,33 @@ export async function recordMealPause(params: {
   if (requestedMap.size === 0) {
     return {
       success: false,
+      statusCode: 422,
+      code: 'NO_MEALS_SELECTED',
       state: existingState,
       event: {} as any,
       message: 'No eligible scheduled meals selected to pause (Sundays serve Lunch only).',
+    };
+  }
+
+  // Enforce backend Monthly 5-day pause limit, no past dates, and same-day cutoff (returns 422 on violation)
+  const validation = validatePauseRequestRules({
+    planName: existingState.planName || planName,
+    existingPausedDates: existingState.activePausedDates || [],
+    requestedDates: Array.from(requestedMap.keys()),
+    allowCutoffOverride: Boolean(params.allowCutoffOverride),
+  });
+
+  if (!validation.ok) {
+    return {
+      success: false,
+      statusCode: validation.statusCode,
+      code: validation.code,
+      used: validation.used,
+      limit: validation.limit,
+      remaining: validation.remaining,
+      state: existingState,
+      event: {} as any,
+      message: validation.error,
     };
   }
 
@@ -615,6 +672,15 @@ export async function recordMealPause(params: {
     createdAt: nowIso,
   };
 
+  const limitMeta = computePauseLimitStatus({
+    planName: existingState.planName || planName,
+    originalStartDate: existingState.originalStartDate || originalStartDate,
+    originalEndDate: baseEnd,
+    originalDurationDays: existingState.originalDurationDays || originalDurationDays,
+    activePausedDates: updatedActiveDates,
+    fullPausedDays,
+  });
+
   const updatedCustomerState: CustomerPauseState = {
     ...existingState,
     customerName,
@@ -626,6 +692,15 @@ export async function recordMealPause(params: {
     totalPausedDays: fullPausedDays,
     fullPausedDays,
     totalPausedMeals,
+    pauseDaysUsed: limitMeta.pauseDaysUsed,
+    pause_days: limitMeta.pauseDaysUsed,
+    pauseLimit: limitMeta.pauseLimit,
+    pauseDaysRemaining: limitMeta.pauseDaysRemaining,
+    needsAdminReview: limitMeta.needsAdminReview,
+    originalStartDateDisplay: limitMeta.originalStartDateDisplay,
+    originalEndDateDisplay: limitMeta.originalEndDateDisplay,
+    extended_end_date: limitMeta.extendedEndDateDisplay,
+    currentEndDateDisplay: limitMeta.extendedEndDateDisplay,
     activePausedDates: updatedActiveDates,
     pausedMealsByDate: nextMealsByDate,
     pausedDatesDetails: Array.from(detailMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
@@ -855,12 +930,30 @@ export async function cancelMealPause(params: {
     createdAt: nowIso,
   };
 
+  const updatedLimitMeta = computePauseLimitStatus({
+    planName: existingState.planName,
+    originalStartDate: existingState.originalStartDate,
+    originalEndDate: baseEnd,
+    originalDurationDays: existingState.originalDurationDays,
+    activePausedDates: remainingActiveDates,
+    fullPausedDays,
+  });
+
   const updatedState: CustomerPauseState = {
     ...existingState,
     currentEndDate: revisedEndDate,
     totalPausedDays: fullPausedDays,
     fullPausedDays,
     totalPausedMeals,
+    pauseDaysUsed: updatedLimitMeta.pauseDaysUsed,
+    pause_days: updatedLimitMeta.pauseDaysUsed,
+    pauseLimit: updatedLimitMeta.pauseLimit,
+    pauseDaysRemaining: updatedLimitMeta.pauseDaysRemaining,
+    needsAdminReview: updatedLimitMeta.needsAdminReview,
+    originalStartDateDisplay: updatedLimitMeta.originalStartDateDisplay,
+    originalEndDateDisplay: updatedLimitMeta.originalEndDateDisplay,
+    extended_end_date: updatedLimitMeta.extendedEndDateDisplay,
+    currentEndDateDisplay: updatedLimitMeta.extendedEndDateDisplay,
     activePausedDates: remainingActiveDates,
     pausedMealsByDate: nextMealsByDate,
     pausedDatesDetails: Array.from(detailMap.values()).sort((a, b) => a.date.localeCompare(b.date)),

@@ -1,25 +1,29 @@
-import type { Metadata } from "next";
-import { DM_Serif_Display, Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
+import { LoginOverlay } from "@/components/LoginOverlay";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 
-const dmSerifDisplay = DM_Serif_Display({
-  variable: "--font-dm-serif",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400"],
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700", "800"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#183B2B",
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://stuvvy.in'),
-  title: "Stuvvy • Sit back and relax, let Stuvvy serve you. (stuvvy.in)",
-  description: "Discover thoughtfully prepared everyday South Indian home-style meals and convenient meal subscriptions in Coimbatore, Tamil Nadu.",
+  metadataBase: new URL("https://stuvvy.in"),
+  title: "Stuvvy • Healthy Eating. The Taste of Home. (stuvvy.in)",
+  description:
+    "Discover thoughtfully prepared everyday South Indian home-style meals and convenient meal subscriptions in Coimbatore, Tamil Nadu. FSSAI Reg: 22426558000927.",
   keywords: [
     "Stuvvy",
     "stuvvy.in",
@@ -27,12 +31,14 @@ export const metadata: Metadata = {
     "coimbatore home meals",
     "homely food subscription",
     "south indian tiffin service",
-    "healthy home cooked meals"
+    "healthy home cooked meals",
   ],
   authors: [{ name: "Stuvvy" }],
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "Stuvvy • Healthy Eating. The Taste of Home.",
-    description: "Sit back and relax, let Stuvvy serve you. Traditional home-style meals delivered daily in Coimbatore, Tamil Nadu.",
+    description:
+      "Sit back and relax, let Stuvvy serve you. Traditional home-style meals delivered daily in Coimbatore, Tamil Nadu.",
     url: "https://stuvvy.in",
     siteName: "Stuvvy",
     images: [
@@ -40,11 +46,11 @@ export const metadata: Metadata = {
         url: "/stuvvy-logo-horizontal.png",
         width: 1200,
         height: 630,
-        alt: "Stuvvy Homely Meals"
-      }
+        alt: "Stuvvy Homely Meals",
+      },
     ],
     locale: "en_IN",
-    type: "website"
+    type: "website",
   },
   icons: {
     icon: "/STUVVY-LOGO.jpeg",
@@ -59,8 +65,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${dmSerifDisplay.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans bg-[#F7F3E9] text-[#252820]">{children}</body>
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col font-sans bg-[#F7F5F0] text-[#1A1F1C]">
+        <AuthProvider>
+          {children}
+          <LoginOverlay />
+          <PwaInstallBanner />
+        </AuthProvider>
+      </body>
     </html>
   );
 }
