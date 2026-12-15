@@ -960,9 +960,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-[#EEF5FF] text-[#1E56A0] border border-[#D4E4FC] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Kitchen Hotline</div>
-                  <div className="text-[11px] text-[#6B726C] truncate">+91 9344795832</div>
+                <div className="min-w-0 text-left">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Contact & Helpline</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">Kitchen & Corporate Teams</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#134E26] shrink-0" />
@@ -1231,21 +1231,28 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
 
             {/* EMERGENCY CONTACT / KITCHEN ASSISTANCE */}
-            <div className="pt-4 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-zinc-600">
-                <Phone className="w-4 h-4 text-orange-500" />
-                <span>Need delivery help or custom timing? Central Kitchen Hotline:</span>
-                <strong className="text-zinc-950 font-black">+91 9344795832</strong>
+            <div className="pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="w-4 h-4 text-orange-500 shrink-0" />
+                  <span>Stuvvy Kitchen Team:</span>
+                  <a href="tel:+919344795832" className="text-zinc-950 font-black hover:underline">+91 9344795832</a>
+                </span>
+                <span className="text-zinc-300 hidden sm:inline">•</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span>Corporate Team:</span>
+                  <a href="tel:+918438714796" className="text-zinc-950 font-black hover:underline">+91 8438714796</a>
+                </span>
               </div>
 
               <a
                 href="https://wa.me/919344795832"
                 target="_blank"
                 rel="noreferrer"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>WhatsApp Kitchen Manager</span>
+                <span>WhatsApp Kitchen Team</span>
               </a>
             </div>
 
@@ -1837,21 +1844,22 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* STUVVY KITCHEN TEAM */}
+            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">
                   <Phone className="w-4 h-4" />
                 </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 font-bold block uppercase">Phone Hotline</span>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Stuvvy Kitchen Team</span>
                   <span className="font-extrabold text-zinc-900 text-sm">+91 9344795832</span>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                 <a
                   href="tel:+919344795832"
-                  className="px-3 py-1.5 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors"
+                  className="px-3 py-2 sm:py-1.5 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
                 >
                   Call
                 </a>
@@ -1859,7 +1867,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   href="https://wa.me/919344795832"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center gap-1"
+                  className="px-3 py-2 sm:py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
@@ -1867,19 +1875,69 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </div>
             </div>
 
-            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] text-[#134E26] flex items-center justify-center font-bold">
+            {/* CORPORATE TEAM */}
+            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Team</span>
+                  <span className="font-extrabold text-zinc-900 text-sm">+91 8438714796</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                <a
+                  href="tel:+918438714796"
+                  className="px-3 py-2 sm:py-1.5 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
+                >
+                  Call
+                </a>
+                <a
+                  href="https://wa.me/918438714796"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 sm:py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+            </div>
+
+            {/* ORDERS EMAIL */}
+            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#EAF7EE] text-[#134E26] flex items-center justify-center font-bold shrink-0">
                   <Mail className="w-4 h-4" />
                 </div>
-                <div>
-                  <span className="text-[10px] text-zinc-400 font-bold block uppercase">Admin Desk Email</span>
-                  <span className="font-extrabold text-zinc-900 text-sm">orders@stuvvy.in</span>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Orders Email</span>
+                  <span className="font-extrabold text-zinc-900 text-sm break-all">Orders@stuvvy.in</span>
                 </div>
               </div>
               <a
-                href="mailto:orders@stuvvy.in?subject=Subscription%20Assistance"
-                className="px-3 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors"
+                href="mailto:Orders@stuvvy.in?subject=Subscription%20Assistance"
+                className="px-3 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
+              >
+                Send Email
+              </a>
+            </div>
+
+            {/* SUPPORT EMAIL */}
+            <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold shrink-0">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Support & Care Email</span>
+                  <span className="font-extrabold text-zinc-900 text-sm break-all">Stuvvy.in@gmail.com</span>
+                </div>
+              </div>
+              <a
+                href="mailto:Stuvvy.in@gmail.com?subject=Stuvvy%20Customer%20Support"
+                className="px-3 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
               >
                 Send Email
               </a>

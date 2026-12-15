@@ -189,19 +189,32 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
                 href="tel:+919344795832"
                 className="bg-gray-900 hover:bg-black text-white font-extrabold py-2.5 px-3 rounded-2xl shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-orange-400" />
-                <span>Call Admin (+91 9344795832)</span>
+                <Phone className="w-4 h-4 text-orange-400 shrink-0" />
+                <span>Kitchen Team (+91 9344795832)</span>
               </a>
 
               <a
-                href="https://wa.me/919344795832?text=Hi%20Stuvvy%20Administrator,%20I%20have%20a%20question%20about%20my%20delivery%20order."
+                href="tel:+918438714796"
+                className="bg-zinc-800 hover:bg-zinc-950 text-white font-extrabold py-2.5 px-3 rounded-2xl shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Corporate Team (+91 8438714796)</span>
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-gray-600 font-bold">
+              <a
+                href="https://wa.me/919344795832?text=Hi%20Stuvvy%20Kitchen%20Team,%20I%20have%20a%20question%20about%20my%20delivery%20order."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-3 rounded-2xl shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2 px-3 rounded-xl shadow-sm transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <MessageSquare className="w-4 h-4" />
-                <span>Connect through WhatsApp</span>
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp Kitchen</span>
               </a>
+              <div className="flex flex-wrap items-center gap-3">
+                <a href="mailto:Orders@stuvvy.in" className="hover:underline text-gray-800">Orders@stuvvy.in</a>
+                <a href="mailto:Stuvvy.in@gmail.com" className="hover:underline text-gray-800">Stuvvy.in@gmail.com</a>
+              </div>
             </div>
           </div>
         </div>

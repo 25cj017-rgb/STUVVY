@@ -565,8 +565,8 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
 
         {/* EMERGENCY CONTACT ADMINISTRATOR MODAL */}
         {showAdminModal && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-[32px] max-w-md w-full p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 relative">
+          <div className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200 overflow-y-auto">
+            <div className="bg-white rounded-[32px] max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 relative my-auto">
               <button
                 onClick={() => setShowAdminModal(false)}
                 className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 flex items-center justify-center font-bold cursor-pointer"
@@ -588,21 +588,21 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+              <div className="space-y-2.5">
+                <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">
                       <Phone className="w-4 h-4" />
                     </div>
-                    <div>
-                      <span className="text-[10px] text-zinc-400 font-bold block">Administrator Hotline</span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-zinc-500 font-bold block">Stuvvy Kitchen Team</span>
                       <span className="font-extrabold text-zinc-900">+91 9344795832</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                     <a
                       href="tel:+919344795832"
-                      className="px-3 py-1.5 bg-zinc-950 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors"
+                      className="px-3 py-1.5 bg-zinc-950 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors text-center"
                     >
                       Call
                     </a>
@@ -610,7 +610,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                       href="https://wa.me/919344795832"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-[11px] hover:bg-emerald-700 transition-colors flex items-center gap-1"
+                      className="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-[11px] hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
                     >
                       <MessageSquare className="w-3 h-3" />
                       <span>WhatsApp</span>
@@ -618,22 +618,61 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-                      <Mail className="w-4 h-4" />
+                <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0">
+                      <Phone className="w-4 h-4" />
                     </div>
-                    <div>
-                      <span className="text-[10px] text-zinc-400 font-bold block">Admin Email Desk</span>
-                      <span className="font-extrabold text-zinc-900">orders@stuvvy.in</span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-zinc-500 font-bold block">Corporate Team</span>
+                      <span className="font-extrabold text-zinc-900">+91 8438714796</span>
                     </div>
                   </div>
-                  <a
-                    href="mailto:orders@stuvvy.in?subject=Emergency%20Subscription%20Date%20Change"
-                    className="px-3 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors"
-                  >
-                    Send Email
-                  </a>
+                  <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    <a
+                      href="tel:+918438714796"
+                      className="px-3 py-1.5 bg-zinc-950 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors text-center"
+                    >
+                      Call
+                    </a>
+                    <a
+                      href="https://wa.me/918438714796"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-xl text-[11px] hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
+                    >
+                      <MessageSquare className="w-3 h-3" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-zinc-500 font-bold block">Orders Email</span>
+                      <span className="font-extrabold text-zinc-900 break-all">Orders@stuvvy.in</span>
+                    </div>
+                    <a
+                      href="mailto:Orders@stuvvy.in?subject=Emergency%20Subscription%20Date%20Change"
+                      className="px-2.5 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors shrink-0"
+                    >
+                      Email
+                    </a>
+                  </div>
+
+                  <div className="p-3 bg-white border border-zinc-200 rounded-2xl flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[10px] text-zinc-500 font-bold block">Support Email</span>
+                      <span className="font-extrabold text-zinc-900 break-all">Stuvvy.in@gmail.com</span>
+                    </div>
+                    <a
+                      href="mailto:Stuvvy.in@gmail.com?subject=Emergency%20Subscription%20Date%20Change"
+                      className="px-2.5 py-1.5 bg-zinc-900 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors shrink-0"
+                    >
+                      Email
+                    </a>
+                  </div>
                 </div>
               </div>
 
