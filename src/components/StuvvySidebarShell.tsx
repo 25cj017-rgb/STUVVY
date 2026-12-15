@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { SiteFooter } from './SiteFooter';
 
 export interface SidebarNavItem {
   id: string;
@@ -215,8 +216,13 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
         )}
 
         {/* PAGE CONTENT */}
-        <div className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 lg:pb-8">
+        <div className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-8">
           <div className="max-w-7xl mx-auto">{children}</div>
+        </div>
+
+        {/* CONSISTENT FOOTER INSIDE APP CANVAS (WITH EXTRA BOTTOM PADDING ON MOBILE FOR FIXED BOTTOM NAV) */}
+        <div className="pb-16 md:pb-0">
+          <SiteFooter compact />
         </div>
       </div>
     </div>

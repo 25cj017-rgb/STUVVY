@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Navbar } from '../components/Navbar';
 import { PricingSection, SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from '../components/PricingSection';
 import { CheckoutFlow } from '../components/CheckoutFlow';
@@ -16,9 +17,13 @@ import { AdminDeliveryPortal } from '../components/AdminDeliveryPortal';
 import { ExecutiveDashboard, ExecutiveLoginForm, AuthenticatedExecutive } from '../components/ExecutiveDashboard';
 import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
+import { AboutUsSection } from '../components/AboutUsSection';
+import { OurTeamSection } from '../components/OurTeamSection';
+import { ContactUsSection } from '../components/ContactUsSection';
+import { SiteFooter } from '../components/SiteFooter';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin, Building2, Users } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -26,10 +31,10 @@ import { CalendarDay } from '../components/SubscriptionCalendar';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
 
 export default function Home() {
-  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us'>('landing');
+  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us'>('landing');
 
   // Push tab transitions into browser history so Back button returns to the previous page
-  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us', pushHistory = true) => {
+  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us', pushHistory = true) => {
     _setActiveTab(tab);
     if (typeof window !== 'undefined' && pushHistory) {
       if (window.history.state?.tab !== tab) {
@@ -86,8 +91,8 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us')[] = [
-      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'contact-us'
+    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us')[] = [
+      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'about-us', 'our-team', 'contact-us'
     ];
 
     // Read URL hash (#discover, #checkout, etc.) or fallback to landing
@@ -529,7 +534,7 @@ export default function Home() {
         {/* VIEW 1: LANDING PAGE WITH MOBILE-FIRST HERO + LOGIN CARD  */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div className="w-full min-h-screen bg-[#FAF8F4] md:bg-white relative flex flex-col md:items-center md:justify-center md:h-screen md:overflow-hidden select-none">
+          <div className="w-full min-h-screen bg-[#FAF8F4] md:bg-white relative flex flex-col select-none">
 
             {/* DESKTOP AUTO-OPENING FLOATING REVIEW POPUP (HIDDEN ON MOBILE) */}
             <LandingReviewPopup
@@ -540,8 +545,32 @@ export default function Home() {
             {/* DESKTOP & TABLET CLASSIC HERO VIEW */}
             <div
               onClick={handleLandingScreenClick}
-              className="hidden md:flex w-full h-full items-center justify-center cursor-pointer relative"
+              className="hidden md:flex w-full h-[100dvh] min-h-[620px] items-center justify-center cursor-pointer relative"
             >
+              {/* TOP-LEFT COMPACT CORPORATE NAV STRIP ON DESKTOP HERO */}
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="absolute top-4 left-6 z-20 flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#EAE6DF] rounded-2xl p-1.5 shadow-sm text-xs font-extrabold"
+              >
+                <Link
+                  href="/about-us"
+                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
+                >
+                  About Us
+                </Link>
+                <Link
+                  href="/our-team"
+                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
+                >
+                  Our Team
+                </Link>
+                <Link
+                  href="/contact-us"
+                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
+                >
+                  Contact Us
+                </Link>
+              </div>
               <img
                 src="/landing_page.png"
                 alt="Stuvvy Home Food Landing Page"
@@ -782,8 +811,33 @@ export default function Home() {
                     <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">Extend Missed Days</div>
                   </div>
                 </div>
+
+                {/* CORPORATE PROFILE QUICK LINKS (ABOUT US | OUR TEAM | CONTACT US) */}
+                <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                  <Link
+                    href="/about-us"
+                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
+                  >
+                    About Us
+                  </Link>
+                  <Link
+                    href="/our-team"
+                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
+                  >
+                    Our Team
+                  </Link>
+                  <Link
+                    href="/contact-us"
+                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
+                  >
+                    Contact Us
+                  </Link>
+                </div>
               </div>
             </div>
+
+            {/* CONSISTENT GLOBAL WEBSITE FOOTER BELOW HERO FOLD */}
+            <SiteFooter />
 
             {/* LOGIN MODAL CARD (CENTERED ON MOBILE, SLIDES RIGHT ON DESKTOP) */}
             {showLoginCard && (
@@ -1022,7 +1076,7 @@ export default function Home() {
         {/* ========================================================= */}
         {/* CUSTOMER APP VIEWS (FOREST GREEN SIDEBAR + CREAM CANVAS)  */}
         {/* ========================================================= */}
-        {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard' || activeTab === 'contact-us') && (
+        {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard' || activeTab === 'about-us' || activeTab === 'our-team' || activeTab === 'contact-us') && (
           <StuvvySidebarShell
             navItems={[
               { id: 'landing', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
@@ -1033,6 +1087,8 @@ export default function Home() {
               { id: 'meal-pause', label: 'Plan & Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
               { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
               { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
+              { id: 'about-us', label: 'About Us', icon: <Building2 className="w-4 h-4" /> },
+              { id: 'our-team', label: 'Our Team', icon: <Users className="w-4 h-4" /> },
               { id: 'contact-us', label: 'Contact Us', icon: <Phone className="w-4 h-4" /> },
             ]}
             activeId={
@@ -1085,9 +1141,13 @@ export default function Home() {
                   ? 'Subscription Plans'
                   : activeTab === 'checkout'
                     ? 'Confirm Your Order'
-                    : activeTab === 'contact-us'
-                      ? 'Contact Us'
-                      : 'My Stuvvy Account'
+                    : activeTab === 'about-us'
+                      ? 'About Us'
+                      : activeTab === 'our-team'
+                        ? 'Our Team'
+                        : activeTab === 'contact-us'
+                          ? 'Contact Us'
+                          : 'My Stuvvy Account'
             }
             headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
             onLogoClick={() => {
@@ -1306,136 +1366,30 @@ export default function Home() {
               </div>
             )}
 
+            {activeTab === 'about-us' && (
+              <div className="pb-8 max-w-6xl mx-auto">
+                <AboutUsSection
+                  onNavigateTeam={() => setActiveTab('our-team')}
+                  onNavigateContact={() => setActiveTab('contact-us')}
+                />
+              </div>
+            )}
+
+            {activeTab === 'our-team' && (
+              <div className="pb-8 max-w-6xl mx-auto">
+                <OurTeamSection
+                  onNavigateAbout={() => setActiveTab('about-us')}
+                  onNavigateContact={() => setActiveTab('contact-us')}
+                />
+              </div>
+            )}
+
             {activeTab === 'contact-us' && (
-              <div className="pb-16 lg:pb-8 max-w-4xl mx-auto">
-                <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-                  <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-[#134E26] text-white flex items-center justify-center shrink-0">
-                      <Phone className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black font-heading text-zinc-950">
-                        Contact Stuvvy Support & Teams
-                      </h2>
-                      <p className="text-xs text-zinc-500 font-medium">
-                        Reach out directly to our kitchen operations, corporate desk, or official support emails.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* STUVVY KITCHEN TEAM */}
-                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                          <Phone className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Stuvvy Kitchen Team</span>
-                          <span className="font-extrabold text-zinc-900 text-sm">+91 9344795832</span>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-                        <a
-                          href="tel:+919344795832"
-                          className="px-3.5 py-2 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
-                        >
-                          Call
-                        </a>
-                        <a
-                          href="https://wa.me/919344795832"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* CORPORATE TEAM */}
-                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                          <Phone className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Team</span>
-                          <span className="font-extrabold text-zinc-900 text-sm">+91 8438714796</span>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-                        <a
-                          href="tel:+918438714796"
-                          className="px-3.5 py-2 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
-                        >
-                          Call
-                        </a>
-                        <a
-                          href="https://wa.me/918438714796"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* ORDERS EMAIL */}
-                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#134E26] flex items-center justify-center shrink-0">
-                          <Mail className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Orders Email</span>
-                          <span className="font-extrabold text-zinc-900 text-sm break-all">Orders@stuvvy.in</span>
-                        </div>
-                      </div>
-                      <a
-                        href="mailto:Orders@stuvvy.in"
-                        className="px-3.5 py-2 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
-                      >
-                        Email
-                      </a>
-                    </div>
-
-                    {/* SUPPORT EMAIL */}
-                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center shrink-0">
-                          <Mail className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Support &amp; Care Email</span>
-                          <span className="font-extrabold text-zinc-900 text-sm break-all">Stuvvy.in@gmail.com</span>
-                        </div>
-                      </div>
-                      <a
-                        href="mailto:Stuvvy.in@gmail.com"
-                        className="px-3.5 py-2 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
-                      >
-                        Email
-                      </a>
-                    </div>
-
-                    {/* CORPORATE ADDRESS */}
-                    <div className="md:col-span-2 p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-                        <MapPin className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Address</span>
-                        <span className="font-extrabold text-zinc-900 text-sm leading-relaxed block">
-                          6/1041 Mookanur Annur Via Vadakkalur Post 641653
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="pb-8 max-w-6xl mx-auto">
+                <ContactUsSection
+                  onNavigateAbout={() => setActiveTab('about-us')}
+                  onNavigateTeam={() => setActiveTab('our-team')}
+                />
               </div>
             )}
           </StuvvySidebarShell>
@@ -1512,44 +1466,9 @@ export default function Home() {
         selectedDay={selectedDay}
       />
 
-      {/* Footer on Executive screen only (Sidebar Shell handles customer & admin footers) */}
+      {/* Consistent Website Footer on Executive screen (Sidebar Shell & Landing render SiteFooter as well) */}
       {activeTab === 'executive' && (
-        <footer className="bg-[#FAF8F4] border-t border-[#EAE6DF] py-6 px-6 text-center text-xs text-[#6B726C] font-medium relative z-20">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 font-bold text-zinc-900 font-heading">
-              <div className="w-5 h-5 rounded-full bg-zinc-950 text-white text-[10px] flex items-center justify-center font-black">
-                S
-              </div>
-              <span>Stuvvy Subscriptions</span>
-            </div>
-
-            <p>© 2026 Stuvvy Food Platform Inc. All rights reserved.</p>
-
-            <div className="flex items-center gap-4 text-zinc-500 font-bold">
-              <button
-                onClick={() => {
-                  setShowLoginCard(false);
-                  setActiveTab('landing');
-                }}
-                className="hover:text-zinc-900 cursor-pointer"
-              >
-                Landing
-              </button>
-              <button
-                onClick={() => setActiveTab('discover')}
-                className="hover:text-zinc-900 cursor-pointer"
-              >
-                Menu
-              </button>
-              <button
-                onClick={() => setActiveTab('dashboard')}
-                className="hover:text-zinc-900 cursor-pointer"
-              >
-                Account
-              </button>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter compact />
       )}
 
       {/* STUVVY 3+1 MEAL PASS PROMOTIONAL POPUP (HIDDEN IN ADMIN/EXECUTIVE PORTALS) */}

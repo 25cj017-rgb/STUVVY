@@ -23,21 +23,21 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://stuvvy.in'),
-  title: "Stuvvy • Authentic South Indian Homely Food Subscription & Delivery (stuvvy.in)",
-  description: "Fresh, hygienic, freshly prepared home meals delivered daily across Chennai. Rotating weekly schedules, South Indian thalis, wholesome millets, and monthly subscriptions.",
+  title: "Stuvvy • A Taste of Home, A Habit of Healthy Living (stuvvy.in)",
+  description: "Fresh, healthy, traditional South Indian home-style meals and daily/monthly meal subscriptions delivered across Coimbatore, Tamil Nadu.",
   keywords: [
     "Stuvvy",
     "stuvvy.in",
-    "home food delivery",
-    "chennai home meals",
+    "home food delivery coimbatore",
+    "coimbatore home meals",
     "homely food subscription",
     "south indian tiffin service",
-    "wholesome food chennai"
+    "healthy home cooked meals"
   ],
-  authors: [{ name: "Stuvvy Team" }],
+  authors: [{ name: "Stuvvy" }],
   openGraph: {
-    title: "Stuvvy • Sit & Relax. Let Stuvvy Serve You.",
-    description: "Wholesome, freshly prepared home-cooked meals delivered daily. Rotating weekly menus with zero repeats.",
+    title: "Stuvvy • A Taste of Home, A Habit of Healthy Living",
+    description: "Healthy, traditional South Indian home-style meals delivered daily in Coimbatore, Tamil Nadu.",
     url: "https://stuvvy.in",
     siteName: "Stuvvy",
     images: [

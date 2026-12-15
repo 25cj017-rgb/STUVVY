@@ -1,0 +1,113 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { CorporatePageShell } from '@/components/CorporatePageShell';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { Phone, Mail, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Help & Support • STUVVY',
+  description: 'Customer support channels for Stuvvy orders, meal pauses, deliveries, and corporate enquiries.',
+};
+
+export default function HelpAndSupportPage() {
+  return (
+    <CorporatePageShell activePath="/help-and-support">
+      <div className="max-w-4xl mx-auto space-y-6 text-left">
+        <div className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
+          <div className="inline-flex items-center gap-2 bg-[#EAF7EE] border border-[#C9E7D2] text-[#134E26] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Customer Support</span>
+          </div>
+          <h1 className="text-3xl font-black font-heading text-zinc-950">Help &amp; Support</h1>
+          <p className="text-sm text-zinc-600 font-medium">
+            Need help with your meal delivery, meal-wise pause calendar, subscription plan, or business enquiry? Choose the right team below.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-black font-heading text-zinc-950">
+              {STUVVY_CORPORATE.departments.kitchen.title}
+            </h2>
+            <p className="text-xs text-zinc-600">
+              Daily food orders, weekly/monthly plans, delivery tracking, feedback, and meal pause assistance.
+            </p>
+            <div className="space-y-2 text-xs font-bold">
+              <div>Phone: {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}</div>
+              <div>Email: {STUVVY_CORPORATE.departments.kitchen.email}</div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={STUVVY_CORPORATE.departments.kitchen.phoneHref}
+                className="px-3.5 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call</span>
+              </a>
+              <a
+                href={STUVVY_CORPORATE.departments.kitchen.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={STUVVY_CORPORATE.departments.kitchen.emailHref}
+                className="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Email</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-black font-heading text-zinc-950">
+              {STUVVY_CORPORATE.departments.corporate.title}
+            </h2>
+            <p className="text-xs text-zinc-600">
+              Corporate meal subscriptions, IT park collaborations, partnerships, and business enquiries.
+            </p>
+            <div className="space-y-2 text-xs font-bold">
+              <div>Phone: {STUVVY_CORPORATE.departments.corporate.phoneDisplay}</div>
+              <div>Email: {STUVVY_CORPORATE.departments.corporate.email}</div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={STUVVY_CORPORATE.departments.corporate.phoneHref}
+                className="px-3.5 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call</span>
+              </a>
+              <a
+                href={STUVVY_CORPORATE.departments.corporate.emailHref}
+                className="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-black inline-flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Email</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-xs text-zinc-700 font-semibold">
+            Submit a written enquiry with department routing on our Contact Us page.
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link href="/faq" className="px-4 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-xs font-black text-zinc-900">
+              Read FAQs
+            </Link>
+            <Link href="/contact-us" className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5">
+              <span>Enquiry Form</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </CorporatePageShell>
+  );
+}

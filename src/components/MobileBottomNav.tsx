@@ -4,8 +4,8 @@ import React from 'react';
 import { Utensils, Sparkles, User, ShoppingBag, ShieldCheck } from 'lucide-react';
 
 interface MobileBottomNavProps {
-  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us';
-  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us') => void;
+  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us';
+  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us') => void;
   cartCount: number;
   onOpenCart?: () => void;
   isAdminMode?: boolean;

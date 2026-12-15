@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut
+  LayoutDashboard, LogOut, Globe
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
@@ -16,6 +16,7 @@ import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
+import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   AdminDeliveryManagement,
@@ -75,7 +76,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -1421,6 +1422,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           : undefined,
       badgeColor: 'green',
     },
+    {
+      id: 'website-profile',
+      label: 'Team & Enquiries',
+      icon: <Globe className="w-4 h-4" />,
+    },
   ];
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
@@ -1447,6 +1453,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     attendance: {
       title: 'Delivery Executive Attendance',
       subtitle: 'Daily executive check-ins, check-outs, and persistent shift logs.',
+    },
+    'website-profile': {
+      title: 'Team Profiles & Customer Enquiries',
+      subtitle: 'Manage Our Team photos/profiles and respond to Contact Us enquiries.',
     },
   };
 
@@ -2243,6 +2253,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             onShowToast={showToast}
             onStatsChange={(stats) => setAttendanceBadge(stats)}
           />
+        ) : adminNavScreen === 'website-profile' ? (
+          <AdminWebsiteSettings onShowToast={showToast} />
         ) : (
           <>
             {/* TOP HEADER: NORMAL STUVVY HEADING TYPOGRAPHY */}
