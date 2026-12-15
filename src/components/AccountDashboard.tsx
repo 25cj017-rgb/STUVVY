@@ -1935,6 +1935,19 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 Send Email
               </a>
             </div>
+
+            {/* CORPORATE ADDRESS */}
+            <div className="md:col-span-2 p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0">
+                <MapPin className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Address</span>
+                <span className="font-extrabold text-zinc-900 text-sm leading-relaxed block">
+                  6/1041 Mookanur Annur Via Vadakkalur Post 641653
+                </span>
+              </div>
+            </div>
           </div>
 
           <form onSubmit={handleSendAdminSupport} className="space-y-3 pt-3 border-t border-zinc-100">

@@ -18,7 +18,7 @@ import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -1420,6 +1420,19 @@ export default function Home() {
                       >
                         Email
                       </a>
+                    </div>
+
+                    {/* CORPORATE ADDRESS */}
+                    <div className="md:col-span-2 p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                        <MapPin className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Address</span>
+                        <span className="font-extrabold text-zinc-900 text-sm leading-relaxed block">
+                          6/1041 Mookanur Annur Via Vadakkalur Post 641653
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
