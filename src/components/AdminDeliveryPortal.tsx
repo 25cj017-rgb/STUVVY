@@ -1743,62 +1743,68 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     return (
                       <div
                         key={item.customerKey || idx}
-                        className={`p-4 sm:p-5 rounded-2xl border transition-all text-left grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,1.15fr)_minmax(0,1.15fr)_auto] items-center gap-4 ${
+                        className={`p-4 sm:p-5 rounded-2xl border transition-all text-left flex flex-col xl:flex-row xl:items-stretch gap-4 xl:gap-0 ${
                           isCancelled
                             ? 'bg-red-50/40 border-red-200'
                             : 'bg-white border-[#EAE6DF] hover:bg-[#FAF8F4]/70'
                         }`}
                       >
                         {/* 1. NAME, NUMBER, EXEC & CANCELLATION BADGE */}
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="xl:w-[21%] xl:pr-4 shrink-0 space-y-1.5 min-w-0">
+                          <div className="flex items-start gap-2 flex-wrap">
                             <button
                               type="button"
                               onClick={() => setActivePlanDetailsModalCustomer(item)}
-                              className="text-base font-black font-heading text-zinc-950 hover:text-[#134E26] underline decoration-dotted text-left cursor-pointer break-words"
+                              className="text-base font-black font-heading text-zinc-950 hover:text-[#134E26] underline decoration-dotted text-left cursor-pointer break-words leading-snug"
                               title="Open Customer Profile"
                             >
                               {item.name}
                             </button>
                             {isCancelled && (
-                              <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">
+                              <span className="text-[10px] font-black uppercase bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
                                 <Ban className="w-2.5 h-2.5" />
                                 <span>CANCELLED</span>
                               </span>
                             )}
                           </div>
-                          <a
-                            href={`tel:${item.mobile}`}
-                            className="text-xs font-mono font-bold text-[#134E26] flex items-center gap-1.5 hover:underline"
-                          >
-                            <Phone className="w-3.5 h-3.5 shrink-0" />
-                            <span>+91 {item.mobile}</span>
-                          </a>
+                          <div>
+                            <a
+                              href={`tel:${item.mobile}`}
+                              className="text-xs font-mono font-bold text-[#134E26] inline-flex items-center gap-1.5 hover:underline whitespace-nowrap"
+                            >
+                              <Phone className="w-3.5 h-3.5 shrink-0" />
+                              <span>+91 {item.mobile}</span>
+                            </a>
+                          </div>
                           {!isCancelled && (() => {
                             const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
                             return assigned ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                <Truck className="w-3 h-3 shrink-0" />
-                                <span>Exec: {assigned.executiveName}</span>
-                              </span>
+                              <div>
+                                <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                                  <Truck className="w-3 h-3 shrink-0" />
+                                  <span>Exec: {assigned.executiveName}</span>
+                                </span>
+                              </div>
                             ) : (
-                              <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
-                                No Exec Assigned
-                              </span>
+                              <div>
+                                <span className="inline-block text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                                  No Exec Assigned
+                                </span>
+                              </div>
                             );
                           })()}
                         </div>
 
                         {/* 2. CURRENT PLAN & PAID STATUS */}
-                        <div className="space-y-1 min-w-0">
+                        <div className="xl:w-[15%] xl:px-4 xl:border-l xl:border-zinc-100 shrink-0 space-y-1.5 min-w-0">
                           <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
                             Current Plan
                           </div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-black text-[#102A18] bg-[#EAF7EE] px-2.5 py-1 rounded-full border border-[#C9E7D2]">
+                          <div className="flex flex-wrap xl:flex-col xl:items-start items-center gap-1.5">
+                            <span className="text-xs font-black text-[#102A18] bg-[#EAF7EE] px-2.5 py-1 rounded-full border border-[#C9E7D2] whitespace-nowrap">
                               {item.currentPlan.name}
                             </span>
-                            <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${(item.currentPlan.paymentStatus || '').toLowerCase().includes('paid')
+                            <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 whitespace-nowrap ${(item.currentPlan.paymentStatus || '').toLowerCase().includes('paid')
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-amber-50 text-amber-800 border-amber-200'
                               }`}>
@@ -1811,106 +1817,120 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           </div>
                         </div>
 
-                        {/* 3. VALIDITY DATES & ACTIVE PAUSED DATES */}
-                        <div className="space-y-1.5 min-w-0">
-                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
+                        {/* 3. VALIDITY DATES & DURATION */}
+                        <div className="xl:w-[17%] xl:px-4 xl:border-l xl:border-zinc-100 shrink-0 space-y-1.5 min-w-0">
+                          <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400 leading-tight">
                             Validity &amp; Meal Pauses
                           </div>
-                          <div className="text-xs font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
-                            <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-                            <span>{item.currentPlan.startDate} ➔ {item.currentPlan.endDate}</span>
-                            {totalPausedDays > 0 && (
-                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.2 rounded font-mono">
+                          <div className="text-xs font-bold text-zinc-900 flex items-start gap-1.5 leading-snug">
+                            <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0 mt-0.5" />
+                            <div className="space-y-0.5">
+                              <div className="whitespace-nowrap">{item.currentPlan.startDate} ➔</div>
+                              <div className="whitespace-nowrap">{item.currentPlan.endDate}</div>
+                            </div>
+                          </div>
+                          {totalPausedDays > 0 && (
+                            <div>
+                              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md font-mono inline-block">
                                 +{totalPausedDays}d
                               </span>
-                            )}
-                          </div>
-                          {hasActivePauses && (
-                            <div className="flex items-center gap-1 flex-wrap pt-0.5">
-                              {pState.activePausedDates.map((dateStr) => {
-                                const detail = pState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
-                                const isByAdmin = detail?.performedBy === 'admin';
-                                const pMeals = getPausedMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
-                                const activeLeft = getActiveMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
-                                const mealTag = formatPausedMealsSummary(pMeals, dateStr, item.currentPlan.requestedMeals);
-                                return (
-                                  <span
-                                    key={dateStr}
-                                    title={activeLeft.length > 0 ? `Remaining active: ${activeLeft.join(', ')}` : 'Full day paused'}
-                                    className="text-[10px] bg-[#EAF7EE] border border-[#C9E7D2] text-[#102A18] px-1.5 py-0.5 rounded-md font-mono font-bold inline-flex items-center gap-1"
-                                  >
-                                    <span>{dateStr}</span>
-                                    <span className="text-[9px] font-black text-red-700 bg-white px-1 rounded border border-red-200">
-                                      {mealTag}
-                                    </span>
-                                    <span className={`text-[8px] uppercase px-1 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'}`}>
-                                      {isByAdmin ? 'A' : 'U'}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleQuickUnpause(item.mobile, [dateStr])}
-                                      title={`Unpause ${dateStr}`}
-                                      className="text-[#134E26] hover:text-emerald-700 cursor-pointer"
-                                    >
-                                      <X className="w-2.5 h-2.5" />
-                                    </button>
-                                  </span>
-                                );
-                              })}
                             </div>
                           )}
                         </div>
 
-                        {/* 4. PAST PLANS OR CANCELLATION DETAIL */}
-                        <div className="space-y-1 min-w-0">
+                        {/* 4. PAST PLANS + ACTIVE MEAL PAUSES OR CANCELLATION DETAILS */}
+                        <div className="flex-1 min-w-0 xl:px-4 xl:border-l xl:border-zinc-100 space-y-2">
                           <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                            {isCancelled ? 'Cancellation Details' : 'Past Plans'}
+                            {isCancelled ? 'Cancellation Details' : 'Past Plans & Meal Pauses'}
                           </div>
                           {isCancelled ? (
-                            <div className="text-[11px] space-y-0.5">
+                            <div className="text-xs space-y-1">
                               <div className="font-black text-red-800">
                                 {cancelRec
                                   ? `${cancelRec.daysCompleted}d completed • Refund Eligible: ₹${(cancelRec.refundableAmount ?? 0).toLocaleString('en-IN')}`
                                   : 'CANCELLED (No Refund Eligible)'}
                               </div>
                               {cancelRec?.tiffinBoxDeposit ? (
-                                <div className="text-[10px] font-bold text-[#134E26]">
+                                <div className="text-[11px] font-bold text-[#134E26]">
                                   Tiffin Deposit: ₹{cancelRec.tiffinBoxDeposit} (On box return)
                                 </div>
                               ) : null}
                               {cancelRec?.reason && (
-                                <div className="text-zinc-600 italic truncate" title={cancelRec.reason}>
+                                <div className="text-zinc-600 italic text-[11px] break-words leading-relaxed">
                                   “{cancelRec.reason}”
                                 </div>
                               )}
                             </div>
-                          ) : item.previousPlans && item.previousPlans.length > 0 ? (
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              {item.previousPlans.map((prev: any, pIdx: number) => (
-                                <React.Fragment key={pIdx}>
-                                  <div className="inline-flex items-center gap-1 text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-700 px-2 py-0.5 rounded-lg font-bold">
-                                    <span>{prev.name}</span>
-                                    <span className="text-[8.5px] uppercase tracking-wider bg-zinc-200 text-zinc-600 px-1 rounded font-black">
-                                      Past
-                                    </span>
-                                  </div>
-                                  {pIdx < item.previousPlans.length - 1 && (
-                                    <ArrowRight className="w-3 h-3 text-zinc-400 shrink-0" />
-                                  )}
-                                </React.Fragment>
-                              ))}
-                            </div>
-                          ) : item.isUpgraded ? (
-                            <span className="text-xs font-bold text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2 py-0.5 rounded-lg inline-block">
-                              Upgraded from Previous Plan
-                            </span>
                           ) : (
-                            <span className="text-xs text-zinc-400 italic">None (Direct Plan)</span>
+                            <div className="space-y-2">
+                              {item.previousPlans && item.previousPlans.length > 0 ? (
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {item.previousPlans.map((prev: any, pIdx: number) => (
+                                    <React.Fragment key={pIdx}>
+                                      <div className="inline-flex items-center gap-1 text-[11px] bg-zinc-100 border border-zinc-200 text-zinc-700 px-2.5 py-0.5 rounded-lg font-bold whitespace-nowrap">
+                                        <span>{prev.name}</span>
+                                        <span className="text-[8.5px] uppercase tracking-wider bg-zinc-200 text-zinc-600 px-1 rounded font-black">
+                                          Past
+                                        </span>
+                                      </div>
+                                      {pIdx < item.previousPlans.length - 1 && (
+                                        <ArrowRight className="w-3 h-3 text-zinc-400 shrink-0" />
+                                      )}
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              ) : item.isUpgraded ? (
+                                <span className="text-xs font-bold text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-lg inline-block">
+                                  Upgraded from Previous Plan
+                                </span>
+                              ) : (
+                                <span className="text-xs text-zinc-400 italic block">None (Direct Plan)</span>
+                              )}
+
+                              {hasActivePauses && (
+                                <div className="space-y-1.5 pt-0.5">
+                                  {pState.activePausedDates.map((dateStr) => {
+                                    const detail = pState.pausedDatesDetails?.find((d: any) => d.date === dateStr);
+                                    const isByAdmin = detail?.performedBy === 'admin';
+                                    const pMeals = getPausedMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
+                                    const activeLeft = getActiveMealsForDate(pState, dateStr, item.currentPlan.requestedMeals);
+                                    const mealTag = formatPausedMealsSummary(pMeals, dateStr, item.currentPlan.requestedMeals);
+                                    return (
+                                      <div
+                                        key={dateStr}
+                                        title={activeLeft.length > 0 ? `Remaining active: ${activeLeft.join(', ')}` : 'Full day paused'}
+                                        className="flex items-center justify-between gap-2 bg-[#EAF7EE]/85 border border-[#C9E7D2] text-[#102A18] px-2.5 py-1.5 rounded-xl text-[11px] font-bold"
+                                      >
+                                        <span className="font-mono font-black text-zinc-900 whitespace-nowrap shrink-0">
+                                          {dateStr}
+                                        </span>
+                                        <span className="text-[10px] font-black text-red-700 bg-white px-2 py-0.5 rounded-md border border-red-200 text-center leading-tight">
+                                          {mealTag}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5 shrink-0">
+                                          <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-black ${isByAdmin ? 'bg-amber-200 text-amber-900' : 'bg-[#D5EEDF] text-[#134E26]'}`}>
+                                            {isByAdmin ? 'A' : 'U'}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleQuickUnpause(item.mobile, [dateStr])}
+                                            title={`Unpause ${dateStr}`}
+                                            className="text-zinc-500 hover:text-red-600 cursor-pointer p-0.5"
+                                          >
+                                            <X className="w-3 h-3" />
+                                          </button>
+                                        </span>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
 
-                        {/* 5. ACTIONS UNDER CUSTOMER PLAN */}
-                        <div className="flex items-center gap-1.5 md:col-span-2 xl:col-span-1 flex-wrap xl:justify-end">
+                        {/* 5. VERTICAL ACTION RAIL UNDER CUSTOMER PLAN */}
+                        <div className="w-full xl:w-[138px] xl:pl-4 xl:border-l xl:border-zinc-100 shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap xl:flex xl:flex-col xl:justify-center gap-1.5 pt-3 border-t border-zinc-100 xl:border-t-0 xl:pt-0">
                           {!isCancelled && (
                             <button
                               type="button"
@@ -1927,7 +1947,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   assignedExecutiveName: assigned?.executiveName || null,
                                 });
                               }}
-                              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="w-full sm:w-auto xl:w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                               title="Assign or change delivery executive"
                             >
                               <Truck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -1938,7 +1958,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => setActivePlanDetailsModalCustomer(item)}
-                            className="bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            className="w-full sm:w-auto xl:w-full bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                             title="View comprehensive plan details"
                           >
                             <Eye className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
@@ -1960,7 +1980,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 });
                                 setShowAdminPauseModal(true);
                               }}
-                              className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="w-full sm:w-auto xl:w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                               title="Pause or unpause meals for this customer"
                             >
                               <PauseCircle className="w-3.5 h-3.5 text-[#B8E6C5] shrink-0" />
@@ -1972,7 +1992,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleQuickUnpause(item.mobile, pState.activePausedDates)}
-                              className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="w-full sm:w-auto xl:w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                               title="Unpause all dates"
                             >
                               <PlayCircle className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
@@ -1996,7 +2016,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 });
                                 setShowAdminCancelModal(true);
                               }}
-                              className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-2.5 py-2 rounded-xl transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="w-full sm:w-auto xl:w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-3 py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                               title="Cancel customer subscription"
                             >
                               <Ban className="w-3.5 h-3.5 text-red-600 shrink-0" />
@@ -2092,18 +2112,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         return (
                           <div
                             key={ce.id || idx}
-                            className={`p-4 rounded-2xl border transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs ${
+                            className={`p-4 rounded-2xl border transition-all grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-start text-xs ${
                               isReact ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'
                             }`}
                           >
-                            <div className="space-y-1 min-w-[200px]">
-                              <div className="flex items-center gap-2">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${
                                   isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                                 }`}>
                                   {ce.actionType.replace(/_/g, ' ')}
                                 </span>
-                                <span className="text-[10px] text-zinc-400 font-mono">
+                                <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap">
                                   {new Date(ce.createdAt).toLocaleString('en-IN', {
                                     day: 'numeric',
                                     month: 'short',
@@ -2113,27 +2133,27 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   })}
                                 </span>
                               </div>
-                              <div className="font-bold text-zinc-900">
-                                {ce.customerName} <span className="text-zinc-400 font-mono text-[11px]">(+91 {ce.customerMobile})</span>
+                              <div className="font-bold text-zinc-900 break-words">
+                                {ce.customerName} <span className="text-zinc-400 font-mono text-[11px] whitespace-nowrap">(+91 {ce.customerMobile})</span>
                               </div>
                             </div>
 
-                            <div className="min-w-[180px] space-y-0.5">
+                            <div className="min-w-0 space-y-0.5">
                               <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Refund / 5-Day Status</div>
-                              <div className={`font-black ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
+                              <div className={`font-black break-words ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
                                 {ce.daysCompleted}d completed • {ce.hasCrossedFiveDays ? `Non-Refundable (₹${ce.nonRefundableAmount})` : 'Within 5-day window'}
                               </div>
                             </div>
 
-                            <div className="min-w-[170px] space-y-0.5">
+                            <div className="min-w-0 space-y-0.5">
                               <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
                               <div className="flex items-center gap-1.5 font-bold">
-                                <span className={`w-2.5 h-2.5 rounded-full ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
-                                <span>{ce.performerName}</span>
+                                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
+                                <span className="break-words">{ce.performerName}</span>
                               </div>
                             </div>
 
-                            <div className="flex-1 lg:max-w-xs text-zinc-600 italic text-[11px]">
+                            <div className="min-w-0 text-zinc-600 italic text-[11px] break-words">
                               {ce.reason ? `“${ce.reason}”` : 'No reason specified'}
                             </div>
                           </div>
@@ -2146,14 +2166,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       return (
                         <div
                           key={evt.id || idx}
-                          className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                          className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 items-start text-xs"
                         >
-                          <div className="space-y-1 min-w-[200px]">
-                            <div className="flex items-center gap-2">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'}`}>
                                 {evt.actionType.replace(/_/g, ' ')}
                               </span>
-                              <span className="text-[10px] text-zinc-400 font-mono">
+                              <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap">
                                 {new Date(evt.createdAt).toLocaleString('en-IN', {
                                   day: 'numeric',
                                   month: 'short',
@@ -2163,38 +2183,38 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 })}
                               </span>
                             </div>
-                            <div className="font-bold text-zinc-900">
-                              {evt.customerName} <span className="text-zinc-400 font-mono text-[11px]">(+91 {evt.customerMobile})</span>
+                            <div className="font-bold text-zinc-900 break-words">
+                              {evt.customerName} <span className="text-zinc-400 font-mono text-[11px] whitespace-nowrap">(+91 {evt.customerMobile})</span>
                             </div>
                           </div>
 
-                          <div className="min-w-[180px] space-y-0.5">
+                          <div className="min-w-0 space-y-0.5">
                             <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
                               {isResume ? 'Resumed Meals' : 'Paused Meals'}
                             </div>
-                            <div className="font-mono text-[#102A18] font-bold">
+                            <div className="font-mono text-[#102A18] font-bold break-words">
                               {evt.mealsSummary || (evt.pausedDates || []).join(', ')}
                             </div>
                           </div>
 
-                          <div className="min-w-[170px] space-y-0.5">
+                          <div className="min-w-0 space-y-0.5">
                             <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
                             <div className="flex items-center gap-1.5 font-bold">
-                              <span className={`w-2.5 h-2.5 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#134E26]'}`} />
+                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#134E26]'}`} />
                               <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
                                 {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
                               </span>
                             </div>
                           </div>
 
-                          <div className="min-w-[180px] space-y-0.5">
+                          <div className="min-w-0 space-y-0.5">
                             <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
-                            <div className="font-mono text-zinc-700 font-bold">
+                            <div className="font-mono text-zinc-700 font-bold break-words">
                               {evt.previousEndDate} ➔ <span className="text-[#102A18] font-black">{evt.revisedEndDate}</span>
                             </div>
                           </div>
 
-                          <div className="flex-1 lg:max-w-xs text-zinc-600 italic text-[11px]">
+                          <div className="min-w-0 text-zinc-600 italic text-[11px] break-words">
                             {evt.reason ? `"${evt.reason}"` : <span className="text-zinc-300">No reason specified</span>}
                           </div>
                         </div>
@@ -2858,12 +2878,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'delivered')}
                                       title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${isDelivered
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
                                         ? 'bg-emerald-600 text-white ring-2 ring-emerald-300'
                                         : 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
                                         }`}
                                     >
-                                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                      <Check className="w-3.5 h-3.5 stroke-[3] shrink-0" />
                                       <span>Delivered</span>
                                     </button>
 
@@ -2871,12 +2891,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
                                       title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${isOutForDelivery
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
                                         ? 'bg-[#134E26] text-white ring-2 ring-[#B8E6C5]'
                                         : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
                                         }`}
                                     >
-                                      <Truck className="w-3.5 h-3.5" />
+                                      <Truck className="w-3.5 h-3.5 shrink-0" />
                                       <span>Out</span>
                                     </button>
 
@@ -2887,12 +2907,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                         setIssueReasonInput(log.issueReason || '');
                                       }}
                                       title="Report Delivery Issue"
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${isNotReceived
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
                                         ? 'bg-red-600 text-white'
                                         : 'bg-white hover:bg-red-100 text-red-800 border border-red-200'
                                         }`}
                                     >
-                                      <AlertTriangle className="w-3.5 h-3.5" />
+                                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                                       <span>Not Delivered</span>
                                     </button>
 
@@ -2900,12 +2920,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'paused', 'Order paused or canceled by customer/admin')}
                                       title={log.status === 'paused' ? "Active (Click again to revert back to Pending)" : "Mark as Canceled"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${log.status === 'paused'
+                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${log.status === 'paused'
                                         ? 'bg-zinc-800 text-white'
                                         : 'bg-white hover:bg-zinc-200 text-zinc-700 border border-zinc-200'
                                         }`}
                                     >
-                                      <Ban className="w-3.5 h-3.5" />
+                                      <Ban className="w-3.5 h-3.5 shrink-0" />
                                       <span>Canceled</span>
                                     </button>
 
