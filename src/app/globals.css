@@ -1,26 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  /* Stuvvy Botanical Minimalist Palette (Forest Green + Warm Cream + Harvest Orange) */
-  --bg-main: #FAF8F4;
+  /* Stuvvy Official Brand Design System */
+  --brand-forest: #183B2B;
+  --brand-forest-hover: #214F3A;
+  --brand-gold: #C69A45;
+  --bg-main: #F7F3E9;
+  --bg-secondary: #EFE8D8;
   --bg-card: #FFFFFF;
-  --bg-sidebar: #134E26;
-  --bg-sidebar-hover: #1B6032;
-  --text-primary: #181A18;
-  --text-secondary: #6B726C;
-  --border-hairline: #EAE6DF;
-  --brand-forest: #134E26;
-  --brand-primary: #EA7317;
-  --brand-hover: #D4630E;
-  --brand-light: #FFF4E6;
-  --brand-border: #FADCB9;
-  --accent-emerald: #1E8E3E;
-  --accent-amber: #EA7317;
+  --bg-sidebar: #183B2B;
+  --bg-sidebar-hover: #214F3A;
+  --brand-terracotta: #873F2B;
+  --text-primary: #252820;
+  --text-secondary: #777B70;
+  --border-hairline: #E3DAC8;
 
-  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-  --font-editorial: var(--font-fraunces), Georgia, serif;
-  --font-ostrich: var(--font-fraunces), Georgia, serif;
+  /* Typography System */
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-dm-serif), Georgia, 'Times New Roman', serif;
+  --font-editorial: var(--font-dm-serif), Georgia, serif;
+  --font-ostrich: var(--font-dm-serif), Georgia, serif;
 }
 
 /* Editorial Display Classes */
@@ -29,7 +28,7 @@
 .font-ostrich-black,
 .font-ostrich-heavy,
 .font-ostrich-bold {
-  font-family: var(--font-fraunces), Georgia, serif !important;
+  font-family: var(--font-heading) !important;
   letter-spacing: -0.015em;
   text-transform: none;
 }
@@ -43,37 +42,50 @@ html {
 
 body {
   overflow-x: clip;
-  background-color: #FAF8F4;
+  background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
+  font-size: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.heading-hero {
+  font-size: clamp(2rem, 1.45rem + 2.4vw, 3.35rem);
+  line-height: 1.1;
+}
+
+.heading-section {
+  font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  line-height: 1.18;
 }
 
 /* Crisp Minimalist Bento Surfaces */
 .glass-card,
 .stuvvy-card {
-  background: #FFFFFF;
-  border: 1px solid #EAE6DF;
-  box-shadow: 0 2px 10px rgba(19, 78, 38, 0.03);
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 2px 12px rgba(24, 59, 43, 0.04);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
 .glass-card:hover,
 .stuvvy-card:hover {
-  box-shadow: 0 6px 20px rgba(19, 78, 38, 0.06);
+  box-shadow: 0 8px 24px rgba(24, 59, 43, 0.08);
 }
 
 .glass-card-dark {
-  background: #134E26;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 30px rgba(19, 78, 38, 0.16);
+  background: var(--brand-forest);
+  border: 1px solid rgba(198, 154, 69, 0.28);
+  box-shadow: 0 12px 30px rgba(24, 59, 43, 0.18);
 }
 
 /* Dynamic Glowing Ambient Light */

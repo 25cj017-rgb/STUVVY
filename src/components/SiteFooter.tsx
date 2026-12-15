@@ -11,13 +11,13 @@ interface SiteFooterProps {
 
 export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
   return (
-    <footer className="w-full bg-[#103D1E] text-[#EAF7EE] border-t border-[#1E6033] select-text">
+    <footer className="w-full bg-[#183B2B] text-[#F7F3E9] border-t border-[#C69A45]/30 select-text">
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${compact ? 'py-8' : 'py-12 sm:py-14'}`}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-white/15 text-left">
           {/* BRAND SUMMARY & FSSAI */}
           <div className="lg:col-span-4 space-y-3">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 border border-white/20">
+              <div className="w-9 h-9 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 border border-[#C69A45]/60">
                 <img
                   src="/STUVVY-LOGO.jpeg"
                   alt="Stuvvy Logo"
@@ -25,21 +25,21 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 />
               </div>
               <div>
-                <div className="font-heading text-xl font-black text-white leading-none">
+                <div className="font-heading text-xl font-bold text-white leading-none">
                   {STUVVY_CORPORATE.displayName}
                 </div>
-                <div className="text-[11px] font-semibold text-[#BBE0C6] mt-0.5">
-                  {STUVVY_CORPORATE.tagline}
+                <div className="text-[11px] font-semibold text-[#C69A45] mt-0.5">
+                  Sit back and relax, let Stuvvy serve you.
                 </div>
               </div>
             </Link>
 
-            <p className="text-xs text-[#CBE6D3] leading-relaxed max-w-sm">
+            <p className="text-xs text-[#EFE8D8]/85 leading-relaxed max-w-sm">
               Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu.
             </p>
 
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#EAF7EE]">
-              <ShieldCheck className="w-4 h-4 text-[#F8C25C] shrink-0" />
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/30 rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#F7F3E9]">
+              <ShieldCheck className="w-4 h-4 text-[#C69A45] shrink-0" />
               <span>FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
             </div>
           </div>

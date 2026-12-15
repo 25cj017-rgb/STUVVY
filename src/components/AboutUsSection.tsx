@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Link from 'next/link';
@@ -20,9 +20,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   return (
     <div className="space-y-8 text-left">
       {/* HERO / BRAND IDENTITY CARD */}
-      <section className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+      <section className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 bg-[#EAF7EE] border border-[#C9E7D2] text-[#134E26] px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 bg-[#EFE8D8] border border-[#D8C79D] text-[#183B2B] px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider">
             <Calendar className="w-3.5 h-3.5" />
             <span>Established {STUVVY_CORPORATE.foundedDate} • {STUVVY_CORPORATE.headquarters}</span>
           </div>
@@ -31,7 +31,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             {STUVVY_CORPORATE.brandName}
           </h1>
 
-          <p className="text-lg sm:text-xl font-bold text-[#134E26] font-heading">
+          <p className="text-lg sm:text-xl font-bold text-[#183B2B] font-heading">
             {STUVVY_CORPORATE.tagline}
           </p>
 
@@ -44,7 +44,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <button
                 type="button"
                 onClick={onNavigateTeam}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white text-xs font-black transition-all cursor-pointer shadow-xs"
               >
                 <Users className="w-4 h-4" />
                 <span>Meet Our Founding Team</span>
@@ -53,7 +53,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             ) : (
               <Link
                 href="/our-team"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black transition-all shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white text-xs font-black transition-all shadow-xs"
               >
                 <Users className="w-4 h-4" />
                 <span>Meet Our Founding Team</span>
@@ -65,17 +65,17 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <button
                 type="button"
                 onClick={onNavigateContact}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAF8F4] hover:bg-[#F3EFE6] text-zinc-900 border border-[#EAE6DF] text-xs font-black transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] text-zinc-900 border border-[#E3DAC8] text-xs font-black transition-all cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-[#134E26]" />
+                <Phone className="w-4 h-4 text-[#183B2B]" />
                 <span>Contact Us</span>
               </button>
             ) : (
               <Link
                 href="/contact-us"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAF8F4] hover:bg-[#F3EFE6] text-zinc-900 border border-[#EAE6DF] text-xs font-black transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] text-zinc-900 border border-[#E3DAC8] text-xs font-black transition-all"
               >
-                <Phone className="w-4 h-4 text-[#134E26]" />
+                <Phone className="w-4 h-4 text-[#183B2B]" />
                 <span>Contact Us</span>
               </Link>
             )}
@@ -85,7 +85,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
       {/* OUR BEGINNING & OUR FOOD CULTURE */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-[#FFF4E6] text-[#EA7317] border border-[#FADCB9] flex items-center justify-center shrink-0">
               <Heart className="w-5 h-5" />
@@ -106,15 +106,15 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             <p>
               We wanted to create something different from conventional hotels and restaurants. Our focus has always been simple: bringing the taste, comfort and warmth of traditional home cooking to people living busy modern lifestyles.
             </p>
-            <p className="font-bold text-[#134E26]">
+            <p className="font-bold text-[#183B2B]">
               Stuvvy officially launched on {STUVVY_CORPORATE.foundedDate} in Coimbatore, Tamil Nadu.
             </p>
           </div>
         </div>
 
-        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EFE8D8] text-[#183B2B] border border-[#D8C79D] flex items-center justify-center shrink-0">
               <Utensils className="w-5 h-5" />
             </div>
             <div>
@@ -138,7 +138,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       </section>
 
       {/* OUR PHILOSOPHY */}
-      <section className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-2xs space-y-5">
+      <section className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-2xs space-y-5">
         <div className="space-y-1">
           <span className="text-[10px] font-black uppercase tracking-wider text-[#EA7317] block">
             Healthy Everyday Eating
@@ -163,9 +163,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           ].map((item) => (
             <div
               key={item}
-              className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] flex items-start gap-2.5 text-xs font-bold text-zinc-800"
+              className="p-3.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] flex items-start gap-2.5 text-xs font-bold text-zinc-800"
             >
-              <CheckCircle2 className="w-4 h-4 text-[#134E26] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#183B2B] shrink-0 mt-0.5" />
               <span>{item}</span>
             </div>
           ))}
@@ -174,9 +174,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
       {/* OUR PRESENCE & EXPANSION VISION */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EFE8D8] text-[#183B2B] border border-[#D8C79D] flex items-center justify-center shrink-0">
               <MapPin className="w-5 h-5" />
             </div>
             <div>
@@ -193,16 +193,16 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             {STUVVY_CORPORATE.serviceAreas.map((area) => (
               <div
                 key={area}
-                className="px-3.5 py-2.5 rounded-xl bg-[#EAF7EE]/70 border border-[#C9E7D2] text-xs font-extrabold text-[#102A18] flex items-center gap-2"
+                className="px-3.5 py-2.5 rounded-xl bg-[#EFE8D8]/70 border border-[#D8C79D] text-xs font-extrabold text-[#102A18] flex items-center gap-2"
               >
-                <span className="w-2 h-2 rounded-full bg-[#134E26] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[#183B2B] shrink-0" />
                 <span>{area}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5" />
@@ -221,7 +221,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             {STUVVY_CORPORATE.expansionPlans.map((plan) => (
               <li
                 key={plan}
-                className="px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-xs font-bold text-zinc-800 flex items-center gap-2.5"
+                className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-800 flex items-center gap-2.5"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#EA7317] shrink-0" />
                 <span>{plan}</span>
@@ -232,7 +232,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       </section>
 
       {/* DEDICATED FOOD SAFETY REGISTRATION */}
-      <section className="bg-[#134E26] text-white rounded-3xl p-6 sm:p-8 shadow-md">
+      <section className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-8 shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">

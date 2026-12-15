@@ -40,7 +40,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full justify-between bg-[#134E26] text-white relative overflow-hidden">
+    <div className="flex flex-col h-full justify-between bg-[#183B2B] text-white relative overflow-hidden">
       {/* Subtle botanical leaf accent pattern at bottom */}
       <svg
         viewBox="0 0 220 180"
@@ -158,7 +158,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF8F4] text-[#181A18]">
+    <div className="min-h-screen w-full bg-[#F7F3E9] text-[#252820]">
       {/* DESKTOP FIXED FULL-HEIGHT FOREST-GREEN SIDEBAR */}
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 xl:w-64 h-screen shadow-md z-40">
         {renderSidebarContent(false)}
@@ -178,10 +178,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       )}
 
       {/* RIGHT CONTENT CANVAS OFFSET BY FIXED SIDEBAR WIDTH */}
-      <div className="min-h-screen w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#FAF8F4]">
+      <div className="min-h-screen w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F7F3E9]">
         {/* CLEAN TOP BAR */}
         {(headerTitle || topRightActions) && (
-          <header className="sticky top-0 z-20 bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#EAE6DF] px-4 sm:px-6 lg:px-8 py-3">
+          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-4 sm:px-6 lg:px-8 py-3">
             <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <button

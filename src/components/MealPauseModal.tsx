@@ -448,7 +448,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
       const pendingPauseMeals = pendingPauseByDate[curStr] || [];
       const pendingResumeMeals = pendingResumeByDate[curStr] || [];
 
-      const isSelectable = !isPast && isInSubscription && scheduledMeals.length > 0;
+      // Enable pausing for all today & upcoming scheduled dates (not disabled past original end date)
+      const isSelectable = !isPast && cur.getTime() >= startDate.getTime() && scheduledMeals.length > 0;
 
       days.push({
         dayNum: d,
@@ -700,7 +701,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   bgClasses = 'bg-amber-100 text-amber-950 border-2 border-amber-400 hover:border-emerald-500 font-black cursor-pointer';
                 } else if (cell.isPartiallyPaused) {
                   bgClasses = 'bg-amber-50 text-zinc-900 border-2 border-amber-300 hover:border-[#134E26] font-bold cursor-pointer';
-                } else if (cell.isPast || !cell.isInSubscription || cell.scheduledMeals.length === 0) {
+                } else if (!cell.isSelectable) {
                   bgClasses = 'bg-zinc-100/50 text-zinc-300 border border-zinc-200/40 cursor-not-allowed opacity-50';
                 }
 

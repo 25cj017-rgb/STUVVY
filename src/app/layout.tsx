@@ -1,30 +1,25 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Outfit, Fraunces } from "next/font/google";
+import { DM_Serif_Display, Manrope } from "next/font/google";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+const dmSerifDisplay = DM_Serif_Display({
+  variable: "--font-dm-serif",
   subsets: ["latin"],
   display: "swap",
+  weight: ["400"],
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://stuvvy.in'),
-  title: "Stuvvy • A Taste of Home, A Habit of Healthy Living (stuvvy.in)",
-  description: "Fresh, healthy, traditional South Indian home-style meals and daily/monthly meal subscriptions delivered across Coimbatore, Tamil Nadu.",
+  title: "Stuvvy • Sit back and relax, let Stuvvy serve you. (stuvvy.in)",
+  description: "Discover thoughtfully prepared everyday South Indian home-style meals and convenient meal subscriptions in Coimbatore, Tamil Nadu.",
   keywords: [
     "Stuvvy",
     "stuvvy.in",
@@ -36,8 +31,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Stuvvy" }],
   openGraph: {
-    title: "Stuvvy • A Taste of Home, A Habit of Healthy Living",
-    description: "Healthy, traditional South Indian home-style meals delivered daily in Coimbatore, Tamil Nadu.",
+    title: "Stuvvy • Healthy Eating. The Taste of Home.",
+    description: "Sit back and relax, let Stuvvy serve you. Traditional home-style meals delivered daily in Coimbatore, Tamil Nadu.",
     url: "https://stuvvy.in",
     siteName: "Stuvvy",
     images: [
@@ -64,8 +59,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${fraunces.variable} ${outfit.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans text-gray-900 bg-slate-900">{children}</body>
+    <html lang="en" className={`${manrope.variable} ${dmSerifDisplay.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col font-sans bg-[#F7F3E9] text-[#252820]">{children}</body>
     </html>
   );
 }

@@ -1,8 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, ShieldCheck, Copy, Check, Wifi, RotateCcw, Star, Phone } from 'lucide-react';
-import { parseDateFlexible } from '../utils/subscriptionUtils';
+import {
+  CheckCircle2,
+  ShieldCheck,
+  Copy,
+  Check,
+  RotateCcw,
+  Star,
+  Phone,
+  Ban,
+  Sparkles,
+} from 'lucide-react';
+import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
+import type { LoyaltyRewardClaim } from '../lib/loyaltyStorage';
 
 interface StuvvyCardProps {
   fullName: string;
@@ -10,25 +21,10 @@ interface StuvvyCardProps {
   planName: string;
   startDateStr: string;
   endDateStr: string;
-  status: 'Active' | 'Upcoming' | 'Expired';
-  location?: string;
-  avatarUrl?: string;
+  status: 'Active' | 'Upcoming' | 'Expired' | 'Cancelled';
   subscriberId?: string;
-  consecutiveMonths?: number;
-  paidAmount?: number | string;
-  has7999Offer?: boolean;
-}
-
-/**
- * Formats a date into ATM Month & Year representation (e.g. "NOV '26")
- */
-function formatAtmMonthYear(dateInput?: string | Date): string {
-  if (!dateInput) return '11/26';
-  const d = parseDateFlexible(dateInput);
-  const y = String(d.getFullYear() || 2026).slice(-2);
-  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const monthName = months[d.getMonth()] || 'NOV';
-  return `${monthName} '${y}`;
+  loyalty?: LoyaltyCalculationResult | null;
+  claims?: LoyaltyRewardClaim[];
 }
 
 export const StuvvyCard: React.FC<StuvvyCardProps> = ({
@@ -39,17 +35,23 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
   endDateStr,
   status,
   subscriberId,
-  consecutiveMonths = 1,
-  paidAmount,
-  has7999Offer
+  loyalty,
+  claims = [],
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
-  const last4 = mobileNumber ? mobileNumber.replace(/\D/g, '').slice(-4) : '6064';
-  const displayId = subscriberId || `STV-2026-${last4}`;
 
-  const validFromStr = formatAtmMonthYear(startDateStr);
-  const validThruStr = formatAtmMonthYear(endDateStr);
+  const digits = mobileNumber ? mobileNumber.replace(/\D/g, '').slice(-10) : '';
+  const last4 = digits.slice(-4) || '0000';
+  const displayId = subscriberId || `STV-2026-${last4}`;
+  const kitchenPassId = `KTP-${last4}`;
+
+  const totalStars = 12;
+  const earnedStars = loyalty ? loyalty.totalStarsEarned : 0;
+  const consecutiveMonthly = loyalty ? loyalty.consecutiveMonthlyPeriods : 0;
+  const isMonthly = loyalty ? loyalty.currentPlanIsMonthly : (planName || '').toLowerCase().includes('month');
+  const latestClaim = claims[0] || null;
+  const isEligiblePass = Boolean(loyalty?.isEligibleForFourthMonthReward);
 
   const handleCopyId = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -60,205 +62,197 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
     }
   };
 
-  const handleCardClick = () => {
-    setIsFlipped(prev => !prev);
+  const handleFlip = () => {
+    setIsFlipped((prev) => !prev);
   };
 
-  // STRICT USER RULE: MUST NOT mark any stars UNLESS the user has paid that ₹7,999 offer!
-  const isPaid7999 =
-    has7999Offer === true ||
-    (typeof paidAmount === 'number' && paidAmount === 7999) ||
-    (typeof paidAmount === 'string' && paidAmount.replace(/\D/g, '').includes('7999')) ||
-    (
-      ((planName || '').toLowerCase().includes('3+1') || (planName || '').toLowerCase().includes('3plus1')) &&
-      (paidAmount === undefined || String(paidAmount).replace(/\D/g, '').includes('7999') || String(paidAmount) === '')
-    );
-
-  // 12 Stars definitions: Strictly 0 stars if not the ₹7,999 offer!
-  const totalStars = 12;
-  const earnedStars = isPaid7999 ? Math.max(1, Math.min(12, consecutiveMonths)) : 0;
-  const is3Plus1 = isPaid7999;
+  const passStatusText = latestClaim
+    ? latestClaim.status === 'redeemed'
+      ? `Redeemed (${latestClaim.claimId})`
+      : latestClaim.status === 'expired'
+      ? `Expired (${latestClaim.claimId})`
+      : latestClaim.verifiedByAdmin
+      ? `Claimed & Verified (${latestClaim.claimId})`
+      : `Claimed (${latestClaim.claimId})`
+    : isEligiblePass
+    ? 'Eligible — Claim Available'
+    : isMonthly
+    ? `${Math.min(consecutiveMonthly, 3)}/3 Months Completed`
+    : 'Monthly Plans Only';
 
   return (
     <div id="stuvvy-card-section" className="w-full flex flex-col items-center justify-center py-2 select-none">
-
-      {/* ========================================================================= */}
-      {/* 3D PERSPECTIVE WRAPPER (ATM PROPORTIONS 1.586 : 1)                        */}
-      {/* ========================================================================= */}
+      {/* 3D PERSPECTIVE CONTAINER (IDENTICAL FIXED HEIGHT ON BOTH SIDES) */}
       <div
-        className="w-full max-w-[340px] sm:max-w-[360px] aspect-[1.586/1] relative cursor-pointer group"
-        style={{ perspective: '1200px' }}
-        onClick={handleCardClick}
-        title="Click to flip between Front & Back"
+        className="w-full max-w-[440px] h-[276px] sm:h-[292px] relative cursor-pointer"
+        style={{ perspective: '1400px' }}
+        onClick={handleFlip}
+        role="button"
+        tabIndex={0}
+        aria-label={isFlipped ? 'Flip subscriber card to front' : 'Flip subscriber card to back'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleFlip();
+          }
+        }}
       >
         <div
-          className="w-full h-full relative transition-transform duration-700 ease-in-out"
+          className="w-full h-full relative transition-transform duration-700 ease-out"
           style={{
             transformStyle: 'preserve-3d',
-            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+            WebkitTransformStyle: 'preserve-3d',
+            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
           }}
         >
-
-          {/* ===================================================================== */}
-          {/* FRONT SIDE OF STUVVY ATM CARD                                         */}
-          {/* ===================================================================== */}
+          {/* =============================================================== */}
+          {/* FRONT SIDE (ISOLATED TRANSFORM LAYER, NO OVERFLOW ON SELF)      */}
+          {/* =============================================================== */}
           <div
-            className="w-full h-full absolute inset-0 rounded-[20px] p-4 sm:p-4.5 text-zinc-900 overflow-hidden border shadow-md flex flex-col justify-between"
+            aria-hidden={isFlipped}
+            className="absolute inset-0 w-full h-full"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF5FF 45%, #F3E8FF 100%)',
-              borderColor: '#E9D5FF',
-              boxShadow: '0 10px 25px -5px rgba(124, 58, 237, 0.15), 0 4px 10px -2px rgba(0, 0, 0, 0.04)'
+              transform: 'rotateY(0deg) translateZ(1px)',
+              pointerEvents: isFlipped ? 'none' : 'auto',
             }}
           >
-            {/* Subtle pearl shimmer */}
-            <div
-              className="absolute -top-12 -right-12 w-40 h-40 rounded-full pointer-events-none opacity-40 blur-xl"
-              style={{ background: 'radial-gradient(circle, #DDD6FE 0%, transparent 70%)' }}
-            />
-
-            {/* TOP ROW: LOGO, WAVE, STATUS */}
-            <div className="flex items-center justify-between gap-2 relative z-10">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-purple-900 text-white flex items-center justify-center font-black text-sm shadow-xs">
-                  S
-                </div>
-                <div>
-                  <div className="flex items-center gap-1">
-                    <span className="font-heading text-xl font-black tracking-tight text-purple-950 leading-none">
-                      STUVVY
-                    </span>
-                    <span className="font-sans text-[9px] font-bold tracking-wider bg-purple-100 text-purple-900 px-1.5 py-0.2 rounded border border-purple-200">
-                      PASS
-                    </span>
+            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#183B2B] text-white border border-[#C69A45]/60 shadow-xl p-4 sm:p-5 flex flex-col justify-between">
+              {/* TOP BRAND ROW */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-0.5 shrink-0 border border-[#C69A45]/70 overflow-hidden">
+                    <img
+                      src="/STUVVY-LOGO.jpeg"
+                      alt="Stuvvy"
+                      className="w-full h-full object-cover rounded-lg"
+                    />
                   </div>
-                  <p className="text-[8px] text-zinc-400 font-medium">Authentic Homely Meals</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <Wifi className="w-3.5 h-3.5 text-purple-600 rotate-90" />
-                <span className="bg-white/90 text-[8.5px] font-black uppercase tracking-wider text-purple-900 px-2 py-0.5 rounded-full border border-purple-200 shadow-2xs flex items-center gap-0.5">
-                  <CheckCircle2 className="w-2.5 h-2.5 text-purple-600" />
-                  <span>{status === 'Active' ? 'ACTIVE' : status.toUpperCase()}</span>
-                </span>
-              </div>
-            </div>
-
-            {/* MIDDLE ROW: GOLD SMART CHIP & PLAN */}
-            <div className="flex items-center justify-between gap-2 relative z-10 my-auto py-1">
-              <div className="w-10 h-7 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-400 p-0.5 shadow-2xs border border-amber-400/80 flex items-center justify-center">
-                <div className="w-full h-full border border-amber-700/30 rounded flex items-center justify-center text-[7px] font-mono font-bold text-amber-950 tracking-wider opacity-80">
-                  CHIP
-                </div>
-              </div>
-
-              <div className="text-right">
-                <div className="font-sans text-[9px] font-bold tracking-wider text-zinc-400">PLAN OPTED</div>
-                <div className="text-xs font-black text-purple-950 leading-tight">{planName}</div>
-                {is3Plus1 && (
-                  <div className="text-[7.5px] font-mono font-black text-zinc-900 bg-white px-1.5 py-0.5 rounded border border-purple-200 mt-0.5 inline-block uppercase">
-                    3 MO PAID • 4TH MO FREE
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* CARDHOLDER & VALIDITY ROW */}
-            <div className="relative z-10 pt-1 border-t border-purple-100/80 space-y-1">
-              <div className="flex items-end justify-between gap-2">
-                <div className="flex-1 min-w-0 pr-2 text-left">
-                  <div className="font-sans text-[8.5px] font-bold text-zinc-400 tracking-wider">
-                    CARDHOLDER
-                  </div>
-                  <div className="text-xs sm:text-sm font-black text-zinc-900 font-heading tracking-wide truncate">
-                    {fullName}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0 text-right">
-                  <div>
-                    <div className="font-sans text-[8px] font-bold text-zinc-400 tracking-wider">
-                      VALID FRM
+                  <div className="min-w-0 text-left">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-heading text-base sm:text-lg font-bold tracking-tight text-white leading-none">
+                        STUVVY
+                      </span>
+                      <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C69A45] text-[#183B2B] whitespace-nowrap shrink-0">
+                        Kitchen Pass
+                      </span>
                     </div>
-                    <div className="font-sans text-xs font-black text-purple-950 font-mono">
-                      {validFromStr}
-                    </div>
+                    <p className="text-[9px] sm:text-[10px] text-[#EFE8D8]/90 mt-0.5 leading-tight whitespace-nowrap">
+                      Sit back and relax, let Stuvvy serve you.
+                    </p>
                   </div>
+                </div>
 
-                  <div>
-                    <div className="font-sans text-[8px] font-bold text-zinc-400 tracking-wider">
-                      VALID THRU
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span
+                    className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                      status === 'Cancelled'
+                        ? 'bg-red-600 text-white'
+                        : status === 'Active'
+                        ? 'bg-[#C69A45] text-[#183B2B]'
+                        : 'bg-white/15 text-[#F7F3E9]'
+                    }`}
+                  >
+                    {status === 'Cancelled' ? (
+                      <Ban className="w-2.5 h-2.5" />
+                    ) : (
+                      <CheckCircle2 className="w-2.5 h-2.5" />
+                    )}
+                    <span>{status.toUpperCase()}</span>
+                  </span>
+                  <span className="text-[9px] text-[#C69A45] font-bold inline-flex items-center gap-1">
+                    <ShieldCheck className="w-2.5 h-2.5" />
+                    <span>Member Verified</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* MIDDLE PLAN & PASS ROW */}
+              <div className="grid grid-cols-2 gap-3 bg-white/10 border border-white/15 rounded-2xl p-3 text-left">
+                <div className="min-w-0">
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                    Subscription Plan
+                  </div>
+                  <div className="text-sm font-black text-white truncate mt-0.5">
+                    {planName}
+                  </div>
+                </div>
+                <div className="min-w-0 text-right">
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                    Kitchen Pass ID
+                  </div>
+                  <div className="text-sm font-mono font-black text-[#C69A45] mt-0.5">
+                    {kitchenPassId}
+                  </div>
+                </div>
+              </div>
+
+              {/* BOTTOM MEMBER, VALIDITY & MEMBERSHIP ID */}
+              <div className="space-y-2 border-t border-white/15 pt-2.5">
+                <div className="flex items-end justify-between gap-3">
+                  <div className="min-w-0 text-left">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                      Customer Name
                     </div>
-                    <div className="font-sans text-xs font-black text-purple-950 font-mono">
-                      {validThruStr}
+                    <div className="text-sm sm:text-base font-black text-white truncate">
+                      {fullName}
                     </div>
                   </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                      Validity Dates
+                    </div>
+                    <div className="text-[11px] font-mono font-bold text-[#F7F3E9]">
+                      {startDateStr} — {endDateStr}
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              {/* BOTTOM MONOSPACE ATM CARD ID */}
-              <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400 pt-0.5">
-                <span>STV •••• •••• {last4}</span>
-                <button
-                  type="button"
-                  onClick={handleCopyId}
-                  className="font-bold text-purple-800 hover:text-purple-950 flex items-center gap-1 cursor-pointer transition-colors"
-                  title="Click to copy subscriber ID"
-                >
-                  <span>{displayId}</span>
-                  {copied ? <Check className="w-2.5 h-2.5 text-emerald-600" /> : <Copy className="w-2.5 h-2.5 text-purple-600" />}
-                </button>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#EFE8D8]/80">
+                  <span>MEMBERSHIP ID</span>
+                  <button
+                    type="button"
+                    onClick={handleCopyId}
+                    className="inline-flex items-center gap-1 font-bold text-[#C69A45] hover:text-white transition-colors cursor-pointer"
+                  >
+                    <span>{displayId}</span>
+                    {copied ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* ===================================================================== */}
-          {/* BACK SIDE OF STUVVY ATM CARD (MERGED 12 STARS, NO WALL OF TEXT)        */}
-          {/* ===================================================================== */}
+          {/* =============================================================== */}
+          {/* BACK SIDE (ROTATED 180DEG, ISOLATED OPAGUE CONTAINER)           */}
+          {/* =============================================================== */}
           <div
-            className="w-full h-full absolute inset-0 rounded-[20px] p-3 sm:p-3.5 text-zinc-900 overflow-hidden border shadow-md flex flex-col justify-between"
+            aria-hidden={!isFlipped}
+            className="absolute inset-0 w-full h-full"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              transform: 'rotateY(180deg)',
-              background: 'linear-gradient(135deg, #FAF5FF 0%, #F5EEFD 50%, #EDE9FE 100%)',
-              borderColor: '#DDD6FE',
-              boxShadow: '0 10px 25px -5px rgba(124, 58, 237, 0.15), 0 4px 10px -2px rgba(0, 0, 0, 0.04)'
+              transform: 'rotateY(180deg) translateZ(1px)',
+              pointerEvents: isFlipped ? 'auto' : 'none',
             }}
           >
-            {/* 1. TOP MAGNETIC STRIPE */}
-            <div className="-mx-4 -mt-3.5 h-7 bg-zinc-950 w-[calc(100%+32px)] flex items-center px-4">
-              <div className="h-0.5 w-full bg-zinc-800/80 rounded" />
-            </div>
-
-            {/* 2. SIGNATURE STRIP & SECURITY INFO */}
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <div className="flex-1 bg-white border border-zinc-300 rounded px-2 py-0.5 flex items-center justify-between shadow-2xs">
-                <span className="text-[7.5px] font-mono text-zinc-400 tracking-wider uppercase">AUTH SIGNATURE</span>
-                <span className="font-mono text-[9px] font-black text-purple-950 tracking-wider">
-                  STV-{last4}
-                </span>
-              </div>
-              <div className="text-[7.5px] font-black font-sans tracking-wider text-purple-900 bg-purple-100/90 px-1.5 py-0.5 rounded border border-purple-200">
-                KITCHEN PASS
-              </div>
-            </div>
-
-            {/* 3. MERGED 12-STAR LOYALTY TRACKER (STARS ONLY - NO EXPLANATIONS) */}
-            <div className="space-y-1 py-0.5">
-              <div className="flex items-center justify-between text-[8px] font-bold text-zinc-600 px-0.5">
-                <span className="font-heading text-xs font-black text-purple-950 tracking-normal">
-                  STUVVY 12-STAR REWARDS
-                </span>
-                <span className="text-[8px] font-black text-purple-900 bg-white/80 px-1.5 py-0.2 rounded-full border border-purple-200">
-                  {earnedStars > 0 ? `${earnedStars} of 12 Stars` : '0 Stars (Locked)'}
+            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#F7F3E9] text-[#252820] border-2 border-[#C69A45]/70 shadow-xl p-4 sm:p-5 flex flex-col justify-between text-left">
+              {/* BACK HEADER */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#EFE8D8] pb-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Sparkles className="w-4 h-4 text-[#C69A45] shrink-0" />
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#183B2B] truncate">
+                    12-Star Loyalty Tracker
+                  </h3>
+                </div>
+                <span className="text-[10px] font-extrabold bg-[#183B2B] text-white px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                  {earnedStars} / 12 Stars
                 </span>
               </div>
 
-              {/* 12 STARS GRID (6 IN ROW 1, 6 IN ROW 2) */}
-              <div className="grid grid-cols-6 gap-1">
+              {/* 12 SEPARATE STAR POSITIONS */}
+              <div className="grid grid-cols-6 gap-1.5 py-1">
                 {Array.from({ length: totalStars }, (_, idx) => {
                   const starNum = idx + 1;
                   const isFilled = starNum <= earnedStars;
@@ -267,22 +261,24 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                   return (
                     <div
                       key={starNum}
-                      className={`flex flex-col items-center justify-center p-0.5 rounded-lg border transition-all ${isFilled
-                        ? 'bg-amber-400/20 border-amber-400 shadow-2xs text-amber-950'
-                        : isMilestone
-                          ? 'bg-white/90 border-purple-300 border-dashed text-purple-900'
-                          : 'bg-white/50 border-purple-100 text-zinc-400'
-                        }`}
+                      className={`flex flex-col items-center justify-center rounded-xl py-1 px-0.5 border text-center ${
+                        isFilled
+                          ? 'bg-[#EFE8D8] border-[#183B2B] text-[#183B2B]'
+                          : isMilestone
+                          ? 'bg-white border-dashed border-[#C69A45] text-[#873F2B]'
+                          : 'bg-white/80 border-[#EFE8D8] text-[#777B70]'
+                      }`}
                     >
                       <Star
-                        className={`w-3.5 h-3.5 ${isFilled
-                          ? 'fill-amber-500 text-amber-600'
-                          : isMilestone
-                            ? 'text-purple-600 stroke-[1.8]'
-                            : 'text-zinc-300 stroke-[1.5]'
-                          }`}
+                        className={`w-3.5 h-3.5 ${
+                          isFilled
+                            ? 'fill-[#183B2B] text-[#183B2B]'
+                            : isMilestone
+                            ? 'text-[#C69A45]'
+                            : 'text-[#777B70]/50'
+                        }`}
                       />
-                      <span className="text-[7px] font-black leading-tight mt-0.2 font-mono">
+                      <span className="text-[7px] font-black leading-tight mt-0.5 font-mono whitespace-nowrap">
                         {isMilestone ? `${starNum} FREE` : `#${starNum}`}
                       </span>
                     </div>
@@ -290,43 +286,52 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                 })}
               </div>
 
-              {!isPaid7999 && (
-                <div className="text-[7px] text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded px-1.5 py-0.5 text-center font-bold">
-                  ⭐ Stars unlock exclusively with the ₹7,999 3+1 Meal Pass
+              {/* LOYALTY STATUS & FREE MEAL PASS ROW */}
+              <div className="grid grid-cols-2 gap-2 bg-white border border-[#EFE8D8] rounded-xl p-2 text-[10px]">
+                <div className="min-w-0">
+                  <div className="text-[8px] font-bold uppercase tracking-wider text-[#777B70]">
+                    Monthly Streak
+                  </div>
+                  <div className="font-extrabold text-[#183B2B] truncate">
+                    {isMonthly ? `${consecutiveMonthly} Consecutive Mo` : 'Monthly Plans Only'}
+                  </div>
                 </div>
-              )}
-            </div>
+                <div className="min-w-0 text-right">
+                  <div className="text-[8px] font-bold uppercase tracking-wider text-[#777B70]">
+                    Free Meal Pass
+                  </div>
+                  <div className="font-extrabold text-[#873F2B] truncate">
+                    {passStatusText}
+                  </div>
+                </div>
+              </div>
 
-            {/* 4. CARD FOOTER: HOTLINE ONLY */}
-            <div className="flex items-center justify-between text-[7.5px] text-zinc-500 border-t border-purple-200/80 pt-1">
-              <span className="font-medium">Central Kitchen • Coimbatore</span>
-              <span className="font-bold text-purple-950 flex items-center gap-0.5">
-                <Phone className="w-2.5 h-2.5 text-purple-700" />
-                <span>+91 9344795832</span>
-              </span>
+              {/* TERMS & HOTLINE FOOTER */}
+              <div className="flex items-center justify-between gap-2 text-[8.5px] text-[#777B70] border-t border-[#EFE8D8] pt-1.5">
+                <span className="truncate font-semibold">
+                  T&amp;C: 3 consecutive paid Monthly plans unlock 4th Month Free.
+                </span>
+                <span className="font-bold text-[#183B2B] inline-flex items-center gap-0.5 shrink-0">
+                  <Phone className="w-2.5 h-2.5" />
+                  <span>9344795832</span>
+                </span>
+              </div>
             </div>
           </div>
-
         </div>
       </div>
 
-      {/* FLIP TOGGLE BUTTON BELOW CARD */}
+      {/* FLIP CONTROLS BELOW CARD */}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
-          onClick={handleCardClick}
-          className="bg-white hover:bg-purple-50 text-purple-950 border border-purple-200 px-4 py-1.5 rounded-full text-xs font-black shadow-xs transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
+          onClick={handleFlip}
+          className="bg-white hover:bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45] px-4 py-1.5 rounded-full text-xs font-extrabold shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-purple-700" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#183B2B]" />
           <span>{isFlipped ? 'Flip to Front' : 'Flip to Back (12 Stars)'}</span>
         </button>
       </div>
-
-      <p className="text-[10px] text-zinc-400 font-medium mt-1.5 flex items-center gap-1">
-        <ShieldCheck className="w-3 h-3 text-purple-600" />
-        <span>Tap card or button to view back side & loyalty stars</span>
-      </p>
-
     </div>
   );
 };

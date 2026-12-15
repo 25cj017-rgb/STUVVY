@@ -1,6 +1,7 @@
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
+import { evaluateCustomerLoyaltyStreak } from '@/lib/loyaltyEngine';
 
 export { areCustomerNamesMatching, makeCustomerKey };
 
@@ -248,12 +249,16 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
       if (single.plan) {
         history.push(buildHistoryEntry(single, true));
       }
-      const consecutiveMonths = single.previousPlan || single.subscriberType === 'Upgrade' ? 2 : 1;
+      const singleLoyalty = evaluateCustomerLoyaltyStreak({
+        currentPlan: single.plan,
+        subscriptionHistory: history.map((h, idx) => ({ ...h, isLatest: idx === history.length - 1 })),
+        isAccountCancelled: isCancelledOrderStatus(single.orderStatus),
+      });
       consolidated.push({
         ...single,
         aliases: aliases.length > 0 ? aliases : [single.name],
         subscriptionHistory: history.length > 0 ? history : undefined,
-        consecutiveMonths,
+        consecutiveMonths: singleLoyalty.consecutiveMonthlyPeriods,
       });
       continue;
     }
@@ -297,7 +302,11 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
     }
 
     const previousPlan = latest.previousPlan || submissions[submissions.length - 2]?.plan;
-    const consecutiveMonths = Math.max(submissions.length, previousPlan ? submissions.length + 1 : 1);
+    const loyaltySummary = evaluateCustomerLoyaltyStreak({
+      currentPlan: latest.plan,
+      subscriptionHistory: history.map((h, idx) => ({ ...h, isLatest: idx === history.length - 1 })),
+      isAccountCancelled: isCancelledOrderStatus(latest.orderStatus),
+    });
 
     consolidated.push({
       ...latest,
@@ -306,7 +315,7 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
       addresses: allAddresses.length > 0 ? allAddresses : (latest.addresses || []),
       previousPlan: previousPlan ? normalizePlanLabel(previousPlan) : undefined,
       subscriberType: latest.subscriberType || 'Upgrade',
-      consecutiveMonths,
+      consecutiveMonths: loyaltySummary.consecutiveMonthlyPeriods,
       subscriptionHistory: history.length > 0 ? history : undefined,
     });
   }

@@ -21,6 +21,7 @@ import { AboutUsSection } from '../components/AboutUsSection';
 import { OurTeamSection } from '../components/OurTeamSection';
 import { ContactUsSection } from '../components/ContactUsSection';
 import { SiteFooter } from '../components/SiteFooter';
+import { LandingHomepage } from '../components/LandingHomepage';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
 import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin, Building2, Users } from 'lucide-react';
@@ -534,320 +535,47 @@ export default function Home() {
         {/* VIEW 1: LANDING PAGE WITH MOBILE-FIRST HERO + LOGIN CARD  */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div className="w-full min-h-screen bg-[#FAF8F4] md:bg-white relative flex flex-col select-none">
-
-            {/* DESKTOP AUTO-OPENING FLOATING REVIEW POPUP (HIDDEN ON MOBILE) */}
-            <LandingReviewPopup
-              isOpen={showLandingReviewPopup && !showLoginCard}
-              onClose={() => setShowLandingReviewPopup(false)}
+          <div className="w-full min-h-screen bg-[#F7F3E9] relative flex flex-col select-none">
+            <LandingHomepage
+              onExploreMenu={handleContinueAsGuest}
+              onViewPlans={() => {
+                setIsGuestUser(true);
+                setActiveTab('plans');
+              }}
+              onSelectPlan={(plan) => {
+                setIsGuestUser(true);
+                handleSelectPlan(plan);
+              }}
+              onOpenCustomerLogin={() => {
+                setLoginMode('subscriber');
+                setShowLoginCard(true);
+              }}
+              onOpenAdminLogin={() => {
+                setLoginMode('admin');
+                setShowLoginCard(true);
+              }}
+              onOpenExecutiveLogin={() => {
+                if (authenticatedExecutive) {
+                  setActiveTab('executive');
+                } else {
+                  setLoginMode('executive');
+                  setShowLoginCard(true);
+                }
+              }}
+              isVerifiedUser={Boolean(!isGuestUser && user?.isVerified)}
+              userName={user?.fullName}
+              onOpenAccount={() => setActiveTab('dashboard')}
             />
 
-            {/* DESKTOP & TABLET CLASSIC HERO VIEW */}
-            <div
-              onClick={handleLandingScreenClick}
-              className="hidden md:flex w-full h-[100dvh] min-h-[620px] items-center justify-center cursor-pointer relative"
-            >
-              {/* TOP-LEFT COMPACT CORPORATE NAV STRIP ON DESKTOP HERO */}
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute top-4 left-6 z-20 flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-[#EAE6DF] rounded-2xl p-1.5 shadow-sm text-xs font-extrabold"
-              >
-                <Link
-                  href="/about-us"
-                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
-                >
-                  About Us
-                </Link>
-                <Link
-                  href="/our-team"
-                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
-                >
-                  Our Team
-                </Link>
-                <Link
-                  href="/contact-us"
-                  className="px-3 py-1.5 rounded-xl text-zinc-800 hover:bg-[#EAF7EE] hover:text-[#134E26] transition-colors"
-                >
-                  Contact Us
-                </Link>
-              </div>
-              <img
-                src="/landing_page.png"
-                alt="Stuvvy Home Food Landing Page"
-                className="w-full h-full object-contain max-h-screen p-4"
-              />
-
-              {!showLoginCard && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-2 bg-white/95 backdrop-blur-xl border border-[#EAE6DF] shadow-2xl rounded-2xl p-2 px-3 max-w-[94vw] flex-wrap"
-                >
-                  <button
-                    type="button"
-                    onClick={handleContinueAsGuest}
-                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer border border-zinc-200 whitespace-nowrap"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-zinc-700" />
-                    <span>Explore as Guest</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginMode('subscriber');
-                      setShowLoginCard(true);
-                    }}
-                    className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
-                  >
-                    <LogIn className="w-3.5 h-3.5 text-orange-300" />
-                    <span>Customer Login</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginMode('admin');
-                      setShowLoginCard(true);
-                    }}
-                    className="bg-purple-900 hover:bg-purple-950 text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple-200" />
-                    <span>Admin Login</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (authenticatedExecutive) {
-                        setActiveTab('executive');
-                      } else {
-                        setLoginMode('executive');
-                        setShowLoginCard(true);
-                      }
-                    }}
-                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-sm whitespace-nowrap"
-                  >
-                    <Truck className="w-3.5 h-3.5 text-emerald-200" />
-                    <span>Delivery Executive Login</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* MOBILE HOMEPAGE (REDESIGNED FIRST-SCREEN EXPERIENCE FOR WWW.STUVVY.IN) */}
-            <div className="md:hidden w-full min-h-screen flex flex-col bg-[#FAF8F4] text-[#181A18]">
-              {/* STICKY TOP NAVIGATION HEADER */}
-              <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EAE6DF] px-4 py-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#EAE6DF] bg-white shrink-0">
-                    <img
-                      src="/STUVVY-LOGO.jpeg"
-                      alt="Stuvvy Logo"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0 text-left">
-                    <div className="font-heading text-lg font-black text-[#134E26] leading-none">
-                      Stuvvy
-                    </div>
-                    <div className="text-[10px] font-bold text-[#6B726C] tracking-wide mt-0.5 truncate">
-                      Taste of Home Food
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsGuestUser(true);
-                      setActiveTab('discover');
-                    }}
-                    className="px-2.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] font-black text-[#181A18] cursor-pointer"
-                  >
-                    Menu
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsGuestUser(true);
-                      setActiveTab('plans');
-                    }}
-                    className="px-2.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] font-black text-[#181A18] cursor-pointer"
-                  >
-                    Plans
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginMode('subscriber');
-                      setShowLoginCard(true);
-                    }}
-                    className="px-3 py-2 rounded-xl bg-[#134E26] text-white text-[11px] font-black flex items-center gap-1 cursor-pointer shadow-2xs"
-                  >
-                    <LogIn className="w-3 h-3 text-orange-300" />
-                    <span>Sign In</span>
-                  </button>
-                </div>
-              </header>
-
-              {/* HERO CONTENT CONTAINER */}
-              <div className="flex-1 px-4 py-4 space-y-4 max-w-md mx-auto w-full pb-8">
-                {/* BRAND HERO CARD */}
-                <div className="bg-white border border-[#EAE6DF] rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5 text-left">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-black uppercase tracking-wider text-[#134E26]">
-                    <Sparkles className="w-3 h-3 text-[#EA7317]" />
-                    <span>Coimbatore Fresh Home Kitchen</span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <h1 className="font-heading text-2xl font-black text-[#181A18] leading-tight tracking-tight">
-                      Authentic South Indian Home Food, Delivered Daily.
-                    </h1>
-                    <p className="text-xs text-[#6B726C] font-medium leading-relaxed">
-                      Stone-ground batters, balanced homely recipes, and flexible Breakfast, Lunch &amp; Dinner plans.
-                    </p>
-                  </div>
-
-                  {/* SIGNATURE BANNER ARTWORK FRAMED CLEANLY */}
-                  <div className="rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF] p-2 overflow-hidden flex items-center justify-center">
-                    <img
-                      src="/landing_page.png"
-                      alt="Stuvvy Home Food Illustration"
-                      className="w-full h-36 object-contain"
-                    />
-                  </div>
-
-                  {/* PRIMARY LOGIN & ORDER OPTIONS (CLEARLY ACCESSIBLE) */}
-                  <div className="space-y-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginMode('subscriber');
-                        setShowLoginCard(true);
-                      }}
-                      className="w-full py-3.5 px-4 rounded-2xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <LogIn className="w-4 h-4 text-orange-300" />
-                      <span>Customer Login (Manage Plan &amp; Meals)</span>
-                    </button>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={handleContinueAsGuest}
-                        className="py-3 px-3 rounded-2xl bg-[#FAF8F4] hover:bg-[#F1ECE2] text-[#181A18] border border-[#EAE6DF] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#134E26]" />
-                        <span>Explore Menu</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsGuestUser(true);
-                          setActiveTab('plans');
-                        }}
-                        className="py-3 px-3 rounded-2xl bg-[#FFF4E6] hover:bg-[#FCE6CD] text-[#9A4205] border border-[#FADCB9] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Utensils className="w-3.5 h-3.5 text-[#EA7317]" />
-                        <span>View Plans (₹149+)</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* TEAM & PORTAL ACCESS ROW (ADMIN | DELIVERY EXECUTIVE) */}
-                <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3 space-y-2 text-left">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-[#6B726C] px-1">
-                    Operations &amp; Delivery Portals
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginMode('admin');
-                        setShowLoginCard(true);
-                      }}
-                      className="py-2.5 px-3 rounded-xl bg-purple-900 hover:bg-purple-950 text-white font-black text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5 text-purple-200 shrink-0" />
-                      <span>Admin Login</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (authenticatedExecutive) {
-                          setActiveTab('executive');
-                        } else {
-                          setLoginMode('executive');
-                          setShowLoginCard(true);
-                        }
-                      }}
-                      className="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
-                    >
-                      <Truck className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                      <span>Delivery Exec</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* VERIFIED CUSTOMER REVIEW CARD (IN-FLOW, ZERO OVERLAP) */}
-                <InlineLandingReviewCard />
-
-                {/* QUICK SERVICE HIGHLIGHTS */}
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
-                    <div className="text-xs font-black text-[#134E26]">3 Meals</div>
-                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">Breakfast, Lunch, Dinner</div>
-                  </div>
-                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
-                    <div className="text-xs font-black text-[#134E26]">100% Home</div>
-                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">No Preservatives</div>
-                  </div>
-                  <div className="bg-white border border-[#EAE6DF] rounded-2xl p-3">
-                    <div className="text-xs font-black text-[#134E26]">Flex Pause</div>
-                    <div className="text-[10px] font-medium text-[#6B726C] mt-0.5">Extend Missed Days</div>
-                  </div>
-                </div>
-
-                {/* CORPORATE PROFILE QUICK LINKS (ABOUT US | OUR TEAM | CONTACT US) */}
-                <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                  <Link
-                    href="/about-us"
-                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
-                  >
-                    About Us
-                  </Link>
-                  <Link
-                    href="/our-team"
-                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
-                  >
-                    Our Team
-                  </Link>
-                  <Link
-                    href="/contact-us"
-                    className="bg-white border border-[#EAE6DF] hover:border-[#134E26] rounded-xl py-2.5 px-2 text-[11px] font-black text-[#134E26]"
-                  >
-                    Contact Us
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* CONSISTENT GLOBAL WEBSITE FOOTER BELOW HERO FOLD */}
-            <SiteFooter />
-
-            {/* LOGIN MODAL CARD (CENTERED ON MOBILE, SLIDES RIGHT ON DESKTOP) */}
+            {/* LOGIN MODAL CARD (CENTERED OVERLAY ACROSS DESKTOP & MOBILE) */}
             {showLoginCard && (
               <div
                 onClick={() => setShowLoginCard(false)}
-                className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 md:bg-transparent md:backdrop-blur-none md:pointer-events-none"
+                className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-[400px] max-h-[90vh] overflow-y-auto md:pointer-events-auto md:absolute md:right-12 lg:right-24 md:top-1/2 login-card-slide-in"
+                  className="w-full max-w-[400px] max-h-[90vh] overflow-y-auto"
                 >
                 <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 text-center space-y-4">
 
