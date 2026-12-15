@@ -1232,17 +1232,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* EMERGENCY CONTACT / KITCHEN ASSISTANCE */}
             <div className="pt-4 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-600">
-                <span className="inline-flex items-center gap-1.5">
-                  <Phone className="w-4 h-4 text-orange-500 shrink-0" />
-                  <span>Stuvvy Kitchen Team:</span>
-                  <a href="tel:+919344795832" className="text-zinc-950 font-black hover:underline">+91 9344795832</a>
-                </span>
-                <span className="text-zinc-300 hidden sm:inline">•</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span>Corporate Team:</span>
-                  <a href="tel:+918438714796" className="text-zinc-950 font-black hover:underline">+91 8438714796</a>
-                </span>
+              <div className="flex items-center gap-2 text-zinc-600">
+                <Phone className="w-4 h-4 text-orange-500 shrink-0" />
+                <span>Need delivery help or custom timing? Central Kitchen Hotline:</span>
+                <strong className="text-zinc-950 font-black">+91 9344795832</strong>
               </div>
 
               <a
@@ -1252,7 +1245,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl transition-all shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>WhatsApp Kitchen Team</span>
+                <span>WhatsApp Kitchen Manager</span>
               </a>
             </div>
 

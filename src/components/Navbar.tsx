@@ -5,8 +5,8 @@ import { ArrowRight, Sparkles, User, ShoppingBag, Utensils, LogOut, ChevronDown,
 import { UserProfile } from '../types';
 
 interface NavbarProps {
-  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive';
-  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive') => void;
+  activeTab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us';
+  setActiveTab: (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us') => void;
   selectedPlan: { name: string; price: number; period: string } | null;
   cartCount?: number;
   user?: UserProfile;

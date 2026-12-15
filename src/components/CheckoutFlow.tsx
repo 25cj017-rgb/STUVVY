@@ -541,82 +541,36 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <div className="bg-white p-3 rounded-xl border border-amber-200/90 flex flex-col justify-between gap-2.5 shadow-2xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider leading-tight">Stuvvy Kitchen Team</div>
-                      <div className="text-xs font-black text-zinc-950">+91 9344795832</div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <a
-                      href="tel:+919344795832"
-                      className="text-[11px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1.5 rounded-lg transition-colors text-center"
-                    >
-                      Call
-                    </a>
-                    <a
-                      href={`https://wa.me/919344795832?text=${encodeURIComponent(
-                        `Hi Stuvvy Kitchen Team, I would like to pay ₹${finalAmount} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-extrabold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors text-center"
-                    >
-                      WhatsApp
-                    </a>
-                  </div>
-                </div>
-
-                <div className="bg-white p-3 rounded-xl border border-amber-200/90 flex flex-col justify-between gap-2.5 shadow-2xs">
+                <a
+                  href="tel:+919344795832"
+                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all group"
+                >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Phone className="w-4 h-4 text-amber-600 shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider leading-tight">Corporate Team</div>
-                      <div className="text-xs font-black text-zinc-950">+91 8438714796</div>
+                      <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Admin Hotline</div>
+                      <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <a
-                      href="tel:+918438714796"
-                      className="text-[11px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1.5 rounded-lg transition-colors text-center"
-                    >
-                      Call
-                    </a>
-                    <a
-                      href={`https://wa.me/918438714796?text=${encodeURIComponent(
-                        `Hi Corporate Team, I would like to pay ₹${finalAmount} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-extrabold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1.5 rounded-lg transition-colors text-center"
-                    >
-                      WhatsApp
-                    </a>
-                  </div>
-                </div>
-
-                <a
-                  href="mailto:Orders@stuvvy.in"
-                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Orders Email</div>
-                    <div className="text-xs font-black text-zinc-950 break-all">Orders@stuvvy.in</div>
-                  </div>
-                  <span className="text-[10px] font-extrabold text-zinc-800 bg-zinc-100 px-2.5 py-1 rounded-md shrink-0">Email</span>
+                  <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md shrink-0">Call</span>
                 </a>
 
                 <a
-                  href="mailto:Stuvvy.in@gmail.com"
-                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all"
+                  href={`https://wa.me/919344795832?text=${encodeURIComponent(
+                    `Hi Stuvvy Administrator, I would like to pay ₹${finalAmount} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all group"
                 >
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Support Email</div>
-                    <div className="text-xs font-black text-zinc-950 break-all">Stuvvy.in@gmail.com</div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">WhatsApp Direct</div>
+                      <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
+                    </div>
                   </div>
-                  <span className="text-[10px] font-extrabold text-zinc-800 bg-zinc-100 px-2.5 py-1 rounded-md shrink-0">Email</span>
+                  <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Chat</span>
                 </a>
               </div>
             </div>
@@ -823,27 +777,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <a
                 id="modal-call-admin-btn"
                 href="tel:+919344795832"
-                className="w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Phone className="w-4 h-4" />
-                <span>Stuvvy Kitchen Team (+91 9344795832)</span>
+                <span>Call Hotline (+91 9344795832)</span>
               </a>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                <a
-                  href="tel:+918438714796"
-                  className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span className="truncate">Corporate: +91 8438714796</span>
-                </a>
-                <a
-                  href="mailto:Orders@stuvvy.in"
-                  className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors truncate"
-                >
-                  <span className="truncate">Orders@stuvvy.in</span>
-                </a>
-              </div>
             </div>
 
             {/* CONFIRMATION / PROCEED */}

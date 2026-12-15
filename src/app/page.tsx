@@ -18,7 +18,7 @@ import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare } from 'lucide-react';
 
 import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -26,10 +26,10 @@ import { CalendarDay } from '../components/SubscriptionCalendar';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
 
 export default function Home() {
-  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive'>('landing');
+  const [activeTab, _setActiveTab] = useState<'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us'>('landing');
 
   // Push tab transitions into browser history so Back button returns to the previous page
-  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive', pushHistory = true) => {
+  const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us', pushHistory = true) => {
     _setActiveTab(tab);
     if (typeof window !== 'undefined' && pushHistory) {
       if (window.history.state?.tab !== tab) {
@@ -86,8 +86,8 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive')[] = [
-      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive'
+    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'contact-us')[] = [
+      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'contact-us'
     ];
 
     // Read URL hash (#discover, #checkout, etc.) or fallback to landing
@@ -1022,7 +1022,7 @@ export default function Home() {
         {/* ========================================================= */}
         {/* CUSTOMER APP VIEWS (FOREST GREEN SIDEBAR + CREAM CANVAS)  */}
         {/* ========================================================= */}
-        {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard') && (
+        {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard' || activeTab === 'contact-us') && (
           <StuvvySidebarShell
             navItems={[
               { id: 'landing', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
@@ -1033,6 +1033,7 @@ export default function Home() {
               { id: 'meal-pause', label: 'Plan & Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
               { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
               { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
+              { id: 'contact-us', label: 'Contact Us', icon: <Phone className="w-4 h-4" /> },
             ]}
             activeId={
               activeTab === 'dashboard'
@@ -1084,7 +1085,9 @@ export default function Home() {
                   ? 'Subscription Plans'
                   : activeTab === 'checkout'
                     ? 'Confirm Your Order'
-                    : 'My Stuvvy Account'
+                    : activeTab === 'contact-us'
+                      ? 'Contact Us'
+                      : 'My Stuvvy Account'
             }
             headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
             onLogoClick={() => {
@@ -1100,10 +1103,10 @@ export default function Home() {
                       setShowLoginCard(true);
                       setActiveTab('landing');
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#EAF7EE] text-xs font-black text-[#134E26] flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#EAF7EE] text-[11px] sm:text-xs font-black text-[#134E26] flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
                   >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Customer Login</span>
+                    <LogIn className="w-3.5 h-3.5 shrink-0" />
+                    <span><span className="hidden sm:inline">Customer </span>Login</span>
                   </button>
                 ) : (
                   <button
@@ -1300,6 +1303,126 @@ export default function Home() {
                   openPauseModalTick={openPauseModalTick}
                   onActiveScreenChange={(s) => setCustomerSubScreen(s)}
                 />
+              </div>
+            )}
+
+            {activeTab === 'contact-us' && (
+              <div className="pb-16 lg:pb-8 max-w-4xl mx-auto">
+                <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
+                    <div className="w-11 h-11 rounded-2xl bg-[#134E26] text-white flex items-center justify-center shrink-0">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-black font-heading text-zinc-950">
+                        Contact Stuvvy Support & Teams
+                      </h2>
+                      <p className="text-xs text-zinc-500 font-medium">
+                        Reach out directly to our kitchen operations, corporate desk, or official support emails.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* STUVVY KITCHEN TEAM */}
+                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                          <Phone className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Stuvvy Kitchen Team</span>
+                          <span className="font-extrabold text-zinc-900 text-sm">+91 9344795832</span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+                        <a
+                          href="tel:+919344795832"
+                          className="px-3.5 py-2 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
+                        >
+                          Call
+                        </a>
+                        <a
+                          href="https://wa.me/919344795832"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* CORPORATE TEAM */}
+                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                          <Phone className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Team</span>
+                          <span className="font-extrabold text-zinc-900 text-sm">+91 8438714796</span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+                        <a
+                          href="tel:+918438714796"
+                          className="px-3.5 py-2 bg-[#134E26] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
+                        >
+                          Call
+                        </a>
+                        <a
+                          href="https://wa.me/918438714796"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* ORDERS EMAIL */}
+                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#EAF7EE] text-[#134E26] flex items-center justify-center shrink-0">
+                          <Mail className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Orders Email</span>
+                          <span className="font-extrabold text-zinc-900 text-sm break-all">Orders@stuvvy.in</span>
+                        </div>
+                      </div>
+                      <a
+                        href="mailto:Orders@stuvvy.in"
+                        className="px-3.5 py-2 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
+                      >
+                        Email
+                      </a>
+                    </div>
+
+                    {/* SUPPORT EMAIL */}
+                    <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center shrink-0">
+                          <Mail className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Support &amp; Care Email</span>
+                          <span className="font-extrabold text-zinc-900 text-sm break-all">Stuvvy.in@gmail.com</span>
+                        </div>
+                      </div>
+                      <a
+                        href="mailto:Stuvvy.in@gmail.com"
+                        className="px-3.5 py-2 bg-zinc-900 text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors shrink-0"
+                      >
+                        Email
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </StuvvySidebarShell>

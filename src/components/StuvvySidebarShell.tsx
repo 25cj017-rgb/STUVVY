@@ -193,7 +193,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                 </button>
                 <div className="min-w-0 text-left">
                   {headerTitle && (
-                    <h1 className="text-base sm:text-xl font-black font-heading text-[#181A18] tracking-tight truncate">
+                    <h1 className="text-sm sm:text-xl font-black font-heading text-[#181A18] tracking-tight truncate">
                       {headerTitle}
                     </h1>
                   )}
