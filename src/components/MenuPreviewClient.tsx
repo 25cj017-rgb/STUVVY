@@ -351,10 +351,11 @@ export const MenuPreviewClient: React.FC = () => {
 
           {/* Compact Non-Overlapping Sticky Unlock Bar for Non-Subscribers */}
           {!menuData?.isUnlocked && (
-            <div className="fixed bottom-[70px] left-3 right-3 md:sticky md:bottom-4 md:left-auto md:right-auto z-30 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-xl flex items-center justify-between gap-3">
+            <div className="fixed bottom-[70px] left-3 right-3 md:sticky md:bottom-4 md:left-auto md:right-auto z-30 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-xl flex items-center justify-between gap-2.5">
               <div className="min-w-0 text-left">
-                <div className="text-xs sm:text-sm font-extrabold truncate sm:whitespace-normal">
-                  Unlock full menu from Rs. 2,499/month
+                <div className="text-xs sm:text-sm font-extrabold leading-snug">
+                  <span className="sm:hidden">Full menu from Rs. 2,499/mo</span>
+                  <span className="hidden sm:inline">Unlock full menu from Rs. 2,499/month</span>
                 </div>
                 <div className="hidden sm:block text-xs text-[#EFECE4]/85">
                   Pause up to 5 days per cycle with automatic service-day validity extension.
@@ -365,8 +366,8 @@ export const MenuPreviewClient: React.FC = () => {
                 onClick={handleLockedTap}
                 className="min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-5 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Unlock Full Menu</span>
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Unlock<span className="hidden sm:inline"> Full Menu</span></span>
                 <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
               </button>
             </div>
