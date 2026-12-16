@@ -323,3 +323,19 @@ export function isDateWithinSubscription(targetDate: Date, startDate: Date, endD
   return targetMidnight >= startMidnight && targetMidnight <= endMidnight;
 }
 
+/**
+ * Replaces embedded YYYY-MM-DD or MM/DD/YYYY date substrings in text with standard "DD MMM YYYY" format.
+ */
+export function formatStandardDatesInText(text?: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (match) => {
+      const parsed = parseDateFlexible(match);
+      return isNaN(parsed.getTime()) ? match : formatDisplayDate(parsed);
+    })
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (match) => {
+      const parsed = parseDateFlexible(match);
+      return isNaN(parsed.getTime()) ? match : formatDisplayDate(parsed);
+    });
+}
+

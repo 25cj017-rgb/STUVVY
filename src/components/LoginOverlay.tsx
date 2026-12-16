@@ -600,6 +600,19 @@ export const LoginOverlay: React.FC = () => {
             </button>
           )}
 
+          {tab === 'otp' && step === 'phone' && (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg('Google OAuth requires domain client linking; please verify cleanly in 10 seconds with Mobile OTP above or Demo Login.');
+              }}
+              className="w-full min-h-[44px] rounded-xl bg-white hover:bg-[#F7F5F0] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <span className="font-extrabold text-[#183B2B]">G</span>
+              <span>Continue with Google</span>
+            </button>
+          )}
+
           <p className="text-[11px] text-center text-[#525B55]">
             By continuing, you agree to our{' '}
             <Link href="/terms-and-conditions" onClick={closeLogin} className="underline font-semibold text-[#183B2B]">

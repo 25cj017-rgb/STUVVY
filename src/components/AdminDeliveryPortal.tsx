@@ -11,7 +11,7 @@ import {
   LayoutDashboard, LogOut, Globe, Building2
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
-import { parseDateFlexible, getPlanDurationDays, formatDisplayDate } from '../utils/subscriptionUtils';
+import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
@@ -1523,11 +1523,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           <>
             <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs">
               <Calendar className="w-3.5 h-3.5 text-[#134E26]" />
+              <span className="text-xs font-extrabold text-[#183B2B] whitespace-nowrap">
+                {formattedDateDisplay}
+              </span>
               <input
                 type="date"
+                aria-label="Select dispatch date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="text-xs font-bold text-[#181A18] bg-transparent outline-none cursor-pointer"
+                className="w-5 text-xs font-bold text-[#181A18] bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100"
               />
             </div>
 
@@ -1921,7 +1925,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               {isResume ? 'Resumed Meals' : 'Paused Meals'}
                             </div>
                             <div className="font-mono text-[#102A18] font-bold break-words">
-                              {evt.mealsSummary || (evt.pausedDates || []).join(', ')}
+                              {formatStandardDatesInText(evt.mealsSummary) ||
+                                (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
                             </div>
                           </div>
 
@@ -1938,7 +1943,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           <div className="min-w-0 space-y-0.5">
                             <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
                             <div className="font-mono text-zinc-700 font-bold break-words">
-                              {evt.previousEndDate} ➔ <span className="text-[#102A18] font-black">{evt.revisedEndDate}</span>
+                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                              <span className="text-[#102A18] font-black">
+                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                              </span>
                             </div>
                           </div>
 
@@ -2833,20 +2841,22 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     </div>
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                       <span className="text-[10px] text-zinc-400 block font-bold uppercase">Purchase Date</span>
-                      <span className="font-bold text-zinc-900">{item.currentPlan.purchaseDate || 'Payment Verified'}</span>
+                      <span className="font-bold text-zinc-900">
+                        {item.currentPlan.purchaseDate ? formatDisplayDate(parseDateFlexible(item.currentPlan.purchaseDate)) : 'Payment Verified'}
+                      </span>
                     </div>
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                       <span className="text-[10px] text-zinc-400 block font-bold uppercase">Delivery Start Date</span>
-                      <span className="font-bold text-zinc-900">{item.currentPlan.startDate}</span>
+                      <span className="font-bold text-zinc-900">{formatDisplayDate(parseDateFlexible(item.currentPlan.startDate))}</span>
                     </div>
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                       <span className="text-[10px] text-zinc-400 block font-bold uppercase">Original End Date</span>
-                      <span className="font-bold text-zinc-900">{item.currentPlan.endDate}</span>
+                      <span className="font-bold text-zinc-900">{formatDisplayDate(parseDateFlexible(item.currentPlan.endDate))}</span>
                     </div>
                     <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
                       <span className="text-[10px] text-emerald-800 block font-bold uppercase">Current End Date</span>
                       <span className="font-black text-emerald-950 flex items-center gap-1">
-                        {revisedEndDate}
+                        {formatDisplayDate(parseDateFlexible(revisedEndDate))}
                         {totalPausedDays > 0 && (
                           <span className="text-[9px] bg-emerald-200 text-emerald-950 px-1 py-0.2 rounded font-mono font-bold">
                             +{totalPausedDays}d
@@ -2942,7 +2952,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 className="p-2.5 rounded-xl bg-white border border-zinc-200 flex items-center justify-between gap-2 text-xs flex-wrap"
                               >
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-mono font-black text-[#134E26]">{detail.date}</span>
+                                  <span className="font-mono font-black text-[#134E26]">
+                                    {formatDisplayDate(parseDateFlexible(detail.date))}
+                                  </span>
                                   <span className="text-[10px] font-black bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded">
                                     Paused: {formatPausedMealsSummary(dMeals, detail.date, item.currentPlan.requestedMeals)}
                                   </span>

@@ -916,27 +916,31 @@ export default function Home() {
                 {isGuestUser ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowLoginCard(true);
-                      setActiveTab('landing');
-                    }}
+                    onClick={() => auth.openLogin({ type: 'none' })}
                     className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#EAF7EE] text-[11px] sm:text-xs font-black text-[#134E26] flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
                   >
                     <LogIn className="w-3.5 h-3.5 shrink-0" />
                     <span><span className="hidden sm:inline">Customer </span>Login</span>
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('dashboard')}
-                    className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
-                    title={user?.fullName || 'Account'}
-                  >
-                    <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black shrink-0">
-                      {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="hidden sm:inline max-w-[110px] truncate">{user?.fullName || 'Account'}</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {(auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay) && (
+                      <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[11px] font-bold whitespace-nowrap">
+                        Active till {auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('dashboard')}
+                      className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
+                      title={user?.fullName || 'Account'}
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black shrink-0">
+                        {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
+                      </span>
+                      <span className="hidden sm:inline max-w-[110px] truncate">{(user?.fullName || 'Account').split(/\s+/)[0]}</span>
+                    </button>
+                  </div>
                 )}
 
                 <button

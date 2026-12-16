@@ -14,7 +14,7 @@ import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
 import type { LoyaltyRewardClaim } from '../lib/loyaltyStorage';
-import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, getPlanDurationDays } from '../utils/subscriptionUtils';
+import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, formatStandardDatesInText, getPlanDurationDays } from '../utils/subscriptionUtils';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
   getScheduledMealsForDate,
@@ -1658,7 +1658,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         <div className="font-bold text-zinc-900">
                           {isResume ? 'Resumed:' : 'Paused:'}{' '}
                           <span className="font-mono text-[#102A18] font-bold">
-                            {evt.mealsSummary || (evt.pausedDates || []).join(', ')}
+                            {formatStandardDatesInText(evt.mealsSummary) ||
+                              (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
                           </span>
                         </div>
                       </div>

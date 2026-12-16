@@ -165,6 +165,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <img
                   src="/dishes/south_thali.jpg"
                   alt="Authentic South Indian home-style meal thali"
+                  fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -173,6 +174,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <img
                     src="/dishes/steamed_idli.jpg"
                     alt="Steamed home-style South Indian idli breakfast"
+                    fetchPriority="high"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -180,6 +182,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <img
                     src="/dishes/ven_pongal.jpg"
                     alt="Freshly prepared traditional pongal"
+                    fetchPriority="high"
                     className="w-full h-full object-cover"
                   />
                 </div>
