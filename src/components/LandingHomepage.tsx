@@ -22,8 +22,8 @@ interface ReviewItem {
 }
 
 interface LandingHomepageProps {
-  onExploreMenu: () => void;
-  onViewPlans: () => void;
+  onExploreMenu?: () => void;
+  onViewPlans?: () => void;
   onSelectPlan: (plan: PlanOption) => void;
   onOpenCustomerLogin: () => void;
   onOpenAdminLogin: () => void;
@@ -242,21 +242,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Wholesome Categories Crafted for Everyday Living
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={onExploreMenu}
+            <Link
+              href="/menu"
               className="text-xs font-extrabold text-[#183B2B] hover:text-[#873F2B] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <span>View Weekly Menu Schedule</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {FOOD_CATEGORIES.map((cat) => (
-              <div
+              <Link
                 key={cat.title}
-                onClick={onExploreMenu}
+                href="/menu"
                 className="bg-white border border-[#E3DAC8] rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group flex flex-col"
               >
                 <div className="h-36 w-full overflow-hidden bg-[#EFE8D8]">
@@ -270,7 +269,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <h3 className="font-heading text-base font-bold text-[#183B2B]">{cat.title}</h3>
                   <p className="text-xs text-[#777B70] leading-relaxed">{cat.desc}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -347,13 +346,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Monday to Saturday covers Breakfast, Lunch &amp; Dinner schedules. Sundays feature Lunch Only service. Consecutive paid Monthly subscriptions earn 12-Star loyalty progress toward a 4th-month Free Meal Pass.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onViewPlans}
-              className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold cursor-pointer shrink-0"
+            <Link
+              href="/plans"
+              className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold cursor-pointer shrink-0 inline-flex items-center gap-1.5"
             >
-              Compare Full Plans
-            </button>
+              <span>Compare Full Plans</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -581,10 +580,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/merchant-info"
+                href="/plans"
                 className="min-h-[48px] px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs inline-flex items-center justify-center gap-2"
               >
-                <span>View Pricing &amp; KYC Info</span>
+                <span>Explore Meal Plans</span>
               </Link>
             </div>
           </div>
@@ -621,10 +620,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <button type="button" onClick={onOpenCustomerLogin} className="hover:text-[#183B2B] underline cursor-pointer">
                 Customer Login
               </button>
-              <span>•</span>
-              <Link href="/merchant-info" className="hover:text-[#183B2B] underline">
-                Merchant Info
-              </Link>
               <span>•</span>
               <button type="button" onClick={onOpenAdminLogin} className="hover:text-[#183B2B] underline cursor-pointer">
                 Admin Login

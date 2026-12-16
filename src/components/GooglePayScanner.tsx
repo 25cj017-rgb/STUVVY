@@ -264,7 +264,7 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
             <div className="flex items-center justify-between">
               <span className="font-black text-zinc-900 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                Merchant QR Setup
+                UPI Standee Settings
               </span>
               <span className="text-[10px] text-zinc-400">Owner Controls</span>
             </div>

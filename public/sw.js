@@ -1,12 +1,7 @@
-const CACHE_NAME = 'stuvvy-app-shell-v1';
+const CACHE_NAME = 'stuvvy-shell-v2';
 const STATIC_ASSETS = [
-  '/',
-  '/menu',
-  '/plans',
   '/offline',
   '/STUVVY-LOGO.jpeg',
-  '/dishes/south_thali.jpg',
-  '/dishes/steamed_idli.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,30 +22,41 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (
+    event.request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/') ||
+    url.searchParams.has('_rsc')
+  ) {
     return;
   }
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('/offline'))
+      fetch(event.request).catch(async () => {
+        if (!self.navigator.onLine) {
+          const offlineFallback = await caches.match('/offline');
+          if (offlineFallback) return offlineFallback;
+        }
+        return Response.error();
+      })
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request)
-          .then((res) => {
-            if (res && res.status === 200 && res.type === 'basic') {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => new Response('', { status: 408 }))
-    )
-  );
+  // Static images/icons only: network-first with cache fallback
+  if (/\.(?:jpg|jpeg|png|webp|svg|ico)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || Response.error()))
+    );
+  }
 });

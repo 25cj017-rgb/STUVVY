@@ -26,7 +26,7 @@ import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
 import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin, Building2, Users } from 'lucide-react';
 
-import { validateCustomerLogin, setDynamicCustomers } from '../data/customerAuth';
+import { setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { CalendarDay } from '../components/SubscriptionCalendar';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
@@ -46,14 +46,12 @@ export default function Home() {
     }
   };
 
-  const [showLoginCard, setShowLoginCard] = useState(false);
+  const [staffModalMode, setStaffModalMode] = useState<'admin' | 'executive' | null>(null);
   const [isGuestUser, setIsGuestUser] = useState(false);
   const [isAdminContactOpen, setIsAdminContactOpen] = useState(false);
   const [isTestimonialPopupOpen, setIsTestimonialPopupOpen] = useState(false);
   const [showLandingReviewPopup, setShowLandingReviewPopup] = useState(true);
   const [show3Plus1Popup, setShow3Plus1Popup] = useState(false);
-  const [claim3Plus1Pending, setClaim3Plus1Pending] = useState(false);
-  const [loginMode, setLoginMode] = useState<'subscriber' | 'admin' | 'executive'>('subscriber');
   const [authenticatedExecutive, setAuthenticatedExecutive] = useState<AuthenticatedExecutive | null>(null);
   const [adminCodeInput, setAdminCodeInput] = useState('');
   const [adminCodeError, setAdminCodeError] = useState('');
@@ -67,14 +65,6 @@ export default function Home() {
   const [selectedDays, setSelectedDays] = useState<number>(7);
   const [calculatedPrice, setCalculatedPrice] = useState<number>(689);
   const [savedCalendar, setSavedCalendar] = useState<CalendarDay[] | undefined>(undefined);
-
-  // Login Card Form State (Starts completely blank until customer enters credentials)
-  const [fullName, setFullName] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [dob, setDob] = useState('');
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [authStatusMessage, setAuthStatusMessage] = useState('');
 
   // Plan Menu Modal state
   const [planMenuModal, setPlanMenuModal] = useState<{
@@ -232,8 +222,8 @@ export default function Home() {
         setPlanMenuModal(prev => ({ ...prev, isOpen: false }));
         return;
       }
-      if (showLoginCard && activeTab === 'landing') {
-        setShowLoginCard(false);
+      if (staffModalMode && activeTab === 'landing') {
+        setStaffModalMode(null);
         return;
       }
 
@@ -245,18 +235,41 @@ export default function Home() {
       }
     };
 
+    const syncFromHash = () => {
+      const spNow = new URLSearchParams(window.location.search);
+      const cp = spNow.get('checkoutPlan');
+      if (cp) {
+        const targetPlan =
+          cp === '3plus1'
+            ? PLAN_3_PLUS_1
+            : SUBSCRIPTION_PLANS.find((p) => p.id === cp) || SUBSCRIPTION_PLANS[1];
+        setSelectedPlan(targetPlan);
+        setSelectedDays(targetPlan.defaultDays || 7);
+        setCalculatedPrice(targetPlan.price);
+        setCheckoutMode('subscription');
+      }
+      const h = window.location.hash.replace('#', '');
+      if (h === 'meal-pause') {
+        _setActiveTab('dashboard');
+        setCustomerSubScreen('calendar-schedule');
+        setOpenPauseModalTick((t) => t + 1);
+      } else if (validTabs.includes(h as any)) {
+        _setActiveTab(h as any);
+      } else if (!h) {
+        _setActiveTab('landing');
+      }
+    };
+
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', syncFromHash);
     return () => {
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', syncFromHash);
     };
-  }, [isTestimonialPopupOpen, isAdminContactOpen, isCartOpen, planMenuModal.isOpen, showLoginCard, activeTab]);
+  }, [isTestimonialPopupOpen, isAdminContactOpen, isCartOpen, planMenuModal.isOpen, staffModalMode, activeTab]);
 
-  // Save current active tab whenever it changes & reset login transient state on landing
+  // Save current active tab whenever it changes
   useEffect(() => {
-    if (activeTab === 'landing') {
-      setIsSuccess(false);
-      setIsVerifying(false);
-    }
     try {
       if (activeTab === 'landing') {
         sessionStorage.removeItem('stuvvy_tab');
@@ -266,111 +279,15 @@ export default function Home() {
     } catch { }
   }, [activeTab]);
 
-  // Touch/Click anywhere on landing page to reveal login card
-  const handleLandingScreenClick = () => {
-    if (!showLoginCard) {
-      setShowLoginCard(true);
-    }
-  };
-
-  const handleVerifyAndStart = () => {
-    const authResult = validateCustomerLogin(fullName, mobileNumber, dob);
-
-    if (!authResult.isValid) {
-      setAuthStatusMessage(authResult.message || 'Invalid login details.');
-      return;
-    }
-
-    setAuthStatusMessage('');
-    setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
-      setIsSuccess(true);
-      setIsGuestUser(false); // Full subscriber mode
-
-      setTimeout(() => {
-        const custAddrs = authResult.customer?.addresses && authResult.customer.addresses.length > 0
-          ? authResult.customer.addresses
-          : (authResult.customer?.address ? [authResult.customer.address] : []);
-        const primaryAddr = custAddrs[0] || authResult.customer?.address || '';
-
-        const updatedUser: UserProfile = {
-          ...user,
-          fullName: authResult.customer?.name || fullName.trim(),
-          mobileNumber: authResult.customer?.mobileNo || mobileNumber,
-          dob: dob,
-          address: primaryAddr,
-          addresses: custAddrs,
-          selectedAddress: primaryAddr,
-          plan: authResult.customer?.plan,
-          startDate: authResult.customer?.startDate,
-          purchaseDate: authResult.customer?.purchaseDate,
-          email: authResult.customer?.email,
-          locality: authResult.customer?.locality,
-          paymentStatus: authResult.customer?.paymentStatus,
-          paymentAmount: authResult.customer?.paymentAmount,
-          orderStatus: (authResult.customer as any)?.orderStatus,
-          requestedMeals: (authResult.customer as any)?.requestedMeals,
-          hasInsulatedLunchBox: (authResult.customer as any)?.hasInsulatedLunchBox,
-          lunchBoxDeposit: (authResult.customer as any)?.lunchBoxDeposit,
-          subscriberType: (authResult.customer as any)?.subscriberType,
-          previousPlan: (authResult.customer as any)?.previousPlan,
-          consecutiveMonths: (authResult.customer as any)?.consecutiveMonths || ((authResult.customer as any)?.previousPlan || (authResult.customer as any)?.subscriberType === 'Upgrade' ? 2 : 1),
-          starsEarned: 1,
-          isVerified: true
-        };
-
-        setUser(updatedUser);
-
-        // If customer has a pre-assigned plan in CSV, automatically initialize selectedPlan
-        if (authResult.customer?.plan) {
-          const normPlan = authResult.customer.plan.toLowerCase().trim();
-          const matchedPlan = SUBSCRIPTION_PLANS.find(p =>
-            p.id === normPlan || normPlan.includes(p.id) || p.name.toLowerCase().includes(normPlan)
-          );
-          if (matchedPlan) {
-            const actualPaid = authResult.customer?.paymentAmount
-              ? parseInt(authResult.customer.paymentAmount.replace(/\D/g, ''), 10) || matchedPlan.price
-              : matchedPlan.price;
-            setSelectedPlan({ ...matchedPlan, price: actualPaid });
-            setSelectedDays(matchedPlan.defaultDays);
-            setCalculatedPrice(actualPaid);
-          }
-        }
-
-        try {
-          localStorage.setItem('stuvvy_user', JSON.stringify(updatedUser));
-        } catch { }
-
-        if (claim3Plus1Pending) {
-          setClaim3Plus1Pending(false);
-          const pricing = calculate3Plus1Pricing(updatedUser);
-          setSelectedPlan(PLAN_3_PLUS_1);
-          setSelectedDays(120);
-          setCalculatedPrice(pricing.finalPayable);
-          setCheckoutMode('subscription');
-          setActiveTab('checkout');
-        } else {
-          setActiveTab('discover');
-        }
-        setIsSuccess(false);
-      }, 500);
-    }, 800);
-  };
-
   const handleClaim3Plus1 = () => {
     try {
       sessionStorage.setItem(STUVVY_3_PLUS_1_CONFIG.popupDismissKey, 'true');
     } catch { }
     setShow3Plus1Popup(false);
 
-    // If guest or not verified, guide through login/registration first
-    if (!user.isVerified) {
-      setClaim3Plus1Pending(true);
-      setShowLoginCard(true);
-      setActiveTab('landing');
+    if (!user.isVerified && !auth.user?.isVerified) {
+      auth.openLogin({ type: 'subscribe', planId: '3plus1' });
     } else {
-      // Verified user: direct to 3+1 checkout with authoritative calculation
       const pricing = calculate3Plus1Pricing(user);
       setSelectedPlan(PLAN_3_PLUS_1);
       setSelectedDays(120);
@@ -378,19 +295,6 @@ export default function Home() {
       setCheckoutMode('subscription');
       setActiveTab('checkout');
     }
-  };
-
-  const handleContinueAsGuest = () => {
-    setIsGuestUser(true);
-    try {
-      localStorage.removeItem('stuvvy_user');
-    } catch { }
-    setUser({
-      ...INITIAL_USER,
-      fullName: 'Guest Explorer',
-      isVerified: false
-    });
-    setActiveTab('discover');
   };
 
   const handleAdminCodeLogin = (e: React.FormEvent) => {
@@ -402,7 +306,7 @@ export default function Home() {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('stuvvy_admin_auth', 'true');
       }
-      setShowLoginCard(false);
+      setStaffModalMode(null);
       setActiveTab('admin');
     } else {
       setAdminCodeError('Invalid 4-digit Admin Code.');
@@ -488,12 +392,10 @@ export default function Home() {
     });
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await auth.logout();
     setIsGuestUser(true);
-    setShowLoginCard(false);
-    setIsSuccess(false);
-    setIsVerifying(false);
-    setAuthStatusMessage('');
+    setStaffModalMode(null);
     try {
       localStorage.removeItem('stuvvy_user');
     } catch { }
@@ -515,7 +417,7 @@ export default function Home() {
     if (googleFormUrl) {
       window.open(googleFormUrl, '_blank', 'noopener,noreferrer');
     }
-    setShowLoginCard(false);
+    setStaffModalMode(null);
     setIsGuestUser(true);
     setActiveTab('plans');
   };
@@ -531,7 +433,7 @@ export default function Home() {
           activeTab={activeTab}
           setActiveTab={(tab) => {
             if (tab === 'landing') {
-              setShowLoginCard(false);
+              setStaffModalMode(null);
               setActiveTab('landing');
             } else {
               setActiveTab(tab);
@@ -568,11 +470,6 @@ export default function Home() {
         {activeTab === 'landing' && (
           <div className="w-full min-h-screen bg-[#F7F3E9] relative flex flex-col select-none">
             <LandingHomepage
-              onExploreMenu={handleContinueAsGuest}
-              onViewPlans={() => {
-                setIsGuestUser(true);
-                setActiveTab('plans');
-              }}
               onSelectPlan={(plan) => {
                 handleSelectPlan(plan);
               }}
@@ -580,15 +477,13 @@ export default function Home() {
                 auth.openLogin({ type: 'none' });
               }}
               onOpenAdminLogin={() => {
-                setLoginMode('admin');
-                setShowLoginCard(true);
+                setStaffModalMode('admin');
               }}
               onOpenExecutiveLogin={() => {
                 if (authenticatedExecutive) {
                   setActiveTab('executive');
                 } else {
-                  setLoginMode('executive');
-                  setShowLoginCard(true);
+                  setStaffModalMode('executive');
                 }
               }}
               isVerifiedUser={Boolean((!isGuestUser && user?.isVerified) || auth.user?.isVerified)}
@@ -596,10 +491,10 @@ export default function Home() {
               onOpenAccount={() => setActiveTab('dashboard')}
             />
 
-            {/* LOGIN MODAL CARD (CENTERED OVERLAY ACROSS DESKTOP & MOBILE) */}
-            {showLoginCard && (
+            {/* STAFF ACCESS MODAL (ADMIN / DELIVERY EXECUTIVE ONLY) */}
+            {staffModalMode && (
               <div
-                onClick={() => setShowLoginCard(false)}
+                onClick={() => setStaffModalMode(null)}
                 className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
               >
                 <div
@@ -610,78 +505,68 @@ export default function Home() {
 
                   <div className="flex items-center justify-between">
                     <div className="text-left">
-                      <h2 className="text-2xl sm:text-3xl font-normal font-serif italic text-zinc-950 tracking-tight">
-                        Welcome to Stuvvy
+                      <h2 className="text-2xl font-extrabold text-[#183B2B] tracking-tight">
+                        Stuvvy Operations
                       </h2>
                       <p className="text-[11px] text-zinc-500 font-medium mt-0.5">
-                        Authentic South Indian Homely Meals
+                        Authorized Kitchen &amp; Delivery Staff Sign In
                       </p>
                     </div>
 
                     <button
-                      onClick={() => setShowLoginCard(false)}
-                      className="w-7 h-7 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition-colors cursor-pointer"
+                      type="button"
+                      onClick={() => setStaffModalMode(null)}
+                      aria-label="Close staff sign in"
+                      className="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {/* 3 LOGIN OPTIONS: CUSTOMER | ADMIN | DELIVERY EXECUTIVE */}
-                  <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
+                  {/* 2 STAFF MODES: ADMIN | DELIVERY EXECUTIVE */}
+                  <div className="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
                     <button
                       type="button"
                       onClick={() => {
-                        setLoginMode('subscriber');
+                        setStaffModalMode('admin');
                         setAdminCodeError('');
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${loginMode === 'subscriber'
-                          ? 'bg-zinc-950 text-white shadow-xs'
-                          : 'text-zinc-600 hover:text-zinc-950'
-                        }`}
-                    >
-                      Customer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginMode('admin');
-                        setAuthStatusMessage('');
-                      }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${loginMode === 'admin'
+                      className={`py-2 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        staffModalMode === 'admin'
                           ? 'bg-purple-900 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
-                        }`}
+                      }`}
                     >
-                      <ShieldCheck className="w-3 h-3" />
-                      <span>Admin</span>
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Admin Portal</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setLoginMode('executive');
-                        setAuthStatusMessage('');
+                        setStaffModalMode('executive');
                         setAdminCodeError('');
                       }}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${loginMode === 'executive'
+                      className={`py-2 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        staffModalMode === 'executive'
                           ? 'bg-emerald-700 text-white shadow-xs'
                           : 'text-zinc-600 hover:text-zinc-950'
-                        }`}
+                      }`}
                     >
-                      <Truck className="w-3 h-3" />
-                      <span>Delivery</span>
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>Delivery Exec</span>
                     </button>
                   </div>
 
-                  {loginMode === 'executive' ? (
+                  {staffModalMode === 'executive' ? (
                     <ExecutiveLoginForm
                       compact
                       onLoginSuccess={(exec) => {
                         setAuthenticatedExecutive(exec);
-                        setShowLoginCard(false);
+                        setStaffModalMode(null);
                         setActiveTab('executive');
                       }}
                     />
-                  ) : loginMode === 'admin' ? (
+                  ) : (
                     <form onSubmit={handleAdminCodeLogin} className="space-y-3 pt-1">
                       <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-left">
                         <div className="text-[11px] font-black text-purple-950 uppercase tracking-wider">
@@ -726,101 +611,19 @@ export default function Home() {
                         <span>Unlock Admin Portal</span>
                       </button>
                     </form>
-                  ) : (
-                    <>
-                      {authStatusMessage && (
-                        <div className="py-2 px-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-black tracking-wider text-center animate-shake uppercase">
-                          {authStatusMessage}
-                        </div>
-                      )}
-
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          handleVerifyAndStart();
-                        }}
-                        className="space-y-3 pt-1"
-                      >
-                        <div>
-                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                            Full Name
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={fullName}
-                            onChange={(e) => setFullName(e.target.value)}
-                            placeholder="Enter your full name"
-                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                            MOBILE NUMBER
-                          </label>
-                          <input
-                            type="tel"
-                            required
-                            value={mobileNumber}
-                            onChange={(e) => setMobileNumber(e.target.value)}
-                            placeholder="MOBILE NO (e.g. 9344795832)"
-                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-left text-[11px] font-bold text-zinc-700 mb-1">
-                            DATE OF BIRTH (YYYY/MM/DD)
-                          </label>
-                          <input
-                            type="text"
-                            value={dob}
-                            onChange={(e) => setDob(e.target.value)}
-                            placeholder="DOB (YYYY/MM/DD, optional if not in Form)"
-                            className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-2xl text-xs font-bold text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-orange-500 transition-colors shadow-2xs"
-                          />
-                        </div>
-
-                        <div className="pt-2 space-y-2">
-                          {isSuccess ? (
-                            <div className="bg-emerald-600 text-white font-extrabold py-3.5 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-md animate-bounce">
-                              <CheckCircle2 className="w-4 h-4 text-white" />
-                              <span>Verified! Opening Menu...</span>
-                            </div>
-                          ) : (
-                            <button
-                              type="submit"
-                              disabled={isVerifying}
-                              className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold py-3.5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01]"
-                            >
-                              <LogIn className="w-4 h-4 text-orange-400" />
-                              <span>{isVerifying ? 'Verifying...' : 'Verify and Enter'}</span>
-                            </button>
-                          )}
-
-                          {/* GUEST PERSPECTIVE SELECTION BUTTON */}
-                          <button
-                            type="button"
-                            onClick={handleContinueAsGuest}
-                            className="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-extrabold py-2.5 rounded-2xl text-xs border border-zinc-300 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <Eye className="w-4 h-4 text-zinc-700" />
-                            <span>Continue as Guest (Preview Mon–Wed)</span>
-                          </button>
-                        </div>
-                      </form>
-                    </>
                   )}
 
                   <div className="pt-2 border-t border-zinc-100 flex items-center justify-center text-[11px] font-bold text-zinc-500">
                     <button
                       type="button"
-                      onClick={() => setIsAdminContactOpen(true)}
-                      className="text-zinc-950 underline font-black hover:text-zinc-700 flex items-center gap-1.5 cursor-pointer"
+                      onClick={() => {
+                        setStaffModalMode(null);
+                        auth.openLogin({ type: 'none' });
+                      }}
+                      className="text-[#183B2B] underline font-black hover:opacity-80 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>Need help? Contact Administrator</span>
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Are you a customer? Sign in with OTP</span>
                     </button>
                   </div>
                 </div>
@@ -863,7 +666,7 @@ export default function Home() {
             }
             onSelect={(id) => {
               if (id === 'landing') {
-                setShowLoginCard(false);
+                setStaffModalMode(null);
                 setActiveTab('landing');
               } else if (id === 'dashboard') {
                 setCustomerSubScreen('menu');
@@ -908,7 +711,7 @@ export default function Home() {
             }
             headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
             onLogoClick={() => {
-              setShowLoginCard(false);
+              setStaffModalMode(null);
               setActiveTab('landing');
             }}
             topRightActions={
@@ -985,8 +788,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => {
-                    setShowLoginCard(true);
-                    setActiveTab('landing');
+                    auth.openLogin({ type: 'account' });
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
@@ -1007,8 +809,7 @@ export default function Home() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => {
-                          setShowLoginCard(true);
-                          setActiveTab('landing');
+                          auth.openLogin({ type: 'unlock-menu' });
                         }}
                         className="bg-white text-[#134E26] px-3 py-1 rounded-xl text-[11px] font-black hover:bg-[#EAF7EE] cursor-pointer"
                       >
@@ -1038,8 +839,7 @@ export default function Home() {
                   onOpenSubscriptions={() => setActiveTab('plans')}
                   isGuestUser={isGuestUser}
                   onOpenLoginModal={() => {
-                    setShowLoginCard(true);
-                    setActiveTab('landing');
+                    auth.openLogin({ type: 'unlock-menu' });
                   }}
                   onOpenAdminContact={() => setIsAdminContactOpen(true)}
                   onOpenCart={() => setIsCartOpen(true)}
@@ -1115,8 +915,7 @@ export default function Home() {
                   user={user}
                   onLogout={handleLogout}
                   onOpenLoginModal={() => {
-                    setShowLoginCard(true);
-                    setActiveTab('landing');
+                    auth.openLogin({ type: 'account' });
                   }}
                   isGuestUser={isGuestUser && (!user?.fullName || user.fullName.toLowerCase() === 'guest explorer')}
                   requestedScreen={customerSubScreen}
@@ -1162,9 +961,8 @@ export default function Home() {
             <AdminDeliveryPortal
               onBackToApp={() => setActiveTab('dashboard')}
               onSwitchToCustomerLogin={() => {
-                setLoginMode('subscriber');
-                setShowLoginCard(true);
                 setActiveTab('landing');
+                auth.openLogin({ type: 'none' });
               }}
             />
           </div>
@@ -1183,8 +981,7 @@ export default function Home() {
                   }}
                   onSessionExpired={() => {
                     setAuthenticatedExecutive(null);
-                    setLoginMode('executive');
-                    setShowLoginCard(true);
+                    setStaffModalMode('executive');
                     setActiveTab('landing');
                   }}
                 />
@@ -1197,9 +994,8 @@ export default function Home() {
                     <ExecutiveLoginForm
                       onLoginSuccess={(exec) => setAuthenticatedExecutive(exec)}
                       onSwitchToCustomer={() => {
-                        setLoginMode('subscriber');
-                        setShowLoginCard(true);
                         setActiveTab('landing');
+                        auth.openLogin({ type: 'none' });
                       }}
                       onSwitchToAdmin={() => setActiveTab('admin')}
                     />
@@ -1257,8 +1053,7 @@ export default function Home() {
         isOpen={isAdminContactOpen}
         onClose={() => setIsAdminContactOpen(false)}
         onOpenLogin={() => {
-          setShowLoginCard(true);
-          setActiveTab('landing');
+          auth.openLogin({ type: 'none' });
         }}
       />
 

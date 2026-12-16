@@ -23,7 +23,7 @@ export const DEMO_SUBSCRIBER_CREDENTIALS = {
   email: 'demo@stuvvy.in',
   password: 'StuvvyDemo@2026',
   mobile: '9999999999',
-  fullName: 'Stuvvy Demo Reviewer',
+  fullName: 'Stuvvy Member',
 } as const;
 
 export const ADMIN_PASSCODE = '8825';

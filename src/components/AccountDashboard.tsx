@@ -1376,11 +1376,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
                 {cancellationRecord?.cancelledAt && (
                   <span className="text-[10px] font-mono font-bold text-red-700 bg-white px-2.5 py-1 rounded-lg border border-red-200 shrink-0">
-                    {new Date(cancellationRecord.cancelledAt).toLocaleDateString('en-IN', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {formatDisplayDate(parseDateFlexible(cancellationRecord.cancelledAt))}
                   </span>
                 )}
               </div>

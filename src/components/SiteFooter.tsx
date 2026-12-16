@@ -80,11 +80,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                   Contact Us
                 </Link>
               </li>
-              <li>
-                <Link href="/merchant-info" className="hover:text-white hover:underline transition-colors">
-                  Merchant Info &amp; KYC
-                </Link>
-              </li>
             </ul>
           </div>
 

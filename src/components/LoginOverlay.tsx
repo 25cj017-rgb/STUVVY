@@ -5,13 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   X,
-  Phone,
-  Lock,
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
   AlertCircle,
-  Sparkles,
   User,
   Mail,
   RotateCcw,
@@ -29,7 +26,6 @@ export const LoginOverlay: React.FC = () => {
   } = useAuth();
   const router = useRouter();
 
-  const [tab, setTab] = useState<'otp' | 'demo'>('otp');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
 
   // OTP state
@@ -40,10 +36,6 @@ export const LoginOverlay: React.FC = () => {
   const [emailInput, setEmailInput] = useState('');
   const [previewOtp, setPreviewOtp] = useState<string | null>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
-
-  // Demo email/password state
-  const [demoEmail, setDemoEmail] = useState('');
-  const [demoPassword, setDemoPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -65,7 +57,7 @@ export const LoginOverlay: React.FC = () => {
     setTimeout(() => {
       firstInputRef.current?.focus();
     }, 100);
-  }, [isLoginOpen, tab, step]);
+  }, [isLoginOpen, step]);
 
   // Resend timer
   useEffect(() => {
@@ -114,10 +106,12 @@ export const LoginOverlay: React.FC = () => {
       closeLogin();
       if (action.type === 'subscribe') {
         router.push(`/?checkoutPlan=${encodeURIComponent(action.planId)}#checkout`);
+        setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
       } else if (action.type === 'unlock-menu') {
         router.push('/menu');
       } else if (action.type === 'account') {
         router.push('/#dashboard');
+        setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
       }
     }, 350);
   };
@@ -228,37 +222,6 @@ export const LoginOverlay: React.FC = () => {
     }
   };
 
-  const handleDemoEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg('');
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/auth/demo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'demo',
-          email: demoEmail.trim(),
-          password: demoPassword,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setErrorMsg(data.error || 'Invalid credentials.');
-        return;
-      }
-      if (data.userProfile) {
-        setAuthenticatedUser(data.userProfile, 'demo');
-      }
-      setSuccessMsg('Signed in with read-only Stuvvy Demo account.');
-      await completeAndResume();
-    } catch {
-      setErrorMsg('Unable to sign in right now.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const actionBannerText =
     pendingAction.type === 'subscribe'
       ? 'Sign in to complete your meal plan subscription'
@@ -330,40 +293,6 @@ export const LoginOverlay: React.FC = () => {
           </button>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="px-6 pt-4 shrink-0">
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F7F5F0] rounded-xl border border-[#E2DDD2]">
-            <button
-              type="button"
-              onClick={() => {
-                setTab('otp');
-                setErrorMsg('');
-              }}
-              className={`min-h-[40px] rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                tab === 'otp'
-                  ? 'bg-[#183B2B] text-white shadow-xs'
-                  : 'text-[#525B55] hover:text-[#1A1F1C]'
-              }`}
-            >
-              Mobile OTP
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('demo');
-                setErrorMsg('');
-              }}
-              className={`min-h-[40px] rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                tab === 'demo'
-                  ? 'bg-[#183B2B] text-white shadow-xs'
-                  : 'text-[#525B55] hover:text-[#1A1F1C]'
-              }`}
-            >
-              Demo / Email Login
-            </button>
-          </div>
-        </div>
-
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {errorMsg && (
@@ -380,8 +309,7 @@ export const LoginOverlay: React.FC = () => {
             </div>
           )}
 
-          {tab === 'otp' ? (
-            step === 'phone' ? (
+          {step === 'phone' ? (
               <form id="otp-phone-form" onSubmit={handleRequestOtp} className="space-y-4">
                 <div>
                   <label
@@ -524,87 +452,38 @@ export const LoginOverlay: React.FC = () => {
                   </div>
                 )}
               </form>
-            )
-          ) : (
-            <form id="demo-email-form" onSubmit={handleDemoEmailLogin} className="space-y-4">
-              <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs text-[#525B55] space-y-1">
-                <div className="font-bold text-[#183B2B]">Read-Only Reviewer / Demo Access</div>
-                <p>
-                  Sign in with the Stuvvy demo subscriber credentials to preview the unlocked 30-day menu, subscription card, and pause calendar.
-                </p>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-[#1A1F1C] mb-1">
-                  Demo / Account Email
-                </label>
-                <input
-                  ref={firstInputRef}
-                  type="email"
-                  value={demoEmail}
-                  onChange={(e) => setDemoEmail(e.target.value)}
-                  placeholder="demo@stuvvy.in"
-                  required
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-sm font-semibold outline-none focus:border-[#183B2B]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-[#1A1F1C] mb-1">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  value={demoPassword}
-                  onChange={(e) => setDemoPassword(e.target.value)}
-                  placeholder="Enter password"
-                  required
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-sm font-semibold outline-none focus:border-[#183B2B]"
-                />
-              </div>
-            </form>
-          )}
+            )}
         </div>
 
         {/* Sticky Primary CTA Footer above keyboard */}
         <div className="p-5 bg-white border-t border-[#EFECE4] space-y-3 shrink-0">
-          {tab === 'otp' ? (
-            step === 'phone' ? (
-              <button
-                type="submit"
-                form="otp-phone-form"
-                disabled={submitting}
-                className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
-              >
-                <span>{submitting ? 'Sending OTP...' : 'Continue with OTP'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                form="otp-verify-form"
-                disabled={submitting}
-                className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
-              >
-                <span>{submitting ? 'Verifying...' : 'Verify & Continue'}</span>
-                <CheckCircle2 className="w-4 h-4" />
-              </button>
-            )
-          ) : (
+          {step === 'phone' ? (
             <button
               type="submit"
-              form="demo-email-form"
+              form="otp-phone-form"
               disabled={submitting}
               className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
-              <Lock className="w-4 h-4" />
-              <span>{submitting ? 'Signing In...' : 'Sign In as Demo Subscriber'}</span>
+              <span>{submitting ? 'Sending OTP...' : 'Continue with OTP'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              form="otp-verify-form"
+              disabled={submitting}
+              className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+            >
+              <span>{submitting ? 'Verifying...' : 'Verify & Continue'}</span>
+              <CheckCircle2 className="w-4 h-4" />
             </button>
           )}
 
-          {tab === 'otp' && step === 'phone' && (
+          {step === 'phone' && (
             <button
               type="button"
               onClick={() => {
-                setErrorMsg('Google OAuth requires domain client linking; please verify cleanly in 10 seconds with Mobile OTP above or Demo Login.');
+                setErrorMsg('Google Sign-In requires Google Client ID configuration; please sign in instantly with Mobile OTP above.');
               }}
               className="w-full min-h-[44px] rounded-xl bg-white hover:bg-[#F7F5F0] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
@@ -626,11 +505,25 @@ export const LoginOverlay: React.FC = () => {
           </p>
 
           <div className="flex items-center justify-center gap-4 pt-1 border-t border-[#F7F5F0] text-[11px] font-semibold text-[#525B55]">
-            <Link href="/#admin" onClick={closeLogin} className="hover:text-[#183B2B] hover:underline">
+            <Link
+              href="/#admin"
+              onClick={() => {
+                closeLogin();
+                setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+              }}
+              className="hover:text-[#183B2B] hover:underline"
+            >
               Admin Portal
             </Link>
             <span>•</span>
-            <Link href="/#executive" onClick={closeLogin} className="hover:text-[#183B2B] hover:underline">
+            <Link
+              href="/#executive"
+              onClick={() => {
+                closeLogin();
+                setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+              }}
+              className="hover:text-[#183B2B] hover:underline"
+            >
               Delivery Executive
             </Link>
           </div>

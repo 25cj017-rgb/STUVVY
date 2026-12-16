@@ -14,6 +14,8 @@ import {
   Sparkles,
   ArrowRight,
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import type { AuthorizedMenuResponse } from '@/lib/menuService';
@@ -25,6 +27,7 @@ export const MenuPreviewClient: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [pullOffset, setPullOffset] = useState(0);
   const touchStartY = useRef<number | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
 
   const loadMenu = useCallback(async (isPull = false) => {
     if (isPull) setRefreshing(true);
@@ -56,7 +59,7 @@ export const MenuPreviewClient: React.FC = () => {
 
   return (
     <div
-      className="space-y-6 pb-20 sm:pb-8"
+      className={`space-y-6 ${!menuData?.isUnlocked ? 'pb-36 md:pb-10' : 'pb-20 sm:pb-8'}`}
       onTouchStart={(e) => {
         if (window.scrollY <= 5) {
           touchStartY.current = e.touches[0]?.clientY ?? null;
@@ -164,12 +167,40 @@ export const MenuPreviewClient: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Unlocked Days: Vertical stack on mobile, Horizontal scrollable grid on desktop */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Horizontal Day Strip Controls (Desktop) */}
+          <div className="hidden md:flex items-center justify-between gap-3">
+            <div className="text-xs font-bold text-[#525B55]">
+              Swipe or scroll horizontally across upcoming menu days
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous days"
+                onClick={() => railRef.current?.scrollBy({ left: -396, behavior: 'smooth' })}
+                className="w-9 h-9 rounded-xl bg-white border border-[#E2DDD2] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center cursor-pointer shadow-2xs"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next days"
+                onClick={() => railRef.current?.scrollBy({ left: 396, behavior: 'smooth' })}
+                className="w-9 h-9 rounded-xl bg-white border border-[#E2DDD2] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center cursor-pointer shadow-2xs"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Unlocked + Locked Day Cards: Vertical stack on mobile, Horizontal scrollable strip on desktop */}
+          <div
+            ref={railRef}
+            className="flex flex-col gap-4 md:flex-row md:gap-5 md:overflow-x-auto md:pb-3 md:snap-x md:snap-mandatory"
+          >
             {(menuData?.days || []).map((day) => (
               <article
                 key={day.dateIso}
-                className={`bg-white border rounded-2xl p-5 flex flex-col gap-4 shadow-2xs ${
+                className={`w-full md:w-[360px] lg:w-[376px] md:shrink-0 md:snap-start bg-white border rounded-2xl p-5 flex flex-col gap-4 shadow-2xs ${
                   day.isFullDayPaused
                     ? 'border-[#FECACA] bg-[#FEF2F2]/40'
                     : day.isExtendedDay
@@ -283,7 +314,7 @@ export const MenuPreviewClient: React.FC = () => {
                     handleLockedTap();
                   }
                 }}
-                className="bg-white border border-dashed border-[#C69A45]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#183B2B] transition-all group"
+                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#C69A45]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#183B2B] transition-all group"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-[#EFECE4]">
                   <div>
@@ -318,25 +349,25 @@ export const MenuPreviewClient: React.FC = () => {
             ))}
           </div>
 
-          {/* Sticky Unlock Bar for Non-Subscribers */}
+          {/* Compact Non-Overlapping Sticky Unlock Bar for Non-Subscribers */}
           {!menuData?.isUnlocked && (
-            <div className="sticky bottom-20 md:bottom-5 z-30 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5 text-left">
-                <div className="text-sm font-extrabold">
-                  Unlock Full 30-Day Home-Style Menu from Rs. 2,499/month
+            <div className="fixed bottom-[70px] left-3 right-3 md:sticky md:bottom-4 md:left-auto md:right-auto z-30 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-xl flex items-center justify-between gap-3">
+              <div className="min-w-0 text-left">
+                <div className="text-xs sm:text-sm font-extrabold truncate sm:whitespace-normal">
+                  Unlock full menu from Rs. 2,499/month
                 </div>
-                <div className="text-xs text-[#EFECE4]/85">
+                <div className="hidden sm:block text-xs text-[#EFECE4]/85">
                   Pause up to 5 days per cycle with automatic service-day validity extension.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLockedTap}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                className="min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-5 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Unlock Full Menu</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
               </button>
             </div>
           )}

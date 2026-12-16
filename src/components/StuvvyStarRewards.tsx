@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
 import type { LoyaltyRewardClaim } from '../lib/loyaltyStorage';
+import { formatDisplayDate, parseDateFlexible } from '../utils/subscriptionUtils';
 
 interface StuvvyStarRewardsProps {
   mobileNumber: string;
@@ -224,8 +225,9 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                     <div className="text-[11px] text-[#777B70] inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       <span>
-                        Claimed {new Date(cl.claimedAt).toLocaleDateString('en-IN')} • Valid {cl.validFrom} to{' '}
-                        {cl.validUntil}
+                        Claimed {formatDisplayDate(parseDateFlexible(cl.claimedAt))} • Valid{' '}
+                        {formatDisplayDate(parseDateFlexible(cl.validFrom))} to{' '}
+                        {formatDisplayDate(parseDateFlexible(cl.validUntil))}
                       </span>
                     </div>
                   </div>
