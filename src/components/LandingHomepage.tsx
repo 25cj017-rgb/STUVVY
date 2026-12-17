@@ -144,6 +144,36 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
   );
 };
 
+/* Architectural Tamil Nadu Temple Gopuram & Kongu Hills Horizon Silhouette Backdrop */
+const TamilNaduHorizonBackdrop: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'light' }) => {
+  const strokeColor = variant === 'dark' ? '#C69A45' : '#183B2B';
+  const accentOpacity = variant === 'dark' ? 0.14 : 0.065;
+  return (
+    <svg
+      viewBox="0 0 1440 280"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-44 sm:h-60 z-0"
+    >
+      {/* Rolling Marudhamalai & Western Ghats hills */}
+      <path
+        d="M0 245 Q210 175 430 220 T880 205 T1440 225 L1440 280 L0 280 Z"
+        fill={strokeColor}
+        fillOpacity={accentOpacity}
+      />
+      {/* Thanjavur Chola Vimanam + Madurai Stepped Gopuram silhouettes */}
+      <g stroke={strokeColor} strokeOpacity={accentOpacity * 2.1} strokeWidth="1.6" fill="none">
+        {/* Left Brihadeeswarar stepped pyramid silhouette */}
+        <path d="M110 265 V238 H230 V265 M122 238 L130 212 H210 L218 238 M136 212 L144 186 H196 L204 212 M150 186 L158 162 H182 L190 186 M162 162 L170 142 L178 162" />
+        {/* Right Madurai Temple Gateway Towers & Mandapam pillars */}
+        <path d="M1160 265 V236 H1330 V265 M1174 236 L1182 208 H1318 L1326 236 M1190 208 L1198 182 H1302 L1310 208 M1206 182 L1214 156 H1286 L1294 182 M1220 156 L1250 132 L1280 156" />
+        {/* Traditional Mandapam colonnade arches */}
+        <path d="M520 265 V232 Q540 216 560 232 V265 M575 265 V232 Q595 216 615 232 V265 M630 265 V232 Q650 216 670 232 V265" />
+      </g>
+    </svg>
+  );
+};
+
 const FOOD_CATEGORIES = [
   {
     title: 'Traditional Rice Varieties',
@@ -217,9 +247,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
       <main className="flex-1">
         {/* ================================================================= */}
-        {/* SECTION 1 – HERO                                                  */}
+        {/* SECTION 1 – HERO (TRADITIONAL TAMIL NADU KOLAM & TEMPLE HORIZON)  */}
         {/* ================================================================= */}
-        <section id="hero" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
+        <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E3DAC8]">
+          <TamilNaduHorizonBackdrop variant="light" />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center text-left">
             <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 bg-[#EFE8D8] border border-[#C69A45]/40 text-[#183B2B] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide">
@@ -306,12 +338,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
             </div>
           </div>
+          </div>
         </section>
 
         {/* ================================================================= */}
         {/* SECTION 2 – OUR PHILOSOPHY                                        */}
         {/* ================================================================= */}
-        <section className="bg-[#EFE8D8]/70 border-y border-[#E3DAC8] py-12 sm:py-16">
+        <section className="bg-[#EFE8D8]/85 bg-tn-kolam-pattern border-y border-[#E3DAC8] py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
             <div className="lg:col-span-6 space-y-4">
               <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
@@ -405,8 +438,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 3B – TAMIL NADU TRADITIONAL PLACES & CULINARY HERITAGE    */}
         {/* ================================================================= */}
-        <section className="bg-[#183B2B] text-white py-14 sm:py-18 relative overflow-hidden">
-          {/* Subtle decorative Kolam ring backdrop */}
+        <section className="bg-tn-athangudi-tile text-white py-14 sm:py-18 relative overflow-hidden">
+          <div className="bg-tn-temple-frieze w-full absolute top-0 inset-x-0" />
+          <TamilNaduHorizonBackdrop variant="dark" />
+          <div className="bg-tn-temple-frieze w-full absolute bottom-0 inset-x-0" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left relative z-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/15 pb-6">
               <div className="space-y-2 max-w-2xl">

@@ -17,6 +17,8 @@ import {
   BarChart3,
   Layers,
   Package,
+  Clock,
+  X,
 } from 'lucide-react';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
 import type { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
@@ -29,6 +31,7 @@ import {
 } from '../utils/subscriptionUtils';
 
 type PeriodPreset = '1M' | '3M' | '6M' | 'CUSTOM';
+type CollectionGranularity = 'monthly' | 'weekly' | 'daily';
 
 interface AdminOverviewDashboardProps {
   selectedDate: string;
@@ -88,13 +91,25 @@ function inferReferralChannel(raw?: string, normalized?: string): string {
   if (normalized && normalized.trim()) return normalized;
   const val = String(raw || '').toLowerCase();
   if (!val) return 'Direct / Other';
-  if (val.includes('friend') || val.includes('word') || val.includes('refer') || val.includes('family') || val.includes('colleague')) {
+  if (
+    val.includes('friend') ||
+    val.includes('word') ||
+    val.includes('refer') ||
+    val.includes('family') ||
+    val.includes('colleague')
+  ) {
     return 'Referred by Friends';
   }
   if (val.includes('insta') || val.includes('ig') || val.includes('reel')) return 'Instagram';
   if (val.includes('whatsapp') || val.includes('wa') || val.includes('status')) return 'WhatsApp';
   if (val.includes('google') || val.includes('search')) return 'Google / Search';
   return 'Direct / Other';
+}
+
+function formatCompactRupee(val: number): string {
+  if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+  if (val >= 1000) return `₹${(val / 1000).toFixed(1)}k`;
+  return `₹${val}`;
 }
 
 export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
@@ -111,6 +126,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 }) => {
   const [previewMeal, setPreviewMeal] = useState<'breakfast' | 'lunch' | 'dinner'>('breakfast');
   const [periodPreset, setPeriodPreset] = useState<PeriodPreset>('3M');
+  const [collectionGranularity, setCollectionGranularity] = useState<CollectionGranularity>('monthly');
+  const [selectedPlanDrill, setSelectedPlanDrill] = useState<string | null>(null);
+  const [selectedTierDrill, setSelectedTierDrill] = useState<'tier1399' | 'tier1899' | 'tier2499' | null>(null);
 
   const anchorDate = useMemo(() => {
     const parsed = parseDateFlexible(selectedDate);
@@ -129,8 +147,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   // Compute start & end Date bounds for the selected period preset
   const periodRange = useMemo(() => {
     if (periodPreset === 'CUSTOM') {
-      const fromD = customFrom ? new Date(`${customFrom}T00:00:00`) : new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1);
-      const toD = customTo ? new Date(`${customTo}T23:59:59`) : new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0, 23, 59, 59);
+      const fromD = customFrom
+        ? new Date(`${customFrom}T00:00:00`)
+        : new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1);
+      const toD = customTo
+        ? new Date(`${customTo}T23:59:59`)
+        : new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 0, 23, 59, 59);
       return fromD.getTime() <= toD.getTime() ? { start: fromD, end: toD } : { start: toD, end: fromD };
     }
     const monthsBack = periodPreset === '1M' ? 0 : periodPreset === '3M' ? 2 : 5;
@@ -156,6 +178,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const deliveredPct = total > 0 ? Math.round((delivered / total) * 100) : 0;
 
   // Normalize payment & submission entries for Period Charts & Payment Calendar
+  // Guarantee: subscriptionFee + insulatedBoxFee === amount for every paid record!
   const normalizedPayments = useMemo(() => {
     const sourceList =
       rawSubmissions.length > 0
@@ -192,25 +215,34 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       const iso = toIsoDate(validDate);
       const isMonthly = entry.plan.toLowerCase().includes('month') || entry.plan.toLowerCase().includes('3+1');
       const mealsCount = Math.max(1, Math.min(3, entry.requestedMeals?.length || 3));
-      const pricing = isMonthly
-        ? resolveMonthlyMealPricing({
+
+      let subscriptionFee = 0;
+      let insulatedBoxFee = 0;
+
+      if (entry.amount > 0) {
+        if (isMonthly) {
+          const pricing = resolveMonthlyMealPricing({
             selectedMealsCount: mealsCount,
             paidAmountInput: entry.amount,
             hasInsulatedLunchBox: entry.hasBox,
             lunchBoxDeposit: entry.boxDeposit,
-          })
-        : {
-            baseMonthlyPrice: entry.amount,
-            subscriptionFee: Math.max(0, entry.amount - (entry.boxDeposit || 0)),
-            depositAmount: entry.boxDeposit || (entry.hasBox ? 699 : 0),
-          };
+          });
+          insulatedBoxFee = Math.min(entry.amount, Math.max(0, pricing.depositAmount));
+          subscriptionFee = Math.max(0, entry.amount - insulatedBoxFee);
+        } else {
+          const rawBox = entry.boxDeposit && entry.boxDeposit > 0 ? Math.round(entry.boxDeposit) : entry.hasBox ? 699 : 0;
+          insulatedBoxFee = entry.amount >= rawBox ? rawBox : 0;
+          subscriptionFee = Math.max(0, entry.amount - insulatedBoxFee);
+        }
+      }
+
       return {
         ...entry,
         dateObj: validDate,
         isoDate: iso,
         monthKey: `${validDate.getFullYear()}-${String(validDate.getMonth() + 1).padStart(2, '0')}`,
-        subscriptionFee: pricing.subscriptionFee,
-        insulatedBoxFee: pricing.depositAmount,
+        subscriptionFee,
+        insulatedBoxFee,
         mealCount: mealsCount,
         isMonthly,
       };
@@ -225,12 +257,22 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     });
   }, [normalizedPayments, periodRange]);
 
-  const totalPeriodRevenue = useMemo(
-    () => periodPayments.reduce((acc, p) => acc + (p.amount > 0 ? p.amount : 0), 0),
+  const paidPeriodRecords = useMemo(
+    () => periodPayments.filter((p) => p.amount > 0),
     [periodPayments]
   );
 
-  // 1. Active vs Inactive Subscriber Plan Breakdown + Monthly Meal-Tier Breakdown (₹1,399 / ₹1,899 / ₹2,499)
+  const totalPlanFees = useMemo(
+    () => paidPeriodRecords.reduce((acc, p) => acc + p.subscriptionFee, 0),
+    [paidPeriodRecords]
+  );
+  const totalBoxDeposits = useMemo(
+    () => paidPeriodRecords.reduce((acc, p) => acc + p.insulatedBoxFee, 0),
+    [paidPeriodRecords]
+  );
+  const totalPeriodRevenue = totalPlanFees + totalBoxDeposits;
+
+  // 1. Active vs Inactive Subscriber Plan Breakdown + Monthly Meal-Tier Breakdown + Drilldown Records
   const planAnalytics = useMemo(() => {
     const buckets: Record<string, { label: string; active: number; inactive: number }> = {
       Monthly: { label: 'Monthly', active: 0, inactive: 0 },
@@ -240,12 +282,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     };
 
     const mealTiers = {
-      tier1399: { label: '1 Meal (₹1,399)', count: 0, boxCount: 0 },
-      tier1899: { label: '2 Meals (₹1,899)', count: 0, boxCount: 0 },
-      tier2499: { label: '3 Meals (₹2,499)', count: 0, boxCount: 0 },
+      tier1399: { key: 'tier1399' as const, label: '1 Meal (₹1,399)', count: 0, boxCount: 0 },
+      tier1899: { key: 'tier1899' as const, label: '2 Meals (₹1,899)', count: 0, boxCount: 0 },
+      tier2499: { key: 'tier2499' as const, label: '3 Meals (₹2,499)', count: 0, boxCount: 0 },
     };
 
-    for (const sub of plansDirectory) {
+    const enrichedSubscribers = plansDirectory.map((sub) => {
       const planLow = (sub.currentPlan.name || '').toLowerCase();
       const bucketKey = planLow.includes('3+1')
         ? '3+1 Offer'
@@ -267,69 +309,178 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       if (isInactive) buckets[bucketKey].inactive += 1;
       else buckets[bucketKey].active += 1;
 
-      if (bucketKey === 'Monthly' || bucketKey === '3+1 Offer') {
-        const paidNum = parsePaymentNumber(sub.currentPlan.paymentAmount);
-        const mealsCnt = Math.max(1, Math.min(3, sub.currentPlan.requestedMeals?.length || 3));
+      const paidNum = parsePaymentNumber(sub.currentPlan.paymentAmount);
+      const mealsCnt = Math.max(1, Math.min(3, sub.currentPlan.requestedMeals?.length || 3));
+      const isMonthlyTierEligible = bucketKey === 'Monthly' || bucketKey === '3+1 Offer';
+      let tierKey: 'tier1399' | 'tier1899' | 'tier2499' | null = null;
+      let depositAmt = 0;
+
+      if (isMonthlyTierEligible) {
         const pricing = resolveMonthlyMealPricing({
           selectedMealsCount: mealsCnt,
           paidAmountInput: paidNum,
           hasInsulatedLunchBox: sub.currentPlan.hasInsulatedLunchBox,
           lunchBoxDeposit: sub.currentPlan.lunchBoxDeposit,
         });
+        depositAmt = paidNum >= pricing.depositAmount ? pricing.depositAmount : 0;
         if (mealsCnt === 1) {
+          tierKey = 'tier1399';
           mealTiers.tier1399.count += 1;
-          if (pricing.depositAmount > 0) mealTiers.tier1399.boxCount += 1;
+          if (depositAmt > 0) mealTiers.tier1399.boxCount += 1;
         } else if (mealsCnt === 2) {
+          tierKey = 'tier1899';
           mealTiers.tier1899.count += 1;
-          if (pricing.depositAmount > 0) mealTiers.tier1899.boxCount += 1;
+          if (depositAmt > 0) mealTiers.tier1899.boxCount += 1;
         } else {
+          tierKey = 'tier2499';
           mealTiers.tier2499.count += 1;
-          if (pricing.depositAmount > 0) mealTiers.tier2499.boxCount += 1;
+          if (depositAmt > 0) mealTiers.tier2499.boxCount += 1;
         }
       }
-    }
+
+      return {
+        ...sub,
+        bucketKey,
+        isInactive,
+        tierKey,
+        paidNum,
+        depositAmt,
+        mealsList: sub.currentPlan.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+      };
+    });
 
     const bucketList = Object.values(buckets);
     const maxBucketTotal = Math.max(1, ...bucketList.map((b) => b.active + b.inactive));
-    return { bucketList, maxBucketTotal, mealTiers };
+    const totalSubscribers = Math.max(1, plansDirectory.length);
+    const activeTotal = bucketList.reduce((acc, b) => acc + b.active, 0);
+    const activePct = Math.round((activeTotal / totalSubscribers) * 100);
+
+    return { bucketList, maxBucketTotal, mealTiers, enrichedSubscribers, activePct };
   }, [plansDirectory, cancellationRecords]);
 
-  // 2. Month-wise Payment Received Chart Data
-  const monthlyPaymentSeries = useMemo(() => {
+  // Filtered drill-down rows for selected plan or meal tier
+  const drilldownRows = useMemo(() => {
+    if (selectedTierDrill) {
+      return planAnalytics.enrichedSubscribers.filter((s) => s.tierKey === selectedTierDrill);
+    }
+    if (selectedPlanDrill) {
+      return planAnalytics.enrichedSubscribers.filter((s) => s.bucketKey === selectedPlanDrill);
+    }
+    return [];
+  }, [planAnalytics.enrichedSubscribers, selectedPlanDrill, selectedTierDrill]);
+
+  // 2. Payment Received Chart Series (supports Monthly | Weekly | Daily grouping!)
+  const paymentSeries = useMemo(() => {
     const map = new Map<
       string,
-      { key: string; label: string; subRevenue: number; boxDeposit: number; total: number; count: number }
+      {
+        key: string;
+        label: string;
+        subRevenue: number;
+        boxDeposit: number;
+        total: number;
+        count: number;
+        yearNum?: number;
+        monthIdx?: number;
+      }
     >();
 
-    // Pre-populate months within range (up to 12 months so bars never crowd)
-    const cursor = new Date(periodRange.start.getFullYear(), periodRange.start.getMonth(), 1);
-    const limitMonth = new Date(periodRange.end.getFullYear(), periodRange.end.getMonth(), 1);
-    let safety = 0;
-    while (cursor.getTime() <= limitMonth.getTime() && safety < 12) {
-      const mKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
-      const label = cursor.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-      map.set(mKey, { key: mKey, label, subRevenue: 0, boxDeposit: 0, total: 0, count: 0 });
-      cursor.setMonth(cursor.getMonth() + 1);
-      safety++;
-    }
-
-    for (const p of periodPayments) {
-      if (p.amount <= 0) continue;
-      if (!map.has(p.monthKey)) {
-        const label = p.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-        map.set(p.monthKey, { key: p.monthKey, label, subRevenue: 0, boxDeposit: 0, total: 0, count: 0 });
+    if (collectionGranularity === 'monthly') {
+      const cursor = new Date(periodRange.start.getFullYear(), periodRange.start.getMonth(), 1);
+      const limitMonth = new Date(periodRange.end.getFullYear(), periodRange.end.getMonth(), 1);
+      let safety = 0;
+      while (cursor.getTime() <= limitMonth.getTime() && safety < 12) {
+        const mKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+        const label = cursor.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+        map.set(mKey, {
+          key: mKey,
+          label,
+          subRevenue: 0,
+          boxDeposit: 0,
+          total: 0,
+          count: 0,
+          yearNum: cursor.getFullYear(),
+          monthIdx: cursor.getMonth(),
+        });
+        cursor.setMonth(cursor.getMonth() + 1);
+        safety++;
       }
-      const entry = map.get(p.monthKey)!;
-      entry.subRevenue += p.subscriptionFee;
-      entry.boxDeposit += p.insulatedBoxFee;
-      entry.total += p.amount;
-      entry.count += 1;
+
+      for (const p of paidPeriodRecords) {
+        if (!map.has(p.monthKey)) {
+          const label = p.dateObj.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+          map.set(p.monthKey, {
+            key: p.monthKey,
+            label,
+            subRevenue: 0,
+            boxDeposit: 0,
+            total: 0,
+            count: 0,
+            yearNum: p.dateObj.getFullYear(),
+            monthIdx: p.dateObj.getMonth(),
+          });
+        }
+        const entry = map.get(p.monthKey)!;
+        entry.subRevenue += p.subscriptionFee;
+        entry.boxDeposit += p.insulatedBoxFee;
+        entry.total += p.amount;
+        entry.count += 1;
+      }
+    } else if (collectionGranularity === 'weekly') {
+      const sorted = [...paidPeriodRecords].sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
+      for (const p of sorted) {
+        const day = p.dateObj.getDate();
+        const wkNum = Math.ceil(day / 7);
+        const wKey = `${p.monthKey}-W${wkNum}`;
+        const label = `W${wkNum} ${p.dateObj.toLocaleDateString('en-IN', { month: 'short' })}`;
+        if (!map.has(wKey)) {
+          map.set(wKey, {
+            key: wKey,
+            label,
+            subRevenue: 0,
+            boxDeposit: 0,
+            total: 0,
+            count: 0,
+            yearNum: p.dateObj.getFullYear(),
+            monthIdx: p.dateObj.getMonth(),
+          });
+        }
+        const entry = map.get(wKey)!;
+        entry.subRevenue += p.subscriptionFee;
+        entry.boxDeposit += p.insulatedBoxFee;
+        entry.total += p.amount;
+        entry.count += 1;
+      }
+    } else {
+      const sorted = [...paidPeriodRecords].sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
+      for (const p of sorted) {
+        const label = p.dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        if (!map.has(p.isoDate)) {
+          map.set(p.isoDate, {
+            key: p.isoDate,
+            label,
+            subRevenue: 0,
+            boxDeposit: 0,
+            total: 0,
+            count: 0,
+            yearNum: p.dateObj.getFullYear(),
+            monthIdx: p.dateObj.getMonth(),
+          });
+        }
+        const entry = map.get(p.isoDate)!;
+        entry.subRevenue += p.subscriptionFee;
+        entry.boxDeposit += p.insulatedBoxFee;
+        entry.total += p.amount;
+        entry.count += 1;
+      }
     }
 
-    const list = Array.from(map.values());
-    const maxVal = Math.max(1000, ...list.map((m) => m.total));
+    const list = Array.from(map.values()).slice(-12);
+    const rawMax = Math.max(1000, ...list.map((m) => m.total));
+    // Round up nicely for clean Y-axis scale
+    const maxVal = Math.ceil(rawMax / 5000) * 5000;
     return { list, maxVal };
-  }, [periodPayments, periodRange]);
+  }, [paidPeriodRecords, periodRange, collectionGranularity]);
 
   // 3. Payment Calendar Data for calendarMonth
   const paymentCalendarData = useMemo(() => {
@@ -339,10 +490,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const startWeekday = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
 
-    const byDate = new Map<
-      string,
-      Array<(typeof normalizedPayments)[number]>
-    >();
+    const byDate = new Map<string, Array<(typeof normalizedPayments)[number]>>();
 
     for (const p of normalizedPayments) {
       if (p.amount <= 0) continue;
@@ -370,21 +518,41 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       cells.push({ day: d, iso, payments: list, dayTotal });
     }
 
-    const monthTotal = Array.from(byDate.values())
-      .flat()
-      .reduce((acc, p) => acc + p.amount, 0);
+    const allMonthPayments = Array.from(byDate.values()).flat();
+    const monthTotal = allMonthPayments.reduce((acc, p) => acc + p.amount, 0);
+    const boxDepositCount = allMonthPayments.filter((p) => p.insulatedBoxFee > 0).length;
+    const sortedDatesWithPayments = Array.from(byDate.keys()).sort();
+    const latestActiveDate =
+      sortedDatesWithPayments.length > 0 ? sortedDatesWithPayments[sortedDatesWithPayments.length - 1] : null;
 
     const monthTitle = firstDay.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-    return { cells, byDate, monthTotal, monthTitle };
+    return {
+      cells,
+      byDate,
+      monthTotal,
+      monthTitle,
+      payingCount: allMonthPayments.length,
+      boxDepositCount,
+      avgReceipt: allMonthPayments.length > 0 ? Math.round(monthTotal / allMonthPayments.length) : 0,
+      latestActiveDate,
+    };
   }, [calendarMonth, normalizedPayments]);
 
-  // 4. Referral Channels ("HOW DID YOU HEAR ABOUT STUVVY") Chart
+  const effectiveSelectedDay = selectedPaymentDay || paymentCalendarData.latestActiveDate;
+  const selectedDayDetails = effectiveSelectedDay
+    ? paymentCalendarData.byDate.get(effectiveSelectedDay) || []
+    : [];
+
+  // 4. Referral Channels ("HOW DID YOU HEAR ABOUT STUVVY") SVG Donut + Revenue Attribution
   const referralStats = useMemo(() => {
-    const counts = new Map<string, number>();
+    const counts = new Map<string, { count: number; revenue: number }>();
     const sourceRows = periodPayments.length > 0 ? periodPayments : normalizedPayments;
     for (const row of sourceRows) {
       const channel = row.referral || 'Direct / Other';
-      counts.set(channel, (counts.get(channel) || 0) + 1);
+      const cur = counts.get(channel) || { count: 0, revenue: 0 };
+      cur.count += 1;
+      cur.revenue += row.amount > 0 ? row.amount : 0;
+      counts.set(channel, cur);
     }
 
     const palette: Record<string, string> = {
@@ -396,18 +564,45 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     };
 
     const list = Array.from(counts.entries())
-      .map(([channel, count]) => ({
+      .map(([channel, stats]) => ({
         channel,
-        count,
+        count: stats.count,
+        revenue: stats.revenue,
         color: palette[channel] || '#777B70',
       }))
       .sort((a, b) => b.count - a.count);
 
     const totalRef = Math.max(1, list.reduce((acc, i) => acc + i.count, 0));
-    const friendsCount = counts.get('Referred by Friends') || 0;
+    const friendsCount = counts.get('Referred by Friends')?.count || 0;
     const friendsPct = Math.round((friendsCount / totalRef) * 100);
-    return { list, totalRef, friendsCount, friendsPct };
+
+    // Compute SVG donut arc segments (r=44, circ=2*pi*44)
+    const r = 44;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    const segments = list.map((item) => {
+      const segLen = (item.count / totalRef) * circ;
+      const seg = { ...item, segLen, offset };
+      offset += segLen;
+      return seg;
+    });
+
+    return { list, totalRef, friendsCount, friendsPct, segments, circ, r };
   }, [periodPayments, normalizedPayments]);
+
+  // 5. Expiring Soon Watchlist (next 7 days from selectedDate)
+  const upcomingRenewals = useMemo(() => {
+    const startWindow = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate(), 0, 0, 0);
+    const endWindow = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 7, 23, 59, 59);
+    return plansDirectory
+      .filter((sub) => {
+        const sLow = (sub.currentPlan.status || '').toLowerCase();
+        if (sLow.includes('cancel') || sLow.includes('closed') || sLow.includes('expir')) return false;
+        const endD = parseDateFlexible(sub.currentPlan.endDate);
+        return !Number.isNaN(endD.getTime()) && endD.getTime() >= startWindow.getTime() && endD.getTime() <= endWindow.getTime();
+      })
+      .slice(0, 4);
+  }, [plansDirectory, anchorDate]);
 
   // Per-meal stats for live bar/curve chart
   const mealStats = useMemo(() => {
@@ -425,7 +620,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     });
   }, [activeLogs]);
 
-  // SVG Donut math
+  // SVG Donut math for Delivery Status
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
   const deliveredArc = total > 0 ? (delivered / total) * circumference : 0;
@@ -440,23 +635,25 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const recentSubscribers = useMemo(() => plansDirectory.slice(0, 5), [plansDirectory]);
   const formattedHeaderDate = formatDisplayDate(parseDateFlexible(selectedDate));
 
-  const selectedDayDetails = selectedPaymentDay ? paymentCalendarData.byDate.get(selectedPaymentDay) || [] : [];
-
   return (
     <div className="space-y-5 text-left">
-      {/* 0. PERIOD RANGE CONTROL BAR (1M | 3M | 6M | CUSTOM) */}
+      {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
       <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 sm:px-5 py-3.5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="w-8 h-8 rounded-xl bg-[#EAF7EE] text-[#183B2B] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="w-9 h-9 rounded-xl bg-[#183B2B] text-[#C69A45] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
-              Analytics &amp; Collection Period
+            <div className="text-xs font-black text-[#183B2B] uppercase tracking-wider flex items-center gap-2">
+              <span>Executive Operations &amp; Revenue Analytics</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] text-[10px]">
+                {paidPeriodRecords.length} Paid Orders
+              </span>
             </div>
             <div className="text-[11px] font-medium text-[#6B726C]">
-              {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
-              <span className="font-bold text-[#183B2B]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> recorded
+              Window: {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
+              <span className="font-black text-[#183B2B]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected (
+              Plan Fees ₹{totalPlanFees.toLocaleString('en-IN')} + Box Deposits ₹{totalBoxDeposits.toLocaleString('en-IN')})
             </div>
           </div>
         </div>
@@ -504,15 +701,20 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       </div>
 
-      {/* 1. FIVE PASTEL KPI SUMMARY TILES */}
+      {/* 1. FIVE EXECUTIVE KPI SUMMARY TILES */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         <button
           type="button"
           onClick={() => onNavigate('customer-plans')}
           className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#D4EBD9] hover:border-[#1E8E3E]/40 transition-all text-left cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/90 text-[#1E8E3E] flex items-center justify-center shadow-2xs">
-            <Users className="w-4 h-4" />
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#1E8E3E] flex items-center justify-center shadow-2xs">
+              <Users className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black text-[#134E26] bg-white/80 px-2 py-0.5 rounded-full">
+              {planAnalytics.activePct}% active
+            </span>
           </div>
           <div className="text-[11px] font-bold text-[#46634E] mt-3">Active Subscribers</div>
           <div className="text-2xl font-black font-heading text-[#134E26] mt-0.5 tabular-nums">
@@ -525,8 +727,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           onClick={() => onNavigate('dispatches')}
           className="p-4 rounded-2xl bg-[#FFF4E6] border border-[#FADCB9] hover:border-[#EA7317]/40 transition-all text-left cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/90 text-[#EA7317] flex items-center justify-center shadow-2xs">
-            <Utensils className="w-4 h-4" />
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#EA7317] flex items-center justify-center shadow-2xs">
+              <Utensils className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black text-[#9A4205] bg-white/80 px-2 py-0.5 rounded-full">
+              {mealStats.map((m) => m.total).join(' / ')}
+            </span>
           </div>
           <div className="text-[11px] font-bold text-[#7A5434] mt-3">Today&apos;s Meals</div>
           <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
@@ -539,8 +746,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           onClick={() => onNavigate('dispatches')}
           className="p-4 rounded-2xl bg-[#EEF5FF] border border-[#D4E4FA] hover:border-blue-400 transition-all text-left cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/90 text-blue-700 flex items-center justify-center shadow-2xs">
-            <Truck className="w-4 h-4" />
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bg-white/90 text-blue-700 flex items-center justify-center shadow-2xs">
+              <Truck className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black text-blue-800 bg-white/80 px-2 py-0.5 rounded-full">
+              {deliveredPct}% done
+            </span>
           </div>
           <div className="text-[11px] font-bold text-[#3D5578] mt-3">Pending Deliveries</div>
           <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
@@ -553,8 +765,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           onClick={() => onNavigate('customer-plans')}
           className="p-4 rounded-2xl bg-[#F2EEFF] border border-[#E0D6FA] hover:border-purple-400 transition-all text-left cursor-pointer group"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/90 text-purple-700 flex items-center justify-center shadow-2xs">
-            <PauseCircle className="w-4 h-4" />
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bg-white/90 text-purple-700 flex items-center justify-center shadow-2xs">
+              <PauseCircle className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black text-purple-800 bg-white/80 px-2 py-0.5 rounded-full">
+              {upcomingRenewals.length} renewing
+            </span>
           </div>
           <div className="text-[11px] font-bold text-[#5A497A] mt-3">Paused Meal Days</div>
           <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
@@ -567,8 +784,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           onClick={() => onNavigate('attendance')}
           className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#D4EBD9] hover:border-[#1E8E3E]/40 transition-all text-left cursor-pointer col-span-2 sm:col-span-1"
         >
-          <div className="w-9 h-9 rounded-xl bg-white/90 text-[#134E26] flex items-center justify-center shadow-2xs">
-            <UserCheck className="w-4 h-4" />
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#134E26] flex items-center justify-center shadow-2xs">
+              <UserCheck className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-black text-[#134E26] bg-white/80 px-2 py-0.5 rounded-full">
+              Live Duty
+            </span>
           </div>
           <div className="text-[11px] font-bold text-[#46634E] mt-3">Executives On Duty</div>
           <div className="text-2xl font-black font-heading text-[#134E26] mt-0.5 tabular-nums">
@@ -577,10 +799,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </button>
       </div>
 
-      {/* 2. SUBSCRIBER PLAN BREAKDOWN (MONTHLY / WEEKLY / DAILY / 3+1 + MEAL TIERS) & REFERRAL CHANNELS */}
+      {/* 2. SUBSCRIBER PLAN BREAKDOWN (CLICKABLE DRILL-DOWN) & REFERRAL DONUT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Plan Active vs Inactive + Meal-Tier Breakdown */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-5">
+        {/* Left: Plan Active vs Inactive + Clickable Meal-Tier Breakdown */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -588,7 +810,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <span>Active vs Inactive Subscribers by Plan</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
-                Monthly, Weekly, Daily &amp; 3+1 plan status plus Monthly meal-tier pricing breakdown
+                Click any plan bar or Monthly meal tier below to inspect its exact subscriber roster
               </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-bold">
@@ -601,14 +823,27 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {planAnalytics.bucketList.map((b) => {
               const sum = b.active + b.inactive;
               const activeW = Math.round((b.active / planAnalytics.maxBucketTotal) * 100);
               const inactiveW = Math.round((b.inactive / planAnalytics.maxBucketTotal) * 100);
+              const isDrillActive = selectedPlanDrill === b.label;
               return (
-                <div key={b.label} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
+                <button
+                  key={b.label}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTierDrill(null);
+                    setSelectedPlanDrill(isDrillActive ? null : b.label);
+                  }}
+                  className={`w-full text-left p-2 rounded-xl border transition-all cursor-pointer ${
+                    isDrillActive
+                      ? 'bg-[#EAF7EE]/60 border-[#183B2B]'
+                      : 'bg-transparent border-transparent hover:bg-[#FAF8F4]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs mb-1">
                     <span className="font-bold text-[#181A18]">{b.label}</span>
                     <span className="font-mono text-[11px] font-bold text-[#525B55]">
                       <span className="text-[#134E26] font-black">{b.active} active</span> • {b.inactive} inactive ({sum})
@@ -618,45 +853,119 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     <div
                       className="h-full bg-[#1E8E3E] transition-all duration-500"
                       style={{ width: `${activeW}%` }}
-                      title={`${b.active} Active`}
                     />
                     <div
                       className="h-full bg-[#D6D1C7] transition-all duration-500"
                       style={{ width: `${inactiveW}%` }}
-                      title={`${b.inactive} Inactive`}
                     />
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* Monthly Meal-Combination Pricing Breakdown */}
+          {/* Clickable Monthly Meal-Combination Pricing Breakdown */}
           <div className="pt-3 border-t border-[#EFECE4]">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#6B726C] mb-2.5 flex items-center gap-1.5">
               <Package className="w-3.5 h-3.5 text-[#C69A45]" />
-              <span>Monthly Meal-Tier Pricing Split (Base Fee + Optional Insulated Box Deposit)</span>
+              <span>Monthly Meal-Tier Pricing Split (Click to Filter Subscribers)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
-                { key: 't1', ...planAnalytics.mealTiers.tier1399, sub: 'B or L or D only' },
-                { key: 't2', ...planAnalytics.mealTiers.tier1899, sub: 'Any 2 meals mix' },
-                { key: 't3', ...planAnalytics.mealTiers.tier2499, sub: 'All 3 meals/day' },
-              ].map((tier) => (
-                <div key={tier.key} className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2]">
-                  <div className="text-xs font-black text-[#183B2B]">{tier.label}</div>
-                  <div className="text-[10px] text-[#6B726C] font-semibold mt-0.5">{tier.sub}</div>
-                  <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-lg font-black font-heading text-[#181A18] tabular-nums">{tier.count}</span>
-                    <span className="text-[10px] font-bold text-[#873F2B]">{tier.boxCount} w/ Box</span>
-                  </div>
-                </div>
-              ))}
+                { ...planAnalytics.mealTiers.tier1399, sub: 'B or L or D only' },
+                { ...planAnalytics.mealTiers.tier1899, sub: 'Any 2 meals mix' },
+                { ...planAnalytics.mealTiers.tier2499, sub: 'All 3 meals/day' },
+              ].map((tier) => {
+                const isSelected = selectedTierDrill === tier.key;
+                return (
+                  <button
+                    key={tier.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPlanDrill(null);
+                      setSelectedTierDrill(isSelected ? null : tier.key);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
+                        : 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#C69A45]'
+                    }`}
+                  >
+                    <div className={`text-xs font-black ${isSelected ? 'text-[#FDE68A]' : 'text-[#183B2B]'}`}>
+                      {tier.label}
+                    </div>
+                    <div className={`text-[10px] font-semibold mt-0.5 ${isSelected ? 'text-white/80' : 'text-[#6B726C]'}`}>
+                      {tier.sub}
+                    </div>
+                    <div className="mt-2 flex items-baseline justify-between">
+                      <span className={`text-lg font-black font-heading tabular-nums ${isSelected ? 'text-white' : 'text-[#181A18]'}`}>
+                        {tier.count}
+                      </span>
+                      <span className={`text-[10px] font-bold ${isSelected ? 'text-[#FDE68A]' : 'text-[#873F2B]'}`}>
+                        {tier.boxCount} w/ Box
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          {/* Inline Drill-Down Roster Drawer */}
+          {(selectedPlanDrill || selectedTierDrill) && (
+            <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2">
+              <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
+                <span>
+                  {selectedTierDrill
+                    ? `${planAnalytics.mealTiers[selectedTierDrill].label} Subscribers (${drilldownRows.length})`
+                    : `${selectedPlanDrill} Plan Subscribers (${drilldownRows.length})`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPlanDrill(null);
+                    setSelectedTierDrill(null);
+                  }}
+                  className="w-6 h-6 rounded-lg bg-white border border-[#E2DDD2] flex items-center justify-center text-[#525B55] hover:text-[#181A18] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                {drilldownRows.length === 0 ? (
+                  <p className="text-[11px] text-[#6B726C]">No subscribers match this filter.</p>
+                ) : (
+                  drilldownRows.map((sub) => (
+                    <div
+                      key={sub.customerKey}
+                      onClick={() => onNavigate('customer-plans')}
+                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EAE6DF] hover:border-[#183B2B] cursor-pointer text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#181A18] truncate">
+                          {formatTitleCase(sub.name)} • +91 {sub.mobile}
+                        </div>
+                        <div className="text-[10px] text-[#6B726C]">
+                          {sub.mealsList.join(' + ')} • Ends {formatDisplayDate(parseDateFlexible(sub.currentPlan.endDate))}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-mono font-black text-[#134E26]">
+                          {sub.paidNum > 0 ? `₹${sub.paidNum.toLocaleString('en-IN')}` : 'Pending'}
+                        </div>
+                        {sub.depositAmt > 0 && (
+                          <div className="text-[9px] font-bold text-[#873F2B]">Incl. Box ₹{sub.depositAmt}</div>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Referral Channels Chart ("HOW DID YOU HEAR ABOUT STUVVY") */}
+        {/* Right: Referral Channels SVG Donut + Revenue Attribution */}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -665,7 +974,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <span>Subscriber Referrals &amp; Channels</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
-                From “How did you hear about Stuvvy” ({referralStats.totalRef} records)
+                Acquisition &amp; revenue attribution from customer onboarding
               </p>
             </div>
             <span className="px-2.5 py-1 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-black text-[#183B2B] shrink-0">
@@ -673,101 +982,69 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </span>
           </div>
 
-          <div className="space-y-3">
-            {referralStats.list.map((item) => {
-              const pct = Math.round((item.count / referralStats.totalRef) * 100);
-              return (
-                <div key={item.channel} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#181A18] flex items-center gap-2">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span>{item.channel}</span>
-                    </span>
-                    <span className="font-mono text-[11px] font-black text-[#183B2B]">
-                      {item.count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="w-full h-2.5 bg-[#F3F0EA] rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{ width: `${Math.max(4, pct)}%`, backgroundColor: item.color }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] text-[#525B55] flex items-center justify-between">
-            <span>Word-of-mouth friend referrals:</span>
-            <span className="font-black text-[#183B2B]">{referralStats.friendsCount} subscribers</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. MONTH-WISE PAYMENT RECEIVED CHART + INTERACTIVE PAYMENT CALENDAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Month-wise Payment Received Bar Chart */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
-          <div className="flex items-start justify-between gap-2 flex-wrap">
-            <div>
-              <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#183B2B]" />
-                <span>Month-Wise Payment Received</span>
-              </h3>
-              <p className="text-xs text-[#6B726C]">
-                Meal subscription revenue separated from refundable insulated box deposits
-              </p>
+          <div className="flex items-center gap-5 flex-col sm:flex-row">
+            {/* Multi-Segment SVG Donut */}
+            <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90">
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={referralStats.r}
+                  fill="none"
+                  stroke="#F3F0EA"
+                  strokeWidth="14"
+                />
+                {referralStats.segments.map((seg) => (
+                  <circle
+                    key={seg.channel}
+                    cx="56"
+                    cy="56"
+                    r={referralStats.r}
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth="14"
+                    strokeDasharray={`${seg.segLen} ${referralStats.circ}`}
+                    strokeDashoffset={-seg.offset}
+                  />
+                ))}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-xl font-black font-heading text-[#183B2B] leading-none">
+                  {referralStats.totalRef}
+                </span>
+                <span className="text-[9px] font-bold text-[#6B726C] mt-0.5 uppercase tracking-wider">
+                  Records
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3 text-[10px] font-bold">
-              <span className="inline-flex items-center gap-1 text-[#183B2B]">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#183B2B]" /> Plan Fee
-              </span>
-              <span className="inline-flex items-center gap-1 text-[#873F2B]">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#C69A45]" /> Box Deposit
-              </span>
-            </div>
-          </div>
 
-          <div className="pt-2">
-            <div className="flex items-end gap-2.5 sm:gap-4 h-48 border-b border-[#E2DDD2] pb-2 px-1 overflow-x-auto">
-              {monthlyPaymentSeries.list.map((m) => {
-                const subH = Math.round((m.subRevenue / monthlyPaymentSeries.maxVal) * 140);
-                const boxH = Math.round((m.boxDeposit / monthlyPaymentSeries.maxVal) * 140);
+            <div className="flex-1 w-full space-y-2.5">
+              {referralStats.list.map((item) => {
+                const pct = Math.round((item.count / referralStats.totalRef) * 100);
                 return (
-                  <div
-                    key={m.key}
-                    className="flex-1 min-w-[48px] flex flex-col items-center justify-end gap-1 group"
-                  >
-                    <div className="text-[10px] font-mono font-black text-[#183B2B] whitespace-nowrap">
-                      {m.total > 0 ? `₹${(m.total / 1000).toFixed(1)}k` : '₹0'}
-                    </div>
-                    <div
-                      className="w-full max-w-[44px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F7F3E9] border border-[#E2DDD2]/60"
-                      style={{ height: '142px' }}
-                      title={`${m.label}: ₹${m.subRevenue.toLocaleString('en-IN')} plans + ₹${m.boxDeposit.toLocaleString('en-IN')} deposits (${m.count} payments)`}
-                    >
-                      {boxH > 0 && (
-                        <div
-                          className="w-full bg-[#C69A45] transition-all duration-500"
-                          style={{ height: `${Math.max(4, boxH)}px` }}
+                  <div key={item.channel} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-bold text-[#181A18] flex items-center gap-2 truncate">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: item.color }}
                         />
-                      )}
-                      {subH > 0 && (
+                        <span className="truncate">{item.channel}</span>
+                      </span>
+                      <span className="font-mono text-[11px] font-black text-[#183B2B] shrink-0">
+                        {item.count} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1 h-2 bg-[#F3F0EA] rounded-full overflow-hidden">
                         <div
-                          className="w-full bg-[#183B2B] transition-all duration-500"
-                          style={{ height: `${Math.max(4, subH)}px` }}
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(4, pct)}%`, backgroundColor: item.color }}
                         />
-                      )}
-                    </div>
-                    <div className="text-[10px] font-bold text-[#525B55] whitespace-nowrap">
-                      {m.label}
-                    </div>
-                    <div className="text-[9px] text-[#777B70] font-semibold">
-                      {m.count} paid
+                      </div>
+                      <span className="text-[10px] font-mono font-bold text-[#6B726C] shrink-0">
+                        ₹{item.revenue.toLocaleString('en-IN')}
+                      </span>
                     </div>
                   </div>
                 );
@@ -775,30 +1052,146 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
           </div>
 
+          <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] text-[#525B55] flex items-center justify-between">
+            <span>Word-of-mouth friend referrals in window:</span>
+            <span className="font-black text-[#183B2B]">{referralStats.friendsCount} subscribers</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. REVENUE COLLECTION BAR CHART (DAILY/WEEKLY/MONTHLY) + INTERACTIVE PAYMENT CALENDAR */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Collections Bar Chart with Y-axis Gridlines & Granularity Switch */}
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
+          <div className="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#183B2B]" />
+                <span>Payment Received Analytics</span>
+              </h3>
+              <p className="text-xs text-[#6B726C]">
+                Click any month bar to focus the Payment Calendar below
+              </p>
+            </div>
+            <div className="flex items-center gap-1 bg-[#FAF8F4] p-1 rounded-xl border border-[#E2DDD2]">
+              {([
+                { id: 'monthly', label: 'Monthly' },
+                { id: 'weekly', label: 'Weekly' },
+                { id: 'daily', label: 'Daily' },
+              ] as const).map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setCollectionGranularity(g.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                    collectionGranularity === g.id
+                      ? 'bg-[#183B2B] text-white'
+                      : 'text-[#525B55] hover:text-[#181A18]'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Chart Canvas with Y-axis scale lines */}
+          <div className="relative pt-4">
+            {/* Y-Axis gridlines */}
+            <div className="absolute inset-x-0 top-4 bottom-12 flex flex-col justify-between pointer-events-none">
+              {[paymentSeries.maxVal, Math.round(paymentSeries.maxVal / 2), 0].map((tick) => (
+                <div key={tick} className="flex items-center gap-2 w-full">
+                  <span className="text-[9px] font-mono font-bold text-[#777B70] w-10 text-right shrink-0">
+                    {formatCompactRupee(tick)}
+                  </span>
+                  <div className="flex-1 border-t border-dashed border-[#E2DDD2]" />
+                </div>
+              ))}
+            </div>
+
+            <div className="pl-12 flex items-end gap-2 sm:gap-3 h-48 border-b border-[#E2DDD2] pb-2 overflow-x-auto relative z-10">
+              {paymentSeries.list.length === 0 ? (
+                <div className="w-full h-full flex items-center justify-center text-xs text-[#6B726C]">
+                  No payment receipts recorded in this period.
+                </div>
+              ) : (
+                paymentSeries.list.map((m) => {
+                  const subH = Math.round((m.subRevenue / paymentSeries.maxVal) * 124);
+                  const boxH = Math.round((m.boxDeposit / paymentSeries.maxVal) * 124);
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => {
+                        if (typeof m.yearNum === 'number' && typeof m.monthIdx === 'number') {
+                          setSelectedPaymentDay(null);
+                          setCalendarMonth({ year: m.yearNum, month: m.monthIdx });
+                        }
+                      }}
+                      className="flex-1 min-w-[44px] flex flex-col items-center justify-end gap-1 group cursor-pointer"
+                      title={`${m.label}: ₹${m.subRevenue.toLocaleString('en-IN')} Plan Fees + ₹${m.boxDeposit.toLocaleString('en-IN')} Box Deposits (${m.count} paid)`}
+                    >
+                      <div className="text-[10px] font-mono font-black text-[#183B2B] whitespace-nowrap">
+                        {m.total > 0 ? formatCompactRupee(m.total) : '₹0'}
+                      </div>
+                      <div
+                        className="w-full max-w-[40px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F7F3E9]/60 border border-[#E2DDD2]/60 group-hover:border-[#183B2B] transition-colors"
+                        style={{ height: '126px' }}
+                      >
+                        {boxH > 0 && (
+                          <div
+                            className="w-full bg-[#C69A45] transition-all duration-500"
+                            style={{ height: `${Math.max(4, boxH)}px` }}
+                          />
+                        )}
+                        {subH > 0 && (
+                          <div
+                            className="w-full bg-[#183B2B] transition-all duration-500"
+                            style={{ height: `${Math.max(4, subH)}px` }}
+                          />
+                        )}
+                      </div>
+                      <div className="text-[10px] font-bold text-[#525B55] whitespace-nowrap">
+                        {m.label}
+                      </div>
+                      <div className="text-[9px] text-[#777B70] font-semibold">
+                        {m.count} paid
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
             <div className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF]">
-              <div className="text-[10px] font-bold text-[#6B726C]">Plan Fees</div>
-              <div className="text-sm font-black font-heading text-[#183B2B]">
-                ₹{periodPayments.reduce((a, b) => a + b.subscriptionFee, 0).toLocaleString('en-IN')}
+              <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
+                <span className="w-2 h-2 rounded-xs bg-[#183B2B]" /> Plan Fees
+              </div>
+              <div className="text-sm font-black font-heading text-[#183B2B] mt-0.5">
+                ₹{totalPlanFees.toLocaleString('en-IN')}
               </div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF]">
-              <div className="text-[10px] font-bold text-[#6B726C]">Box Deposits</div>
-              <div className="text-sm font-black font-heading text-[#873F2B]">
-                ₹{periodPayments.reduce((a, b) => a + b.insulatedBoxFee, 0).toLocaleString('en-IN')}
+              <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
+                <span className="w-2 h-2 rounded-xs bg-[#C69A45]" /> Box Deposits
+              </div>
+              <div className="text-sm font-black font-heading text-[#873F2B] mt-0.5">
+                ₹{totalBoxDeposits.toLocaleString('en-IN')}
               </div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#EAF7EE] border border-[#C9E7D2]">
               <div className="text-[10px] font-bold text-[#1A5D30]">Total Collected</div>
-              <div className="text-sm font-black font-heading text-[#102A18]">
+              <div className="text-sm font-black font-heading text-[#102A18] mt-0.5">
                 ₹{totalPeriodRevenue.toLocaleString('en-IN')}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Interactive Monthly Payment Calendar */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4">
+        {/* Right: Interactive Financial Ledger Payment Calendar */}
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -810,7 +1203,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <span className="font-black text-[#183B2B]">
                   ₹{paymentCalendarData.monthTotal.toLocaleString('en-IN')}
                 </span>{' '}
-                • Click any highlighted day
+                ({paymentCalendarData.payingCount} receipts • avg ₹{paymentCalendarData.avgReceipt.toLocaleString('en-IN')})
               </p>
             </div>
             <div className="flex items-center gap-1.5">
@@ -860,12 +1253,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 return <div key={cell.iso} className="h-11 rounded-lg" />;
               }
               const hasPayments = cell.payments.length > 0;
-              const isSelected = selectedPaymentDay === cell.iso;
+              const isSelected = effectiveSelectedDay === cell.iso;
               return (
                 <button
                   key={cell.iso}
                   type="button"
-                  onClick={() => setSelectedPaymentDay(isSelected ? null : cell.iso)}
+                  onClick={() => setSelectedPaymentDay(cell.iso)}
                   className={`h-11 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
@@ -881,7 +1274,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         isSelected ? 'text-[#FDE68A]' : 'text-[#134E26]'
                       }`}
                     >
-                      ₹{cell.dayTotal >= 1000 ? `${(cell.dayTotal / 1000).toFixed(1)}k` : cell.dayTotal}
+                      {formatCompactRupee(cell.dayTotal)}
                     </span>
                   )}
                 </button>
@@ -889,10 +1282,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             })}
           </div>
 
-          {selectedPaymentDay && (
-            <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2 max-h-40 overflow-y-auto">
+          {effectiveSelectedDay && (
+            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2 max-h-40 overflow-y-auto">
               <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
-                <span>Receipts on {formatDisplayDate(parseDateFlexible(selectedPaymentDay))}</span>
+                <span>Receipts • {formatDisplayDate(parseDateFlexible(effectiveSelectedDay))}</span>
                 <span>{selectedDayDetails.length} payment(s)</span>
               </div>
               {selectedDayDetails.length === 0 ? (
@@ -909,7 +1302,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                           {formatTitleCase(p.name)}
                         </span>
                         <span className="text-[10px] text-[#6B726C]">
-                          {p.plan} ({p.mealCount} meals){p.insulatedBoxFee > 0 ? ` + Box ₹${p.insulatedBoxFee}` : ''}
+                          {p.plan} ({p.mealCount} meals){p.insulatedBoxFee > 0 ? ` • Plan ₹${p.subscriptionFee} + Box ₹${p.insulatedBoxFee}` : ''}
                         </span>
                       </div>
                       <span className="font-mono font-black text-[#134E26] shrink-0">
@@ -980,7 +1373,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
         </div>
 
-        {/* Right: Delivery Status Donut */}
+        {/* Right: Delivery Status Donut + Renewals Watchlist */}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-black font-heading text-[#181A18]">
@@ -1069,6 +1462,27 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               )}
             </div>
           </div>
+
+          {upcomingRenewals.length > 0 && (
+            <div className="pt-2.5 border-t border-[#EFECE4] space-y-1.5">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#B45309] flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                <span>Renewing Within 7 Days ({upcomingRenewals.length})</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {upcomingRenewals.map((r) => (
+                  <button
+                    key={r.customerKey}
+                    type="button"
+                    onClick={() => onNavigate('customer-plans')}
+                    className="text-[10px] font-bold bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] px-2 py-1 rounded-lg hover:border-[#B45309] cursor-pointer"
+                  >
+                    {formatTitleCase(r.name)} • {formatDisplayDate(parseDateFlexible(r.currentPlan.endDate))}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
