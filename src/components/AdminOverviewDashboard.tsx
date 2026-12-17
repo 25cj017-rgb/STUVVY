@@ -19,10 +19,18 @@ import {
   Package,
   Clock,
   X,
+  ChefHat,
+  Sun,
 } from 'lucide-react';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
 import type { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
+import type { CustomerPauseState } from '../lib/pauseStorage';
+import {
+  getScheduledMealsForDate,
+  isMealPausedOnDate,
+  isSundayDate,
+} from '../utils/mealScheduleUtils';
 import {
   formatDisplayDate,
   formatTitleCase,
@@ -70,9 +78,14 @@ interface AdminOverviewDashboardProps {
     rawReferral?: string;
   }>;
   cancellationRecords?: Record<string, SubscriptionCancellationRecord>;
+  customerPauseStates?: Record<string, CustomerPauseState>;
   getAssignedExecName: (name: string, mobile: string) => string | null;
   onNavigate: (
     screen: 'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance'
+  ) => void;
+  onOpenTomorrowDispatches?: (
+    tomorrowIso: string,
+    mealFilter?: 'All' | 'Breakfast' | 'Lunch' | 'Dinner'
   ) => void;
 }
 
@@ -121,8 +134,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   plansDirectory,
   rawSubmissions = [],
   cancellationRecords = {},
+  customerPauseStates = {},
   getAssignedExecName,
   onNavigate,
+  onOpenTomorrowDispatches,
 }) => {
   const [previewMeal, setPreviewMeal] = useState<'breakfast' | 'lunch' | 'dinner'>('breakfast');
   const [periodPreset, setPeriodPreset] = useState<PeriodPreset>('3M');
@@ -635,6 +650,81 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const recentSubscribers = useMemo(() => plansDirectory.slice(0, 5), [plansDirectory]);
   const formattedHeaderDate = formatDisplayDate(parseDateFlexible(selectedDate));
 
+  // Next-Day Kitchen Prep Forecast (Tomorrow = selectedDate + 1 day, accounting for pauses, cancellations & Sunday Lunch-only)
+  const tomorrowPrep = useMemo(() => {
+    const tmrw = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 1, 0, 0, 0, 0);
+    const tmrwIso = toIsoDate(tmrw);
+    const isSunday = isSundayDate(tmrwIso);
+
+    let breakfastDeliver = 0;
+    let breakfastPaused = 0;
+    let lunchDeliver = 0;
+    let lunchPaused = 0;
+    let dinnerDeliver = 0;
+    let dinnerPaused = 0;
+    const activeCustomersSet = new Set<string>();
+
+    for (const sub of plansDirectory) {
+      const cleanMob = (sub.mobile || '').replace(/\D/g, '').slice(-10);
+      const cancelRec = cancellationRecords[cleanMob] || cancellationRecords[sub.customerKey];
+      const statusLow = (sub.currentPlan.status || '').toLowerCase();
+      if (statusLow.includes('cancel') || cancelRec?.status === 'cancelled') continue;
+
+      const startD = parseDateFlexible(sub.currentPlan.startDate);
+      startD.setHours(0, 0, 0, 0);
+      const pState = customerPauseStates[cleanMob];
+      const effEndD = pState?.currentEndDate
+        ? parseDateFlexible(pState.currentEndDate)
+        : parseDateFlexible(sub.currentPlan.endDate);
+      effEndD.setHours(23, 59, 59, 999);
+
+      if (Number.isNaN(startD.getTime()) || Number.isNaN(effEndD.getTime())) continue;
+      if (tmrw.getTime() < startD.getTime() || tmrw.getTime() > effEndD.getTime()) continue;
+
+      const scheduled = getScheduledMealsForDate(tmrwIso, sub.currentPlan.requestedMeals);
+      for (const session of scheduled) {
+        const pausedFlag = isMealPausedOnDate(pState, tmrwIso, session, sub.currentPlan.requestedMeals);
+        if (session === 'Breakfast') {
+          if (pausedFlag) breakfastPaused += 1;
+          else {
+            breakfastDeliver += 1;
+            activeCustomersSet.add(sub.customerKey);
+          }
+        } else if (session === 'Lunch') {
+          if (pausedFlag) lunchPaused += 1;
+          else {
+            lunchDeliver += 1;
+            activeCustomersSet.add(sub.customerKey);
+          }
+        } else if (session === 'Dinner') {
+          if (pausedFlag) dinnerPaused += 1;
+          else {
+            dinnerDeliver += 1;
+            activeCustomersSet.add(sub.customerKey);
+          }
+        }
+      }
+    }
+
+    const totalMeals = breakfastDeliver + lunchDeliver + dinnerDeliver;
+    const totalPaused = breakfastPaused + lunchPaused + dinnerPaused;
+    return {
+      iso: tmrwIso,
+      displayDate: formatDisplayDate(tmrw),
+      weekday: tmrw.toLocaleDateString('en-IN', { weekday: 'short' }),
+      isSunday,
+      breakfastDeliver,
+      breakfastPaused,
+      lunchDeliver,
+      lunchPaused,
+      dinnerDeliver,
+      dinnerPaused,
+      totalMeals,
+      totalPaused,
+      activeSubscribersCount: activeCustomersSet.size,
+    };
+  }, [anchorDate, plansDirectory, cancellationRecords, customerPauseStates]);
+
   return (
     <div className="space-y-5 text-left">
       {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
@@ -797,6 +887,119 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             {executivesOnDuty.presentToday}/{executivesOnDuty.totalExecutives}
           </div>
         </button>
+      </div>
+
+      {/* 1B. TOMORROW KITCHEN PREP PLAN (MINIMAL END-OF-DAY FORECAST WITH CLICK-TO-SHOW LISTS) */}
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#183B2B] text-[#C69A45] flex items-center justify-center shrink-0">
+              <ChefHat className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm sm:text-base font-black font-heading text-[#181A18]">
+                  Tomorrow&apos;s Kitchen Prep Forecast
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FAF8F4] border border-[#E2DDD2] text-[10px] font-black text-[#183B2B]">
+                  {tomorrowPrep.weekday}, {tomorrowPrep.displayDate}
+                </span>
+                {tomorrowPrep.isSunday && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[10px] font-black text-[#B45309]">
+                    <Sun className="w-3 h-3" /> Sunday • Lunch Only
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-[#6B726C]">
+                End-of-day headcount excluding paused &amp; cancelled meals ({tomorrowPrep.totalMeals} total boxes across {tomorrowPrep.activeSubscribersCount} subscribers
+                {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''})
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenTomorrowDispatches) {
+                onOpenTomorrowDispatches(tomorrowPrep.iso, 'All');
+              } else {
+                onNavigate('dispatches');
+              }
+            }}
+            className="min-h-[38px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+          >
+            <span>Show Tomorrow&apos;s Lists</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {([
+            {
+              session: 'Breakfast' as const,
+              deliver: tomorrowPrep.breakfastDeliver,
+              paused: tomorrowPrep.breakfastPaused,
+              disabled: tomorrowPrep.isSunday,
+              tone: 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#183B2B]',
+            },
+            {
+              session: 'Lunch' as const,
+              deliver: tomorrowPrep.lunchDeliver,
+              paused: tomorrowPrep.lunchPaused,
+              disabled: false,
+              tone: 'bg-[#EAF7EE]/70 border-[#C9E7D2] hover:border-[#183B2B]',
+            },
+            {
+              session: 'Dinner' as const,
+              deliver: tomorrowPrep.dinnerDeliver,
+              paused: tomorrowPrep.dinnerPaused,
+              disabled: tomorrowPrep.isSunday,
+              tone: 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#183B2B]',
+            },
+          ]).map((slot) => (
+            <button
+              key={slot.session}
+              type="button"
+              disabled={slot.disabled}
+              onClick={() => {
+                if (onOpenTomorrowDispatches) {
+                  onOpenTomorrowDispatches(tomorrowPrep.iso, slot.session);
+                } else {
+                  onNavigate('dispatches');
+                }
+              }}
+              className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                slot.disabled
+                  ? 'bg-zinc-50 border-zinc-200/70 opacity-50 cursor-not-allowed'
+                  : `${slot.tone} cursor-pointer group`
+              }`}
+            >
+              <div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-[#6B726C]">
+                  {slot.session}
+                </div>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-2xl font-black font-heading text-[#183B2B] tabular-nums">
+                    {slot.disabled ? '—' : slot.deliver}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#525B55]">
+                    {slot.disabled
+                      ? 'Not served Sunday'
+                      : slot.paused > 0
+                      ? `boxes (${slot.paused} paused)`
+                      : 'boxes to deliver'}
+                  </span>
+                </div>
+              </div>
+              {!slot.disabled && (
+                <span className="text-[11px] font-extrabold text-[#183B2B] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform shrink-0">
+                  <span>Show</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* 2. SUBSCRIBER PLAN BREAKDOWN (CLICKABLE DRILL-DOWN) & REFERRAL DONUT */}

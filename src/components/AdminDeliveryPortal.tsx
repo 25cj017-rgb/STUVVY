@@ -1616,8 +1616,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             plansDirectory={allPlansDirectory}
             rawSubmissions={rawSubmissions}
             cancellationRecords={cancellationRecords}
+            customerPauseStates={customerPauseStates}
             getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
             onNavigate={(screen) => setAdminNavScreen(screen)}
+            onOpenTomorrowDispatches={(tomorrowIso, mealFilter) => {
+              setSelectedDate(tomorrowIso);
+              setSelectedMealSession(mealFilter || 'All');
+              setShowClosedPlans(false);
+              setSelectedStatusFilter('All');
+              setAdminNavScreen('dispatches');
+            }}
           />
         ) : (adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses') ? (
           /* ========================================================================= */
