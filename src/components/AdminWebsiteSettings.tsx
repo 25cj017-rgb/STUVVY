@@ -127,7 +127,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
           <div>
             <h2 className="text-lg font-black font-heading text-zinc-950 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-[#134E26]" />
-              <span>Customer &amp; Corporate Enquiries</span>
+              <span>Customer &amp; Partner Enquiries</span>
             </h2>
             <p className="text-xs text-zinc-500">
               All messages submitted through the Contact Us enquiry form appear here cleanly.

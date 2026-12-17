@@ -277,7 +277,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
                 >
                   <Utensils className="w-4 h-4 text-[#C69A45]" />
-                  <span>Explore 3-Day Menu</span>
+                  <span>Explore Daily Menu</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -426,7 +426,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <p className="text-xs text-[#525B55] leading-relaxed">{cat.desc}</p>
                   </div>
                   <div className="pt-2 border-t border-[#F7F3E9] flex items-center justify-between text-[11px] font-extrabold text-[#183B2B]">
-                    <span>Explore 3-Day Menu</span>
+                    <span>Explore Daily Menu</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
@@ -827,7 +827,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 href="/menu"
                 className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-sm"
               >
-                Explore 3-Day Menu
+                Explore Daily Menu
               </Link>
               <button
                 type="button"

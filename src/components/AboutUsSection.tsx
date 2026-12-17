@@ -78,7 +78,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-bold transition-all"
               >
                 <Utensils className="w-4 h-4 text-[#F8C25C]" />
-                <span>Explore 3-Day Menu</span>
+                <span>Explore Daily Menu</span>
               </Link>
 
               {onNavigateContact ? (

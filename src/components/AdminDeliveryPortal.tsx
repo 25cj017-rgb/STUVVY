@@ -1471,36 +1471,36 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
-      title: 'Admin Dashboard',
-      subtitle: `Welcome back! Live kitchen overview for ${formattedDateDisplay}.`,
+      title: 'Kitchen & Operations Overview',
+      subtitle: `Live subscriber analytics, next-day kitchen forecast & revenue summary for ${formattedDateDisplay}.`,
     },
     dispatches: {
-      title: 'Daily Delivery Dispatches',
-      subtitle: `Meal handover verification & dispatch logs for ${formattedDateDisplay}.`,
+      title: 'Daily Kitchen & Delivery Dispatches',
+      subtitle: `Breakfast, lunch & dinner dispatch verification and prep lists for ${formattedDateDisplay}.`,
     },
     'customer-plans': {
-      title: 'Customer Plans, Meal Pauses & Cancellations',
-      subtitle: 'Unified two-way management for active plans, meal pauses, cancellations & Google Sheet sync.',
+      title: 'Subscribers, Meal Pauses & Cancellations',
+      subtitle: 'Manage plans, pause schedules, executive routes & Google Sheet synchronization.',
     },
     'meal-pauses': {
-      title: 'Customer Plans, Meal Pauses & Cancellations',
-      subtitle: 'Unified two-way management for active plans, meal pauses, cancellations & Google Sheet sync.',
+      title: 'Subscribers, Meal Pauses & Cancellations',
+      subtitle: 'Manage plans, pause schedules, executive routes & Google Sheet synchronization.',
     },
     'delivery-management': {
-      title: 'Delivery Management & Access Codes',
-      subtitle: 'Add delivery executives, generate STV access codes, and assign routes.',
+      title: 'Delivery Executives & Access Codes',
+      subtitle: 'Manage rider accounts, permanent STV access codes, and area assignments.',
     },
     attendance: {
       title: 'Delivery Executive Attendance',
-      subtitle: 'Daily executive check-ins, check-outs, and persistent shift logs.',
+      subtitle: 'Daily rider check-ins, check-outs, and persistent attendance logs.',
     },
     loyalty: {
       title: '12-Star Loyalty & Free Meal Passes',
-      subtitle: 'Track consecutive Monthly subscriptions, lost-streak exclusions, claims & audited verification.',
+      subtitle: 'Track consecutive Monthly streaks, free meal pass claims, and audit logs.',
     },
     'website-profile': {
       title: 'Team Profiles & Customer Enquiries',
-      subtitle: 'Manage Our Team photos/profiles and respond to Contact Us enquiries.',
+      subtitle: 'Update Our Team profiles and reply to Contact Us enquiries.',
     },
   };
 
@@ -1518,8 +1518,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         navItems={sidebarNavItems}
         activeId={adminNavScreen}
         onSelect={(id) => setAdminNavScreen(id as any)}
-        subtitle="Admin Operations"
-        headerTitle={screenMeta[adminNavScreen]?.title || 'Admin Dashboard'}
+        subtitle="Kitchen & Delivery Control"
+        headerTitle={screenMeta[adminNavScreen]?.title || 'Kitchen & Operations Overview'}
         headerSubtitle={screenMeta[adminNavScreen]?.subtitle}
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={

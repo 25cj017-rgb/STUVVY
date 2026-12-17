@@ -210,10 +210,10 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
-                Partnerships &amp; Business Enquiries
+                Partnerships &amp; Growth Enquiries
               </span>
               <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                A. Corporate Team
+                A. Management &amp; Partnerships
               </h2>
             </div>
           </div>

@@ -81,7 +81,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">Corporate Team</span>
+                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">Management &amp; Partnerships</span>
                 <span className="text-sm font-black text-zinc-950">+91 8438714796</span>
               </div>
             </div>

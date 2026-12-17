@@ -20,25 +20,25 @@ export const STUVVY_CORPORATE = {
     'Additional delivery locations across Coimbatore',
     'Expansion into Erode district',
     'Chennai as our next major expansion focus',
-    'Corporate meal subscriptions',
-    'IT parks and business establishments',
+    'Group & community meal plans',
+    'Hostels, offices & residential communities',
     'Serving working professionals and families',
   ],
   departments: {
     corporate: {
-      title: 'Corporate Team',
-      department: 'Corporate & Business Enquiries',
+      title: 'Management & Partnerships',
+      department: 'Partnerships & Growth Enquiries',
       phoneDisplay: '+91 8438714796',
       phoneHref: 'tel:+918438714796',
       email: 'stuvvy.in@gmail.com',
       emailHref: 'mailto:stuvvy.in@gmail.com',
       topics: [
-        'Corporate meal subscriptions',
+        'Group & community meal plans',
         'Business partnerships',
-        'IT park and company collaborations',
-        'Business expansion enquiries',
-        'Corporate food services',
-        'Business development opportunities',
+        'Hostels & office lunch tie-ups',
+        'Service area expansion enquiries',
+        'Bulk family & event food services',
+        'Partner collaborations',
       ],
     },
     kitchen: {
@@ -75,7 +75,7 @@ export const STUVVY_CORPORATE = {
 export const ENQUIRY_DEPARTMENTS = [
   'Customer Support',
   'Food Orders',
-  'Corporate Enquiry',
+  'Group & Bulk Plans',
   'Business Partnership',
   'Other Enquiries',
 ] as const;

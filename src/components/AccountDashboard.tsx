@@ -1936,7 +1936,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Phone className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Team</span>
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Management &amp; Partnerships</span>
                   <span className="font-extrabold text-zinc-900 text-sm">+91 8438714796</span>
                 </div>
               </div>
@@ -2003,7 +2003,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <MapPin className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Address</span>
+                <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Kitchen &amp; Office Address</span>
                 <span className="font-extrabold text-zinc-900 text-sm leading-relaxed block">
                   6/1041 Mookanur Annur Via Vadakkalur Post 641653
                 </span>
