@@ -1097,8 +1097,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
           {/* Chart Canvas with Y-axis scale lines */}
           <div className="relative pt-4">
-            {/* Y-Axis gridlines */}
-            <div className="absolute inset-x-0 top-4 bottom-12 flex flex-col justify-between pointer-events-none">
+            {/* Y-Axis gridlines aligned with bar track (bottom-[42px]) */}
+            <div className="absolute inset-x-0 top-4 bottom-[42px] flex flex-col justify-between pointer-events-none">
               {[paymentSeries.maxVal, Math.round(paymentSeries.maxVal / 2), 0].map((tick) => (
                 <div key={tick} className="flex items-center gap-2 w-full">
                   <span className="text-[9px] font-mono font-bold text-[#777B70] w-10 text-right shrink-0">
@@ -1109,7 +1109,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               ))}
             </div>
 
-            <div className="pl-12 flex items-end gap-2 sm:gap-3 h-48 border-b border-[#E2DDD2] pb-2 overflow-x-auto relative z-10">
+            <div className="pl-12 flex items-end gap-2 sm:gap-3 border-b border-[#E2DDD2] pb-2 overflow-x-auto relative z-10">
               {paymentSeries.list.length === 0 ? (
                 <div className="w-full h-full flex items-center justify-center text-xs text-[#6B726C]">
                   No payment receipts recorded in this period.

@@ -371,18 +371,24 @@ export function resolveMonthlyMealPricing(params: {
       ? Math.max(0, Math.round(params.paidAmountInput))
       : parseInt(String(params.paidAmountInput || '').replace(/\D/g, ''), 10) || 0;
 
-  let depositAmount =
-    params.lunchBoxDeposit && params.lunchBoxDeposit > 0
-      ? Math.round(params.lunchBoxDeposit)
-      : params.hasInsulatedLunchBox
-      ? 699
-      : 0;
+  let depositAmount = 0;
 
-  if (depositAmount === 0 && numericPaid > baseMonthlyPrice) {
+  if (numericPaid > baseMonthlyPrice) {
     const extra = numericPaid - baseMonthlyPrice;
-    if (extra >= 499 && extra <= 800) {
+    if (params.lunchBoxDeposit && params.lunchBoxDeposit > 0 && extra >= params.lunchBoxDeposit - 50) {
+      depositAmount = Math.round(params.lunchBoxDeposit);
+    } else if (extra >= 499 && extra <= 800) {
       depositAmount = extra === 600 || extra === 601 ? 600 : Math.min(699, extra);
+    } else if (params.hasInsulatedLunchBox) {
+      depositAmount = Math.min(699, extra);
     }
+  } else if (numericPaid === 0) {
+    depositAmount =
+      params.lunchBoxDeposit && params.lunchBoxDeposit > 0
+        ? Math.round(params.lunchBoxDeposit)
+        : params.hasInsulatedLunchBox
+        ? 699
+        : 0;
   }
 
   const subscriptionFee =
