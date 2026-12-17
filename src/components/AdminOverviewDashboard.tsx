@@ -390,14 +390,14 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
-            <table className="w-full text-xs text-left table-fixed min-w-[560px] border-collapse">
+            <table className="w-full text-xs text-left table-fixed border-collapse">
               <thead className="bg-[#FAF8F4]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
-                  <th className="py-2.5 pl-3 pr-2 font-black w-[26%]">Customer</th>
-                  <th className="py-2.5 px-2 font-black w-[17%]">Plan</th>
+                  <th className="py-2.5 pl-3 pr-2 font-black w-[24%]">Customer</th>
+                  <th className="py-2.5 px-2 font-black w-[15%]">Plan</th>
                   <th className="py-2.5 px-2 font-black w-[19%]">Start</th>
-                  <th className="py-2.5 px-2 font-black w-[23%]">Executive</th>
-                  <th className="py-2.5 pl-2 pr-3 font-black w-[15%] text-right">Status</th>
+                  <th className="py-2.5 px-2 font-black w-[24%]">Executive</th>
+                  <th className="py-2.5 pl-2 pr-3 font-black w-[18%] text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F0EA]">

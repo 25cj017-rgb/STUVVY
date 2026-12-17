@@ -288,7 +288,9 @@ export const MenuPreviewClient: React.FC = () => {
                       <img
                         src={meal.image}
                         alt={meal.name}
-                        className="w-16 h-16 rounded-xl object-cover border border-[#E2DDD2] shrink-0"
+                        loading="eager"
+                        decoding="sync"
+                        className="w-16 h-16 rounded-xl object-cover border border-[#E2DDD2] shrink-0 bg-[#EFECE4]"
                       />
                       <div className="min-w-0 flex-1 space-y-1 text-left">
                         <div className="flex items-center justify-between gap-2">
