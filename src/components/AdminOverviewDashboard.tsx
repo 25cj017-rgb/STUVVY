@@ -56,6 +56,7 @@ interface AdminOverviewDashboardProps {
       startDate: string;
       endDate: string;
       paymentAmount?: string;
+    durationDays?: number;
       status: string;
       requestedMeals?: string[];
       hasInsulatedLunchBox?: boolean;
@@ -672,12 +673,23 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
       const startD = parseDateFlexible(sub.currentPlan.startDate);
       startD.setHours(0, 0, 0, 0);
+      const dur = sub.currentPlan.durationDays || (sub.currentPlan.name.toLowerCase().includes('week') ? 7 : sub.currentPlan.name.toLowerCase().includes('day') ? 1 : 30);
+      const nominalEndD = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + dur - 1);
+      const baseEndD = parseDateFlexible(sub.currentPlan.endDate);
       const pState = customerPauseStates[cleanMob];
-      const effEndD = pState?.currentEndDate
-        ? parseDateFlexible(pState.currentEndDate)
-        : parseDateFlexible(sub.currentPlan.endDate);
+      const pauseEndD = pState?.currentEndDate ? parseDateFlexible(pState.currentEndDate) : null;
+      const effEndD = new Date(
+        Math.max(
+          nominalEndD.getTime(),
+          !Number.isNaN(baseEndD.getTime()) ? baseEndD.getTime() : 0,
+          pauseEndD && !Number.isNaN(pauseEndD.getTime()) && pauseEndD.getTime() >= startD.getTime()
+            ? pauseEndD.getTime()
+            : 0
+        )
+      );
       effEndD.setHours(23, 59, 59, 999);
 
+      if (statusLow.includes('closed') || statusLow.includes('expir') || statusLow.includes('inactive')) continue;
       if (Number.isNaN(startD.getTime()) || Number.isNaN(effEndD.getTime())) continue;
       if (tmrw.getTime() < startD.getTime() || tmrw.getTime() > effEndD.getTime()) continue;
 
