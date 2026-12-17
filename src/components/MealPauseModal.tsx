@@ -169,6 +169,9 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
     return map;
   }, [pauseState?.pausedDatesDetails]);
 
+  const [pauseViewPeriod, setPauseViewPeriod] = useState<'1M' | '3M' | '6M' | 'CUSTOM'>('1M');
+  const [customJumpMonth, setCustomJumpMonth] = useState<string>('');
+
   const [viewYear, setViewYear] = useState(() => {
     const startM = parseDateFlexible(customer.startDate);
     const now = new Date();
@@ -696,14 +699,57 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
             </div>
           )}
 
-          {/* CALENDAR NAVIGATION */}
+          {/* CALENDAR NAVIGATION + PERIOD PRESETS (1M | 3M | 6M | CUSTOM) */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-heading font-black text-base text-zinc-900">
                 {monthNames[viewMonth]} {viewYear}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {([
+                  { id: '1M', label: '1M', offset: 0 },
+                  { id: '3M', label: '3M', offset: 2 },
+                  { id: '6M', label: '6M', offset: 5 },
+                  { id: 'CUSTOM', label: 'Custom', offset: 0 },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setPauseViewPeriod(opt.id);
+                      if (opt.id !== 'CUSTOM') {
+                        const base = new Date(startDate.getFullYear(), startDate.getMonth() + opt.offset, 1);
+                        setViewYear(base.getFullYear());
+                        setViewMonth(base.getMonth());
+                      }
+                    }}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+                      pauseViewPeriod === opt.id
+                        ? 'bg-[#183B2B] text-white'
+                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                {pauseViewPeriod === 'CUSTOM' && (
+                  <input
+                    type="month"
+                    value={customJumpMonth || `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`}
+                    onChange={(e) => {
+                      setCustomJumpMonth(e.target.value);
+                      const [yy, mm] = e.target.value.split('-');
+                      if (yy && mm) {
+                        setViewYear(parseInt(yy, 10));
+                        setViewMonth(parseInt(mm, 10) - 1);
+                      }
+                    }}
+                    aria-label="Jump to custom month"
+                    className="px-2 py-0.5 rounded-lg border border-zinc-300 text-[10px] font-bold bg-white"
+                  />
+                )}
+
                 <button
                   type="button"
                   onClick={handlePrevMonth}

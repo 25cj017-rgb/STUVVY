@@ -25,6 +25,8 @@ import {
   Search,
   UserCheck,
   Sparkles,
+  MoreVertical,
+  Trash2,
 } from 'lucide-react';
 
 export interface AdminExecutiveSummary {
@@ -417,6 +419,11 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
   const [reassignFromExec, setReassignFromExec] = useState<AdminExecutiveSummary | null>(null);
   const [reassignToExecId, setReassignToExecId] = useState('');
 
+  // 3-dot Kebab & Delete Executive confirmation
+  const [openExecKebabId, setOpenExecKebabId] = useState<string | null>(null);
+  const [confirmDeleteExec, setConfirmDeleteExec] = useState<AdminExecutiveSummary | null>(null);
+  const [deletingExec, setDeletingExec] = useState(false);
+
   // Bulk Assign by Area state
   const [bulkAreaQuery, setBulkAreaQuery] = useState('');
   const [bulkAreaExecId, setBulkAreaExecId] = useState('');
@@ -508,7 +515,34 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       setRevealedCodes((p) => ({ ...p, [exec.id]: true }));
       await onRefreshData();
     } else {
-      onShowToast(data.error || 'Could not reset code');
+      onShowToast(data.error || 'Failed to reset code');
+    }
+  };
+
+  const handleConfirmDeleteExec = async () => {
+    if (!confirmDeleteExec) return;
+    try {
+      setDeletingExec(true);
+      const res = await fetch('/api/admin/executives', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': '8825',
+        },
+        body: JSON.stringify({ executiveId: confirmDeleteExec.id }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onShowToast(data.message || `Deleted executive ${confirmDeleteExec.name}`);
+        setConfirmDeleteExec(null);
+        await onRefreshData();
+      } else {
+        onShowToast(data.error || 'Failed to delete executive');
+      }
+    } catch (err: any) {
+      onShowToast(err?.message || 'Error deleting executive');
+    } finally {
+      setDeletingExec(false);
     }
   };
 
@@ -883,63 +917,98 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                     </div>
                   </div>
 
-                  {/* Action Buttons */}
-                  <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-zinc-100">
-                    <button
-                      type="button"
-                      onClick={() => setViewingExecCustomers(exec)}
-                      className="px-3 py-1.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] text-xs font-black flex items-center gap-1 cursor-pointer"
-                    >
-                      <Users className="w-3.5 h-3.5" />
-                      <span>View Assigned Customers ({exec.assignedCustomersCount})</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingExec(exec);
-                        setEditName(exec.name);
-                        setEditMobile(exec.mobile);
-                        setEditAreas(exec.areas.join(', '));
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleResetCode(exec)}
-                      className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Reset Code</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleActive(exec)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer border ${
-                        exec.active
-                          ? 'bg-red-50 hover:bg-red-100 text-red-800 border-red-200'
-                          : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
-                      }`}
-                    >
-                      <Power className="w-3.5 h-3.5" />
-                      <span>{exec.active ? 'Deactivate' : 'Activate'}</span>
-                    </button>
-
-                    {exec.assignedCustomersCount > 0 && (
+                  {/* Action Buttons + 3-Dots Kebab Menu */}
+                  <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <button
                         type="button"
-                        onClick={() => setReassignFromExec(exec)}
-                        className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        onClick={() => setViewingExecCustomers(exec)}
+                        className="px-3 py-1.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#102A18] border border-[#C9E7D2] text-xs font-black flex items-center gap-1 cursor-pointer"
                       >
-                        <ArrowRightLeft className="w-3.5 h-3.5" />
-                        <span>Reassign Customers</span>
+                        <Users className="w-3.5 h-3.5" />
+                        <span>View Assigned Customers ({exec.assignedCustomersCount})</span>
                       </button>
-                    )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingExec(exec);
+                          setEditName(exec.name);
+                          setEditMobile(exec.mobile);
+                          setEditAreas(exec.areas.join(', '));
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(exec)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer border ${
+                          exec.active
+                            ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                        }`}
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                        <span>{exec.active ? 'Deactivate' : 'Activate'}</span>
+                      </button>
+                    </div>
+
+                    {/* 3-Dots Kebab Dropdown (Reset Code, Reassign, Delete Executive) */}
+                    <div className="relative">
+                      <button
+                        type="button"
+                        aria-label={`More actions for ${exec.name}`}
+                        onClick={() => setOpenExecKebabId(openExecKebabId === exec.id ? null : exec.id)}
+                        className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 cursor-pointer"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+
+                      {openExecKebabId === exec.id && (
+                        <div className="absolute right-0 bottom-10 z-30 w-52 bg-white border border-zinc-200 rounded-xl shadow-xl py-1.5 text-left text-xs font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenExecKebabId(null);
+                              handleResetCode(exec);
+                            }}
+                            className="w-full px-3.5 py-2 hover:bg-amber-50 text-amber-900 flex items-center gap-2 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            <span>Reset Access Code</span>
+                          </button>
+                          {exec.assignedCustomersCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenExecKebabId(null);
+                                setReassignFromExec(exec);
+                              }}
+                              className="w-full px-3.5 py-2 hover:bg-blue-50 text-blue-900 flex items-center gap-2 cursor-pointer"
+                            >
+                              <ArrowRightLeft className="w-3.5 h-3.5" />
+                              <span>Reassign Customers</span>
+                            </button>
+                          )}
+                          <div className="border-t border-zinc-100 my-1" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenExecKebabId(null);
+                              setConfirmDeleteExec(exec);
+                            }}
+                            className="w-full px-3.5 py-2 hover:bg-red-50 text-red-700 font-bold flex items-center gap-2 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete Executive</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -1315,6 +1384,39 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-40"
               >
                 Confirm Reassignment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Delivery Executive Modal (triggered via 3-dots menu) */}
+      {confirmDeleteExec && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-red-200 space-y-4">
+            <h3 className="font-heading text-lg font-black text-zinc-950 flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-red-600" />
+              <span>Delete Executive {confirmDeleteExec.name}?</span>
+            </h3>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              This will permanently remove <span className="font-bold text-zinc-900">{confirmDeleteExec.name}</span> (+91 {confirmDeleteExec.mobile}), revoke their access code, and unassign their {confirmDeleteExec.assignedCustomersCount} assigned customer(s).
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={deletingExec}
+                onClick={() => setConfirmDeleteExec(null)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingExec}
+                onClick={handleConfirmDeleteExec}
+                className="px-4 py-2 rounded-xl text-xs font-black bg-red-600 hover:bg-red-700 text-white cursor-pointer disabled:opacity-40"
+              >
+                {deletingExec ? 'Deleting...' : 'Delete Executive'}
               </button>
             </div>
           </div>

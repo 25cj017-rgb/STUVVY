@@ -44,6 +44,8 @@ export interface CustomerRow {
   review?: string;
   rating?: number;
   photoUrl?: string;
+  referralSource?: string;
+  rawReferral?: string;
   subscriptionHistory?: SubscriptionHistoryEntry[];
 }
 
@@ -375,6 +377,7 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
   const reviewIdx = headers.findIndex((h) => h.includes('REVIEW') || h.includes('TESTIMONIAL') || h.includes('EXPERIENCE') || h.includes('FEEDBACK'));
   const ratingIdx = headers.findIndex((h) => h.includes('RATING') || h.includes('STAR'));
   const photoUrlIdx = headers.findIndex((h) => h.includes('PHOTO') || h.includes('AVATAR') || h.includes('PROFILE PIC') || h.includes('IMAGE'));
+  const referralIdx = headers.findIndex((h) => h.includes('HEAR ABOUT') || h.includes('REFERRED') || h.includes('REFERRAL'));
 
   const customers: CustomerRow[] = [];
 
@@ -469,6 +472,20 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
     const rating = !Number.isNaN(rawRating) && rawRating >= 1 && rawRating <= 5 ? Math.round(rawRating) : undefined;
     const photoUrl = photoUrlIdx >= 0 && parts[photoUrlIdx] ? parts[photoUrlIdx].replace(/^"|"$/g, '').trim() : undefined;
 
+    const rawReferral = referralIdx >= 0 && parts[referralIdx] ? parts[referralIdx].replace(/^"|"$/g, '').trim() : '';
+    const refUpper = rawReferral.toUpperCase();
+    const referralSource = !rawReferral
+      ? 'Direct / Walk-in'
+      : refUpper.includes('FRIEND') || refUpper.includes('REFER') || refUpper.includes('FAMILY') || refUpper.includes('WORD')
+      ? 'Referred by Friends'
+      : refUpper.includes('INSTA') || refUpper.includes('IG')
+      ? 'Instagram'
+      : refUpper.includes('WHATSAPP') || refUpper.includes('WA')
+      ? 'WhatsApp'
+      : refUpper.includes('GOOGLE') || refUpper.includes('SEARCH') || refUpper.includes('WEB')
+      ? 'Google / Search'
+      : 'Other';
+
     if (name || mobileNo) {
       customers.push({
         sNo,
@@ -493,6 +510,8 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
         review: review || undefined,
         rating,
         photoUrl: photoUrl || undefined,
+        referralSource,
+        rawReferral: rawReferral || undefined,
       });
     }
   }

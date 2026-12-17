@@ -1,4 +1,4 @@
-import { getPlanDurationDays, parseDateFlexible } from './subscriptionUtils';
+import { getMonthlyBasePriceByMealCount, getPlanDurationDays, parseDateFlexible } from './subscriptionUtils';
 
 export function isCancelledOrderStatus(orderStatus?: string): boolean {
   if (!orderStatus) return false;
@@ -13,6 +13,7 @@ export interface CancellationEligibilityOptions {
   lunchBoxDeposit?: number;
   planName?: string;
   durationDays?: number;
+  requestedMeals?: string[];
 }
 
 export interface CancellationEligibilitySummary {
@@ -73,12 +74,29 @@ export function evaluateCancellationEligibility(
       ? Math.max(0, Math.round(paidAmountInput))
       : parseInt(String(paidAmountInput || '').replace(/\D/g, ''), 10) || 0;
 
-  const rawDeposit =
+  const mealsCount =
+    Array.isArray(options?.requestedMeals) && options.requestedMeals.length > 0
+      ? options.requestedMeals.length
+      : 3;
+  const baseTierRate =
+    (options?.planName || '').toLowerCase().includes('month')
+      ? getMonthlyBasePriceByMealCount(mealsCount)
+      : 0;
+
+  let rawDeposit =
     options?.lunchBoxDeposit && options.lunchBoxDeposit > 0
       ? Math.round(options.lunchBoxDeposit)
       : options?.hasInsulatedLunchBox
       ? DEFAULT_TIFFIN_BOX_DEPOSIT
       : 0;
+
+  // If paid amount exceeds the 1/2/3 meal base rate by box deposit range (Rs. 499-800), preserve box deposit separation
+  if (rawDeposit === 0 && baseTierRate > 0 && numericPaid > baseTierRate) {
+    const extraAboveBase = numericPaid - baseTierRate;
+    if (extraAboveBase >= 499 && extraAboveBase <= 800) {
+      rawDeposit = Math.min(DEFAULT_TIFFIN_BOX_DEPOSIT, extraAboveBase);
+    }
+  }
 
   // Separate one-time insulated tiffin box deposit only when present and consistent with paid amount
   const hasInsulatedLunchBox = Boolean(options?.hasInsulatedLunchBox || rawDeposit > 0);

@@ -5,6 +5,7 @@ import { PlanOption, SUBSCRIPTION_PLANS } from './PricingSection';
 import { SubscriptionCalendar, CalendarDay, generateUpcomingDays } from './SubscriptionCalendar';
 import { UserProfile, CartItem } from '../types';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
+import { getMonthlyBasePriceByMealCount, MONTHLY_MEAL_TIERS } from '../utils/subscriptionUtils';
 import { 
   ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare, 
   Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon, 
@@ -23,7 +24,13 @@ interface CheckoutFlowProps {
   onBack: () => void;
   onCompleteCheckout: (
     savedCalendar?: CalendarDay[],
-    orderMeta?: { insulatedLunchBox?: boolean; depositAmount?: number; totalPaid?: number }
+    orderMeta?: {
+      insulatedLunchBox?: boolean;
+      depositAmount?: number;
+      totalPaid?: number;
+      selectedMeals?: string[];
+      subscriptionMonths?: number;
+    }
   ) => void;
   onSwitchPlan?: (plan: PlanOption, days: number, price: number) => void;
 }
@@ -84,6 +91,29 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [paymentStatusState, setPaymentStatusState] = useState<'ready' | 'pending' | 'failed' | 'paid'>('ready');
   const [paymentStatusMsg, setPaymentStatusMsg] = useState('');
 
+  // Monthly Plan meal-combination & period selector (1M / 3M / 6M / Custom)
+  const [selectedMeals, setSelectedMeals] = useState<Array<'Breakfast' | 'Lunch' | 'Dinner'>>([
+    'Breakfast',
+    'Lunch',
+    'Dinner',
+  ]);
+  const [subscriptionPeriod, setSubscriptionPeriod] = useState<'1M' | '3M' | '6M' | 'CUSTOM'>('1M');
+  const [customMonthsCount, setCustomMonthsCount] = useState<number>(1);
+
+  const isMonthlyStandard =
+    (currentPlan.id || '').toLowerCase() === 'monthly' ||
+    ((currentPlan.name || '').toLowerCase().includes('monthly') && currentPlan.id !== '3plus1');
+
+  const monthlyTierRate = getMonthlyBasePriceByMealCount(selectedMeals.length);
+  const monthsMultiplier =
+    subscriptionPeriod === '1M'
+      ? 1
+      : subscriptionPeriod === '3M'
+      ? 3
+      : subscriptionPeriod === '6M'
+      ? 6
+      : customMonthsCount;
+
   // Cart Subtotal calculation
   const cartSubtotal = cart.reduce((acc, item) => {
     const price = item.pricingOption === 'subsidized' ? item.item.subsidizedPrice : item.item.standardPrice;
@@ -95,12 +125,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const pricing3Plus1 = calculate3Plus1Pricing(user);
 
   // Subscription calculation
-  const ratePerDay = is3Plus1 
-    ? STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay 
-    : (currentPlan.ratePerDay || (currentPlan.price / (currentPlan.defaultDays || 1)));
+  const ratePerDay = is3Plus1
+    ? STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay
+    : isMonthlyStandard
+    ? monthlyTierRate / 30
+    : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
 
   const subscriptionPrice = is3Plus1
-    ? (initialPrice || pricing3Plus1.finalPayable)
+    ? initialPrice || pricing3Plus1.finalPayable
+    : isMonthlyStandard
+    ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
+      ? monthlyTierRate * monthsMultiplier
+      : Math.round(activeFoodDays * ratePerDay)
     : Math.round(activeFoodDays * ratePerDay);
 
   const finalAmount = currentMode === 'cart' ? cartSubtotal : subscriptionPrice;
@@ -155,6 +191,27 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     setActiveFoodDays(activeCount);
   };
 
+  const handleToggleMonthlyMeal = (meal: 'Breakfast' | 'Lunch' | 'Dinner') => {
+    setSelectedMeals((prev) => {
+      if (prev.includes(meal)) {
+        if (prev.length === 1) return prev; // at least 1 meal required
+        return prev.filter((m) => m !== meal);
+      }
+      return [...prev, meal];
+    });
+  };
+
+  const handleApplySubscriptionPeriod = (preset: '1M' | '3M' | '6M' | 'CUSTOM', explicitDays?: number) => {
+    setSubscriptionPeriod(preset);
+    const days =
+      explicitDays ??
+      (preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : Math.max(1, customMonthsCount * 30));
+    setTotalRangeDays(days);
+    const newGen = generateUpcomingDays(days, user?.startDate);
+    setCalendarDays(newGen);
+    setActiveFoodDays(newGen.filter((d) => d.isDelivery).length);
+  };
+
   const handleSubmitPayment = (e: React.FormEvent) => {
     e.preventDefault();
     // Intercept: If customer is opting for Weekly/Monthly plan without selecting the deposit, show confirmation popup
@@ -178,6 +235,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
             depositAmount: depositAmount,
             totalPaid: finalPayableTotal,
+            selectedMeals: isMonthlyStandard ? selectedMeals : undefined,
+            subscriptionMonths: isMonthlyStandard ? monthsMultiplier : undefined,
           }
         );
       }, 1000);
@@ -332,12 +391,102 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </div>
               </div>
 
+              {isMonthlyStandard && (
+                <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-4">
+                  {/* Meal Combination Tier Picker */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
+                        Choose Your Monthly Meal Combination
+                      </span>
+                      <span className="text-[11px] font-black text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
+                        {selectedMeals.length === 1
+                          ? `1 Meal Plan • ₹${MONTHLY_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}/mo`
+                          : selectedMeals.length === 2
+                          ? `2 Meals Mix • ₹${MONTHLY_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}/mo`
+                          : `All 3 Meals • ₹${MONTHLY_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}/mo`}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                        const checked = selectedMeals.includes(meal);
+                        return (
+                          <button
+                            key={meal}
+                            type="button"
+                            onClick={() => handleToggleMonthlyMeal(meal)}
+                            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                              checked
+                                ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                                : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                            }`}
+                          >
+                            <span>{checked ? '✓' : '+'}</span>
+                            <span>{meal}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-[#6B726C]">
+                      Any 1 meal (B / L / D) = <strong>₹1,399</strong> • Any 2 meals mix (B+L, L+D, B+D) = <strong>₹1,899</strong> • All 3 meals = <strong>₹2,499</strong>/mo
+                    </p>
+                  </div>
+
+                  {/* Period Choice (1M | 3M | 6M | Custom) */}
+                  <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
+                    <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
+                      Choose Subscription Period
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {([
+                        { id: '1M', label: '1 Month' },
+                        { id: '3M', label: '3 Months' },
+                        { id: '6M', label: '6 Months' },
+                        { id: 'CUSTOM', label: 'Custom' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleApplySubscriptionPeriod(opt.id)}
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            subscriptionPeriod === opt.id
+                              ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
+                              : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                      {subscriptionPeriod === 'CUSTOM' && (
+                        <div className="flex items-center gap-1.5">
+                          <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={customMonthsCount}
+                            onChange={(e) => {
+                              const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
+                              setCustomMonthsCount(m);
+                              handleApplySubscriptionPeriod('CUSTOM', m * 30);
+                            }}
+                            className="w-16 min-h-[38px] px-2 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-center"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <SubscriptionCalendar
                 totalRangeDays={totalRangeDays}
                 ratePerDay={ratePerDay}
                 isPaid={false}
                 startDate={user?.startDate}
                 onDaysChange={handleCalendarDaysChange}
+                onPeriodChange={handleApplySubscriptionPeriod}
               />
             </div>
           )}
@@ -624,8 +773,14 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               ) : (
                 <>
                   <div className="flex justify-between text-zinc-300">
-                    <span>{currentMode === 'cart' ? 'Food Items Subtotal' : `Active Meal Days (${activeFoodDays} days)`}</span>
-                    <span className="font-black text-white">₹{finalAmount}</span>
+                    <span>
+                      {currentMode === 'cart'
+                        ? 'Food Items Subtotal'
+                        : isMonthlyStandard
+                        ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
+                        : `Active Meal Days (${activeFoodDays} days)`}
+                    </span>
+                    <span className="font-black text-white">₹{finalAmount.toLocaleString('en-IN')}</span>
                   </div>
 
                   <div className="flex justify-between text-zinc-300">

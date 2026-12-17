@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Utensils, Sparkles, ShieldCheck, MapPin, CheckCircle2,
   ArrowRight, Truck, Heart, Quote,
-  Compass, Calendar
+  Compass, Calendar, Landmark
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
@@ -31,6 +31,118 @@ interface LandingHomepageProps {
   userName?: string;
   onOpenAccount?: () => void;
 }
+
+const TAMIL_NADU_HERITAGE = [
+  {
+    id: 'coimbatore-marudhamalai',
+    place: 'Coimbatore • Marudhamalai & Kongu Belt',
+    dishTitle: 'Kongu Home-Style Sadam & Paruppu',
+    subtitle: 'Siruvani water warmth & native millet nourishment',
+    image: '/dishes/millet_pongal.jpg',
+    href: '/delivery-areas',
+    cta: 'View 6+ Active Zones',
+    accentBg: 'from-[#183B2B] via-[#1E4735] to-[#275440]',
+    motif: 'hills',
+  },
+  {
+    id: 'thanjavur-brihadeeswarar',
+    place: 'Thanjavur • Big Temple & Kaveri Delta',
+    dishTitle: 'Traditional Red & Native Rice Meals',
+    subtitle: 'Chola granary heritage on every balanced banana leaf',
+    image: '/dishes/south_thali.jpg',
+    href: '/menu',
+    cta: 'Explore Rice Varieties',
+    accentBg: 'from-[#6B3122] via-[#873F2B] to-[#9E4F38]',
+    motif: 'gopuram',
+  },
+  {
+    id: 'madurai-meenakshi',
+    place: 'Madurai • Thoonga Nagaram Virundhu',
+    dishTitle: 'Steamed Idli, Malli Chutney & Kolambu',
+    subtitle: 'Temple city hospitality & stone-ground morning batter',
+    image: '/dishes/steamed_idli.jpg',
+    href: '/menu',
+    cta: 'Explore Breakfast',
+    accentBg: 'from-[#233D2E] via-[#2C4B38] to-[#183B2B]',
+    motif: 'temple',
+  },
+  {
+    id: 'chettinad-karaikudi',
+    place: 'Karaikudi • Athangudi & Chettinad Spice',
+    dishTitle: 'Slow-Simmered Kara Kolambu & Poriyal',
+    subtitle: 'Hand-roasted spices without heavy restaurant oil',
+    image: '/dishes/paruppu_curry.jpg',
+    href: '/menu',
+    cta: 'Explore Kolambu & Sides',
+    accentBg: 'from-[#5A4218] via-[#7A5B23] to-[#4A3512]',
+    motif: 'athangudi',
+  },
+  {
+    id: 'kumbakonam-heritage',
+    place: 'Kumbakonam • Brass Kitchen Craft',
+    dishTitle: 'Wholesome Tiffin, Veg Stews & Fresh Juices',
+    subtitle: 'Gentle, nourishing flavours crafted for daily wellness',
+    image: '/dishes/rava_upma.jpg',
+    href: '/menu',
+    cta: 'See Full Menu',
+    accentBg: 'from-[#252820] via-[#34392D] to-[#183B2B]',
+    motif: 'kolam',
+  },
+];
+
+const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
+  if (motif === 'gopuram') {
+    return (
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/75 shrink-0" fill="none" aria-hidden="true">
+        <path d="M22 66V54H98V66" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M30 54L36 42H84L90 54" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M38 42L44 30H76L82 42" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M46 30L51 19H69L74 30" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M53 19L60 8L67 19" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="60" cy="6" r="2" fill="currentColor" />
+        <line x1="60" y1="19" x2="60" y2="66" stroke="currentColor" strokeWidth="1" strokeDasharray="2 3" />
+      </svg>
+    );
+  }
+  if (motif === 'hills') {
+    return (
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/75 shrink-0" fill="none" aria-hidden="true">
+        <path d="M6 62C22 36 38 22 56 42C72 18 92 22 114 62" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M46 36L52 24H68L74 36" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M54 24L60 12L66 24" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M12 66H108" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
+      </svg>
+    );
+  }
+  if (motif === 'athangudi') {
+    return (
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+        <rect x="28" y="10" width="52" height="52" rx="4" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M54 10L80 36L54 62L28 36Z" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="54" cy="36" r="10" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="54" cy="36" r="3" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (motif === 'kolam') {
+    return (
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+        <circle cx="60" cy="36" r="22" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2" />
+        <path d="M60 12C68 24 68 48 60 60C52 48 52 24 60 12Z" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M36 36C48 28 72 28 84 36C72 44 48 44 36 36Z" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="60" cy="36" r="3.5" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+      <path d="M24 62V36L40 20L56 36V62" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M64 62V36L80 20L96 36V62" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M40 20V11M80 20V11" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M16 64H104" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+};
 
 const FOOD_CATEGORIES = [
   {
@@ -291,6 +403,84 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
 
         {/* ================================================================= */}
+        {/* SECTION 3B – TAMIL NADU TRADITIONAL PLACES & CULINARY HERITAGE    */}
+        {/* ================================================================= */}
+        <section className="bg-[#183B2B] text-white py-14 sm:py-18 relative overflow-hidden">
+          {/* Subtle decorative Kolam ring backdrop */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/15 pb-6">
+              <div className="space-y-2 max-w-2xl">
+                <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#C69A45]">
+                  <Landmark className="w-4 h-4" />
+                  <span>Tamil Nadu Culinary Heritage</span>
+                </span>
+                <h2 className="heading-section font-heading text-white">
+                  Inspired by Iconic Tamil Nadu Regions &amp; Home Kitchens
+                </h2>
+                <p className="text-xs sm:text-sm text-[#EFE8D8]/85 leading-relaxed">
+                  Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours regional Tamil culinary roots from Kongu hills and Kaveri delta harvests to Madurai virundhu and Chettinad spice craft.
+                </p>
+              </div>
+              <Link
+                href="/about"
+                className="px-4 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
+              >
+                <span>Read Our Food Culture</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {TAMIL_NADU_HERITAGE.map((item, idx) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`rounded-2xl border border-[#C69A45]/35 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] transition-all group flex flex-col justify-between ${
+                    idx === 0 ? 'lg:col-span-2' : ''
+                  }`}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-12 h-full">
+                    <div className={`${idx === 0 ? 'sm:col-span-5' : 'sm:col-span-5'} min-h-[168px] relative overflow-hidden bg-black/20`}>
+                      <img
+                        src={item.image}
+                        alt={`${item.place} — ${item.dishTitle}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                      <span className="absolute bottom-2.5 left-2.5 bg-[#183B2B]/90 backdrop-blur-xs text-[#FDE68A] border border-[#C69A45]/50 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                        {item.place.split('•')[0].trim()}
+                      </span>
+                    </div>
+
+                    <div className={`${idx === 0 ? 'sm:col-span-7' : 'sm:col-span-7'} p-5 flex flex-col justify-between space-y-3`}>
+                      <div className="space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-[#FDE68A]">
+                            {item.place}
+                          </span>
+                          <HeritageMotifSvg motif={item.motif} />
+                        </div>
+                        <h3 className="font-heading text-lg sm:text-xl text-white leading-snug">
+                          {item.dishTitle}
+                        </h3>
+                        <p className="text-xs text-[#EFE8D8]/85 leading-relaxed">
+                          {item.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#C69A45] group-hover:text-white transition-colors">
+                        <span>{item.cta}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
         {/* SECTION 4 – HOW STUVVY WORKS                                      */}
         {/* ================================================================= */}
         <section id="how-it-works" className="bg-white border-y border-[#E3DAC8] py-12 sm:py-16">
@@ -410,11 +600,18 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     {plan.name}
                   </h3>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black font-heading">₹{plan.price.toLocaleString('en-IN')}</span>
+                    <span className="text-2xl font-black font-heading">
+                      ₹{plan.id === 'monthly' ? '1,399' : plan.price.toLocaleString('en-IN')}
+                    </span>
                     <span className={`text-xs ${plan.id === '3plus1' ? 'text-[#EFE8D8]/80' : 'text-[#777B70]'}`}>
-                      {plan.period}
+                      {plan.id === 'monthly' ? '/ mo onwards' : plan.period}
                     </span>
                   </div>
+                  {plan.id === 'monthly' && (
+                    <div className="text-[10px] font-bold text-[#183B2B] bg-[#EFE8D8] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/35">
+                      1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 Meals ₹2,499
+                    </div>
+                  )}
                   <p className={`text-xs leading-relaxed ${plan.id === '3plus1' ? 'text-[#EFE8D8]/90' : 'text-[#777B70]'}`}>
                     {plan.description}
                   </p>

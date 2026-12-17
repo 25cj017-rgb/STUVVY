@@ -206,6 +206,41 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     }
   };
 
+  const handleDeleteSubscriber = async (item: any) => {
+    const cleanMob = (item?.mobile || item?.mobileNo || '').replace(/\D/g, '').slice(-10);
+    const custName = (item?.name || '').trim();
+    if (!custName && !cleanMob) return;
+
+    try {
+      const res = await fetch('/api/customers', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': '8825',
+        },
+        body: JSON.stringify({
+          name: custName,
+          mobile: cleanMob,
+          reason: 'Deleted by Admin via 3-dots menu',
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || `Deleted subscriber ${custName || cleanMob}`);
+        await Promise.all([
+          fetchLogs(),
+          fetchExecutivesData(),
+          fetchMealPauses(),
+          fetchCancellations(),
+        ]);
+      } else {
+        showToast(data.error || 'Could not delete subscriber.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Network error while deleting subscriber.');
+    }
+  };
+
   const filteredAuditEvents = useMemo(() => {
     return globalPauseEvents.filter((e) => {
       if (auditFilterPerformedBy === 'all') return true;
@@ -1579,6 +1614,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             totalPausedDays={totalPausedDaysAll}
             executivesOnDuty={attendanceBadge || { presentToday: 0, totalExecutives: executivesList.length }}
             plansDirectory={allPlansDirectory}
+            rawSubmissions={rawSubmissions}
+            cancellationRecords={cancellationRecords}
             getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
             onNavigate={(screen) => setAdminNavScreen(screen)}
           />
@@ -1716,6 +1753,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 setShowAdminPauseModal(true);
               }}
               onQuickUnpause={handleQuickUnpause}
+              onDeleteSubscriber={handleDeleteSubscriber}
               onOpenCancelModal={(item) => {
                 setActiveCancelCustomer({
                   name: item.name,

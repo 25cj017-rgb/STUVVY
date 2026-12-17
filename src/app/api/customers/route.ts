@@ -1,22 +1,42 @@
 import { NextResponse } from 'next/server';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
+import {
+  getDeletedCustomersStore,
+  markCustomerDeleted,
+  isCustomerDeleted,
+} from '@/lib/deletedCustomersStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+function isAdminAuthorized(request: Request): boolean {
+  const pin = request.headers.get('x-admin-pin') || '';
+  return pin.trim() === '8825';
+}
+
 export async function GET() {
   try {
-    const { source, customers, allSubmissions } = await fetchCustomersFromSource();
+    const [{ source, customers, allSubmissions }, deletedStore] = await Promise.all([
+      fetchCustomersFromSource(),
+      getDeletedCustomersStore(),
+    ]);
+
+    const activeCustomers = customers.filter(
+      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+    );
+    const activeSubmissions = (allSubmissions || customers).filter(
+      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+    );
 
     if (customers.length > 0) {
       return NextResponse.json(
         {
           success: true,
           source,
-          total: customers.length,
-          customers,
-          allSubmissions: allSubmissions || customers,
+          total: activeCustomers.length,
+          customers: activeCustomers,
+          allSubmissions: activeSubmissions,
         },
         {
           headers: {
@@ -28,11 +48,15 @@ export async function GET() {
       );
     }
 
+    const activeDemo = DEMO_CUSTOMERS_DATABASE.filter(
+      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+    );
+
     return NextResponse.json({
       success: true,
       source: 'demo-fallback',
-      customers: DEMO_CUSTOMERS_DATABASE,
-      allSubmissions: DEMO_CUSTOMERS_DATABASE,
+      customers: activeDemo,
+      allSubmissions: activeDemo,
     });
   } catch (error: any) {
     console.error('Error loading customers:', error);
@@ -42,5 +66,45 @@ export async function GET() {
       customers: DEMO_CUSTOMERS_DATABASE,
       allSubmissions: DEMO_CUSTOMERS_DATABASE,
     });
+  }
+}
+
+export async function DELETE(request: Request) {
+  if (!isAdminAuthorized(request)) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized: Valid Admin PIN required' },
+      { status: 401 }
+    );
+  }
+  try {
+    const body = await request.json();
+    const name = String(body?.name || '').trim();
+    const mobile = String(body?.mobile || '').trim();
+    const reason = String(body?.reason || 'Deleted by Admin').trim();
+
+    if (!name && !mobile) {
+      return NextResponse.json(
+        { success: false, error: 'Customer name or mobile is required' },
+        { status: 400 }
+      );
+    }
+
+    const record = await markCustomerDeleted({
+      name,
+      mobile,
+      deletedBy: 'Admin',
+      reason,
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `Deleted subscriber ${name || mobile}`,
+      record,
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error?.message || 'Failed to delete subscriber' },
+      { status: 500 }
+    );
   }
 }

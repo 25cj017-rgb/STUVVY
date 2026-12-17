@@ -28,6 +28,7 @@ export interface SubscriptionCalendarProps {
   deliveredDates?: string[];
   notDeliveredDates?: string[];
   onDaysChange?: (updatedDays: CalendarDay[], activeCount: number) => void;
+  onPeriodChange?: (preset: '1M' | '3M' | '6M' | 'CUSTOM', daysCount: number) => void;
 }
 
 export const parseCustomDate = (dateInput?: string | Date): Date => {
@@ -71,14 +72,18 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// Available months for month dropdown
+// Available months for month dropdown (dynamic window spanning 2026-2027)
 const DROPDOWN_MONTHS = [
   { monthIndex: 8, year: 2026, label: 'September 2026' },
   { monthIndex: 9, year: 2026, label: 'October 2026' },
   { monthIndex: 10, year: 2026, label: 'November 2026' },
   { monthIndex: 11, year: 2026, label: 'December 2026' },
   { monthIndex: 0, year: 2027, label: 'January 2027' },
-  { monthIndex: 1, year: 2027, label: 'February 2027' }
+  { monthIndex: 1, year: 2027, label: 'February 2027' },
+  { monthIndex: 2, year: 2027, label: 'March 2027' },
+  { monthIndex: 3, year: 2027, label: 'April 2027' },
+  { monthIndex: 4, year: 2027, label: 'May 2027' },
+  { monthIndex: 5, year: 2027, label: 'June 2027' },
 ];
 
 export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
@@ -91,7 +96,8 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   planName = 'Monthly Plan',
   deliveredDates = [],
   notDeliveredDates = [],
-  onDaysChange
+  onDaysChange,
+  onPeriodChange,
 }) => {
   // Real today date matching system clock
   const today = useMemo(() => {
@@ -142,27 +148,41 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   const [adminNote, setAdminNote] = useState('');
   const [requestSent, setRequestSent] = useState(false);
 
+  // Period filter (1M | 3M | 6M | Custom)
+  const [periodPreset, setPeriodPreset] = useState<'1M' | '3M' | '6M' | 'CUSTOM'>(() =>
+    totalRangeDays >= 180 ? '6M' : totalRangeDays >= 90 ? '3M' : '1M'
+  );
+  const [customDaysInput, setCustomDaysInput] = useState<number>(totalRangeDays || 30);
+
   // Pre-purchase interactive toggling days (when isPaid is false)
   const [interactiveDays, setInteractiveDays] = useState<CalendarDay[]>(() => {
     if (initialSelectedDays && initialSelectedDays.length > 0) return initialSelectedDays;
-    const days: CalendarDay[] = [];
-    const base = new Date(parsedStartDate);
-    for (let i = 0; i < totalRangeDays; i++) {
-      const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      const dayName = WEEKDAYS[d.getDay()];
-      const monthName = MONTH_NAMES[d.getMonth()].slice(0, 3);
-      days.push({
-        id: `day-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`,
-        dateStr: `${monthName} ${d.getDate()}, ${d.getFullYear()}`,
-        dayName,
-        dayNumber: d.getDate(),
-        monthName,
-        isDelivery: true
-      });
-    }
-    return days;
+    return generateUpcomingDays(totalRangeDays, parsedStartDate);
   });
+
+  useEffect(() => {
+    if (!isPaid) {
+      const updated = generateUpcomingDays(totalRangeDays, parsedStartDate);
+      setInteractiveDays(updated);
+      setCustomDaysInput(totalRangeDays);
+    }
+  }, [totalRangeDays, parsedStartDate, isPaid]);
+
+  const handleSelectPeriodPreset = (preset: '1M' | '3M' | '6M' | 'CUSTOM', explicitDays?: number) => {
+    setPeriodPreset(preset);
+    const monthsOffset = preset === '1M' ? 0 : preset === '3M' ? 2 : preset === '6M' ? 5 : 0;
+    if (isPaid) {
+      const target = new Date(parsedStartDate.getFullYear(), parsedStartDate.getMonth() + monthsOffset, 1);
+      setSelectedMonth(target.getMonth());
+      setSelectedYear(target.getFullYear());
+    }
+    const daysCount =
+      explicitDays ??
+      (preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : Math.max(1, customDaysInput));
+    if (onPeriodChange) {
+      onPeriodChange(preset, daysCount);
+    }
+  };
 
   // When viewing a different month, reset inspected day if needed
   useEffect(() => {
@@ -362,6 +382,48 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
             >
               <ChevronRight className="w-4 h-4" />
             </button>
+          </div>
+        </div>
+
+        {/* PERIOD JUMP SELECTOR (1M | 3M | 6M | CUSTOM) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] border border-[#EAE6DF] rounded-2xl px-3 py-2">
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
+            Schedule Horizon
+          </span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {([
+              { id: '1M', label: '1 Month' },
+              { id: '3M', label: '3 Months' },
+              { id: '6M', label: '6 Months' },
+              { id: 'CUSTOM', label: 'Custom' },
+            ] as const).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleSelectPeriodPreset(opt.id)}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                  periodPreset === opt.id
+                    ? 'bg-purple-900 text-white'
+                    : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+            {periodPreset === 'CUSTOM' && (
+              <select
+                value={`${selectedMonth}-${selectedYear}`}
+                onChange={handleMonthDropdownChange}
+                aria-label="Custom month picker"
+                className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-zinc-300 text-zinc-900"
+              >
+                {DROPDOWN_MONTHS.map((item) => (
+                  <option key={`${item.monthIndex}-${item.year}`} value={`${item.monthIndex}-${item.year}`}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
@@ -708,6 +770,48 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
             Clear
           </button>
         </div>
+      </div>
+
+      {/* PERIOD SELECTOR BAR (1M | 3M | 6M | CUSTOM) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-50 border border-zinc-200/80 rounded-2xl p-2">
+        <div className="flex items-center gap-1 flex-wrap">
+          {([
+            { id: '1M', label: '1M' },
+            { id: '3M', label: '3M' },
+            { id: '6M', label: '6M' },
+            { id: 'CUSTOM', label: 'Custom' },
+          ] as const).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => handleSelectPeriodPreset(opt.id)}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
+                periodPreset === opt.id
+                  ? 'bg-[#183B2B] text-white'
+                  : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        {periodPreset === 'CUSTOM' && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-bold text-zinc-500">Days:</span>
+            <input
+              type="number"
+              min={1}
+              max={365}
+              value={customDaysInput}
+              onChange={(e) => {
+                const n = Math.max(1, Math.min(365, parseInt(e.target.value || '30', 10)));
+                setCustomDaysInput(n);
+                handleSelectPeriodPreset('CUSTOM', n);
+              }}
+              className="w-16 px-2 py-0.5 rounded-lg border border-zinc-300 bg-white text-[11px] font-bold text-zinc-900 text-center"
+            />
+          </div>
+        )}
       </div>
 
       <div className="bg-zinc-50/70 p-3 rounded-2xl border border-zinc-200/80 space-y-2">

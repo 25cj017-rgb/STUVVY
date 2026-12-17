@@ -59,12 +59,17 @@ export const PlansPageClient: React.FC = () => {
                 <h2 className="text-xl font-extrabold">{plan.name}</h2>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-extrabold">
-                    Rs. {plan.price.toLocaleString('en-IN')}
+                    Rs. {plan.id === 'monthly' ? '1,399' : plan.price.toLocaleString('en-IN')}
                   </span>
                   <span className={`text-xs ${plan.id === 'monthly' ? 'text-[#EFECE4]/80' : 'text-[#525B55]'}`}>
-                    {plan.period}
+                    {plan.id === 'monthly' ? '/ mo onwards' : plan.period}
                   </span>
                 </div>
+                {plan.id === 'monthly' && (
+                  <div className="text-[11px] font-bold text-[#FDE68A] bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/15">
+                    1 Meal: Rs. 1,399 • Any 2 Meals: Rs. 1,899 • All 3 Meals: Rs. 2,499
+                  </div>
+                )}
                 <p className={`text-xs leading-relaxed ${plan.id === 'monthly' ? 'text-[#EFECE4]/90' : 'text-[#525B55]'}`}>
                   {plan.description}
                 </p>
@@ -127,7 +132,9 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-4 font-bold text-[#183B2B]">Subscription Fee</td>
                 <td className="py-3 px-3 font-extrabold">Rs. 149 / day</td>
                 <td className="py-3 px-3 font-extrabold">Rs. 689 / week</td>
-                <td className="py-3 px-3 font-extrabold bg-[#ECFDF5]/40 text-[#155E34]">Rs. 2,499 / month</td>
+                <td className="py-3 px-3 font-extrabold bg-[#ECFDF5]/40 text-[#155E34]">
+                  Rs. 1,399 (1 Meal) • Rs. 1,899 (2 Meals) • Rs. 2,499 (3 Meals)
+                </td>
                 <td className="py-3 px-3 font-extrabold">Rs. 7,999 / 4 mos</td>
               </tr>
               <tr>

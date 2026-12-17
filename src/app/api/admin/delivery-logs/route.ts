@@ -6,6 +6,7 @@ import {
   DeliveryLogItem,
 } from '@/lib/deliveryStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
+import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -19,7 +20,14 @@ export async function GET(request: Request) {
   const filterMobile = searchParams.get('mobile');
   const filterName = searchParams.get('name');
 
-  let logs = await getSavedLogs();
+  const [savedLogs, deletedStore] = await Promise.all([
+    getSavedLogs(),
+    getDeletedCustomersStore(),
+  ]);
+
+  let logs = savedLogs.filter(
+    (l) => !isCustomerDeleted(deletedStore.deleted, l.customerName, l.customerMobile)
+  );
 
   if (filterDate) {
     logs = logs.filter((l) => l.date === filterDate);

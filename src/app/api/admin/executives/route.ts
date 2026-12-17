@@ -17,6 +17,7 @@ import { getSavedPauseStore } from '@/lib/pauseStorage';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused } from '@/utils/mealScheduleUtils';
+import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -75,20 +76,23 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const dateStr = searchParams.get('date') || getTodayIstDate();
 
-    const [store, customerData, logs, attendanceStore, pauseStore] = await Promise.all([
+    const [store, customerData, logs, attendanceStore, pauseStore, deletedStore] = await Promise.all([
       getSavedExecStore(),
       fetchCustomersFromSource(),
       getSavedLogs(),
       getSavedAttendanceStore(),
       getSavedPauseStore(),
+      getDeletedCustomersStore(),
     ]);
 
     const selDateObj = parseDateFlexible(dateStr);
     selDateObj.setHours(0, 0, 0, 0);
     const logsForDate = logs.filter((l) => l.date === dateStr);
 
-    // Build deduplicated active & consolidated customer summary list
-    const customerList = (customerData.customers || []).map((c) => {
+    // Build deduplicated active & consolidated customer summary list (excluding deleted subscribers)
+    const customerList = (customerData.customers || [])
+      .filter((c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo))
+      .map((c) => {
       const cleanMob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
       const customerKey = makeCustomerKey(c.name, cleanMob);
       const area = inferAreaFromAddress(c.address, c.locality);

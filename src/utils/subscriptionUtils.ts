@@ -339,3 +339,61 @@ export function formatStandardDatesInText(text?: string): string {
     });
 }
 
+export const MONTHLY_MEAL_TIERS = {
+  oneMeal: 1399,
+  twoMeals: 1899,
+  threeMeals: 2499,
+} as const;
+
+export function getMonthlyBasePriceByMealCount(mealCount: number): number {
+  if (mealCount <= 1) return MONTHLY_MEAL_TIERS.oneMeal;
+  if (mealCount === 2) return MONTHLY_MEAL_TIERS.twoMeals;
+  return MONTHLY_MEAL_TIERS.threeMeals;
+}
+
+export function resolveMonthlyMealPricing(params: {
+  selectedMealsCount: number;
+  paidAmountInput?: string | number;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+}) {
+  const count = Math.max(1, Math.min(3, Math.round(params.selectedMealsCount || 3)));
+  const baseMonthlyPrice = getMonthlyBasePriceByMealCount(count);
+  const mealTierLabel =
+    count === 1
+      ? '1 Meal Monthly (₹1,399)'
+      : count === 2
+      ? 'Any 2 Meals Monthly (₹1,899)'
+      : 'All 3 Meals Monthly (₹2,499)';
+
+  const numericPaid =
+    typeof params.paidAmountInput === 'number'
+      ? Math.max(0, Math.round(params.paidAmountInput))
+      : parseInt(String(params.paidAmountInput || '').replace(/\D/g, ''), 10) || 0;
+
+  let depositAmount =
+    params.lunchBoxDeposit && params.lunchBoxDeposit > 0
+      ? Math.round(params.lunchBoxDeposit)
+      : params.hasInsulatedLunchBox
+      ? 699
+      : 0;
+
+  if (depositAmount === 0 && numericPaid > baseMonthlyPrice) {
+    const extra = numericPaid - baseMonthlyPrice;
+    if (extra >= 499 && extra <= 800) {
+      depositAmount = extra === 600 || extra === 601 ? 600 : Math.min(699, extra);
+    }
+  }
+
+  const subscriptionFee =
+    numericPaid > 0 ? Math.max(0, numericPaid - depositAmount) : baseMonthlyPrice;
+
+  return {
+    mealTierLabel,
+    baseMonthlyPrice,
+    subscriptionFee,
+    depositAmount,
+    effectiveTotalPaid: numericPaid > 0 ? numericPaid : baseMonthlyPrice + depositAmount,
+  };
+}
+

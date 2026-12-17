@@ -16,6 +16,7 @@ import {
   ChevronRight,
   FileText,
   X,
+  Trash2,
 } from 'lucide-react';
 import {
   formatDisplayDate,
@@ -38,6 +39,7 @@ export interface AdminSubscriberTableProps {
   onOpenPauseModal: (item: any) => void;
   onQuickUnpause: (mobile: string, dates: string[]) => Promise<void> | void;
   onOpenCancelModal: (item: any) => void;
+  onDeleteSubscriber?: (item: any) => Promise<void> | void;
 }
 
 export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
@@ -50,6 +52,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   onOpenPauseModal,
   onQuickUnpause,
   onOpenCancelModal,
+  onDeleteSubscriber,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [planFilter, setPlanFilter] = useState<'all' | 'daily' | 'weekly' | 'monthly'>('all');
@@ -64,6 +67,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   const [expandedJourneyKey, setExpandedJourneyKey] = useState<string | null>(null);
   const [openKebabKey, setOpenKebabKey] = useState<string | null>(null);
   const [confirmCancelItem, setConfirmCancelItem] = useState<any | null>(null);
+  const [confirmDeleteItem, setConfirmDeleteItem] = useState<any | null>(null);
+  const [deletingSubscriber, setDeletingSubscriber] = useState(false);
 
   const enrichedRows = useMemo(() => {
     return records.map((item) => {
@@ -639,6 +644,23 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                       </button>
                                     </>
                                   )}
+
+                                  {onDeleteSubscriber && (
+                                    <>
+                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenKebabKey(null);
+                                          setConfirmDeleteItem(row.raw);
+                                        }}
+                                        className="w-full px-3.5 py-2 hover:bg-red-50 text-red-700 font-bold flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>Delete Subscriber</span>
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -743,6 +765,54 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 className="min-h-[42px] px-4 py-2 rounded-xl bg-[#C62828] text-white text-xs font-bold cursor-pointer"
               >
                 Proceed to Refund Review
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Delete Subscriber Dialog (triggered via 3-dots kebab menu) */}
+      {confirmDeleteItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-red-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-2.5 text-red-700">
+              <Trash2 className="w-5 h-5 shrink-0" />
+              <h3 className="text-lg font-extrabold text-zinc-950">
+                Delete {formatTitleCase(confirmDeleteItem.name)}?
+              </h3>
+            </div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              This will permanently remove <span className="font-bold text-zinc-900">{formatTitleCase(confirmDeleteItem.name)}</span> (+91 {confirmDeleteItem.mobile}) from active subscriber lists, daily dispatches, and delivery queues without altering Google Sheet master history.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={deletingSubscriber}
+                onClick={() => setConfirmDeleteItem(null)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+              >
+                Keep Subscriber
+              </button>
+              <button
+                type="button"
+                disabled={deletingSubscriber}
+                onClick={async () => {
+                  if (!onDeleteSubscriber) return;
+                  try {
+                    setDeletingSubscriber(true);
+                    await onDeleteSubscriber(confirmDeleteItem);
+                    setConfirmDeleteItem(null);
+                  } finally {
+                    setDeletingSubscriber(false);
+                  }
+                }}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {deletingSubscriber ? 'Deleting...' : 'Delete Permanently'}
               </button>
             </div>
           </div>
