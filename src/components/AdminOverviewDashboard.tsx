@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
 import type { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
+import { formatDisplayDate, formatTitleCase, parseDateFlexible } from '../utils/subscriptionUtils';
 
 interface AdminOverviewDashboardProps {
   selectedDate: string;
@@ -89,6 +90,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   }, [previewMeal]);
 
   const recentSubscribers = useMemo(() => plansDirectory.slice(0, 5), [plansDirectory]);
+  const formattedHeaderDate = formatDisplayDate(parseDateFlexible(selectedDate));
 
   return (
     <div className="space-y-5 text-left">
@@ -175,7 +177,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 Daily Meal Dispatch Breakdown
               </h3>
               <p className="text-xs text-[#6B726C]">
-                Live meal dispatch volume across Breakfast, Lunch, and Dinner ({selectedDate})
+                Live meal dispatch volume across Breakfast, Lunch, and Dinner ({formattedHeaderDate})
               </p>
             </div>
             <button
@@ -227,7 +229,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             <h3 className="text-base font-black font-heading text-[#181A18]">
               Delivery Status Overview
             </h3>
-            <span className="text-[11px] font-mono font-bold text-[#6B726C]">{selectedDate}</span>
+            <span className="text-[11px] font-mono font-bold text-[#6B726C]">{formattedHeaderDate}</span>
           </div>
 
           <div className="flex items-center justify-around gap-4 py-1 flex-wrap sm:flex-nowrap">
@@ -387,49 +389,59 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead>
+          <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
+            <table className="w-full text-xs text-left table-fixed min-w-[560px] border-collapse">
+              <thead className="bg-[#FAF8F4]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
-                  <th className="py-2 pr-2 font-black">Customer</th>
-                  <th className="py-2 pr-2 font-black">Plan</th>
-                  <th className="py-2 pr-2 font-black">Start</th>
-                  <th className="py-2 pr-2 font-black">Executive</th>
-                  <th className="py-2 font-black text-right">Status</th>
+                  <th className="py-2.5 pl-3 pr-2 font-black w-[26%]">Customer</th>
+                  <th className="py-2.5 px-2 font-black w-[17%]">Plan</th>
+                  <th className="py-2.5 px-2 font-black w-[19%]">Start</th>
+                  <th className="py-2.5 px-2 font-black w-[23%]">Executive</th>
+                  <th className="py-2.5 pl-2 pr-3 font-black w-[15%] text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F0EA]">
                 {recentSubscribers.map((sub) => {
                   const execName = getAssignedExecName(sub.name, sub.mobile);
+                  const statusStr = String(sub.currentPlan.status || 'Active');
+                  const statusLower = statusStr.toLowerCase();
+                  const statusTone = statusLower.includes('cancel')
+                    ? 'bg-[#FEF2F2] text-[#C62828] border border-[#FECACA]'
+                    : statusLower.includes('closed') || statusLower.includes('expir')
+                    ? 'bg-zinc-100 text-zinc-700 border border-zinc-200'
+                    : statusLower.includes('pause')
+                    ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                    : 'bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]';
+                  const startFormatted = formatDisplayDate(parseDateFlexible(sub.currentPlan.startDate));
                   return (
                     <tr
                       key={sub.customerKey}
                       onClick={() => onNavigate('customer-plans')}
                       className="hover:bg-[#FAF8F4] cursor-pointer transition-colors"
                     >
-                      <td className="py-2.5 pr-2 font-bold text-[#181A18] truncate max-w-[130px]">
-                        {sub.name}
+                      <td className="py-2.5 pl-3 pr-2 font-bold text-[#181A18] truncate">
+                        {formatTitleCase(sub.name)}
                       </td>
-                      <td className="py-2.5 pr-2 font-semibold text-[#6B726C]">
+                      <td className="py-2.5 px-2 font-semibold text-[#525B55] truncate">
                         {sub.currentPlan.name}
                       </td>
-                      <td className="py-2.5 pr-2 font-mono text-[11px] text-[#6B726C]">
-                        {sub.currentPlan.startDate}
+                      <td className="py-2.5 px-2 text-[11px] font-semibold text-[#525B55] whitespace-nowrap">
+                        {startFormatted}
                       </td>
-                      <td className="py-2.5 pr-2">
+                      <td className="py-2.5 px-2">
                         {execName ? (
-                          <span className="text-[10px] font-bold bg-[#EEF5FF] text-blue-900 px-2 py-0.5 rounded-full">
-                            {execName}
+                          <span className="inline-block max-w-full truncate text-[10px] font-bold bg-[#EEF5FF] text-blue-900 px-2 py-0.5 rounded-full whitespace-nowrap">
+                            {formatTitleCase(execName)}
                           </span>
                         ) : (
-                          <span className="text-[10px] font-semibold text-amber-700">
+                          <span className="text-[10px] font-semibold text-amber-700 whitespace-nowrap">
                             Unassigned
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 text-right">
-                        <span className="text-[10px] font-black bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full">
-                          {sub.currentPlan.status}
+                      <td className="py-2.5 pl-2 pr-3 text-right">
+                        <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap ${statusTone}`}>
+                          {statusStr}
                         </span>
                       </td>
                     </tr>

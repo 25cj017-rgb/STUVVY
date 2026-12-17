@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   ADMIN_PASSCODE,
-  CORPORATE_MANAGER_PASSCODE,
   DEMO_SUBSCRIBER_CREDENTIALS,
   SESSION_COOKIE_NAME,
   buildDemoUserProfile,
@@ -16,28 +15,22 @@ export async function POST(req: NextRequest) {
     const mode = String(body?.mode || 'demo').trim();
     const isProd = process.env.NODE_ENV === 'production';
 
-    if (mode === 'admin' || mode === 'corporate_manager') {
+    if (mode === 'admin') {
       const passcode = String(body?.passcode || '').trim();
-      const valid =
-        mode === 'admin'
-          ? passcode === ADMIN_PASSCODE
-          : passcode === CORPORATE_MANAGER_PASSCODE || passcode === ADMIN_PASSCODE;
-
-      if (!valid) {
+      if (passcode !== ADMIN_PASSCODE) {
         return NextResponse.json(
           { success: false, error: 'Invalid access passcode.' },
           { status: 401 }
         );
       }
 
-      const role = passcode === ADMIN_PASSCODE ? 'admin' : 'corporate_manager';
-      const displayName =
-        role === 'admin' ? 'Stuvvy Admin' : 'Corporate Operations Manager';
+      const role = 'admin';
+      const displayName = 'Stuvvy Admin';
 
       const token = createSessionToken({
         role,
         mobile: '',
-        email: role === 'admin' ? 'admin@stuvvy.in' : 'stuvvy.in@gmail.com',
+        email: 'admin@stuvvy.in',
         fullName: displayName,
       });
 

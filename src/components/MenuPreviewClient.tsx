@@ -26,6 +26,7 @@ export const MenuPreviewClient: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [pullOffset, setPullOffset] = useState(0);
+  const [mealFilter, setMealFilter] = useState<'all' | 'breakfast' | 'lunch' | 'dinner' | 'veg'>('all');
   const touchStartY = useRef<number | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
 
@@ -167,12 +168,37 @@ export const MenuPreviewClient: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Horizontal Day Strip Controls (Desktop) */}
-          <div className="hidden md:flex items-center justify-between gap-3">
-            <div className="text-xs font-bold text-[#525B55]">
-              Swipe or scroll horizontally across upcoming menu days
+          {/* Interactive Meal Filter & Day Strip Controls */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(
+                [
+                  { id: 'all', label: 'All Meals' },
+                  { id: 'breakfast', label: 'Breakfast' },
+                  { id: 'lunch', label: 'Lunch' },
+                  { id: 'dinner', label: 'Dinner' },
+                  { id: 'veg', label: 'Pure Veg Only' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMealFilter(tab.id)}
+                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all ${
+                    mealFilter === tab.id
+                      ? 'bg-[#183B2B] text-white shadow-2xs'
+                      : 'bg-white border border-[#E2DDD2] text-[#1A1F1C] hover:border-[#183B2B]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <div className="flex items-center gap-2">
+
+            <div className="hidden md:flex items-center gap-2 shrink-0">
+              <span className="text-xs font-semibold text-[#525B55] mr-1">
+                Scroll days
+              </span>
               <button
                 type="button"
                 aria-label="Previous days"
@@ -242,7 +268,15 @@ export const MenuPreviewClient: React.FC = () => {
 
                 {/* Meal Cards */}
                 <div className="space-y-3 flex-1">
-                  {day.meals.map((meal) => (
+                  {day.meals
+                    .filter((meal) => {
+                      if (mealFilter === 'veg') return meal.isVeg;
+                      if (mealFilter === 'breakfast') return meal.mealTime.toLowerCase().includes('breakfast');
+                      if (mealFilter === 'lunch') return meal.mealTime.toLowerCase().includes('lunch');
+                      if (mealFilter === 'dinner') return meal.mealTime.toLowerCase().includes('dinner');
+                      return true;
+                    })
+                    .map((meal) => (
                     <div
                       key={meal.id}
                       className={`p-3 rounded-xl border flex gap-3 items-start ${

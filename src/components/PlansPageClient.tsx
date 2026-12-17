@@ -100,13 +100,90 @@ export const PlansPageClient: React.FC = () => {
         ))}
       </section>
 
+      {/* Structured Plan Comparison Matrix */}
+      <section className="bg-white border border-[#E2DDD2] rounded-3xl p-5 sm:p-8 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-extrabold text-[#183B2B]">Plan Features &amp; Pause Comparison</h2>
+            <p className="text-xs text-[#525B55] mt-0.5">
+              Compare service days, pause allowances, validity extension rules, and loyalty milestones side by side.
+            </p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto rounded-2xl border border-[#E2DDD2]">
+          <table className="w-full text-left border-collapse table-fixed min-w-[680px] text-xs">
+            <thead className="bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
+              <tr>
+                <th className="py-3.5 px-4 w-[24%]">Feature</th>
+                <th className="py-3.5 px-3 w-[19%]">Daily Trial</th>
+                <th className="py-3.5 px-3 w-[19%]">Weekly Plan</th>
+                <th className="py-3.5 px-3 w-[19%] text-[#183B2B] bg-[#ECFDF5]/60">Monthly Plan</th>
+                <th className="py-3.5 px-3 w-[19%]">3+1 Meal Pass</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE4] text-[#1A1F1C]">
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">Subscription Fee</td>
+                <td className="py-3 px-3 font-extrabold">Rs. 149 / day</td>
+                <td className="py-3 px-3 font-extrabold">Rs. 689 / week</td>
+                <td className="py-3 px-3 font-extrabold bg-[#ECFDF5]/40 text-[#155E34]">Rs. 2,499 / month</td>
+                <td className="py-3 px-3 font-extrabold">Rs. 7,999 / 4 mos</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">Active Service Days</td>
+                <td className="py-3 px-3">1 day</td>
+                <td className="py-3 px-3">7 service days</td>
+                <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">30 service days</td>
+                <td className="py-3 px-3">120 service days</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">Max Pause Days</td>
+                <td className="py-3 px-3 text-[#525B55]">—</td>
+                <td className="py-3 px-3">Up to 2 days</td>
+                <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">Max 5 days / cycle</td>
+                <td className="py-3 px-3">5 days / cycle</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">Auto Validity Extension</td>
+                <td className="py-3 px-3 text-[#525B55]">Single day</td>
+                <td className="py-3 px-3 text-[#155E34] font-semibold">Yes (+paused days)</td>
+                <td className="py-3 px-3 bg-[#ECFDF5]/40 text-[#155E34] font-bold">Yes (+paused days)</td>
+                <td className="py-3 px-3 text-[#155E34] font-semibold">Yes (+paused days)</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">12-Star Loyalty Stars</td>
+                <td className="py-3 px-3 text-[#525B55]">Not Eligible</td>
+                <td className="py-3 px-3 text-[#525B55]">Not Eligible</td>
+                <td className="py-3 px-3 bg-[#ECFDF5]/40 text-[#155E34] font-extrabold">+1 ★ / Consec. Month</td>
+                <td className="py-3 px-3 text-[#155E34] font-bold">4th Month Included</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-bold text-[#183B2B]">Select Plan</td>
+                {[...SUBSCRIPTION_PLANS, PLAN_3_PLUS_1].map((p) => (
+                  <td key={p.id} className={`py-3 px-3 ${p.id === 'monthly' ? 'bg-[#ECFDF5]/40' : ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => handleSubscribe(p)}
+                      className="w-full py-2 px-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white font-bold text-[11px] cursor-pointer transition-colors"
+                    >
+                      Choose
+                    </button>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 flex items-start gap-3">
           <PauseCircle className="w-5 h-5 text-[#C62828] shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-extrabold text-[#183B2B]">Pause Days Extend Your Plan</div>
             <p className="text-[#525B55] leading-relaxed">
-              Monthly plan allows up to 5 pause days per 30-service-day cycle. Paused days extend your end date automatically (`end_date = start_date + 30 service days + paused days`).
+              Monthly plan allows up to 5 pause days per 30-service-day cycle. Paused days extend your end date automatically (<code>end_date = start_date + 30 service days + paused days</code>).
             </p>
           </div>
         </div>

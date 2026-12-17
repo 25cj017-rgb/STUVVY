@@ -28,8 +28,6 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
   onRemoveFromCart,
   onSelectPlan
 }) => {
-  if (!isOpen) return null;
-
   // Determine current day of week (e.g. 'Sun', 'Mon', etc.)
   const dayNames: DayOfWeek[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const currentTodayDay: DayOfWeek = dayNames[new Date().getDay()] || 'Sun';
@@ -42,6 +40,8 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
   // Active week selection for monthly plan (Week 1, Week 2, Week 3, Week 4)
   const [activeWeek, setActiveWeek] = useState<number>(1);
   const [activeCategory, setActiveCategory] = useState<string>('all');
+
+  if (!isOpen) return null;
 
   const handleNextWeek = () => {
     setActiveWeek((prev) => (prev % 4) + 1);

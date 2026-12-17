@@ -27,7 +27,6 @@ export const DEMO_SUBSCRIBER_CREDENTIALS = {
 } as const;
 
 export const ADMIN_PASSCODE = '8825';
-export const CORPORATE_MANAGER_PASSCODE = '7725';
 
 function getSigningSecret(): string {
   return (

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -92,7 +92,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
       </section>
 
       {/* TWO-COLUMN DESKTOP / ONE-COLUMN MOBILE LEADERSHIP CARDS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {members.map((member) => (
           <article
             key={member.id}

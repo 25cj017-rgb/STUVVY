@@ -375,21 +375,22 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <p className="text-xs text-[#525B55]">Try clearing search or filter dropdowns.</p>
           </div>
         ) : (
-          <div className="w-full overflow-x-auto">
-            <table className="w-full border-collapse text-left table-fixed min-w-[780px]">
+          <div className="w-full overflow-x-auto pb-10">
+            <table className="w-full border-collapse text-left table-fixed min-w-[820px]">
               <thead className="sticky top-0 z-10 bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
-                  <th className="py-3.5 px-4 w-[24%]">Subscriber</th>
-                  <th className="py-3.5 px-3 w-[19%]">Plan &amp; Payment</th>
-                  <th className="py-3.5 px-3 w-[20%]">Validity</th>
-                  <th className="py-3.5 px-3 w-[21%]">Journey</th>
-                  <th className="py-3.5 px-4 w-[16%] text-right">Actions</th>
+                  <th className="py-3.5 px-4 w-[25%]">Subscriber</th>
+                  <th className="py-3.5 px-3 w-[17%]">Plan &amp; Payment</th>
+                  <th className="py-3.5 px-3 w-[21%]">Validity</th>
+                  <th className="py-3.5 px-3 w-[19%]">Journey</th>
+                  <th className="py-3.5 px-4 w-[18%] text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE4] text-xs">
-                {pageRows.map((row) => {
+                {pageRows.map((row, rowIdx) => {
                   const isExpanded = expandedJourneyKey === row.rowKey;
                   const isMenuOpen = openKebabKey === row.rowKey;
+                  const openMenuUpwards = pageRows.length >= 4 && rowIdx >= pageRows.length - 2;
                   const cancelRec: SubscriptionCancellationRecord | null = row.raw.cancellationRecord || null;
 
                   return (
@@ -431,18 +432,21 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             <div className="flex items-center gap-2 text-[11px] text-[#525B55] flex-wrap">
                               <span className="font-mono">+91 {row.cleanMob}</span>
                               {!row.isCancelled && (
-                                <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 ${
+                                <button
+                                  type="button"
+                                  onClick={() => onAssignExec(row.raw)}
+                                  title="Click to assign or change delivery executive"
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer hover:opacity-85 transition-opacity ${
                                     row.assignedExec
                                       ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
                                       : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
                                   }`}
                                 >
-                                  <Truck className="w-2.5 h-2.5" />
-                                  <span className="truncate max-w-[80px]">
+                                  <Truck className="w-2.5 h-2.5 shrink-0" />
+                                  <span className="truncate max-w-[115px]">
                                     {row.assignedExec || 'Unassigned'}
                                   </span>
-                                </span>
+                                </button>
                               )}
                             </div>
                           </div>
@@ -552,7 +556,11 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               </button>
 
                               {isMenuOpen && (
-                                <div className="absolute right-0 mt-1 w-44 bg-white border border-[#E2DDD2] rounded-xl shadow-xl py-1.5 z-30 text-left text-xs font-semibold">
+                                <div
+                                  className={`absolute right-0 w-44 bg-white border border-[#E2DDD2] rounded-xl shadow-xl py-1.5 z-30 text-left text-xs font-semibold ${
+                                    openMenuUpwards ? 'bottom-full mb-1.5' : 'mt-1.5'
+                                  }`}
+                                >
                                   <button
                                     type="button"
                                     onClick={() => {

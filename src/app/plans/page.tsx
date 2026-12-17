@@ -14,9 +14,9 @@ export default function PlansPage() {
     <CorporatePageShell activePath="/plans">
       <PlansPageClient />
       <div className="mt-8 text-center text-xs text-[#525B55]">
-        Have corporate or team requirements?{' '}
+        Need help choosing a meal plan?{' '}
         <Link href="/contact-us" className="font-bold text-[#183B2B] underline">
-          Contact our Corporate Team (+91 8438714796)
+          Contact our Kitchen Desk (+91 9344795832)
         </Link>
       </div>
     </CorporatePageShell>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -157,9 +157,9 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       </section>
 
       {/* TWO CLEARLY SEPARATED DEPARTMENTS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* A. CORPORATE TEAM */}
-        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col">
+        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col h-full">
           <div className="flex items-start gap-3.5 border-b border-zinc-100 pb-4">
             <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
@@ -222,7 +222,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         </div>
 
         {/* B. KITCHEN & ORDERS TEAM */}
-        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col">
+        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col h-full">
           <div className="flex items-start gap-3.5 border-b border-zinc-100 pb-4">
             <div className="w-11 h-11 rounded-2xl bg-[#EFE8D8] text-[#183B2B] border border-[#D8C79D] flex items-center justify-center shrink-0">
               <Utensils className="w-5 h-5" />

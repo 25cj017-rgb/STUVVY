@@ -4,15 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Utensils, Sparkles, ShieldCheck, MapPin, CheckCircle2,
-  ArrowRight, Clock, Menu, X, LogIn, Truck, Heart, Quote,
-  Compass, Users, Calendar
+  ArrowRight, Truck, Heart, Quote,
+  Compass, Calendar
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { MobileBottomNav } from './MobileBottomNav';
-import { Building2 } from 'lucide-react';
 
 interface ReviewItem {
   name: string;
@@ -147,15 +146,21 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </Link>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] font-bold text-[#777B70]">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#183B2B]" />
+              <div className="pt-2 flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#525B55]">
+                <Link
+                  href="/about-us"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#155E34]" />
                   <span>FSSAI Reg: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#183B2B]" />
+                </Link>
+                <Link
+                  href="/menu"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] transition-colors"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#155E34]" />
                   <span>Breakfast, Lunch &amp; Dinner (Sun: Lunch Only)</span>
-                </span>
+                </Link>
               </div>
             </div>
 
@@ -251,23 +256,34 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {FOOD_CATEGORIES.map((cat) => (
               <Link
                 key={cat.title}
                 href="/menu"
-                className="bg-white border border-[#E3DAC8] rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all cursor-pointer group flex flex-col"
+                className="bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col"
               >
-                <div className="h-36 w-full overflow-hidden bg-[#EFE8D8]">
+                <div className="h-40 w-full overflow-hidden bg-[#EFE8D8] relative">
                   <img
                     src={cat.image}
                     alt={cat.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#183B2B]/88 backdrop-blur-xs text-[#F8C25C] text-[10px] font-extrabold uppercase tracking-wider">
+                    Fresh Home Kitchen
+                  </span>
                 </div>
-                <div className="p-4 space-y-1 flex-1">
-                  <h3 className="font-heading text-base font-bold text-[#183B2B]">{cat.title}</h3>
-                  <p className="text-xs text-[#777B70] leading-relaxed">{cat.desc}</p>
+                <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1">
+                    <h3 className="font-heading text-base font-extrabold text-[#183B2B] group-hover:text-[#873F2B] transition-colors">
+                      {cat.title}
+                    </h3>
+                    <p className="text-xs text-[#525B55] leading-relaxed">{cat.desc}</p>
+                  </div>
+                  <div className="pt-2 border-t border-[#F7F3E9] flex items-center justify-between text-[11px] font-extrabold text-[#183B2B]">
+                    <span>Explore 3-Day Menu</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </div>
               </Link>
             ))}
@@ -294,36 +310,49 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   step: '01',
                   title: 'Explore the menu.',
                   desc: 'Browse our rotating Monday–Saturday Breakfast, Lunch & Dinner schedule and Sunday Lunch specials.',
+                  href: '/menu',
+                  cta: 'View Live Menu',
                   icon: Utensils,
                 },
                 {
                   step: '02',
                   title: 'Choose your meal subscription.',
                   desc: 'Select Daily, Weekly, or Monthly subscription plans with flexible meal-wise pause controls.',
+                  href: '/plans',
+                  cta: 'Compare Plans',
                   icon: Calendar,
                 },
                 {
                   step: '03',
                   title: 'Enjoy convenient meal deliveries.',
                   desc: 'Our local Coimbatore delivery team brings freshly cooked meals right to your home or workplace.',
+                  href: '/delivery-areas',
+                  cta: 'Check Coimbatore Zones',
                   icon: Truck,
                 },
               ].map((s) => {
                 const Icon = s.icon;
                 return (
-                  <div
+                  <Link
                     key={s.step}
-                    className="bg-[#F7F3E9] border border-[#E3DAC8] rounded-2xl p-6 space-y-3"
+                    href={s.href}
+                    className="bg-[#F7F3E9] hover:bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl p-6 space-y-3 transition-all shadow-2xs hover:shadow-md flex flex-col justify-between group"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-black text-[#C69A45] bg-[#183B2B] px-2.5 py-1 rounded-lg">
-                        STEP {s.step}
-                      </span>
-                      <Icon className="w-5 h-5 text-[#183B2B]" />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-black text-[#C69A45] bg-[#183B2B] px-2.5 py-1 rounded-lg">
+                          STEP {s.step}
+                        </span>
+                        <Icon className="w-5 h-5 text-[#183B2B] group-hover:scale-110 transition-transform" />
+                      </div>
+                      <h3 className="font-heading text-xl font-extrabold text-[#183B2B]">{s.title}</h3>
+                      <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">{s.desc}</p>
                     </div>
-                    <h3 className="font-heading text-xl text-[#183B2B]">{s.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#777B70] leading-relaxed">{s.desc}</p>
-                  </div>
+                    <div className="pt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#183B2B] group-hover:text-[#873F2B]">
+                      <span>{s.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </Link>
                 );
               })}
             </div>
@@ -458,14 +487,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <div className="text-[10px] font-black uppercase tracking-wider text-[#777B70]">
                   Active Delivery Zones (Coimbatore, Tamil Nadu)
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {STUVVY_CORPORATE.serviceAreas.map((area) => (
-                    <div
+                    <Link
                       key={area}
-                      className="px-3 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-[#183B2B]"
+                      href="/delivery-areas"
+                      className="px-3 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E3DAC8] text-xs font-bold text-[#183B2B] transition-colors inline-flex items-center justify-between gap-1 group"
                     >
-                      {area}
-                    </div>
+                      <span className="truncate">{area}</span>
+                      <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0" />
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -476,7 +507,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <span>Upcoming Expansion Roadmap (Not Yet Operational)</span>
                 </div>
                 <p className="text-xs text-[#252820] font-semibold">
-                  Planned future service expansion: Additional Coimbatore locations, Erode district, Chennai focus, and Corporate / IT park subscriptions.
+                  Planned future service expansion: Additional Coimbatore neighborhoods, Erode district, Chennai focus, and more working professionals &amp; families.
                 </p>
               </div>
             </div>
@@ -546,47 +577,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
             </div>
           )}
-        </section>
-
-        {/* ================================================================= */}
-        {/* FOR BUSINESS & CORPORATE TEAM MEAL PLANS                          */}
-        {/* ================================================================= */}
-        <section id="for-business" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 text-left">
-          <div className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-10 border border-[#C69A45]/40 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#C69A45]/40 text-[#F8C25C] text-[11px] font-bold uppercase tracking-wider">
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Stuvvy For Business</span>
-              </div>
-              <h2 className="heading-section text-white">
-                Corporate Meal Subscriptions for Teams &amp; IT Parks
-              </h2>
-              <p className="text-xs sm:text-sm text-[#EFECE4]/90 max-w-2xl leading-relaxed">
-                Equip your Coimbatore office, coworking space, or hostel group with reliable daily South Indian meals, centralized employee seat management, flexible pause billing, and consolidated monthly usage reports &amp; tax invoices.
-              </p>
-              <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#DCEEE1] pt-1">
-                <span className="px-3 py-1 rounded-full bg-white/10">Bulk Employee Plans</span>
-                <span className="px-3 py-1 rounded-full bg-white/10">Monthly Usage Reports</span>
-                <span className="px-3 py-1 rounded-full bg-white/10">Itemized Tax Invoices (PDF)</span>
-                <span className="px-3 py-1 rounded-full bg-white/10">Corporate Desk: +91 8438714796</span>
-              </div>
-            </div>
-            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
-              <Link
-                href="/contact-us"
-                className="min-h-[48px] px-5 py-3 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2"
-              >
-                <span>Request Corporate Proposal</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/plans"
-                className="min-h-[48px] px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs inline-flex items-center justify-center gap-2"
-              >
-                <span>Explore Meal Plans</span>
-              </Link>
-            </div>
-          </div>
         </section>
 
         {/* ================================================================= */}

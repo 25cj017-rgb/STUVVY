@@ -1,31 +1,28 @@
 'use client';
 
 import React from 'react';
-import { Heart, Truck, Zap, ShoppingBag, Database, MapPin, User, ChevronDown } from 'lucide-react';
+import { Zap, ShoppingBag, Database, MapPin, ChevronDown } from 'lucide-react';
 import { UserProfile, CartItem } from '../types';
 
 interface HeaderProps {
   user: UserProfile;
   cart: CartItem[];
-  currentScreen: number;
+  currentScreen?: number;
   onNavigate: (screen: number) => void;
   isLowBandwidth: boolean;
   onToggleLowBandwidth: () => void;
   onOpenSchemaModal: () => void;
-  isMobileFrame: boolean;
-  onToggleMobileFrame: () => void;
+  isMobileFrame?: boolean;
+  onToggleMobileFrame?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   user,
   cart,
-  currentScreen,
   onNavigate,
   isLowBandwidth,
   onToggleLowBandwidth,
   onOpenSchemaModal,
-  isMobileFrame,
-  onToggleMobileFrame,
 }) => {
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -55,8 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Location Badge */}
           <div className="flex items-center gap-1 text-[11px] sm:text-xs text-orange-100 font-semibold cursor-pointer hover:text-white bg-black/15 px-2.5 py-1 rounded-full border border-white/20 shrink-0 max-w-[150px] sm:max-w-none truncate">
             <MapPin className="w-3 h-3 text-white shrink-0" />
-            <span className="font-bold text-white truncate">Indiranagar</span>
-            <span className="text-orange-200 hidden sm:inline">Bengaluru</span>
+            <span className="font-bold text-white truncate">Coimbatore</span>
+            <span className="text-orange-200 hidden sm:inline">Tamil Nadu</span>
             <ChevronDown className="w-3 h-3 text-white shrink-0" />
           </div>
         </div>

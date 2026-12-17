@@ -101,6 +101,61 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Authoritative Backend Loyalty Ledger State
   const [loyaltyData, setLoyaltyData] = useState<LoyaltyCalculationResult | null>(null);
   const [loyaltyClaims, setLoyaltyClaims] = useState<LoyaltyRewardClaim[]>([]);
+  const [activeAddress, setActiveAddress] = useState<string>(
+    currentUser.selectedAddress || currentUser.address || (currentUser.addresses && currentUser.addresses[0]) || ''
+  );
+
+  // Resolve active subscription duration early so hooks stay unconditional
+  const resolvedDefaultDays = (() => {
+    const rp = (currentUser.plan || '').trim().toLowerCase();
+    if (rp.includes('3+1') || rp.includes('3plus1') || (rp.includes('meal pass') && !rp.includes('week'))) return 120;
+    if (rp.includes('day') || rp.includes('daily')) return 1;
+    if (rp.includes('week')) return 7;
+    if (rp.includes('month')) return 30;
+    return activePlan?.defaultDays || 30;
+  })();
+
+  const subscribedDaysList = React.useMemo(() => {
+    const list: Array<{
+      dayIndex: number;
+      dateObj: Date;
+      dateStr: string;
+      displayDate: string;
+      dayOfWeek: string;
+      isPast: boolean;
+      isToday: boolean;
+      isFuture: boolean;
+      matchingLog?: any;
+    }> = [];
+
+    const start = parseDateFlexible(currentUser.startDate || new Date());
+    const duration = resolvedDefaultDays || 30;
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    for (let i = 0; i < duration; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const dMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const dateKey = `${yyyy}-${mm}-${dd}`;
+      list.push({
+        dayIndex: i + 1,
+        dateObj: d,
+        dateStr: dateKey,
+        displayDate: `${d.getDate()} ${months[d.getMonth()]} ${yyyy}`,
+        dayOfWeek: days[d.getDay()],
+        isPast: dMidnight < todayMidnight,
+        isToday: dMidnight === todayMidnight,
+        isFuture: dMidnight > todayMidnight,
+        matchingLog: deliveryLogs.find(l => l.date === dateKey),
+      });
+    }
+    return list;
+  }, [currentUser.startDate, resolvedDefaultDays, deliveryLogs]);
 
   const fetchCustomerLoyalty = async (mobile?: string) => {
     const rawMobile = mobile || currentUser?.mobileNumber || user?.mobileNumber || '';
@@ -504,11 +559,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // 2. VERIFIED SUBSCRIBER VIEW (SHOWN ONLY WHEN USER IS LOGGED IN)
   // =========================================================================
 
-
-  const [activeAddress, setActiveAddress] = useState<string>(
-    currentUser.selectedAddress || currentUser.address || (currentUser.addresses && currentUser.addresses[0]) || ''
-  );
-
   // Strictly resolve the exact subscription plan the user opted for from Google Sheets
   const rawPlan = (currentUser.plan || '').trim().toLowerCase();
 
@@ -613,57 +663,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const isSubscriptionCancelled =
     cancellationRecord?.status === 'cancelled' ||
     (!cancellationRecord && isSheetCancelled);
-
-  // Generate the exact subscribed dates list (only for subscribed dates)
-  const subscribedDaysList = React.useMemo(() => {
-    const list: Array<{
-      dayIndex: number;
-      dateObj: Date;
-      dateStr: string;
-      displayDate: string;
-      dayOfWeek: string;
-      isPast: boolean;
-      isToday: boolean;
-      isFuture: boolean;
-      matchingLog?: any;
-    }> = [];
-
-    const start = parseDateFlexible(currentUser.startDate || new Date());
-    const duration = currentPlan.defaultDays || 30;
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-    for (let i = 0; i < duration; i++) {
-      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      const dMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const dateKey = `${yyyy}-${mm}-${dd}`;
-
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      const displayDate = `${d.getDate()} ${months[d.getMonth()]} ${yyyy}`;
-      const dayOfWeek = days[d.getDay()];
-
-      const matchingLog = deliveryLogs.find(l => l.date === dateKey);
-
-      list.push({
-        dayIndex: i + 1,
-        dateObj: d,
-        dateStr: dateKey,
-        displayDate,
-        dayOfWeek,
-        isPast: dMidnight < todayMidnight,
-        isToday: dMidnight === todayMidnight,
-        isFuture: dMidnight > todayMidnight,
-        matchingLog
-      });
-    }
-
-    return list;
-  }, [currentUser.startDate, currentPlan.defaultDays, deliveryLogs]);
 
   return (
     <div className="w-full space-y-6 select-none font-sans">

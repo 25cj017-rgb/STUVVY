@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, Building2
+  LayoutDashboard, LogOut, Globe
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText } from '../utils/subscriptionUtils';
@@ -19,7 +19,6 @@ import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
-import { AdminCorporateManager } from './AdminCorporateManager';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   AdminDeliveryManagement,
@@ -63,14 +62,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     }
     return false;
   });
-  const [adminRole, setAdminRole] = useState<'admin' | 'corporate_manager'>(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('stuvvy_admin_role') === 'corporate_manager'
-        ? 'corporate_manager'
-        : 'admin';
-    }
-    return 'admin';
-  });
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
 
@@ -87,7 +78,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'corporate' | 'website-profile'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -410,20 +401,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = pinInput.trim();
-    if (cleaned === '8825' || cleaned === '7725') {
-      const nextRole = cleaned === '7725' ? 'corporate_manager' : 'admin';
-      setAdminRole(nextRole);
+    if (cleaned === '8825') {
       setIsAuthenticated(true);
-      if (nextRole === 'corporate_manager') {
-        setAdminNavScreen('corporate');
-      }
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('stuvvy_admin_auth', 'true');
-        sessionStorage.setItem('stuvvy_admin_role', nextRole);
       }
       setPinError('');
     } else {
-      setPinError('Invalid Passcode. Enter 4-digit Admin or Corporate Manager passcode.');
+      setPinError('Invalid Passcode. Please enter the 4-digit Kitchen Admin PIN.');
     }
   };
 
@@ -1398,10 +1383,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     0
   );
 
-  const cancelledCustomersCount = useMemo(
-    () => allPlansDirectory.filter((i: any) => i.isCancelled).length,
-    [allPlansDirectory]
-  );
+  const cancelledCustomersCount = allPlansDirectory.filter((i: any) => i.isCancelled).length;
 
   const sidebarNavItems: SidebarNavItem[] = [
     {
@@ -1446,21 +1428,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       icon: <Sparkles className="w-4 h-4" />,
     },
     {
-      id: 'corporate',
-      label: 'Corporate & GST',
-      icon: <Building2 className="w-4 h-4" />,
-    },
-    {
       id: 'website-profile',
       label: 'Team & Enquiries',
       icon: <Globe className="w-4 h-4" />,
     },
   ];
-
-  const visibleSidebarNavItems =
-    adminRole === 'corporate_manager'
-      ? sidebarNavItems.filter((item) => item.id === 'corporate' || item.id === 'loyalty')
-      : sidebarNavItems;
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
@@ -1491,10 +1463,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       title: '12-Star Loyalty & Free Meal Passes',
       subtitle: 'Track consecutive Monthly subscriptions, lost-streak exclusions, claims & audited verification.',
     },
-    corporate: {
-      title: 'Corporate Groups, Usage Reports & GST Invoices',
-      subtitle: 'Bulk employee plans, seat usage tracking, CSV reports & printable PDF invoices.',
-    },
     'website-profile': {
       title: 'Team Profiles & Customer Enquiries',
       subtitle: 'Manage Our Team photos/profiles and respond to Contact Us enquiries.',
@@ -1512,10 +1480,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       )}
 
       <StuvvySidebarShell
-        navItems={visibleSidebarNavItems}
+        navItems={sidebarNavItems}
         activeId={adminNavScreen}
         onSelect={(id) => setAdminNavScreen(id as any)}
-        subtitle={adminRole === 'corporate_manager' ? 'Corporate Manager Role' : 'Admin Operations'}
+        subtitle="Admin Operations"
         headerTitle={screenMeta[adminNavScreen]?.title || 'Admin Dashboard'}
         headerSubtitle={screenMeta[adminNavScreen]?.subtitle}
         onLogoClick={() => setAdminNavScreen('overview')}
@@ -1981,8 +1949,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           />
         ) : adminNavScreen === 'loyalty' ? (
           <AdminLoyaltyManager onShowToast={showToast} />
-        ) : adminNavScreen === 'corporate' ? (
-          <AdminCorporateManager adminCode={adminRole === 'corporate_manager' ? '7725' : '8825'} />
         ) : adminNavScreen === 'website-profile' ? (
           <AdminWebsiteSettings onShowToast={showToast} />
         ) : (

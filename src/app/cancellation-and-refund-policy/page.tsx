@@ -43,6 +43,36 @@ export default function CancellationRefundPolicyPage() {
           </section>
 
           <section className="space-y-2">
+            <h2 className="text-base font-black font-heading text-zinc-950">Refund Eligibility Summary</h2>
+            <div className="overflow-x-auto rounded-2xl border border-[#E2DDD2]">
+              <table className="w-full text-left border-collapse table-fixed min-w-[540px] text-xs">
+                <thead className="bg-[#F7F5F0] border-b border-[#E2DDD2] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[28%]">Cancellation Timing</th>
+                    <th className="py-3 px-3 w-[30%]">Subscription Fee</th>
+                    <th className="py-3 px-3 w-[24%]">Tiffin Box Deposit</th>
+                    <th className="py-3 px-3 w-[18%] text-right">Settlement</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE4] text-zinc-800">
+                  <tr>
+                    <td className="py-3 px-4 font-bold text-[#183B2B]">Within First 5 Days</td>
+                    <td className="py-3 px-3">Pro-rated less delivered meals</td>
+                    <td className="py-3 px-3">Refundable upon box return</td>
+                    <td className="py-3 px-3 text-right font-semibold">5–7 Working Days</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-bold text-[#183B2B]">After 5 Completed Days</td>
+                    <td className="py-3 px-3 font-bold text-[#C62828]">Non-refundable</td>
+                    <td className="py-3 px-3">Refundable upon box return</td>
+                    <td className="py-3 px-3 text-right font-semibold">5–7 Working Days</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-2">
             <h2 className="text-base font-black font-heading text-zinc-950">3. Meal-Wise Pause &amp; Schedule Extensions</h2>
             <p>
               Instead of cancelling, subscribers may pause individual upcoming meals (Breakfast, Lunch, Dinner, or All Meals; Lunch only on Sundays) or unpause previously paused dates directly in the Meal Pause calendar. Full-day pauses automatically extend subscription validity accordingly.
