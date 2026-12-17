@@ -3,10 +3,26 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  Phone, Mail, MapPin, MessageSquare, Building2, Utensils,
-  Send, CheckCircle2, AlertCircle, ShieldCheck
+  Phone,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Building2,
+  Utensils,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+  Copy,
+  Check,
+  Clock,
+  ArrowRight,
 } from 'lucide-react';
-import { ENQUIRY_DEPARTMENTS, EnquiryDepartment, STUVVY_CORPORATE } from '../config/corporateConfig';
+import {
+  ENQUIRY_DEPARTMENTS,
+  EnquiryDepartment,
+  STUVVY_CORPORATE,
+} from '../config/corporateConfig';
 
 interface ContactUsSectionProps {
   onNavigateAbout?: () => void;
@@ -25,12 +41,21 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
   const [message, setMessage] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [copiedAddr, setCopiedAddr] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedEnquiry, setSubmittedEnquiry] = useState<{
     id: string;
     department: string;
     createdAt: string;
   } | null>(null);
+
+  const handleCopyAddress = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(STUVVY_CORPORATE.address.singleLine);
+      setCopiedAddr(true);
+      setTimeout(() => setCopiedAddr(false), 2000);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +119,9 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       setSubject('');
       setMessage('');
     } catch {
-      setErrorMsg('Network error while saving your enquiry. Please try again or reach us directly via phone/email.');
+      setErrorMsg(
+        'Network error while saving your enquiry. Please try again or reach us directly via phone or email.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -105,34 +132,51 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
 
   return (
     <div className="space-y-8 text-left">
-      {/* PAGE HEADER */}
-      <section className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
-        <div className="inline-flex items-center gap-2 bg-[#EFE8D8] border border-[#D8C79D] text-[#183B2B] px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider">
+      {/* 1. LUXURY FOREST GREEN & GOLD HERO */}
+      <section className="bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
+        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/50 text-[#F8C25C] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
           <Phone className="w-3.5 h-3.5" />
-          <span>Official Business Contact Directory</span>
+          <span>Coimbatore Support &amp; Kitchen Desk</span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-black font-heading text-zinc-950 tracking-tight">
-          Contact Us
-        </h1>
+        <div className="space-y-2 max-w-3xl">
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-white tracking-tight">
+            Contact Stuvvy
+          </h1>
+          <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed font-medium">
+            Reach our kitchen or management desk directly for meal subscriptions, menu questions, meal pause help, delivery coordination, and partnership enquiries.
+          </p>
+        </div>
 
-        <p className="text-sm sm:text-base text-zinc-600 max-w-3xl leading-relaxed font-medium">
-          Reach our dedicated teams directly for daily food orders, meal subscriptions, pause assistance, corporate enquiries, and business partnerships.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs font-black">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={kitchen.phoneHref}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-2 shadow-sm transition-colors"
+          >
+            <Phone className="w-4 h-4" />
+            <span>Call Kitchen ({kitchen.phoneDisplay})</span>
+          </a>
+          <a
+            href={kitchen.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#155E34] hover:bg-[#1E8E3E] text-white border border-[#BBF7D0]/30 text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>WhatsApp Orders Desk</span>
+          </a>
           {onNavigateAbout ? (
             <button
               type="button"
               onClick={onNavigateAbout}
-              className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-zinc-800 cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold cursor-pointer"
             >
               About Us
             </button>
           ) : (
             <Link
               href="/about-us"
-              className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-zinc-800"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold inline-flex items-center"
             >
               About Us
             </Link>
@@ -141,14 +185,14 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateTeam}
-              className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-zinc-800 cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold cursor-pointer"
             >
               Our Team
             </button>
           ) : (
             <Link
               href="/our-team"
-              className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-zinc-800"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold inline-flex items-center"
             >
               Our Team
             </Link>
@@ -156,221 +200,273 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         </div>
       </section>
 
-      {/* TWO CLEARLY SEPARATED DEPARTMENTS */}
+      {/* 2. EQUAL-HEIGHT DEPARTMENT CARDS */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        {/* A. CORPORATE TEAM */}
-        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col h-full">
-          <div className="flex items-start gap-3.5 border-b border-zinc-100 pb-4">
-            <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
+        {/* A. CORPORATE / MANAGEMENT TEAM */}
+        <div className="bg-white border border-[#E2DDD2] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
+          <div className="p-6 bg-gradient-to-r from-[#FFF8EB] to-white border-b border-[#EFECE4] flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#183B2B] text-[#F8C25C] flex items-center justify-center shrink-0 shadow-2xs">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">
-                Department: {corp.department}
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
+                Partnerships &amp; Business Enquiries
               </span>
-              <h2 className="text-xl font-black font-heading text-zinc-950">
-                A. {corp.title}
+              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+                A. Corporate Team
               </h2>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8] flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Phone</span>
-                <a href={corp.phoneHref} className="text-sm font-black text-zinc-950 hover:underline">
-                  {corp.phoneDisplay}
-                </a>
-              </div>
-              <a
-                href={corp.phoneHref}
-                className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white text-xs font-black inline-flex items-center gap-1.5 shrink-0"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call</span>
-              </a>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8] flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Email</span>
-                <a href={corp.emailHref} className="text-sm font-black text-zinc-950 break-all hover:underline">
-                  {corp.email}
-                </a>
-              </div>
-              <a
-                href={corp.emailHref}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black inline-flex items-center gap-1.5 shrink-0"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Email</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-1 mt-auto">
-            <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">For</div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-semibold text-zinc-700">
-              {corp.topics.map((topic) => (
-                <li key={topic} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#EA7317] shrink-0 mt-1.5" />
-                  <span>{topic}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* B. KITCHEN & ORDERS TEAM */}
-        <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5 flex flex-col h-full">
-          <div className="flex items-start gap-3.5 border-b border-zinc-100 pb-4">
-            <div className="w-11 h-11 rounded-2xl bg-[#EFE8D8] text-[#183B2B] border border-[#D8C79D] flex items-center justify-center shrink-0">
-              <Utensils className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#183B2B] block">
-                Department: {kitchen.department}
-              </span>
-              <h2 className="text-xl font-black font-heading text-zinc-950">
-                B. {kitchen.title}
-              </h2>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Phone &amp; WhatsApp</span>
-                <a href={kitchen.phoneHref} className="text-sm font-black text-zinc-950 hover:underline">
-                  {kitchen.phoneDisplay}
-                </a>
-              </div>
-              <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
+                    Phone
+                  </span>
+                  <a href={corp.phoneHref} className="text-sm font-black text-[#183B2B] hover:underline">
+                    {corp.phoneDisplay}
+                  </a>
+                </div>
                 <a
-                  href={kitchen.phoneHref}
-                  className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white text-xs font-black inline-flex items-center justify-center gap-1.5"
+                  href={corp.phoneHref}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call</span>
                 </a>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
+                    Official Email
+                  </span>
+                  <a href={corp.emailHref} className="text-sm font-black text-[#183B2B] break-all hover:underline">
+                    {corp.email}
+                  </a>
+                </div>
                 <a
-                  href={kitchen.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-1.5"
+                  href={corp.emailHref}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#252820] hover:bg-zinc-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email</span>
                 </a>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8] flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Orders Email</span>
-                <a href={kitchen.emailHref} className="text-sm font-black text-zinc-950 break-all hover:underline">
-                  {kitchen.email}
-                </a>
+            <div className="space-y-2.5 pt-2 border-t border-[#EFECE4]">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                Best Contacted For
               </div>
-              <a
-                href={kitchen.emailHref}
-                className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-black inline-flex items-center gap-1.5 shrink-0"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Email</span>
-              </a>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-[#1A1F1C]">
+                {[
+                  'Partnerships & collaborations',
+                  'Community & hostel tie-ups',
+                  'Expansion & neighborhood requests',
+                  'Brand & vendor enquiries',
+                ].map((topic) => (
+                  <li
+                    key={topic}
+                    className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EFECE4] flex items-start gap-2"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C69A45] shrink-0 mt-1.5" />
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          <div className="space-y-2 pt-1 mt-auto">
-            <div className="text-[10px] font-black uppercase tracking-wider text-zinc-400">For</div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-semibold text-zinc-700">
-              {kitchen.topics.map((topic) => (
-                <li key={topic} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#183B2B] shrink-0 mt-1.5" />
-                  <span>{topic}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
-      </section>
 
-      {/* C. REGISTERED BUSINESS ADDRESS + D. CUSTOMER ENQUIRY FORM */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* BUSINESS ADDRESS */}
-        <div className="lg:col-span-5 bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-7 shadow-2xs space-y-5">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
-              <MapPin className="w-5 h-5" />
+        {/* B. KITCHEN & ORDERS TEAM */}
+        <div className="bg-white border border-[#E2DDD2] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
+          <div className="p-6 bg-gradient-to-r from-[#ECFDF5] to-white border-b border-[#EFECE4] flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#155E34] text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <Utensils className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
-                Official Location
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#155E34] block">
+                Customer Support, Kitchen &amp; Orders
               </span>
-              <h2 className="text-xl font-black font-heading text-zinc-950">
-                C. Business Address
+              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+                B. Kitchen &amp; Orders Team
               </h2>
             </div>
           </div>
 
-          <address className="not-italic p-4 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8] text-sm font-bold text-zinc-900 leading-relaxed space-y-0.5">
-            <div className="font-black text-[#183B2B]">{STUVVY_CORPORATE.address.entity}</div>
-            <div>{STUVVY_CORPORATE.address.line1}</div>
-            <div>{STUVVY_CORPORATE.address.line2}</div>
-            <div>{STUVVY_CORPORATE.address.line3}</div>
-            <div>{STUVVY_CORPORATE.address.cityPin}</div>
-            <div>{STUVVY_CORPORATE.address.stateCountry}</div>
-          </address>
+          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
+                    Phone &amp; WhatsApp
+                  </span>
+                  <a href={kitchen.phoneHref} className="text-sm font-black text-[#183B2B] hover:underline">
+                    {kitchen.phoneDisplay}
+                  </a>
+                </div>
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
+                  <a
+                    href={kitchen.phoneHref}
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Call</span>
+                  </a>
+                  <a
+                    href={kitchen.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
 
-          <div className="p-4 rounded-2xl bg-[#EFE8D8]/70 border border-[#D8C79D] flex items-start gap-3 text-xs text-[#102A18]">
-            <ShieldCheck className="w-4 h-4 text-[#183B2B] shrink-0 mt-0.5" />
-            <div className="space-y-0.5">
-              <div className="font-black uppercase text-[10px] tracking-wider text-[#183B2B]">
-                FSSAI Food Safety Registration
+              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
+                    Orders Email
+                  </span>
+                  <a href={kitchen.emailHref} className="text-sm font-black text-[#183B2B] break-all hover:underline">
+                    {kitchen.email}
+                  </a>
+                </div>
+                <a
+                  href={kitchen.emailHref}
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#252820] hover:bg-zinc-800 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email</span>
+                </a>
               </div>
-              <div className="font-bold">
-                Registration Number: <span className="font-mono font-black">{STUVVY_CORPORATE.fssai.registrationNumber}</span>
+            </div>
+
+            <div className="space-y-2.5 pt-2 border-t border-[#EFECE4]">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                Best Contacted For
               </div>
-              <div className="text-[11px] text-zinc-700">
-                Registration Year: {STUVVY_CORPORATE.fssai.registrationYear}
-              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-[#1A1F1C]">
+                {kitchen.topics.slice(0, 6).map((topic) => (
+                  <li
+                    key={topic}
+                    className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EFECE4] flex items-start gap-2"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#155E34] shrink-0 mt-1.5" />
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* CUSTOMER ENQUIRY FORM */}
-        <div className="lg:col-span-7 bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
-          <div className="border-b border-zinc-100 pb-4">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#EA7317] block">
+      {/* 3. EQUAL-HEIGHT ADDRESS + DIRECT ENQUIRY FORM */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* LEFT: ADDRESS & FSSAI SEAL */}
+        <div className="lg:col-span-5 bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
+          <div className="space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-[#EFECE4] pb-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#873F2B] border border-[#FADCB9] flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#525B55] block">
+                    Official Location
+                  </span>
+                  <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+                    C. Business Address
+                  </h2>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="px-3 py-1.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-bold text-[#183B2B] inline-flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                {copiedAddr ? <Check className="w-3.5 h-3.5 text-[#155E34]" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedAddr ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+
+            <address className="not-italic p-5 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] text-sm font-bold text-[#1A1F1C] leading-relaxed space-y-0.5">
+              <div className="font-black text-[#183B2B] text-base mb-1">{STUVVY_CORPORATE.address.entity}</div>
+              <div>{STUVVY_CORPORATE.address.line1}</div>
+              <div>{STUVVY_CORPORATE.address.line2}</div>
+              <div>{STUVVY_CORPORATE.address.line3}</div>
+              <div>{STUVVY_CORPORATE.address.cityPin}</div>
+              <div>{STUVVY_CORPORATE.address.stateCountry}</div>
+            </address>
+
+            <div className="p-4 rounded-2xl bg-[#183B2B] text-white border border-[#C69A45]/40 flex items-start gap-3 text-xs">
+              <ShieldCheck className="w-5 h-5 text-[#F8C25C] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-black uppercase text-[10px] tracking-wider text-[#F8C25C]">
+                  FSSAI Food Safety Registration
+                </div>
+                <div className="font-bold">
+                  Reg. Number:{' '}
+                  <span className="font-mono font-black tracking-wide">
+                    {STUVVY_CORPORATE.fssai.registrationNumber}
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#DCEEE1]">
+                  Registration Year: {STUVVY_CORPORATE.fssai.registrationYear}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#183B2B] font-bold">
+              <Clock className="w-4 h-4 text-[#C69A45] shrink-0" />
+              <span>Daily Support: 7:00 AM – 9:30 PM IST</span>
+            </div>
+            <Link href="/faq" className="font-extrabold text-[#155E34] hover:underline inline-flex items-center gap-1 shrink-0">
+              <span>FAQs</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+        </div>
+
+        {/* RIGHT: CUSTOMER ENQUIRY FORM */}
+        <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5 h-full">
+          <div className="border-b border-[#EFECE4] pb-4">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
               Direct Enquiry Desk
             </span>
-            <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950">
+            <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
               Customer Enquiry Form
             </h2>
-            <p className="text-xs text-zinc-500 font-medium mt-0.5">
-              Submit your questions, corporate meal requests, or feedback. Every enquiry is logged directly into our operations desk.
+            <p className="text-xs text-[#525B55] font-medium mt-0.5">
+              Send your questions, subscription requests, or meal feedback. Every enquiry is logged directly with our Coimbatore operations team.
             </p>
           </div>
 
           {submittedEnquiry && (
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-3 text-xs">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] flex items-start gap-3 text-xs">
+              <CheckCircle2 className="w-5 h-5 text-[#155E34] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <div className="font-black text-sm">
-                  Enquiry Recorded Successfully
-                </div>
+                <div className="font-black text-sm">Enquiry Recorded Successfully</div>
                 <p className="font-medium leading-relaxed">
-                  Your enquiry has been saved for the <strong>{submittedEnquiry.department}</strong> desk (Reference ID:{' '}
-                  <span className="font-mono font-black">{submittedEnquiry.id}</span>). Our team will get back to you via phone or email.
+                  Saved for <strong>{submittedEnquiry.department}</strong> (Ref:{' '}
+                  <span className="font-mono font-black">{submittedEnquiry.id}</span>). We will contact you shortly via phone or email.
                 </p>
               </div>
             </div>
           )}
 
           {errorMsg && (
-            <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-900 flex items-start gap-2.5 text-xs font-bold">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] flex items-start gap-2.5 text-xs font-bold">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -378,7 +474,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                   Full Name *
                 </label>
                 <input
@@ -387,12 +483,12 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                   Mobile Number *
                 </label>
                 <input
@@ -401,14 +497,14 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value.replace(/[^\d+\s-]/g, '').slice(0, 15))}
                   placeholder="10-digit mobile number"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                   Email Address *
                 </label>
                 <input
@@ -417,18 +513,18 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                   Enquiry Department *
                 </label>
                 <select
                   value={department}
                   onChange={(e) => setDepartment(e.target.value as EnquiryDepartment)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
                 >
                   {ENQUIRY_DEPARTMENTS.map((dept) => (
                     <option key={dept} value={dept}>
@@ -440,7 +536,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                 Subject *
               </label>
               <input
@@ -449,12 +545,12 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Brief subject of your enquiry"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600 mb-1.5">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5">
                 Message *
               </label>
               <textarea
@@ -462,17 +558,17 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about your requirement, meal plan question, or corporate enquiry..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B] resize-y"
+                placeholder="Tell us about your meal plan question, delivery area, or feedback..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B] resize-y"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#122D21] disabled:bg-zinc-400 text-white font-black text-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:bg-zinc-400 text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 text-[#C69A45]" />
               <span>{submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}</span>
             </button>
           </form>
