@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Sparkles, ArrowRight, ShieldCheck, PauseCircle } from 'lucide-react';
-import { SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from './PricingSection';
+import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { useAuth } from '@/context/AuthContext';
 
 export const PlansPageClient: React.FC = () => {
@@ -34,7 +34,7 @@ export const PlansPageClient: React.FC = () => {
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-        {[...SUBSCRIPTION_PLANS, PLAN_3_PLUS_1].map((plan) => (
+        {SUBSCRIPTION_PLANS.map((plan) => (
           <div
             key={plan.id}
             className={`rounded-3xl p-6 border flex flex-col justify-between transition-all ${
@@ -160,7 +160,7 @@ export const PlansPageClient: React.FC = () => {
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-[#183B2B]">Select Plan</td>
-                {[...SUBSCRIPTION_PLANS, PLAN_3_PLUS_1].map((p) => (
+                {SUBSCRIPTION_PLANS.map((p) => (
                   <td key={p.id} className={`py-3 px-3 ${p.id === 'monthly' ? 'bg-[#ECFDF5]/40' : ''}`}>
                     <button
                       type="button"

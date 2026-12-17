@@ -7,7 +7,7 @@ import {
   ArrowRight, Truck, Heart, Quote,
   Compass, Calendar
 } from 'lucide-react';
-import { SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from './PricingSection';
+import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
@@ -385,7 +385,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...SUBSCRIPTION_PLANS, PLAN_3_PLUS_1].map((plan) => (
+            {SUBSCRIPTION_PLANS.map((plan) => (
               <div
                 key={plan.id}
                 className={`rounded-2xl p-5 border flex flex-col justify-between space-y-4 ${
