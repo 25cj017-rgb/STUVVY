@@ -114,6 +114,9 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
                 <img
                   src={member.photoUrl}
                   alt={`${member.name} — ${member.designation}`}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                   className="w-full h-full object-cover object-top"
                 />
               </div>
