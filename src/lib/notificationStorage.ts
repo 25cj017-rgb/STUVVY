@@ -1,0 +1,512 @@
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
+import * as webpush from 'web-push';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { normalizeIndianMobile } from '@/lib/authSession';
+
+export type NotificationCategory =
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'not_delivered'
+  | 'meal_pause'
+  | 'cancellation'
+  | 'loyalty'
+  | 'announcement';
+
+export interface CustomerNotificationItem {
+  id: string;
+  customerMobile: string; // 10-digit mobile or 'ALL' for broadcast announcements
+  customerName?: string;
+  category: NotificationCategory;
+  title: string;
+  message: string;
+  mealSession?: 'Breakfast' | 'Lunch' | 'Dinner';
+  date?: string;
+  actionUrl?: string;
+  readByCustomer: boolean;
+  createdBy: 'driver' | 'admin' | 'system';
+  createdAt: string;
+}
+
+export interface PushSubscriptionPayload {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  customerMobile: string;
+  customerName?: string;
+  subscription: PushSubscriptionPayload;
+  userAgent?: string;
+  updatedAt: string;
+}
+
+export interface NotificationStoreData {
+  notifications: CustomerNotificationItem[];
+  subscriptions: PushSubscriptionRecord[];
+  vapidKeys?: {
+    publicKey: string;
+    privateKey: string;
+  };
+}
+
+const NOTIF_GIST_FILE = 'stuvvy_notifications.json';
+const GIST_ID = process.env.GITHUB_GIST_ID || 'f4540ccbc3ac842cde8a3083213f6293';
+const GITHUB_TOKEN = process.env.GITHUB_STORAGE_TOKEN || '';
+const TMP_NOTIF_PATH = path.join(os.tmpdir(), 'stuvvy_notifications.json');
+const REPO_NOTIF_PATH = path.join(process.cwd(), 'src', 'data', 'notifications.json');
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || '';
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+
+const VAPID_SUBJECT = 'mailto:orders@stuvvy.in';
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __stuvvyNotificationStore: NotificationStoreData | undefined;
+}
+
+function emptyStore(): NotificationStoreData {
+  return {
+    notifications: [],
+    subscriptions: [],
+  };
+}
+
+async function fetchStoreFromUpstash(): Promise<NotificationStoreData | null> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return null;
+  try {
+    const res = await fetch(`${UPSTASH_URL}/get/stuvvy_notifications_store`, {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.result) return null;
+    const parsed = JSON.parse(data.result);
+    if (parsed && Array.isArray(parsed.notifications)) {
+      return {
+        notifications: parsed.notifications || [],
+        subscriptions: parsed.subscriptions || [],
+        vapidKeys: parsed.vapidKeys,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+async function saveStoreToUpstash(store: NotificationStoreData): Promise<void> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
+  try {
+    await fetch(`${UPSTASH_URL}/set/stuvvy_notifications_store`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(JSON.stringify(store)),
+    });
+  } catch {
+    // ignore
+  }
+}
+
+async function fetchStoreFromGist(): Promise<NotificationStoreData | null> {
+  try {
+    const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json' };
+    if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
+      headers,
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const content = data?.files?.[NOTIF_GIST_FILE]?.content;
+    if (!content) return null;
+    const parsed = JSON.parse(content);
+    if (parsed && Array.isArray(parsed.notifications)) {
+      return {
+        notifications: parsed.notifications || [],
+        subscriptions: parsed.subscriptions || [],
+        vapidKeys: parsed.vapidKeys,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+async function syncStoreToGist(store: NotificationStoreData): Promise<void> {
+  if (!GITHUB_TOKEN) return;
+  try {
+    await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [NOTIF_GIST_FILE]: {
+            content: JSON.stringify(store),
+          },
+        },
+      }),
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export async function getNotificationStore(): Promise<NotificationStoreData> {
+  if (globalThis.__stuvvyNotificationStore) {
+    return globalThis.__stuvvyNotificationStore;
+  }
+
+  const upstash = await fetchStoreFromUpstash();
+  if (upstash) {
+    globalThis.__stuvvyNotificationStore = upstash;
+    return upstash;
+  }
+
+  const gist = await fetchStoreFromGist();
+  if (gist) {
+    globalThis.__stuvvyNotificationStore = gist;
+    return gist;
+  }
+
+  for (const p of [TMP_NOTIF_PATH, REPO_NOTIF_PATH]) {
+    try {
+      if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
+        const parsed = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ p, 'utf-8'));
+        if (parsed && Array.isArray(parsed.notifications)) {
+          const store: NotificationStoreData = {
+            notifications: parsed.notifications || [],
+            subscriptions: parsed.subscriptions || [],
+            vapidKeys: parsed.vapidKeys,
+          };
+          globalThis.__stuvvyNotificationStore = store;
+          return store;
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const empty = emptyStore();
+  globalThis.__stuvvyNotificationStore = empty;
+  return empty;
+}
+
+export async function saveNotificationStore(store: NotificationStoreData): Promise<void> {
+  // Keep latest 400 notifications and deduplicated subscriptions
+  const trimmed: NotificationStoreData = {
+    notifications: (store.notifications || []).slice(0, 400),
+    subscriptions: (store.subscriptions || []).slice(0, 1000),
+    vapidKeys: store.vapidKeys,
+  };
+
+  globalThis.__stuvvyNotificationStore = trimmed;
+
+  try {
+    fs.writeFileSync(/*turbopackIgnore: true*/ TMP_NOTIF_PATH, JSON.stringify(trimmed), 'utf-8');
+  } catch {
+    // ignore
+  }
+  try {
+    const dir = path.dirname(REPO_NOTIF_PATH);
+    if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) {
+      fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
+    }
+    fs.writeFileSync(/*turbopackIgnore: true*/ REPO_NOTIF_PATH, JSON.stringify(trimmed, null, 2), 'utf-8');
+  } catch {
+    // ignore read-only deploy fs
+  }
+
+  await Promise.all([saveStoreToUpstash(trimmed), syncStoreToGist(trimmed)]);
+}
+
+export async function getOrCreateVapidKeys(): Promise<{ publicKey: string; privateKey: string }> {
+  const envPublic = (process.env.VAPID_PUBLIC_KEY || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim();
+  const envPrivate = (process.env.VAPID_PRIVATE_KEY || '').trim();
+  if (envPublic && envPrivate) {
+    return { publicKey: envPublic, privateKey: envPrivate };
+  }
+
+  const store = await getNotificationStore();
+  if (store.vapidKeys?.publicKey && store.vapidKeys?.privateKey) {
+    return store.vapidKeys;
+  }
+
+  const generated = webpush.generateVAPIDKeys();
+  store.vapidKeys = generated;
+  await saveNotificationStore(store);
+  return generated;
+}
+
+export async function saveCustomerPushSubscription(input: {
+  customerMobile: string;
+  customerName?: string;
+  subscription: PushSubscriptionPayload;
+  userAgent?: string;
+}): Promise<PushSubscriptionRecord> {
+  const normMob = normalizeIndianMobile(input.customerMobile);
+  const store = await getNotificationStore();
+  const existingIdx = store.subscriptions.findIndex(
+    (s) => s.subscription?.endpoint === input.subscription.endpoint
+  );
+
+  const rec: PushSubscriptionRecord = {
+    id: existingIdx >= 0 ? store.subscriptions[existingIdx].id : `PSUB-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    customerMobile: normMob,
+    customerName: input.customerName?.trim() || undefined,
+    subscription: input.subscription,
+    userAgent: input.userAgent?.slice(0, 160),
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (existingIdx >= 0) {
+    store.subscriptions[existingIdx] = rec;
+  } else {
+    store.subscriptions.unshift(rec);
+  }
+
+  await saveNotificationStore(store);
+  return rec;
+}
+
+export async function removeCustomerPushSubscription(endpoint: string): Promise<void> {
+  if (!endpoint) return;
+  const store = await getNotificationStore();
+  const next = store.subscriptions.filter((s) => s.subscription?.endpoint !== endpoint);
+  if (next.length !== store.subscriptions.length) {
+    store.subscriptions = next;
+    await saveNotificationStore(store);
+  }
+}
+
+export async function getNotificationsForCustomer(mobile: string, name?: string) {
+  const normMob = normalizeIndianMobile(mobile);
+  const store = await getNotificationStore();
+
+  const matching = store.notifications.filter((n) => {
+    if (n.customerMobile === 'ALL') return true;
+    if (!normMob || n.customerMobile !== normMob) return false;
+    if (name && n.customerName) {
+      return areCustomerNamesMatching(n.customerName, name);
+    }
+    return true;
+  });
+
+  matching.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const sliced = matching.slice(0, 50);
+  const unreadCount = sliced.filter((n) => !n.readByCustomer).length;
+
+  return {
+    notifications: sliced,
+    unreadCount,
+  };
+}
+
+export async function markCustomerNotificationsRead(
+  mobile: string,
+  notificationIds?: string[],
+  customerName?: string
+): Promise<void> {
+  const normMob = normalizeIndianMobile(mobile);
+  if (!normMob) return;
+  const store = await getNotificationStore();
+  let changed = false;
+
+  for (const n of store.notifications) {
+    const matchesTarget =
+      n.customerMobile === normMob &&
+      (!customerName || !n.customerName || areCustomerNamesMatching(n.customerName, customerName));
+    const matchesBroadcast = n.customerMobile === 'ALL' && notificationIds?.includes(n.id);
+
+    if (!matchesTarget && !matchesBroadcast) continue;
+    if (notificationIds && notificationIds.length > 0 && !notificationIds.includes(n.id)) continue;
+    if (!n.readByCustomer) {
+      n.readByCustomer = true;
+      changed = true;
+    }
+  }
+
+  if (changed) {
+    await saveNotificationStore(store);
+  }
+}
+
+export interface DispatchNotificationInput {
+  customerMobile: string; // 10-digit mobile or 'ALL'
+  customerName?: string;
+  category: NotificationCategory;
+  title: string;
+  message: string;
+  mealSession?: 'Breakfast' | 'Lunch' | 'Dinner';
+  date?: string;
+  actionUrl?: string;
+  createdBy?: 'driver' | 'admin' | 'system';
+}
+
+async function sendWebPushToSubscribers(
+  store: NotificationStoreData,
+  items: CustomerNotificationItem[]
+): Promise<void> {
+  if (store.subscriptions.length === 0 || items.length === 0) return;
+
+  try {
+    const vapid = await getOrCreateVapidKeys();
+    webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
+
+    const expiredEndpoints = new Set<string>();
+    const sendTasks: Array<Promise<void>> = [];
+
+    for (const item of items) {
+      const targetSubs = store.subscriptions.filter((sub) => {
+        if (item.customerMobile === 'ALL') return true;
+        if (sub.customerMobile !== item.customerMobile) return false;
+        if (item.customerName && sub.customerName) {
+          return areCustomerNamesMatching(sub.customerName, item.customerName);
+        }
+        return true;
+      });
+
+      for (const subRec of targetSubs) {
+        const payload = JSON.stringify({
+          title: item.title,
+          body: item.message,
+          url: item.actionUrl || '/#delivery-logs',
+          tag: `${item.category}-${item.mealSession || 'stuvvy'}-${item.date || 'today'}`,
+          category: item.category,
+        });
+
+        sendTasks.push(
+          webpush
+            .sendNotification(subRec.subscription, payload, { TTL: 3600 })
+            .then(() => undefined)
+            .catch((err: any) => {
+              if (err?.statusCode === 404 || err?.statusCode === 410) {
+                expiredEndpoints.add(subRec.subscription.endpoint);
+              }
+            })
+        );
+      }
+    }
+
+    if (sendTasks.length > 0) {
+      await Promise.allSettled(sendTasks);
+    }
+
+    if (expiredEndpoints.size > 0) {
+      store.subscriptions = store.subscriptions.filter(
+        (s) => !expiredEndpoints.has(s.subscription.endpoint)
+      );
+      await saveNotificationStore(store);
+    }
+  } catch {
+    // Non-fatal: in-app notification is already saved
+  }
+}
+
+export async function dispatchBulkCustomerNotifications(
+  inputs: DispatchNotificationInput[]
+): Promise<CustomerNotificationItem[]> {
+  if (!inputs || inputs.length === 0) return [];
+  const store = await getNotificationStore();
+  const nowIso = new Date().toISOString();
+
+  const createdItems: CustomerNotificationItem[] = inputs.map((inp, idx) => {
+    const mob = inp.customerMobile === 'ALL' ? 'ALL' : normalizeIndianMobile(inp.customerMobile);
+    return {
+      id: `NTF-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      customerMobile: mob,
+      customerName: inp.customerName?.trim() || undefined,
+      category: inp.category,
+      title: inp.title,
+      message: inp.message,
+      mealSession: inp.mealSession,
+      date: inp.date,
+      actionUrl: inp.actionUrl || '/#delivery-logs',
+      readByCustomer: false,
+      createdBy: inp.createdBy || 'system',
+      createdAt: nowIso,
+    };
+  });
+
+  store.notifications = [...createdItems, ...store.notifications].slice(0, 400);
+  await saveNotificationStore(store);
+  await sendWebPushToSubscribers(store, createdItems);
+  return createdItems;
+}
+
+export async function dispatchCustomerNotification(
+  input: DispatchNotificationInput
+): Promise<CustomerNotificationItem> {
+  const [created] = await dispatchBulkCustomerNotifications([input]);
+  return created;
+}
+
+export function buildDeliveryStatusNotification(params: {
+  customerMobile: string;
+  customerName?: string;
+  mealSession: 'Breakfast' | 'Lunch' | 'Dinner';
+  status: string;
+  date: string;
+  actorName: string;
+  createdBy: 'driver' | 'admin';
+  deliveredAt?: string;
+  issueReason?: string;
+}): DispatchNotificationInput | null {
+  const { customerMobile, customerName, mealSession, status, date, actorName, createdBy, deliveredAt, issueReason } = params;
+  if (status === 'out_for_delivery') {
+    return {
+      customerMobile,
+      customerName,
+      category: 'out_for_delivery',
+      title: `🚚 Out for Delivery — ${mealSession}`,
+      message: `${actorName} has picked up your ${mealSession} meal and is on the way! Open Delivery Logs for live GPS & ETA.`,
+      mealSession,
+      date,
+      actionUrl: '/#delivery-logs',
+      createdBy,
+    };
+  }
+  if (status === 'delivered') {
+    return {
+      customerMobile,
+      customerName,
+      category: 'delivered',
+      title: `✅ ${mealSession} Delivered`,
+      message: `Your ${mealSession} meal was delivered${deliveredAt ? ` at ${deliveredAt}` : ''} by ${actorName}. Enjoy your meal!`,
+      mealSession,
+      date,
+      actionUrl: '/#delivery-logs',
+      createdBy,
+    };
+  }
+  if (status === 'not_received') {
+    return {
+      customerMobile,
+      customerName,
+      category: 'not_delivered',
+      title: `⚠️ Delivery Update — ${mealSession}`,
+      message: `${actorName} could not complete ${mealSession} delivery${issueReason ? ` (${issueReason})` : ''}. Contact Kitchen Support at +91 9344795832 if needed.`,
+      mealSession,
+      date,
+      actionUrl: '/#delivery-logs',
+      createdBy,
+    };
+  }
+  return null;
+}

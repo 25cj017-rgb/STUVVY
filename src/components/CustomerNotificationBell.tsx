@@ -1,0 +1,428 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Bell,
+  BellRing,
+  CheckCheck,
+  Truck,
+  CheckCircle2,
+  AlertTriangle,
+  PauseCircle,
+  Ban,
+  Sparkles,
+  Megaphone,
+  X,
+} from 'lucide-react';
+import type { CustomerNotificationItem } from '@/lib/notificationStorage';
+
+interface CustomerNotificationBellProps {
+  customerMobile?: string;
+  customerName?: string;
+  onNavigateTarget?: (actionUrl?: string) => void;
+  compact?: boolean;
+}
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = typeof window !== 'undefined' ? window.atob(base64) : '';
+  const buffer = new ArrayBuffer(rawData.length);
+  const outputArray = new Uint8Array(buffer);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+function getCategoryIcon(category: CustomerNotificationItem['category']) {
+  switch (category) {
+    case 'out_for_delivery':
+      return <Truck className="w-4 h-4 text-[#134E26]" />;
+    case 'delivered':
+      return <CheckCircle2 className="w-4 h-4 text-emerald-600" />;
+    case 'not_delivered':
+      return <AlertTriangle className="w-4 h-4 text-red-600" />;
+    case 'meal_pause':
+      return <PauseCircle className="w-4 h-4 text-amber-600" />;
+    case 'cancellation':
+      return <Ban className="w-4 h-4 text-red-600" />;
+    case 'loyalty':
+      return <Sparkles className="w-4 h-4 text-[#C69A45]" />;
+    default:
+      return <Megaphone className="w-4 h-4 text-[#183B2B]" />;
+  }
+}
+
+export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> = ({
+  customerMobile,
+  customerName,
+  onNavigateTarget,
+  compact = false,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [notifications, setNotifications] = useState<CustomerNotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [vapidPublicKey, setVapidPublicKey] = useState('');
+  const [pushState, setPushState] = useState<'unsupported' | 'prompt' | 'granted' | 'denied'>('prompt');
+  const [subscribingPush, setSubscribingPush] = useState(false);
+  const [pushMessage, setPushMessage] = useState('');
+  const [localReadIds, setLocalReadIds] = useState<string[]>([]);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('stuvvy_read_notif_ids') || '[]');
+      if (Array.isArray(saved)) setLocalReadIds(saved);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+      setPushState('unsupported');
+      return;
+    }
+    if (Notification.permission === 'granted') setPushState('granted');
+    else if (Notification.permission === 'denied') setPushState('denied');
+    else setPushState('prompt');
+  }, []);
+
+  const fetchNotifications = async () => {
+    if (!cleanMob) return;
+    try {
+      const qs = new URLSearchParams({ mobile: cleanMob, name: customerName || '' });
+      const res = await fetch(`/api/notifications?${qs.toString()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+        if (data.vapidPublicKey) setVapidPublicKey(data.vapidPublicKey);
+      }
+    } catch {
+      // ignore transient network glitches
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+    const timer = setInterval(fetchNotifications, 12000);
+    return () => clearInterval(timer);
+  }, [cleanMob, customerName]);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  useEffect(() => {
+    const readSet = new Set(localReadIds);
+    const count = notifications.filter((n) => !n.readByCustomer && !readSet.has(n.id)).length;
+    setUnreadCount(count);
+  }, [notifications, localReadIds]);
+
+  // Auto-sync browser push subscription if permission is already granted
+  useEffect(() => {
+    if (pushState !== 'granted' || !vapidPublicKey || !cleanMob) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+    navigator.serviceWorker.ready
+      .then(async (reg) => {
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+          });
+        }
+        await fetch('/api/notifications/push-subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mobile: cleanMob,
+            name: customerName || '',
+            subscription: sub.toJSON(),
+          }),
+        });
+      })
+      .catch(() => {});
+  }, [pushState, vapidPublicKey, cleanMob]);
+
+  const handleEnablePush = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
+      setPushMessage('Install Stuvvy to your Home Screen to enable lock-screen alerts.');
+      return;
+    }
+
+    setSubscribingPush(true);
+    setPushMessage('');
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setPushState(permission === 'denied' ? 'denied' : 'prompt');
+        setPushMessage('Notification permission was not granted. You can still view all updates here.');
+        return;
+      }
+
+      setPushState('granted');
+      let key = vapidPublicKey;
+      if (!key) {
+        const keyRes = await fetch('/api/notifications/push-subscribe', { cache: 'no-store' });
+        const keyJson = await keyRes.json();
+        key = keyJson.publicKey || '';
+        setVapidPublicKey(key);
+      }
+
+      const reg = await navigator.serviceWorker.register('/sw.js').catch(() => navigator.serviceWorker.ready);
+      const readyReg = reg || (await navigator.serviceWorker.ready);
+      if (key && 'pushManager' in readyReg) {
+        let sub = await readyReg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(key),
+          });
+        }
+        await fetch('/api/notifications/push-subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mobile: cleanMob,
+            name: customerName || '',
+            subscription: sub.toJSON(),
+          }),
+        });
+        setPushMessage('Free push alerts enabled for Out for Delivery & Delivered updates!');
+      }
+    } catch {
+      setPushMessage('Alerts enabled inside your bell feed. For iOS lock-screen push, use Add to Home Screen.');
+    } finally {
+      setSubscribingPush(false);
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    const ids = notifications.map((n) => n.id);
+    const mergedRead = Array.from(new Set([...localReadIds, ...ids])).slice(-200);
+    setLocalReadIds(mergedRead);
+    try {
+      localStorage.setItem('stuvvy_read_notif_ids', JSON.stringify(mergedRead));
+    } catch {
+      // ignore
+    }
+
+    if (!cleanMob) return;
+    await fetch('/api/notifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'mark_read',
+        mobile: cleanMob,
+        name: customerName || '',
+        notificationIds: ids,
+      }),
+    }).catch(() => {});
+    fetchNotifications();
+  };
+
+  const handleNotificationClick = async (item: CustomerNotificationItem) => {
+    const mergedRead = Array.from(new Set([...localReadIds, item.id])).slice(-200);
+    setLocalReadIds(mergedRead);
+    try {
+      localStorage.setItem('stuvvy_read_notif_ids', JSON.stringify(mergedRead));
+    } catch {
+      // ignore
+    }
+
+    if (!item.readByCustomer && cleanMob) {
+      fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'mark_read',
+          mobile: cleanMob,
+          name: customerName || '',
+          notificationIds: [item.id],
+        }),
+      }).catch(() => {});
+    }
+
+    setOpen(false);
+    if (onNavigateTarget) {
+      onNavigateTarget(item.actionUrl);
+    } else if (item.actionUrl && typeof window !== 'undefined') {
+      window.location.href = item.actionUrl;
+    }
+  };
+
+  if (!cleanMob) return null;
+
+  const readSet = new Set(localReadIds);
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((o) => !o);
+          fetchNotifications();
+        }}
+        aria-label="Open notifications"
+        className={`relative rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+          compact
+            ? 'min-h-[40px] min-w-[40px] p-2 bg-[#F7F5F0] hover:bg-[#EFECE4] border-[#E2DDD2] text-[#183B2B]'
+            : 'min-h-[40px] px-3 py-2 bg-[#FAF8F4] hover:bg-[#EFE8D8] border-[#E3DAC8] text-[#183B2B] text-xs font-black'
+        }`}
+        title="Notifications: Out for Delivery, Delivered & Plan Updates"
+      >
+        {unreadCount > 0 ? (
+          <BellRing className="w-4 h-4 text-[#134E26] animate-pulse shrink-0" />
+        ) : (
+          <Bell className="w-4 h-4 text-[#183B2B] shrink-0" />
+        )}
+        {!compact && <span className="hidden sm:inline">Alerts</span>}
+        {unreadCount > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EA7317] text-white text-[10px] font-black flex items-center justify-center shadow-xs">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-full sm:mt-2 sm:w-96 bg-white border border-[#E3DAC8] rounded-2xl shadow-2xl z-50 overflow-hidden text-left">
+          {/* Header */}
+          <div className="p-3.5 bg-[#183B2B] text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <BellRing className="w-4 h-4 text-[#C69A45] shrink-0" />
+              <div className="min-w-0">
+                <div className="text-xs font-black tracking-wide">Stuvvy Notification Center</div>
+                <div className="text-[10px] text-white/75 truncate">
+                  Out for Delivery, Delivered &amp; Subscription Updates
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  className="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <CheckCheck className="w-3 h-3" />
+                  <span>Read all</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                aria-label="Close notifications"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Free Push Opt-In Banner */}
+          <div className="px-3.5 py-2.5 bg-[#FAF8F4] border-b border-[#EFECE4] flex items-center justify-between gap-2">
+            {pushState === 'granted' ? (
+              <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Lock-screen push notifications active (Free)</span>
+              </div>
+            ) : pushState === 'denied' ? (
+              <div className="text-[11px] text-[#6B726C] font-medium">
+                Browser push blocked — check bell feed anytime or allow in site settings.
+              </div>
+            ) : (
+              <>
+                <span className="text-[11px] font-bold text-[#183B2B]">
+                  Get instant Out for Delivery &amp; Delivered phone alerts
+                </span>
+                <button
+                  type="button"
+                  disabled={subscribingPush}
+                  onClick={handleEnablePush}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#134E26] hover:bg-[#0E3A1C] text-white text-[10px] font-black shrink-0 cursor-pointer disabled:opacity-60"
+                >
+                  {subscribingPush ? 'Enabling...' : 'Turn On Alerts'}
+                </button>
+              </>
+            )}
+          </div>
+
+          {pushMessage && (
+            <div className="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 text-[11px] font-bold text-emerald-900">
+              {pushMessage}
+            </div>
+          )}
+
+          {/* Notifications List */}
+          <div className="max-h-80 overflow-y-auto divide-y divide-[#EFECE4]">
+            {notifications.length === 0 ? (
+              <div className="p-6 text-center space-y-1.5">
+                <Bell className="w-6 h-6 text-zinc-300 mx-auto" />
+                <div className="text-xs font-black text-zinc-700">No updates yet</div>
+                <p className="text-[11px] text-zinc-500">
+                  When your meal goes Out for Delivery, is Delivered, or your plan updates, alerts appear right here.
+                </p>
+              </div>
+            ) : (
+              notifications.map((item) => {
+                const isRead = item.readByCustomer || readSet.has(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNotificationClick(item)}
+                    className={`w-full p-3.5 text-left hover:bg-[#FAF8F4] transition-colors flex items-start gap-2.5 cursor-pointer ${
+                      isRead ? 'bg-white' : 'bg-[#EAF7EE]/45'
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] flex items-center justify-center shrink-0 mt-0.5">
+                      {getCategoryIcon(item.category)}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-black text-[#181A18] truncate">
+                          {item.title}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#777B70] shrink-0">
+                          {formatRelativeTime(item.createdAt)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#525B55] leading-relaxed break-words">
+                        {item.message}
+                      </p>
+                    </div>
+                    {!isRead && (
+                      <span className="w-2 h-2 rounded-full bg-[#EA7317] shrink-0 mt-1.5" />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

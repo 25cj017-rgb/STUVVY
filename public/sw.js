@@ -60,3 +60,57 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// Native Web Push Notifications (Rs.0/month, unlimited)
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Stuvvy Delivery Update',
+    body: 'Check your meal status and live tracking inside Stuvvy.',
+    url: '/#delivery-logs',
+    tag: 'stuvvy-update',
+  };
+
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    }
+  } catch {
+    if (event.data) {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/STUVVY-LOGO.jpeg',
+      badge: '/STUVVY-LOGO.jpeg',
+      tag: payload.tag || 'stuvvy-update',
+      renotify: true,
+      data: { url: payload.url || '/#delivery-logs' },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/#delivery-logs';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client && targetUrl) {
+            client.navigate(targetUrl).catch(() => {});
+          }
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
+});

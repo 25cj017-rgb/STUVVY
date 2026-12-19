@@ -11,6 +11,7 @@ import {
   persistLoyaltyStore,
   LoyaltyRewardClaim,
 } from '@/lib/loyaltyStorage';
+import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -213,6 +214,16 @@ export async function POST(req: NextRequest) {
       if (!savedRes.saved) {
         return NextResponse.json({ success: false, error: 'Failed to persist reward claim' }, { status: 500 });
       }
+
+      await dispatchCustomerNotification({
+        customerMobile: mobile,
+        customerName: cust.name,
+        category: 'loyalty',
+        title: '⭐ 4th-Month Free Meal Pass Claimed!',
+        message: `Your Milestone #${milestone} Free Meal Pass (${claim.claimId}) is active till ${claim.validUntil}. View it on your Digital Stuvvy Card.`,
+        actionUrl: '/#stuvvy-cards',
+        createdBy: 'system',
+      }).catch(() => {});
 
       return NextResponse.json({
         success: true,

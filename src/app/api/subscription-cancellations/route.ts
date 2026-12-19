@@ -7,6 +7,7 @@ import {
   normalizeMobile,
 } from '@/lib/cancellationStorage';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -137,6 +138,16 @@ export async function POST(request: Request) {
       reason,
     });
 
+    await dispatchCustomerNotification({
+      customerMobile,
+      customerName,
+      category: 'cancellation',
+      title: 'Subscription Cancellation Recorded',
+      message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${(result.record.refundableAmount ?? 0).toLocaleString('en-IN')}.`,
+      actionUrl: '/#calendar-schedule',
+      createdBy: actor === 'admin' ? 'admin' : 'system',
+    }).catch(() => {});
+
     return NextResponse.json({
       success: true,
       record: result.record,
@@ -175,6 +186,16 @@ export async function DELETE(request: Request) {
       adminName,
       reason,
     });
+
+    await dispatchCustomerNotification({
+      customerMobile,
+      customerName,
+      category: 'cancellation',
+      title: '🎉 Subscription Reactivated',
+      message: `Your ${planName || 'Stuvvy'} meal subscription has been reactivated by Admin.`,
+      actionUrl: '/#calendar-schedule',
+      createdBy: 'admin',
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,

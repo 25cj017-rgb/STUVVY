@@ -7,6 +7,7 @@ import {
   cancelMealPause,
   normalizeMobile,
 } from '@/lib/pauseStorage';
+import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -198,6 +199,18 @@ export async function POST(request: Request) {
       );
     }
 
+    if (result.success) {
+      await dispatchCustomerNotification({
+        customerMobile,
+        customerName: customerName || result.state.customerName,
+        category: 'meal_pause',
+        title: '⏸️ Meal Pause Confirmed',
+        message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
+        actionUrl: '/#calendar-schedule',
+        createdBy: performedBy === 'admin' ? 'admin' : 'system',
+      }).catch(() => {});
+    }
+
     return NextResponse.json(
       {
         success: result.success,
@@ -266,6 +279,18 @@ export async function DELETE(request: Request) {
       performerName,
       reason,
     });
+
+    if (result.success) {
+      await dispatchCustomerNotification({
+        customerMobile,
+        customerName: result.state.customerName,
+        category: 'meal_pause',
+        title: '▶️ Meals Resumed',
+        message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
+        actionUrl: '/#calendar-schedule',
+        createdBy: performedBy === 'admin' ? 'admin' : 'system',
+      }).catch(() => {});
+    }
 
     return NextResponse.json(
       {

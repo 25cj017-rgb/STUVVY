@@ -21,6 +21,12 @@ import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatch
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate } from '@/utils/mealScheduleUtils';
+import {
+  buildDeliveryStatusNotification,
+  dispatchBulkCustomerNotifications,
+  dispatchCustomerNotification,
+  DispatchNotificationInput,
+} from '@/lib/notificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -424,6 +430,7 @@ export async function POST(request: Request) {
 
       let updatedCount = 0;
       const updatedCustomerNames: string[] = [];
+      const notificationsToSend: DispatchNotificationInput[] = [];
 
       for (const reqItem of items) {
         const assignedCard = deliveries.find(
@@ -477,6 +484,18 @@ export async function POST(request: Request) {
         }
         updatedCount++;
         updatedCustomerNames.push(assignedCard.customerName);
+
+        const notifInput = buildDeliveryStatusNotification({
+          customerMobile: cleanMob,
+          customerName: assignedCard.customerName,
+          mealSession,
+          status,
+          date: dateStr,
+          actorName: auth.exec.name,
+          createdBy: 'driver',
+          deliveredAt: status === 'delivered' ? istNowStr : undefined,
+        });
+        if (notifInput) notificationsToSend.push(notifInput);
       }
 
       if (updatedCount === 0) {
@@ -487,6 +506,9 @@ export async function POST(request: Request) {
       }
 
       await saveLogs(logs);
+      if (notificationsToSend.length > 0) {
+        await dispatchBulkCustomerNotifications(notificationsToSend).catch(() => {});
+      }
 
       return NextResponse.json({
         success: true,
@@ -594,6 +616,21 @@ export async function POST(request: Request) {
     }
 
     await saveLogs(logs);
+
+    const singleNotif = buildDeliveryStatusNotification({
+      customerMobile: cleanMob,
+      customerName: assignedCard.customerName,
+      mealSession,
+      status,
+      date: dateStr,
+      actorName: auth.exec.name,
+      createdBy: 'driver',
+      deliveredAt: status === 'delivered' ? istNowStr : undefined,
+      issueReason,
+    });
+    if (singleNotif) {
+      await dispatchCustomerNotification(singleNotif).catch(() => {});
+    }
 
     return NextResponse.json({
       success: true,

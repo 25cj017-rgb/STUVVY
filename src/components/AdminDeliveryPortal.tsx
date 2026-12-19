@@ -19,6 +19,7 @@ import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
+import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   AdminDeliveryManagement,
@@ -1619,26 +1620,32 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       >
 
         {adminNavScreen === 'overview' ? (
-          <AdminOverviewDashboard
-            selectedDate={selectedDate}
-            activePlansCount={activePlansCount}
-            activeLogs={activeLogs}
-            totalPausedDays={totalPausedDaysAll}
-            executivesOnDuty={attendanceBadge || { presentToday: 0, totalExecutives: executivesList.length }}
-            plansDirectory={allPlansDirectory}
-            rawSubmissions={rawSubmissions}
-            cancellationRecords={cancellationRecords}
-            customerPauseStates={customerPauseStates}
-            getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
-            onNavigate={(screen) => setAdminNavScreen(screen)}
-            onOpenTomorrowDispatches={(tomorrowIso, mealFilter) => {
-              setSelectedDate(tomorrowIso);
-              setSelectedMealSession(mealFilter || 'All');
-              setShowClosedPlans(false);
-              setSelectedStatusFilter('All');
-              setAdminNavScreen('dispatches');
-            }}
-          />
+          <div className="space-y-6">
+            <AdminOverviewDashboard
+              selectedDate={selectedDate}
+              activePlansCount={activePlansCount}
+              activeLogs={activeLogs}
+              totalPausedDays={totalPausedDaysAll}
+              executivesOnDuty={attendanceBadge || { presentToday: 0, totalExecutives: executivesList.length }}
+              plansDirectory={allPlansDirectory}
+              rawSubmissions={rawSubmissions}
+              cancellationRecords={cancellationRecords}
+              customerPauseStates={customerPauseStates}
+              getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
+              onNavigate={(screen) => setAdminNavScreen(screen)}
+              onOpenTomorrowDispatches={(tomorrowIso, mealFilter) => {
+                setSelectedDate(tomorrowIso);
+                setSelectedMealSession(mealFilter || 'All');
+                setShowClosedPlans(false);
+                setSelectedStatusFilter('All');
+                setAdminNavScreen('dispatches');
+              }}
+            />
+            <AdminNotificationCenterCard
+              customers={allPlansDirectory.map((p) => ({ name: p.name, mobile: p.mobile }))}
+              onShowToast={showToast}
+            />
+          </div>
         ) : (adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses') ? (
           /* ========================================================================= */
           /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */

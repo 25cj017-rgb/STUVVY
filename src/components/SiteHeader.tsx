@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { formatTitleCase } from '@/utils/subscriptionUtils';
+import { CustomerNotificationBell } from './CustomerNotificationBell';
 
 interface SiteHeaderProps {
   activePath?: string;
@@ -116,6 +117,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   <span>Active till {user.activeTillDisplay}</span>
                 </span>
               )}
+
+              <CustomerNotificationBell
+                compact
+                customerMobile={user.mobileNumber}
+                customerName={user.fullName}
+              />
 
               <div className="relative">
                 <button

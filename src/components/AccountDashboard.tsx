@@ -11,6 +11,7 @@ import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
+import { CustomerNotificationBell } from './CustomerNotificationBell';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
@@ -828,6 +829,18 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0 w-full sm:w-auto justify-start sm:justify-end pt-1 sm:pt-0 flex-wrap">
+            {!isGuestUser && (
+              <CustomerNotificationBell
+                customerMobile={currentUser.mobileNumber}
+                customerName={currentUser.fullName}
+                onNavigateTarget={(url) => {
+                  if (url?.includes('delivery-logs')) setActiveScreen('delivery-logs');
+                  else if (url?.includes('calendar-schedule')) setActiveScreen('calendar-schedule');
+                  else if (url?.includes('stuvvy-cards')) setActiveScreen('stuvvy-cards');
+                }}
+              />
+            )}
+
             <button
               onClick={onNavigateToPlans}
               className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs"

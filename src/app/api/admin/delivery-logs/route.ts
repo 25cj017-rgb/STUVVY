@@ -7,6 +7,7 @@ import {
 } from '@/lib/deliveryStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
+import { buildDeliveryStatusNotification, dispatchCustomerNotification } from '@/lib/notificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -164,6 +165,21 @@ export async function POST(request: Request) {
     }
 
     await saveLogs(logs);
+
+    const notifInput = buildDeliveryStatusNotification({
+      customerMobile: normMobile,
+      customerName: updatedRecord.customerName,
+      mealSession: updatedRecord.mealSession,
+      status,
+      date: logDate,
+      actorName: markedBy === 'driver' ? 'Delivery Executive' : 'Stuvvy Kitchen',
+      createdBy: markedBy === 'driver' ? 'driver' : 'admin',
+      deliveredAt: resolvedDeliveredAt,
+      issueReason,
+    });
+    if (notifInput) {
+      await dispatchCustomerNotification(notifInput).catch(() => {});
+    }
 
     // Optional automatic Google Sheets / Excel Web App sync
     const webhookUrl = process.env.GOOGLE_DELIVERY_WEBHOOK_URL;
