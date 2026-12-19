@@ -11,7 +11,6 @@ import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
-import { MobileBottomNav } from './MobileBottomNav';
 
 interface ReviewItem {
   name: string;
@@ -855,9 +854,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
       </main>
 
-      {/* GLOBAL CONSISTENT FOOTER & MOBILE BOTTOM NAV */}
+      {/* GLOBAL CONSISTENT FOOTER */}
       <SiteFooter />
-      <MobileBottomNav activeTab="landing" />
     </div>
   );
 };
