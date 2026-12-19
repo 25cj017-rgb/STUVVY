@@ -81,6 +81,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                   Contact Us
                 </Link>
               </li>
+              <li>
+                <Link href="/app" className="hover:text-white hover:underline transition-colors">
+                  Get Mobile App
+                </Link>
+              </li>
             </ul>
           </div>
 
