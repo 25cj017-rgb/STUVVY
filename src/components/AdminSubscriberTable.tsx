@@ -24,6 +24,7 @@ import {
   getPlanDurationDays,
   getPlanPauseLimit,
   parseDateFlexible,
+  PlanTransitionType,
 } from '@/utils/subscriptionUtils';
 import type { CustomerPauseState } from '@/lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '@/lib/cancellationStorage';
@@ -123,6 +124,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
         isCancelled,
         isExpired,
         isPaid,
+        transitionType: (item.transitionType || (item.isUpgraded ? 'Upgrade' : 'New')) as PlanTransitionType,
         assignedExec: assigned?.executiveName || null,
         rowKey: item.customerKey || `${cleanMob}-${item.name}`,
       };
@@ -463,6 +465,25 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-bold text-[11px] whitespace-nowrap">
                               {row.planName}
                             </span>
+                            {row.transitionType !== 'New' && (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border whitespace-nowrap ${
+                                  row.transitionType === 'Upgrade'
+                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                    : row.transitionType === 'Renewal / Re-activation'
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : row.transitionType === 'Downgraded'
+                                        ? 'bg-orange-50 text-orange-800 border-orange-200'
+                                        : 'bg-sky-50 text-sky-800 border-sky-200'
+                                }`}
+                              >
+                                {row.transitionType === 'Upgrade'
+                                  ? 'Upgraded'
+                                  : row.transitionType === 'Renewal / Re-activation'
+                                    ? 'Renewed / Re-activated'
+                                    : row.transitionType}
+                              </span>
+                            )}
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${
                                 row.isPaid

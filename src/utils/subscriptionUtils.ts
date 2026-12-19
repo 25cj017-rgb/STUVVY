@@ -403,3 +403,91 @@ export function resolveMonthlyMealPricing(params: {
   };
 }
 
+export type PlanTransitionType =
+  | 'New'
+  | 'Upgrade'
+  | 'Renewal / Re-activation'
+  | 'Downgraded'
+  | 'Plan Switch';
+
+export function getPlanTierRank(planName?: string): 1 | 2 | 3 | 0 {
+  const lower = (planName || '').toLowerCase();
+  if (!lower) return 0;
+  if (lower.includes('month') || lower.includes('3+1') || lower.includes('3plus1')) return 3;
+  if (lower.includes('week')) return 2;
+  if (lower.includes('daily') || lower.includes('day')) return 1;
+  return 0;
+}
+
+/**
+ * Classifies a subscription transition according to Stuvvy rules:
+ * - Daily / Weekly -> Monthly = Upgrade
+ * - Same plan (Monthly -> Monthly, Weekly -> Weekly, Daily -> Daily) = Renewal / Re-activation
+ * - Higher -> Lower (Monthly -> Weekly/Daily, Weekly -> Daily) = Downgraded
+ * - Daily -> Weekly = Plan Switch
+ */
+export function classifyPlanTransition(
+  currentPlan?: string,
+  previousPlan?: string,
+  rawSubscriberType?: string
+): PlanTransitionType {
+  const currTier = getPlanTierRank(currentPlan);
+  const prevTier = getPlanTierRank(previousPlan);
+  const rawLower = (rawSubscriberType || '').toLowerCase().trim();
+
+  if (prevTier > 0 && currTier > 0) {
+    if (currTier === prevTier) {
+      return 'Renewal / Re-activation';
+    }
+    if (currTier < prevTier) {
+      return 'Downgraded';
+    }
+    if (currTier === 3) {
+      return 'Upgrade';
+    }
+    return 'Plan Switch';
+  }
+
+  if (rawLower.includes('downgrad') || rawLower.includes('degrad')) return 'Downgraded';
+  if (rawLower.includes('reactivat') || rawLower.includes('re-activat') || rawLower.includes('renew')) {
+    return 'Renewal / Re-activation';
+  }
+  if (rawLower.includes('switch')) return 'Plan Switch';
+  if (rawLower.includes('upgrad')) return 'Upgrade';
+  if (rawLower.includes('new')) return 'New';
+  return previousPlan ? 'Renewal / Re-activation' : 'New';
+}
+
+export function formatPlanTransitionBadge(
+  subscriberType?: string,
+  previousPlan?: string,
+  currentPlan?: string
+): { label: string; kind: PlanTransitionType } {
+  const kind = classifyPlanTransition(currentPlan, previousPlan, subscriberType);
+  if (kind === 'Upgrade') {
+    return {
+      kind,
+      label: previousPlan ? `Upgraded from ${previousPlan}` : 'Upgraded Plan',
+    };
+  }
+  if (kind === 'Downgraded') {
+    return {
+      kind,
+      label: previousPlan ? `Downgraded from ${previousPlan}` : 'Downgraded Plan',
+    };
+  }
+  if (kind === 'Renewal / Re-activation') {
+    return {
+      kind,
+      label: previousPlan ? `Re-activated / Renewed (${previousPlan})` : 'Re-activated / Renewed',
+    };
+  }
+  if (kind === 'Plan Switch') {
+    return {
+      kind,
+      label: previousPlan ? `Switched from ${previousPlan}` : 'Plan Switched',
+    };
+  }
+  return { kind: 'New', label: 'New Subscriber' };
+}
+

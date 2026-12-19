@@ -11,7 +11,7 @@ import {
   LayoutDashboard, LogOut, Globe
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
-import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText } from '../utils/subscriptionUtils';
+import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
@@ -347,7 +347,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       'START DATE',
       'END DATE',
       'DURATION (DAYS)',
-      'PAST PLANS / UPGRADES'
+      'PAST PLANS / TRANSITION'
     ];
 
     const escapeCsv = (val?: string) => {
@@ -359,9 +359,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const pastPlansStr =
         item.previousPlans && item.previousPlans.length > 0
           ? item.previousPlans.map((p) => `${p.name} (${p.startDate || ''})`).join(' -> ')
-          : item.isUpgraded
-            ? 'Upgraded'
-            : 'None (Direct Plan)';
+          : item.transitionType && item.transitionType !== 'New'
+            ? item.transitionType
+            : item.isUpgraded
+              ? 'Upgrade'
+              : 'None (Direct Plan)';
 
       return [
         escapeCsv(item.name),
@@ -620,9 +622,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             ? `CANCELLED: ${activeCancel.reason}.`
             : 'CANCELLED: Subscription marked Cancelled. Kitchen dispatch permanently stopped.';
           closeReasonTag = 'CANCELLED';
-        } else if (isExplicitlyClosed && (c.subscriberType?.toLowerCase().includes('upgrad') || c.previousPlan)) {
-          closeReason = 'This plan was upgraded to a new plan. No dispatch required for this old plan.';
-          closeReasonTag = 'Completed / Upgraded';
+        } else if (isExplicitlyClosed && (c.subscriberType?.toLowerCase().includes('upgrad') || c.subscriberType?.toLowerCase().includes('downgrad') || c.subscriberType?.toLowerCase().includes('renew') || c.previousPlan)) {
+          const closedTransition = classifyPlanTransition(c.plan, c.previousPlan, c.subscriberType);
+          if (closedTransition === 'Upgrade') {
+            closeReason = 'This plan was upgraded to a new plan. No dispatch required for this old plan.';
+            closeReasonTag = 'Completed / Upgraded';
+          } else if (closedTransition === 'Downgraded') {
+            closeReason = 'This plan transitioned to a downgraded plan. No dispatch required for this old plan.';
+            closeReasonTag = 'Completed / Downgraded';
+          } else if (closedTransition === 'Renewal / Re-activation') {
+            closeReason = 'This plan period completed and was renewed. No dispatch required for this old plan.';
+            closeReasonTag = 'Completed / Renewed';
+          } else {
+            closeReason = 'This plan period completed and moved to a newer subscription. No dispatch required for this old plan.';
+            closeReasonTag = 'Completed / Transitioned';
+          }
         } else if (duration === 1) {
           closeReason = `This 1-day Daily Plan ended on ${lastActiveDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. No active dispatch required today.`;
           closeReasonTag = '1-Day Plan Closed';
@@ -1124,6 +1138,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         lunchBoxDeposit?: number;
       };
       isUpgraded: boolean;
+      transitionType: PlanTransitionType;
       previousPlans: Array<{
         name: string;
         startDate?: string;
@@ -1183,10 +1198,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         currentStatus = 'Upcoming';
       }
 
-      const isUpgraded =
-        priorSubs.length > 0 ||
-        Boolean(currentSub.previousPlan) ||
-        (currentSub.subscriberType || '').toLowerCase().includes('upgrad');
+      const immediatePriorSub = priorSubs.length > 0 ? priorSubs[priorSubs.length - 1] : undefined;
+      const inferredPrevPlan = currentSub.previousPlan || immediatePriorSub?.plan;
+      const transitionType = classifyPlanTransition(
+        currentSub.plan,
+        inferredPrevPlan,
+        currentSub.subscriberType
+      );
+      const isUpgraded = transitionType === 'Upgrade';
 
       const previousPlansList: Array<{
         name: string;
@@ -1205,14 +1224,29 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           startDate: p.startDate,
           endDate: formatDisplayDate(pEnd),
           durationDays: pDuration,
-          status: isCancelledOrderStatus(p.orderStatus) ? 'Cancelled' : 'Upgraded & Completed',
+          status: isCancelledOrderStatus(p.orderStatus)
+            ? 'Cancelled'
+            : transitionType === 'Upgrade'
+              ? 'Completed (Upgraded)'
+              : transitionType === 'Downgraded'
+                ? 'Completed (Downgraded)'
+                : transitionType === 'Renewal / Re-activation'
+                  ? 'Completed (Renewed)'
+                  : 'Completed',
         });
       }
 
       if (currentSub.previousPlan && previousPlansList.length === 0) {
         previousPlansList.push({
           name: currentSub.previousPlan,
-          status: 'Previous Plan (Upgraded)',
+          status:
+            transitionType === 'Upgrade'
+              ? 'Previous Plan (Upgraded)'
+              : transitionType === 'Downgraded'
+                ? 'Previous Plan (Downgraded)'
+                : transitionType === 'Renewal / Re-activation'
+                  ? 'Previous Plan (Renewed)'
+                  : 'Previous Plan',
         });
       }
 
@@ -1242,6 +1276,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           lunchBoxDeposit: currentSub.lunchBoxDeposit,
         },
         isUpgraded,
+        transitionType,
         previousPlans: previousPlansList,
       });
     }

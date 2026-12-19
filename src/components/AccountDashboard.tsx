@@ -16,7 +16,15 @@ import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
 import type { LoyaltyRewardClaim } from '../lib/loyaltyStorage';
-import { calculateSubscriptionSchedule, parseDateFlexible, formatDisplayDate, formatStandardDatesInText, getPlanDurationDays } from '../utils/subscriptionUtils';
+import {
+  calculateSubscriptionSchedule,
+  parseDateFlexible,
+  formatDisplayDate,
+  formatStandardDatesInText,
+  getPlanDurationDays,
+  classifyPlanTransition,
+  formatPlanTransitionBadge,
+} from '../utils/subscriptionUtils';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
   getScheduledMealsForDate,
@@ -290,7 +298,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   purchaseDate: sub.purchaseDate,
                   endDate: formatDisplayDate(end),
                   durationDays: duration,
-                  subscriberType: sub.subscriberType || (idx === 0 ? 'New' : 'Upgrade'),
+                  subscriberType: classifyPlanTransition(
+                    sub.plan,
+                    sub.previousPlan,
+                    sub.subscriberType || (idx === 0 ? 'New' : 'Renewal / Re-activation')
+                  ),
                   orderStatus: sub.orderStatus || (isClosed ? 'Closed plan' : 'Active'),
                   paymentAmount: sub.paymentAmount,
                   paymentStatus: sub.paymentStatus || 'PAID',
@@ -719,11 +731,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         Paid: ₹{currentUser.paymentAmount} ({currentUser.paymentStatus || 'PAID'})
                       </span>
                     )}
-                    {(currentUser.previousPlan || currentUser.subscriberType === 'Upgrade') && (
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
-                        Upgraded from {currentUser.previousPlan || 'Previous Plan'}
-                      </span>
-                    )}
+                    {(() => {
+                      const badge = formatPlanTransitionBadge(
+                        currentUser.subscriberType,
+                        currentUser.previousPlan,
+                        currentUser.plan
+                      );
+                      if (badge.kind === 'New' && !currentUser.previousPlan) return null;
+                      const badgeColors =
+                        badge.kind === 'Upgrade'
+                          ? 'bg-amber-50 text-amber-900 border-amber-200'
+                          : badge.kind === 'Renewal / Re-activation'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : badge.kind === 'Downgraded'
+                              ? 'bg-orange-50 text-orange-800 border-orange-200'
+                              : 'bg-sky-50 text-sky-800 border-sky-200';
+                      return (
+                        <span className={`text-[10px] font-black uppercase tracking-wider border px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs ${badgeColors}`}>
+                          {badge.label}
+                        </span>
+                      );
+                    })()}
                     {currentUser.hasInsulatedLunchBox && (
                       <span className="text-[10px] font-black uppercase tracking-wider bg-orange-50 text-orange-950 border border-orange-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs flex items-center gap-1">
                         <Package className="w-3 h-3 text-orange-600" />
@@ -1993,11 +2021,22 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               {entry.orderStatus || 'Registered'}
                             </span>
                           )}
-                          {entry.subscriberType && (
-                            <span className="text-[10px] font-bold uppercase bg-zinc-100 text-zinc-600 border border-zinc-200 px-2 py-0.5 rounded-md">
-                              {entry.subscriberType}
-                            </span>
-                          )}
+                          {entry.subscriberType && (() => {
+                            const entryBadge = formatPlanTransitionBadge(entry.subscriberType, undefined, entry.plan);
+                            const entryColor =
+                              entryBadge.kind === 'Upgrade'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : entryBadge.kind === 'Renewal / Re-activation'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : entryBadge.kind === 'Downgraded'
+                                    ? 'bg-orange-50 text-orange-800 border-orange-200'
+                                    : 'bg-zinc-100 text-zinc-600 border-zinc-200';
+                            return (
+                              <span className={`text-[10px] font-bold uppercase border px-2 py-0.5 rounded-md ${entryColor}`}>
+                                {entry.subscriberType}
+                              </span>
+                            );
+                          })()}
                         </div>
                         {entry.orderStatus && (
                           <p className="text-xs text-zinc-500 font-medium">

@@ -1,4 +1,8 @@
-import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
+import {
+  getPlanDurationDays,
+  parseDateFlexible,
+  classifyPlanTransition,
+} from '@/utils/subscriptionUtils';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { evaluateCustomerLoyaltyStreak } from '@/lib/loyaltyEngine';
@@ -135,7 +139,11 @@ function parseSortableTime(dateStr?: string): number {
   return 0;
 }
 
-function buildHistoryEntry(sub: CustomerRow, isLatest: boolean): SubscriptionHistoryEntry {
+function buildHistoryEntry(
+  sub: CustomerRow,
+  isLatest: boolean,
+  priorPlanName?: string
+): SubscriptionHistoryEntry {
   const normPlan = normalizePlanLabel(sub.plan);
   const duration = getPlanDurationDays(sub.plan);
   let endDate: string | undefined;
@@ -163,13 +171,20 @@ function buildHistoryEntry(sub: CustomerRow, isLatest: boolean): SubscriptionHis
     isClosed = true;
   }
 
+  const resolvedPrev = sub.previousPlan || priorPlanName;
+  const transitionLabel = resolvedPrev || sub.subscriberType
+    ? classifyPlanTransition(sub.plan, resolvedPrev, sub.subscriberType)
+    : isLatest
+    ? 'Active'
+    : 'Previous Plan';
+
   return {
     plan: normPlan,
     startDate: sub.startDate,
     purchaseDate: sub.purchaseDate,
     endDate,
     durationDays: duration,
-    subscriberType: isLatest ? (sub.subscriberType || 'Active') : 'Previous Plan',
+    subscriberType: isLatest ? transitionLabel : transitionLabel || 'Previous Plan',
     orderStatus: isClosed ? (sub.orderStatus || 'Closed plan') : (sub.orderStatus || 'Active'),
     paymentAmount: sub.paymentAmount,
     paymentStatus: sub.paymentStatus,
@@ -205,12 +220,17 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
         // Check if names match phonetically, via tokens, or prefix
         if (areCustomerNamesMatching(c.primaryName, rowName)) return true;
         if (c.aliases.some((a) => areCustomerNamesMatching(a, rowName))) return true;
-        // If an upgrade flag is present on the same phone number
-        const hasUpgradeFlag =
-          row.subscriberType === 'Upgrade' ||
+        // If a transition flag is present on the same phone number
+        const isTransitionType = (st?: string) =>
+          st === 'Upgrade' ||
+          st === 'Renewal / Re-activation' ||
+          st === 'Downgraded' ||
+          st === 'Plan Switch';
+        const hasTransitionFlag =
+          isTransitionType(row.subscriberType) ||
           !!row.previousPlan ||
-          c.submissions.some((s) => s.subscriberType === 'Upgrade' || !!s.previousPlan);
-        if (hasUpgradeFlag) {
+          c.submissions.some((s) => isTransitionType(s.subscriberType) || !!s.previousPlan);
+        if (hasTransitionFlag) {
           const initialA = (c.primaryName || '').trim()[0]?.toUpperCase();
           const initialB = (rowName || '').trim()[0]?.toUpperCase();
           if (initialA && initialB && initialA === initialB) return true;
@@ -249,7 +269,7 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
         });
       }
       if (single.plan) {
-        history.push(buildHistoryEntry(single, true));
+        history.push(buildHistoryEntry(single, true, single.previousPlan));
       }
       const singleLoyalty = evaluateCustomerLoyaltyStreak({
         currentPlan: single.plan,
@@ -288,7 +308,8 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
       const sub = submissions[i];
       if (!sub.plan) continue;
       const isLatest = i === submissions.length - 1;
-      history.push(buildHistoryEntry(sub, isLatest));
+      const priorPlanName = i > 0 ? submissions[i - 1]?.plan : sub.previousPlan;
+      history.push(buildHistoryEntry(sub, isLatest, priorPlanName));
     }
 
     // Merge addresses without duplicates
@@ -304,6 +325,7 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
     }
 
     const previousPlan = latest.previousPlan || submissions[submissions.length - 2]?.plan;
+    const transitionType = classifyPlanTransition(latest.plan, previousPlan, latest.subscriberType);
     const loyaltySummary = evaluateCustomerLoyaltyStreak({
       currentPlan: latest.plan,
       subscriptionHistory: history.map((h, idx) => ({ ...h, isLatest: idx === history.length - 1 })),
@@ -316,7 +338,7 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
       address: allAddresses[0] || latest.address,
       addresses: allAddresses.length > 0 ? allAddresses : (latest.addresses || []),
       previousPlan: previousPlan ? normalizePlanLabel(previousPlan) : undefined,
-      subscriberType: latest.subscriberType || 'Upgrade',
+      subscriberType: transitionType,
       consecutiveMonths: loyaltySummary.consecutiveMonthlyPeriods,
       subscriptionHistory: history.length > 0 ? history : undefined,
     });
@@ -457,15 +479,10 @@ export function parseRawSubmissions(fileContent: string): CustomerRow[] {
     const rawPrevPlan = previousPlanIdx >= 0 && parts[previousPlanIdx] ? parts[previousPlanIdx].replace(/^"|"$/g, '').trim() : '';
     const previousPlan = rawPrevPlan ? normalizePlanLabel(rawPrevPlan) : undefined;
 
-    const subscriberType = rawSubType
-      ? rawSubType.toLowerCase().includes('upgrade')
-        ? 'Upgrade'
-        : rawSubType.toLowerCase().includes('new')
-        ? 'New'
-        : rawSubType
-      : previousPlan
-      ? 'Upgrade'
-      : undefined;
+    const subscriberType =
+      rawSubType || previousPlan
+        ? classifyPlanTransition(plan, previousPlan, rawSubType)
+        : undefined;
 
     const review = reviewIdx >= 0 && parts[reviewIdx] ? parts[reviewIdx].replace(/^"|"$/g, '').trim() : undefined;
     const rawRating = ratingIdx >= 0 && parts[ratingIdx] ? parseFloat(parts[ratingIdx].replace(/[^\d.]/g, '')) : NaN;

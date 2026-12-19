@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { fetchCustomersFromSource, CustomerRow, makeCustomerKey } from '@/lib/customerSheets';
+import { classifyPlanTransition } from '@/utils/subscriptionUtils';
 import { fetchFeedbackFromSource } from '@/lib/feedbackSheets';
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 
@@ -152,7 +153,14 @@ export async function GET() {
           }
         }
 
-        hasUpgraded = distinctPlans.length > 1 || matchedRows.some((r) => r.subscriberType === 'Upgrade');
+        hasUpgraded = matchedRows.some(
+          (r, idx) =>
+            classifyPlanTransition(
+              r.plan,
+              r.previousPlan || (idx > 0 ? matchedRows[idx - 1].plan : undefined),
+              r.subscriberType
+            ) === 'Upgrade'
+        );
 
         if (distinctPlans.length > 1) {
           journeySteps = [distinctPlans[0]];
@@ -160,9 +168,15 @@ export async function GET() {
             journeySteps.push('Food Delivered');
           }
           for (let i = 1; i < distinctPlans.length; i++) {
-            const upgradedLabel = distinctPlans[i].toLowerCase().includes('upgrade')
-              ? distinctPlans[i]
-              : `${distinctPlans[i]} Upgrade`;
+            const transitionKind = classifyPlanTransition(distinctPlans[i], distinctPlans[i - 1]);
+            const upgradedLabel =
+              transitionKind === 'Upgrade'
+                ? `${distinctPlans[i]} Upgrade`
+                : transitionKind === 'Downgraded'
+                  ? `${distinctPlans[i]} (Downgraded)`
+                  : transitionKind === 'Renewal / Re-activation'
+                    ? `${distinctPlans[i]} Renewal`
+                    : distinctPlans[i];
             journeySteps.push(upgradedLabel);
           }
         } else if (distinctPlans.length === 1) {
