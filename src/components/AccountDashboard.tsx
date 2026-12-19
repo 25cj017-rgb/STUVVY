@@ -867,17 +867,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 2. SUB-SCREEN NAVIGATION BAR (WHEN USER HAS CLICKED AN OPTION)            */}
       {/* ========================================================================= */}
       {activeScreen !== 'menu' && (
-        <div className="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-zinc-200 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 sm:px-5 py-3 rounded-2xl border border-zinc-200 shadow-xs">
           <button
             onClick={() => setActiveScreen('menu')}
-            className="inline-flex items-center gap-2 text-xs font-black text-[#183B2B] hover:text-[#183B2B] bg-[#EFE8D8] hover:bg-[#DCF1E3] px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer border border-[#D8C79D]"
+            className="inline-flex items-center gap-2 text-xs font-black text-[#183B2B] hover:text-[#183B2B] bg-[#EFE8D8] hover:bg-[#DCF1E3] px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer border border-[#D8C79D] shrink-0"
           >
             <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to My Account</span>
           </button>
 
-          <div className="text-xs font-semibold text-zinc-400">
-            My Account &nbsp;/&nbsp; <strong className="text-zinc-950 font-black">{screenTitles[activeScreen]}</strong>
+          <div className="text-[11px] sm:text-xs font-semibold text-zinc-400">
+            My Account / <strong className="text-zinc-950 font-black">{screenTitles[activeScreen]}</strong>
           </div>
         </div>
       )}

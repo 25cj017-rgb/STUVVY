@@ -741,54 +741,55 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     <div className="space-y-5 text-left">
       {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
       <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 sm:px-5 py-3.5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#183B2B] text-[#C69A45] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
-          <div>
-            <div className="text-xs font-black text-[#183B2B] uppercase tracking-wider flex items-center gap-2">
-              <span>Executive Operations &amp; Revenue Analytics</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] sm:text-xs font-black text-[#183B2B] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+              <span>Operations &amp; Revenue Analytics</span>
               <span className="px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] text-[10px]">
                 {paidPeriodRecords.length} Paid Orders
               </span>
             </div>
-            <div className="text-[11px] font-medium text-[#6B726C]">
-              Window: {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
-              <span className="font-black text-[#183B2B]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected (
-              Plan Fees ₹{totalPlanFees.toLocaleString('en-IN')} + Box Deposits ₹{totalBoxDeposits.toLocaleString('en-IN')})
+            <div className="text-[11px] font-medium text-[#6B726C] leading-snug mt-0.5">
+              {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
+              <span className="font-black text-[#183B2B]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {([
-            { id: '1M', label: '1 Month' },
-            { id: '3M', label: '3 Months' },
-            { id: '6M', label: '6 Months' },
-            { id: 'CUSTOM', label: 'Custom' },
-          ] as Array<{ id: PeriodPreset; label: string }>).map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setPeriodPreset(opt.id)}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                periodPreset === opt.id
-                  ? 'bg-[#183B2B] text-white shadow-xs'
-                  : 'bg-[#FAF8F4] text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="space-y-2 w-full lg:w-auto">
+          <div className="grid grid-cols-4 sm:flex items-center gap-1.5">
+            {([
+              { id: '1M', label: '1 Month' },
+              { id: '3M', label: '3 Months' },
+              { id: '6M', label: '6 Months' },
+              { id: 'CUSTOM', label: 'Custom' },
+            ] as Array<{ id: PeriodPreset; label: string }>).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setPeriodPreset(opt.id)}
+                className={`min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+                  periodPreset === opt.id
+                    ? 'bg-[#183B2B] text-white shadow-xs'
+                    : 'bg-[#FAF8F4] text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
 
           {periodPreset === 'CUSTOM' && (
-            <div className="flex items-center gap-1.5 flex-wrap pl-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <input
                 type="date"
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
                 aria-label="Custom range start date"
-                className="min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
               />
               <span className="text-xs text-[#6B726C] font-bold">to</span>
               <input
@@ -796,7 +797,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
                 aria-label="Custom range end date"
-                className="min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
               />
             </div>
           )}
@@ -1775,7 +1776,47 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
+          {/* Mobile Card View for Active Subscriptions */}
+          <div className="space-y-2 sm:hidden">
+            {recentSubscribers.map((sub) => {
+              const execName = getAssignedExecName(sub.name, sub.mobile);
+              const statusStr = String(sub.currentPlan.status || 'Active');
+              const statusLower = statusStr.toLowerCase();
+              const statusTone = statusLower.includes('cancel')
+                ? 'bg-[#FEF2F2] text-[#C62828] border border-[#FECACA]'
+                : statusLower.includes('closed') || statusLower.includes('expir')
+                ? 'bg-zinc-100 text-zinc-700 border border-zinc-200'
+                : statusLower.includes('pause')
+                ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                : 'bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]';
+              const startFormatted = formatDisplayDate(parseDateFlexible(sub.currentPlan.startDate));
+              return (
+                <button
+                  key={sub.customerKey}
+                  type="button"
+                  onClick={() => onNavigate('customer-plans')}
+                  className="w-full text-left p-3 rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 space-y-1.5 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-[#181A18] truncate">
+                      {formatTitleCase(sub.name)}
+                    </span>
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${statusTone}`}>
+                      {statusStr}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#525B55]">
+                    <span>{sub.currentPlan.name} • {startFormatted}</span>
+                    <span className="font-bold text-[#183B2B] truncate">
+                      {execName ? formatTitleCase(execName) : 'Unassigned'}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
             <table className="w-full text-xs text-left table-fixed border-collapse">
               <thead className="bg-[#FAF8F4]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">

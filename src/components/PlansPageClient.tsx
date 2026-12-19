@@ -116,7 +116,67 @@ export const PlansPageClient: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#E2DDD2]">
+        {/* Mobile Comparison Summary Cards (zero horizontal overflow or clipping on iPhone/Android) */}
+        <div className="grid grid-cols-1 gap-3 md:hidden">
+          {[
+            {
+              plan: SUBSCRIPTION_PLANS[0],
+              fee: 'Rs. 149 / day',
+              days: '1 service day',
+              pause: 'Not applicable',
+              loyalty: 'Not eligible',
+            },
+            {
+              plan: SUBSCRIPTION_PLANS[1],
+              fee: 'Rs. 689 / week',
+              days: '7 service days',
+              pause: 'Up to 2 days (+extension)',
+              loyalty: 'Not eligible',
+            },
+            {
+              plan: SUBSCRIPTION_PLANS[2],
+              fee: 'Rs. 1,399 (1M) • Rs. 1,899 (2M) • Rs. 2,499 (3M)',
+              days: '30 service days',
+              pause: 'Max 5 days / cycle (+extension)',
+              loyalty: '+1 ★ / consecutive month',
+            },
+            {
+              plan: SUBSCRIPTION_PLANS[3],
+              fee: 'Rs. 7,999 / 4 mos',
+              days: '120 service days',
+              pause: '5 days / cycle (+extension)',
+              loyalty: '4th month included',
+            },
+          ].map((row) => (
+            <div
+              key={row.plan.id}
+              className={`rounded-2xl p-4 border space-y-2 text-xs ${
+                row.plan.id === 'monthly'
+                  ? 'bg-[#ECFDF5]/60 border-[#183B2B]/30'
+                  : 'bg-[#FAF8F4] border-[#E2DDD2]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold text-sm text-[#183B2B]">{row.plan.name}</span>
+                <button
+                  type="button"
+                  onClick={() => handleSubscribe(row.plan)}
+                  className="px-3.5 py-1.5 rounded-xl bg-[#183B2B] text-white text-[11px] font-bold cursor-pointer shrink-0"
+                >
+                  Choose
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] text-[#525B55] pt-1 border-t border-[#E2DDD2]/70">
+                <div><strong className="text-[#183B2B] block">Fee</strong>{row.fee}</div>
+                <div><strong className="text-[#183B2B] block">Service Days</strong>{row.days}</div>
+                <div><strong className="text-[#183B2B] block">Pause Allowance</strong>{row.pause}</div>
+                <div><strong className="text-[#183B2B] block">12-Star Loyalty</strong>{row.loyalty}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2DDD2]">
           <table className="w-full text-left border-collapse table-fixed min-w-[680px] text-xs">
             <thead className="bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
               <tr>

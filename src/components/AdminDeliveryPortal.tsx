@@ -1373,7 +1373,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setPinInput(e.target.value);
                     setPinError('');
                   }}
-                  className="w-full text-center tracking-widest font-mono text-lg font-black px-4 py-3.5 bg-zinc-50 border-2 border-zinc-200 rounded-2xl outline-none focus:border-purple-600 focus:bg-white transition-all text-zinc-950"
+                  className="w-full text-center tracking-widest placeholder:tracking-normal placeholder:text-sm placeholder:font-sans placeholder:font-semibold font-mono text-lg font-black px-4 py-3.5 bg-zinc-50 border-2 border-zinc-200 rounded-2xl outline-none focus:border-purple-600 focus:bg-white transition-all text-zinc-950"
                 />
               </div>
 
@@ -1524,31 +1524,33 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs">
-              <Calendar className="w-3.5 h-3.5 text-[#134E26]" />
-              <span className="text-xs font-extrabold text-[#183B2B] whitespace-nowrap">
-                {formattedDateDisplay}
+            <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#183B2B] whitespace-nowrap">
+                <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate))}</span>
+                <span className="hidden sm:inline">{formattedDateDisplay}</span>
               </span>
               <input
                 type="date"
                 aria-label="Select dispatch date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-5 text-xs font-bold text-[#181A18] bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100"
+                className="w-5 text-xs font-bold text-[#181A18] bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
               />
             </div>
 
             <button
               type="button"
               onClick={() => setAdminNavScreen('attendance')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
                   ? 'bg-[#134E26] text-white border-[#134E26]'
                   : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
                 }`}
               title="Delivery Executives: Mark daily attendance & check-in/out logs"
             >
-              <UserCheck className="w-3.5 h-3.5" />
-              <span>Delivery Attendance</span>
+              <UserCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Attendance</span>
+              <span className="hidden sm:inline">Delivery Attendance</span>
               {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-[#1E8E3E] text-white">
                   {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}

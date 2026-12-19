@@ -385,26 +385,25 @@ export const MenuPreviewClient: React.FC = () => {
             ))}
           </div>
 
-          {/* Compact Non-Overlapping Sticky Unlock Bar for Non-Subscribers */}
+          {/* Non-Overlapping Unlock CTA Bar (Inline on Mobile, Sticky Footer Bar on Desktop) */}
           {!menuData?.isUnlocked && (
-            <div className="fixed bottom-[70px] left-3 right-3 md:sticky md:bottom-4 md:left-auto md:right-auto z-30 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-xl flex items-center justify-between gap-2.5">
+            <div className="md:sticky md:bottom-4 z-20 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 text-left">
                 <div className="text-xs sm:text-sm font-extrabold leading-snug">
-                  <span className="sm:hidden">Full menu from Rs. 2,499/mo</span>
-                  <span className="hidden sm:inline">Unlock full menu from Rs. 2,499/month</span>
+                  Unlock Full Monthly Menu from Rs. 1,399/month
                 </div>
-                <div className="hidden sm:block text-xs text-[#EFECE4]/85">
-                  Pause up to 5 days per cycle with automatic service-day validity extension.
+                <div className="text-[11px] sm:text-xs text-[#EFECE4]/85 mt-0.5">
+                  1 Meal (Rs. 1,399) • Any 2 Meals (Rs. 1,899) • All 3 Meals (Rs. 2,499) with pause flexibility.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLockedTap}
-                className="min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-5 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Unlock<span className="hidden sm:inline"> Full Menu</span></span>
-                <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
+                <span>Unlock Full Menu</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           )}

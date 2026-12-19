@@ -179,27 +179,27 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
 
       {/* RIGHT CONTENT CANVAS OFFSET BY FIXED SIDEBAR WIDTH */}
       <div className="min-h-screen w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F7F3E9]">
-        {/* CLEAN TOP BAR */}
+        {/* CLEAN TOP BAR (MOBILE-SAFE 2-ROW STACK SO TITLE NEVER OVERLAPS ACTIONS) */}
         {(headerTitle || topRightActions) && (
-          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-4 sm:px-6 lg:px-8 py-3">
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
+          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-3.5 sm:px-6 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0 w-full lg:w-auto">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="lg:hidden w-9 h-9 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-2xs"
+                  className="lg:hidden w-10 h-10 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-2xs"
                   aria-label="Open navigation"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
-                <div className="min-w-0 text-left">
+                <div className="min-w-0 flex-1 text-left">
                   {headerTitle && (
-                    <h1 className="text-sm sm:text-xl font-black font-heading text-[#181A18] tracking-tight truncate">
+                    <h1 className="text-base sm:text-xl font-black font-heading text-[#181A18] tracking-tight leading-snug break-words">
                       {headerTitle}
                     </h1>
                   )}
                   {headerSubtitle && (
-                    <p className="hidden sm:block text-xs text-[#6B726C] font-medium truncate">
+                    <p className="text-[11px] sm:text-xs text-[#6B726C] font-medium line-clamp-1">
                       {headerSubtitle}
                     </p>
                   )}
@@ -207,7 +207,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               </div>
 
               {topRightActions && (
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:justify-end">
                   {topRightActions}
                 </div>
               )}
