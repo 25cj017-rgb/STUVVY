@@ -1269,9 +1269,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                                       </span>
                                     )}
                                     {sOut && (
-                                      <span className="inline-flex items-center gap-1 bg-[#134E26] text-white px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider animate-pulse">
-                                        <Truck className="w-3 h-3" />
-                                        <span>Out for Delivery</span>
+                                      <span className="inline-flex items-center gap-1 text-[#134E26] font-black text-[10px] whitespace-nowrap" title="Out for Delivery">
+                                        <Truck className="w-3.5 h-3.5 shrink-0" />
+                                        <span>Out</span>
                                       </span>
                                     )}
                                     {!sDel && !sCan && !sOut && (
@@ -1420,9 +1420,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                                 </span>
                               )}
                               {isOut && (
-                                <span className="inline-flex items-center gap-1 bg-[#134E26] text-white px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider animate-pulse" title="Out for Delivery">
-                                  <Truck className="w-3 h-3" />
-                                  <span>Out for Delivery</span>
+                                <span className="inline-flex items-center gap-1 text-[#134E26] font-black text-[10px] whitespace-nowrap" title="Out for Delivery">
+                                  <Truck className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Out</span>
                                 </span>
                               )}
                               {!isDelivered && !isCanceled && !isOut && (

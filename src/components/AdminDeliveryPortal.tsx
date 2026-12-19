@@ -1036,11 +1036,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       if (!showClosedPlans && isClosed) return false;
       if (showClosedPlans && !isClosed) return false;
 
-      // In Active Queue, paused meals only show when explicitly filtering by 'paused'; never appear under All/Pending/Delivered/Out
-      if (!showClosedPlans && selectedStatusFilter !== 'paused' && log.status === 'paused') {
-        return false;
-      }
-
       // Meal session filter
       if (selectedMealSession !== 'All' && log.mealSession !== selectedMealSession) {
         return false;
@@ -2127,10 +2122,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <div className="text-[10px] text-zinc-400 font-medium mt-0.5">In Kitchen Prep</div>
               </div>
 
-              {/* Canceled / Paused */}
-              <div className="bg-zinc-100/90 p-4 rounded-2xl border border-zinc-300 shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-700 uppercase tracking-wider block">
-                  CANCELED
+              {/* Paused */}
+              <div className="bg-amber-50/90 p-4 rounded-2xl border border-amber-200 shadow-2xs">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
+                  PAUSED
                 </span>
                 <div className="text-2xl font-black font-heading text-zinc-900 mt-1">
                   {canceledCount}
@@ -2258,7 +2253,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     { id: 'delivered', label: `✓ Delivered (${deliveredCount})` },
                     { id: 'out_for_delivery', label: `🚚 Out for Delivery (${outForDeliveryCount})` },
                     { id: 'pending', label: `⏳ Pending (${pendingCount})` },
-                    { id: 'paused', label: `🚫 Canceled (${canceledCount})` },
+                    { id: 'paused', label: `⏸️ Paused (${canceledCount})` },
                     { id: 'not_received', label: `⚠️ Not Received (${notReceivedCount})` },
                   ].map((pill) => (
                     <button
@@ -2365,12 +2360,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     return (
                       <div
                         key={planKey}
-                        className="bg-white border border-[#EAE6DF] rounded-3xl p-4 sm:p-5 shadow-2xs space-y-4"
+                        className="bg-white border border-[#EAE6DF] rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5"
                       >
                         {/* CUSTOMER HEADER */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-100">
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-2.5 flex-wrap">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-100">
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-heading text-base sm:text-lg font-black text-zinc-950 tracking-tight">
                                 {primary.customerName}
                               </span>
@@ -2467,9 +2462,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         </div>
 
                         {/* SEPARATE 3-MEAL STATUS ROWS (BREAKFAST, LUNCH, DINNER) */}
-                        <div className="space-y-2.5">
+                        <div className="space-y-1.5">
                           {custDetails?.isCancelled ? (
-                            <div className="bg-red-50/90 border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-red-900 font-bold">
+                            <div className="bg-red-50/90 border border-red-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-red-900 font-bold">
                               <div className="flex items-center gap-2">
                                 <Ban className="w-4 h-4 text-red-600 shrink-0" />
                                 <span>{custDetails?.closeReason || 'Subscription status is CANCELLED. Kitchen dispatch permanently stopped.'}</span>
@@ -2479,7 +2474,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               </span>
                             </div>
                           ) : custDetails?.isClosed ? (
-                            <div className="bg-zinc-100/90 border border-zinc-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-600 font-bold">
+                            <div className="bg-zinc-100/90 border border-zinc-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-600 font-bold">
                               <div className="flex items-center gap-2">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                                 <span>{custDetails?.closeReason || 'This plan is closed & fully delivered. No kitchen dispatch required.'}</span>
@@ -2489,7 +2484,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               </span>
                             </div>
                           ) : custDetails?.isUpcoming ? (
-                            <div className="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-blue-900 font-bold">
+                            <div className="bg-blue-50/90 border border-blue-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-900 font-bold">
                               <div className="flex items-center gap-2">
                                 <Clock className="w-4 h-4 text-blue-600 shrink-0" />
                                 <span>{custDetails?.upcomingReason || `Plan scheduled to start on ${custDetails?.startDate}. No delivery required for ${selectedDate}.`}</span>
@@ -2498,167 +2493,86 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 Upcoming Plan
                               </span>
                             </div>
-                          ) : (() => {
-                            const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
-                            const custPauseState = customerPauseStates[cleanCustMob];
-                            return isWholeDatePaused(custPauseState, selectedDate, custDetails?.requestedMeals);
-                          })() ? (
-                            (() => {
-                              const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
-                              const custPauseState = customerPauseStates[cleanCustMob];
-                              const pauseDetail = custPauseState?.pausedDatesDetails?.find((d: any) => d.date === selectedDate);
-                              const isByAdmin = pauseDetail?.performedBy === 'admin';
-                              const pMeals = getPausedMealsForDate(custPauseState, selectedDate, custDetails?.requestedMeals);
-                              return (
-                                <div className="bg-[#EAF7EE] border border-[#C9E7D2] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#134E26] font-bold">
-                                  <div className="flex items-center gap-2">
-                                    <PauseCircle className="w-4 h-4 text-[#134E26] shrink-0" />
-                                    <span>
-                                      All Meals Paused for {selectedDate} ({formatPausedMealsSummary(pMeals, selectedDate, custDetails?.requestedMeals)}).
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-[#D5EEDF] text-[#102A18] shrink-0 font-black">
-                                      {isByAdmin ? 'Paused by Admin' : 'Paused by Customer'}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleQuickUnpause(primary.customerMobile, [selectedDate])}
-                                      className="text-[10px] bg-emerald-700 hover:bg-emerald-800 text-white font-black px-2.5 py-1 rounded-md cursor-pointer transition-all inline-flex items-center gap-1"
-                                    >
-                                      <PlayCircle className="w-3 h-3" />
-                                      <span>Unpause Day</span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActivePauseCustomer({
-                                          name: primary.customerName,
-                                          mobile: primary.customerMobile,
-                                          planName: primary.planName,
-                                          startDate: custDetails?.startDate || selectedDate,
-                                          endDate: custDetails?.endDate || selectedDate,
-                                          durationDays: custDetails?.durationDays || 30,
-                                          requestedMeals: custDetails?.requestedMeals,
-                                        });
-                                        setShowAdminPauseModal(true);
-                                      }}
-                                      className="text-[10px] bg-[#134E26] hover:bg-[#0E3A1C] text-white font-bold px-2.5 py-1 rounded-md cursor-pointer transition-all"
-                                    >
-                                      Manage Pause
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })()
                           ) : (
                             <>
-                              {(() => {
-                                const cleanCustMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
-                                const custPauseState = customerPauseStates[cleanCustMob];
-                                const pausedMealsToday = getPausedMealsForDate(custPauseState, selectedDate, custDetails?.requestedMeals);
-                                if (pausedMealsToday.length === 0) return null;
-                                return (
-                                  <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-[11px] text-amber-950 font-bold">
-                                    <span>
-                                      Paused Today: <strong>{pausedMealsToday.join(', ')}</strong> (Excluded from active dispatch)
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActivePauseCustomer({
-                                          name: primary.customerName,
-                                          mobile: primary.customerMobile,
-                                          planName: primary.planName,
-                                          startDate: custDetails?.startDate || selectedDate,
-                                          endDate: custDetails?.endDate || selectedDate,
-                                          durationDays: custDetails?.durationDays || 30,
-                                          requestedMeals: custDetails?.requestedMeals,
-                                        });
-                                        setShowAdminPauseModal(true);
-                                      }}
-                                      className="text-[10px] bg-amber-200 hover:bg-amber-300 text-amber-950 px-2 py-0.5 rounded font-black cursor-pointer"
-                                    >
-                                      Modify / Unpause
-                                    </button>
-                                  </div>
-                                );
-                              })()}
                               {sortedMeals.map((log) => {
                               const isDelivered = log.status === 'delivered';
                               const isOutForDelivery = log.status === 'out_for_delivery';
                               const isPending = log.status === 'pending';
                               const isNotReceived = log.status === 'not_received';
+                              const isPausedStatus = log.status === 'paused';
 
                               return (
                                 <div
                                   key={log.id}
-                                  className={`rounded-2xl border p-3 sm:px-4 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-3 transition-all ${isNotReceived
-                                    ? 'bg-red-50 border-red-200 text-red-950'
+                                  className={`rounded-xl border px-3 py-2 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-2 transition-all ${isNotReceived
+                                    ? 'bg-red-50/70 border-red-200 text-red-950'
                                     : isDelivered
-                                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                                      : 'bg-zinc-50/70 border-[#EAE6DF]'
+                                      ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
+                                      : isPausedStatus
+                                        ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                                        : 'bg-zinc-50/70 border-[#EAE6DF]'
                                     }`}
                                 >
                                   <div className="lg:col-span-2">
-                                    <span className="text-xs font-black uppercase tracking-wider text-zinc-900">
+                                    <span className="text-[11px] font-black uppercase tracking-wider text-zinc-900">
                                       {log.mealSession}
                                     </span>
                                   </div>
 
-                                  <div className="lg:col-span-5 space-y-1">
-                                    <div className="flex items-center gap-2 flex-wrap">
+                                  <div className="lg:col-span-4 space-y-0.5">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
                                       {isDelivered && (
-                                        <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
+                                        <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 whitespace-nowrap">
                                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                           <span>Delivered ({log.deliveredAt || 'Confirmed'})</span>
                                         </span>
                                       )}
                                       {isOutForDelivery && (
-                                        <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2.5 py-0.5 rounded-full border border-[#C9E7D2] flex items-center gap-1">
+                                        <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full border border-[#C9E7D2] inline-flex items-center gap-1 whitespace-nowrap">
                                           <Truck className="w-3 h-3 text-[#134E26]" />
                                           <span>Out for Delivery</span>
                                         </span>
                                       )}
                                       {isPending && (
-                                        <span className="text-[10px] font-bold bg-white text-zinc-600 px-2.5 py-0.5 rounded-full border border-zinc-200 flex items-center gap-1">
+                                        <span className="text-[10px] font-bold bg-white text-zinc-600 px-2 py-0.5 rounded-full border border-zinc-200 inline-flex items-center gap-1 whitespace-nowrap">
                                           <Clock className="w-3 h-3 text-zinc-500" />
                                           <span>Pending</span>
                                         </span>
                                       )}
                                       {isNotReceived && (
-                                        <span className="text-[10px] font-black uppercase bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full border border-red-300 flex items-center gap-1">
+                                        <span className="text-[10px] font-black uppercase bg-red-100 text-red-800 px-2 py-0.5 rounded-full border border-red-300 inline-flex items-center gap-1 whitespace-nowrap">
                                           <AlertTriangle className="w-3 h-3 text-red-600" />
                                           <span>Not Delivered</span>
                                         </span>
                                       )}
-                                      {log.status === 'paused' && (
-                                        <span className="text-[10px] font-black uppercase bg-zinc-200 text-zinc-800 px-2.5 py-0.5 rounded-full border border-zinc-300 flex items-center gap-1">
-                                          <Ban className="w-3 h-3 text-zinc-600" />
-                                          <span>Canceled</span>
+                                      {isPausedStatus && (
+                                        <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300 inline-flex items-center gap-1 whitespace-nowrap">
+                                          <PauseCircle className="w-3 h-3 text-amber-700" />
+                                          <span>Paused</span>
                                         </span>
                                       )}
                                     </div>
 
                                     {log.issueReason && isNotReceived && (
-                                      <div className="text-[11px] text-red-700 font-semibold">
+                                      <div className="text-[10px] text-red-700 font-semibold truncate" title={log.issueReason}>
                                         Reason: {log.issueReason}
                                       </div>
                                     )}
                                   </div>
 
-                                  {/* PER-MEAL STATUS BUTTONS (CHANGEABLE & REVERSIBLE) */}
-                                  <div className="lg:col-span-5 flex items-center lg:justify-end gap-1.5 flex-wrap">
+                                  {/* PER-MEAL STATUS BUTTONS (COMPACT SINGLE-ROW) */}
+                                  <div className="lg:col-span-6 flex items-center lg:justify-end gap-1 flex-wrap lg:flex-nowrap">
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'delivered')}
                                       title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
-                                        ? 'bg-emerald-600 text-white ring-2 ring-emerald-300'
+                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
+                                        ? 'bg-emerald-600 text-white ring-1 ring-emerald-300'
                                         : 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
                                         }`}
                                     >
-                                      <Check className="w-3.5 h-3.5 stroke-[3] shrink-0" />
+                                      <Check className="w-3 h-3 stroke-[3] shrink-0" />
                                       <span>Delivered</span>
                                     </button>
 
@@ -2666,12 +2580,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
                                       title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
-                                        ? 'bg-[#134E26] text-white ring-2 ring-[#B8E6C5]'
+                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
+                                        ? 'bg-[#134E26] text-white ring-1 ring-[#B8E6C5]'
                                         : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
                                         }`}
                                     >
-                                      <Truck className="w-3.5 h-3.5 shrink-0" />
+                                      <Truck className="w-3 h-3 shrink-0" />
                                       <span>Out</span>
                                     </button>
 
@@ -2682,26 +2596,26 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                         setIssueReasonInput(log.issueReason || '');
                                       }}
                                       title="Report Delivery Issue"
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
+                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
                                         ? 'bg-red-600 text-white'
                                         : 'bg-white hover:bg-red-100 text-red-800 border border-red-200'
                                         }`}
                                     >
-                                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                                      <span>Not Delivered</span>
+                                      <AlertTriangle className="w-3 h-3 shrink-0" />
+                                      <span>Issue</span>
                                     </button>
 
                                     <button
                                       type="button"
-                                      onClick={() => handleUpdateStatus(log, 'paused', 'Order paused or canceled by customer/admin')}
-                                      title={log.status === 'paused' ? "Active (Click again to revert back to Pending)" : "Mark as Canceled"}
-                                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${log.status === 'paused'
-                                        ? 'bg-zinc-800 text-white'
-                                        : 'bg-white hover:bg-zinc-200 text-zinc-700 border border-zinc-200'
+                                      onClick={() => handleUpdateStatus(log, 'paused', 'Meal paused by customer/admin')}
+                                      title={isPausedStatus ? "Active (Click again to revert back to Pending)" : "Mark as Paused"}
+                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isPausedStatus
+                                        ? 'bg-amber-600 text-white'
+                                        : 'bg-white hover:bg-amber-100 text-amber-800 border border-amber-200'
                                         }`}
                                     >
-                                      <Ban className="w-3.5 h-3.5 shrink-0" />
-                                      <span>Canceled</span>
+                                      <PauseCircle className="w-3 h-3 shrink-0" />
+                                      <span>Paused</span>
                                     </button>
 
                                     {/* ONE-CLICK REVERT / RESET BUTTON (IF MISTAKENLY CLICKED) */}
@@ -2710,10 +2624,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                         type="button"
                                         onClick={() => handleUpdateStatus(log, 'pending')}
                                         title="Mistakenly clicked? Click to reset back to Pending"
-                                        className="px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 shadow-2xs"
+                                        className="px-2 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 whitespace-nowrap"
                                       >
-                                        <RotateCcw className="w-3.5 h-3.5 text-zinc-500" />
-                                        <span className="hidden sm:inline">Reset</span>
+                                        <RotateCcw className="w-3 h-3 text-zinc-500" />
+                                        <span>Reset</span>
                                       </button>
                                     )}
                                   </div>
