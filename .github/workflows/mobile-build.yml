@@ -26,7 +26,7 @@ jobs:
       - name: Install Mobile Dependencies & Sync Capacitor
         working-directory: mobile
         run: |
-          npm ci || npm install
+          npm install
           npx cap sync android
 
       - name: Build Debug APK & Release AAB
@@ -56,7 +56,7 @@ jobs:
       - name: Install Mobile Dependencies & CocoaPods
         working-directory: mobile
         run: |
-          npm ci || npm install
+          npm install
           npx cap sync ios
 
       - name: Build Unsigned iOS App Archive (Verify Compiles on Xcode)
