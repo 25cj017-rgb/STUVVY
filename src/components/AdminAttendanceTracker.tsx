@@ -21,7 +21,9 @@ import {
   Users,
   X,
   Timer,
+  Navigation,
 } from 'lucide-react';
+import { AdminLiveFleetTracker } from './AdminLiveFleetTracker';
 import type {
   DeliveryExecutive,
   AttendanceLogRecord,
@@ -67,6 +69,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   const [attendanceNote, setAttendanceNote] = useState('');
 
   // Log view filters
+  const [viewSection, setViewSection] = useState<'both' | 'live' | 'attendance'>('both');
   const [logViewMode, setLogViewMode] = useState<'records' | 'timeline'>('records');
   const [dateScope, setDateScope] = useState<'selected' | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'present' | 'half_day' | 'absent'>('all');
@@ -271,18 +274,18 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-left">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                Delivery Executive Attendance
+                Attendance &amp; Live GPS
               </span>
-              <span className="text-xs font-bold text-zinc-500">Live Shift Logs • IST</span>
+              <span className="text-xs font-bold text-zinc-500">Live Shift Logs &amp; OpenStreetMap • IST</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
               <UserCheck className="w-6 h-6 text-[#134E26]" />
-              <span>Delivery Team Attendance Tracker</span>
+              <span>Delivery Attendance &amp; Live Tracking</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
-              Delivery executives can mark daily check-in, check-out, half-day, or leave here. All entries are saved to the Admin attendance log automatically.
+              Monitor live Coimbatore rider GPS pins, daily check-ins, check-outs, half-days, and persistent attendance logs in one place.
             </p>
           </div>
 
@@ -372,8 +375,40 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <div className="text-[10px] text-red-700 mt-0.5">Off duty on {selectedDate}</div>
           </div>
         </div>
+
+        {/* MERGED VIEW SWITCHER */}
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100">
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mr-1">View:</span>
+          {[
+            { id: 'both', label: 'All Together (GPS + Attendance)' },
+            { id: 'live', label: 'Live GPS Map Only' },
+            { id: 'attendance', label: 'Attendance & Logs Only' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setViewSection(tab.id as 'both' | 'live' | 'attendance')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                viewSection === tab.id
+                  ? 'bg-[#183B2B] text-white shadow-2xs'
+                  : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
+              }`}
+            >
+              {tab.id === 'live' && <Navigation className="w-3 h-3" />}
+              {tab.id === 'attendance' && <UserCheck className="w-3 h-3" />}
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
+      {/* LIVE GPS TRACKER SECTION (MERGED) */}
+      {viewSection !== 'attendance' && (
+        <AdminLiveFleetTracker onShowToast={onShowToast} embedded />
+      )}
+
+      {viewSection !== 'live' && (
+        <div className="space-y-6">
       {/* 2. MARK ATTENDANCE FORM (FOR DELIVERY EXECUTIVES) */}
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5 text-left">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
@@ -957,6 +992,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           </div>
         )}
       </div>
+        </div>
+      )}
     </div>
   );
 };

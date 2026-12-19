@@ -50,8 +50,9 @@ function formatTimeAgo(iso?: string): string {
   return `${hrs}h ago`;
 }
 
-export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => void }> = ({
+export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => void; embedded?: boolean }> = ({
   onShowToast,
+  embedded = false,
 }) => {
   const [fleet, setFleet] = useState<FleetExecutiveItem[]>([]);
   const [liveCount, setLiveCount] = useState(0);
@@ -131,9 +132,13 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
   };
 
   return (
-    <div className="space-y-5 text-left">
+    <div className="space-y-4 text-left">
       {/* Header Banner */}
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div
+        className={`bg-white rounded-2xl border border-[#EAE6DF] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          embedded ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+        }`}
+      >
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[#134E26] text-[10px] font-black uppercase tracking-wider">
@@ -144,12 +149,12 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
               Auto-refreshes every 12s
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-black font-heading text-[#181A18] flex items-center gap-2">
-            <Navigation className="w-5 h-5 text-[#183B2B]" />
+          <h3 className="text-base sm:text-lg font-black font-heading text-[#181A18] flex items-center gap-2">
+            <Navigation className="w-4 h-4 sm:w-5 sm:h-5 text-[#183B2B]" />
             <span>Live Delivery Executive GPS Map</span>
-          </h2>
+          </h3>
           <p className="text-xs text-[#6B726C]">
-            Track all delivery riders in real time when they enable live GPS in their Delivery Dashboard or Traccar Client app.
+            Track all delivery riders in real time alongside today&apos;s shift check-ins when they enable live GPS in their Delivery Dashboard or Traccar Client app.
           </p>
         </div>
 
@@ -220,6 +225,25 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
                             }`}
                           />
                           <span>{isLive ? 'Live GPS' : isRecent ? 'Recent' : 'Offline'}</span>
+                        </span>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            exec.attendanceStatus === 'present'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : exec.attendanceStatus === 'half_day'
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : exec.attendanceStatus === 'absent'
+                              ? 'bg-red-50 text-red-700 border border-red-200'
+                              : 'bg-zinc-50 text-zinc-500 border border-zinc-200'
+                          }`}
+                        >
+                          {exec.attendanceStatus === 'present'
+                            ? `Present${exec.checkInTime ? ` • ${exec.checkInTime}` : ''}`
+                            : exec.attendanceStatus === 'half_day'
+                            ? 'Half Day'
+                            : exec.attendanceStatus === 'absent'
+                            ? 'Absent'
+                            : 'Not Checked In'}
                         </span>
                       </div>
 

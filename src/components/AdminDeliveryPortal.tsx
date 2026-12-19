@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, Navigation
+  LayoutDashboard, LogOut, Globe
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText } from '../utils/subscriptionUtils';
@@ -19,7 +19,6 @@ import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
-import { AdminLiveFleetTracker } from './AdminLiveFleetTracker';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   AdminDeliveryManagement,
@@ -79,7 +78,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'live-fleet' | 'loyalty' | 'website-profile'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -1450,18 +1449,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     },
     {
       id: 'attendance',
-      label: 'Attendance',
+      label: 'Attendance & Live GPS',
       icon: <UserCheck className="w-4 h-4" />,
       badge:
         attendanceBadge && attendanceBadge.totalExecutives > 0
           ? `${attendanceBadge.presentToday}/${attendanceBadge.totalExecutives}`
           : undefined,
       badgeColor: 'green',
-    },
-    {
-      id: 'live-fleet',
-      label: 'Live Rider Map',
-      icon: <Navigation className="w-4 h-4" />,
     },
     {
       id: 'loyalty',
@@ -1497,12 +1491,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       subtitle: 'Manage rider accounts, permanent STV access codes, and area assignments.',
     },
     attendance: {
-      title: 'Delivery Executive Attendance',
-      subtitle: 'Daily rider check-ins, check-outs, and persistent attendance logs.',
-    },
-    'live-fleet': {
-      title: 'Live Delivery Executive GPS Map',
-      subtitle: 'Real-time rider pins across Coimbatore with OpenStreetMap and Traccar sync.',
+      title: 'Executive Attendance & Live GPS',
+      subtitle: 'Live rider GPS pins across Coimbatore, daily shift check-ins, and persistent attendance logs.',
     },
     loyalty: {
       title: '12-Star Loyalty & Free Meal Passes',
@@ -1556,11 +1546,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   ? 'bg-[#134E26] text-white border-[#134E26]'
                   : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
                 }`}
-              title="Delivery Executives: Mark daily attendance & check-in/out logs"
+              title="Delivery Executives: Mark daily attendance & view live GPS tracking"
             >
               <UserCheck className="w-3.5 h-3.5 shrink-0" />
               <span className="sm:hidden">Attendance</span>
-              <span className="hidden sm:inline">Delivery Attendance</span>
+              <span className="hidden sm:inline">Attendance &amp; GPS</span>
               {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-[#1E8E3E] text-white">
                   {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
@@ -2005,8 +1995,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             onShowToast={showToast}
             onStatsChange={(stats) => setAttendanceBadge(stats)}
           />
-        ) : adminNavScreen === 'live-fleet' ? (
-          <AdminLiveFleetTracker onShowToast={showToast} />
         ) : adminNavScreen === 'loyalty' ? (
           <AdminLoyaltyManager onShowToast={showToast} />
         ) : adminNavScreen === 'website-profile' ? (
