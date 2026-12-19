@@ -159,7 +159,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#183B2B] text-[#C69A45]">
               <Truck className="w-3 h-3" />
-              <span>Live Delivery Tracking</span>
+              <span>Live Tracking of Food</span>
             </span>
             <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${statusTone}`}>
               {data.mealSession} • {statusLabel}

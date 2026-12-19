@@ -259,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         className="w-full px-3 py-2 text-left text-xs font-bold text-zinc-800 hover:bg-zinc-100 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
                         <Package className="w-4 h-4 text-blue-600" />
-                        <span>My Delivery Logs</span>
+                        <span>Live Tracking &amp; Delivery Logs</span>
                       </button>
 
                       {/* Option 4: Logout */}

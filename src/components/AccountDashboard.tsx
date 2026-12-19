@@ -654,7 +654,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const screenTitles: Record<AccountSubScreen, string> = {
     menu: 'My Account',
     'stuvvy-cards': 'Stuvvy Card & Loyalty Stars',
-    'delivery-logs': 'My Order & Delivery Logs',
+    'delivery-logs': 'Live Tracking of Food & Delivery Logs',
     'calendar-schedule': 'Customer Plan, Meal Pause & Cancellation',
     'subscription-logs': 'Subscription Logs',
     support: 'Kitchen Admin & Support'
@@ -970,8 +970,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Package className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Delivery Logs</div>
-                  <div className="text-[11px] text-[#6B726C] truncate">{deliveryLogs.length} Records</div>
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Delivery Logs &amp; Live Tracking</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">Live Food Tracking • {deliveryLogs.length} Records</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
@@ -1063,10 +1063,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div>
                 <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
                   <Package className="w-6 h-6 text-blue-700" />
-                  <span>My Order & Delivery Logs</span>
+                  <span>Live Tracking of Food &amp; Delivery Logs</span>
                 </h2>
                 <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                  Live meal handover receipts and delivery verification for your active {optedPlanName} subscription.
+                  Track your live food delivery route in real time and review meal handover receipts for your active {optedPlanName} subscription.
                 </p>
               </div>
 
@@ -1100,6 +1100,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </div>
             </div>
           </div>
+
+          {/* LIVE FOOD TRACKING INSIDE DELIVERY LOGS */}
+          {!isGuestUser && !isSubscriptionCancelled && (
+            <CustomerLiveTrackCard
+              customerName={currentUser.fullName}
+              customerMobile={currentUser.mobileNumber}
+            />
+          )}
 
           {/* SUBSCRIBED DATES LOGS LIST */}
           <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
