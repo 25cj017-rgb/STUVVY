@@ -1128,7 +1128,159 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </span>
             </div>
 
-            <div className="space-y-3">
+            {/* DESKTOP ALIGNED TABLE */}
+            <div className="hidden md:block overflow-x-auto border border-[#E3DAC8] rounded-2xl bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[740px]">
+                <thead>
+                  <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                    <th className="py-3 px-4 w-[180px]">Meal # &amp; Date</th>
+                    <th className="py-3 px-4">Delivery Details &amp; Address</th>
+                    <th className="py-3 px-4 w-[240px]">Meal Delivery Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE4]">
+                  {subscribedDaysList.map((item) => {
+                    const log = item.matchingLog;
+                    const isDelivered = log?.status === 'delivered' || (item.isPast && !log);
+                    const isNotDelivered = log?.status === 'not_received';
+
+                    return (
+                      <tr
+                        key={`tbl-${item.dayIndex}`}
+                        className={`align-top transition-colors ${
+                          isNotDelivered
+                            ? 'bg-red-50/40'
+                            : item.isToday
+                            ? 'bg-[#EFE8D8]/45'
+                            : isDelivered
+                            ? 'bg-zinc-50/50'
+                            : 'bg-white hover:bg-[#FAF8F4]'
+                        }`}
+                      >
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                            <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-zinc-200/80 text-zinc-800 px-2 py-0.5 rounded-md">
+                              Meal #{item.dayIndex}
+                            </span>
+                            <span className="text-[11px] font-bold text-zinc-500">{item.dayOfWeek}</span>
+                            {item.isToday && (
+                              <span className="text-[9px] font-black uppercase bg-[#183B2B] text-white px-2 py-0.5 rounded-full animate-pulse">
+                                Today
+                              </span>
+                            )}
+                          </div>
+                          <div className={`text-sm font-black font-heading ${isDelivered ? 'text-zinc-500' : 'text-zinc-950'}`}>
+                            {item.displayDate}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 min-w-0">
+                          <div className="text-xs text-zinc-700 flex items-center gap-1.5 font-semibold">
+                            <Utensils className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                            <span>Daily Meal Box (Home-Style Preparation)</span>
+                          </div>
+                          <div className="text-[11px] text-zinc-500 mt-1 truncate" title={activeAddress || currentUser.address}>
+                            {activeAddress || currentUser.address}
+                          </div>
+                          {log?.recipientNote && (
+                            <div className="text-[11px] text-emerald-800 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 inline-block mt-1.5">
+                              ✓ Receipt: {log.recipientNote}
+                            </div>
+                          )}
+                          {log?.issueReason && (
+                            <div className="text-[11px] text-red-800 font-bold bg-red-100/80 px-2.5 py-1 rounded-lg border border-red-300 inline-block mt-1.5">
+                              ⚠️ Issue note: {log.issueReason}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-col gap-1.5">
+                            {getScheduledMealsForDate(item.dateStr, currentUser.requestedMeals).map((session) => {
+                              const sLog = deliveryLogs.find(
+                                (l) => l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
+                              );
+                              const mealPausedBySchedule = isMealPausedOnDate(
+                                pauseState,
+                                item.dateStr,
+                                session,
+                                currentUser.requestedMeals
+                              );
+                              let sDel = false;
+                              let sCan = false;
+                              let sOut = false;
+                              let sTime = '';
+
+                              if (mealPausedBySchedule) {
+                                sCan = true;
+                              } else if (sLog) {
+                                if (sLog.status === 'delivered') {
+                                  sDel = true;
+                                  sTime = sLog.deliveredAt || '';
+                                } else if (sLog.status === 'paused' || sLog.status === 'not_received') {
+                                  sCan = true;
+                                } else if (sLog.status === 'out_for_delivery') {
+                                  sOut = true;
+                                } else {
+                                  sDel = item.isPast;
+                                }
+                              } else {
+                                sDel = item.isPast;
+                              }
+
+                              return (
+                                <div
+                                  key={session}
+                                  className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg text-xs border ${
+                                    sDel
+                                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950 font-bold'
+                                      : sCan
+                                      ? 'bg-red-50 border-red-200 text-red-950 font-bold'
+                                      : sOut
+                                      ? 'bg-[#EAF7EE] border-[#134E26]/40 text-[#102A18] font-bold'
+                                      : 'bg-zinc-50 border-zinc-200 text-zinc-500 font-medium'
+                                  }`}
+                                >
+                                  <span className="text-[11px] font-extrabold uppercase tracking-wide">{session}</span>
+                                  <div className="flex items-center gap-1">
+                                    {sDel && (
+                                      <span className="inline-flex items-center gap-1 text-emerald-700 font-black text-[10px]" title={sTime ? `Delivered at ${sTime}` : 'Delivered'}>
+                                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                        {sTime && <span>{sTime}</span>}
+                                      </span>
+                                    )}
+                                    {sCan && (
+                                      <span className="inline-flex items-center gap-1 text-red-600 font-black text-[10px]">
+                                        <X className="w-3.5 h-3.5 stroke-[3]" />
+                                        <span>Paused</span>
+                                      </span>
+                                    )}
+                                    {sOut && (
+                                      <span className="inline-flex items-center gap-1 bg-[#134E26] text-white px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider animate-pulse">
+                                        <Truck className="w-3 h-3" />
+                                        <span>Out for Delivery</span>
+                                      </span>
+                                    )}
+                                    {!sDel && !sCan && !sOut && (
+                                      <span className="inline-flex items-center text-zinc-400 font-medium text-[10px]">
+                                        <Clock className="w-3.5 h-3.5 text-zinc-400" />
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* MOBILE STACKED CARDS */}
+            <div className="md:hidden space-y-3">
               {subscribedDaysList.map((item) => {
                 const log = item.matchingLog;
                 const isDelivered = log?.status === 'delivered' || (item.isPast && !log);

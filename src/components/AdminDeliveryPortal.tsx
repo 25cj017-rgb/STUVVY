@@ -2586,19 +2586,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               return (
                                 <div
                                   key={log.id}
-                                  className={`rounded-2xl border p-3 sm:px-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-all ${isNotReceived
+                                  className={`rounded-2xl border p-3 sm:px-4 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-3 transition-all ${isNotReceived
                                     ? 'bg-red-50 border-red-200 text-red-950'
                                     : isDelivered
                                       ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
                                       : 'bg-zinc-50/70 border-[#EAE6DF]'
                                     }`}
                                 >
-                                  <div className="space-y-1">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <span className="text-xs font-black uppercase tracking-wider text-zinc-900 min-w-[76px]">
-                                        {log.mealSession}
-                                      </span>
+                                  <div className="lg:col-span-2">
+                                    <span className="text-xs font-black uppercase tracking-wider text-zinc-900">
+                                      {log.mealSession}
+                                    </span>
+                                  </div>
 
+                                  <div className="lg:col-span-5 space-y-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
                                       {isDelivered && (
                                         <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300 flex items-center gap-1">
                                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -2639,7 +2641,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   </div>
 
                                   {/* PER-MEAL STATUS BUTTONS (CHANGEABLE & REVERSIBLE) */}
-                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                  <div className="lg:col-span-5 flex items-center lg:justify-end gap-1.5 flex-wrap">
                                     <button
                                       type="button"
                                       onClick={() => handleUpdateStatus(log, 'delivered')}

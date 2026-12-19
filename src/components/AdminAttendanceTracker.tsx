@@ -24,6 +24,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import { AdminLiveFleetTracker } from './AdminLiveFleetTracker';
+import { formatDisplayDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import type {
   DeliveryExecutive,
   AttendanceLogRecord,
@@ -828,125 +829,227 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {filteredRecords.map((rec) => {
-                const isPresent = rec.status === 'present';
-                const isHalfDay = rec.status === 'half_day';
-                return (
-                  <div
-                    key={rec.id}
-                    className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
-                  >
-                    {/* Date & Name */}
-                    <div className="space-y-1 min-w-[200px]">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono font-black text-[11px] bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-md">
-                          {rec.date}
-                        </span>
-                        <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                            isPresent
-                              ? rec.checkOutTime
-                                ? 'bg-blue-100 text-blue-900 border-blue-200'
-                                : 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                              : isHalfDay
-                              ? 'bg-amber-100 text-amber-900 border-amber-200'
-                              : 'bg-red-100 text-red-900 border-red-200'
-                          }`}
+            <>
+              {/* DESKTOP FIXED-COLUMN TABLE */}
+              <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl bg-white">
+                <table className="w-full border-collapse text-left table-fixed min-w-[880px]">
+                  <thead>
+                    <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                      <th className="py-3 px-3.5 w-[118px]">Date</th>
+                      <th className="py-3 px-3.5 w-[205px]">Executive</th>
+                      <th className="py-3 px-3.5 w-[195px]">Status &amp; Source</th>
+                      <th className="py-3 px-3 w-[95px]">Check In</th>
+                      <th className="py-3 px-3 w-[95px]">Check Out</th>
+                      <th className="py-3 px-3.5 w-[165px]">Shift &amp; Area</th>
+                      <th className="py-3 px-3.5 w-[125px] text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFECE4] text-xs">
+                    {filteredRecords.map((rec) => {
+                      const isPresent = rec.status === 'present';
+                      const isHalfDay = rec.status === 'half_day';
+                      const displayDate = formatDisplayDate(parseDateFlexible(rec.date));
+
+                      return (
+                        <tr key={rec.id} className="hover:bg-[#FAF8F4] transition-colors align-middle">
+                          <td className="py-3 px-3.5 font-bold text-[#181A18] whitespace-nowrap">
+                            {displayDate}
+                          </td>
+                          <td className="py-3 px-3.5 min-w-0">
+                            <div className="font-black text-sm text-zinc-950 font-heading truncate" title={rec.executiveName}>
+                              {rec.executiveName}
+                            </div>
+                            {rec.executiveMobile && (
+                              <div className="font-mono text-[11px] text-zinc-500 font-semibold">
+                                +91 {rec.executiveMobile}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3.5">
+                            <div className="flex flex-col items-start gap-1">
+                              <span
+                                className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                                  isPresent
+                                    ? rec.checkOutTime
+                                      ? 'bg-blue-100 text-blue-900 border-blue-200'
+                                      : 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                    : isHalfDay
+                                    ? 'bg-amber-100 text-amber-900 border-amber-200'
+                                    : 'bg-red-100 text-red-900 border-red-200'
+                                }`}
+                              >
+                                {isPresent
+                                  ? rec.checkOutTime
+                                    ? 'Present • Checked Out'
+                                    : 'Present'
+                                  : isHalfDay
+                                  ? 'Half Day'
+                                  : 'Absent / Leave'}
+                              </span>
+                              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] whitespace-nowrap">
+                                {rec.loggedBy === 'admin' ? 'Logged by Admin' : 'Logged by Executive'}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap">
+                            {rec.checkInTime || '—'}
+                          </td>
+                          <td className="py-3 px-3 font-mono font-bold text-blue-800 whitespace-nowrap">
+                            {rec.checkOutTime || '—'}
+                          </td>
+                          <td className="py-3 px-3.5 min-w-0">
+                            <div className="font-bold text-zinc-800">{rec.shift}</div>
+                            {rec.route && (
+                              <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1 truncate" title={rec.route}>
+                                <MapPin className="w-3 h-3 text-[#134E26] shrink-0" />
+                                <span className="truncate">{rec.route}</span>
+                              </div>
+                            )}
+                            {rec.note && (
+                              <div className="text-[10px] text-zinc-500 italic truncate" title={rec.note}>
+                                {rec.note}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              {isPresent && !rec.checkOutTime && (
+                                <button
+                                  type="button"
+                                  disabled={submitting}
+                                  onClick={() =>
+                                    handleMarkAttendance('check_out', {
+                                      name: rec.executiveName,
+                                      mobile: rec.executiveMobile,
+                                      route: rec.route,
+                                      shift: rec.shift,
+                                    })
+                                  }
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-black text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-all whitespace-nowrap"
+                                >
+                                  Check Out
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRecord(rec.id)}
+                                title="Delete log entry"
+                                className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* MOBILE STACKED CARDS */}
+              <div className="md:hidden space-y-2.5">
+                {filteredRecords.map((rec) => {
+                  const isPresent = rec.status === 'present';
+                  const isHalfDay = rec.status === 'half_day';
+                  const displayDate = formatDisplayDate(parseDateFlexible(rec.date));
+
+                  return (
+                    <div
+                      key={`mob-${rec.id}`}
+                      className="p-4 rounded-2xl border border-[#EAE6DF] bg-white space-y-3 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                            <span className="font-bold text-[11px] bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-md">
+                              {displayDate}
+                            </span>
+                            <span
+                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                isPresent
+                                  ? rec.checkOutTime
+                                    ? 'bg-blue-100 text-blue-900 border-blue-200'
+                                    : 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                  : isHalfDay
+                                  ? 'bg-amber-100 text-amber-900 border-amber-200'
+                                  : 'bg-red-100 text-red-900 border-red-200'
+                              }`}
+                            >
+                              {isPresent
+                                ? rec.checkOutTime
+                                  ? 'Present • Checked Out'
+                                  : 'Present'
+                                : isHalfDay
+                                ? 'Half Day'
+                                : 'Absent / Leave'}
+                            </span>
+                          </div>
+                          <div className="font-black text-sm text-zinc-950 font-heading">
+                            {rec.executiveName}
+                          </div>
+                          {rec.executiveMobile && (
+                            <div className="font-mono text-[11px] text-zinc-500 font-semibold">
+                              +91 {rec.executiveMobile}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteRecord(rec.id)}
+                          title="Delete log entry"
+                          className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer shrink-0"
                         >
-                          {isPresent
-                            ? rec.checkOutTime
-                              ? 'Present • Checked Out'
-                              : 'Present'
-                            : isHalfDay
-                            ? 'Half Day'
-                            : 'Absent / Leave'}
-                        </span>
-                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]">
-                          {rec.loggedBy === 'admin' ? 'Logged by Admin' : 'Logged by Executive'}
-                        </span>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                      <div className="font-black text-sm text-zinc-950 font-heading">
-                        {rec.executiveName}
-                        {rec.executiveMobile && (
-                          <span className="ml-2 font-mono text-[11px] text-zinc-500 font-bold">
-                            +91 {rec.executiveMobile}
-                          </span>
+
+                      <div className="grid grid-cols-3 gap-2 bg-zinc-50 rounded-xl p-2.5 border border-zinc-200/70">
+                        <div>
+                          <span className="text-[9px] uppercase font-black text-zinc-400 block">Check In</span>
+                          <span className="font-mono font-bold text-emerald-800">{rec.checkInTime || '—'}</span>
+                        </div>
+                        <div>
+                          <span className="text-[9px] uppercase font-black text-zinc-400 block">Check Out</span>
+                          <span className="font-mono font-bold text-blue-800">{rec.checkOutTime || '—'}</span>
+                        </div>
+                        <div>
+                          <span className="text-[9px] uppercase font-black text-zinc-400 block">Shift</span>
+                          <span className="font-bold text-zinc-800">{rec.shift}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="text-[11px] text-zinc-600 min-w-0">
+                          {rec.route && (
+                            <span className="font-bold text-[#134E26] inline-flex items-center gap-1">
+                              <MapPin className="w-3 h-3 shrink-0" /> {rec.route}
+                            </span>
+                          )}
+                        </div>
+                        {isPresent && !rec.checkOutTime && (
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() =>
+                              handleMarkAttendance('check_out', {
+                                name: rec.executiveName,
+                                mobile: rec.executiveMobile,
+                                route: rec.route,
+                                shift: rec.shift,
+                              })
+                            }
+                            className="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-black text-[11px] px-3 py-1.5 rounded-lg cursor-pointer"
+                          >
+                            Check Out
+                          </button>
                         )}
                       </div>
                     </div>
-
-                    {/* Check-in / Check-out */}
-                    <div className="flex items-center gap-4 min-w-[200px]">
-                      <div>
-                        <span className="text-[10px] uppercase font-black text-zinc-400 block">
-                          Check In
-                        </span>
-                        <span className="font-mono font-bold text-emerald-800">
-                          {rec.checkInTime || '—'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] uppercase font-black text-zinc-400 block">
-                          Check Out
-                        </span>
-                        <span className="font-mono font-bold text-blue-800">
-                          {rec.checkOutTime || '—'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] uppercase font-black text-zinc-400 block">
-                          Shift
-                        </span>
-                        <span className="font-bold text-zinc-800">{rec.shift}</span>
-                      </div>
-                    </div>
-
-                    {/* Route & Note */}
-                    <div className="flex-1 text-zinc-600 space-y-0.5">
-                      {rec.route && (
-                        <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#134E26] shrink-0" />
-                          <span>{rec.route}</span>
-                        </div>
-                      )}
-                      {rec.note && (
-                        <div className="text-[11px] text-zinc-500 italic">{rec.note}</div>
-                      )}
-                    </div>
-
-                    {/* Admin Quick Controls */}
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {isPresent && !rec.checkOutTime && (
-                        <button
-                          type="button"
-                          disabled={submitting}
-                          onClick={() =>
-                            handleMarkAttendance('check_out', {
-                              name: rec.executiveName,
-                              mobile: rec.executiveMobile,
-                              route: rec.route,
-                              shift: rec.shift,
-                            })
-                          }
-                          className="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-black text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-all"
-                        >
-                          Check Out
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRecord(rec.id)}
-                        title="Delete log entry"
-                        className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            </>
           )
         ) : filteredEvents.length === 0 ? (
           <div className="p-10 text-center space-y-2">
@@ -954,42 +1057,87 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <h4 className="text-sm font-black text-zinc-800">No Attendance Activity Events Yet</h4>
           </div>
         ) : (
-          <div className="space-y-2">
-            {filteredEvents.map((evt) => (
-              <div
-                key={evt.id}
-                className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-              >
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span
-                    className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md font-mono ${
-                      evt.action === 'check_in'
-                        ? 'bg-emerald-100 text-emerald-900'
-                        : evt.action === 'check_out'
-                        ? 'bg-blue-100 text-blue-900'
-                        : evt.action === 'half_day'
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-red-100 text-red-900'
-                    }`}
-                  >
-                    {evt.action.replace('_', ' ')}
-                  </span>
-                  <span className="font-black text-zinc-950">{evt.executiveName}</span>
-                  <span className="text-zinc-500 font-mono text-[11px]">
-                    {evt.date} at <strong>{evt.timeDisplay}</strong>
-                  </span>
-                  <span className="text-[10px] bg-white border border-zinc-200 px-2 py-0.5 rounded-md font-bold text-zinc-700">
-                    {evt.shift}
-                  </span>
-                  <span className="text-[9px] bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full font-black uppercase">
-                    {evt.loggedBy === 'admin' ? 'By Admin' : 'By Executive'}
-                  </span>
-                </div>
+          <>
+            <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[760px]">
+                <thead>
+                  <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                    <th className="py-2.5 px-3.5 w-[115px]">Action</th>
+                    <th className="py-2.5 px-3.5 w-[170px]">Executive</th>
+                    <th className="py-2.5 px-3.5 w-[180px]">Date &amp; Time</th>
+                    <th className="py-2.5 px-3.5 w-[95px]">Shift</th>
+                    <th className="py-2.5 px-3.5 w-[125px]">Source</th>
+                    <th className="py-2.5 px-3.5">Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE4] text-xs">
+                  {filteredEvents.map((evt) => (
+                    <tr key={evt.id} className="hover:bg-[#FAF8F4] transition-colors">
+                      <td className="py-2.5 px-3.5">
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md font-mono whitespace-nowrap ${
+                            evt.action === 'check_in'
+                              ? 'bg-emerald-100 text-emerald-900'
+                              : evt.action === 'check_out'
+                              ? 'bg-blue-100 text-blue-900'
+                              : evt.action === 'half_day'
+                              ? 'bg-amber-100 text-amber-900'
+                              : 'bg-red-100 text-red-900'
+                          }`}
+                        >
+                          {evt.action.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3.5 font-black text-zinc-950 truncate">{evt.executiveName}</td>
+                      <td className="py-2.5 px-3.5 text-zinc-600 font-semibold whitespace-nowrap">
+                        {formatDisplayDate(parseDateFlexible(evt.date))} • <strong>{evt.timeDisplay}</strong>
+                      </td>
+                      <td className="py-2.5 px-3.5 font-bold text-zinc-700 whitespace-nowrap">{evt.shift}</td>
+                      <td className="py-2.5 px-3.5">
+                        <span className="text-[9px] bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full font-black uppercase whitespace-nowrap">
+                          {evt.loggedBy === 'admin' ? 'By Admin' : 'By Executive'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3.5 text-[11px] text-zinc-500 italic truncate">{evt.note || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                {evt.note && <span className="text-[11px] text-zinc-500 italic">{evt.note}</span>}
-              </div>
-            ))}
-          </div>
+            <div className="md:hidden space-y-2">
+              {filteredEvents.map((evt) => (
+                <div
+                  key={`mob-${evt.id}`}
+                  className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col gap-1.5 text-xs"
+                >
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md font-mono ${
+                        evt.action === 'check_in'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : evt.action === 'check_out'
+                          ? 'bg-blue-100 text-blue-900'
+                          : evt.action === 'half_day'
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-red-100 text-red-900'
+                      }`}
+                    >
+                      {evt.action.replace('_', ' ')}
+                    </span>
+                    <span className="font-black text-zinc-950">{evt.executiveName}</span>
+                    <span className="text-[9px] bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full font-black uppercase ml-auto">
+                      {evt.loggedBy === 'admin' ? 'By Admin' : 'By Executive'}
+                    </span>
+                  </div>
+                  <div className="text-zinc-500 text-[11px]">
+                    {formatDisplayDate(parseDateFlexible(evt.date))} at <strong>{evt.timeDisplay}</strong> • {evt.shift}
+                  </div>
+                  {evt.note && <span className="text-[11px] text-zinc-500 italic">{evt.note}</span>}
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
         </div>
