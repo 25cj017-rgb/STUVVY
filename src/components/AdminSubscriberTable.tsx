@@ -382,7 +382,204 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <p className="text-xs text-[#525B55]">Try clearing search or filter dropdowns.</p>
           </div>
         ) : (
-          <div className="w-full overflow-x-auto pb-10">
+          <>
+          {/* MOBILE CARD VIEW (FITS 100% WIDTH ON ANDROID & IOS) */}
+          <div className="md:hidden divide-y divide-[#EFECE4]">
+            {pageRows.map((row) => {
+              const isExpanded = expandedJourneyKey === row.rowKey;
+              const cancelRec: SubscriptionCancellationRecord | null = row.raw.cancellationRecord || null;
+              return (
+                <div
+                  key={`mob-${row.rowKey}`}
+                  className={`p-3.5 space-y-2.5 text-left ${
+                    row.isCancelled
+                      ? 'bg-[#FEF2F2]/60'
+                      : row.needsLimitReview
+                      ? 'bg-[#FFFBEB]/60'
+                      : 'bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => onOpenDetails(row.raw)}
+                          className="font-extrabold text-sm text-[#183B2B] hover:underline text-left cursor-pointer"
+                        >
+                          {formatTitleCase(row.raw.name)}
+                        </button>
+                        {row.isCancelled && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#C62828] text-white text-[9px] font-extrabold uppercase">
+                            Cancelled
+                          </span>
+                        )}
+                        {row.needsLimitReview && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] text-[9px] font-extrabold">
+                            {row.pauseDaysUsed}/{row.limit} Flag
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-[#525B55] flex-wrap">
+                        <span className="font-mono">+91 {row.cleanMob}</span>
+                        {!row.isCancelled && (
+                          <button
+                            type="button"
+                            onClick={() => onAssignExec(row.raw)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                              row.assignedExec
+                                ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                                : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                            }`}
+                          >
+                            <Truck className="w-2.5 h-2.5 shrink-0" />
+                            <span>{row.assignedExec || 'Unassigned'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 whitespace-nowrap ${
+                        row.isPaid
+                          ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                          : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                      }`}
+                    >
+                      {row.isPaid ? 'PAID' : 'PENDING'}
+                      {row.raw.currentPlan?.paymentAmount
+                        ? ` ₹${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
+                        : ''}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-bold">
+                      {row.planName}
+                    </span>
+                    {row.transitionType !== 'New' && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border ${
+                          row.transitionType === 'Upgrade'
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : row.transitionType === 'Renewal / Re-activation'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : row.transitionType === 'Downgraded'
+                                ? 'bg-orange-50 text-orange-800 border-orange-200'
+                                : 'bg-sky-50 text-sky-800 border-sky-200'
+                        }`}
+                      >
+                        {row.transitionType === 'Upgrade'
+                          ? 'Upgraded'
+                          : row.transitionType === 'Renewal / Re-activation'
+                            ? 'Renewed / Re-activated'
+                            : row.transitionType}
+                      </span>
+                    )}
+                    <span className="font-semibold text-[#1A1F1C]">
+                      {row.startDisplay} → <strong>{row.endDisplay}</strong>
+                    </span>
+                    {row.fullPausedDays > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[10px] font-bold">
+                        +{row.fullPausedDays}d ext
+                      </span>
+                    )}
+                  </div>
+
+                  {row.isCancelled && (
+                    <div className="text-[11px] font-semibold text-[#C62828]">
+                      {cancelRec
+                        ? `${cancelRec.daysCompleted}d done • Refund Rs. ${cancelRec.refundableAmount ?? 0}`
+                        : 'Subscription Cancelled'}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                    {!row.isCancelled && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenPauseModal(row.raw)}
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-[#183B2B] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <PauseCircle className="w-3.5 h-3.5" />
+                        <span>{row.pauseDaysUsed > 0 ? `Pause (${row.pauseDaysUsed})` : 'Pause'}</span>
+                      </button>
+                    )}
+
+                    {!row.isCancelled && (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedJourneyKey(isExpanded ? null : row.rowKey)}
+                        className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                          isExpanded
+                            ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                            : 'bg-[#F7F5F0] text-[#183B2B] border-[#E2DDD2]'
+                        }`}
+                      >
+                        <TrainFront className="w-3.5 h-3.5" />
+                        <span>Journey {row.pauseDaysUsed}/{row.limit}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenDetails(row.raw)}
+                      className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Details</span>
+                    </button>
+
+                    {!row.isCancelled && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmCancelItem(row.raw)}
+                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Ban className="w-3.5 h-3.5" />
+                        <span>Cancel</span>
+                      </button>
+                    )}
+
+                    {onDeleteSubscriber && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteItem(row.raw)}
+                        aria-label={`Delete ${row.raw.name}`}
+                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-white border border-[#E2DDD2] text-red-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ml-auto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {isExpanded && (
+                    <div className="pt-2">
+                      <TrainRouteTimeline
+                        compact
+                        customerName={formatTitleCase(row.raw.name)}
+                        planName={row.planName}
+                        startDateInput={row.startDisplay}
+                        originalEndDateInput={row.origEndDisplay}
+                        currentEndDateInput={row.endDisplay}
+                        pauseState={row.pState}
+                        pastPlans={(row.raw.previousPlans || []).map((p: any) => ({
+                          planName: p.name || 'Plan',
+                          startDateDisplay: formatDisplayDate(parseDateFlexible(p.startDate)),
+                          endDateDisplay: formatDisplayDate(parseDateFlexible(p.endDate || p.startDate)),
+                        }))}
+                        onUndoPauseDates={async (dates) => {
+                          await onQuickUnpause(row.cleanMob, dates);
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto pb-10">
             <table className="w-full border-collapse text-left table-fixed min-w-[820px]">
               <thead className="sticky top-0 z-10 bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
@@ -719,6 +916,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Pagination Footer */}

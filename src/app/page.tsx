@@ -970,7 +970,7 @@ export default function Home() {
 
         {/* 7. DELIVERY EXECUTIVE DASHBOARD (ISOLATED BY PERMANENT ACCESS CODE) */}
         {activeTab === 'executive' && (
-          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto pt-4 sm:pt-6 pb-20 sm:pb-12">
+          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
             <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
               {authenticatedExecutive ? (
                 <ExecutiveDashboard

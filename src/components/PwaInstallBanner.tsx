@@ -10,6 +10,9 @@ export const PwaInstallBanner: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    // Never prompt to "Install Web App" when running inside Capacitor Android/iOS app
+    if ((window as any).Capacitor?.isNativePlatform?.()) return;
+
     // Register lightweight offline/shell Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -32,7 +35,7 @@ export const PwaInstallBanner: React.FC = () => {
   if (dismissed || !deferredPrompt) return null;
 
   return (
-    <div className="no-print fixed bottom-20 sm:bottom-5 right-4 left-4 sm:left-auto sm:w-[360px] z-40 bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
+    <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
           src="/STUVVY-LOGO.jpeg"

@@ -80,8 +80,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     : (user?.fullName || 'Guest');
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#EAE6DF] shadow-2xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 bg-white border-b border-[#EAE6DF] shadow-2xs pt-[env(safe-area-inset-top)] safe-x">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         
         {/* Brand Logo with authentic Stuvvy horizontal logo asset */}
         <div 

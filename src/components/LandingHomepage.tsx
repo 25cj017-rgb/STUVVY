@@ -241,8 +241,57 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-16 md:pb-0">
+    <div className="min-h-dvh flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
       <SiteHeader activePath="/" />
+
+      {/* NATIVE MOBILE APP QUICK-ACTION BAR (FITS SCREEN CLEANLY ON ANDROID & IOS) */}
+      <div className="md:hidden bg-white border-b border-[#E2DDD2] px-3 py-2.5">
+        <div className="grid grid-cols-4 gap-2">
+          <Link
+            href="/menu"
+            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] active:scale-95 transition-transform"
+          >
+            <Utensils className="w-4 h-4 text-[#183B2B]" />
+            <span className="text-[10px] font-extrabold text-[#183B2B] leading-none">Menu</span>
+          </Link>
+          <Link
+            href="/plans"
+            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] active:scale-95 transition-transform"
+          >
+            <Sparkles className="w-4 h-4 text-[#155E34]" />
+            <span className="text-[10px] font-extrabold text-[#155E34] leading-none">Plans</span>
+          </Link>
+          <Link
+            href="/#meal-pause"
+            onClick={() => {
+              if (!isVerifiedUser) onOpenCustomerLogin();
+            }}
+            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] active:scale-95 transition-transform"
+          >
+            <Calendar className="w-4 h-4 text-[#B45309]" />
+            <span className="text-[10px] font-extrabold text-[#B45309] leading-none">Pause</span>
+          </Link>
+          {isVerifiedUser ? (
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
+              <span className="text-[10px] font-extrabold leading-none truncate max-w-full px-1">Account</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenCustomerLogin}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4 text-[#C69A45]" />
+              <span className="text-[10px] font-extrabold leading-none">Sign In</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       <main className="flex-1">
         {/* ================================================================= */}
@@ -250,8 +299,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E3DAC8]">
           <TamilNaduHorizonBackdrop variant="light" />
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center text-left">
+          <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-14 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center text-left">
             <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 bg-[#EFE8D8] border border-[#C69A45]/40 text-[#183B2B] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide">
                 <MapPin className="w-3.5 h-3.5 text-[#873F2B]" />
@@ -308,8 +357,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             {/* Hero Visual Bento */}
-            <div className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4">
-              <div className="col-span-7 rounded-3xl overflow-hidden border border-[#E3DAC8] bg-white shadow-md aspect-[4/4.3]">
+            <div className="lg:col-span-6 grid grid-cols-12 gap-2.5 sm:gap-4">
+              <div className="col-span-7 rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3DAC8] bg-white shadow-md aspect-[4/3.6] sm:aspect-[4/4.3]">
                 <img
                   src="/dishes/south_thali.jpg"
                   alt="Authentic South Indian home-style meal thali"

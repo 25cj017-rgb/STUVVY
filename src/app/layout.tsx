@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { LoginOverlay } from "@/components/LoginOverlay";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
+import { CapacitorNativeBridge } from "@/components/CapacitorNativeBridge";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Stuvvy",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   openGraph: {
     title: "Stuvvy • Healthy Eating. The Taste of Home.",
@@ -70,8 +71,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans bg-[#F7F5F0] text-[#1A1F1C]">
+    <html lang="en" className={`${inter.variable} min-h-full antialiased`}>
+      <body className="min-h-dvh w-full max-w-full flex flex-col font-sans bg-[#F7F5F0] text-[#1A1F1C]">
+        <CapacitorNativeBridge />
         <AuthProvider>
           {children}
           <LoginOverlay />

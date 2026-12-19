@@ -36,6 +36,7 @@ export const GetAppClient: React.FC = () => {
     else setPlatform('desktop');
 
     if (
+      (window as any).Capacitor?.isNativePlatform?.() ||
       window.matchMedia?.('(display-mode: standalone)').matches ||
       (navigator as any).standalone === true
     ) {

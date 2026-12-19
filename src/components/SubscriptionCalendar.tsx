@@ -479,7 +479,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                   type="button"
                   style={colStartStyle}
                   onClick={() => setInspectedDay(dayItem.dayNumber)}
-                  className={`w-9 h-10 sm:w-11 sm:h-12 mx-auto rounded-2xl flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
+                  className={`w-full max-w-[44px] h-10 sm:h-12 mx-auto rounded-xl sm:rounded-2xl flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
                     isSelected ? 'ring-2 ring-purple-600 scale-105 z-10' : ''
                   } ${
                     dayItem.isDelivered

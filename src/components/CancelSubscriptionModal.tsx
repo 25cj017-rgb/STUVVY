@@ -125,8 +125,8 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-lg overflow-hidden text-left flex flex-col max-h-[88dvh]">
+    <div className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm flex items-center justify-center pt-[max(8px,env(safe-area-inset-top))] pb-[max(8px,env(safe-area-inset-bottom))] px-2.5 sm:p-4">
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-lg overflow-hidden text-left flex flex-col max-h-[calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]">
         {/* TOP HEADER */}
         <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#EAE6DF] bg-[#FAF8F4] flex items-start justify-between gap-3 shrink-0">
           <div>

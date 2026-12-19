@@ -44,7 +44,21 @@ export default function CancellationRefundPolicyPage() {
 
           <section className="space-y-2">
             <h2 className="text-base font-black font-heading text-zinc-950">Refund Eligibility Summary</h2>
-            <div className="overflow-x-auto rounded-2xl border border-[#E2DDD2]">
+            <div className="md:hidden space-y-2.5 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-1">
+                <div className="font-extrabold text-[#183B2B]">Within First 5 Days</div>
+                <div><strong>Subscription Fee:</strong> Pro-rated less delivered meals</div>
+                <div><strong>Tiffin Box Deposit:</strong> Refundable upon box return</div>
+                <div><strong>Settlement:</strong> 5–7 Working Days</div>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#FEF2F2]/60 border border-[#FECACA] space-y-1">
+                <div className="font-extrabold text-[#183B2B]">After 5 Completed Days</div>
+                <div><strong>Subscription Fee:</strong> <span className="font-bold text-[#C62828]">Non-refundable</span></div>
+                <div><strong>Tiffin Box Deposit:</strong> Refundable upon box return</div>
+                <div><strong>Settlement:</strong> 5–7 Working Days</div>
+              </div>
+            </div>
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2DDD2]">
               <table className="w-full text-left border-collapse table-fixed min-w-[540px] text-xs">
                 <thead className="bg-[#F7F5F0] border-b border-[#E2DDD2] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>

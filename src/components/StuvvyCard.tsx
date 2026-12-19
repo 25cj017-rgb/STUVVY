@@ -84,7 +84,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
     <div id="stuvvy-card-section" className="w-full flex flex-col items-center justify-center py-2 select-none">
       {/* 3D PERSPECTIVE CONTAINER (IDENTICAL FIXED HEIGHT ON BOTH SIDES) */}
       <div
-        className="w-full max-w-[440px] h-[276px] sm:h-[292px] relative cursor-pointer"
+        className="w-full max-w-[440px] h-[288px] sm:h-[292px] relative cursor-pointer"
         style={{ perspective: '1400px' }}
         onClick={handleFlip}
         role="button"
@@ -138,7 +138,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                         Kitchen Pass
                       </span>
                     </div>
-                    <p className="text-[9px] sm:text-[10px] text-[#EFE8D8]/90 mt-0.5 leading-tight whitespace-nowrap">
+                    <p className="text-[9px] sm:text-[10px] text-[#EFE8D8]/90 mt-0.5 leading-tight sm:whitespace-nowrap">
                       Sit back and relax, let Stuvvy serve you.
                     </p>
                   </div>

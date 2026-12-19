@@ -1102,7 +1102,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {activeScreen === 'delivery-logs' && (
         <div className="space-y-6">
           {/* TOP SUMMARY CARD */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4 text-left">
               <div>
                 <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
@@ -1154,7 +1154,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           )}
 
           {/* SUBSCRIBED DATES LOGS LIST */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 text-left">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
@@ -1846,7 +1846,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       key={evt.id || eIdx}
                       className="p-3.5 sm:p-4 rounded-2xl border border-[#E3DAC8] bg-white hover:bg-zinc-50/60 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
                     >
-                      <div className="space-y-1 min-w-[200px]">
+                      <div className="space-y-1 min-w-0 md:min-w-[200px]">
                         <div className="flex items-center gap-2">
                           <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EFE8D8] text-[#183B2B]'
                             }`}>
@@ -1871,7 +1871,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </div>
                       </div>
 
-                      <div className="min-w-[170px] space-y-0.5">
+                      <div className="min-w-0 md:min-w-[170px] space-y-0.5">
                         <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
                           Action Performed By
                         </div>
@@ -1881,7 +1881,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </div>
                       </div>
 
-                      <div className="min-w-[190px] space-y-0.5">
+                      <div className="min-w-0 md:min-w-[190px] space-y-0.5">
                         <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
                           Validity Adjustment
                         </div>

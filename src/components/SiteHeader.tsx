@@ -66,8 +66,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   );
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2DDD2]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2DDD2] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
           <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#C69A45]/60 bg-white shrink-0">
@@ -245,7 +245,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
       {/* Mobile Dropdown Links */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E2DDD2] bg-white px-4 py-3 space-y-1.5">
+        <div className="lg:hidden border-t border-[#E2DDD2] bg-white px-4 py-3 space-y-1.5 max-h-[calc(100dvh-60px-env(safe-area-inset-top))] overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom))]">
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (

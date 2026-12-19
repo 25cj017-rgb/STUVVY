@@ -28,6 +28,12 @@
   --text-secondary: #525B55;
   --border-hairline: #E2DDD2;
 
+  /* Cross-device Safe Area Insets (iOS Notch/Dynamic Island & Android Cutouts/Nav) */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
   /* 8px Spacing Scale & Radius/Shadow Tokens */
   --space-1: 8px;
   --space-2: 16px;
@@ -59,13 +65,17 @@
 
 html {
   overflow-x: clip;
+  max-width: 100%;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
   scroll-behavior: smooth;
 }
 
 body {
   overflow-x: clip;
+  max-width: 100%;
+  min-height: 100dvh;
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -74,6 +84,31 @@ body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent iOS Safari / Capacitor WKWebView viewport auto-zoom on form focus */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Respect safe-area side gutters in landscape on notched iPhones & Android phones */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+html.capacitor-native .hide-in-native-app {
+  display: none !important;
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {

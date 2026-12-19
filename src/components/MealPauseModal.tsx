@@ -543,8 +543,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-2xl overflow-hidden text-left flex flex-col max-h-[88dvh] relative">
+    <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center pt-[max(8px,env(safe-area-inset-top))] pb-[max(8px,env(safe-area-inset-bottom))] px-2 sm:p-4">
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-2xl overflow-hidden text-left flex flex-col max-h-[calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] relative">
 
         {/* 1. TOP HEADER */}
         <div className="p-4 sm:p-5 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-4 shrink-0">
@@ -769,8 +769,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-black uppercase text-zinc-400">
-              <span className="text-red-500">Sun (Lunch)</span>
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[10px] sm:text-[11px] font-black uppercase text-zinc-400">
+              <span className="text-red-500">Sun<span className="hidden sm:inline"> (Lunch)</span></span>
               <span>Mon</span>
               <span>Tue</span>
               <span>Wed</span>
@@ -779,10 +779,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               <span>Sat</span>
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {calendarDays.map((cell, idx) => {
                 if (cell.dayNum === 0) {
-                  return <div key={`empty-${idx}`} className="h-14 sm:h-16 rounded-xl" />;
+                  return <div key={`empty-${idx}`} className="h-12 sm:h-16 rounded-xl" />;
                 }
 
                 const hasPendingPause = cell.pendingPauseMeals.length > 0;
@@ -818,7 +818,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     type="button"
                     disabled={!cell.isSelectable && cell.alreadyPausedMeals.length === 0}
                     onClick={() => openMealPickerForDate(cell.dateStr)}
-                    className={`h-14 sm:h-16 rounded-xl p-1 sm:p-1.5 flex flex-col justify-between transition-all relative text-left select-none ${bgClasses}`}
+                    className={`h-12 sm:h-16 rounded-xl p-1 sm:p-1.5 flex flex-col justify-between transition-all relative text-left select-none min-w-0 ${bgClasses}`}
                   >
                     <div className="flex items-center justify-between w-full gap-0.5">
                       <span className={`text-xs sm:text-sm font-bold ${cell.isSunday && !hasPendingPause && !hasPendingResume ? 'text-red-600' : ''}`}>
@@ -1234,8 +1234,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         {/* FOCUSED MEAL SELECTION POPUP ("Which meal would you like to pause?")  */}
         {/* ===================================================================== */}
         {pickerDate && (
-          <div className="absolute inset-0 z-[95] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+          <div className="absolute inset-0 z-[95] bg-black/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+            <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-md max-h-[85dvh] overflow-hidden flex flex-col">
               <div className="px-5 py-4 border-b border-[#EAE6DF] bg-[#FAF8F4] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -1263,7 +1263,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 </button>
               </div>
 
-              <div className="p-5 space-y-4 overflow-y-auto max-h-[60vh]">
+              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
                 {pickerIsSunday && (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-950">
                     Stuvvy prepares and delivers <strong>ONLY Lunch on Sundays</strong>. Breakfast and Dinner are not scheduled on Sundays.

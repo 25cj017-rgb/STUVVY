@@ -40,7 +40,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full justify-between bg-[#183B2B] text-white relative overflow-hidden">
+    <div className="flex flex-col h-full justify-between bg-[#183B2B] text-white relative overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       {/* Subtle botanical leaf accent pattern at bottom */}
       <svg
         viewBox="0 0 220 180"
@@ -158,9 +158,9 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F3E9] text-[#252820]">
+    <div className="min-h-dvh w-full bg-[#F7F3E9] text-[#252820]">
       {/* DESKTOP FIXED FULL-HEIGHT FOREST-GREEN SIDEBAR */}
-      <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 xl:w-64 h-screen shadow-md z-40">
+      <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 xl:w-64 h-dvh shadow-md z-40">
         {renderSidebarContent(false)}
       </aside>
 
@@ -178,10 +178,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       )}
 
       {/* RIGHT CONTENT CANVAS OFFSET BY FIXED SIDEBAR WIDTH */}
-      <div className="min-h-screen w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F7F3E9]">
+      <div className="min-h-dvh w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F7F3E9]">
         {/* CLEAN TOP BAR (MOBILE-SAFE 2-ROW STACK SO TITLE NEVER OVERLAPS ACTIONS) */}
         {(headerTitle || topRightActions) && (
-          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-3.5 sm:px-6 lg:px-8 py-3">
+          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-3 sm:px-6 lg:px-8 pt-[calc(10px+env(safe-area-inset-top))] pb-3 lg:py-3 pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]">
             <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0 w-full lg:w-auto">
                 <button
@@ -216,12 +216,12 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
         )}
 
         {/* PAGE CONTENT */}
-        <div className="flex-1 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-8">
+        <div className="flex-1 px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-8">
           <div className="max-w-7xl mx-auto">{children}</div>
         </div>
 
-        {/* CONSISTENT FOOTER INSIDE APP CANVAS (WITH EXTRA BOTTOM PADDING ON MOBILE FOR FIXED BOTTOM NAV) */}
-        <div className="pb-16 md:pb-0">
+        {/* CONSISTENT FOOTER INSIDE APP CANVAS (WITH EXTRA BOTTOM PADDING ON MOBILE FOR FIXED BOTTOM NAV + SAFE AREA) */}
+        <div className="pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
           <SiteFooter compact />
         </div>
       </div>
