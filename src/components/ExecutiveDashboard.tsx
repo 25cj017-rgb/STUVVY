@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Truck,
   Phone,
@@ -24,6 +24,8 @@ import {
   EyeOff,
   FileText,
   X,
+  Navigation,
+  Radio,
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
 import { isSundayDate } from '@/utils/mealScheduleUtils';
@@ -213,6 +215,21 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [issueReason, setIssueReason] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
+  // Live GPS location sharing state
+  const [isSharingLocation, setIsSharingLocation] = useState(false);
+  const [gpsStarting, setGpsStarting] = useState(false);
+  const [lastPingAt, setLastPingAt] = useState<string | null>(null);
+  const [gpsError, setGpsError] = useState('');
+  const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number; accuracy?: number } | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+  const wakeLockRef = useRef<any>(null);
+  const lastSentAtRef = useRef<number>(0);
+  const activeMealTabRef = useRef<'Breakfast' | 'Lunch' | 'Dinner'>(activeMealTab);
+
+  useEffect(() => {
+    activeMealTabRef.current = activeMealTab;
+  }, [activeMealTab]);
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3200);
@@ -258,6 +275,149 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
     fetchDashboard();
   }, [selectedDate]);
+
+  const sendLocationPing = async (lat: number, lng: number, accuracy?: number, speed?: number | null) => {
+    try {
+      const res = await fetch('/api/executive/location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lat,
+          lng,
+          accuracy,
+          speed,
+          mealSession: activeMealTabRef.current,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setLastPingAt(data.location?.updatedAt || new Date().toISOString());
+        setGpsError('');
+      }
+    } catch {
+      // Silent retry on next watchPosition tick
+    }
+  };
+
+  const stopLocationSharing = async (notifyServer = true) => {
+    if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    if (wakeLockRef.current) {
+      try {
+        await wakeLockRef.current.release();
+      } catch {
+        // Ignore wake lock release errors
+      }
+      wakeLockRef.current = null;
+    }
+    setIsSharingLocation(false);
+    setGpsStarting(false);
+
+    if (notifyServer) {
+      try {
+        await fetch('/api/executive/location', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'stop', mealSession: activeMealTabRef.current }),
+        });
+        showToast('Live GPS sharing stopped.');
+      } catch {
+        // Ignore network errors on stop
+      }
+    }
+  };
+
+  const startLocationSharing = async () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('GPS location is not supported in this browser.');
+      return;
+    }
+
+    setGpsStarting(true);
+    setGpsError('');
+
+    if (watchIdRef.current !== null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+
+    try {
+      const navAny = navigator as any;
+      if (navAny.wakeLock?.request) {
+        wakeLockRef.current = await navAny.wakeLock.request('screen');
+      }
+    } catch {
+      // Optional on iOS / restricted browsers
+    }
+
+    lastSentAtRef.current = 0;
+
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy, speed } = pos.coords;
+        setGpsCoords({ lat: latitude, lng: longitude, accuracy: accuracy ? Math.round(accuracy) : undefined });
+        setIsSharingLocation(true);
+        setGpsStarting(false);
+        setGpsError('');
+
+        const now = Date.now();
+        if (now - lastSentAtRef.current >= 12000) {
+          lastSentAtRef.current = now;
+          sendLocationPing(latitude, longitude, accuracy, speed);
+        }
+      },
+      (err) => {
+        setGpsStarting(false);
+        if (err.code === 1) {
+          setGpsError('Location permission denied. Enable browser location access or use Traccar app.');
+          stopLocationSharing(false);
+        } else if (err.code === 2) {
+          setGpsError('GPS signal unavailable right now. Move outdoors and retry.');
+        } else {
+          setGpsError('GPS timeout — retrying automatically.');
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 5000,
+      }
+    );
+  };
+
+  useEffect(() => {
+    fetch('/api/executive/location', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.location) {
+          setLastPingAt(data.location.updatedAt);
+          setGpsCoords({
+            lat: data.location.lat,
+            lng: data.location.lng,
+            accuracy: data.location.accuracy,
+          });
+          if (data.freshness === 'live' && data.location.isSharing) {
+            setIsSharingLocation(true);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      }
+      if (wakeLockRef.current) {
+        wakeLockRef.current.release?.().catch(() => {});
+      }
+    };
+  }, []);
 
   const mealCounts = useMemo(
     () => ({
@@ -356,6 +516,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   };
 
   const handleLogoutClick = async () => {
+    if (isSharingLocation || watchIdRef.current !== null) {
+      await stopLocationSharing(true).catch(() => {});
+    }
     await fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => {});
     onLogout();
   };
@@ -486,6 +649,99 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 className="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs px-3 py-2 rounded-xl cursor-pointer"
               >
                 Half Day
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* LIVE GPS SHARING BAR FOR CUSTOMERS & ADMIN */}
+        <div
+          className={`rounded-2xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+            isSharingLocation
+              ? 'bg-emerald-50/70 border-emerald-200'
+              : 'bg-[#FAF9F6] border-[#EAE6DF]'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                isSharingLocation
+                  ? 'bg-emerald-600 text-white border-emerald-700'
+                  : 'bg-white text-zinc-700 border-[#EAE6DF]'
+              }`}
+            >
+              {isSharingLocation ? (
+                <Radio className="w-4 h-4 animate-pulse" />
+              ) : (
+                <Navigation className="w-4 h-4" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-black text-zinc-900 flex items-center gap-2 flex-wrap">
+                <span>Live GPS Delivery Tracking</span>
+                {isSharingLocation ? (
+                  <span className="text-[10px] font-black uppercase bg-emerald-600 text-white px-2 py-0.5 rounded-full">
+                    Sharing Live
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-black uppercase bg-zinc-200 text-zinc-700 px-2 py-0.5 rounded-full">
+                    Offline
+                  </span>
+                )}
+              </div>
+              <div className="text-[11px] font-semibold text-zinc-600 break-words mt-0.5">
+                {gpsError ? (
+                  <span className="text-red-700 font-bold">{gpsError}</span>
+                ) : isSharingLocation && gpsCoords ? (
+                  <span>
+                    Pin active ({gpsCoords.lat.toFixed(4)}, {gpsCoords.lng.toFixed(4)}
+                    {gpsCoords.accuracy ? ` • ±${gpsCoords.accuracy}m` : ''})
+                    {lastPingAt
+                      ? ` • Updated ${new Date(lastPingAt).toLocaleTimeString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}`
+                      : ''}
+                  </span>
+                ) : (
+                  <span>
+                    Turn on while out for delivery so customers &amp; Kitchen Admin can track your live route.
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {isSharingLocation ? (
+              <>
+                {gpsCoords && (
+                  <button
+                    type="button"
+                    onClick={() => sendLocationPing(gpsCoords.lat, gpsCoords.lng, gpsCoords.accuracy)}
+                    className="bg-white hover:bg-zinc-50 text-zinc-800 border border-emerald-200 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Ping</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => stopLocationSharing(true)}
+                  className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-2 rounded-xl cursor-pointer"
+                >
+                  Stop GPS
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={gpsStarting}
+                onClick={startLocationSharing}
+                className="bg-[#183B2B] hover:bg-[#102A1E] disabled:opacity-60 text-white font-black text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer w-full sm:w-auto justify-center"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>{gpsStarting ? 'Locating GPS...' : 'Start Live GPS'}</span>
               </button>
             )}
           </div>

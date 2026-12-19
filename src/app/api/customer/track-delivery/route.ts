@@ -1,0 +1,182 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession';
+import { getSavedExecStore, resolveAssignedExecutiveForDelivery } from '@/lib/deliveryExecutiveStorage';
+import {
+  getLiveLocationsStore,
+  getLocationFreshness,
+  resolveCoimbatoreZoneCoord,
+  computeDistanceKm,
+  estimateRiderEtaMinutes,
+} from '@/lib/liveLocationStorage';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { getSavedLogs } from '@/lib/deliveryStorage';
+import { getSavedPauseStore } from '@/lib/pauseStorage';
+import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
+import { getTodayIstDate } from '@/lib/attendanceStorage';
+import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
+import { isMealPausedOnDate, getScheduledMealsForDate, MealSession } from '@/utils/mealScheduleUtils';
+import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+function getCurrentIstMealSession(): MealSession {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value || '12');
+  if (hour < 11) return 'Breakfast';
+  if (hour < 16) return 'Lunch';
+  return 'Dinner';
+}
+
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const session = getSessionFromRequest(request);
+
+  const mobileParam = normalizeIndianMobile(searchParams.get('mobile') || session?.mobile || '');
+  const nameParam = (searchParams.get('name') || session?.fullName || '').trim();
+
+  if (!mobileParam) {
+    return NextResponse.json(
+      { success: false, error: 'Customer session or mobile number required' },
+      { status: 401 }
+    );
+  }
+
+  const todayStr = getTodayIstDate();
+  const [customerData, execStore, locStore, logs, pauseStore, cancelStore] = await Promise.all([
+    fetchCustomersFromSource(),
+    getSavedExecStore(),
+    getLiveLocationsStore(),
+    getSavedLogs(),
+    getSavedPauseStore(),
+    getMergedCancellationStore(),
+  ]);
+
+  const matchedCustomer = (customerData.customers || []).find((c) => {
+    const cleanMob = normalizeIndianMobile(c.mobileNo);
+    if (cleanMob !== mobileParam) return false;
+    if (nameParam) return areCustomerNamesMatching(c.name, nameParam);
+    return true;
+  });
+
+  if (!session && !matchedCustomer) {
+    return NextResponse.json({ success: false, error: 'Unauthorized customer lookup' }, { status: 401 });
+  }
+
+  const effectiveName = matchedCustomer?.name || nameParam || 'Subscriber';
+  const customerKey = makeCustomerKey(effectiveName, mobileParam);
+
+  const activeCancel = findActiveCancellationForCustomer(
+    cancelStore.records,
+    effectiveName,
+    mobileParam
+  );
+  const isCancelled =
+    activeCancel?.status === 'cancelled' || isCancelledOrderStatus(matchedCustomer?.orderStatus);
+
+  const currentSession = getCurrentIstMealSession();
+  const scheduledToday = getScheduledMealsForDate(todayStr, matchedCustomer?.requestedMeals);
+  const activeMealForNow: MealSession = scheduledToday.includes(currentSession)
+    ? currentSession
+    : scheduledToday[0] || 'Lunch';
+
+  const pauseState = pauseStore.customers[mobileParam];
+  const isPausedNow = isMealPausedOnDate(
+    pauseState,
+    todayStr,
+    activeMealForNow,
+    matchedCustomer?.requestedMeals
+  );
+
+  // Resolve ONLY this customer's assigned delivery executive
+  const assignment = resolveAssignedExecutiveForDelivery(
+    execStore,
+    customerKey,
+    todayStr,
+    activeMealForNow
+  );
+
+  const todayLog = logs.find(
+    (l) =>
+      l.date === todayStr &&
+      normalizeIndianMobile(l.customerMobile) === mobileParam &&
+      l.mealSession === activeMealForNow
+  );
+
+  const zoneCoord = resolveCoimbatoreZoneCoord(
+    matchedCustomer?.address,
+    matchedCustomer?.locality
+  );
+
+  if (!assignment.executive || isCancelled) {
+    return NextResponse.json({
+      success: true,
+      date: todayStr,
+      mealSession: activeMealForNow,
+      deliveryStatus: isCancelled ? 'cancelled' : isPausedNow ? 'paused' : todayLog?.status || 'preparing',
+      isCancelled,
+      isPaused: isPausedNow,
+      executive: null,
+      destinationZone: zoneCoord,
+      trackingAvailable: false,
+      message: isCancelled
+        ? 'Subscription is cancelled. No active delivery dispatch.'
+        : 'Delivery executive will appear here once assigned to your route.',
+    });
+  }
+
+  const exec = assignment.executive;
+  const liveLoc = locStore.locations[exec.id] || null;
+  const freshness = getLocationFreshness(liveLoc?.updatedAt, liveLoc?.isSharing);
+
+  const canShareCoords = Boolean(
+    liveLoc && liveLoc.isSharing && freshness !== 'offline' && !isPausedNow && !isCancelled
+  );
+
+  const distanceKm =
+    canShareCoords && liveLoc
+      ? computeDistanceKm(liveLoc.lat, liveLoc.lng, zoneCoord.lat, zoneCoord.lng)
+      : null;
+  const etaMinutes = distanceKm !== null ? estimateRiderEtaMinutes(distanceKm) : null;
+
+  return NextResponse.json(
+    {
+      success: true,
+      date: todayStr,
+      mealSession: activeMealForNow,
+      deliveryStatus: isPausedNow ? 'paused' : todayLog?.status || 'pending',
+      isCancelled: false,
+      isPaused: isPausedNow,
+      executive: {
+        id: exec.id,
+        name: exec.name,
+        mobile: exec.mobile,
+        areas: exec.areas,
+        isOverride: assignment.isOverride,
+      },
+      destinationZone: zoneCoord,
+      trackingAvailable: canShareCoords,
+      freshness,
+      distanceKm,
+      etaMinutes,
+      riderLocation: canShareCoords && liveLoc
+        ? {
+            lat: liveLoc.lat,
+            lng: liveLoc.lng,
+            updatedAt: liveLoc.updatedAt,
+            mealSession: liveLoc.mealSession,
+            speed: liveLoc.speed,
+          }
+        : null,
+    },
+    {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+      },
+    }
+  );
+}

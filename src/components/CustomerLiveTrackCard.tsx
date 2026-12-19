@@ -1,0 +1,268 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  MapPin,
+  Navigation,
+  Phone,
+  RefreshCw,
+  Clock,
+  CheckCircle2,
+  Radio,
+  Truck,
+  ExternalLink,
+} from 'lucide-react';
+import { LiveTrackingMap, MapPinItem } from './LiveTrackingMap';
+
+interface TrackDeliveryResponse {
+  success: boolean;
+  date?: string;
+  mealSession?: 'Breakfast' | 'Lunch' | 'Dinner';
+  deliveryStatus?: string;
+  isCancelled?: boolean;
+  isPaused?: boolean;
+  executive?: {
+    id: string;
+    name: string;
+    mobile: string;
+    areas: string[];
+    isOverride: boolean;
+  } | null;
+  destinationZone?: {
+    lat: number;
+    lng: number;
+    label: string;
+  };
+  trackingAvailable?: boolean;
+  freshness?: 'live' | 'recent' | 'offline';
+  distanceKm?: number | null;
+  etaMinutes?: number | null;
+  riderLocation?: {
+    lat: number;
+    lng: number;
+    updatedAt: string;
+    mealSession?: string;
+    speed?: number | null;
+  } | null;
+  message?: string;
+}
+
+interface CustomerLiveTrackCardProps {
+  customerName: string;
+  customerMobile: string;
+}
+
+function formatUpdatedAgo(iso?: string): string {
+  if (!iso) return '';
+  const secs = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  if (secs < 60) return `${secs}s ago`;
+  return `${Math.round(secs / 60)}m ago`;
+}
+
+export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
+  customerName,
+  customerMobile,
+}) => {
+  const [data, setData] = useState<TrackDeliveryResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
+
+  const fetchTracking = async (silent = false) => {
+    if (!cleanMob) {
+      setLoading(false);
+      return;
+    }
+    if (!silent) setRefreshing(true);
+    try {
+      const qs = new URLSearchParams({ mobile: cleanMob, name: customerName || '' });
+      const res = await fetch(`/api/customer/track-delivery?${qs.toString()}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (json?.success) {
+        setData(json);
+      }
+    } catch {
+      // ignore silent polling failures
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTracking(false);
+    const interval = setInterval(() => fetchTracking(true), 15000);
+    return () => clearInterval(interval);
+  }, [cleanMob, customerName]);
+
+  const mapPins: MapPinItem[] = useMemo(() => {
+    if (!data) return [];
+    const list: MapPinItem[] = [];
+    if (data.trackingAvailable && data.riderLocation && data.executive) {
+      list.push({
+        id: data.executive.id,
+        label: data.executive.name,
+        sublabel: `Your Delivery Executive • Updated ${formatUpdatedAgo(data.riderLocation.updatedAt)}`,
+        lat: data.riderLocation.lat,
+        lng: data.riderLocation.lng,
+        kind: 'executive',
+        isLive: data.freshness === 'live',
+      });
+    }
+    if (data.destinationZone) {
+      list.push({
+        id: 'customer-zone',
+        label: data.destinationZone.label || 'Your Delivery Area',
+        sublabel: 'Delivery Destination Area',
+        lat: data.destinationZone.lat,
+        lng: data.destinationZone.lng,
+        kind: 'customer',
+      });
+    }
+    return list;
+  }, [data]);
+
+  if (loading && !data) {
+    return (
+      <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 text-xs font-bold text-[#6B726C]">
+        Checking live delivery status...
+      </div>
+    );
+  }
+
+  if (!data || data.isCancelled) return null;
+
+  const statusRaw = (data.deliveryStatus || 'pending').toLowerCase();
+  const statusLabel = data.isPaused
+    ? `${data.mealSession} Paused`
+    : statusRaw === 'delivered'
+    ? 'Delivered'
+    : statusRaw === 'out_for_delivery'
+    ? 'Out for Delivery'
+    : 'Preparing / Scheduled';
+
+  const statusTone = data.isPaused
+    ? 'bg-amber-50 text-amber-900 border-amber-200'
+    : statusRaw === 'delivered'
+    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+    : statusRaw === 'out_for_delivery'
+    ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+    : 'bg-[#FAF8F4] text-[#183B2B] border-[#E2DDD2]';
+
+  return (
+    <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 text-left">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE4] pb-3.5">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#183B2B] text-[#C69A45]">
+              <Truck className="w-3 h-3" />
+              <span>Live Delivery Tracking</span>
+            </span>
+            <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${statusTone}`}>
+              {data.mealSession} • {statusLabel}
+            </span>
+          </div>
+          <h3 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+            {data.executive
+              ? `Executive: ${data.executive.name}`
+              : 'Delivery Route Assignment'}
+          </h3>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          {data.executive?.mobile && (
+            <a
+              href={`tel:+91${data.executive.mobile}`}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call Rider</span>
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => fetchTracking(false)}
+            disabled={refreshing}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {data.trackingAvailable && data.riderLocation && data.executive ? (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div className="p-3 rounded-xl bg-[#EAF7EE] border border-[#C9E7D2]">
+              <span className="text-[10px] font-bold uppercase text-[#1A5D30] flex items-center gap-1">
+                <Radio className="w-3 h-3 text-[#1E8E3E]" /> Live Signal
+              </span>
+              <span className="font-black text-[#102A18] mt-0.5 block">
+                Updated {formatUpdatedAgo(data.riderLocation.updatedAt)}
+              </span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2]">
+              <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center gap-1">
+                <Navigation className="w-3 h-3 text-[#183B2B]" /> Distance to Zone
+              </span>
+              <span className="font-black text-[#183B2B] mt-0.5 block">
+                {data.distanceKm !== null && data.distanceKm !== undefined ? `~${data.distanceKm} km away` : 'On Route'}
+              </span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] col-span-2 sm:col-span-1">
+              <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center gap-1">
+                <Clock className="w-3 h-3 text-[#EA7317]" /> Estimated Arrival
+              </span>
+              <span className="font-black text-[#183B2B] mt-0.5 block">
+                {data.etaMinutes ? `~${data.etaMinutes} mins` : 'Arriving soon'}
+              </span>
+            </div>
+          </div>
+
+          <LiveTrackingMap
+            pins={mapPins}
+            drawRouteLine
+            heightClassName="h-56 sm:h-72"
+          />
+
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#6B726C]">
+            <span className="inline-flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#1E8E3E]" />
+              <span>Only your assigned rider&apos;s live pin is shown (Free OpenStreetMap).</span>
+            </span>
+            <a
+              href={`https://www.google.com/maps?q=${data.riderLocation.lat},${data.riderLocation.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#183B2B] hover:underline inline-flex items-center gap-1"
+            >
+              <MapPin className="w-3 h-3 text-[#EA7317]" />
+              <span>View Pin in Google Maps</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2.5">
+          <MapPin className="w-4 h-4 text-[#C69A45] shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <div className="font-extrabold text-[#183B2B]">
+              {data.executive
+                ? `${data.executive.name} is assigned to your ${data.destinationZone?.label || 'Coimbatore'} route`
+                : 'Awaiting Executive Assignment'}
+            </div>
+            <p className="text-[11px] leading-relaxed">
+              {data.isPaused
+                ? `Your ${data.mealSession} meal is currently paused for today.`
+                : 'Live map coordinates appear automatically here as soon as your delivery executive starts live GPS sharing during meal delivery.'}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

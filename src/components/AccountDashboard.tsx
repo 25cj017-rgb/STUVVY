@@ -10,6 +10,7 @@ import { StuvvyStarRewards } from './StuvvyStarRewards';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
+import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
@@ -987,12 +988,19 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
                 <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Contact & Helpline</div>
-                  <div className="text-[11px] text-[#6B726C] truncate">Kitchen & Corporate Teams</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">Kitchen &amp; Management Desk</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
             </button>
           </div>
+
+          {!isGuestUser && !isSubscriptionCancelled && (
+            <CustomerLiveTrackCard
+              customerName={currentUser.fullName}
+              customerMobile={currentUser.mobileNumber}
+            />
+          )}
         </div>
       )}
 
