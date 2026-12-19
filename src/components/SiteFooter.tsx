@@ -58,7 +58,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
               </li>
               <li>
                 <Link href="/plans" className="hover:text-white hover:underline transition-colors">
-                  Plans &amp; Pricing
+                  Meal Plans
                 </Link>
               </li>
               <li>
@@ -92,12 +92,12 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           {/* 3. HELP & POLICIES */}
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-[11px] font-black uppercase tracking-wider text-[#F8C25C]">
-              Help &amp; Policies
+              Support Policies
             </h3>
             <ul className="space-y-2 text-xs font-semibold text-[#DCEEE1]">
               <li>
                 <Link href="/help-and-support" className="hover:text-white hover:underline transition-colors">
-                  Help &amp; Support
+                  Customer Care
                 </Link>
               </li>
               <li>
@@ -112,17 +112,17 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
               </li>
               <li>
                 <Link href="/terms-and-conditions" className="hover:text-white hover:underline transition-colors">
-                  Terms &amp; Conditions
+                  Terms of Service
                 </Link>
               </li>
               <li>
                 <Link href="/cancellation-and-refund-policy" className="hover:text-white hover:underline transition-colors">
-                  Cancellation &amp; Refund
+                  Refund Policy
                 </Link>
               </li>
               <li>
                 <Link href="/shipping-and-delivery-policy" className="hover:text-white hover:underline transition-colors">
-                  Shipping &amp; Delivery
+                  Delivery Policy
                 </Link>
               </li>
             </ul>

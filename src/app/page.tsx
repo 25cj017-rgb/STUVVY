@@ -509,7 +509,7 @@ export default function Home() {
                         Stuvvy Operations
                       </h2>
                       <p className="text-[11px] text-zinc-500 font-medium mt-0.5">
-                        Authorized Kitchen &amp; Delivery Staff Sign In
+                        Authorized Operations Portal Sign In
                       </p>
                     </div>
 
@@ -644,7 +644,7 @@ export default function Home() {
               { id: 'plans', label: 'Subscription Plans', icon: <Sparkles className="w-4 h-4" /> },
               { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
               { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
-              { id: 'meal-pause', label: 'Plan & Meal Pause', icon: <PauseCircle className="w-4 h-4" /> },
+              { id: 'meal-pause', label: 'Meal Scheduler', icon: <PauseCircle className="w-4 h-4" /> },
               { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
               { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
               { id: 'about-us', label: 'About Us', icon: <Building2 className="w-4 h-4" /> },

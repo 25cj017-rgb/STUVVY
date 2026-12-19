@@ -277,13 +277,13 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                Attendance &amp; Live GPS
+                Fleet Telemetry
               </span>
               <span className="text-xs font-bold text-zinc-500">Live Shift Logs &amp; OpenStreetMap • IST</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
               <UserCheck className="w-6 h-6 text-[#134E26]" />
-              <span>Delivery Attendance &amp; Live Tracking</span>
+              <span>Attendance Monitor</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
               Monitor live Coimbatore rider GPS pins, daily check-ins, check-outs, half-days, and persistent attendance logs in one place.
@@ -383,7 +383,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           {[
             { id: 'both', label: 'All Together (GPS + Attendance)' },
             { id: 'live', label: 'Live GPS Map Only' },
-            { id: 'attendance', label: 'Attendance & Logs Only' },
+            { id: 'attendance', label: 'Attendance Ledger' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -837,10 +837,10 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <th className="py-3 px-3.5 w-[118px]">Date</th>
                       <th className="py-3 px-3.5 w-[205px]">Executive</th>
-                      <th className="py-3 px-3.5 w-[195px]">Status &amp; Source</th>
+                      <th className="py-3 px-3.5 w-[195px]">Attendance Status</th>
                       <th className="py-3 px-3 w-[95px]">Check In</th>
                       <th className="py-3 px-3 w-[95px]">Check Out</th>
-                      <th className="py-3 px-3.5 w-[165px]">Shift &amp; Area</th>
+                      <th className="py-3 px-3.5 w-[165px]">Assigned Route</th>
                       <th className="py-3 px-3.5 w-[125px] text-right">Actions</th>
                     </tr>
                   </thead>
@@ -1064,7 +1064,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                   <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <th className="py-2.5 px-3.5 w-[115px]">Action</th>
                     <th className="py-2.5 px-3.5 w-[170px]">Executive</th>
-                    <th className="py-2.5 px-3.5 w-[180px]">Date &amp; Time</th>
+                    <th className="py-2.5 px-3.5 w-[180px]">Timestamp</th>
                     <th className="py-2.5 px-3.5 w-[95px]">Shift</th>
                     <th className="py-2.5 px-3.5 w-[125px]">Source</th>
                     <th className="py-2.5 px-3.5">Notes</th>

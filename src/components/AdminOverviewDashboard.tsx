@@ -1187,7 +1187,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-[#C69A45]" />
-                <span>Subscriber Referrals &amp; Channels</span>
+                <span>Acquisition Channels</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
                 Acquisition &amp; revenue attribution from customer onboarding

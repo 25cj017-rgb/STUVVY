@@ -5,7 +5,7 @@ import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { Phone, Mail, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Help & Support • STUVVY',
+  title: 'Customer Care • STUVVY',
   description: 'Customer support channels for Stuvvy orders, meal pauses, deliveries, and corporate enquiries.',
 };
 
@@ -18,7 +18,7 @@ export default function HelpAndSupportPage() {
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Customer Support</span>
           </div>
-          <h1 className="text-3xl font-black font-heading text-zinc-950">Help &amp; Support</h1>
+          <h1 className="text-3xl font-black font-heading text-zinc-950">Customer Care</h1>
           <p className="text-sm text-zinc-600 font-medium">
             Need help with your meal delivery, meal-wise pause calendar, subscription plan, or business enquiry? Choose the right team below.
           </p>

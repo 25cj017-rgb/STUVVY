@@ -26,8 +26,8 @@ export const STUVVY_CORPORATE = {
   ],
   departments: {
     corporate: {
-      title: 'Management & Partnerships',
-      department: 'Partnerships & Growth Enquiries',
+      title: 'Corporate Enquiries',
+      department: 'Corporate Growth Enquiries',
       phoneDisplay: '+91 8438714796',
       phoneHref: 'tel:+918438714796',
       email: 'stuvvy.in@gmail.com',
@@ -42,8 +42,8 @@ export const STUVVY_CORPORATE = {
       ],
     },
     kitchen: {
-      title: 'Kitchen & Orders Team',
-      department: 'Customer Support, Kitchen & Orders',
+      title: 'Kitchen Support Team',
+      department: 'Order Support Concierge',
       phoneDisplay: '+91 9344795832',
       phoneHref: 'tel:+919344795832',
       whatsappHref: 'https://wa.me/919344795832',

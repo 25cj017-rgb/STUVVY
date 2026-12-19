@@ -42,7 +42,7 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
       },
       {
-        name: 'Plans & Pricing',
+        name: 'Meal Plans',
         short_name: 'Plans',
         url: '/plans',
         icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],

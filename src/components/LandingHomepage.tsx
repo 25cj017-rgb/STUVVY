@@ -190,7 +190,7 @@ const FOOD_CATEGORIES = [
     image: '/dishes/ven_pongal.jpg',
   },
   {
-    title: 'Poriyal & Vegetable Sides',
+    title: 'Seasonal Poriyal Sides',
     desc: 'Fresh daily seasonal vegetables lightly tempered with traditional spices.',
     image: '/dishes/rava_upma.jpg',
   },
@@ -210,7 +210,7 @@ const FOOD_CATEGORIES = [
     image: '/dishes/filter_coffee.jpg',
   },
   {
-    title: 'Fruit & Snack Sides',
+    title: 'Fresh Fruit Bowls',
     desc: 'Balanced homely accompaniments to support healthy everyday living.',
     image: '/dishes/medu_vada.jpg',
   },

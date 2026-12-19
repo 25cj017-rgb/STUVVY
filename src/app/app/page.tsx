@@ -5,7 +5,7 @@ import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { GetAppClient } from '@/components/GetAppClient';
 
 export const metadata: Metadata = {
-  title: 'Get the Stuvvy App (Android & iOS) • Stuvvy',
+  title: 'Stuvvy Mobile App • Stuvvy',
   description:
     'Install the Stuvvy mobile app on Android or iPhone to track live meal deliveries, manage meal-wise pauses, and receive delivery notifications.',
 };

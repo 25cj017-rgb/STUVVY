@@ -1014,7 +1014,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Package className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Delivery Logs &amp; Live Tracking</div>
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Live Delivery Logs</div>
                   <div className="text-[11px] text-[#6B726C] truncate">Live Food Tracking • {deliveryLogs.length} Records</div>
                 </div>
               </div>
@@ -1031,8 +1031,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Phone className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 text-left">
-                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Contact & Helpline</div>
-                  <div className="text-[11px] text-[#6B726C] truncate">Kitchen &amp; Management Desk</div>
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Customer Care</div>
+                  <div className="text-[11px] text-[#6B726C] truncate">Support Concierge</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
@@ -1107,7 +1107,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div>
                 <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
                   <Package className="w-6 h-6 text-blue-700" />
-                  <span>Live Tracking of Food &amp; Delivery Logs</span>
+                  <span>Live Delivery Tracker</span>
                 </h2>
                 <p className="text-xs text-zinc-500 font-medium mt-0.5">
                   Track your live food delivery route in real time and review meal handover receipts for your active {optedPlanName} subscription.
@@ -1174,8 +1174,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <table className="w-full border-collapse text-left table-fixed min-w-[740px]">
                 <thead>
                   <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
-                    <th className="py-3 px-4 w-[180px]">Meal # &amp; Date</th>
-                    <th className="py-3 px-4">Delivery Details &amp; Address</th>
+                    <th className="py-3 px-4 w-[180px]">Schedule Date</th>
+                    <th className="py-3 px-4">Delivery Destination</th>
                     <th className="py-3 px-4 w-[240px]">Meal Delivery Status</th>
                   </tr>
                 </thead>
@@ -1820,7 +1820,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
                   <History className="w-4 h-4 text-[#183B2B]" />
-                  <span>Meal Pause & Subscription Extension Audit History</span>
+                  <span>Schedule Extension Ledger</span>
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">
                   Synchronized real-time log of all pause and resumption actions initiated by you or Stuvvy Admin.
@@ -1917,7 +1917,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="flex items-center gap-2.5">
                 <FileText className="w-5 h-5 text-[#183B2B]" />
                 <h3 className="text-lg sm:text-xl font-black font-heading text-zinc-950">
-                  Subscription Logs & Plan History
+                  Subscription Ledger
                 </h3>
               </div>
               <p className="text-xs text-zinc-500 font-medium mt-0.5">
@@ -2113,7 +2113,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-black font-heading text-zinc-950">
-                Kitchen Admin & Helpline
+                Customer Support Desk
               </h3>
               <p className="text-xs text-zinc-500 font-medium">
                 Direct contact channels for Coimbatore meal delivery coordination
@@ -2159,7 +2159,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Phone className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Management &amp; Partnerships</span>
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Desk</span>
                   <span className="font-extrabold text-zinc-900 text-sm">+91 8438714796</span>
                 </div>
               </div>
@@ -2208,7 +2208,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <Mail className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Support & Care Email</span>
+                  <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Support Email</span>
                   <span className="font-extrabold text-zinc-900 text-sm break-all">Stuvvy.in@gmail.com</span>
                 </div>
               </div>
@@ -2226,7 +2226,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <MapPin className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Kitchen &amp; Office Address</span>
+                <span className="text-[10px] text-zinc-500 font-bold block uppercase tracking-wider">Corporate Address</span>
                 <span className="font-extrabold text-zinc-900 text-sm leading-relaxed block">
                   6/1041 Mookanur Annur Via Vadakkalur Post 641653
                 </span>

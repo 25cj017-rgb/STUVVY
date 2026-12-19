@@ -638,11 +638,11 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-              Admin Control • Fleet &amp; Route Assignment
+              Fleet Operations Control
             </span>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
               <Truck className="w-6 h-6 text-[#134E26]" />
-              <span>Delivery Management &amp; Executive Accounts</span>
+              <span>Delivery Fleet Management</span>
             </h2>
             <p className="text-xs text-zinc-500 font-medium mt-0.5">
               Create executive login codes, track daily delivery workload &amp; attendance, and assign customers by delivery area.
@@ -1022,7 +1022,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
         <div className="border-b border-zinc-100 pb-3">
           <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
             <MapPin className="w-5 h-5 text-[#134E26]" />
-            <span>Assign Delivery to Executives (Area &amp; Customer Mapping)</span>
+            <span>Customer Route Assignment</span>
           </h3>
           <p className="text-xs text-zinc-500 mt-0.5">
             Bulk-assign customers by delivery area/locality or click any customer below to assign or override a specific date/meal.

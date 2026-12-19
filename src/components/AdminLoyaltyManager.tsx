@@ -156,7 +156,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
           <div>
             <h2 className="text-xl font-bold font-heading text-[#183B2B] flex items-center gap-2">
               <Star className="w-5 h-5 text-[#C69A45] fill-[#C69A45]" />
-              <span>12-Star Loyalty &amp; Free Meal Pass Ledger</span>
+              <span>Loyalty Rewards Ledger</span>
             </h2>
             <p className="text-xs text-[#777B70]">
               Only consecutive paid Monthly plans earn loyalty stars. Historical payment &amp; plan records stay immutable.
@@ -266,7 +266,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
 
                 {/* 2. Stars & Consecutive Progress */}
                 <div className="lg:col-span-3 space-y-1 min-w-0">
-                  <div className="text-[10px] font-black uppercase text-[#777B70]">Earned Stars &amp; Streak</div>
+                  <div className="text-[10px] font-black uppercase text-[#777B70]">Loyalty Progress</div>
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#183B2B] text-white text-xs font-black">
                       <Star className="w-3.5 h-3.5 fill-[#C69A45] text-[#C69A45]" />
@@ -391,7 +391,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
       <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 shadow-sm space-y-3">
         <h3 className="text-base font-bold font-heading text-[#183B2B] flex items-center gap-2">
           <History className="w-4 h-4 text-[#C69A45]" />
-          <span>Loyalty Verification &amp; Adjustment Audit Log</span>
+          <span>Loyalty Audit Ledger</span>
         </h3>
         {auditLog.length === 0 ? (
           <p className="text-xs text-[#777B70]">No loyalty claims, verifications, or manual adjustments logged yet.</p>

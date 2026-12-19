@@ -46,7 +46,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
       <section className="bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
         <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/50 text-[#F8C25C] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
           <Users className="w-3.5 h-3.5" />
-          <span>Founders &amp; Leadership • Coimbatore</span>
+          <span>Founding Leadership • Coimbatore</span>
         </div>
 
         <div className="space-y-2 max-w-3xl">

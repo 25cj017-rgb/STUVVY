@@ -11,37 +11,37 @@ export const metadata: Metadata = {
 
 const ACTIVE_ZONES = [
   {
-    name: 'Saravanampatti & Tech Corridors',
+    name: 'Saravanampatti Tech Corridor',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Peelamedu & Avinashi Road Hubs',
+    name: 'Peelamedu Avinashi Hub',
     breakfast: '7:45 AM – 9:00 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Thudiyalur & NGGO Colony',
+    name: 'Thudiyalur NGGO Colony',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Kuniyamuthur & South Coimbatore',
+    name: 'Kuniyamuthur South Zone',
     breakfast: '7:45 AM – 9:00 AM',
     lunch: '12:30 PM – 1:45 PM',
     dinner: '7:45 PM – 9:00 PM',
   },
   {
-    name: 'R.S. Puram & Central City Zones',
+    name: 'R.S. Puram Central Zone',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Nearby PG Hostels & College Zones',
+    name: 'Coimbatore Campus Zones',
     breakfast: '7:30 AM – 9:00 AM',
     lunch: '12:15 PM – 1:45 PM',
     dinner: '7:30 PM – 9:00 PM',

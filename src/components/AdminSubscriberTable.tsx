@@ -584,7 +584,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               <thead className="sticky top-0 z-10 bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
                   <th className="py-3.5 px-4 w-[25%]">Subscriber</th>
-                  <th className="py-3.5 px-3 w-[17%]">Plan &amp; Payment</th>
+                  <th className="py-3.5 px-3 w-[17%]">Subscription</th>
                   <th className="py-3.5 px-3 w-[21%]">Validity</th>
                   <th className="py-3.5 px-3 w-[19%]">Journey</th>
                   <th className="py-3.5 px-4 w-[18%] text-right">Actions</th>

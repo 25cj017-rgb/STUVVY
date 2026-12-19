@@ -1476,7 +1476,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     },
     {
       id: 'customer-plans',
-      label: 'Customer Plans & Pauses',
+      label: 'Subscriber Registry',
       icon: <Package className="w-4 h-4" />,
       badge: allPlansDirectory.length > 0 ? allPlansDirectory.length : undefined,
       badgeColor: pausedCustomersCount > 0 || cancelledCustomersCount > 0 ? 'orange' : 'neutral',
@@ -1490,7 +1490,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     },
     {
       id: 'attendance',
-      label: 'Attendance & Live GPS',
+      label: 'Fleet Attendance',
       icon: <UserCheck className="w-4 h-4" />,
       badge:
         attendanceBadge && attendanceBadge.totalExecutives > 0
@@ -1500,47 +1500,47 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     },
     {
       id: 'loyalty',
-      label: 'Loyalty & Rewards',
+      label: 'Loyalty Rewards',
       icon: <Sparkles className="w-4 h-4" />,
     },
     {
       id: 'website-profile',
-      label: 'Team & Enquiries',
+      label: 'Brand Studio',
       icon: <Globe className="w-4 h-4" />,
     },
   ];
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
-      title: 'Kitchen & Operations Overview',
+      title: 'Operations Command Center',
       subtitle: `Live subscriber analytics, next-day kitchen forecast & revenue summary for ${formattedDateDisplay}.`,
     },
     dispatches: {
-      title: 'Daily Kitchen & Delivery Dispatches',
+      title: 'Daily Meal Dispatches',
       subtitle: `Breakfast, lunch & dinner dispatch verification and prep lists for ${formattedDateDisplay}.`,
     },
     'customer-plans': {
-      title: 'Subscribers, Meal Pauses & Cancellations',
+      title: 'Subscriber Directory',
       subtitle: 'Manage plans, pause schedules, executive routes & Google Sheet synchronization.',
     },
     'meal-pauses': {
-      title: 'Subscribers, Meal Pauses & Cancellations',
+      title: 'Subscriber Directory',
       subtitle: 'Manage plans, pause schedules, executive routes & Google Sheet synchronization.',
     },
     'delivery-management': {
-      title: 'Delivery Executives & Access Codes',
+      title: 'Delivery Fleet',
       subtitle: 'Manage rider accounts, permanent STV access codes, and area assignments.',
     },
     attendance: {
-      title: 'Executive Attendance & Live GPS',
+      title: 'Attendance Monitor',
       subtitle: 'Live rider GPS pins across Coimbatore, daily shift check-ins, and persistent attendance logs.',
     },
     loyalty: {
-      title: '12-Star Loyalty & Free Meal Passes',
+      title: 'Loyalty Ledger',
       subtitle: 'Track consecutive Monthly streaks, free meal pass claims, and audit logs.',
     },
     'website-profile': {
-      title: 'Team Profiles & Customer Enquiries',
+      title: 'Brand Management',
       subtitle: 'Update Our Team profiles and reply to Contact Us enquiries.',
     },
   };
@@ -1559,8 +1559,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         navItems={sidebarNavItems}
         activeId={adminNavScreen}
         onSelect={(id) => setAdminNavScreen(id as any)}
-        subtitle="Kitchen & Delivery Control"
-        headerTitle={screenMeta[adminNavScreen]?.title || 'Kitchen & Operations Overview'}
+        subtitle="Operations Control"
+        headerTitle={screenMeta[adminNavScreen]?.title || 'Operations Command Center'}
         headerSubtitle={screenMeta[adminNavScreen]?.subtitle}
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={
@@ -1591,7 +1591,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             >
               <UserCheck className="w-3.5 h-3.5 shrink-0" />
               <span className="sm:hidden">Attendance</span>
-              <span className="hidden sm:inline">Attendance &amp; GPS</span>
+              <span className="hidden sm:inline">Attendance</span>
               {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-[#1E8E3E] text-white">
                   {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
@@ -1693,7 +1693,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
                     <Package className="w-6 h-6 text-[#134E26]" />
-                    <span>Customer Plans, Meal Pauses &amp; Cancellations</span>
+                    <span>Subscriber Directory</span>
                   </h2>
                   <p className="text-xs text-zinc-500 font-medium mt-0.5">
                     Manage customer plans, assign delivery executives, pause/unpause meals, and process 5-day non-refundable cancellations in two-way sync with customers &amp; Google Sheets.
@@ -1832,7 +1832,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <div>
                   <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
                     <History className="w-5 h-5 text-[#134E26]" />
-                    <span>Two-Way Activity Trail (Meal Pauses &amp; Cancellations)</span>
+                    <span>Subscription Activity Ledger</span>
                   </h3>
                   <p className="text-xs text-zinc-500">
                     Tracks customer-initiated, admin-initiated, and Google Sheet imported pause/cancellation events permanently.
@@ -2061,7 +2061,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 </div>
 
                 <h1 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1 tracking-tight">
-                  Customer Meal Delivery Verification & Receipts
+                  Daily Delivery Verification
                 </h1>
                 <p className="text-xs text-zinc-500 font-medium mt-0.5">
                   Monitor real-time delivery logs, record customer handovers, and resolve delivery exceptions instantly.

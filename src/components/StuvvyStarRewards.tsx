@@ -210,7 +210,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
         {claims.length > 0 && (
           <div className="space-y-2 pt-2 border-t border-[#EFE8D8]">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#777B70]">
-              Claimed &amp; Redeemed Free Meal Passes
+              Loyalty Pass History
             </div>
             <div className="space-y-2">
               {claims.map((cl) => (

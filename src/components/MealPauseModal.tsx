@@ -555,7 +555,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
                   : 'bg-emerald-100 text-emerald-900 border-emerald-200'
               }`}>
-                {mode === 'admin' ? 'Admin Meal-Wise Pause' : 'Meal-Wise Pause & Extension'}
+                {mode === 'admin' ? 'Admin Meal Scheduler' : 'Meal Scheduler'}
               </span>
               <span className="text-xs font-mono font-bold text-zinc-500">
                 +91 {customer.mobile}
@@ -1156,7 +1156,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                       className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 cursor-pointer"
                     >
                       <PlayCircle className="w-4 h-4 text-emerald-200" />
-                      <span>Review &amp; Resume ({totalPendingResumeMealsCount} Meals)</span>
+                      <span>Review Resume ({totalPendingResumeMealsCount} Meals)</span>
                     </button>
                   ) : (
                     <button
@@ -1185,7 +1185,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 sm:px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
-                  <span>Review &amp; Pause ({totalPendingPauseMealsCount} Meals)</span>
+                  <span>Review Pause ({totalPendingPauseMealsCount} Meals)</span>
                 </button>
               </>
             ) : confirmAction === 'pause' ? (
@@ -1204,7 +1204,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#D5F2DD]" />
-                  <span>{submitting ? 'Submitting...' : 'Confirm & Pause Meals'}</span>
+                  <span>{submitting ? 'Submitting...' : 'Confirm Pause'}</span>
                 </button>
               </>
             ) : (
@@ -1223,7 +1223,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <PlayCircle className="w-4 h-4 text-emerald-100" />
-                  <span>{submitting ? 'Resuming...' : 'Confirm & Resume Meals'}</span>
+                  <span>{submitting ? 'Resuming...' : 'Confirm Resume'}</span>
                 </button>
               </>
             )}

@@ -222,7 +222,7 @@ export const GetAppClient: React.FC = () => {
                 <Apple className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-heading text-lg font-black text-[#183B2B]">iPhone &amp; iPad App</h2>
+                <h2 className="font-heading text-lg font-black text-[#183B2B]">Apple iOS App</h2>
                 <p className="text-xs text-[#6B726C] font-medium">
                   Works on iOS 16.4+ Safari with full push alerts
                 </p>

@@ -127,7 +127,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
           <div>
             <h2 className="text-lg font-black font-heading text-zinc-950 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-[#134E26]" />
-              <span>Customer &amp; Partner Enquiries</span>
+              <span>Customer Enquiries</span>
             </h2>
             <p className="text-xs text-zinc-500">
               All messages submitted through the Contact Us enquiry form appear here cleanly.
@@ -224,7 +224,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
           <div>
             <h2 className="text-lg font-black font-heading text-zinc-950 flex items-center gap-2">
               <Users className="w-5 h-5 text-[#134E26]" />
-              <span>Manage Our Team Profiles &amp; Photographs</span>
+              <span>Leadership Profiles</span>
             </h2>
             <p className="text-xs text-zinc-500">
               Update founder portraits, designations, biographies, or key highlights shown on the public /our-team page.

@@ -27,7 +27,7 @@ interface SiteHeaderProps {
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/menu', label: 'Menu' },
-  { href: '/plans', label: 'Plans & Pricing' },
+  { href: '/plans', label: 'Meal Plans' },
   { href: '/delivery-areas', label: 'Delivery Areas' },
   { href: '/about-us', label: 'About Us' },
   { href: '/contact-us', label: 'Contact Us' },
@@ -175,7 +175,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                       className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
                     >
                       <Package className="w-4 h-4 text-[#183B2B]" />
-                      <span>Orders &amp; Full Menu</span>
+                      <span>Full Menu</span>
                     </Link>
 
                     <Link

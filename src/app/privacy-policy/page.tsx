@@ -35,21 +35,21 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">3. Data Sharing &amp; Storage</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">3. Data Handling</h2>
             <p>
               Stuvvy does not sell or rent customer personal data to third-party marketers. Assigned delivery executives only receive the customer name, mobile number, delivery address, and active meal details strictly required to complete that day’s delivery.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">4. Payments &amp; Security</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">4. Payment Security</h2>
             <p>
               Payment transactions made through authorized digital payment channels or verified administrator settlement do not expose or store your banking passwords, UPI PINs, or card CVV numbers on Stuvvy servers.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">5. Contact &amp; Data Requests</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">5. Privacy Requests</h2>
             <p>
               To update, correct, or request deletion of your customer details, please contact us at{' '}
               <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-bold text-[#134E26] underline">

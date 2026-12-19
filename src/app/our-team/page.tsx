@@ -6,7 +6,7 @@ import { getTeamProfiles } from '@/lib/teamStorage';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Our Team • STUVVY — Founders & Leadership',
+  title: 'Founding Leadership • STUVVY',
   description:
     'Meet the founding leadership of Stuvvy: Founder Manikandan Ravichandran and Co-Founder & Developer Sri Ram V K.',
 };

@@ -68,7 +68,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             <span>Free Customer Notification Broadcast</span>
           </span>
           <h3 className="text-base sm:text-lg font-black font-heading text-zinc-950 mt-1">
-            Send Update to Customers (Bell + Push)
+            Customer Broadcasts
           </h3>
           <p className="text-xs text-zinc-500">
             Out for Delivery, Delivered, Pause, and Loyalty alerts send automatically. Use this to broadcast custom announcements at ₹0 cost.

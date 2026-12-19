@@ -210,10 +210,10 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
-                Partnerships &amp; Growth Enquiries
+                Corporate Growth Enquiries
               </span>
               <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                A. Management &amp; Partnerships
+                A. Corporate Enquiries
               </h2>
             </div>
           </div>
@@ -289,10 +289,10 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-[#155E34] block">
-                Customer Support, Kitchen &amp; Orders
+                Order Support Concierge
               </span>
               <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                B. Kitchen &amp; Orders Team
+                B. Kitchen Support Team
               </h2>
             </div>
           </div>
@@ -302,7 +302,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
               <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
-                    Phone &amp; WhatsApp
+                    Hotline
                   </span>
                   <a href={kitchen.phoneHref} className="text-sm font-black text-[#183B2B] hover:underline">
                     {kitchen.phoneDisplay}

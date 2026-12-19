@@ -3,7 +3,7 @@ import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 
 export const metadata: Metadata = {
-  title: 'Cancellation & Refund Policy • STUVVY',
+  title: 'Refund Policy • STUVVY',
   description: 'Clear subscription cancellation rules, 5-day delivery window, and separate refundable tiffin box deposit terms for Stuvvy.',
 };
 
@@ -13,7 +13,7 @@ export default function CancellationRefundPolicyPage() {
       <div className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm space-y-6 text-left max-w-4xl mx-auto">
         <div className="border-b border-zinc-100 pb-4 space-y-1">
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Official Policy</span>
-          <h1 className="text-3xl font-black font-heading text-zinc-950">Cancellation &amp; Refund Policy</h1>
+          <h1 className="text-3xl font-black font-heading text-zinc-950">Refund Policy</h1>
           <p className="text-xs text-zinc-500 font-semibold">
             Transparent cancellation terms for Stuvvy Meal Subscriptions
           </p>
@@ -21,7 +21,7 @@ export default function CancellationRefundPolicyPage() {
 
         <div className="space-y-5 text-sm text-zinc-700 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">1. Subscription Cancellation &amp; 5-Day Window</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">1. Five-Day Cancellation Window</h2>
             <p>
               Subscribers may apply to cancel their active meal subscription directly from their Customer Dashboard or through Kitchen Admin support.
             </p>
@@ -87,14 +87,14 @@ export default function CancellationRefundPolicyPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">3. Meal-Wise Pause &amp; Schedule Extensions</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">3. Schedule Extensions</h2>
             <p>
               Instead of cancelling, subscribers may pause individual upcoming meals (Breakfast, Lunch, Dinner, or All Meals; Lunch only on Sundays) or unpause previously paused dates directly in the Meal Pause calendar. Full-day pauses automatically extend subscription validity accordingly.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">4. Refund Timeline &amp; Support</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">4. Refund Timeline</h2>
             <p>
               Approved eligible refunds (such as tiffin deposit refunds upon box return or verified pre-5-day adjustments) are settled via UPI or bank transfer within 5–7 working days after verification. For assistance, reach our Kitchen &amp; Orders Team at{' '}
               <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-bold text-[#134E26] underline">

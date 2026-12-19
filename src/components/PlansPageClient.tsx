@@ -26,7 +26,7 @@ export const PlansPageClient: React.FC = () => {
           <span>Transparent Subscription Pricing</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#183B2B]">
-          Meal Plans &amp; Subscriptions
+          Subscription Plans
         </h1>
         <p className="text-sm sm:text-base text-[#525B55] max-w-2xl">
           Every subscription measures validity in <strong>active service days</strong>, not calendar windows. Monthly plans include up to 5 pause days per cycle—every paused full day automatically extends your valid end date.
@@ -109,7 +109,7 @@ export const PlansPageClient: React.FC = () => {
       <section className="bg-white border border-[#E2DDD2] rounded-3xl p-5 sm:p-8 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-extrabold text-[#183B2B]">Plan Features &amp; Pause Comparison</h2>
+            <h2 className="text-xl font-extrabold text-[#183B2B]">Plan Comparison</h2>
             <p className="text-xs text-[#525B55] mt-0.5">
               Compare service days, pause allowances, validity extension rules, and loyalty milestones side by side.
             </p>
