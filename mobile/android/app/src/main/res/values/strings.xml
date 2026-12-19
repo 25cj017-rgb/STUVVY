@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stuvvy</string>
+    <string name="title_activity_main">Stuvvy</string>
+    <string name="package_name">in.stuvvy.app</string>
+    <string name="custom_url_scheme">in.stuvvy.app</string>
+</resources>

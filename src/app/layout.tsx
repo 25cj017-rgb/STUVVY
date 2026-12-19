@@ -35,6 +35,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Stuvvy" }],
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Stuvvy",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     title: "Stuvvy • Healthy Eating. The Taste of Home.",
     description:
@@ -53,9 +58,9 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/STUVVY-LOGO.jpeg",
-    shortcut: "/STUVVY-LOGO.jpeg",
-    apple: "/STUVVY-LOGO.jpeg",
+    icon: "/icons/icon-192.png",
+    shortcut: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 

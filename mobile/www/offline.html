@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Offline — Stuvvy</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F7F3E9;
+      color: #252820;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+    .box {
+      max-width: 360px;
+      background: #FFFFFF;
+      border: 1px solid #E3DAC8;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 30px rgba(24,59,43,0.08);
+    }
+    .badge {
+      display: inline-block;
+      background: #EAF7EE;
+      color: #134E26;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1 { margin: 12px 0 8px; font-size: 20px; color: #183B2B; }
+    p { margin: 0 0 18px; font-size: 13px; color: #525B55; line-height: 1.5; }
+    button {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #183B2B;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .help { margin-top: 14px; font-size: 12px; color: #777B70; }
+    a { color: #183B2B; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <span class="badge">You are offline</span>
+    <h1>No Internet Connection</h1>
+    <p>Please check your mobile data or Wi-Fi connection to view your Stuvvy menu, meal pauses, and live delivery tracking.</p>
+    <button onclick="window.location.href='https://stuvvy.in'">Try Again</button>
+    <div class="help">
+      Need urgent meal help? Call Kitchen Support: <a href="tel:+919344795832">+91 9344795832</a>
+    </div>
+  </div>
+</body>
+</html>
