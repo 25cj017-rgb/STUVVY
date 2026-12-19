@@ -86,6 +86,13 @@ function normalizeMealsList(requestedMeals?: string[]): Array<'Breakfast' | 'Lun
   return valid.length > 0 ? valid : all;
 }
 
+function formatMealScopeLabel(meals: Array<'Breakfast' | 'Lunch' | 'Dinner'>): string {
+  if (meals.length >= 3) return 'B + L + D (All 3 Meals)';
+  if (meals.length === 2) return `${meals[0]} + ${meals[1]} (2 Meals)`;
+  if (meals.length === 1) return `${meals[0]} Only (1 Meal)`;
+  return 'Meal Plan';
+}
+
 export interface ExecutiveDeliveryCardItem {
   id: string;
   customerKey: string;
@@ -95,6 +102,8 @@ export interface ExecutiveDeliveryCardItem {
   area: string;
   planName: string;
   mealSession: 'Breakfast' | 'Lunch' | 'Dinner';
+  subscribedMeals: Array<'Breakfast' | 'Lunch' | 'Dinner'>;
+  mealScopeLabel: string;
   status: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused';
   deliveredAt?: string;
   deliveryInstructions: string;
@@ -165,6 +174,8 @@ async function buildDeliveriesForExecutive(
 
     const customerKey = makeCustomerKey(c.name, cleanMob);
     // Respect Sunday Lunch-Only rule & customer's requestedMeals
+    const subscribedMeals = normalizeMealsList(c.requestedMeals);
+    const mealScopeLabel = formatMealScopeLabel(subscribedMeals);
     const scheduledMeals = getScheduledMealsForDate(dateStr, c.requestedMeals);
     if (scheduledMeals.length === 0) continue;
 
@@ -243,6 +254,8 @@ async function buildDeliveriesForExecutive(
         area,
         planName: c.plan || 'Monthly Plan',
         mealSession,
+        subscribedMeals,
+        mealScopeLabel,
         status,
         deliveredAt: matchedLog?.deliveredAt,
         deliveryInstructions:
@@ -374,6 +387,113 @@ export async function POST(request: Request) {
         success: true,
         attendance: result.record,
         message: result.message,
+      });
+    }
+
+    // Option 1.5: Bulk delivery status update (e.g. select multiple customers -> Out for Delivery)
+    if (body?.type === 'bulk_delivery_status') {
+      const mealSession = body.mealSession as 'Breakfast' | 'Lunch' | 'Dinner';
+      const status = body.status as 'out_for_delivery' | 'delivered' | 'pending';
+      const items = Array.isArray(body.items) ? body.items : [];
+
+      if (!['Breakfast', 'Lunch', 'Dinner'].includes(mealSession)) {
+        return NextResponse.json({ success: false, error: 'Valid mealSession is required' }, { status: 400 });
+      }
+      if (!['out_for_delivery', 'delivered', 'pending'].includes(status)) {
+        return NextResponse.json({ success: false, error: 'Invalid bulk status' }, { status: 400 });
+      }
+      if (items.length === 0) {
+        return NextResponse.json({ success: false, error: 'Select at least one customer' }, { status: 400 });
+      }
+
+      const [{ deliveries }, cancellationStore, logs] = await Promise.all([
+        buildDeliveriesForExecutive(auth.exec, auth.store, dateStr),
+        getMergedCancellationStore(),
+        getSavedLogs(),
+      ]);
+
+      const istNowStr = new Intl.DateTimeFormat('en-IN', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Kolkata',
+      })
+        .format(new Date())
+        .toUpperCase();
+      const nowIso = new Date().toISOString();
+
+      let updatedCount = 0;
+      const updatedCustomerNames: string[] = [];
+
+      for (const reqItem of items) {
+        const assignedCard = deliveries.find(
+          (d) =>
+            d.mealSession === mealSession &&
+            ((reqItem?.deliveryId && d.id === reqItem.deliveryId) ||
+              (reqItem?.customerKey && d.customerKey === reqItem.customerKey))
+        );
+        if (!assignedCard || assignedCard.isPaused) continue;
+
+        const activeCancel = findActiveCancellationForCustomer(
+          cancellationStore.records,
+          assignedCard.customerName,
+          assignedCard.customerMobile
+        );
+        if (activeCancel) continue;
+
+        const cleanMob = assignedCard.customerMobile;
+        const existingIndex = logs.findIndex(
+          (l) =>
+            l.id === assignedCard.id ||
+            (l.date === dateStr &&
+              (l.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob &&
+              areCustomerNamesMatching(l.customerName, assignedCard.customerName) &&
+              l.mealSession === mealSession)
+        );
+
+        const updatedLog: DeliveryLogItem = {
+          id: existingIndex >= 0 ? logs[existingIndex].id : assignedCard.id,
+          date: dateStr,
+          customerName: assignedCard.customerName,
+          customerMobile: cleanMob,
+          planName: assignedCard.planName,
+          deliveryAddress: assignedCard.deliveryAddress,
+          locality: assignedCard.area,
+          mealSession,
+          status,
+          deliveredAt: status === 'delivered' ? istNowStr : undefined,
+          recipientNote:
+            status === 'delivered'
+              ? `Food handed over (By ${auth.exec.name})`
+              : undefined,
+          markedBy: 'driver',
+          updatedAt: nowIso,
+        };
+
+        if (existingIndex >= 0) {
+          logs[existingIndex] = updatedLog;
+        } else {
+          logs.unshift(updatedLog);
+        }
+        updatedCount++;
+        updatedCustomerNames.push(assignedCard.customerName);
+      }
+
+      if (updatedCount === 0) {
+        return NextResponse.json(
+          { success: false, error: 'No eligible deliveries matched your selection for this meal session.' },
+          { status: 400 }
+        );
+      }
+
+      await saveLogs(logs);
+
+      return NextResponse.json({
+        success: true,
+        updatedCount,
+        mealSession,
+        status,
+        message: `${updatedCount} ${mealSession} ${updatedCount === 1 ? 'order' : 'orders'} marked as ${status.replace(/_/g, ' ')}!`,
       });
     }
 

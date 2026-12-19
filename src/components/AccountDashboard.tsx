@@ -315,8 +315,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     const cleanName = encodeURIComponent(user.fullName || '');
     const userNormName = (user.fullName || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-    const loadAndMergeLogs = () => {
-      setLoadingLogs(true);
+    const loadAndMergeLogs = (silent = false) => {
+      if (!silent) setLoadingLogs(true);
       fetch(`/api/admin/delivery-logs?mobile=${cleanMobile}&name=${cleanName}`, { cache: 'no-store' })
         .then(res => res.json())
         .then(data => {
@@ -350,12 +350,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         .finally(() => setLoadingLogs(false));
     };
 
-    loadAndMergeLogs();
-    window.addEventListener('stuvvy-logs-updated', loadAndMergeLogs);
-    window.addEventListener('storage', loadAndMergeLogs);
+    loadAndMergeLogs(false);
+    const onRefreshEvent = () => loadAndMergeLogs(false);
+    window.addEventListener('stuvvy-logs-updated', onRefreshEvent);
+    window.addEventListener('storage', onRefreshEvent);
+    const pollTimer = setInterval(() => loadAndMergeLogs(true), 15000);
     return () => {
-      window.removeEventListener('stuvvy-logs-updated', loadAndMergeLogs);
-      window.removeEventListener('storage', loadAndMergeLogs);
+      clearInterval(pollTimer);
+      window.removeEventListener('stuvvy-logs-updated', onRefreshEvent);
+      window.removeEventListener('storage', onRefreshEvent);
     };
   }, [user?.mobileNumber, user?.fullName]);
 
@@ -1252,9 +1255,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                                 </span>
                               )}
                               {isOut && (
-                                <span className="inline-flex items-center gap-0.5 text-[#183B2B] font-black text-[10px]" title="Out for Delivery">
-                                  <Truck className="w-3.5 h-3.5" />
-                                  <span>Out</span>
+                                <span className="inline-flex items-center gap-1 bg-[#134E26] text-white px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider animate-pulse" title="Out for Delivery">
+                                  <Truck className="w-3 h-3" />
+                                  <span>Out for Delivery</span>
                                 </span>
                               )}
                               {!isDelivered && !isCanceled && !isOut && (

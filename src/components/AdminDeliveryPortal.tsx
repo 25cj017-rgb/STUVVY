@@ -448,8 +448,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   };
 
   // Fetch delivery logs + active customers so all 3 meals (Breakfast, Lunch, Dinner) are tracked per customer
-  const fetchLogs = async () => {
-    setLoading(true);
+  const fetchLogs = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}`, { cache: 'no-store' }),
@@ -873,6 +873,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         .catch(() => { });
     }
   }, [isAuthenticated, selectedDate]);
+
+  // Live background sync so Executive batch 'Out for Delivery' clicks reflect automatically in Admin
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
+    const timer = setInterval(() => {
+      fetchLogs(true);
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, adminNavScreen, selectedDate]);
 
   // Update order delivery status - completely changeable and reversible
   const handleUpdateStatus = async (

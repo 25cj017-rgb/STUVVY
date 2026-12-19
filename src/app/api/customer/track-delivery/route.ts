@@ -80,11 +80,27 @@ export async function GET(request: NextRequest) {
 
   const currentSession = getCurrentIstMealSession();
   const scheduledToday = getScheduledMealsForDate(todayStr, matchedCustomer?.requestedMeals);
-  const activeMealForNow: MealSession = scheduledToday.includes(currentSession)
+  const pauseState = pauseStore.customers[mobileParam];
+
+  // Collect all today logs matching THIS customer + mobile
+  const todayCustomerLogs = logs.filter(
+    (l) =>
+      l.date === todayStr &&
+      normalizeIndianMobile(l.customerMobile) === mobileParam &&
+      areCustomerNamesMatching(l.customerName, effectiveName)
+  );
+
+  // If ANY scheduled meal today is currently 'out_for_delivery', prioritize it so live tracking matches immediately
+  const activeOutMeal = scheduledToday.find((m) =>
+    todayCustomerLogs.some((l) => l.mealSession === m && l.status === 'out_for_delivery')
+  );
+
+  const activeMealForNow: MealSession = activeOutMeal
+    ? activeOutMeal
+    : scheduledToday.includes(currentSession)
     ? currentSession
     : scheduledToday[0] || 'Lunch';
 
-  const pauseState = pauseStore.customers[mobileParam];
   const isPausedNow = isMealPausedOnDate(
     pauseState,
     todayStr,
@@ -100,12 +116,24 @@ export async function GET(request: NextRequest) {
     activeMealForNow
   );
 
-  const todayLog = logs.find(
-    (l) =>
-      l.date === todayStr &&
-      normalizeIndianMobile(l.customerMobile) === mobileParam &&
-      l.mealSession === activeMealForNow
-  );
+  const todayLog = todayCustomerLogs.find((l) => l.mealSession === activeMealForNow);
+
+  const todayMealStatuses = scheduledToday.map((meal) => {
+    const mPaused = isMealPausedOnDate(
+      pauseState,
+      todayStr,
+      meal,
+      matchedCustomer?.requestedMeals
+    );
+    const mLog = todayCustomerLogs.find((l) => l.mealSession === meal);
+    return {
+      mealSession: meal,
+      status: mPaused ? 'paused' : mLog?.status || 'pending',
+      isPaused: mPaused,
+      deliveredAt: mLog?.deliveredAt || null,
+      updatedAt: mLog?.updatedAt || null,
+    };
+  });
 
   const zoneCoord = resolveCoimbatoreZoneCoord(
     matchedCustomer?.address,
@@ -123,6 +151,7 @@ export async function GET(request: NextRequest) {
       executive: null,
       destinationZone: zoneCoord,
       trackingAvailable: false,
+      todayMealStatuses,
       message: isCancelled
         ? 'Subscription is cancelled. No active delivery dispatch.'
         : 'Delivery executive will appear here once assigned to your route.',
@@ -149,6 +178,8 @@ export async function GET(request: NextRequest) {
       date: todayStr,
       mealSession: activeMealForNow,
       deliveryStatus: isPausedNow ? 'paused' : todayLog?.status || 'pending',
+      outForDeliveryAt: todayLog?.status === 'out_for_delivery' ? todayLog.updatedAt : null,
+      todayMealStatuses,
       isCancelled: false,
       isPaused: isPausedNow,
       executive: {

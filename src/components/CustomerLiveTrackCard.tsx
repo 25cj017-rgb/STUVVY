@@ -19,6 +19,13 @@ interface TrackDeliveryResponse {
   date?: string;
   mealSession?: 'Breakfast' | 'Lunch' | 'Dinner';
   deliveryStatus?: string;
+  outForDeliveryAt?: string | null;
+  todayMealStatuses?: Array<{
+    mealSession: string;
+    status: string;
+    isPaused?: boolean;
+    deliveredAt?: string | null;
+  }>;
   isCancelled?: boolean;
   isPaused?: boolean;
   executive?: {
@@ -94,7 +101,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
 
   useEffect(() => {
     fetchTracking(false);
-    const interval = setInterval(() => fetchTracking(true), 15000);
+    const interval = setInterval(() => fetchTracking(true), 12000);
     return () => clearInterval(interval);
   }, [cleanMob, customerName]);
 
@@ -149,7 +156,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
     : statusRaw === 'delivered'
     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
     : statusRaw === 'out_for_delivery'
-    ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+    ? 'bg-[#134E26] text-white border-[#134E26] animate-pulse'
     : 'bg-[#FAF8F4] text-[#183B2B] border-[#E2DDD2]';
 
   return (
@@ -213,12 +220,27 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                 {data.distanceKm !== null && data.distanceKm !== undefined ? `~${data.distanceKm} km away` : 'On Route'}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#EA7317]" /> Estimated Arrival
+            <div className={`p-3 rounded-xl border col-span-2 sm:col-span-1 ${
+              statusRaw === 'out_for_delivery'
+                ? 'bg-[#EAF7EE] border-[#134E26]/40'
+                : 'bg-[#FAF8F4] border-[#E2DDD2]'
+            }`}>
+              <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#EA7317]" /> Estimated Arrival
+                </span>
+                {statusRaw === 'out_for_delivery' && (
+                  <span className="text-[9px] font-black uppercase bg-[#134E26] text-white px-1.5 py-0.5 rounded-full">
+                    Out for Delivery
+                  </span>
+                )}
               </span>
               <span className="font-black text-[#183B2B] mt-0.5 block">
-                {data.etaMinutes ? `~${data.etaMinutes} mins` : 'Arriving soon'}
+                {data.etaMinutes
+                  ? `~${data.etaMinutes} mins${statusRaw === 'out_for_delivery' ? ' • On the way' : ''}`
+                  : statusRaw === 'out_for_delivery'
+                  ? 'Out for Delivery • Arriving soon'
+                  : 'Arriving soon'}
               </span>
             </div>
           </div>
@@ -247,19 +269,64 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
           </div>
         </div>
       ) : (
-        <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2.5">
-          <MapPin className="w-4 h-4 text-[#C69A45] shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <div className="font-extrabold text-[#183B2B]">
-              {data.executive
-                ? `${data.executive.name} is assigned to your ${data.destinationZone?.label || 'Coimbatore'} route`
-                : 'Awaiting Executive Assignment'}
+        <div className="space-y-2.5">
+          {statusRaw === 'out_for_delivery' && data.executive && (
+            <div className="p-3.5 rounded-xl bg-[#EAF7EE] border border-[#134E26]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 font-black text-[#102A18]">
+                <Truck className="w-4 h-4 text-[#134E26] shrink-0" />
+                <span>
+                  Your {data.mealSession} is OUT FOR DELIVERY with {data.executive.name}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase bg-[#134E26] text-white px-2.5 py-1 rounded-full self-start sm:self-center">
+                <Clock className="w-3 h-3" /> Est. Arrival: Arriving Soon
+              </span>
             </div>
-            <p className="text-[11px] leading-relaxed">
-              {data.isPaused
-                ? `Your ${data.mealSession} meal is currently paused for today.`
-                : 'Live map coordinates appear automatically here as soon as your delivery executive starts live GPS sharing during meal delivery.'}
-            </p>
+          )}
+
+          <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2.5">
+            <MapPin className="w-4 h-4 text-[#C69A45] shrink-0 mt-0.5" />
+            <div className="space-y-1 flex-1 min-w-0">
+              <div className="font-extrabold text-[#183B2B]">
+                {data.executive
+                  ? `${data.executive.name} is assigned to your ${data.destinationZone?.label || 'Coimbatore'} route`
+                  : 'Awaiting Executive Assignment'}
+              </div>
+              <p className="text-[11px] leading-relaxed">
+                {data.isPaused
+                  ? `Your ${data.mealSession} meal is currently paused for today.`
+                  : statusRaw === 'out_for_delivery'
+                  ? 'Your meal has left the kitchen! Live map coordinates appear automatically here as soon as rider GPS signal syncs.'
+                  : 'Live map coordinates appear automatically here as soon as your delivery executive starts live GPS sharing or marks Out for Delivery.'}
+              </p>
+              {data.todayMealStatuses && data.todayMealStatuses.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                  {data.todayMealStatuses.map((ms) => (
+                    <span
+                      key={ms.mealSession}
+                      className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                        ms.status === 'out_for_delivery'
+                          ? 'bg-[#134E26] text-white border-[#134E26]'
+                          : ms.status === 'delivered'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : ms.isPaused || ms.status === 'paused'
+                          ? 'bg-red-50 text-red-700 border-red-200'
+                          : 'bg-white text-zinc-700 border-zinc-200'
+                      }`}
+                    >
+                      {ms.mealSession}:{' '}
+                      {ms.status === 'out_for_delivery'
+                        ? 'Out for Delivery'
+                        : ms.status === 'delivered'
+                        ? `Delivered${ms.deliveredAt ? ` (${ms.deliveredAt})` : ''}`
+                        : ms.isPaused || ms.status === 'paused'
+                        ? 'Paused'
+                        : 'Scheduled'}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

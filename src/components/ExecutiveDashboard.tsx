@@ -26,6 +26,9 @@ import {
   X,
   Navigation,
   Radio,
+  CheckSquare,
+  Square,
+  Filter,
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
 import { isSundayDate } from '@/utils/mealScheduleUtils';
@@ -214,6 +217,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [notDeliveredCard, setNotDeliveredCard] = useState<ExecutiveDeliveryCardItem | null>(null);
   const [issueReason, setIssueReason] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  // Batch multi-select state (strictly isolated to activeMealTab to prevent cross-meal mistakes)
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
+  const [areaFilter, setAreaFilter] = useState<string>('ALL');
+  const [mealScopeFilter, setMealScopeFilter] = useState<'all' | 'single' | 'multi'>('all');
 
   // Live GPS location sharing state
   const [isSharingLocation, setIsSharingLocation] = useState(false);
@@ -432,6 +441,93 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     () => deliveries.filter((d) => d.mealSession === activeMealTab),
     [deliveries, activeMealTab]
   );
+
+  const availableAreasForTab = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of visibleDeliveries) {
+      if (d.area) set.add(d.area);
+    }
+    return Array.from(set).sort();
+  }, [visibleDeliveries]);
+
+  const filteredDeliveries = useMemo(() => {
+    return visibleDeliveries.filter((d) => {
+      if (areaFilter !== 'ALL' && d.area !== areaFilter) return false;
+      const mealCount = d.subscribedMeals?.length || 3;
+      if (mealScopeFilter === 'single' && mealCount !== 1) return false;
+      if (mealScopeFilter === 'multi' && mealCount < 2) return false;
+      return true;
+    });
+  }, [visibleDeliveries, areaFilter, mealScopeFilter]);
+
+  // Clear checkbox selections immediately when switching meal tabs, dates, or filters
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [activeMealTab, selectedDate, areaFilter, mealScopeFilter]);
+
+  useEffect(() => {
+    setAreaFilter('ALL');
+  }, [activeMealTab, selectedDate]);
+
+  const toggleCardSelection = (cardId: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(cardId) ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+    );
+  };
+
+  const eligibleFilteredIds = useMemo(
+    () => filteredDeliveries.filter((d) => !d.isPaused).map((d) => d.id),
+    [filteredDeliveries]
+  );
+
+  const pendingFilteredIds = useMemo(
+    () => filteredDeliveries.filter((d) => !d.isPaused && d.status === 'pending').map((d) => d.id),
+    [filteredDeliveries]
+  );
+
+  const handleBulkStatusUpdate = async (nextStatus: 'out_for_delivery' | 'delivered') => {
+    const targetItems = filteredDeliveries.filter(
+      (d) => selectedIds.includes(d.id) && !d.isPaused
+    );
+    if (targetItems.length === 0) {
+      showToast('Select at least one customer checkbox first.');
+      return;
+    }
+
+    try {
+      setBulkUpdating(true);
+      const res = await fetch('/api/executive/dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'bulk_delivery_status',
+          date: selectedDate,
+          mealSession: activeMealTab,
+          status: nextStatus,
+          items: targetItems.map((t) => ({
+            deliveryId: t.id,
+            customerKey: t.customerKey,
+          })),
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || `Updated ${targetItems.length} ${activeMealTab} orders!`);
+        setSelectedIds([]);
+        await fetchDashboard();
+      } else {
+        showToast(data.error || 'Could not apply batch update');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Network error');
+    } finally {
+      setBulkUpdating(false);
+    }
+  };
 
   const formattedDateDisplay = useMemo(() => {
     try {
@@ -854,17 +950,130 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </div>
       ) : (
         <div className="space-y-3">
-          {visibleDeliveries.map((card) => {
+          {/* BATCH SELECTION & MEAL-SCOPE FILTER BAR */}
+          <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 shadow-xs space-y-3 text-left">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(pendingFilteredIds)}
+                  disabled={pendingFilteredIds.length === 0}
+                  className="px-3 py-1.5 rounded-xl text-xs font-black bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] disabled:opacity-40 cursor-pointer flex items-center gap-1.5"
+                >
+                  <CheckSquare className="w-3.5 h-3.5" />
+                  <span>Select All Pending ({pendingFilteredIds.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(eligibleFilteredIds)}
+                  disabled={eligibleFilteredIds.length === 0}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 disabled:opacity-40 cursor-pointer"
+                >
+                  Select All ({eligibleFilteredIds.length})
+                </button>
+                {selectedIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-zinc-100 text-zinc-600 border border-zinc-200 cursor-pointer"
+                  >
+                    Clear ({selectedIds.length})
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-1.5">
+                  <Filter className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                  <select
+                    aria-label="Filter by area"
+                    value={areaFilter}
+                    onChange={(e) => setAreaFilter(e.target.value)}
+                    className="bg-transparent text-xs font-bold text-zinc-800 outline-none cursor-pointer"
+                  >
+                    <option value="ALL">All Areas ({visibleDeliveries.length})</option>
+                    {availableAreasForTab.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <select
+                  aria-label="Filter by meal plan scope"
+                  value={mealScopeFilter}
+                  onChange={(e) => setMealScopeFilter(e.target.value as 'all' | 'single' | 'multi')}
+                  className="bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-zinc-800 outline-none cursor-pointer"
+                >
+                  <option value="all">All Meal Combos</option>
+                  <option value="single">1-Meal Only (e.g. {activeMealTab} Only)</option>
+                  <option value="multi">2–3 Meal Combo (B+L+D)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-zinc-100">
+              <div className="text-[11px] font-bold text-zinc-600 flex items-center gap-2 flex-wrap">
+                <span className="px-2 py-0.5 rounded-full bg-[#134E26]/10 text-[#134E26] font-black uppercase text-[10px]">
+                  {activeMealTab} Tab Only
+                </span>
+                <span>
+                  {selectedIds.length > 0
+                    ? `${selectedIds.length} ${activeMealTab} ${selectedIds.length === 1 ? 'customer' : 'customers'} selected — other meals remain untouched.`
+                    : `Tick customer checkboxes below or click Select All Pending to mark ${activeMealTab} Out for Delivery together.`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <button
+                  type="button"
+                  disabled={selectedIds.length === 0 || bulkUpdating}
+                  onClick={() => handleBulkStatusUpdate('out_for_delivery')}
+                  className="px-4 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] disabled:opacity-45 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Truck className="w-3.5 h-3.5" />
+                  <span>
+                    {bulkUpdating
+                      ? 'Updating...'
+                      : `Mark ${selectedIds.length || ''} ${activeMealTab} Out for Delivery`}
+                  </span>
+                </button>
+                {selectedIds.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={bulkUpdating}
+                    onClick={() => handleBulkStatusUpdate('delivered')}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Mark {selectedIds.length} Delivered</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {filteredDeliveries.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#EAE6DF] p-8 text-center text-xs font-bold text-zinc-500">
+              No {activeMealTab} customers match the selected area / meal combo filter.
+            </div>
+          ) : (
+            filteredDeliveries.map((card) => {
             const isDelivered = card.status === 'delivered';
             const isOut = card.status === 'out_for_delivery';
             const isNotDelivered = card.status === 'not_received';
             const isPaused = card.isPaused || card.status === 'paused';
+            const isChecked = selectedIds.includes(card.id);
+            const isSingleMealSub = (card.subscribedMeals?.length || 3) === 1;
 
             return (
               <div
                 key={card.id}
                 className={`bg-white rounded-2xl border p-5 shadow-xs space-y-4 text-left transition-all ${
-                  isDelivered
+                  isChecked
+                    ? 'border-[#134E26] ring-2 ring-[#134E26]/15'
+                    : isDelivered
                     ? 'border-emerald-300 bg-emerald-50/30'
                     : isNotDelivered
                     ? 'border-red-300 bg-red-50/20'
@@ -875,11 +1084,40 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               >
                 {/* Top Card Header */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    {!isPaused && (
+                      <button
+                        type="button"
+                        aria-label={`Select ${card.customerName} for ${card.mealSession}`}
+                        onClick={() => toggleCardSelection(card.id)}
+                        className={`mt-1 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors cursor-pointer border ${
+                          isChecked
+                            ? 'bg-[#134E26] border-[#134E26] text-white'
+                            : 'bg-zinc-50 border-zinc-300 text-zinc-400 hover:border-[#134E26]'
+                        }`}
+                      >
+                        {isChecked ? (
+                          <CheckSquare className="w-4 h-4" />
+                        ) : (
+                          <Square className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
+
+                    <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-lg font-black font-heading text-zinc-950 break-words">
                         {card.customerName}
                       </h3>
+                      <span
+                        className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
+                          isSingleMealSub
+                            ? 'bg-purple-50 text-purple-900 border-purple-200'
+                            : 'bg-blue-50 text-blue-900 border-blue-200'
+                        }`}
+                      >
+                        {card.mealScopeLabel || `${card.mealSession} Plan`}
+                      </span>
                       <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#102A18] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
                         {card.planName}
                       </span>
@@ -905,6 +1143,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       <span className="break-words">
                         <strong>Instructions:</strong> {card.deliveryInstructions}
                       </span>
+                    </div>
                     </div>
                   </div>
 
@@ -1007,7 +1246,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       )}
 
