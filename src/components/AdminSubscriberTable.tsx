@@ -1007,7 +1007,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <p className="text-xs text-[#525B55] leading-relaxed">
               This will calculate refund eligibility according to Stuvvy’s 5-day delivery rule and stop future dispatches once you confirm inside the cancellation summary.
             </p>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmCancelItem(null)}
@@ -1015,6 +1015,20 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               >
                 Keep Active
               </button>
+              {onOpenTransferModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = confirmCancelItem;
+                    setConfirmCancelItem(null);
+                    onOpenTransferModal(target);
+                  }}
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Transfer Instead</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {

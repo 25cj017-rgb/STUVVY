@@ -3151,6 +3151,28 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             customer={activeCancelCustomer}
             mode="admin"
             adminName="Stuvvy Kitchen Admin"
+            onSwitchToTransfer={() => {
+              const target = allPlansDirectory.find(
+                (p: any) =>
+                  p.mobile === activeCancelCustomer.mobile.replace(/\D/g, '').slice(-10) &&
+                  areCustomerNamesMatching(p.name, activeCancelCustomer.name)
+              );
+              const assigned = getCustomerAssignmentInfo(activeCancelCustomer.name, activeCancelCustomer.mobile);
+              setShowAdminCancelModal(false);
+              setActiveCancelCustomer(null);
+              setActiveTransferCustomer({
+                name: target?.name || activeCancelCustomer.name,
+                mobile: target?.mobile || activeCancelCustomer.mobile,
+                planName: target?.currentPlan?.name || activeCancelCustomer.planName,
+                startDate: target?.currentPlan?.startDate || activeCancelCustomer.startDate,
+                endDate: target?.currentPlan?.endDate || activeCancelCustomer.endDate,
+                address: target?.address || '',
+                locality: target?.locality || '',
+                requestedMeals: target?.currentPlan?.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+                assignedExecName: assigned?.executiveName || null,
+              });
+              setShowAdminTransferModal(true);
+            }}
             onSuccess={(record, msg) => {
               setCancellationRecords((prev) => ({
                 ...prev,
@@ -3170,6 +3192,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         {/* ========================================================================= */}
         <TransferSubscriptionModal
           isOpen={showAdminTransferModal}
+          mode="admin"
           onClose={() => {
             setShowAdminTransferModal(false);
             setActiveTransferCustomer(null);

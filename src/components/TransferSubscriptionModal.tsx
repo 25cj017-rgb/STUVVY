@@ -19,6 +19,7 @@ import type { SubscriptionTransferRecord } from '@/utils/transferUtils';
 export interface TransferSubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  mode?: 'admin' | 'customer';
   customer: {
     name: string;
     mobile: string;
@@ -56,6 +57,7 @@ function toInputIsoDate(dateStr?: string): string {
 export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps> = ({
   isOpen,
   onClose,
+  mode = 'admin',
   customer,
   onSuccess,
 }) => {
@@ -133,13 +135,17 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
     try {
       setSubmitting(true);
       setErrorMsg('');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (mode === 'admin') {
+        headers['x-admin-pin'] = '8825';
+      }
       const res = await fetch('/api/subscription-transfers', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-pin': '8825',
-        },
+        headers,
         body: JSON.stringify({
+          performedBy: mode,
           fromName: customer.name,
           fromMobile: customer.mobile,
           fromPlan: customer.planName,
@@ -159,7 +165,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
           preservePauses: startMode === 'remaining' ? preservePauses : false,
           keepAssignedExec,
           reason: reason.trim() || 'Subscription transferred at customer request',
-          transferredBy: 'Stuvvy Admin',
+          transferredBy: mode === 'admin' ? 'Stuvvy Admin' : `Customer (${customer.name})`,
         }),
       });
       const data = await res.json();
@@ -186,10 +192,14 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
               <span>Subscription Transfer</span>
             </div>
             <h3 className="text-lg sm:text-xl font-black font-heading leading-snug">
-              Transfer {formatTitleCase(customer.name)}&apos;s Plan
+              {mode === 'customer'
+                ? 'Transfer Your Subscription'
+                : `Transfer ${formatTitleCase(customer.name)}'s Plan`}
             </h3>
             <p className="text-[11px] text-white/80 mt-0.5">
-              Move this active subscription to another person instead of cancelling.
+              {mode === 'customer'
+                ? 'Pass your active subscription, remaining days, or meal details to someone else instead of cancelling.'
+                : 'Move this active subscription to another person instead of cancelling.'}
             </p>
           </div>
           <button

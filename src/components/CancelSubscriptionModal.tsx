@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Package,
   IndianRupee,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { evaluateCancellationEligibility } from '@/utils/cancellationUtils';
 import type { SubscriptionCancellationRecord } from '@/lib/cancellationStorage';
@@ -30,6 +31,7 @@ export interface CancelSubscriptionModalProps {
   mode: 'customer' | 'admin';
   adminName?: string;
   onSuccess: (record: SubscriptionCancellationRecord, message: string) => void;
+  onSwitchToTransfer?: () => void;
 }
 
 const CANCELLATION_REASONS = [
@@ -48,6 +50,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
   mode,
   adminName = 'Stuvvy Admin',
   onSuccess,
+  onSwitchToTransfer,
 }) => {
   const [acknowledgedNonRefundable, setAcknowledgedNonRefundable] = useState(false);
   const [selectedReason, setSelectedReason] = useState(CANCELLATION_REASONS[0]);
@@ -319,6 +322,29 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
             )}
           </div>
 
+          {/* ALTERNATIVE: TRANSFER SUBSCRIPTION INSTEAD OF CANCELLING */}
+          {onSwitchToTransfer && (
+            <div className="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="text-left space-y-0.5">
+                <div className="text-[11px] font-black uppercase tracking-wider text-[#1D4ED8] flex items-center gap-1.5">
+                  <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                  <span>Want to Transfer Instead of Cancelling?</span>
+                </div>
+                <p className="text-[11px] text-[#1E3A8A] font-medium leading-snug">
+                  Transfer this subscription with recipient name, mobile number, plan type (Weekly/Monthly), and meal details instead of losing non-refundable days.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onSwitchToTransfer}
+                className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5 text-[#C69A45]" />
+                <span>Transfer Subscription</span>
+              </button>
+            </div>
+          )}
+
           {/* MANDATORY ACKNOWLEDGEMENT CHECKBOX */}
           <label className="flex items-start gap-3 p-3.5 rounded-xl border-2 border-[#EAE6DF] hover:border-[#134E26] bg-[#FAF8F4] cursor-pointer transition-colors">
             <input
@@ -344,7 +370,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
           </div>
 
           {/* PINNED ACTION BUTTONS */}
-          <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-end gap-2.5 border-t border-[#EAE6DF] bg-[#FAF8F4] shrink-0">
+          <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-[#EAE6DF] bg-[#FAF8F4] shrink-0">
             <button
               type="button"
               onClick={onClose}
@@ -352,6 +378,16 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
             >
               Go Back
             </button>
+            {onSwitchToTransfer && (
+              <button
+                type="button"
+                onClick={onSwitchToTransfer}
+                className="px-4 py-2.5 rounded-xl bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] font-black text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+                <span>Transfer Instead</span>
+              </button>
+            )}
             <button
               type="submit"
               disabled={!acknowledgedNonRefundable || submitting}

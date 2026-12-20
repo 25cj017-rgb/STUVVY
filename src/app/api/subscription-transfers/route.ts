@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getSavedTransfersStore, saveTransfersStore } from '@/lib/transferStorage';
 import type { SubscriptionTransferRecord } from '@/utils/transferUtils';
 import { makeCustomerKey } from '@/utils/customerMatching';
@@ -8,6 +8,9 @@ import { getSavedExecStore, saveExecStore } from '@/lib/deliveryExecutiveStorage
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { normalizeRequestedMeals } from '@/utils/mealScheduleUtils';
 import { parseDateFlexible, getPlanDurationDays } from '@/utils/subscriptionUtils';
+import { getSessionFromRequest } from '@/lib/authSession';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -48,18 +51,38 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    if (!isAdminAuthorized(request, body?.adminPin)) {
+    const isAdmin = isAdminAuthorized(request, body?.adminPin);
+    const fromNameInput = String(body.fromName || '').trim();
+    const fromMobileInput = normalizeMob(body.fromMobile);
+
+    let authorizedCustomer = false;
+    if (!isAdmin && body?.performedBy === 'customer' && fromMobileInput.length === 10) {
+      const session = getSessionFromRequest(request);
+      if (session && normalizeMob(session.mobile) === fromMobileInput) {
+        authorizedCustomer = true;
+      } else {
+        const { customers } = await fetchCustomersFromSource();
+        const matched = customers.find(
+          (c) =>
+            normalizeMob(c.mobileNo) === fromMobileInput &&
+            (!fromNameInput || areCustomerNamesMatching(c.name, fromNameInput))
+        );
+        if (matched) authorizedCustomer = true;
+      }
+    }
+
+    if (!isAdmin && !authorizedCustomer) {
       return NextResponse.json(
-        { success: false, error: 'Unauthorized: Valid Admin PIN required' },
+        { success: false, error: 'Unauthorized: Please sign in or use Admin PIN to transfer subscription' },
         { status: 401 }
       );
     }
 
-    const fromName = String(body.fromName || '').trim();
-    const fromMobile = normalizeMob(body.fromMobile);
+    const fromName = fromNameInput;
+    const fromMobile = fromMobileInput;
     const fromPlan = String(body.fromPlan || 'Monthly Plan').trim();
     const fromAddress = String(body.fromAddress || '').trim();
     const fromLocality = String(body.fromLocality || '').trim();
@@ -84,7 +107,9 @@ export async function POST(request: Request) {
     const preservePauses = body.preservePauses !== false;
     const keepAssignedExec = body.keepAssignedExec !== false;
     const reason = String(body.reason || 'Subscription transferred at customer request').trim();
-    const transferredBy = String(body.transferredBy || 'Stuvvy Admin').trim();
+    const transferredBy = isAdmin
+      ? String(body.transferredBy || 'Stuvvy Admin').trim()
+      : `Customer (${fromName})`;
 
     if (!fromName || fromMobile.length !== 10) {
       return NextResponse.json(

@@ -10,6 +10,7 @@ import { StuvvyCard } from './StuvvyCard';
 import { StuvvyStarRewards } from './StuvvyStarRewards';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
+import { TransferSubscriptionModal } from './TransferSubscriptionModal';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
@@ -45,7 +46,7 @@ import {
   RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle,
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
-  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban
+  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban, ArrowLeftRight
 } from 'lucide-react';
 
 export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support' | 'notifications';
@@ -108,9 +109,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const [pauseSuccessNotification, setPauseSuccessNotification] = useState<string>('');
   const [loadingPauseState, setLoadingPauseState] = useState(false);
 
-  // Two-way Subscription Cancellation state (integrated with Admin + Google Sheet)
+  // Two-way Subscription Cancellation & Transfer state (integrated with Admin + Google Sheet)
   const [cancellationRecord, setCancellationRecord] = useState<SubscriptionCancellationRecord | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [transferredOutSummary, setTransferredOutSummary] = useState<{ toName: string; toMobile: string; toPlan: string } | null>(null);
 
   // Authoritative Backend Loyalty Ledger State
   const [loyaltyData, setLoyaltyData] = useState<LoyaltyCalculationResult | null>(null);
@@ -893,16 +896,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               Change Plan
             </button>
 
-            {!isSubscriptionCancelled && (
-              <button
-                type="button"
-                onClick={() => setShowCancelModal(true)}
-                className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
-                title="Cancel your active subscription"
-              >
-                <Ban className="w-3.5 h-3.5" />
-                <span>Cancel Plan</span>
-              </button>
+            {!isSubscriptionCancelled && !transferredOutSummary && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowTransferModal(true)}
+                  className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  title="Transfer your active subscription to someone else"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Transfer Plan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCancelModal(true)}
+                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  title="Cancel your active subscription"
+                >
+                  <Ban className="w-3.5 h-3.5" />
+                  <span>Cancel Plan</span>
+                </button>
+              </>
             )}
 
             {onLogout && (
@@ -1566,16 +1580,32 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   </button>
                 )}
 
-                {!isSubscriptionCancelled ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowCancelModal(true)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer border border-red-200 bg-red-50 hover:bg-red-100 text-red-700"
-                    title="Cancel subscription & review refund policy"
-                  >
-                    <Ban className="w-4 h-4 text-red-600" />
-                    <span>Cancel Subscription</span>
-                  </button>
+                {!isSubscriptionCancelled && !transferredOutSummary ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowTransferModal(true)}
+                      className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8]"
+                      title="Transfer subscription to another person instead of cancelling"
+                    >
+                      <ArrowLeftRight className="w-4 h-4" />
+                      <span>Transfer Subscription</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCancelModal(true)}
+                      className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer border border-red-200 bg-red-50 hover:bg-red-100 text-red-700"
+                      title="Cancel subscription & review refund policy"
+                    >
+                      <Ban className="w-4 h-4 text-red-600" />
+                      <span>Cancel Subscription</span>
+                    </button>
+                  </>
+                ) : transferredOutSummary ? (
+                  <span className="px-4 py-2.5 rounded-xl text-xs font-black uppercase border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] flex items-center gap-1.5">
+                    <ArrowLeftRight className="w-4 h-4" />
+                    <span>TRANSFERRED TO {transferredOutSummary.toName.toUpperCase()}</span>
+                  </span>
                 ) : (
                   <span className="px-4 py-2.5 rounded-xl text-xs font-black uppercase border border-red-700 bg-red-600 text-white flex items-center gap-1.5">
                     <Ban className="w-4 h-4" />
@@ -2331,12 +2361,43 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           lunchBoxDeposit: currentUser.lunchBoxDeposit,
         }}
         mode="customer"
+        onSwitchToTransfer={() => {
+          setShowCancelModal(false);
+          setShowTransferModal(true);
+        }}
         onSuccess={(record, message) => {
           setCancellationRecord(record);
           setShowCancelModal(false);
           setStatusMessage(message);
           window.dispatchEvent(new Event('stuvvy-cancellation-updated'));
           setTimeout(() => setStatusMessage(''), 5000);
+        }}
+      />
+
+      {/* CUSTOMER SUBSCRIPTION TRANSFER MODAL (ALTERNATIVE TO CANCELLATION) */}
+      <TransferSubscriptionModal
+        isOpen={showTransferModal}
+        mode="customer"
+        onClose={() => setShowTransferModal(false)}
+        customer={{
+          name: currentUser.fullName || 'Subscriber',
+          mobile: currentUser.mobileNumber || '',
+          planName: optedPlanName,
+          startDate: currentUser.startDate || schedule.startDateStr,
+          endDate: schedule.endDateStr,
+          address: activeAddress || currentUser.address || '',
+          locality: '',
+          requestedMeals: currentUser.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+        }}
+        onSuccess={(record, message) => {
+          setShowTransferModal(false);
+          setTransferredOutSummary({
+            toName: record.toName,
+            toMobile: record.toMobile,
+            toPlan: record.toPlan,
+          });
+          setStatusMessage(message);
+          setTimeout(() => setStatusMessage(''), 6000);
         }}
       />
 
