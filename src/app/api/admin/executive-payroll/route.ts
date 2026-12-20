@@ -1,0 +1,428 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSavedExecStore } from '@/lib/deliveryExecutiveStorage';
+import {
+  getSavedPayrollStore,
+  savePayrollStore,
+  ensureExecutivePayrollProfile,
+  resolveEffectiveSalaryMonthRecord,
+  getOrderedSalarySchedule,
+  ExecutivePersonalDetails,
+  ExecutiveBankUpiDetails,
+} from '@/lib/executivePayrollStorage';
+import {
+  getCurrentIstMonthKey,
+  getMonthSalaryDayIso,
+  formatIsoToDisplayDate,
+  formatMonthKeyLabel,
+  getTodayIstIsoDate,
+  computePetrolClaimCycle,
+  PetrolClaimStatus,
+  SalaryMonthStatus,
+} from '@/utils/executivePayrollUtils';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+function isAdminAuthorized(request: NextRequest): boolean {
+  const pin = request.headers.get('x-admin-pin') || '';
+  return pin.trim() === '8825';
+}
+
+/**
+ * GET /api/admin/executive-payroll?monthKey=YYYY-MM
+ * Returns every executive's salary, personal details, UPI/bank details,
+ * month-end salary status (Processed / Not Processed), and all petrol claims.
+ */
+export async function GET(request: NextRequest) {
+  if (!isAdminAuthorized(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized Admin Access' }, { status: 401 });
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const selectedMonthKey = searchParams.get('monthKey') || getCurrentIstMonthKey();
+    const todayIst = getTodayIstIsoDate();
+
+    const [execStore, payrollStore] = await Promise.all([
+      getSavedExecStore(),
+      getSavedPayrollStore(),
+    ]);
+
+    const allClaimsSorted = [...payrollStore.petrolClaims].sort((a, b) =>
+      (b.submittedAt || b.claimDate || '').localeCompare(a.submittedAt || a.claimDate || '')
+    );
+
+    const executiveProfiles = execStore.executives.map((exec) => {
+      const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+      const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(profile, selectedMonthKey);
+      const salarySchedule = getOrderedSalarySchedule(profile, selectedMonthKey);
+      const execClaims = allClaimsSorted.filter(
+        (c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile)
+      );
+
+      const cycle = computePetrolClaimCycle({
+        claims: execClaims,
+        anchorDateIso: profile.personalDetails?.joiningDate || exec.createdAt?.slice(0, 10),
+        todayIst,
+        adminNextClaimDate: profile.nextPetrolClaimDate,
+        adminNextClaimStatus: profile.nextPetrolClaimStatus,
+      });
+
+      const pendingClaimsCount = execClaims.filter(
+        (c) => c.status === 'submitted' || c.status === 'verified'
+      ).length;
+      const totalClaimedAmount = execClaims
+        .filter((c) => c.status !== 'rejected')
+        .reduce((sum, c) => sum + Number(c.claimAmount || 0), 0);
+      const totalPaidPetrolAmount = execClaims
+        .filter((c) => c.status === 'paid')
+        .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+
+      return {
+        executiveId: exec.id,
+        executiveName: exec.name,
+        executiveMobile: exec.mobile,
+        active: exec.active,
+        areas: exec.areas,
+        baseSalary: Number(profile.baseSalary || 0),
+        personalDetails: profile.personalDetails || {},
+        bankUpiDetails: profile.bankUpiDetails || {},
+        selectedMonthSalary,
+        salarySchedule,
+        nextPetrolClaimDate: profile.nextPetrolClaimDate || '',
+        nextPetrolClaimStatus: profile.nextPetrolClaimStatus || '',
+        petrolCycle: cycle,
+        petrolClaims: execClaims,
+        pendingClaimsCount,
+        totalClaimedAmount,
+        totalPaidPetrolAmount,
+        updatedAt: profile.updatedAt,
+      };
+    });
+
+    const selectedMonthSalaryDayIso = getMonthSalaryDayIso(selectedMonthKey);
+    const pendingClaimsTotal = allClaimsSorted.filter(
+      (c) => c.status === 'submitted' || c.status === 'verified'
+    ).length;
+
+    return NextResponse.json(
+      {
+        success: true,
+        todayIst,
+        selectedMonthKey,
+        selectedMonthLabel: formatMonthKeyLabel(selectedMonthKey),
+        selectedMonthSalaryDayIso,
+        selectedMonthSalaryDayDisplay: formatIsoToDisplayDate(selectedMonthSalaryDayIso),
+        profiles: executiveProfiles,
+        petrolClaims: allClaimsSorted,
+        pendingClaimsTotal,
+      },
+      { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
+    );
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err.message || 'Failed to load executive payroll & petrol claims' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST /api/admin/executive-payroll
+ * Admin updates personal details, bank/UPI details, base salary, monthly salary processing status,
+ * and petrol claim verification/payout statuses.
+ */
+export async function POST(request: NextRequest) {
+  if (!isAdminAuthorized(request)) {
+    return NextResponse.json({ success: false, error: 'Unauthorized Admin Access' }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const { action } = body;
+    const nowIso = new Date().toISOString();
+
+    const [execStore, payrollStore] = await Promise.all([
+      getSavedExecStore(),
+      getSavedPayrollStore(),
+    ]);
+
+    if (action === 'save_profile') {
+      const { executiveId } = body;
+      const exec = execStore.executives.find((e) => e.id === executiveId);
+      if (!exec) {
+        return NextResponse.json({ success: false, error: 'Executive not found' }, { status: 404 });
+      }
+
+      const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+
+      if (body.baseSalary !== undefined && body.baseSalary !== null && body.baseSalary !== '') {
+        const parsedSalary = Number(body.baseSalary);
+        if (Number.isNaN(parsedSalary) || parsedSalary < 0) {
+          return NextResponse.json(
+            { success: false, error: 'Monthly salary must be a valid non-negative number.' },
+            { status: 400 }
+          );
+        }
+        profile.baseSalary = Math.round(parsedSalary);
+      }
+
+      if (body.personalDetails && typeof body.personalDetails === 'object') {
+        const pd = body.personalDetails as ExecutivePersonalDetails;
+        profile.personalDetails = {
+          address: pd.address !== undefined ? String(pd.address).trim() : profile.personalDetails.address,
+          emergencyContactName:
+            pd.emergencyContactName !== undefined
+              ? String(pd.emergencyContactName).trim()
+              : profile.personalDetails.emergencyContactName,
+          emergencyContactPhone:
+            pd.emergencyContactPhone !== undefined
+              ? String(pd.emergencyContactPhone).replace(/\D/g, '').slice(-10)
+              : profile.personalDetails.emergencyContactPhone,
+          joiningDate:
+            pd.joiningDate !== undefined ? String(pd.joiningDate).trim() : profile.personalDetails.joiningDate,
+          dateOfBirth:
+            pd.dateOfBirth !== undefined ? String(pd.dateOfBirth).trim() : profile.personalDetails.dateOfBirth,
+          vehicleNumber:
+            pd.vehicleNumber !== undefined
+              ? String(pd.vehicleNumber).trim().toUpperCase()
+              : profile.personalDetails.vehicleNumber,
+          drivingLicenseNo:
+            pd.drivingLicenseNo !== undefined
+              ? String(pd.drivingLicenseNo).trim().toUpperCase()
+              : profile.personalDetails.drivingLicenseNo,
+          bloodGroup:
+            pd.bloodGroup !== undefined
+              ? String(pd.bloodGroup).trim().toUpperCase()
+              : profile.personalDetails.bloodGroup,
+          aadhaarLast4:
+            pd.aadhaarLast4 !== undefined
+              ? String(pd.aadhaarLast4).replace(/\D/g, '').slice(-4)
+              : profile.personalDetails.aadhaarLast4,
+        };
+      }
+
+      if (body.bankUpiDetails && typeof body.bankUpiDetails === 'object') {
+        const bd = body.bankUpiDetails as ExecutiveBankUpiDetails;
+        profile.bankUpiDetails = {
+          upiId: bd.upiId !== undefined ? String(bd.upiId).trim() : profile.bankUpiDetails.upiId,
+          accountHolderName:
+            bd.accountHolderName !== undefined
+              ? String(bd.accountHolderName).trim()
+              : profile.bankUpiDetails.accountHolderName,
+          accountNumber:
+            bd.accountNumber !== undefined
+              ? String(bd.accountNumber).trim().replace(/\s+/g, '')
+              : profile.bankUpiDetails.accountNumber,
+          ifscCode:
+            bd.ifscCode !== undefined
+              ? String(bd.ifscCode).trim().toUpperCase()
+              : profile.bankUpiDetails.ifscCode,
+          bankName:
+            bd.bankName !== undefined ? String(bd.bankName).trim() : profile.bankUpiDetails.bankName,
+          preferredPayoutMode:
+            bd.preferredPayoutMode === 'bank' || bd.preferredPayoutMode === 'upi'
+              ? bd.preferredPayoutMode
+              : profile.bankUpiDetails.preferredPayoutMode || 'upi',
+          updatedAt: nowIso,
+          updatedBy: 'admin',
+        };
+      }
+
+      if (body.nextPetrolClaimDate !== undefined) {
+        profile.nextPetrolClaimDate = String(body.nextPetrolClaimDate || '').trim();
+      }
+      if (body.nextPetrolClaimStatus !== undefined) {
+        profile.nextPetrolClaimStatus = String(body.nextPetrolClaimStatus || '').trim();
+      }
+
+      // Sync current month if not processed yet and baseSalary was updated
+      const curMonthKey = getCurrentIstMonthKey();
+      const curRec = profile.salaryMonths[curMonthKey];
+      if (curRec && curRec.status === 'not_processed') {
+        curRec.baseSalaryAmount = profile.baseSalary;
+        curRec.netSalaryAmount = profile.baseSalary + (curRec.bonusOrAdjustment || 0);
+        curRec.updatedAt = nowIso;
+        curRec.updatedBy = 'admin';
+      }
+
+      profile.updatedAt = nowIso;
+      await savePayrollStore(payrollStore);
+
+      return NextResponse.json({
+        success: true,
+        message: `Saved salary, personal, and UPI/bank profile for ${exec.name}.`,
+      });
+    }
+
+    if (action === 'update_salary_month') {
+      const {
+        executiveId,
+        monthKey,
+        status,
+        baseSalaryAmount,
+        bonusOrAdjustment,
+        payoutMethod,
+        paymentReference,
+        adminNote,
+        processedAt,
+      } = body;
+
+      const exec = execStore.executives.find((e) => e.id === executiveId);
+      if (!exec) {
+        return NextResponse.json({ success: false, error: 'Executive not found' }, { status: 404 });
+      }
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(String(monthKey))) {
+        return NextResponse.json({ success: false, error: 'Valid YYYY-MM monthKey is required' }, { status: 400 });
+      }
+
+      const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+      const existing = resolveEffectiveSalaryMonthRecord(profile, monthKey);
+      const nextStatus: SalaryMonthStatus = status === 'processed' ? 'processed' : 'not_processed';
+      const nextBase =
+        baseSalaryAmount !== undefined && baseSalaryAmount !== ''
+          ? Math.max(0, Math.round(Number(baseSalaryAmount)))
+          : existing.baseSalaryAmount;
+      const nextBonus =
+        bonusOrAdjustment !== undefined && bonusOrAdjustment !== ''
+          ? Math.round(Number(bonusOrAdjustment))
+          : existing.bonusOrAdjustment;
+
+      if (baseSalaryAmount !== undefined && baseSalaryAmount !== '' && profile.baseSalary === 0) {
+        profile.baseSalary = nextBase;
+      }
+
+      const salaryDayIso = getMonthSalaryDayIso(monthKey);
+      const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
+      const monthLabel = formatMonthKeyLabel(monthKey);
+
+      profile.salaryMonths[monthKey] = {
+        monthKey,
+        monthLabel,
+        salaryDayIso,
+        salaryDayDisplay,
+        baseSalaryAmount: nextBase,
+        bonusOrAdjustment: nextBonus,
+        netSalaryAmount: Math.max(0, nextBase + nextBonus),
+        status: nextStatus,
+        payoutMethod:
+          payoutMethod === 'bank' || payoutMethod === 'upi'
+            ? payoutMethod
+            : existing.payoutMethod || profile.bankUpiDetails.preferredPayoutMode || 'upi',
+        paymentReference:
+          paymentReference !== undefined ? String(paymentReference).trim() : existing.paymentReference,
+        processedAt:
+          nextStatus === 'processed'
+            ? (processedAt && String(processedAt).trim()) || existing.processedAt || getTodayIstIsoDate()
+            : undefined,
+        adminNote: adminNote !== undefined ? String(adminNote).trim() : existing.adminNote,
+        updatedAt: nowIso,
+        updatedBy: 'admin',
+      };
+      profile.updatedAt = nowIso;
+
+      await savePayrollStore(payrollStore);
+      return NextResponse.json({
+        success: true,
+        salaryRecord: profile.salaryMonths[monthKey],
+        message: `${exec.name} • ${monthLabel} salary marked ${nextStatus === 'processed' ? 'Processed' : 'Not Processed'} (Salary Day: ${salaryDayDisplay}).`,
+      });
+    }
+
+    if (action === 'update_petrol_claim') {
+      const {
+        claimId,
+        status,
+        approvedAmount,
+        adminRemarks,
+        paymentReference,
+        nextPetrolClaimDate,
+        nextPetrolClaimStatus,
+      } = body;
+
+      const claim = payrollStore.petrolClaims.find((c) => c.id === claimId);
+      if (!claim) {
+        return NextResponse.json({ success: false, error: 'Petrol claim not found' }, { status: 404 });
+      }
+
+      const validStatuses: PetrolClaimStatus[] = ['submitted', 'verified', 'approved', 'paid', 'rejected'];
+      if (status && validStatuses.includes(status)) {
+        claim.status = status;
+      }
+      if (approvedAmount !== undefined && approvedAmount !== '' && approvedAmount !== null) {
+        const parsed = Number(approvedAmount);
+        if (!Number.isNaN(parsed) && parsed >= 0) {
+          claim.approvedAmount = Math.round(parsed);
+        }
+      }
+      if (adminRemarks !== undefined) {
+        claim.adminRemarks = String(adminRemarks).trim();
+      }
+      if (paymentReference !== undefined) {
+        claim.paymentReference = String(paymentReference).trim();
+      }
+      if ((claim.status === 'verified' || claim.status === 'approved') && !claim.verifiedAt) {
+        claim.verifiedAt = nowIso;
+      }
+      if (claim.status === 'paid') {
+        if (!claim.verifiedAt) claim.verifiedAt = nowIso;
+        claim.paidAt = nowIso;
+        if (claim.approvedAmount === undefined) {
+          claim.approvedAmount = claim.claimAmount;
+        }
+      }
+      claim.updatedAt = nowIso;
+
+      const exec = execStore.executives.find((e) => e.id === claim.executiveId);
+      if (exec) {
+        const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+        if (nextPetrolClaimDate !== undefined) {
+          profile.nextPetrolClaimDate = String(nextPetrolClaimDate || '').trim();
+        }
+        if (nextPetrolClaimStatus !== undefined) {
+          profile.nextPetrolClaimStatus = String(nextPetrolClaimStatus || '').trim();
+        }
+        profile.updatedAt = nowIso;
+      }
+
+      await savePayrollStore(payrollStore);
+      return NextResponse.json({
+        success: true,
+        claim,
+        message: `Petrol claim for ${claim.executiveName} updated to ${claim.status.toUpperCase()}.`,
+      });
+    }
+
+    if (action === 'update_next_claim_status') {
+      const { executiveId, nextPetrolClaimDate, nextPetrolClaimStatus } = body;
+      const exec = execStore.executives.find((e) => e.id === executiveId);
+      if (!exec) {
+        return NextResponse.json({ success: false, error: 'Executive not found' }, { status: 404 });
+      }
+      const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+      profile.nextPetrolClaimDate = String(nextPetrolClaimDate || '').trim();
+      profile.nextPetrolClaimStatus = String(nextPetrolClaimStatus || '').trim();
+      profile.updatedAt = nowIso;
+      await savePayrollStore(payrollStore);
+
+      return NextResponse.json({
+        success: true,
+        message: `Updated next petrol claim status shared with ${exec.name}.`,
+      });
+    }
+
+    if (action === 'delete_petrol_claim') {
+      const { claimId } = body;
+      payrollStore.petrolClaims = payrollStore.petrolClaims.filter((c) => c.id !== claimId);
+      await savePayrollStore(payrollStore);
+      return NextResponse.json({ success: true, message: 'Petrol claim record removed.' });
+    }
+
+    return NextResponse.json({ success: false, error: 'Unsupported action' }, { status: 400 });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err.message || 'Payroll update failed' },
+      { status: 500 }
+    );
+  }
+}

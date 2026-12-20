@@ -1,0 +1,960 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import {
+  Wallet,
+  Fuel,
+  User,
+  Landmark,
+  CheckCircle2,
+  Clock,
+  Calendar,
+  AlertTriangle,
+  Bell,
+  Send,
+  Edit3,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
+import {
+  formatIsoToDisplayDate,
+  addDaysToIsoDate,
+  PetrolClaimCycleSummary,
+  PetrolClaimStatus,
+} from '@/utils/executivePayrollUtils';
+import type {
+  ExecutivePersonalDetails,
+  ExecutiveBankUpiDetails,
+  ExecutiveSalaryMonthRecord,
+  PetrolClaimRecord,
+} from '@/lib/executivePayrollStorage';
+
+export interface ExecutivePayrollPayload {
+  todayIst: string;
+  currentMonthKey: string;
+  baseSalary: number;
+  personalDetails: ExecutivePersonalDetails;
+  bankUpiDetails: ExecutiveBankUpiDetails;
+  currentMonthSalary: ExecutiveSalaryMonthRecord;
+  salarySchedule: ExecutiveSalaryMonthRecord[];
+  petrolClaims: PetrolClaimRecord[];
+  petrolCycle: PetrolClaimCycleSummary;
+  petrolSummary: {
+    totalClaimed: number;
+    totalApprovedOrPaid: number;
+    pendingVerificationCount: number;
+    latestClaim: PetrolClaimRecord | null;
+  };
+}
+
+interface ExecutivePayrollSectionProps {
+  activeView: 'salary' | 'petrol';
+  executiveName: string;
+  executiveMobile: string;
+  data: ExecutivePayrollPayload | null;
+  loading: boolean;
+  onRefresh: () => Promise<void>;
+  onShowToast: (msg: string) => void;
+  onSessionExpired?: () => void;
+}
+
+const TRACKER_STEPS: Array<{ key: PetrolClaimStatus; label: string }> = [
+  { key: 'submitted', label: 'Submitted' },
+  { key: 'verified', label: 'Verified' },
+  { key: 'approved', label: 'Approved' },
+  { key: 'paid', label: 'Paid' },
+];
+
+function getStepIndex(status: PetrolClaimStatus): number {
+  if (status === 'paid') return 3;
+  if (status === 'approved') return 2;
+  if (status === 'verified') return 1;
+  if (status === 'submitted') return 0;
+  return -1;
+}
+
+export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = ({
+  activeView,
+  executiveName,
+  executiveMobile,
+  data,
+  loading,
+  onRefresh,
+  onShowToast,
+  onSessionExpired,
+}) => {
+  // Bank & UPI editing state (Salary Overview tab)
+  const [editingBank, setEditingBank] = useState(false);
+  const [bankMode, setBankMode] = useState<'upi' | 'bank'>('upi');
+  const [bankUpiId, setBankUpiId] = useState('');
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [bankAcc, setBankAcc] = useState('');
+  const [bankIfsc, setBankIfsc] = useState('');
+  const [savingBank, setSavingBank] = useState(false);
+
+  // Petrol Claim submission form state
+  const [totalBillAmount, setTotalBillAmount] = useState('');
+  const [claimAmount, setClaimAmount] = useState('');
+  const [claimDate, setClaimDate] = useState('');
+  const [periodStart, setPeriodStart] = useState('');
+  const [periodEnd, setPeriodEnd] = useState('');
+  const [billNote, setBillNote] = useState('');
+  const [claimPayoutMode, setClaimPayoutMode] = useState<'upi' | 'bank'>('upi');
+  const [claimUpiId, setClaimUpiId] = useState('');
+  const [claimHolder, setClaimHolder] = useState('');
+  const [claimBankName, setClaimBankName] = useState('');
+  const [claimAcc, setClaimAcc] = useState('');
+  const [claimIfsc, setClaimIfsc] = useState('');
+  const [saveToProfile, setSaveToProfile] = useState(true);
+  const [submittingClaim, setSubmittingClaim] = useState(false);
+  const [claimError, setClaimError] = useState('');
+
+  useEffect(() => {
+    if (!data) return;
+    const bd = data.bankUpiDetails || {};
+    const prefMode: 'upi' | 'bank' = bd.preferredPayoutMode || (bd.upiId ? 'upi' : 'bank');
+    setBankMode(prefMode);
+    setBankUpiId(bd.upiId || '');
+    setBankHolder(bd.accountHolderName || executiveName);
+    setBankName(bd.bankName || '');
+    setBankAcc(bd.accountNumber || '');
+    setBankIfsc(bd.ifscCode || '');
+
+    // Pre-fill petrol claim form defaults
+    const today = data.todayIst;
+    setClaimDate((prev) => prev || today);
+    setPeriodEnd((prev) => prev || today);
+    setPeriodStart((prev) => prev || addDaysToIsoDate(today, -14));
+
+    setClaimPayoutMode(prefMode);
+    setClaimUpiId((prev) => prev || bd.upiId || '');
+    setClaimHolder((prev) => prev || bd.accountHolderName || executiveName);
+    setClaimBankName((prev) => prev || bd.bankName || '');
+    setClaimAcc((prev) => prev || bd.accountNumber || '');
+    setClaimIfsc((prev) => prev || bd.ifscCode || '');
+  }, [data, executiveName]);
+
+  const handleSaveBankProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSavingBank(true);
+      const res = await fetch('/api/executive/payroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_bank_upi',
+          payoutMode: bankMode,
+          upiId: bankUpiId,
+          accountHolderName: bankHolder,
+          bankName,
+          accountNumber: bankAcc,
+          ifscCode: bankIfsc,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const json = await res.json();
+      if (json.success) {
+        onShowToast(json.message || 'Payout details updated!');
+        setEditingBank(false);
+        await onRefresh();
+      } else {
+        onShowToast(json.error || 'Could not update payout details');
+      }
+    } finally {
+      setSavingBank(false);
+    }
+  };
+
+  const handleSubmitPetrolClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setClaimError('');
+    try {
+      setSubmittingClaim(true);
+      const res = await fetch('/api/executive/payroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submit_petrol_claim',
+          totalBillAmount: Number(totalBillAmount),
+          claimAmount: Number(claimAmount),
+          claimDate,
+          periodStart,
+          periodEnd,
+          billNote,
+          payoutMode: claimPayoutMode,
+          upiId: claimUpiId,
+          accountHolderName: claimHolder,
+          bankName: claimBankName,
+          accountNumber: claimAcc,
+          ifscCode: claimIfsc,
+          saveToProfile,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const json = await res.json();
+      if (json.success) {
+        onShowToast(json.message || 'Petrol bill submitted for Admin verification!');
+        setTotalBillAmount('');
+        setClaimAmount('');
+        setBillNote('');
+        await onRefresh();
+      } else {
+        setClaimError(json.error || 'Could not submit petrol claim');
+      }
+    } catch (err: any) {
+      setClaimError(err?.message || 'Network error submitting petrol claim');
+    } finally {
+      setSubmittingClaim(false);
+    }
+  };
+
+  if (loading || !data) {
+    return (
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-10 text-center text-xs font-bold text-zinc-500">
+        Loading your payroll and claim records...
+      </div>
+    );
+  }
+
+  if (activeView === 'salary') {
+    const curSal = data.currentMonthSalary;
+    const isProcessed = curSal?.status === 'processed';
+    const pd = data.personalDetails || {};
+    const bd = data.bankUpiDetails || {};
+
+    return (
+      <div className="space-y-5 text-left">
+        {/* Current Month Salary Status Card */}
+        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-1 rounded-full border border-[#C9E7D2]">
+                Month-End Salary Schedule
+              </span>
+              <h2 className="text-xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-[#134E26]" />
+                <span>Executive Payroll</span>
+              </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Salary is settled at month-end (30th or 31st based on the month) and updated directly by Admin.
+              </p>
+            </div>
+
+            <span
+              className={`self-start sm:self-center text-xs font-black uppercase px-3.5 py-2 rounded-xl border ${
+                isProcessed
+                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                  : 'bg-amber-50 text-amber-900 border-amber-200'
+              }`}
+            >
+              {curSal.monthLabel}: {isProcessed ? 'Salary Processed ✓' : 'Not Processed Yet'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
+              <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
+                {curSal.monthLabel} Salary Amount
+              </span>
+              <span className="text-2xl font-black font-heading text-[#102A18] mt-1 block">
+                {curSal.netSalaryAmount > 0
+                  ? `₹${curSal.netSalaryAmount.toLocaleString('en-IN')}`
+                  : data.baseSalary > 0
+                  ? `₹${data.baseSalary.toLocaleString('en-IN')}`
+                  : 'Not Set Yet'}
+              </span>
+              {curSal.bonusOrAdjustment !== 0 && (
+                <span className="text-[11px] font-bold text-[#134E26]">
+                  Base ₹{curSal.baseSalaryAmount} + Adj ₹{curSal.bonusOrAdjustment}
+                </span>
+              )}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
+              <span className="text-[10px] font-black uppercase text-zinc-500 block">
+                Salary Day (Month End)
+              </span>
+              <span className="text-xl font-black font-heading text-zinc-950 mt-1 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-[#134E26]" />
+                <span>{curSal.salaryDayDisplay}</span>
+              </span>
+              <span className="text-[10px] text-zinc-500 font-bold">30th / 31st monthly payout date</span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
+              <span className="text-[10px] font-black uppercase text-zinc-500 block">
+                Next Salary Status
+              </span>
+              <span
+                className={`text-lg font-black font-heading mt-1 block ${
+                  isProcessed ? 'text-emerald-800' : 'text-amber-800'
+                }`}
+              >
+                {isProcessed ? 'Processed' : 'Not Processed'}
+              </span>
+              <span className="text-[11px] text-zinc-600 font-semibold block">
+                {curSal.paymentReference
+                  ? `Ref: ${curSal.paymentReference}`
+                  : curSal.adminNote || 'Updated by Stuvvy Admin'}
+              </span>
+            </div>
+          </div>
+
+          {curSal.adminNote && (
+            <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-950 font-semibold">
+              <strong>Admin Note:</strong> {curSal.adminNote}
+            </div>
+          )}
+
+          {/* Monthly Salary History */}
+          <div className="space-y-2 pt-2">
+            <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500">
+              Monthly Salary Tracker
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {data.salarySchedule.map((row) => {
+                const proc = row.status === 'processed';
+                return (
+                  <div
+                    key={row.monthKey}
+                    className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <div className="font-black text-zinc-950">
+                        {row.monthLabel} • ₹{row.netSalaryAmount.toLocaleString('en-IN')}
+                      </div>
+                      <div className="text-[11px] text-zinc-500 font-semibold">
+                        Salary Day: {row.salaryDayDisplay}
+                        {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0 ${
+                        proc
+                          ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                          : 'bg-amber-50 text-amber-900 border-amber-200'
+                      }`}
+                    >
+                      {proc ? 'Processed' : 'Not Processed'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Personal Profile + Bank Payout Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Personal Profile Card */}
+          <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-sm space-y-3">
+            <div className="border-b border-zinc-100 pb-3">
+              <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
+                <User className="w-4 h-4 text-[#134E26]" />
+                <span>Personal Profile</span>
+              </h3>
+              <p className="text-[11px] text-zinc-500">Executive personal records maintained by Admin.</p>
+            </div>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold">Mobile</span>
+                <span className="font-mono font-black text-zinc-950">+91 {executiveMobile}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold">Joining Date</span>
+                <span className="font-bold text-zinc-900">
+                  {pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold">Vehicle Number</span>
+                <span className="font-mono font-black text-zinc-900">{pd.vehicleNumber || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold">License No</span>
+                <span className="font-mono font-bold text-zinc-900">{pd.drivingLicenseNo || '—'}</span>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold">Blood Group</span>
+                <span className="font-bold text-zinc-900">{pd.bloodGroup || '—'}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-zinc-100">
+                <span className="text-zinc-500 font-bold shrink-0">Emergency Contact</span>
+                <span className="font-bold text-zinc-900 text-right">
+                  {pd.emergencyContactName || '—'}
+                  {pd.emergencyContactPhone ? ` (+91 ${pd.emergencyContactPhone})` : ''}
+                </span>
+              </div>
+              <div className="py-1.5">
+                <span className="text-zinc-500 font-bold block mb-0.5">Address</span>
+                <span className="font-semibold text-zinc-800">{pd.address || 'Not updated by Admin yet'}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bank & UPI Payout Card */}
+          <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-sm space-y-3">
+            <div className="border-b border-zinc-100 pb-3 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
+                  <Landmark className="w-4 h-4 text-[#134E26]" />
+                  <span>Bank Payout Details</span>
+                </h3>
+                <p className="text-[11px] text-zinc-500">Used for salary &amp; petrol reimbursement transfers.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingBank(!editingBank)}
+                className="px-3 py-1.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-[11px] font-black flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Edit3 className="w-3 h-3" />
+                <span>{editingBank ? 'Cancel' : 'Edit'}</span>
+              </button>
+            </div>
+
+            {editingBank ? (
+              <form onSubmit={handleSaveBankProfile} className="space-y-2.5 text-xs">
+                <div className="grid grid-cols-2 gap-2">
+                  {(['upi', 'bank'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setBankMode(m)}
+                      className={`py-2 rounded-xl font-black border cursor-pointer ${
+                        bankMode === m
+                          ? 'bg-[#134E26] text-white border-[#134E26]'
+                          : 'bg-zinc-50 text-zinc-700 border-zinc-200'
+                      }`}
+                    >
+                      {m === 'upi' ? 'UPI ID' : 'Bank Account'}
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-zinc-600 mb-1">UPI ID</label>
+                  <input
+                    type="text"
+                    value={bankUpiId}
+                    onChange={(e) => setBankUpiId(e.target.value)}
+                    placeholder="name@okaxis"
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-mono font-bold"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-600 mb-1">Account Holder</label>
+                    <input
+                      type="text"
+                      value={bankHolder}
+                      onChange={(e) => setBankHolder(e.target.value)}
+                      className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-600 mb-1">Bank Name</label>
+                    <input
+                      type="text"
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value)}
+                      className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-600 mb-1">Account Number</label>
+                    <input
+                      type="text"
+                      value={bankAcc}
+                      onChange={(e) => setBankAcc(e.target.value.replace(/\s+/g, ''))}
+                      className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-mono font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-zinc-600 mb-1">IFSC Code</label>
+                    <input
+                      type="text"
+                      value={bankIfsc}
+                      onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
+                      className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-mono font-bold uppercase"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingBank}
+                  className="w-full py-2.5 rounded-xl bg-[#134E26] text-white font-black cursor-pointer disabled:opacity-50"
+                >
+                  {savingBank ? 'Saving...' : 'Save Account Details'}
+                </button>
+              </form>
+            ) : (
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <span className="text-zinc-500 font-bold">Preferred Mode</span>
+                  <span className="font-black uppercase text-[#134E26]">
+                    {bd.preferredPayoutMode || 'UPI'}
+                  </span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <span className="text-zinc-500 font-bold">UPI ID</span>
+                  <span className="font-mono font-black text-zinc-950">{bd.upiId || 'Not set'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <span className="text-zinc-500 font-bold">Account Holder</span>
+                  <span className="font-bold text-zinc-900">{bd.accountHolderName || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <span className="text-zinc-500 font-bold">Bank Name</span>
+                  <span className="font-bold text-zinc-900">{bd.bankName || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-zinc-100">
+                  <span className="text-zinc-500 font-bold">Account Number</span>
+                  <span className="font-mono font-bold text-zinc-900">{bd.accountNumber || '—'}</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                  <span className="text-zinc-500 font-bold">IFSC Code</span>
+                  <span className="font-mono font-bold text-zinc-900">{bd.ifscCode || '—'}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // PETROL CLAIMS VIEW
+  const { petrolCycle, petrolSummary, petrolClaims } = data;
+
+  return (
+    <div className="space-y-5 text-left">
+      {/* 15-Day Petrol Cycle Status Header */}
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200">
+              15-Day Petrol Bill Cycle
+            </span>
+            <h2 className="text-xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
+              <Fuel className="w-5 h-5 text-[#134E26]" />
+              <span>Petrol Claims</span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Submit your petrol bill every 15 days with your claim amount and UPI or bank account details for Admin verification.
+            </p>
+          </div>
+          <span
+            className={`self-start sm:self-center text-xs font-black px-3.5 py-2 rounded-xl border ${
+              petrolCycle.isReminderDue
+                ? 'bg-red-50 text-red-800 border-red-200'
+                : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+            }`}
+          >
+            {petrolCycle.isReminderDue
+              ? '15-Day Claim Due Now'
+              : `Next Due: ${petrolCycle.effectiveNextDateDisplay}`}
+          </span>
+        </div>
+
+        {/* Summary Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
+            <span className="text-[10px] font-black uppercase text-zinc-500 block">
+              Total Claimed
+            </span>
+            <span className="text-xl font-black font-heading text-zinc-950 mt-0.5 block">
+              ₹{petrolSummary.totalClaimed.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
+            <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
+              Approved &amp; Paid
+            </span>
+            <span className="text-xl font-black font-heading text-[#102A18] mt-0.5 block">
+              ₹{petrolSummary.totalApprovedOrPaid.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+            <span className="text-[10px] font-black uppercase text-amber-800 block">
+              In Verification
+            </span>
+            <span className="text-xl font-black font-heading text-amber-950 mt-0.5 block">
+              {petrolSummary.pendingVerificationCount}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+            <span className="text-[10px] font-black uppercase text-blue-800 block">
+              Next Claim Date
+            </span>
+            <span className="text-base font-black font-heading text-blue-950 mt-0.5 block">
+              {petrolCycle.effectiveNextDateDisplay}
+            </span>
+          </div>
+        </div>
+
+        {/* Admin Shared Next Claim Status Box */}
+        <div
+          className={`p-4 rounded-2xl border flex items-start gap-3 ${
+            petrolCycle.isReminderDue
+              ? 'bg-amber-50 border-amber-300'
+              : 'bg-zinc-50 border-[#EAE6DF]'
+          }`}
+        >
+          <Bell
+            className={`w-5 h-5 shrink-0 mt-0.5 ${
+              petrolCycle.isReminderDue ? 'text-amber-700 animate-bounce' : 'text-[#134E26]'
+            }`}
+          />
+          <div className="text-xs space-y-1">
+            <div className="font-black text-zinc-950">
+              Next Claim Status (Shared by Admin):
+            </div>
+            <p className="font-semibold text-zinc-700">{petrolCycle.nextClaimStatusText}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Submit Petrol Bill Form */}
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="border-b border-zinc-100 pb-3">
+          <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
+            <Send className="w-4 h-4 text-[#134E26]" />
+            <span>Submit Petrol Bill Claim</span>
+          </h3>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Fill your total petrol bill amount, claim amount, and UPI or bank account details for Admin verification.
+          </p>
+        </div>
+
+        {claimError && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+            {claimError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmitPetrolClaim} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-black uppercase text-zinc-600 mb-1">
+                Total Petrol Bill (₹) *
+              </label>
+              <input
+                type="number"
+                min="1"
+                required
+                value={totalBillAmount}
+                onChange={(e) => setTotalBillAmount(e.target.value)}
+                placeholder="e.g. 950"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#134E26]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-black uppercase text-zinc-600 mb-1">
+                Claim Amount (₹) *
+              </label>
+              <input
+                type="number"
+                min="1"
+                required
+                value={claimAmount}
+                onChange={(e) => setClaimAmount(e.target.value)}
+                placeholder="e.g. 750"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#134E26]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-black uppercase text-zinc-600 mb-1">
+                Bill Date *
+              </label>
+              <input
+                type="date"
+                required
+                value={claimDate}
+                onChange={(e) => setClaimDate(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                15-Day Period Start
+              </label>
+              <input
+                type="date"
+                value={periodStart}
+                onChange={(e) => setPeriodStart(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                15-Day Period End
+              </label>
+              <input
+                type="date"
+                value={periodEnd}
+                onChange={(e) => setPeriodEnd(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                Bill Reference / Distance Note
+              </label>
+              <input
+                type="text"
+                value={billNote}
+                onChange={(e) => setBillNote(e.target.value)}
+                placeholder="e.g. 240 km delivery, IndianOil bill #412"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-semibold"
+              />
+            </div>
+          </div>
+
+          {/* Required Payout Details Section */}
+          <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-zinc-800 block">
+                  Payout Details (Fill UPI ID or Bank Account) *
+                </span>
+                <span className="text-[11px] text-zinc-500">
+                  Admin uses these details to send your verified petrol reimbursement.
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 shrink-0">
+                {(['upi', 'bank'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setClaimPayoutMode(m)}
+                    className={`px-3.5 py-2 rounded-xl font-black border cursor-pointer ${
+                      claimPayoutMode === m
+                        ? 'bg-[#134E26] text-white border-[#134E26]'
+                        : 'bg-white text-zinc-700 border-zinc-200'
+                    }`}
+                  >
+                    {m === 'upi' ? 'UPI ID' : 'Bank Account'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {claimPayoutMode === 'upi' ? (
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-700 mb-1">
+                  Your UPI ID *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={claimUpiId}
+                  onChange={(e) => setClaimUpiId(e.target.value)}
+                  placeholder="e.g. yourname@okicici or 9876543210@ybl"
+                  className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-700 mb-1">
+                    Account Holder Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={claimHolder}
+                    onChange={(e) => setClaimHolder(e.target.value)}
+                    placeholder="Account holder name"
+                    className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-700 mb-1">
+                    Bank Name
+                  </label>
+                  <input
+                    type="text"
+                    value={claimBankName}
+                    onChange={(e) => setClaimBankName(e.target.value)}
+                    placeholder="e.g. SBI, HDFC, ICICI"
+                    className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-700 mb-1">
+                    Bank Account Number *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={claimAcc}
+                    onChange={(e) => setClaimAcc(e.target.value.replace(/\s+/g, ''))}
+                    placeholder="Account number"
+                    className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-700 mb-1">
+                    IFSC Code *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={claimIfsc}
+                    onChange={(e) => setClaimIfsc(e.target.value.toUpperCase())}
+                    placeholder="e.g. SBIN0001234"
+                    className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold uppercase"
+                  />
+                </div>
+              </div>
+            )}
+
+            <label className="flex items-center gap-2 text-[11px] font-semibold text-zinc-700 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={saveToProfile}
+                onChange={(e) => setSaveToProfile(e.target.checked)}
+                className="w-4 h-4 accent-[#134E26] rounded"
+              />
+              <span>Save these UPI / Bank details to my Executive profile</span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submittingClaim}
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            <Send className="w-4 h-4" />
+            <span>{submittingClaim ? 'Submitting...' : 'Submit for Admin Verification'}</span>
+          </button>
+        </form>
+      </div>
+
+      {/* Petrol Claim Status Tracker */}
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="border-b border-zinc-100 pb-3">
+          <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#134E26]" />
+            <span>Claim Verification Tracker ({petrolClaims.length})</span>
+          </h3>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Track every petrol bill claim through Admin verification, approval, and payout.
+          </p>
+        </div>
+
+        {petrolClaims.length === 0 ? (
+          <div className="py-8 text-center text-xs text-zinc-500">
+            No petrol claims submitted yet. Fill the form above to submit your first claim.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {petrolClaims.map((c) => {
+              const stepIdx = getStepIndex(c.status);
+              const isRejected = c.status === 'rejected';
+              return (
+                <div
+                  key={c.id}
+                  className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 space-y-3"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-[11px] font-bold text-zinc-500">{c.id}</span>
+                        <span className="text-sm font-black text-zinc-950">
+                          {formatIsoToDisplayDate(c.claimDate)}
+                        </span>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
+                            isRejected
+                              ? 'bg-red-50 text-red-800 border-red-200'
+                              : c.status === 'paid'
+                              ? 'bg-[#134E26] text-white border-[#134E26]'
+                              : 'bg-amber-50 text-amber-900 border-amber-200'
+                          }`}
+                        >
+                          {c.status === 'submitted' ? 'Submitted for Verification' : c.status}
+                        </span>
+                      </div>
+                      <div className="text-xs text-zinc-600 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        <span>
+                          Total Bill: <strong>₹{c.totalBillAmount}</strong>
+                        </span>
+                        <span>
+                          Claimed: <strong>₹{c.claimAmount}</strong>
+                        </span>
+                        {c.approvedAmount !== undefined && (
+                          <span className="text-[#134E26]">
+                            Approved: <strong>₹{c.approvedAmount}</strong>
+                          </span>
+                        )}
+                        <span className="font-mono text-zinc-700">
+                          {c.payoutMode.toUpperCase()}:{' '}
+                          {c.payoutMode === 'upi' ? c.upiId : `${c.accountNumber} (${c.ifscCode})`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {c.paymentReference && (
+                      <span className="text-[11px] font-mono font-bold bg-white border border-zinc-200 px-2.5 py-1 rounded-lg self-start">
+                        Ref: {c.paymentReference}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Stepper */}
+                  {!isRejected ? (
+                    <div className="grid grid-cols-4 gap-1.5 pt-1">
+                      {TRACKER_STEPS.map((st, idx) => {
+                        const done = idx <= stepIdx;
+                        return (
+                          <div key={st.key} className="space-y-1">
+                            <div
+                              className={`h-1.5 rounded-full ${
+                                done ? 'bg-[#134E26]' : 'bg-zinc-200'
+                              }`}
+                            />
+                            <span
+                              className={`block text-[10px] font-black text-center ${
+                                done ? 'text-[#134E26]' : 'text-zinc-400'
+                              }`}
+                            >
+                              {st.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800">
+                      Claim Rejected by Admin{c.adminRemarks ? `: ${c.adminRemarks}` : ''}
+                    </div>
+                  )}
+
+                  {c.adminRemarks && !isRejected && (
+                    <div className="text-[11px] text-[#134E26] font-bold bg-[#EAF7EE] px-3 py-2 rounded-xl border border-[#C9E7D2]">
+                      Admin Remarks: {c.adminRemarks}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Truck,
   UserPlus,
@@ -27,7 +27,17 @@ import {
   Sparkles,
   MoreVertical,
   Trash2,
+  Wallet,
+  Fuel,
+  Landmark,
 } from 'lucide-react';
+import {
+  AdminExecutivePayrollSection,
+  AdminExecPayrollProfileView,
+} from './AdminExecutivePayrollSection';
+import { AdminExecutiveProfileModal } from './AdminExecutiveProfileModal';
+import type { PetrolClaimRecord } from '@/lib/executivePayrollStorage';
+import { getCurrentIstMonthKey } from '@/utils/executivePayrollUtils';
 
 export interface AdminExecutiveSummary {
   id: string;
@@ -432,6 +442,48 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
   const [custSearch, setCustSearch] = useState('');
   const [filterAssignment, setFilterAssignment] = useState<'all' | 'assigned' | 'unassigned'>('all');
 
+  // Executive Payroll, Personal, Account/UPI & Petrol Claims state
+  const [execSectionTab, setExecSectionTab] = useState<'directory' | 'payroll' | 'petrol'>('directory');
+  const [payrollMonthKey, setPayrollMonthKey] = useState<string>(() => getCurrentIstMonthKey());
+  const [payrollProfiles, setPayrollProfiles] = useState<AdminExecPayrollProfileView[]>([]);
+  const [allPetrolClaims, setAllPetrolClaims] = useState<PetrolClaimRecord[]>([]);
+  const [pendingPetrolClaimsTotal, setPendingPetrolClaimsTotal] = useState(0);
+  const [dossierModalProfile, setDossierModalProfile] = useState<AdminExecPayrollProfileView | null>(null);
+  const [dossierInitialTab, setDossierInitialTab] = useState<'personal' | 'bank' | 'salary' | 'petrol'>('personal');
+
+  const fetchPayrollData = useCallback(async (monthKeyOverride?: string) => {
+    const mk = monthKeyOverride || payrollMonthKey;
+    try {
+      const res = await fetch(`/api/admin/executive-payroll?monthKey=${encodeURIComponent(mk)}`, {
+        headers: { 'x-admin-pin': '8825' },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success) {
+          setPayrollProfiles(json.profiles || []);
+          setAllPetrolClaims(json.petrolClaims || []);
+          setPendingPetrolClaimsTotal(json.pendingClaimsTotal || 0);
+          setDossierModalProfile((prev) =>
+            prev
+              ? (json.profiles || []).find((p: AdminExecPayrollProfileView) => p.executiveId === prev.executiveId) || prev
+              : null
+          );
+        }
+      }
+    } catch {
+      // Non-fatal background sync
+    }
+  }, [payrollMonthKey]);
+
+  useEffect(() => {
+    fetchPayrollData();
+  }, [fetchPayrollData, executives.length]);
+
+  const handleRefreshAll = async () => {
+    await Promise.all([onRefreshData(), fetchPayrollData()]);
+  };
+
   const adminCall = async (payload: any) => {
     const res = await fetch('/api/admin/executives', {
       method: 'POST',
@@ -651,7 +703,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
           <button
             type="button"
-            onClick={onRefreshData}
+            onClick={handleRefreshAll}
             className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer self-start md:self-center"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#134E26]" />
@@ -691,15 +743,84 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           </div>
           <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
             <span className="text-[10px] font-black uppercase text-blue-800 block">
-              Date Overrides
+              Petrol Pending
             </span>
             <span className="text-2xl font-black font-heading text-blue-950 mt-1 block">
-              {overrides.length}
+              {pendingPetrolClaimsTotal}
             </span>
-            <span className="text-[10px] text-blue-700 font-bold">Temporary reassignments</span>
+            <span className="text-[10px] text-blue-700 font-bold">Awaiting verification</span>
           </div>
         </div>
+
+        {/* Sub-navigation Tabs */}
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-100">
+          <button
+            type="button"
+            onClick={() => setExecSectionTab('directory')}
+            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+              execSectionTab === 'directory'
+                ? 'bg-[#134E26] text-white shadow-sm'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+            }`}
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>Fleet Directory</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setExecSectionTab('payroll')}
+            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+              execSectionTab === 'payroll'
+                ? 'bg-[#134E26] text-white shadow-sm'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+            }`}
+          >
+            <Wallet className="w-4 h-4 shrink-0" />
+            <span>Executive Payroll</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setExecSectionTab('petrol')}
+            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+              execSectionTab === 'petrol'
+                ? 'bg-[#134E26] text-white shadow-sm'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+            }`}
+          >
+            <Fuel className="w-4 h-4 shrink-0" />
+            <span>Petrol Claims</span>
+            {pendingPetrolClaimsTotal > 0 && (
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                  execSectionTab === 'petrol' ? 'bg-amber-400 text-zinc-950' : 'bg-red-600 text-white'
+                }`}
+              >
+                {pendingPetrolClaimsTotal}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
+
+      {execSectionTab === 'payroll' || execSectionTab === 'petrol' ? (
+        <AdminExecutivePayrollSection
+          mode={execSectionTab}
+          profiles={payrollProfiles}
+          petrolClaims={allPetrolClaims}
+          selectedMonthKey={payrollMonthKey}
+          onChangeMonthKey={(mk) => {
+            setPayrollMonthKey(mk);
+            fetchPayrollData(mk);
+          }}
+          onRefreshPayroll={() => fetchPayrollData()}
+          onShowToast={onShowToast}
+          onOpenProfileModal={(profile, initialTab) => {
+            setDossierInitialTab(initialTab || 'personal');
+            setDossierModalProfile(profile);
+          }}
+        />
+      ) : (
+      <>
 
       {/* 2. A. ADD NEW DELIVERY EXECUTIVE + PERMANENT ACCESS CODE GENERATOR */}
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
@@ -942,6 +1063,43 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Edit</span>
                       </button>
+
+                      {(() => {
+                        const prof = payrollProfiles.find((p) => p.executiveId === exec.id);
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (prof) {
+                                  setDossierInitialTab('personal');
+                                  setDossierModalProfile(prof);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Landmark className="w-3.5 h-3.5 text-[#134E26]" />
+                              <span>
+                                {prof?.baseSalary
+                                  ? `Salary ₹${prof.baseSalary.toLocaleString('en-IN')} • UPI Profile`
+                                  : 'Salary & Account Profile'}
+                              </span>
+                            </button>
+                            {prof && (
+                              <span
+                                className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                                  prof.selectedMonthSalary?.status === 'processed'
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}
+                              >
+                                {prof.selectedMonthSalary?.monthLabel}:{' '}
+                                {prof.selectedMonthSalary?.status === 'processed' ? 'Processed' : 'Not Processed'}
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
 
                       <button
                         type="button"
@@ -1201,6 +1359,17 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           </div>
         )}
       </div>
+      </>
+      )}
+
+      {/* Executive Personal, Bank/UPI, Salary & Petrol Dossier Modal */}
+      <AdminExecutiveProfileModal
+        profile={dossierModalProfile}
+        initialTab={dossierInitialTab}
+        onClose={() => setDossierModalProfile(null)}
+        onRefreshPayroll={() => fetchPayrollData()}
+        onShowToast={onShowToast}
+      />
 
       {/* EDIT EXECUTIVE MODAL */}
       {editingExec && (

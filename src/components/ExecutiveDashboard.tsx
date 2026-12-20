@@ -29,9 +29,13 @@ import {
   CheckSquare,
   Square,
   Filter,
+  Wallet,
+  Fuel,
+  Bell,
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
 import { isSundayDate } from '@/utils/mealScheduleUtils';
+import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
 
 export interface AuthenticatedExecutive {
   id: string;
@@ -239,9 +243,50 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     activeMealTabRef.current = activeMealTab;
   }, [activeMealTab]);
 
+  const [portalSection, setPortalSection] = useState<'deliveries' | 'salary' | 'petrol'>('deliveries');
+  const [payrollData, setPayrollData] = useState<ExecutivePayrollPayload | null>(null);
+  const [payrollLoading, setPayrollLoading] = useState(true);
+
   const showToast = (msg: string) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3200);
+  };
+
+  const fetchPayroll = async () => {
+    try {
+      const res = await fetch('/api/executive/payroll', { cache: 'no-store' });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        setPayrollData(data);
+        if (
+          data.petrolCycle?.isReminderDue &&
+          typeof window !== 'undefined' &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        ) {
+          const notifKey = `stuvvy_petrol_notif_${executive.id}_${data.petrolCycle.effectiveNextDateIso}`;
+          if (!localStorage.getItem(notifKey)) {
+            try {
+              new Notification('Stuvvy — 15-Day Petrol Bill Due', {
+                body: data.petrolCycle.reminderMessage,
+                icon: '/icon-192.png',
+              });
+              localStorage.setItem(notifKey, '1');
+            } catch {
+              // Ignore browser notification exceptions
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Error loading executive payroll:', err);
+    } finally {
+      setPayrollLoading(false);
+    }
   };
 
   const fetchDashboard = async () => {
@@ -284,6 +329,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
     fetchDashboard();
   }, [selectedDate]);
+
+  useEffect(() => {
+    fetchPayroll();
+  }, [executive.id]);
 
   const sendLocationPing = async (lat: number, lng: number, accuracy?: number, speed?: number | null) => {
     try {
@@ -719,6 +768,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               onClick={() => {
                 setRefreshing(true);
                 fetchDashboard();
+                fetchPayroll();
               }}
               className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
@@ -951,6 +1001,95 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 15-DAY PETROL BILL REMINDER NOTIFICATION BANNER */}
+      {payrollData?.petrolCycle?.isReminderDue && (
+        <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-950 flex items-center justify-center shrink-0">
+              <Bell className="w-4 h-4 animate-bounce" />
+            </div>
+            <div>
+              <div className="text-xs font-black uppercase tracking-wider text-amber-950">
+                15-Day Petrol Bill Notification
+              </div>
+              <p className="text-xs font-semibold text-amber-900 mt-0.5">
+                {payrollData.petrolCycle.reminderMessage}
+              </p>
+            </div>
+          </div>
+          {portalSection !== 'petrol' && (
+            <button
+              type="button"
+              onClick={() => setPortalSection('petrol')}
+              className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer"
+            >
+              Fill Petrol Bill Now
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* TOP-LEVEL EXECUTIVE PORTAL SECTIONS */}
+      <div className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setPortalSection('deliveries')}
+          className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            portalSection === 'deliveries'
+              ? 'bg-[#134E26] text-white shadow-sm'
+              : 'text-zinc-700 hover:bg-zinc-100'
+          }`}
+        >
+          <Package className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Daily Deliveries</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPortalSection('salary')}
+          className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            portalSection === 'salary'
+              ? 'bg-[#134E26] text-white shadow-sm'
+              : 'text-zinc-700 hover:bg-zinc-100'
+          }`}
+        >
+          <Wallet className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Salary Overview</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPortalSection('petrol')}
+          className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            portalSection === 'petrol'
+              ? 'bg-[#134E26] text-white shadow-sm'
+              : 'text-zinc-700 hover:bg-zinc-100'
+          }`}
+        >
+          <Fuel className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Petrol Claims</span>
+          {payrollData?.petrolCycle?.isReminderDue && (
+            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-red-600 text-white shrink-0">
+              Due
+            </span>
+          )}
+        </button>
+      </div>
+
+      {portalSection === 'salary' || portalSection === 'petrol' ? (
+        <ExecutivePayrollSection
+          activeView={portalSection}
+          executiveName={executive.name}
+          executiveMobile={executive.mobile}
+          data={payrollData}
+          loading={payrollLoading}
+          onRefresh={fetchPayroll}
+          onShowToast={showToast}
+          onSessionExpired={onSessionExpired}
+        />
+      ) : (
+        <>
 
       {/* 2. MEAL TABS: MON-SAT (BREAKFAST | LUNCH | DINNER) OR SUNDAY (LUNCH ONLY) */}
       {isSelectedSunday && (
@@ -1309,6 +1448,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           })
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* NOT DELIVERED REASON MODAL */}

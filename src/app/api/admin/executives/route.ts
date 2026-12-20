@@ -18,6 +18,7 @@ import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatch
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused } from '@/utils/mealScheduleUtils';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
+import { removeExecutivePayrollProfile } from '@/lib/executivePayrollStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -633,6 +634,7 @@ export async function DELETE(request: Request) {
       }
     }
     await saveExecStore(store);
+    await removeExecutivePayrollProfile(executiveId).catch(() => {});
     return NextResponse.json({ success: true, message: 'Executive removed.' });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
