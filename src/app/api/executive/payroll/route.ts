@@ -22,6 +22,8 @@ import {
   formatIsoToDisplayDate,
   computePetrolClaimCycle,
   validatePayoutDetailsInput,
+  normalizePayoutMethod,
+  isUpiAppMode,
 } from '@/utils/executivePayrollUtils';
 
 export const dynamic = 'force-dynamic';
@@ -164,7 +166,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const payoutMode: 'upi' | 'bank' = body.payoutMode === 'bank' ? 'bank' : 'upi';
+      const payoutMode = normalizePayoutMethod(body.payoutMode);
       const upiId = String(body.upiId || '').trim();
       const accountHolderName = String(body.accountHolderName || '').trim();
       const accountNumber = String(body.accountNumber || '').trim().replace(/\s+/g, '');
@@ -180,7 +182,7 @@ export async function POST(request: NextRequest) {
       });
       if (!validation.valid) {
         return NextResponse.json(
-          { success: false, error: validation.error || 'Please fill valid UPI or Bank Account details.' },
+          { success: false, error: validation.error || 'Please fill valid GPay, PhonePe, UPI, or Bank Account details.' },
           { status: 400 }
         );
       }
@@ -204,7 +206,7 @@ export async function POST(request: NextRequest) {
         claimAmount: Math.round(claimAmount),
         billNote: String(body.billNote || '').trim(),
         payoutMode,
-        upiId: payoutMode === 'upi' ? upiId : upiId || profile.bankUpiDetails.upiId,
+        upiId: isUpiAppMode(payoutMode) ? upiId : upiId || profile.bankUpiDetails.upiId,
         accountHolderName:
           payoutMode === 'bank' ? accountHolderName : accountHolderName || profile.bankUpiDetails.accountHolderName,
         accountNumber:
@@ -246,7 +248,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'update_bank_upi') {
-      const payoutMode: 'upi' | 'bank' = body.payoutMode === 'bank' ? 'bank' : 'upi';
+      const payoutMode = normalizePayoutMethod(body.payoutMode);
       const upiId = String(body.upiId || '').trim();
       const accountHolderName = String(body.accountHolderName || '').trim();
       const accountNumber = String(body.accountNumber || '').trim().replace(/\s+/g, '');

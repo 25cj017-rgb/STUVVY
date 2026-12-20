@@ -2,6 +2,33 @@ import { formatDisplayDate } from './subscriptionUtils';
 
 export type SalaryMonthStatus = 'not_processed' | 'processed';
 export type PetrolClaimStatus = 'submitted' | 'verified' | 'approved' | 'paid' | 'rejected';
+export type PayoutMethod = 'gpay' | 'phonepe' | 'upi' | 'bank' | 'cash';
+
+/** Stuvvy kitchen started operations in November 2026. */
+export const KITCHEN_START_MONTH_KEY = '2026-11';
+
+export function normalizePayoutMethod(raw?: string): PayoutMethod {
+  const v = (raw || '').trim().toLowerCase();
+  if (v === 'gpay' || v === 'google pay' || v === 'googlepay') return 'gpay';
+  if (v === 'phonepe' || v === 'phone pe') return 'phonepe';
+  if (v === 'bank' || v === 'bank transfer' || v === 'imps' || v === 'neft') return 'bank';
+  if (v === 'cash') return 'cash';
+  return 'upi';
+}
+
+export function formatPayoutMethodLabel(mode?: string): string {
+  const norm = normalizePayoutMethod(mode);
+  if (norm === 'gpay') return 'GPay';
+  if (norm === 'phonepe') return 'PhonePe';
+  if (norm === 'bank') return 'Bank Transfer';
+  if (norm === 'cash') return 'Cash';
+  return 'UPI';
+}
+
+export function isUpiAppMode(mode?: string): boolean {
+  const norm = normalizePayoutMethod(mode);
+  return norm === 'gpay' || norm === 'phonepe' || norm === 'upi';
+}
 
 export interface PetrolClaimCycleSummary {
   isReminderDue: boolean;
@@ -109,14 +136,21 @@ export function getSalaryWindowMonthKeys(centerMonthKey: string, pastCount = 3, 
   const match = /^(\d{4})-(\d{2})$/.exec((centerMonthKey || '').trim());
   const year = match ? Number(match[1]) : 2026;
   const month = match ? Number(match[2]) : 12;
-  const list: string[] = [];
+  const set = new Set<string>();
   for (let offset = -pastCount; offset <= futureCount; offset++) {
     const dt = new Date(Date.UTC(year, month - 1 + offset, 1));
     const y = dt.getUTCFullYear();
     const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-    list.push(`${y}-${m}`);
+    const key = `${y}-${m}`;
+    if (key >= KITCHEN_START_MONTH_KEY) {
+      set.add(key);
+    }
   }
-  return list;
+  // Always ensure kitchen start month (Nov 2026) is included if centerMonthKey >= KITCHEN_START_MONTH_KEY
+  if (centerMonthKey >= KITCHEN_START_MONTH_KEY) {
+    set.add(KITCHEN_START_MONTH_KEY);
+  }
+  return Array.from(set).sort();
 }
 
 /**
@@ -191,20 +225,36 @@ export function computePetrolClaimCycle(params: {
  * Validates payout details provided during a petrol bill submission or bank/UPI profile save.
  */
 export function validatePayoutDetailsInput(input: {
-  payoutMode?: 'upi' | 'bank';
+  payoutMode?: string;
   upiId?: string;
   accountHolderName?: string;
   accountNumber?: string;
   ifscCode?: string;
 }): { valid: boolean; error?: string } {
-  const mode = input.payoutMode || 'upi';
+  const mode = normalizePayoutMethod(input.payoutMode);
   const upi = (input.upiId || '').trim();
   const holder = (input.accountHolderName || '').trim();
   const acc = (input.accountNumber || '').trim().replace(/\s+/g, '');
   const ifsc = (input.ifscCode || '').trim().toUpperCase();
 
-  if (mode === 'upi') {
-    if (!upi || !upi.includes('@') || upi.length < 5) {
+  if (mode === 'cash') {
+    return { valid: true };
+  }
+
+  if (mode === 'gpay' || mode === 'phonepe' || mode === 'upi') {
+    const cleanDigits = upi.replace(/\D/g, '');
+    const isPhoneNumber = cleanDigits.length === 10 && /^[6-9]\d{9}$/.test(cleanDigits);
+    const isUpiHandle = upi.includes('@') && upi.length >= 5;
+    if (mode === 'gpay' || mode === 'phonepe') {
+      if (!isUpiHandle && !isPhoneNumber) {
+        return {
+          valid: false,
+          error: `Please enter a valid ${formatPayoutMethodLabel(mode)} UPI ID (e.g. name@okaxis) or 10-digit mobile number.`,
+        };
+      }
+      return { valid: true };
+    }
+    if (!isUpiHandle) {
       return { valid: false, error: 'Please enter a valid UPI ID (e.g. name@okicici).' };
     }
     return { valid: true };

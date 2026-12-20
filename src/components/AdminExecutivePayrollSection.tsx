@@ -19,14 +19,20 @@ import {
   FileCheck2,
   Send,
   Trash2,
+  Plus,
 } from 'lucide-react';
 import {
   formatIsoToDisplayDate,
   formatMonthKeyLabel,
   getMonthSalaryDayIso,
+  getTodayIstIsoDate,
+  formatPayoutMethodLabel,
+  isUpiAppMode,
+  KITCHEN_START_MONTH_KEY,
   PetrolClaimCycleSummary,
   PetrolClaimStatus,
   SalaryMonthStatus,
+  PayoutMethod,
 } from '@/utils/executivePayrollUtils';
 import type {
   ExecutivePersonalDetails,
@@ -118,7 +124,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [salBase, setSalBase] = useState('');
   const [salBonus, setSalBonus] = useState('0');
   const [salStatus, setSalStatus] = useState<SalaryMonthStatus>('not_processed');
-  const [salMethod, setSalMethod] = useState<'upi' | 'bank'>('upi');
+  const [salMethod, setSalMethod] = useState<PayoutMethod>('gpay');
+  const [salProcessedAt, setSalProcessedAt] = useState('');
   const [salRef, setSalRef] = useState('');
   const [salNote, setSalNote] = useState('');
   const [savingSalary, setSavingSalary] = useState(false);
@@ -127,11 +134,27 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [reviewClaim, setReviewClaim] = useState<PetrolClaimRecord | null>(null);
   const [claimStatus, setClaimStatus] = useState<PetrolClaimStatus>('verified');
   const [claimApprovedAmt, setClaimApprovedAmt] = useState('');
+  const [claimPayMode, setClaimPayMode] = useState<PayoutMethod>('gpay');
+  const [claimProcessedDate, setClaimProcessedDate] = useState('');
   const [claimAdminRemarks, setClaimAdminRemarks] = useState('');
   const [claimPayRef, setClaimPayRef] = useState('');
   const [claimNextDate, setClaimNextDate] = useState('');
   const [claimNextStatus, setClaimNextStatus] = useState('');
   const [savingClaim, setSavingClaim] = useState(false);
+
+  // Record old/historical processed petrol claim modal state
+  const [showAddOldClaim, setShowAddOldClaim] = useState(false);
+  const [oldExecId, setOldExecId] = useState('');
+  const [oldClaimDate, setOldClaimDate] = useState('2026-11-30');
+  const [oldProcessedDate, setOldProcessedDate] = useState('2026-11-30');
+  const [oldTotalBill, setOldTotalBill] = useState('');
+  const [oldClaimAmt, setOldClaimAmt] = useState('');
+  const [oldPayMode, setOldPayMode] = useState<PayoutMethod>('gpay');
+  const [oldUpiId, setOldUpiId] = useState('');
+  const [oldStatus, setOldStatus] = useState<PetrolClaimStatus>('paid');
+  const [oldPayRef, setOldPayRef] = useState('');
+  const [oldNote, setOldNote] = useState('');
+  const [savingOldClaim, setSavingOldClaim] = useState(false);
 
   // Quick share next claim status modal
   const [nextStatusExec, setNextStatusExec] = useState<AdminExecPayrollProfileView | null>(null);
@@ -209,8 +232,9 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     setSalMethod(
       p.selectedMonthSalary?.payoutMethod ||
         p.bankUpiDetails?.preferredPayoutMode ||
-        (p.bankUpiDetails?.upiId ? 'upi' : 'bank')
+        'gpay'
     );
+    setSalProcessedAt(p.selectedMonthSalary?.processedAt || salaryDayIso);
     setSalRef(p.selectedMonthSalary?.paymentReference || '');
     setSalNote(p.selectedMonthSalary?.adminNote || '');
   };
@@ -225,6 +249,11 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       status: nextStatus,
       baseSalaryAmount: p.selectedMonthSalary?.baseSalaryAmount ?? p.baseSalary ?? 0,
       bonusOrAdjustment: p.selectedMonthSalary?.bonusOrAdjustment ?? 0,
+      payoutMethod:
+        p.selectedMonthSalary?.payoutMethod ||
+        p.bankUpiDetails?.preferredPayoutMode ||
+        'gpay',
+      processedAt: nextStatus === 'processed' ? getTodayIstIsoDate() : undefined,
     });
     if (data.success) {
       onShowToast(data.message);
@@ -247,6 +276,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         baseSalaryAmount: Number(salBase || 0),
         bonusOrAdjustment: Number(salBonus || 0),
         payoutMethod: salMethod,
+        processedAt: salStatus === 'processed' ? salProcessedAt : undefined,
         paymentReference: salRef,
         adminNote: salNote,
       });
@@ -267,6 +297,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     setReviewClaim(claim);
     setClaimStatus(claim.status === 'submitted' ? 'verified' : claim.status);
     setClaimApprovedAmt(String(claim.approvedAmount ?? claim.claimAmount));
+    setClaimPayMode(claim.payoutMode || 'gpay');
+    setClaimProcessedDate(claim.processedDate || claim.paidAt?.slice(0, 10) || getTodayIstIsoDate());
     setClaimAdminRemarks(claim.adminRemarks || '');
     setClaimPayRef(claim.paymentReference || '');
     setClaimNextDate(execProfile?.nextPetrolClaimDate || execProfile?.petrolCycle?.nextDueDateIso || '');
@@ -283,6 +315,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         claimId: reviewClaim.id,
         status: claimStatus,
         approvedAmount: claimApprovedAmt !== '' ? Number(claimApprovedAmt) : reviewClaim.claimAmount,
+        payoutMode: claimPayMode,
+        processedDate: claimProcessedDate,
         adminRemarks: claimAdminRemarks,
         paymentReference: claimPayRef,
         nextPetrolClaimDate: claimNextDate,
@@ -297,6 +331,43 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       }
     } finally {
       setSavingClaim(false);
+    }
+  };
+
+  const handleCreateOldClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!oldExecId) {
+      onShowToast('Please select an executive.');
+      return;
+    }
+    try {
+      setSavingOldClaim(true);
+      const data = await adminPayrollRequest({
+        action: 'create_petrol_claim',
+        executiveId: oldExecId,
+        claimDate: oldClaimDate,
+        processedDate: oldProcessedDate,
+        totalBillAmount: Number(oldTotalBill || oldClaimAmt || 0),
+        claimAmount: Number(oldClaimAmt || oldTotalBill || 0),
+        payoutMode: oldPayMode,
+        upiId: oldUpiId,
+        status: oldStatus,
+        paymentReference: oldPayRef,
+        adminRemarks: oldNote,
+      });
+      if (data.success) {
+        onShowToast(data.message);
+        setShowAddOldClaim(false);
+        setOldTotalBill('');
+        setOldClaimAmt('');
+        setOldPayRef('');
+        setOldNote('');
+        await onRefreshPayroll();
+      } else {
+        onShowToast(data.error || 'Could not log petrol claim');
+      }
+    } finally {
+      setSavingOldClaim(false);
     }
   };
 
@@ -344,10 +415,29 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
+              {[
+                { key: '2026-11', label: 'Nov 2026' },
+                { key: '2026-12', label: 'Dec 2026' },
+                { key: '2027-01', label: 'Jan 2027' },
+              ].map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  onClick={() => onChangeMonthKey(m.key)}
+                  className={`px-3 py-2 rounded-xl text-xs font-black border cursor-pointer ${
+                    selectedMonthKey === m.key
+                      ? 'bg-[#134E26] text-white border-[#134E26]'
+                      : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
               <div className="flex items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
                 <Calendar className="w-4 h-4 text-[#134E26]" />
                 <input
                   type="month"
+                  min={KITCHEN_START_MONTH_KEY}
                   aria-label="Select payroll month"
                   value={selectedMonthKey}
                   onChange={(e) => {
@@ -506,12 +596,18 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
                         <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF] col-span-2 sm:col-span-1">
                           <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
-                            Payout Ref
+                            Process Details
                           </span>
-                          <span className="font-bold text-zinc-700 truncate block max-w-[140px]">
-                            {p.selectedMonthSalary?.paymentReference ||
-                              (isProcessed ? 'Marked Processed' : 'Awaiting release')}
+                          <span className="font-bold text-zinc-700 block max-w-[180px] truncate">
+                            {isProcessed
+                              ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
+                              : 'Awaiting release'}
                           </span>
+                          {p.selectedMonthSalary?.paymentReference && (
+                            <span className="text-[10px] font-mono text-zinc-500 block truncate max-w-[180px]">
+                              Ref: {p.selectedMonthSalary.paymentReference}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -633,18 +729,35 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                      Payout Mode
+                      Payment App / Mode
                     </label>
                     <select
                       value={salMethod}
-                      onChange={(e) => setSalMethod(e.target.value as 'upi' | 'bank')}
+                      onChange={(e) => setSalMethod(e.target.value as PayoutMethod)}
                       className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
                     >
-                      <option value="upi">UPI Transfer</option>
+                      <option value="gpay">GPay (Google Pay)</option>
+                      <option value="phonepe">PhonePe</option>
+                      <option value="upi">Other UPI / Paytm</option>
                       <option value="bank">Bank Transfer</option>
+                      <option value="cash">Cash</option>
                     </select>
                   </div>
                 </div>
+
+                {salStatus === 'processed' && (
+                  <div>
+                    <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                      Date of Process (Actual Paid Date)
+                    </label>
+                    <input
+                      type="date"
+                      value={salProcessedAt}
+                      onChange={(e) => setSalProcessedAt(e.target.value)}
+                      className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-[11px] font-bold text-zinc-600 mb-1">
@@ -710,9 +823,22 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               <span>Petrol Claims</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Verify executive petrol bills, inspect UPI or bank payout details, mark claims paid, and maintain each executive’s next 15-day claim status.
+              Verify executive petrol bills, inspect GPay, PhonePe, UPI, Bank, or Cash payout details, track Date of Process, and maintain each executive’s next 15-day claim status.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOldExecId(profiles[0]?.executiveId || '');
+              setOldUpiId(profiles[0]?.bankUpiDetails?.upiId || '');
+              setOldPayMode(profiles[0]?.bankUpiDetails?.preferredPayoutMode || 'gpay');
+              setShowAddOldClaim(true);
+            }}
+            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 self-start md:self-center shadow-xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Record Old Processed Claim</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -872,13 +998,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       </div>
                       <div className="text-xs text-zinc-700 flex items-center gap-2 flex-wrap">
                         <span className="font-bold">
-                          Payout ({c.payoutMode.toUpperCase()}):{' '}
+                          Via {formatPayoutMethodLabel(c.payoutMode)}:{' '}
                           <span className="font-mono text-[#134E26]">
-                            {c.payoutMode === 'upi'
-                              ? c.upiId || '—'
+                            {c.payoutMode === 'cash'
+                              ? 'Cash Payout'
+                              : isUpiAppMode(c.payoutMode)
+                              ? c.upiId || 'Number / UPI on file'
                               : `${c.accountHolderName || ''} • ${c.accountNumber || ''} (${c.ifscCode || ''}) ${c.bankName || ''}`}
                           </span>
                         </span>
+                        {(c.processedDate || c.paidAt) && (
+                          <span className="text-[11px] font-black bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
+                            Date of Process: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                          </span>
+                        )}
                       </div>
                       {c.billNote && (
                         <p className="text-[11px] text-zinc-600 italic">Note: {c.billNote}</p>
@@ -1021,9 +1154,39 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Payment App / Mode
+                  </label>
+                  <select
+                    value={claimPayMode}
+                    onChange={(e) => setClaimPayMode(e.target.value as PayoutMethod)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  >
+                    <option value="gpay">GPay (Google Pay)</option>
+                    <option value="phonepe">PhonePe</option>
+                    <option value="upi">Other UPI / Paytm</option>
+                    <option value="bank">Bank Transfer</option>
+                    <option value="cash">Cash</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Date of Process
+                  </label>
+                  <input
+                    type="date"
+                    value={claimProcessedDate}
+                    onChange={(e) => setClaimProcessedDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                  UPI / Bank Payment Reference
+                  GPay / PhonePe / UTR / Payment Reference
                 </label>
                 <input
                   type="text"
@@ -1154,6 +1317,207 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
                 >
                   {savingNextStatus ? 'Saving...' : 'Share With Executive'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Record Old / Processed Petrol Claim Modal */}
+      {showAddOldClaim && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[28px] max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <div>
+                <h3 className="text-base font-black font-heading text-zinc-950">
+                  Record Old Processed Petrol Claim
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  Log November 2026 or earlier petrol bills with their exact Date of Process and GPay/PhonePe/Cash details.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddOldClaim(false)}
+                className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateOldClaim} className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                  Delivery Executive *
+                </label>
+                <select
+                  required
+                  value={oldExecId}
+                  onChange={(e) => {
+                    setOldExecId(e.target.value);
+                    const found = profiles.find((p) => p.executiveId === e.target.value);
+                    if (found) {
+                      setOldUpiId(found.bankUpiDetails?.upiId || '');
+                      setOldPayMode(found.bankUpiDetails?.preferredPayoutMode || 'gpay');
+                    }
+                  }}
+                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
+                >
+                  <option value="">Select Executive...</option>
+                  {profiles.map((p) => (
+                    <option key={p.executiveId} value={p.executiveId}>
+                      {p.executiveName} (+91 {p.executiveMobile})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Original Claim / Bill Date *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={oldClaimDate}
+                    onChange={(e) => setOldClaimDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Date of Process (Paid Date) *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={oldProcessedDate}
+                    onChange={(e) => setOldProcessedDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Total Petrol Bill (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={oldTotalBill}
+                    onChange={(e) => setOldTotalBill(e.target.value)}
+                    placeholder="e.g. 900"
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Processed / Claim Amount (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    value={oldClaimAmt}
+                    onChange={(e) => setOldClaimAmt(e.target.value)}
+                    placeholder="e.g. 750"
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Paid Via (GPay / PhonePe / Other)
+                  </label>
+                  <select
+                    value={oldPayMode}
+                    onChange={(e) => setOldPayMode(e.target.value as PayoutMethod)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  >
+                    <option value="gpay">GPay (Google Pay)</option>
+                    <option value="phonepe">PhonePe</option>
+                    <option value="upi">Other UPI / Paytm</option>
+                    <option value="bank">Bank Transfer</option>
+                    <option value="cash">Cash</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Claim Status
+                  </label>
+                  <select
+                    value={oldStatus}
+                    onChange={(e) => setOldStatus(e.target.value as PetrolClaimStatus)}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
+                  >
+                    <option value="paid">Paid / Processed</option>
+                    <option value="approved">Approved</option>
+                    <option value="verified">Verified</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    UPI ID / GPay / PhonePe Number
+                  </label>
+                  <input
+                    type="text"
+                    value={oldUpiId}
+                    onChange={(e) => setOldUpiId(e.target.value)}
+                    placeholder="UPI ID or mobile number"
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    UTR / Transaction Reference
+                  </label>
+                  <input
+                    type="text"
+                    value={oldPayRef}
+                    onChange={(e) => setOldPayRef(e.target.value)}
+                    placeholder="GPay / PhonePe Txn ID"
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                  Remarks / Period Note
+                </label>
+                <input
+                  type="text"
+                  value={oldNote}
+                  onChange={(e) => setOldNote(e.target.value)}
+                  placeholder="e.g. Nov 2026 old claim settled via GPay"
+                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddOldClaim(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingOldClaim}
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
+                >
+                  {savingOldClaim ? 'Saving...' : 'Save Processed Claim'}
                 </button>
               </div>
             </form>

@@ -9,6 +9,7 @@ import {
   getSalaryWindowMonthKeys,
   SalaryMonthStatus,
   PetrolClaimStatus,
+  PayoutMethod,
 } from '@/utils/executivePayrollUtils';
 
 export interface ExecutivePersonalDetails {
@@ -29,7 +30,7 @@ export interface ExecutiveBankUpiDetails {
   accountNumber?: string;
   ifscCode?: string;
   bankName?: string;
-  preferredPayoutMode?: 'upi' | 'bank';
+  preferredPayoutMode?: PayoutMethod;
   updatedAt?: string;
   updatedBy?: 'admin' | 'executive';
 }
@@ -43,7 +44,7 @@ export interface ExecutiveSalaryMonthRecord {
   bonusOrAdjustment: number;
   netSalaryAmount: number;
   status: SalaryMonthStatus;
-  payoutMethod?: 'upi' | 'bank';
+  payoutMethod?: PayoutMethod;
   paymentReference?: string;
   processedAt?: string;
   adminNote?: string;
@@ -62,7 +63,7 @@ export interface PetrolClaimRecord {
   totalBillAmount: number;
   claimAmount: number;
   billNote?: string;
-  payoutMode: 'upi' | 'bank';
+  payoutMode: PayoutMethod;
   upiId?: string;
   accountHolderName?: string;
   accountNumber?: string;
@@ -72,6 +73,7 @@ export interface PetrolClaimRecord {
   approvedAmount?: number;
   adminRemarks?: string;
   paymentReference?: string;
+  processedDate?: string; // YYYY-MM-DD Date of Process
   verifiedAt?: string;
   paidAt?: string;
   submittedAt: string;

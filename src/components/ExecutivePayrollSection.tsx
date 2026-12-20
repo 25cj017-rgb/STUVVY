@@ -19,8 +19,11 @@ import {
 import {
   formatIsoToDisplayDate,
   addDaysToIsoDate,
+  formatPayoutMethodLabel,
+  isUpiAppMode,
   PetrolClaimCycleSummary,
   PetrolClaimStatus,
+  PayoutMethod,
 } from '@/utils/executivePayrollUtils';
 import type {
   ExecutivePersonalDetails,
@@ -85,7 +88,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
 }) => {
   // Bank & UPI editing state (Salary Overview tab)
   const [editingBank, setEditingBank] = useState(false);
-  const [bankMode, setBankMode] = useState<'upi' | 'bank'>('upi');
+  const [bankMode, setBankMode] = useState<PayoutMethod>('gpay');
   const [bankUpiId, setBankUpiId] = useState('');
   const [bankHolder, setBankHolder] = useState('');
   const [bankName, setBankName] = useState('');
@@ -100,7 +103,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
   const [periodStart, setPeriodStart] = useState('');
   const [periodEnd, setPeriodEnd] = useState('');
   const [billNote, setBillNote] = useState('');
-  const [claimPayoutMode, setClaimPayoutMode] = useState<'upi' | 'bank'>('upi');
+  const [claimPayoutMode, setClaimPayoutMode] = useState<PayoutMethod>('gpay');
   const [claimUpiId, setClaimUpiId] = useState('');
   const [claimHolder, setClaimHolder] = useState('');
   const [claimBankName, setClaimBankName] = useState('');
@@ -113,7 +116,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
   useEffect(() => {
     if (!data) return;
     const bd = data.bankUpiDetails || {};
-    const prefMode: 'upi' | 'bank' = bd.preferredPayoutMode || (bd.upiId ? 'upi' : 'bank');
+    const prefMode: PayoutMethod = bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank');
     setBankMode(prefMode);
     setBankUpiId(bd.upiId || '');
     setBankHolder(bd.accountHolderName || executiveName);
@@ -300,8 +303,8 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 {isProcessed ? 'Processed' : 'Not Processed'}
               </span>
               <span className="text-[11px] text-zinc-600 font-semibold block">
-                {curSal.paymentReference
-                  ? `Ref: ${curSal.paymentReference}`
+                {isProcessed
+                  ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
                   : curSal.adminNote || 'Updated by Stuvvy Admin'}
               </span>
             </div>
@@ -332,6 +335,9 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                       </div>
                       <div className="text-[11px] text-zinc-500 font-semibold">
                         Salary Day: {row.salaryDayDisplay}
+                        {proc
+                          ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}`
+                          : ''}
                         {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
                       </div>
                     </div>
@@ -421,19 +427,19 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
 
             {editingBank ? (
               <form onSubmit={handleSaveBankProfile} className="space-y-2.5 text-xs">
-                <div className="grid grid-cols-2 gap-2">
-                  {(['upi', 'bank'] as const).map((m) => (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {(['gpay', 'phonepe', 'upi', 'bank', 'cash'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setBankMode(m)}
-                      className={`py-2 rounded-xl font-black border cursor-pointer ${
+                      className={`py-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                         bankMode === m
                           ? 'bg-[#134E26] text-white border-[#134E26]'
                           : 'bg-zinc-50 text-zinc-700 border-zinc-200'
                       }`}
                     >
-                      {m === 'upi' ? 'UPI ID' : 'Bank Account'}
+                      {formatPayoutMethodLabel(m)}
                     </button>
                   ))}
                 </div>
@@ -728,41 +734,45 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-zinc-800 block">
-                  Payout Details (Fill UPI ID or Bank Account) *
+                  Payout Details (Choose GPay, PhonePe, UPI, Bank, or Cash) *
                 </span>
                 <span className="text-[11px] text-zinc-500">
-                  Admin uses these details to send your verified petrol reimbursement.
+                  Admin uses these details to process your petrol reimbursement.
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 shrink-0">
-                {(['upi', 'bank'] as const).map((m) => (
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 shrink-0">
+                {(['gpay', 'phonepe', 'upi', 'bank', 'cash'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setClaimPayoutMode(m)}
-                    className={`px-3.5 py-2 rounded-xl font-black border cursor-pointer ${
+                    className={`px-2.5 py-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                       claimPayoutMode === m
                         ? 'bg-[#134E26] text-white border-[#134E26]'
                         : 'bg-white text-zinc-700 border-zinc-200'
                     }`}
                   >
-                    {m === 'upi' ? 'UPI ID' : 'Bank Account'}
+                    {formatPayoutMethodLabel(m)}
                   </button>
                 ))}
               </div>
             </div>
 
-            {claimPayoutMode === 'upi' ? (
+            {claimPayoutMode === 'cash' ? (
+              <div className="p-3 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-zinc-700">
+                Cash reimbursement selected. Admin will record your Cash Date of Process once handed over.
+              </div>
+            ) : isUpiAppMode(claimPayoutMode) ? (
               <div>
                 <label className="block text-[11px] font-bold text-zinc-700 mb-1">
-                  Your UPI ID *
+                  {formatPayoutMethodLabel(claimPayoutMode)} UPI ID or 10-Digit Number *
                 </label>
                 <input
                   type="text"
                   required
                   value={claimUpiId}
                   onChange={(e) => setClaimUpiId(e.target.value)}
-                  placeholder="e.g. yourname@okicici or 9876543210@ybl"
+                  placeholder="e.g. yourname@okicici or 9876543210"
                   className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold text-zinc-950 outline-none focus:border-[#134E26]"
                 />
               </div>
@@ -902,9 +912,18 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           </span>
                         )}
                         <span className="font-mono text-zinc-700">
-                          {c.payoutMode.toUpperCase()}:{' '}
-                          {c.payoutMode === 'upi' ? c.upiId : `${c.accountNumber} (${c.ifscCode})`}
+                          Via {formatPayoutMethodLabel(c.payoutMode)}:{' '}
+                          {c.payoutMode === 'cash'
+                            ? 'Cash Payout'
+                            : isUpiAppMode(c.payoutMode)
+                            ? c.upiId || 'Number / UPI'
+                            : `${c.accountNumber} (${c.ifscCode})`}
                         </span>
+                        {(c.processedDate || c.paidAt) && (
+                          <span className="text-[11px] font-black bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full">
+                            Date of Process: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                          </span>
+                        )}
                       </div>
                     </div>
 

@@ -14,7 +14,7 @@ import {
   AdminExecPayrollProfileView,
   adminPayrollRequest,
 } from './AdminExecutivePayrollSection';
-import { formatIsoToDisplayDate } from '@/utils/executivePayrollUtils';
+import { formatIsoToDisplayDate, formatPayoutMethodLabel, PayoutMethod } from '@/utils/executivePayrollUtils';
 
 interface AdminExecutiveProfileModalProps {
   profile: AdminExecPayrollProfileView | null;
@@ -46,7 +46,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
   const [aadhaarLast4, setAadhaarLast4] = useState('');
 
   // Bank & UPI fields
-  const [preferredPayoutMode, setPreferredPayoutMode] = useState<'upi' | 'bank'>('upi');
+  const [preferredPayoutMode, setPreferredPayoutMode] = useState<PayoutMethod>('gpay');
   const [upiId, setUpiId] = useState('');
   const [accountHolderName, setAccountHolderName] = useState('');
   const [bankName, setBankName] = useState('');
@@ -71,7 +71,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
     setBloodGroup(profile.personalDetails?.bloodGroup || '');
     setAadhaarLast4(profile.personalDetails?.aadhaarLast4 || '');
 
-    setPreferredPayoutMode(profile.bankUpiDetails?.preferredPayoutMode || 'upi');
+    setPreferredPayoutMode(profile.bankUpiDetails?.preferredPayoutMode || 'gpay');
     setUpiId(profile.bankUpiDetails?.upiId || '');
     setAccountHolderName(profile.bankUpiDetails?.accountHolderName || profile.executiveName);
     setBankName(profile.bankUpiDetails?.bankName || '');
@@ -322,19 +322,19 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                 <label className="block text-[11px] font-bold text-zinc-600 mb-1">
                   Preferred Payout Method
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['upi', 'bank'] as const).map((m) => (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {(['gpay', 'phonepe', 'upi', 'bank', 'cash'] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setPreferredPayoutMode(m)}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-black border cursor-pointer ${
+                      className={`py-2 px-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                         preferredPayoutMode === m
                           ? 'bg-[#134E26] text-white border-[#134E26]'
                           : 'bg-zinc-50 text-zinc-700 border-zinc-200'
                       }`}
                     >
-                      {m === 'upi' ? 'UPI ID Transfer' : 'Bank Account Transfer'}
+                      {formatPayoutMethodLabel(m)}
                     </button>
                   ))}
                 </div>
@@ -448,6 +448,12 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                         </div>
                         <div className="text-[11px] text-zinc-600">
                           Net Salary: <strong>₹{row.netSalaryAmount.toLocaleString('en-IN')}</strong>
+                          {row.status === 'processed' && (
+                            <span className="text-emerald-800 font-bold">
+                              {' '}• Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via{' '}
+                              {formatPayoutMethodLabel(row.payoutMethod)}
+                            </span>
+                          )}
                           {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
                         </div>
                       </div>

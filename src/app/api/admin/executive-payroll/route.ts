@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { getSavedExecStore } from '@/lib/deliveryExecutiveStorage';
 import {
   getSavedPayrollStore,
@@ -8,6 +9,7 @@ import {
   getOrderedSalarySchedule,
   ExecutivePersonalDetails,
   ExecutiveBankUpiDetails,
+  PetrolClaimRecord,
 } from '@/lib/executivePayrollStorage';
 import {
   getCurrentIstMonthKey,
@@ -15,7 +17,10 @@ import {
   formatIsoToDisplayDate,
   formatMonthKeyLabel,
   getTodayIstIsoDate,
+  addDaysToIsoDate,
   computePetrolClaimCycle,
+  normalizePayoutMethod,
+  isUpiAppMode,
   PetrolClaimStatus,
   SalaryMonthStatus,
 } from '@/utils/executivePayrollUtils';
@@ -220,10 +225,9 @@ export async function POST(request: NextRequest) {
               : profile.bankUpiDetails.ifscCode,
           bankName:
             bd.bankName !== undefined ? String(bd.bankName).trim() : profile.bankUpiDetails.bankName,
-          preferredPayoutMode:
-            bd.preferredPayoutMode === 'bank' || bd.preferredPayoutMode === 'upi'
-              ? bd.preferredPayoutMode
-              : profile.bankUpiDetails.preferredPayoutMode || 'upi',
+          preferredPayoutMode: bd.preferredPayoutMode
+            ? normalizePayoutMethod(bd.preferredPayoutMode)
+            : profile.bankUpiDetails.preferredPayoutMode || 'gpay',
           updatedAt: nowIso,
           updatedBy: 'admin',
         };
@@ -305,15 +309,14 @@ export async function POST(request: NextRequest) {
         bonusOrAdjustment: nextBonus,
         netSalaryAmount: Math.max(0, nextBase + nextBonus),
         status: nextStatus,
-        payoutMethod:
-          payoutMethod === 'bank' || payoutMethod === 'upi'
-            ? payoutMethod
-            : existing.payoutMethod || profile.bankUpiDetails.preferredPayoutMode || 'upi',
+        payoutMethod: payoutMethod
+          ? normalizePayoutMethod(payoutMethod)
+          : existing.payoutMethod || profile.bankUpiDetails.preferredPayoutMode || 'gpay',
         paymentReference:
           paymentReference !== undefined ? String(paymentReference).trim() : existing.paymentReference,
         processedAt:
           nextStatus === 'processed'
-            ? (processedAt && String(processedAt).trim()) || existing.processedAt || getTodayIstIsoDate()
+            ? (processedAt && String(processedAt).trim()) || existing.processedAt || salaryDayIso
             : undefined,
         adminNote: adminNote !== undefined ? String(adminNote).trim() : existing.adminNote,
         updatedAt: nowIso,
@@ -336,6 +339,8 @@ export async function POST(request: NextRequest) {
         approvedAmount,
         adminRemarks,
         paymentReference,
+        payoutMode,
+        processedDate,
         nextPetrolClaimDate,
         nextPetrolClaimStatus,
       } = body;
@@ -355,11 +360,18 @@ export async function POST(request: NextRequest) {
           claim.approvedAmount = Math.round(parsed);
         }
       }
+      if (payoutMode) {
+        claim.payoutMode = normalizePayoutMethod(payoutMode);
+      }
       if (adminRemarks !== undefined) {
         claim.adminRemarks = String(adminRemarks).trim();
       }
       if (paymentReference !== undefined) {
         claim.paymentReference = String(paymentReference).trim();
+      }
+      if (processedDate !== undefined) {
+        const cleanProc = String(processedDate || '').trim();
+        claim.processedDate = /^\d{4}-\d{2}-\d{2}$/.test(cleanProc) ? cleanProc : claim.processedDate;
       }
       if ((claim.status === 'verified' || claim.status === 'approved') && !claim.verifiedAt) {
         claim.verifiedAt = nowIso;
@@ -367,9 +379,15 @@ export async function POST(request: NextRequest) {
       if (claim.status === 'paid') {
         if (!claim.verifiedAt) claim.verifiedAt = nowIso;
         claim.paidAt = nowIso;
+        if (!claim.processedDate) {
+          claim.processedDate = getTodayIstIsoDate();
+        }
         if (claim.approvedAmount === undefined) {
           claim.approvedAmount = claim.claimAmount;
         }
+      } else if (claim.status === 'submitted') {
+        claim.processedDate = undefined;
+        claim.paidAt = undefined;
       }
       claim.updatedAt = nowIso;
 
@@ -390,6 +408,104 @@ export async function POST(request: NextRequest) {
         success: true,
         claim,
         message: `Petrol claim for ${claim.executiveName} updated to ${claim.status.toUpperCase()}.`,
+      });
+    }
+
+    if (action === 'create_petrol_claim') {
+      const {
+        executiveId,
+        claimDate,
+        periodStart,
+        periodEnd,
+        totalBillAmount,
+        claimAmount,
+        approvedAmount,
+        payoutMode,
+        upiId,
+        accountHolderName,
+        accountNumber,
+        ifscCode,
+        bankName,
+        status = 'paid',
+        processedDate,
+        paymentReference,
+        adminRemarks,
+        billNote,
+      } = body;
+
+      const exec = execStore.executives.find((e) => e.id === executiveId);
+      if (!exec) {
+        return NextResponse.json({ success: false, error: 'Executive not found' }, { status: 404 });
+      }
+
+      const cleanClaimDate =
+        claimDate && /^\d{4}-\d{2}-\d{2}$/.test(String(claimDate))
+          ? String(claimDate)
+          : getTodayIstIsoDate();
+      const totalBill = Math.max(0, Math.round(Number(totalBillAmount || claimAmount || 0)));
+      const claimAmt = Math.max(1, Math.round(Number(claimAmount || totalBill || 0)));
+      const approvedAmt =
+        approvedAmount !== undefined && approvedAmount !== ''
+          ? Math.max(0, Math.round(Number(approvedAmount)))
+          : claimAmt;
+
+      const normMode = normalizePayoutMethod(payoutMode);
+      const validStatuses: PetrolClaimStatus[] = ['submitted', 'verified', 'approved', 'paid', 'rejected'];
+      const claimStatus: PetrolClaimStatus = validStatuses.includes(status) ? status : 'paid';
+      const cleanProcessedDate =
+        processedDate && /^\d{4}-\d{2}-\d{2}$/.test(String(processedDate))
+          ? String(processedDate)
+          : claimStatus === 'paid' || claimStatus === 'approved'
+          ? cleanClaimDate
+          : undefined;
+
+      const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+      const cleanUpi = String(upiId || profile.bankUpiDetails.upiId || '').trim();
+
+      const newClaim: PetrolClaimRecord = {
+        id: `PTR-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+        executiveId: exec.id,
+        executiveName: exec.name,
+        executiveMobile: exec.mobile,
+        claimDate: cleanClaimDate,
+        periodStart: periodStart && /^\d{4}-\d{2}-\d{2}$/.test(String(periodStart))
+          ? String(periodStart)
+          : addDaysToIsoDate(cleanClaimDate, -14),
+        periodEnd: periodEnd && /^\d{4}-\d{2}-\d{2}$/.test(String(periodEnd))
+          ? String(periodEnd)
+          : cleanClaimDate,
+        totalBillAmount: totalBill || claimAmt,
+        claimAmount: claimAmt,
+        billNote: String(billNote || '').trim(),
+        payoutMode: normMode,
+        upiId: isUpiAppMode(normMode) ? cleanUpi : cleanUpi || undefined,
+        accountHolderName: String(accountHolderName || profile.bankUpiDetails.accountHolderName || '').trim() || undefined,
+        accountNumber: String(accountNumber || profile.bankUpiDetails.accountNumber || '').trim() || undefined,
+        ifscCode: String(ifscCode || profile.bankUpiDetails.ifscCode || '').trim().toUpperCase() || undefined,
+        bankName: String(bankName || profile.bankUpiDetails.bankName || '').trim() || undefined,
+        status: claimStatus,
+        approvedAmount: claimStatus === 'rejected' ? 0 : approvedAmt,
+        adminRemarks: String(adminRemarks || '').trim() || undefined,
+        paymentReference: String(paymentReference || '').trim() || undefined,
+        processedDate: cleanProcessedDate,
+        verifiedAt: claimStatus !== 'submitted' ? nowIso : undefined,
+        paidAt: claimStatus === 'paid' ? nowIso : undefined,
+        submittedAt: `${cleanClaimDate}T12:00:00.000Z`,
+        updatedAt: nowIso,
+      };
+
+      payrollStore.petrolClaims.unshift(newClaim);
+      const nextCycleDate = addDaysToIsoDate(cleanClaimDate, 15);
+      if (!profile.nextPetrolClaimDate || nextCycleDate > profile.nextPetrolClaimDate) {
+        profile.nextPetrolClaimDate = nextCycleDate;
+      }
+      profile.updatedAt = nowIso;
+
+      await savePayrollStore(payrollStore);
+      return NextResponse.json({
+        success: true,
+        claim: newClaim,
+        message: `Logged petrol claim ₹${newClaim.claimAmount} for ${exec.name}${cleanProcessedDate ? ` (Processed: ${formatIsoToDisplayDate(cleanProcessedDate)})` : ''}.`,
       });
     }
 
