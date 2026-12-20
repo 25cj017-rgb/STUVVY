@@ -120,8 +120,11 @@ async function saveStoreToUpstash(store: NotificationStoreData): Promise<void> {
 
 async function fetchStoreFromGist(): Promise<NotificationStoreData | null> {
   try {
-    const headers: Record<string, string> = { Accept: 'application/vnd.github.v3+json' };
-    if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`;
+    const headers: Record<string, string> = {
+      'User-Agent': 'Stuvvy-App',
+      Accept: 'application/vnd.github.v3+json',
+    };
+    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
     const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
       headers,
       cache: 'no-store',
@@ -150,7 +153,8 @@ async function syncStoreToGist(store: NotificationStoreData): Promise<void> {
     await fetch(`https://api.github.com/gists/${GIST_ID}`, {
       method: 'PATCH',
       headers: {
-        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        'User-Agent': 'Stuvvy-App',
+        Authorization: `token ${GITHUB_TOKEN}`,
         Accept: 'application/vnd.github.v3+json',
         'Content-Type': 'application/json',
       },
@@ -168,10 +172,8 @@ async function syncStoreToGist(store: NotificationStoreData): Promise<void> {
 }
 
 export async function getNotificationStore(): Promise<NotificationStoreData> {
-  if (globalThis.__stuvvyNotificationStore) {
-    return globalThis.__stuvvyNotificationStore;
-  }
-
+  // Always read shared cloud store first so notifications written by Admin or Executive lambdas
+  // reach polling customers on any serverless instance immediately.
   const upstash = await fetchStoreFromUpstash();
   if (upstash) {
     globalThis.__stuvvyNotificationStore = upstash;
@@ -182,6 +184,10 @@ export async function getNotificationStore(): Promise<NotificationStoreData> {
   if (gist) {
     globalThis.__stuvvyNotificationStore = gist;
     return gist;
+  }
+
+  if (globalThis.__stuvvyNotificationStore) {
+    return globalThis.__stuvvyNotificationStore;
   }
 
   for (const p of [TMP_NOTIF_PATH, REPO_NOTIF_PATH]) {
@@ -470,12 +476,15 @@ export function buildDeliveryStatusNotification(params: {
 }): DispatchNotificationInput | null {
   const { customerMobile, customerName, mealSession, status, date, actorName, createdBy, deliveredAt, issueReason } = params;
   if (status === 'out_for_delivery') {
+    const dispatchedByAdmin = createdBy === 'admin';
     return {
       customerMobile,
       customerName,
       category: 'out_for_delivery',
       title: `🚚 Out for Delivery — ${mealSession}`,
-      message: `${actorName} has picked up your ${mealSession} meal and is on the way! Open Delivery Logs for live GPS & ETA.`,
+      message: dispatchedByAdmin
+        ? `${actorName} has marked your ${mealSession} meal Out for Delivery! Open Delivery Logs for live tracking.`
+        : `${actorName} has picked up your ${mealSession} meal and is on the way! Open Delivery Logs for live GPS & ETA.`,
       mealSession,
       date,
       actionUrl: '/#delivery-logs',

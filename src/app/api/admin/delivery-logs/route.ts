@@ -177,8 +177,10 @@ export async function POST(request: Request) {
       deliveredAt: resolvedDeliveredAt,
       issueReason,
     });
+    let notificationDispatched = false;
     if (notifInput) {
-      await dispatchCustomerNotification(notifInput).catch(() => {});
+      const sent = await dispatchCustomerNotification(notifInput).catch(() => null);
+      notificationDispatched = Boolean(sent);
     }
 
     // Optional automatic Google Sheets / Excel Web App sync
@@ -195,6 +197,7 @@ export async function POST(request: Request) {
       success: true,
       message: `Delivery log updated to ${status}`,
       log: updatedRecord,
+      notificationDispatched,
     });
   } catch (err: any) {
     return NextResponse.json(

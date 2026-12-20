@@ -969,6 +969,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
         if (targetStatus === 'pending') {
           showToast(`Reverted ${log.customerName} (${log.mealSession}) back to PENDING`);
+        } else if (data.notificationDispatched) {
+          showToast(`Saved "${targetStatus.replace(/_/g, ' ').toUpperCase()}" for ${log.customerName} & notified customer`);
         } else {
           showToast(`Saved "${targetStatus.replace(/_/g, ' ').toUpperCase()}" for ${log.customerName}`);
         }
