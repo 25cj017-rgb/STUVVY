@@ -50,6 +50,11 @@ export interface CustomerRow {
   photoUrl?: string;
   referralSource?: string;
   rawReferral?: string;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
+  transferredToName?: string;
+  transferredToMobile?: string;
   subscriptionHistory?: SubscriptionHistoryEntry[];
 }
 
@@ -556,7 +561,19 @@ export async function fetchCustomersFromSource(): Promise<{
 
     if (sheetRes.ok) {
       const csvText = await sheetRes.text();
-      const allSubmissions = parseRawSubmissions(csvText);
+      let allSubmissions = parseRawSubmissions(csvText);
+      try {
+        const [{ getSavedTransfersStore }, { applySubscriptionTransfers }] = await Promise.all([
+          import('@/lib/transferStorage'),
+          import('@/utils/transferUtils'),
+        ]);
+        const tStore = await getSavedTransfersStore();
+        if (tStore.transfers.length > 0) {
+          allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
+        }
+      } catch {
+        // non-fatal transfer overlay fallback
+      }
       const customers = attachSubscriptionHistories(allSubmissions);
       if (customers.length > 0) {
         return { source: 'google-sheets-live', customers, allSubmissions };
@@ -585,7 +602,19 @@ export async function fetchCustomersFromSource(): Promise<{
 
     if (csvPath && fs.existsSync(/*turbopackIgnore: true*/ csvPath)) {
       const fileContent = fs.readFileSync(/*turbopackIgnore: true*/ csvPath, 'utf8');
-      const allSubmissions = parseRawSubmissions(fileContent);
+      let allSubmissions = parseRawSubmissions(fileContent);
+      try {
+        const [{ getSavedTransfersStore }, { applySubscriptionTransfers }] = await Promise.all([
+          import('@/lib/transferStorage'),
+          import('@/utils/transferUtils'),
+        ]);
+        const tStore = await getSavedTransfersStore();
+        if (tStore.transfers.length > 0) {
+          allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
+        }
+      } catch {
+        // non-fatal transfer overlay fallback
+      }
       const customers = attachSubscriptionHistories(allSubmissions);
       return { source: 'local-customers.csv', customers, allSubmissions };
     }

@@ -17,6 +17,7 @@ import {
   FileText,
   X,
   Trash2,
+  ArrowLeftRight,
 } from 'lucide-react';
 import {
   formatDisplayDate,
@@ -40,6 +41,7 @@ export interface AdminSubscriberTableProps {
   onOpenPauseModal: (item: any) => void;
   onQuickUnpause: (mobile: string, dates: string[]) => Promise<void> | void;
   onOpenCancelModal: (item: any) => void;
+  onOpenTransferModal?: (item: any) => void;
   onDeleteSubscriber?: (item: any) => Promise<void> | void;
 }
 
@@ -53,6 +55,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   onOpenPauseModal,
   onQuickUnpause,
   onOpenCancelModal,
+  onOpenTransferModal,
   onDeleteSubscriber,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -476,6 +479,11 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             : row.transitionType}
                       </span>
                     )}
+                    {row.raw.transferredFromName && (
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]">
+                        Transferred from {formatTitleCase(row.raw.transferredFromName)}
+                      </span>
+                    )}
                     <span className="font-semibold text-[#1A1F1C]">
                       {row.startDisplay} → <strong>{row.endDisplay}</strong>
                     </span>
@@ -529,6 +537,17 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                       <Eye className="w-3.5 h-3.5" />
                       <span>Details</span>
                     </button>
+
+                    {!row.isCancelled && onOpenTransferModal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenTransferModal(row.raw)}
+                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3.5 h-3.5" />
+                        <span>Transfer</span>
+                      </button>
+                    )}
 
                     {!row.isCancelled && (
                       <button
@@ -679,6 +698,14 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                   : row.transitionType === 'Renewal / Re-activation'
                                     ? 'Renewed / Re-activated'
                                     : row.transitionType}
+                              </span>
+                            )}
+                            {row.raw.transferredFromName && (
+                              <span
+                                className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] max-w-[165px] truncate"
+                                title={`Transferred from ${row.raw.transferredFromName}`}
+                              >
+                                Transferred: {formatTitleCase(row.raw.transferredFromName)}
                               </span>
                             )}
                             <span
@@ -845,6 +872,20 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                         >
                                           <PlayCircle className="w-3.5 h-3.5" />
                                           <span>Unpause All ({row.pausedDates.length})</span>
+                                        </button>
+                                      )}
+
+                                      {onOpenTransferModal && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenKebabKey(null);
+                                            onOpenTransferModal(row.raw);
+                                          }}
+                                          className="w-full px-3.5 py-2 hover:bg-[#EFF6FF] text-[#1D4ED8] font-bold flex items-center gap-2 cursor-pointer"
+                                        >
+                                          <ArrowLeftRight className="w-3.5 h-3.5" />
+                                          <span>Transfer Subscription</span>
                                         </button>
                                       )}
 

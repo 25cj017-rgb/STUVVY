@@ -8,12 +8,13 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe
+  LayoutDashboard, LogOut, Globe, ArrowLeftRight
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
+import { TransferSubscriptionModal } from './TransferSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
@@ -117,6 +118,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [globalCancelEvents, setGlobalCancelEvents] = useState<CancellationAuditEvent[]>([]);
   const [activeCancelCustomer, setActiveCancelCustomer] = useState<any | null>(null);
   const [showAdminCancelModal, setShowAdminCancelModal] = useState(false);
+  const [activeTransferCustomer, setActiveTransferCustomer] = useState<any | null>(null);
+  const [showAdminTransferModal, setShowAdminTransferModal] = useState(false);
   const [mergedPlanFilter, setMergedPlanFilter] = useState<'all' | 'active' | 'paused' | 'cancelled'>('all');
   const [auditActivityKind, setAuditActivityKind] = useState<'all' | 'pauses' | 'cancellations'>('all');
 
@@ -1141,6 +1144,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       };
       isUpgraded: boolean;
       transitionType: PlanTransitionType;
+      transferredFromName?: string;
+      transferredFromMobile?: string;
+      transferredAt?: string;
       previousPlans: Array<{
         name: string;
         startDate?: string;
@@ -1279,6 +1285,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         },
         isUpgraded,
         transitionType,
+        transferredFromName: currentSub.transferredFromName,
+        transferredFromMobile: currentSub.transferredFromMobile,
+        transferredAt: currentSub.transferredAt,
         previousPlans: previousPlansList,
       });
     }
@@ -1813,6 +1822,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               }}
               onQuickUnpause={handleQuickUnpause}
               onDeleteSubscriber={handleDeleteSubscriber}
+              onOpenTransferModal={(item) => {
+                const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                setActiveTransferCustomer({
+                  name: item.name,
+                  mobile: item.mobile,
+                  planName: item.currentPlan.name,
+                  startDate: item.currentPlan.startDate,
+                  endDate: item.currentPlan.endDate,
+                  address: item.address,
+                  locality: item.locality,
+                  requestedMeals: item.currentPlan.requestedMeals,
+                  assignedExecName: assigned?.executiveName || null,
+                });
+                setShowAdminTransferModal(true);
+              }}
               onOpenCancelModal={(item) => {
                 setActiveCancelCustomer({
                   name: item.name,
@@ -3020,6 +3044,31 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                            const custToTransfer = {
+                              name: item.name,
+                              mobile: item.mobile,
+                              planName: item.currentPlan.name,
+                              startDate: item.currentPlan.startDate,
+                              endDate: item.currentPlan.endDate,
+                              address: item.address,
+                              locality: item.locality,
+                              requestedMeals: item.currentPlan.requestedMeals,
+                              assignedExecName: assigned?.executiveName || null,
+                            };
+                            setActivePlanDetailsModalCustomer(null);
+                            setActiveTransferCustomer(custToTransfer);
+                            setShowAdminTransferModal(true);
+                          }}
+                          className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <ArrowLeftRight className="w-4 h-4" />
+                          <span>Transfer Subscription</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
                             const custToCancel = {
                               name: item.name,
                               mobile: item.mobile,
@@ -3117,7 +3166,25 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         )}
 
         {/* ========================================================================= */}
-        {/* 8. ASSIGN DELIVERY EXECUTIVE MODAL                                        */}
+        {/* 8. ADMIN TRANSFER SUBSCRIPTION MODAL                                      */}
+        {/* ========================================================================= */}
+        <TransferSubscriptionModal
+          isOpen={showAdminTransferModal}
+          onClose={() => {
+            setShowAdminTransferModal(false);
+            setActiveTransferCustomer(null);
+          }}
+          customer={activeTransferCustomer}
+          onSuccess={async (_record, msg) => {
+            showToast(msg);
+            setShowAdminTransferModal(false);
+            setActiveTransferCustomer(null);
+            await Promise.all([fetchLogs(), fetchMealPauses(), fetchExecutivesData()]);
+          }}
+        />
+
+        {/* ========================================================================= */}
+        {/* 9. ASSIGN DELIVERY EXECUTIVE MODAL                                        */}
         {/* ========================================================================= */}
         <AssignExecutiveModal
           isOpen={!!assignModalCustomer}
