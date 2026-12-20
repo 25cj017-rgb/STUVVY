@@ -45,6 +45,33 @@ export interface PetrolClaimCycleSummary {
   reminderMessage: string;
 }
 
+export interface ExecutiveSalaryCalculationBreakdown {
+  monthKey: string;
+  daysInMonth: number;
+  joiningDateIso: string | null;
+  effectiveStartIso: string;
+  effectiveEndIso: string;
+  isPreJoining: boolean;
+  isPartialJoiningMonth: boolean;
+  eligibleDaysInMonth: number;
+  eligibleDaysUpToToday: number;
+  presentDays: number;
+  halfDays: number;
+  absentDays: number;
+  loggedDaysCount: number;
+  unloggedElapsedDays: number;
+  checkInWorkedDays: number;
+  absentDeductionDays: number;
+  proRataWorkedDays: number;
+  perDayRate: number;
+  checkInEarnedSalary: number;
+  absentDeductionAmount: number;
+  proRataLessAbsentsSalary: number;
+  proRataFullPotentialSalary: number;
+  suggestedPayableSalary: number;
+  summaryText: string;
+}
+
 /**
  * Returns YYYY-MM-DD for today in IST (Asia/Kolkata).
  */
@@ -270,4 +297,126 @@ export function validatePayoutDetailsInput(input: {
     return { valid: false, error: 'Please enter a valid 11-character IFSC code (e.g. SBIN0001234).' };
   }
   return { valid: true };
+}
+
+/**
+ * Calculates monthly payable salary using:
+ * 1) Joining Date pro-rata (e.g. joined 23 Nov in 30-day month -> max 8/30 days eligible, never full salary)
+ * 2) Daily Working / Check-In attendance logs (Present = 1.0, Half Day = 0.5, Absent = 0.0)
+ * 3) Explicit Absent & Half-Day deductions from eligible days
+ */
+export function calculateMonthlySalaryBreakdown(params: {
+  monthKey: string;
+  baseSalary: number;
+  joiningDateIso?: string;
+  attendanceRecords: Array<{ date: string; status: 'present' | 'half_day' | 'absent' | string }>;
+  todayIso?: string;
+}): ExecutiveSalaryCalculationBreakdown {
+  const match = /^(\d{4})-(\d{2})$/.exec((params.monthKey || '').trim());
+  const todayIso = params.todayIso || getTodayIstIsoDate();
+  const [yStr, mStr] = match ? [match[1], match[2]] : todayIso.slice(0, 7).split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  const monthKey = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const monthStartIso = `${monthKey}-01`;
+  const monthEndIso = `${monthKey}-${String(daysInMonth).padStart(2, '0')}`;
+  const baseSalary = Math.max(0, Number(params.baseSalary || 0));
+
+  const cleanJoining =
+    params.joiningDateIso && /^\d{4}-\d{2}-\d{2}/.test(params.joiningDateIso.trim())
+      ? params.joiningDateIso.trim().slice(0, 10)
+      : null;
+
+  const isPreJoining = Boolean(cleanJoining && cleanJoining > monthEndIso);
+  const effectiveStartIso = cleanJoining && cleanJoining > monthStartIso ? cleanJoining : monthStartIso;
+  const isPartialJoiningMonth = Boolean(cleanJoining && cleanJoining > monthStartIso && cleanJoining <= monthEndIso);
+
+  const eligibleDaysInMonth = isPreJoining
+    ? 0
+    : Math.max(0, diffDaysIso(effectiveStartIso, monthEndIso) + 1);
+
+  let eligibleDaysUpToToday = 0;
+  if (!isPreJoining && todayIso >= effectiveStartIso) {
+    const elapsedEnd = todayIso < monthEndIso ? todayIso : monthEndIso;
+    eligibleDaysUpToToday = Math.max(0, diffDaysIso(effectiveStartIso, elapsedEnd) + 1);
+  }
+
+  // Deduplicate attendance logs per date within [effectiveStartIso .. monthEndIso]
+  const statusByDate = new Map<string, 'present' | 'half_day' | 'absent'>();
+  if (!isPreJoining) {
+    for (const rec of params.attendanceRecords || []) {
+      const d = (rec.date || '').trim().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      if (d < effectiveStartIso || d > monthEndIso) continue;
+      if (rec.status === 'present' || rec.status === 'half_day' || rec.status === 'absent') {
+        statusByDate.set(d, rec.status);
+      }
+    }
+  }
+
+  let presentDays = 0;
+  let halfDays = 0;
+  let absentDays = 0;
+  for (const st of statusByDate.values()) {
+    if (st === 'present') presentDays++;
+    else if (st === 'half_day') halfDays++;
+    else if (st === 'absent') absentDays++;
+  }
+
+  const loggedDaysCount = presentDays + halfDays + absentDays;
+  const unloggedElapsedDays = Math.max(0, eligibleDaysUpToToday - loggedDaysCount);
+  const checkInWorkedDays = presentDays + 0.5 * halfDays;
+  const absentDeductionDays = absentDays + 0.5 * halfDays;
+  const proRataWorkedDays = Math.max(0, eligibleDaysInMonth - absentDeductionDays);
+
+  const perDayRate = daysInMonth > 0 ? baseSalary / daysInMonth : 0;
+  const checkInEarnedSalary = Math.round(perDayRate * checkInWorkedDays);
+  const absentDeductionAmount = Math.round(perDayRate * absentDeductionDays);
+  const proRataFullPotentialSalary = Math.round(perDayRate * eligibleDaysInMonth);
+  const proRataLessAbsentsSalary = Math.round(perDayRate * proRataWorkedDays);
+
+  const suggestedPayableSalary = isPreJoining
+    ? 0
+    : loggedDaysCount > 0
+    ? checkInEarnedSalary
+    : proRataLessAbsentsSalary;
+
+  let summaryText = '';
+  if (isPreJoining) {
+    summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} — Not employed in ${formatMonthKeyLabel(monthKey)}`;
+  } else if (loggedDaysCount > 0) {
+    summaryText = `${presentDays}P • ${halfDays}H • ${absentDays}A (${checkInWorkedDays}/${daysInMonth} check-in days = ₹${checkInEarnedSalary.toLocaleString('en-IN')})`;
+  } else if (isPartialJoiningMonth) {
+    summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} (${eligibleDaysInMonth}/${daysInMonth} eligible days = ₹${proRataLessAbsentsSalary.toLocaleString('en-IN')})`;
+  } else {
+    summaryText = `Full month eligible (${eligibleDaysInMonth}/${daysInMonth} days) • 0 check-in logs yet`;
+  }
+
+  return {
+    monthKey,
+    daysInMonth,
+    joiningDateIso: cleanJoining,
+    effectiveStartIso,
+    effectiveEndIso: monthEndIso,
+    isPreJoining,
+    isPartialJoiningMonth,
+    eligibleDaysInMonth,
+    eligibleDaysUpToToday,
+    presentDays,
+    halfDays,
+    absentDays,
+    loggedDaysCount,
+    unloggedElapsedDays,
+    checkInWorkedDays,
+    absentDeductionDays,
+    proRataWorkedDays,
+    perDayRate: Math.round(perDayRate * 100) / 100,
+    checkInEarnedSalary,
+    absentDeductionAmount,
+    proRataLessAbsentsSalary,
+    proRataFullPotentialSalary,
+    suggestedPayableSalary,
+    summaryText,
+  };
 }

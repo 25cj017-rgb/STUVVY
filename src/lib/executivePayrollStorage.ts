@@ -7,9 +7,11 @@ import {
   formatIsoToDisplayDate,
   formatMonthKeyLabel,
   getSalaryWindowMonthKeys,
+  calculateMonthlySalaryBreakdown,
   SalaryMonthStatus,
   PetrolClaimStatus,
   PayoutMethod,
+  ExecutiveSalaryCalculationBreakdown,
 } from '@/utils/executivePayrollUtils';
 
 export interface ExecutivePersonalDetails {
@@ -50,6 +52,7 @@ export interface ExecutiveSalaryMonthRecord {
   adminNote?: string;
   updatedAt: string;
   updatedBy?: string;
+  breakdown?: ExecutiveSalaryCalculationBreakdown;
 }
 
 export interface PetrolClaimRecord {
@@ -254,34 +257,68 @@ export function ensureExecutivePayrollProfile(
   return profile;
 }
 
+export function filterAttendanceRecordsForExecutive(
+  records: Array<{ date: string; status: string; executiveMobile?: string; executiveName?: string }>,
+  exec: { name?: string; mobile?: string }
+): Array<{ date: string; status: 'present' | 'half_day' | 'absent' | string }> {
+  const cleanMob = (exec.mobile || '').replace(/\D/g, '').slice(-10);
+  const normName = (exec.name || '').trim().toUpperCase();
+  return (records || []).filter((r) => {
+    const rMob = (r.executiveMobile || '').replace(/\D/g, '').slice(-10);
+    const rName = (r.executiveName || '').trim().toUpperCase();
+    if (cleanMob && rMob && cleanMob === rMob) return true;
+    return Boolean(normName && rName && normName === rName);
+  });
+}
+
 /**
  * Builds the effective salary month record for a given YYYY-MM, ensuring month-end Salary Day
- * (30th or 31st based on calendar month, 28th/29th in Feb) is always computed accurately.
+ * (30th or 31st based on calendar month, 28th/29th in Feb) and Joining Date / Attendance breakdown
+ * are always computed accurately.
  */
 export function resolveEffectiveSalaryMonthRecord(
   profile: ExecutivePayrollProfile,
-  monthKey: string = getCurrentIstMonthKey()
+  monthKey: string = getCurrentIstMonthKey(),
+  attendanceRecords: Array<{ date: string; status: string }> = []
 ): ExecutiveSalaryMonthRecord {
   const salaryDayIso = getMonthSalaryDayIso(monthKey);
   const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
   const monthLabel = formatMonthKeyLabel(monthKey);
   const existing = profile.salaryMonths?.[monthKey];
+  const baseForBreakdown =
+    existing && typeof existing.baseSalaryAmount === 'number' && existing.baseSalaryAmount > 0
+      ? existing.baseSalaryAmount
+      : Number(profile.baseSalary || 0);
+
+  const breakdown = calculateMonthlySalaryBreakdown({
+    monthKey,
+    baseSalary: baseForBreakdown,
+    joiningDateIso: profile.personalDetails?.joiningDate,
+    attendanceRecords,
+  });
 
   if (existing) {
+    const resolvedBase =
+      typeof existing.baseSalaryAmount === 'number' ? existing.baseSalaryAmount : Number(profile.baseSalary || 0);
+    const resolvedBonus = typeof existing.bonusOrAdjustment === 'number' ? existing.bonusOrAdjustment : 0;
+    const isAutoUnprocessed = existing.status !== 'processed' && existing.updatedBy === 'auto';
+    const resolvedNet = isAutoUnprocessed
+      ? Math.max(0, breakdown.suggestedPayableSalary + resolvedBonus)
+      : typeof existing.netSalaryAmount === 'number'
+      ? existing.netSalaryAmount
+      : Math.max(0, resolvedBase + resolvedBonus);
+
     return {
       ...existing,
       monthKey,
       monthLabel,
       salaryDayIso,
       salaryDayDisplay,
-      baseSalaryAmount:
-        typeof existing.baseSalaryAmount === 'number' ? existing.baseSalaryAmount : profile.baseSalary || 0,
-      bonusOrAdjustment: typeof existing.bonusOrAdjustment === 'number' ? existing.bonusOrAdjustment : 0,
-      netSalaryAmount:
-        typeof existing.netSalaryAmount === 'number'
-          ? existing.netSalaryAmount
-          : (profile.baseSalary || 0) + (existing.bonusOrAdjustment || 0),
+      baseSalaryAmount: resolvedBase,
+      bonusOrAdjustment: resolvedBonus,
+      netSalaryAmount: resolvedNet,
       status: existing.status === 'processed' ? 'processed' : 'not_processed',
+      breakdown,
     };
   }
 
@@ -293,10 +330,11 @@ export function resolveEffectiveSalaryMonthRecord(
     salaryDayDisplay,
     baseSalaryAmount: base,
     bonusOrAdjustment: 0,
-    netSalaryAmount: base,
+    netSalaryAmount: breakdown.suggestedPayableSalary,
     status: 'not_processed',
-    payoutMethod: profile.bankUpiDetails?.preferredPayoutMode || (profile.bankUpiDetails?.upiId ? 'upi' : 'bank'),
+    payoutMethod: profile.bankUpiDetails?.preferredPayoutMode || (profile.bankUpiDetails?.upiId ? 'gpay' : 'bank'),
     updatedAt: profile.updatedAt || new Date().toISOString(),
+    breakdown,
   };
 }
 
@@ -305,13 +343,14 @@ export function resolveEffectiveSalaryMonthRecord(
  */
 export function getOrderedSalarySchedule(
   profile: ExecutivePayrollProfile,
-  centerMonthKey: string = getCurrentIstMonthKey()
+  centerMonthKey: string = getCurrentIstMonthKey(),
+  attendanceRecords: Array<{ date: string; status: string }> = []
 ): ExecutiveSalaryMonthRecord[] {
   const keys = new Set<string>(getSalaryWindowMonthKeys(centerMonthKey, 3, 1));
   Object.keys(profile.salaryMonths || {}).forEach((k) => keys.add(k));
   return Array.from(keys)
     .sort((a, b) => b.localeCompare(a))
-    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk));
+    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk, attendanceRecords));
 }
 
 export async function removeExecutivePayrollProfile(executiveId: string): Promise<void> {

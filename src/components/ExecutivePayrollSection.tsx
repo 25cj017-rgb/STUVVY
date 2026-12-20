@@ -264,20 +264,19 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
               <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
-                {curSal.monthLabel} Salary Amount
+                {isProcessed ? `${curSal.monthLabel} Processed Salary` : `${curSal.monthLabel} Calculated Payable`}
               </span>
               <span className="text-2xl font-black font-heading text-[#102A18] mt-1 block">
-                {curSal.netSalaryAmount > 0
+                {curSal.netSalaryAmount > 0 || curSal.breakdown?.isPreJoining
                   ? `₹${curSal.netSalaryAmount.toLocaleString('en-IN')}`
                   : data.baseSalary > 0
                   ? `₹${data.baseSalary.toLocaleString('en-IN')}`
                   : 'Not Set Yet'}
               </span>
-              {curSal.bonusOrAdjustment !== 0 && (
-                <span className="text-[11px] font-bold text-[#134E26]">
-                  Base ₹{curSal.baseSalaryAmount} + Adj ₹{curSal.bonusOrAdjustment}
-                </span>
-              )}
+              <span className="text-[11px] font-bold text-[#134E26] block mt-0.5">
+                Monthly Base: ₹{Number(curSal.baseSalaryAmount || data.baseSalary || 0).toLocaleString('en-IN')}
+                {curSal.bonusOrAdjustment !== 0 ? ` • Adj: ₹${curSal.bonusOrAdjustment}` : ''}
+              </span>
             </div>
 
             <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
@@ -310,6 +309,61 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             </div>
           </div>
 
+          {curSal.breakdown && (
+            <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#134E26]">
+                  Attendance &amp; Joining Salary Breakdown ({curSal.monthLabel})
+                </span>
+                <span className="text-[11px] font-bold text-zinc-600">
+                  {curSal.breakdown.joiningDateIso
+                    ? `Joined: ${formatIsoToDisplayDate(curSal.breakdown.joiningDateIso)}`
+                    : 'Full Month Eligible'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
+                  <span className="text-[10px] font-bold text-zinc-500 block">Daily Check-In Earned</span>
+                  <strong className="text-sm font-black text-[#134E26]">
+                    ₹{curSal.breakdown.checkInEarnedSalary.toLocaleString('en-IN')}
+                  </strong>
+                  <span className="text-[10px] text-zinc-500 block">
+                    {curSal.breakdown.checkInWorkedDays}/{curSal.breakdown.daysInMonth} days checked in
+                  </span>
+                </div>
+
+                <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
+                  <span className="text-[10px] font-bold text-zinc-500 block">Working Log</span>
+                  <strong className="text-sm font-black text-zinc-950">
+                    {curSal.breakdown.presentDays}P • {curSal.breakdown.halfDays}H • {curSal.breakdown.absentDays}A
+                  </strong>
+                  <span className="text-[10px] text-zinc-500 block">
+                    Absent deduct: ₹{curSal.breakdown.absentDeductionAmount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+
+                <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
+                  <span className="text-[10px] font-bold text-zinc-500 block">Eligible From Joining</span>
+                  <strong className="text-sm font-black text-zinc-950">
+                    {curSal.breakdown.eligibleDaysInMonth}/{curSal.breakdown.daysInMonth} days
+                  </strong>
+                  <span className="text-[10px] text-zinc-500 block">
+                    Rate: ₹{Math.round(curSal.breakdown.perDayRate)}/day
+                  </span>
+                </div>
+
+                <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
+                  <span className="text-[10px] font-bold text-zinc-500 block">Pro-Rata (Less Absents)</span>
+                  <strong className="text-sm font-black text-zinc-950">
+                    ₹{curSal.breakdown.proRataLessAbsentsSalary.toLocaleString('en-IN')}
+                  </strong>
+                  <span className="text-[10px] text-zinc-500 block">Max eligible payout</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {curSal.adminNote && (
             <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-emerald-950 font-semibold">
               <strong>Admin Note:</strong> {curSal.adminNote}
@@ -340,6 +394,11 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           : ''}
                         {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
                       </div>
+                      {row.breakdown && (
+                        <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
+                          {row.breakdown.summaryText}
+                        </div>
+                      )}
                     </div>
                     <span
                       className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0 ${

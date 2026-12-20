@@ -13,8 +13,10 @@ import {
   ensureExecutivePayrollProfile,
   resolveEffectiveSalaryMonthRecord,
   getOrderedSalarySchedule,
+  filterAttendanceRecordsForExecutive,
   PetrolClaimRecord,
 } from '@/lib/executivePayrollStorage';
+import { getSavedAttendanceStore } from '@/lib/attendanceStorage';
 import {
   getCurrentIstMonthKey,
   getTodayIstIsoDate,
@@ -60,11 +62,15 @@ export async function GET() {
 
     const todayIst = getTodayIstIsoDate();
     const currentMonthKey = getCurrentIstMonthKey();
-    const payrollStore = await getSavedPayrollStore();
+    const [payrollStore, attendanceStore] = await Promise.all([
+      getSavedPayrollStore(),
+      getSavedAttendanceStore(),
+    ]);
     const profile = ensureExecutivePayrollProfile(payrollStore, exec);
+    const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
 
-    const currentMonthSalary = resolveEffectiveSalaryMonthRecord(profile, currentMonthKey);
-    const salarySchedule = getOrderedSalarySchedule(profile, currentMonthKey);
+    const currentMonthSalary = resolveEffectiveSalaryMonthRecord(profile, currentMonthKey, execAttendance);
+    const salarySchedule = getOrderedSalarySchedule(profile, currentMonthKey, execAttendance);
 
     const execClaims = payrollStore.petrolClaims
       .filter((c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile))

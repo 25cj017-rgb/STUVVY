@@ -123,6 +123,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [salaryEditTarget, setSalaryEditTarget] = useState<AdminExecPayrollProfileView | null>(null);
   const [salBase, setSalBase] = useState('');
   const [salBonus, setSalBonus] = useState('0');
+  const [salNetAmount, setSalNetAmount] = useState('');
   const [salStatus, setSalStatus] = useState<SalaryMonthStatus>('not_processed');
   const [salMethod, setSalMethod] = useState<PayoutMethod>('gpay');
   const [salProcessedAt, setSalProcessedAt] = useState('');
@@ -228,6 +229,14 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     setSalaryEditTarget(p);
     setSalBase(String(p.selectedMonthSalary?.baseSalaryAmount ?? p.baseSalary ?? 0));
     setSalBonus(String(p.selectedMonthSalary?.bonusOrAdjustment ?? 0));
+    setSalNetAmount(
+      String(
+        p.selectedMonthSalary?.netSalaryAmount ??
+          p.selectedMonthSalary?.breakdown?.suggestedPayableSalary ??
+          p.baseSalary ??
+          0
+      )
+    );
     setSalStatus(p.selectedMonthSalary?.status || 'not_processed');
     setSalMethod(
       p.selectedMonthSalary?.payoutMethod ||
@@ -242,6 +251,11 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const handleQuickToggleSalaryStatus = async (p: AdminExecPayrollProfileView) => {
     const nextStatus: SalaryMonthStatus =
       p.selectedMonthSalary?.status === 'processed' ? 'not_processed' : 'processed';
+    const breakdown = p.selectedMonthSalary?.breakdown;
+    const calculatedPayable =
+      nextStatus === 'processed'
+        ? breakdown?.suggestedPayableSalary ?? p.selectedMonthSalary?.netSalaryAmount ?? p.baseSalary ?? 0
+        : undefined;
     const data = await adminPayrollRequest({
       action: 'update_salary_month',
       executiveId: p.executiveId,
@@ -249,6 +263,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       status: nextStatus,
       baseSalaryAmount: p.selectedMonthSalary?.baseSalaryAmount ?? p.baseSalary ?? 0,
       bonusOrAdjustment: p.selectedMonthSalary?.bonusOrAdjustment ?? 0,
+      netSalaryAmount: calculatedPayable,
       payoutMethod:
         p.selectedMonthSalary?.payoutMethod ||
         p.bankUpiDetails?.preferredPayoutMode ||
@@ -275,6 +290,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         status: salStatus,
         baseSalaryAmount: Number(salBase || 0),
         bonusOrAdjustment: Number(salBonus || 0),
+        netSalaryAmount: salNetAmount !== '' ? Number(salNetAmount) : undefined,
         payoutMethod: salMethod,
         processedAt: salStatus === 'processed' ? salProcessedAt : undefined,
         paymentReference: salRef,
@@ -543,12 +559,58 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
                         <div className="text-xs font-mono text-zinc-600 flex items-center gap-3 flex-wrap">
                           <span>+91 {p.executiveMobile}</span>
+                          {p.personalDetails?.joiningDate && (
+                            <span className="font-sans font-bold text-[#134E26] bg-[#EAF7EE] px-2 py-0.5 rounded-full text-[10px]">
+                              Joined: {formatIsoToDisplayDate(p.personalDetails.joiningDate)}
+                            </span>
+                          )}
                           {p.personalDetails?.vehicleNumber && (
                             <span className="font-sans font-bold text-zinc-700">
                               Vehicle: {p.personalDetails.vehicleNumber}
                             </span>
                           )}
                         </div>
+
+                        {p.selectedMonthSalary?.breakdown && (
+                          <div className="text-[11px] font-semibold bg-zinc-50 border border-[#EAE6DF] rounded-xl px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-700">
+                            {p.selectedMonthSalary.breakdown.isPreJoining ? (
+                              <span className="text-red-700 font-black">
+                                Pre-Joining ({p.selectedMonthSalary.breakdown.summaryText})
+                              </span>
+                            ) : (
+                              <>
+                                <span>
+                                  Logs:{' '}
+                                  <strong className="text-zinc-950">
+                                    {p.selectedMonthSalary.breakdown.presentDays}P /{' '}
+                                    {p.selectedMonthSalary.breakdown.halfDays}H /{' '}
+                                    {p.selectedMonthSalary.breakdown.absentDays}A
+                                  </strong>
+                                </span>
+                                <span>•</span>
+                                <span>
+                                  Eligible:{' '}
+                                  <strong className="text-zinc-950">
+                                    {p.selectedMonthSalary.breakdown.eligibleDaysInMonth}/
+                                    {p.selectedMonthSalary.breakdown.daysInMonth} days
+                                  </strong>
+                                </span>
+                                <span>•</span>
+                                <span>
+                                  Check-In Earned:{' '}
+                                  <strong className="text-[#134E26]">
+                                    ₹{p.selectedMonthSalary.breakdown.checkInEarnedSalary.toLocaleString('en-IN')}
+                                  </strong>
+                                </span>
+                                {p.selectedMonthSalary.breakdown.isPartialJoiningMonth && (
+                                  <span className="text-[10px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                                    Joining Pro-Rata: ₹{p.selectedMonthSalary.breakdown.proRataLessAbsentsSalary.toLocaleString('en-IN')}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        )}
 
                         <div className="text-[11px] text-zinc-600 flex items-center gap-3 flex-wrap pt-0.5">
                           <span>
@@ -573,16 +635,22 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs shrink-0">
                         <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF]">
                           <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
-                            Monthly Salary
+                            {isProcessed ? 'Processed Salary' : 'Payable Salary'}
                           </span>
                           <span className="font-black text-sm text-zinc-950">
                             ₹{Number(p.selectedMonthSalary?.netSalaryAmount || 0).toLocaleString('en-IN')}
                           </span>
-                          {p.selectedMonthSalary?.bonusOrAdjustment !== 0 && (
-                            <span className="text-[10px] text-emerald-700 font-bold block">
-                              Base ₹{p.selectedMonthSalary.baseSalaryAmount} + ₹{p.selectedMonthSalary.bonusOrAdjustment}
-                            </span>
-                          )}
+                          <span className="text-[10px] text-zinc-500 font-bold block">
+                            Base: ₹{Number(p.selectedMonthSalary?.baseSalaryAmount || p.baseSalary || 0).toLocaleString('en-IN')}
+                          </span>
+                          {isProcessed &&
+                            p.selectedMonthSalary?.breakdown?.isPartialJoiningMonth &&
+                            Number(p.selectedMonthSalary.netSalaryAmount) >
+                              p.selectedMonthSalary.breakdown.proRataFullPotentialSalary && (
+                              <span className="text-[9.5px] font-black text-red-700 block mt-0.5">
+                                Exceeds pro-rata ₹{p.selectedMonthSalary.breakdown.proRataFullPotentialSalary}
+                              </span>
+                            )}
                         </div>
 
                         <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF]">
@@ -686,7 +754,72 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               </div>
 
               <form onSubmit={handleSaveSalaryModal} className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                {salaryEditTarget.selectedMonthSalary?.breakdown && (() => {
+                  const bd = salaryEditTarget.selectedMonthSalary.breakdown;
+                  const liveRate = bd.daysInMonth > 0 ? Number(salBase || 0) / bd.daysInMonth : 0;
+                  const liveCheckIn = Math.round(liveRate * bd.checkInWorkedDays) + Number(salBonus || 0);
+                  const liveProRata = Math.round(liveRate * bd.proRataWorkedDays) + Number(salBonus || 0);
+                  const exceedsCap =
+                    !bd.isPreJoining &&
+                    bd.isPartialJoiningMonth &&
+                    Number(salNetAmount || 0) > liveProRata;
+                  return (
+                    <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] space-y-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">
+                          Attendance &amp; Joining Breakdown
+                        </span>
+                        <span className="text-[10px] font-bold text-zinc-600">
+                          {bd.joiningDateIso
+                            ? `Joined: ${formatIsoToDisplayDate(bd.joiningDateIso)}`
+                            : 'Joining date not set'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                        <div className="bg-white px-2.5 py-1.5 rounded-lg border border-zinc-200">
+                          <span className="text-zinc-500 block text-[9.5px] font-bold">Eligible Days</span>
+                          <strong>{bd.eligibleDaysInMonth}/{bd.daysInMonth} days</strong>
+                        </div>
+                        <div className="bg-white px-2.5 py-1.5 rounded-lg border border-zinc-200">
+                          <span className="text-zinc-500 block text-[9.5px] font-bold">Check-Ins</span>
+                          <strong>{bd.presentDays}P • {bd.halfDays}H • {bd.absentDays}A</strong>
+                        </div>
+                        <div className="bg-white px-2.5 py-1.5 rounded-lg border border-zinc-200">
+                          <span className="text-zinc-500 block text-[9.5px] font-bold">Daily Rate</span>
+                          <strong>₹{Math.round(liveRate)}/day</strong>
+                        </div>
+                      </div>
+                      {bd.isPreJoining && (
+                        <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] font-black text-red-800">
+                          Executive joined on {formatIsoToDisplayDate(bd.joiningDateIso || '')} — not active in {monthLabel} (Recommended ₹0).
+                        </div>
+                      )}
+                      {exceedsCap && (
+                        <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
+                          Partial-month alert: Only {bd.eligibleDaysInMonth}/{bd.daysInMonth} days eligible from joining date (Pro-rata: ₹{liveProRata.toLocaleString('en-IN')}). Do not pay full salary!
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setSalNetAmount(String(Math.max(0, liveCheckIn)))}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-[10px] font-black cursor-pointer"
+                        >
+                          Use Check-In Earned (₹{Math.max(0, liveCheckIn).toLocaleString('en-IN')})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSalNetAmount(String(Math.max(0, liveProRata)))}
+                          className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 text-[10px] font-black cursor-pointer"
+                        >
+                          Use Pro-Rata Less Absents (₹{Math.max(0, liveProRata).toLocaleString('en-IN')})
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <div className="grid grid-cols-3 gap-2.5">
                   <div>
                     <label className="block text-[11px] font-bold text-zinc-600 mb-1">
                       Base Salary (₹)
@@ -702,13 +835,26 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                      Bonus / Deduction (₹)
+                      Bonus / Adj (₹)
                     </label>
                     <input
                       type="number"
                       value={salBonus}
                       onChange={(e) => setSalBonus(e.target.value)}
                       className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-black text-[#134E26] mb-1">
+                      Payable Net (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      required
+                      value={salNetAmount}
+                      onChange={(e) => setSalNetAmount(e.target.value)}
+                      className="w-full px-3 py-2 bg-[#EAF7EE] border border-[#C9E7D2] rounded-xl text-xs font-black text-[#102A18]"
                     />
                   </div>
                 </div>

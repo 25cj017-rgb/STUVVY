@@ -7,10 +7,12 @@ import {
   ensureExecutivePayrollProfile,
   resolveEffectiveSalaryMonthRecord,
   getOrderedSalarySchedule,
+  filterAttendanceRecordsForExecutive,
   ExecutivePersonalDetails,
   ExecutiveBankUpiDetails,
   PetrolClaimRecord,
 } from '@/lib/executivePayrollStorage';
+import { getSavedAttendanceStore } from '@/lib/attendanceStorage';
 import {
   getCurrentIstMonthKey,
   getMonthSalaryDayIso,
@@ -48,9 +50,10 @@ export async function GET(request: NextRequest) {
     const selectedMonthKey = searchParams.get('monthKey') || getCurrentIstMonthKey();
     const todayIst = getTodayIstIsoDate();
 
-    const [execStore, payrollStore] = await Promise.all([
+    const [execStore, payrollStore, attendanceStore] = await Promise.all([
       getSavedExecStore(),
       getSavedPayrollStore(),
+      getSavedAttendanceStore(),
     ]);
 
     const allClaimsSorted = [...payrollStore.petrolClaims].sort((a, b) =>
@@ -59,8 +62,9 @@ export async function GET(request: NextRequest) {
 
     const executiveProfiles = execStore.executives.map((exec) => {
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
-      const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(profile, selectedMonthKey);
-      const salarySchedule = getOrderedSalarySchedule(profile, selectedMonthKey);
+      const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
+      const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(profile, selectedMonthKey, execAttendance);
+      const salarySchedule = getOrderedSalarySchedule(profile, selectedMonthKey, execAttendance);
       const execClaims = allClaimsSorted.filter(
         (c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile)
       );
@@ -266,6 +270,7 @@ export async function POST(request: NextRequest) {
         status,
         baseSalaryAmount,
         bonusOrAdjustment,
+        netSalaryAmount,
         payoutMethod,
         paymentReference,
         adminNote,
@@ -280,8 +285,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Valid YYYY-MM monthKey is required' }, { status: 400 });
       }
 
+      const attendanceStore = await getSavedAttendanceStore();
+      const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
-      const existing = resolveEffectiveSalaryMonthRecord(profile, monthKey);
+      const existing = resolveEffectiveSalaryMonthRecord(profile, monthKey, execAttendance);
       const nextStatus: SalaryMonthStatus = status === 'processed' ? 'processed' : 'not_processed';
       const nextBase =
         baseSalaryAmount !== undefined && baseSalaryAmount !== ''
@@ -296,6 +303,21 @@ export async function POST(request: NextRequest) {
         profile.baseSalary = nextBase;
       }
 
+      // Compute final payable: use Admin explicit netSalaryAmount if given, else attendance + joining pro-rata calculated payable
+      const resolvedBreakdown = resolveEffectiveSalaryMonthRecord(
+        { ...profile, baseSalary: nextBase },
+        monthKey,
+        execAttendance
+      ).breakdown;
+      const suggestedNet =
+        resolvedBreakdown?.suggestedPayableSalary !== undefined
+          ? resolvedBreakdown.suggestedPayableSalary
+          : nextBase;
+      const computedNet =
+        netSalaryAmount !== undefined && netSalaryAmount !== ''
+          ? Math.max(0, Math.round(Number(netSalaryAmount)))
+          : Math.max(0, suggestedNet + nextBonus);
+
       const salaryDayIso = getMonthSalaryDayIso(monthKey);
       const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
       const monthLabel = formatMonthKeyLabel(monthKey);
@@ -307,7 +329,7 @@ export async function POST(request: NextRequest) {
         salaryDayDisplay,
         baseSalaryAmount: nextBase,
         bonusOrAdjustment: nextBonus,
-        netSalaryAmount: Math.max(0, nextBase + nextBonus),
+        netSalaryAmount: computedNet,
         status: nextStatus,
         payoutMethod: payoutMethod
           ? normalizePayoutMethod(payoutMethod)

@@ -128,7 +128,11 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
     }
   };
 
-  const handleToggleMonthStatus = async (monthKey: string, currentStatus: 'processed' | 'not_processed') => {
+  const handleToggleMonthStatus = async (
+    monthKey: string,
+    currentStatus: 'processed' | 'not_processed',
+    suggestedNet?: number
+  ) => {
     const nextStatus = currentStatus === 'processed' ? 'not_processed' : 'processed';
     const data = await adminPayrollRequest({
       action: 'update_salary_month',
@@ -136,6 +140,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
       monthKey,
       status: nextStatus,
       baseSalaryAmount: Number(baseSalary || profile.baseSalary || 0),
+      netSalaryAmount: nextStatus === 'processed' ? suggestedNet : undefined,
     });
     if (data.success) {
       onShowToast(data.message);
@@ -456,10 +461,21 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                           )}
                           {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
                         </div>
+                        {row.breakdown && (
+                          <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
+                            {row.breakdown.summaryText}
+                          </div>
+                        )}
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleToggleMonthStatus(row.monthKey, row.status)}
+                        onClick={() =>
+                          handleToggleMonthStatus(
+                            row.monthKey,
+                            row.status,
+                            row.breakdown?.suggestedPayableSalary ?? row.netSalaryAmount
+                          )
+                        }
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border ${
                           isProc
                             ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
