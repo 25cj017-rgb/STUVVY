@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BellRing,
@@ -12,9 +13,15 @@ import {
   Ban,
   Sparkles,
   Megaphone,
+  ChevronRight,
   X,
 } from 'lucide-react';
 import type { CustomerNotificationItem } from '@/lib/notificationStorage';
+import {
+  getNotificationActionLabel,
+  getNotificationCategoryLabel,
+  resolveNotificationTarget,
+} from '@/utils/notificationLinks';
 
 interface CustomerNotificationBellProps {
   customerMobile?: string;
@@ -22,6 +29,8 @@ interface CustomerNotificationBellProps {
   onNavigateTarget?: (actionUrl?: string) => void;
   compact?: boolean;
 }
+
+type BellFilterTab = 'all' | 'deliveries' | 'schedule' | 'rewards';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -71,7 +80,10 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
   onNavigateTarget,
   compact = false,
 }) => {
+  const router = useRouter();
+  const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<BellFilterTab>('all');
   const [notifications, setNotifications] = useState<CustomerNotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [vapidPublicKey, setVapidPublicKey] = useState('');
@@ -210,7 +222,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
             subscription: sub.toJSON(),
           }),
         });
-        setPushMessage('Free push alerts enabled for Out for Delivery & Delivered updates!');
+        setPushMessage('Free push alerts enabled for meal deliveries and plan updates!');
       }
     } catch {
       setPushMessage('Alerts enabled inside your bell feed. For iOS lock-screen push, use Add to Home Screen.');
@@ -243,6 +255,31 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
     fetchNotifications();
   };
 
+  const navigateToDestination = (targetUrl: string) => {
+    setOpen(false);
+
+    if (onNavigateTarget) {
+      onNavigateTarget(targetUrl);
+      if (typeof window !== 'undefined' && targetUrl.startsWith('/#')) {
+        const nextHash = targetUrl.slice(1);
+        if (window.location.hash !== nextHash) {
+          window.history.pushState({}, '', targetUrl);
+        }
+      }
+      return;
+    }
+
+    if (targetUrl.startsWith('/#') && pathname === '/' && typeof window !== 'undefined') {
+      const nextHash = targetUrl.slice(1);
+      window.location.hash = nextHash;
+      window.dispatchEvent(new CustomEvent('stuvvy-navigate', { detail: { url: targetUrl } }));
+      window.dispatchEvent(new Event('hashchange'));
+      return;
+    }
+
+    router.push(targetUrl);
+  };
+
   const handleNotificationClick = async (item: CustomerNotificationItem) => {
     const mergedRead = Array.from(new Set([...localReadIds, item.id])).slice(-200);
     setLocalReadIds(mergedRead);
@@ -265,13 +302,22 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
       }).catch(() => {});
     }
 
-    setOpen(false);
-    if (onNavigateTarget) {
-      onNavigateTarget(item.actionUrl);
-    } else if (item.actionUrl && typeof window !== 'undefined') {
-      window.location.href = item.actionUrl;
-    }
+    const resolvedTarget = resolveNotificationTarget(item);
+    navigateToDestination(resolvedTarget);
   };
+
+  const filteredNotifications = useMemo(() => {
+    if (activeFilter === 'all') return notifications;
+    if (activeFilter === 'deliveries') {
+      return notifications.filter((n) =>
+        n.category === 'out_for_delivery' || n.category === 'delivered' || n.category === 'not_delivered'
+      );
+    }
+    if (activeFilter === 'schedule') {
+      return notifications.filter((n) => n.category === 'meal_pause' || n.category === 'cancellation');
+    }
+    return notifications.filter((n) => n.category === 'loyalty' || n.category === 'announcement');
+  }, [notifications, activeFilter]);
 
   if (!cleanMob) return null;
 
@@ -291,7 +337,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
             ? 'min-h-[40px] min-w-[40px] p-2 bg-[#F7F5F0] hover:bg-[#EFECE4] border-[#E2DDD2] text-[#183B2B]'
             : 'min-h-[40px] px-3 py-2 bg-[#FAF8F4] hover:bg-[#EFE8D8] border-[#E3DAC8] text-[#183B2B] text-xs font-black'
         }`}
-        title="Notifications: Out for Delivery, Delivered & Plan Updates"
+        title="Notifications: Tap to view deliveries, meal schedule, and rewards"
       >
         {unreadCount > 0 ? (
           <BellRing className="w-4 h-4 text-[#134E26] animate-pulse shrink-0" />
@@ -307,15 +353,15 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
       </button>
 
       {open && (
-        <div className="fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-full sm:mt-2 sm:w-96 bg-white border border-[#E3DAC8] rounded-2xl shadow-2xl z-50 overflow-hidden text-left">
+        <div className="fixed sm:absolute right-2.5 sm:right-0 left-2.5 sm:left-auto top-[calc(60px+env(safe-area-inset-top))] sm:top-full sm:mt-2 sm:w-[400px] bg-white border border-[#E3DAC8] rounded-2xl shadow-2xl z-50 overflow-hidden text-left flex flex-col max-h-[calc(100dvh-144px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[540px]">
           {/* Header */}
-          <div className="p-3.5 bg-[#183B2B] text-white flex items-center justify-between gap-2">
+          <div className="p-3.5 bg-[#183B2B] text-white flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <BellRing className="w-4 h-4 text-[#C69A45] shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-black tracking-wide">Stuvvy Notification Center</div>
                 <div className="text-[10px] text-white/75 truncate">
-                  Out for Delivery, Delivered &amp; Subscription Updates
+                  Tap any alert below to jump directly to that page
                 </div>
               </div>
             </div>
@@ -342,11 +388,11 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           </div>
 
           {/* Free Push Opt-In Banner */}
-          <div className="px-3.5 py-2.5 bg-[#FAF8F4] border-b border-[#EFECE4] flex items-center justify-between gap-2">
+          <div className="px-3.5 py-2.5 bg-[#FAF8F4] border-b border-[#EFECE4] flex items-center justify-between gap-2 shrink-0">
             {pushState === 'granted' ? (
               <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Lock-screen push notifications active (Free)</span>
+                <span>Lock-screen push notifications active</span>
               </div>
             ) : pushState === 'denied' ? (
               <div className="text-[11px] text-[#6B726C] font-medium">
@@ -355,7 +401,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
             ) : (
               <>
                 <span className="text-[11px] font-bold text-[#183B2B]">
-                  Get instant Out for Delivery &amp; Delivered phone alerts
+                  Get instant phone alerts for deliveries
                 </span>
                 <button
                   type="button"
@@ -370,48 +416,86 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           </div>
 
           {pushMessage && (
-            <div className="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 text-[11px] font-bold text-emerald-900">
+            <div className="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 text-[11px] font-bold text-emerald-900 shrink-0">
               {pushMessage}
             </div>
           )}
 
+          {/* Friendly Category Filter Pills */}
+          <div className="px-3 py-2 bg-white border-b border-[#EFECE4] flex items-center gap-1.5 overflow-x-auto shrink-0">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'deliveries', label: 'Deliveries' },
+                { id: 'schedule', label: 'Schedule' },
+                { id: 'rewards', label: 'Rewards' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveFilter(tab.id)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-black whitespace-nowrap cursor-pointer transition-colors ${
+                  activeFilter === tab.id
+                    ? 'bg-[#183B2B] text-white'
+                    : 'bg-[#F7F5F0] text-[#525B55] hover:bg-[#EFECE4]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#EFECE4]">
-            {notifications.length === 0 ? (
+          <div className="overflow-y-auto divide-y divide-[#EFECE4] flex-1 min-h-0">
+            {filteredNotifications.length === 0 ? (
               <div className="p-6 text-center space-y-1.5">
                 <Bell className="w-6 h-6 text-zinc-300 mx-auto" />
-                <div className="text-xs font-black text-zinc-700">No updates yet</div>
+                <div className="text-xs font-black text-zinc-700">
+                  {activeFilter === 'all' ? 'No updates yet' : `No ${activeFilter} alerts`}
+                </div>
                 <p className="text-[11px] text-zinc-500">
                   When your meal goes Out for Delivery, is Delivered, or your plan updates, alerts appear right here.
                 </p>
               </div>
             ) : (
-              notifications.map((item) => {
+              filteredNotifications.map((item) => {
                 const isRead = item.readByCustomer || readSet.has(item.id);
+                const resolvedTarget = resolveNotificationTarget(item);
+                const actionLabel = getNotificationActionLabel(resolvedTarget, item.category);
+                const categoryLabel = getNotificationCategoryLabel(item.category);
+
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleNotificationClick(item)}
-                    className={`w-full p-3.5 text-left hover:bg-[#FAF8F4] transition-colors flex items-start gap-2.5 cursor-pointer ${
+                    className={`w-full p-3.5 text-left hover:bg-[#FAF8F4] active:bg-[#EFE8D8]/60 transition-colors flex items-start gap-2.5 cursor-pointer group ${
                       isRead ? 'bg-white' : 'bg-[#EAF7EE]/45'
                     }`}
                   >
                     <div className="w-8 h-8 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] flex items-center justify-center shrink-0 mt-0.5">
                       {getCategoryIcon(item.category)}
                     </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-black text-[#181A18] truncate">
-                          {item.title}
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B]">
+                          {categoryLabel}
                         </span>
                         <span className="text-[10px] font-semibold text-[#777B70] shrink-0">
                           {formatRelativeTime(item.createdAt)}
                         </span>
                       </div>
+                      <div className="text-xs font-black text-[#181A18] leading-snug break-words">
+                        {item.title}
+                      </div>
                       <p className="text-[11px] text-[#525B55] leading-relaxed break-words">
                         {item.message}
                       </p>
+                      <div className="pt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#155E34] group-hover:underline">
+                        <span>{actionLabel}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
                     {!isRead && (
                       <span className="w-2 h-2 rounded-full bg-[#EA7317] shrink-0 mt-1.5" />
@@ -420,6 +504,18 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                 );
               })
             )}
+          </div>
+
+          {/* Footer CTA to Full Notification Center */}
+          <div className="p-2.5 bg-[#FAF8F4] border-t border-[#EFECE4] shrink-0">
+            <button
+              type="button"
+              onClick={() => navigateToDestination('/#notifications')}
+              className="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#EFE8D8] border border-[#E2DDD2] text-[#183B2B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>Open Notification Center</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       )}

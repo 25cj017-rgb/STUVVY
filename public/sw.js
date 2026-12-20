@@ -96,20 +96,28 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || '/#delivery-logs';
+  const resolvedUrl = new URL(targetUrl, self.location.origin).href;
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientsList) => {
       for (const client of clientsList) {
         if ('focus' in client) {
-          client.focus();
-          if ('navigate' in client && targetUrl) {
-            client.navigate(targetUrl).catch(() => {});
+          try {
+            await client.focus();
+          } catch {}
+          try {
+            client.postMessage({ type: 'STUVVY_NOTIFICATION_CLICK', url: targetUrl });
+          } catch {}
+          if ('navigate' in client) {
+            try {
+              await client.navigate(resolvedUrl);
+            } catch {}
           }
           return;
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
+        return self.clients.openWindow(resolvedUrl);
       }
     })
   );

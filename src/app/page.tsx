@@ -24,7 +24,8 @@ import { SiteFooter } from '../components/SiteFooter';
 import { LandingHomepage } from '../components/LandingHomepage';
 import { MOCK_MENU_ITEMS, INITIAL_USER } from '../data/mockData';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
-import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin, Building2, Users } from 'lucide-react';
+import { CheckCircle2, X, Eye, Phone, Lock, Sparkles, Utensils, LogIn, ChevronRight, ShieldCheck, Truck, Home as HomeIcon, CreditCard, PauseCircle, ShoppingBag, ArrowRight, User as UserIcon, LogOut, Package, FileText, Mail, MessageSquare, MapPin, Building2, Users, Bell } from 'lucide-react';
+import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
 
 import { setDynamicCustomers } from '../data/customerAuth';
 import { areCustomerNamesMatching } from '../utils/customerMatching';
@@ -88,15 +89,22 @@ export default function Home() {
       'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'about-us', 'our-team', 'contact-us'
     ];
 
-    // Read URL hash (#discover, #checkout, #meal-pause, etc.) or fallback to landing
+    // Read URL hash (#discover, #checkout, #meal-pause, #delivery-logs, #stuvvy-cards, #notifications, etc.) or fallback to landing
     const rawHash = window.location.hash.replace('#', '');
-    const initialHash = rawHash === 'meal-pause' ? 'dashboard' : (rawHash as any);
-    const initialTab = validTabs.includes(initialHash) ? initialHash : 'landing';
+    const dashboardDeepLink = mapHashToDashboardSubScreen(rawHash);
+    const initialTab = dashboardDeepLink
+      ? 'dashboard'
+      : validTabs.includes(rawHash as any)
+        ? (rawHash as any)
+        : 'landing';
 
     _setActiveTab(initialTab);
-    if (rawHash === 'meal-pause') {
-      setCustomerSubScreen('calendar-schedule');
-      setOpenPauseModalTick((t) => t + 1);
+    if (dashboardDeepLink) {
+      setCustomerSubScreen(dashboardDeepLink.subScreen);
+      setAccountNavTick((t) => t + 1);
+      if (dashboardDeepLink.openPauseModal) {
+        setOpenPauseModalTick((t) => t + 1);
+      }
     }
 
     const sp = new URLSearchParams(window.location.search);
@@ -249,10 +257,14 @@ export default function Home() {
         setCheckoutMode('subscription');
       }
       const h = window.location.hash.replace('#', '');
-      if (h === 'meal-pause') {
+      const deepTarget = mapHashToDashboardSubScreen(h);
+      if (deepTarget) {
         _setActiveTab('dashboard');
-        setCustomerSubScreen('calendar-schedule');
-        setOpenPauseModalTick((t) => t + 1);
+        setCustomerSubScreen(deepTarget.subScreen);
+        setAccountNavTick((t) => t + 1);
+        if (deepTarget.openPauseModal) {
+          setOpenPauseModalTick((t) => t + 1);
+        }
       } else if (validTabs.includes(h as any)) {
         _setActiveTab(h as any);
       } else if (!h) {
@@ -260,11 +272,44 @@ export default function Home() {
       }
     };
 
+    const handleCustomNavigate = (ev: Event) => {
+      const detailUrl = (ev as CustomEvent<{ url?: string }>).detail?.url || '';
+      const deepTarget = mapHashToDashboardSubScreen(detailUrl);
+      if (deepTarget) {
+        _setActiveTab('dashboard');
+        setCustomerSubScreen(deepTarget.subScreen);
+        setAccountNavTick((t) => t + 1);
+        if (deepTarget.openPauseModal) {
+          setOpenPauseModalTick((t) => t + 1);
+        }
+        if (typeof window !== 'undefined' && detailUrl.includes('#')) {
+          const nextHash = detailUrl.slice(detailUrl.indexOf('#'));
+          if (window.location.hash !== nextHash) {
+            window.history.pushState({ tab: 'dashboard' }, '', nextHash);
+          }
+        }
+      }
+    };
+
+    const handleSwMessage = (ev: MessageEvent) => {
+      if (ev.data?.type === 'STUVVY_NOTIFICATION_CLICK' && ev.data?.url) {
+        window.dispatchEvent(new CustomEvent('stuvvy-navigate', { detail: { url: ev.data.url } }));
+      }
+    };
+
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('stuvvy-navigate', handleCustomNavigate);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', handleSwMessage);
+    }
     return () => {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('stuvvy-navigate', handleCustomNavigate);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', handleSwMessage);
+      }
     };
   }, [isTestimonialPopupOpen, isAdminContactOpen, isCartOpen, planMenuModal.isOpen, staffModalMode, activeTab]);
 
@@ -646,6 +691,7 @@ export default function Home() {
               { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
               { id: 'meal-pause', label: 'Meal Scheduler', icon: <PauseCircle className="w-4 h-4" /> },
               { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
+              { id: 'notifications', label: 'Notifications', icon: <Bell className="w-4 h-4" /> },
               { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
               { id: 'about-us', label: 'About Us', icon: <Building2 className="w-4 h-4" /> },
               { id: 'our-team', label: 'Our Team', icon: <Users className="w-4 h-4" /> },
@@ -659,9 +705,11 @@ export default function Home() {
                     ? 'meal-pause'
                     : customerSubScreen === 'delivery-logs'
                       ? 'delivery-logs'
-                      : customerSubScreen === 'subscription-logs'
-                        ? 'subscription-logs'
-                        : 'dashboard'
+                      : customerSubScreen === 'notifications'
+                        ? 'notifications'
+                        : customerSubScreen === 'subscription-logs'
+                          ? 'subscription-logs'
+                          : 'dashboard'
                 : activeTab
             }
             onSelect={(id) => {
@@ -683,6 +731,10 @@ export default function Home() {
                 setActiveTab('dashboard');
               } else if (id === 'delivery-logs') {
                 setCustomerSubScreen('delivery-logs');
+                setAccountNavTick((t) => t + 1);
+                setActiveTab('dashboard');
+              } else if (id === 'notifications') {
+                setCustomerSubScreen('notifications');
                 setAccountNavTick((t) => t + 1);
                 setActiveTab('dashboard');
               } else if (id === 'subscription-logs') {

@@ -144,7 +144,7 @@ export async function POST(request: Request) {
       category: 'cancellation',
       title: 'Subscription Cancellation Recorded',
       message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${(result.record.refundableAmount ?? 0).toLocaleString('en-IN')}.`,
-      actionUrl: '/#calendar-schedule',
+      actionUrl: '/#subscription-logs',
       createdBy: actor === 'admin' ? 'admin' : 'system',
     }).catch(() => {});
 
@@ -193,7 +193,7 @@ export async function DELETE(request: Request) {
       category: 'cancellation',
       title: '🎉 Subscription Reactivated',
       message: `Your ${planName || 'Stuvvy'} meal subscription has been reactivated by Admin.`,
-      actionUrl: '/#calendar-schedule',
+      actionUrl: '/#subscription-logs',
       createdBy: 'admin',
     }).catch(() => {});
 

@@ -16,6 +16,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
   const [selectedMobile, setSelectedMobile] = useState('');
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
+  const [actionUrl, setActionUrl] = useState('/#delivery-logs');
   const [sending, setSending] = useState(false);
 
   const handleSend = async (e: React.FormEvent) => {
@@ -42,6 +43,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
           category: 'announcement',
           title: title.trim(),
           message: message.trim(),
+          actionUrl,
         }),
       });
       const data = await res.json();
@@ -138,11 +140,27 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
           />
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-bold text-zinc-500">Redirect Customer To:</span>
+            <select
+              value={actionUrl}
+              onChange={(e) => setActionUrl(e.target.value)}
+              className="px-3 py-1.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold text-zinc-900 outline-none"
+            >
+              <option value="/#delivery-logs">Delivery Logs</option>
+              <option value="/#calendar-schedule">Meal Scheduler</option>
+              <option value="/#stuvvy-cards">Stuvvy Card</option>
+              <option value="/#subscription-logs">Subscription Ledger</option>
+              <option value="/menu">Daily Menu</option>
+              <option value="/plans">Meal Plans</option>
+              <option value="/#support">Customer Care</option>
+            </select>
+          </div>
           <button
             type="submit"
             disabled={sending}
-            className="px-4 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] disabled:opacity-60 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] disabled:opacity-60 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{sending ? 'Sending...' : 'Send Notification'}</span>

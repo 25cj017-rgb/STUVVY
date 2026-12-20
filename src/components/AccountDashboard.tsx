@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { PlanOption } from './PricingSection';
 import { SubscriptionCalendar, CalendarDay } from './SubscriptionCalendar';
 import { UserProfile, SubscriptionHistoryEntry } from '../types';
@@ -12,6 +13,8 @@ import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
+import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
+import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
@@ -45,7 +48,7 @@ import {
   Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban
 } from 'lucide-react';
 
-export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support';
+export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support' | 'notifications';
 
 interface AccountDashboardProps {
   activePlan: PlanOption | null;
@@ -80,6 +83,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     onActiveScreenChange?.(screen);
   };
   const [isPaused, setIsPaused] = useState(false);
+  const router = useRouter();
   const [statusMessage, setStatusMessage] = useState('');
 
   // Live synced user profile updated from customer database
@@ -410,15 +414,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   useEffect(() => {
     const handleHash = () => {
       if (typeof window !== 'undefined') {
-        const hash = window.location.hash.toLowerCase();
-        if (hash.includes('stuvvy-card') || hash.includes('reward')) {
-          setActiveScreen('stuvvy-cards');
-        } else if (hash.includes('subscription')) {
-          setActiveScreen('subscription-logs');
-        } else if (hash.includes('log') || hash.includes('order')) {
-          setActiveScreen('delivery-logs');
-        } else if (hash.includes('calendar') || hash.includes('schedule') || hash.includes('pause')) {
-          setActiveScreen('calendar-schedule');
+        const mapped = mapHashToDashboardSubScreen(window.location.hash);
+        if (mapped) {
+          setActiveScreen(mapped.subScreen);
+          if (mapped.openPauseModal) setShowMealPauseModal(true);
         }
       }
     };
@@ -426,6 +425,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
+
+  const handleNotificationNavigate = (targetUrl?: string) => {
+    if (!targetUrl) return;
+    const mapped = mapHashToDashboardSubScreen(targetUrl);
+    if (mapped) {
+      setActiveScreen(mapped.subScreen);
+      if (mapped.openPauseModal) {
+        setShowMealPauseModal(true);
+      }
+      if (typeof window !== 'undefined' && targetUrl.includes('#')) {
+        const nextHash = targetUrl.slice(targetUrl.indexOf('#'));
+        if (window.location.hash !== nextHash) {
+          window.history.pushState({}, '', targetUrl);
+        }
+      }
+      return;
+    }
+    if (targetUrl.startsWith('/')) {
+      router.push(targetUrl);
+    }
+  };
 
   const isVerifiedSubscriber =
     !isGuestUser &&
@@ -669,11 +689,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Title dictionary for sub-screen header
   const screenTitles: Record<AccountSubScreen, string> = {
     menu: 'My Account',
-    'stuvvy-cards': 'Stuvvy Card & Loyalty Stars',
-    'delivery-logs': 'Live Tracking of Food & Delivery Logs',
-    'calendar-schedule': 'Customer Plan, Meal Pause & Cancellation',
-    'subscription-logs': 'Subscription Logs',
-    support: 'Kitchen Admin & Support'
+    'stuvvy-cards': 'Stuvvy Card',
+    'delivery-logs': 'Live Delivery Tracker',
+    'calendar-schedule': 'Meal Scheduler',
+    'subscription-logs': 'Subscription Ledger',
+    notifications: 'Notifications',
+    support: 'Customer Care'
   };
 
   const isSheetCancelled = isCancelledOrderStatus(currentUser.orderStatus);
@@ -861,11 +882,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <CustomerNotificationBell
                 customerMobile={currentUser.mobileNumber}
                 customerName={currentUser.fullName}
-                onNavigateTarget={(url) => {
-                  if (url?.includes('delivery-logs')) setActiveScreen('delivery-logs');
-                  else if (url?.includes('calendar-schedule')) setActiveScreen('calendar-schedule');
-                  else if (url?.includes('stuvvy-cards')) setActiveScreen('stuvvy-cards');
-                }}
+                onNavigateTarget={handleNotificationNavigate}
               />
             )}
 
@@ -2103,7 +2120,18 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 9. SUB-SCREEN: KITCHEN ADMIN & HOTLINE SUPPORT                            */}
+      {/* 9. SUB-SCREEN: NOTIFICATION CENTER                                        */}
+      {/* ========================================================================= */}
+      {activeScreen === 'notifications' && (
+        <CustomerNotificationCenterView
+          customerMobile={currentUser.mobileNumber}
+          customerName={currentUser.fullName}
+          onNavigateTarget={handleNotificationNavigate}
+        />
+      )}
+
+      {/* ========================================================================= */}
+      {/* 10. SUB-SCREEN: KITCHEN ADMIN & HOTLINE SUPPORT                           */}
       {/* ========================================================================= */}
       {activeScreen === 'support' && (
         <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
