@@ -12,6 +12,7 @@ import {
   getLocationFreshness,
   ExecutiveLocationRecord,
 } from '@/lib/liveLocationStorage';
+import { getSavedAttendanceStore, getTodayIstDate } from '@/lib/attendanceStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -135,6 +136,32 @@ export async function POST(request: Request) {
 
     const latNum = Number(body.lat ?? qLat);
     const lngNum = Number(body.lng ?? body.lon ?? qLon);
+
+    if (auth.source !== 'admin') {
+      const todayIst = getTodayIstDate();
+      const attStore = await getSavedAttendanceStore();
+      const todayAtt = attStore.records.find(
+        (r) =>
+          r.date === todayIst &&
+          ((r.executiveMobile && r.executiveMobile === auth.exec.mobile) ||
+            r.executiveName.toUpperCase() === auth.exec.name.toUpperCase())
+      );
+      const isCheckedIn = Boolean(
+        todayAtt &&
+          (todayAtt.status === 'present' || todayAtt.status === 'half_day') &&
+          !todayAtt.checkOutTime
+      );
+      if (!isCheckedIn) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'CHECK_IN_REQUIRED',
+            error: 'Please mark Check In first before starting Live GPS tracking.',
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     if (
       !Number.isFinite(latNum) ||

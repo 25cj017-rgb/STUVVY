@@ -298,11 +298,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           mealSession: activeMealTabRef.current,
         }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 403 && data?.code === 'CHECK_IN_REQUIRED') {
+        setGpsError(data.error || 'Please mark Check In first before starting Live GPS.');
+        showToast('Please mark Check In first to start Live GPS.');
+        stopLocationSharing(false);
+        return;
+      }
       if (res.status === 401 || res.status === 403) {
         onSessionExpired?.();
         return;
       }
-      const data = await res.json();
       if (res.ok && data.success) {
         setLastPingAt(data.location?.updatedAt || new Date().toISOString());
         setGpsError('');
@@ -342,7 +348,23 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
   };
 
+  const hasCheckedIn = Boolean(
+    attendance &&
+      (attendance.status === 'present' || attendance.status === 'half_day') &&
+      !attendance.checkOutTime
+  );
+  const [highlightAttendance, setHighlightAttendance] = useState(false);
+
   const startLocationSharing = async () => {
+    if (!hasCheckedIn) {
+      const msg = 'Check In required: Please click "Mark Check In" above before starting Live GPS.';
+      setGpsError(msg);
+      showToast('Please mark Check In first before starting Live GPS.');
+      setHighlightAttendance(true);
+      setTimeout(() => setHighlightAttendance(false), 3500);
+      return;
+    }
+
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setGpsError('GPS location is not supported in this browser.');
       return;
@@ -603,6 +625,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       if (data.success) {
         setAttendance(data.attendance);
         showToast(data.message || 'Attendance marked & saved.');
+        if (action === 'check_in' || action === 'half_day') {
+          setGpsError('');
+          setHighlightAttendance(false);
+        } else if (action === 'check_out' && (isSharingLocation || watchIdRef.current !== null)) {
+          await stopLocationSharing(true).catch(() => {});
+        }
       } else {
         showToast(data.error || 'Could not update attendance');
       }
@@ -709,7 +737,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         </div>
 
         {/* SELF ATTENDANCE QUICK BAR */}
-        <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          className={`border rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
+            highlightAttendance
+              ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400/50'
+              : 'bg-zinc-50 border-[#EAE6DF]'
+          }`}
+        >
           <div className="flex items-center gap-2 text-xs">
             <UserCheck className="w-4 h-4 text-emerald-700 shrink-0" />
             <div>
@@ -787,7 +821,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </div>
               <div className="text-[11px] font-semibold text-zinc-600 break-words mt-0.5">
                 {gpsError ? (
-                  <span className="text-red-700 font-bold">{gpsError}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-red-700 font-bold">
+                    <span>{gpsError}</span>
+                    {!hasCheckedIn && (!attendance || attendance.status === 'absent') && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelfAttendance('check_in')}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-black cursor-pointer"
+                      >
+                        Mark Check In Now
+                      </button>
+                    )}
+                  </div>
                 ) : isSharingLocation && gpsCoords ? (
                   <span>
                     Pin active ({gpsCoords.lat.toFixed(4)}, {gpsCoords.lng.toFixed(4)}
@@ -798,6 +843,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                           minute: '2-digit',
                         })}`
                       : ''}
+                  </span>
+                ) : !hasCheckedIn ? (
+                  <span className="text-amber-800 font-bold">
+                    Mark Check In above first to unlock Live GPS delivery tracking.
                   </span>
                 ) : (
                   <span>
@@ -834,10 +883,21 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 type="button"
                 disabled={gpsStarting}
                 onClick={startLocationSharing}
-                className="bg-[#183B2B] hover:bg-[#102A1E] disabled:opacity-60 text-white font-black text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer w-full sm:w-auto justify-center"
+                className={`disabled:opacity-60 font-black text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer w-full sm:w-auto justify-center transition-colors ${
+                  !hasCheckedIn
+                    ? 'bg-zinc-200 hover:bg-amber-100 text-zinc-700 border border-zinc-300'
+                    : 'bg-[#183B2B] hover:bg-[#102A1E] text-white'
+                }`}
+                title={!hasCheckedIn ? 'Mark Check In first to enable Live GPS' : 'Start Live GPS sharing'}
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>{gpsStarting ? 'Locating GPS...' : 'Start Live GPS'}</span>
+                {!hasCheckedIn ? <Lock className="w-3.5 h-3.5 text-amber-700" /> : <Navigation className="w-3.5 h-3.5" />}
+                <span>
+                  {gpsStarting
+                    ? 'Locating GPS...'
+                    : !hasCheckedIn
+                      ? 'Check In to Start GPS'
+                      : 'Start Live GPS'}
+                </span>
               </button>
             )}
           </div>
