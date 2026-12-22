@@ -17,10 +17,14 @@ import {
   AttendanceShift,
 } from '@/lib/attendanceStorage';
 import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtils';
+import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate } from '@/utils/mealScheduleUtils';
+import { evaluateOperationalEligibility } from '@/utils/operationalEligibility';
+import { getRegistrationStatusStore, findRegistrationOverrideForCustomer } from '@/lib/registrationStatusStorage';
+import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import {
   buildDeliveryStatusNotification,
   dispatchBulkCustomerNotifications,
@@ -113,6 +117,7 @@ export interface ExecutiveDeliveryCardItem {
   status: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused';
   deliveredAt?: string;
   deliveryInstructions: string;
+  subscriptionStatus?: string;
   isOverride: boolean;
   isPaused: boolean;
   updatedAt?: string;
@@ -126,60 +131,64 @@ async function buildDeliveriesForExecutive(
   store: Awaited<ReturnType<typeof getSavedExecStore>>,
   dateStr: string
 ) {
-  const [{ allSubmissions, customers }, existingLogs, pauseStore, cancellationStore] = await Promise.all([
+  const [{ allSubmissions, customers }, existingLogs, pauseStore, cancellationStore, regStore, deletedStore] = await Promise.all([
     fetchCustomersFromSource(),
     getSavedLogs(),
     getSavedPauseStore(),
     getMergedCancellationStore(),
+    getRegistrationStatusStore(),
+    getDeletedCustomersStore(),
   ]);
 
-  const submissionsToScan = allSubmissions.length > 0 ? allSubmissions : customers;
-  const selDateObj = parseDateFlexible(dateStr);
-  selDateObj.setHours(0, 0, 0, 0);
-
+  const submissionsToScan = (allSubmissions.length > 0 ? allSubmissions : customers).filter(
+    (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+  );
   const logsForDate = existingLogs.filter((l) => l.date === dateStr);
   const deliveries: ExecutiveDeliveryCardItem[] = [];
   const seenKeys = new Set<string>();
+  const assignedCustomersMap = new Map<
+    string,
+    {
+      customerKey: string;
+      customerName: string;
+      customerMobile: string;
+      deliveryAddress: string;
+      area: string;
+      planName: string;
+      subscribedMeals: Array<'Breakfast' | 'Lunch' | 'Dinner'>;
+      subscriptionStatus: string;
+      validTill: string;
+    }
+  >();
   let pausedCancelledSlotsCount = 0;
 
   for (const c of submissionsToScan) {
     const cleanMob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
     if (!cleanMob) continue;
 
-    // Check active status on dateStr
-    const rawOrderStatus = (c.orderStatus || '').trim().toLowerCase();
     const activeCancellation = findActiveCancellationForCustomer(
       cancellationStore.records,
       c.name,
       cleanMob
     );
-    const isExplicitlyClosed =
-      rawOrderStatus.includes('closed') ||
-      rawOrderStatus === 'delivered' ||
-      rawOrderStatus === 'completed' ||
-      rawOrderStatus === 'expired' ||
-      rawOrderStatus === 'inactive' ||
-      isCancelledOrderStatus(c.orderStatus) ||
-      Boolean(activeCancellation);
-
-    const duration = getPlanDurationDays(c.plan);
-    const startObj = parseDateFlexible(c.startDate);
-    startObj.setHours(0, 0, 0, 0);
-    const endObj = new Date(startObj.getFullYear(), startObj.getMonth(), startObj.getDate() + duration - 1);
-    endObj.setHours(23, 59, 59, 999);
-
     const pauseState = pauseStore.customers[cleanMob];
-    const effectiveEndObj = pauseState?.currentEndDate
-      ? parseDateFlexible(pauseState.currentEndDate)
-      : endObj;
-    effectiveEndObj.setHours(23, 59, 59, 999);
+    const regOverride = findRegistrationOverrideForCustomer(regStore.records, c.name, cleanMob);
 
-    if (isExplicitlyClosed) continue;
-    if (selDateObj.getTime() < startObj.getTime()) continue; // Upcoming plan
-    if (selDateObj.getTime() > effectiveEndObj.getTime()) continue; // Expired
+    const elig = evaluateOperationalEligibility({
+      row: c,
+      targetDateIso: dateStr,
+      pauseState,
+      isCancelledRecord: Boolean(activeCancellation && activeCancellation.status === 'cancelled'),
+      override: regOverride,
+    });
+
+    // Strict operational eligibility guard: exclude unpaid, payment pending, verification pending, failed, future-start, expired & cancelled
+    if (!elig.isOperationallyEligible) {
+      if (elig.isCancelled) pausedCancelledSlotsCount++;
+      continue;
+    }
 
     const customerKey = makeCustomerKey(c.name, cleanMob);
-    // Respect Sunday Lunch-Only rule & customer's requestedMeals
     const subscribedMeals = normalizeMealsList(c.requestedMeals);
     const mealScopeLabel = formatMealScopeLabel(subscribedMeals);
     const scheduledMeals = getScheduledMealsForDate(dateStr, c.requestedMeals);
@@ -210,6 +219,20 @@ async function buildDeliveriesForExecutive(
       // STRICT ISOLATION: only include deliveries assigned to THIS authenticated executive
       if (!resolved.executive || resolved.executive.id !== exec.id) {
         continue;
+      }
+
+      if (!assignedCustomersMap.has(customerKey)) {
+        assignedCustomersMap.set(customerKey, {
+          customerKey,
+          customerName: c.name,
+          customerMobile: cleanMob,
+          deliveryAddress: c.address || (c.addresses && c.addresses[0]) || 'Address not specified',
+          area,
+          planName: c.plan || 'Monthly Plan',
+          subscribedMeals,
+          subscriptionStatus: `Active • Verified (till ${elig.effectiveEndDisplay})`,
+          validTill: elig.effectiveEndDisplay,
+        });
       }
 
       const uniqueMealKey = `${customerKey}__${mealSession}`;
@@ -267,6 +290,7 @@ async function buildDeliveriesForExecutive(
         deliveryInstructions:
           instructionParts.join(' • ') ||
           `Standard ${c.plan || ''} meal handover at doorstep / reception`,
+        subscriptionStatus: `Active • Paid (till ${elig.effectiveEndDisplay})`,
         isOverride: resolved.isOverride,
         isPaused: false,
         updatedAt: matchedLog?.updatedAt,
@@ -282,8 +306,19 @@ async function buildDeliveriesForExecutive(
   const cancelled = pausedCancelledSlotsCount;
   const notDelivered = deliveries.filter((d) => d.status === 'not_received').length;
 
+  const assignedMobiles = new Set(Array.from(assignedCustomersMap.values()).map((a) => a.customerMobile));
+  const execHistoryLogs = existingLogs
+    .filter((l) => {
+      const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
+      const noteUpper = `${l.recipientNote || ''} ${l.issueReason || ''}`.toUpperCase();
+      return noteUpper.includes(exec.name.toUpperCase()) || (lMob && assignedMobiles.has(lMob));
+    })
+    .slice(0, 120);
+
   return {
     deliveries,
+    assignedCustomers: Array.from(assignedCustomersMap.values()),
+    historyLogs: execHistoryLogs,
     metrics: {
       totalAssigned,
       pending,
@@ -316,17 +351,18 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const dateStr = searchParams.get('date') || getTodayIstDate();
 
-    const [{ deliveries, metrics, meals }, attendanceStore] = await Promise.all([
+    const [{ deliveries, assignedCustomers, historyLogs, metrics, meals }, attendanceStore] = await Promise.all([
       buildDeliveriesForExecutive(auth.exec, auth.store, dateStr),
       getSavedAttendanceStore(),
     ]);
 
-    const todayAttendance = attendanceStore.records.find(
+    const execAttendanceRecords = attendanceStore.records.filter(
       (r) =>
-        r.date === dateStr &&
-        ((r.executiveMobile && r.executiveMobile === auth.exec.mobile) ||
-          r.executiveName.toUpperCase() === auth.exec.name.toUpperCase())
+        (r.executiveMobile && r.executiveMobile === auth.exec.mobile) ||
+        r.executiveName.toUpperCase() === auth.exec.name.toUpperCase()
     );
+
+    const todayAttendance = execAttendanceRecords.find((r) => r.date === dateStr) || null;
 
     return NextResponse.json(
       {
@@ -338,10 +374,13 @@ export async function GET(request: Request) {
           mobile: auth.exec.mobile,
           areas: auth.exec.areas,
         },
-        attendance: todayAttendance || null,
+        attendance: todayAttendance,
+        attendanceHistory: execAttendanceRecords.slice(0, 30),
         metrics,
         meals,
         deliveries,
+        assignedCustomers,
+        historyLogs,
       },
       { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
     );
@@ -630,6 +669,30 @@ export async function POST(request: Request) {
     });
     if (singleNotif) {
       await dispatchCustomerNotification(singleNotif).catch(() => {});
+    }
+    if (status === 'delivered' || status === 'not_received') {
+      await dispatchAdminNotification({
+        category: 'delivery',
+        priority: status === 'not_received' ? 'urgent' : 'normal',
+        createdBy: 'driver',
+        title:
+          status === 'not_received'
+            ? `Delivery Failed by ${auth.exec.name} — ${assignedCard.customerName}`
+            : `Delivered by ${auth.exec.name} — ${assignedCard.customerName}`,
+        message:
+          status === 'not_received'
+            ? `${auth.exec.name} marked ${assignedCard.customerName} (${mealSession}) NOT DELIVERED on ${dateStr}. Reason: ${issueReason || 'Customer unavailable'}.`
+            : `${auth.exec.name} completed ${mealSession} delivery for ${assignedCard.customerName} at ${istNowStr}.`,
+        dedupeKey: `exec-del-${dateStr}-${cleanMob}-${mealSession}-${status}`,
+        metadata: {
+          customerName: assignedCard.customerName,
+          customerMobile: cleanMob,
+          executiveId: auth.exec.id,
+          executiveName: auth.exec.name,
+          targetScreen: 'dispatches',
+          targetDate: dateStr,
+        },
+      }).catch(() => {});
     }
 
     return NextResponse.json({

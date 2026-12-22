@@ -12,6 +12,7 @@ import {
   LoyaltyRewardClaim,
 } from '@/lib/loyaltyStorage';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
+import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -215,15 +216,30 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Failed to persist reward claim' }, { status: 500 });
       }
 
-      await dispatchCustomerNotification({
-        customerMobile: mobile,
-        customerName: cust.name,
-        category: 'loyalty',
-        title: '⭐ 4th-Month Free Meal Pass Claimed!',
-        message: `Your Milestone #${milestone} Free Meal Pass (${claim.claimId}) is active till ${claim.validUntil}. View it on your Digital Stuvvy Card.`,
-        actionUrl: '/#stuvvy-cards',
-        createdBy: 'system',
-      }).catch(() => {});
+      await Promise.allSettled([
+        dispatchCustomerNotification({
+          customerMobile: mobile,
+          customerName: cust.name,
+          category: 'loyalty',
+          title: '⭐ 4th-Month Free Meal Pass Claimed!',
+          message: `Your Milestone #${milestone} Free Meal Pass (${claim.claimId}) is active till ${claim.validUntil}. View it on your Digital Stuvvy Card.`,
+          actionUrl: '/#stuvvy-cards',
+          createdBy: 'system',
+        }),
+        dispatchAdminNotification({
+          category: 'customer_activity',
+          priority: 'high',
+          createdBy: 'customer',
+          title: `Free Meal Pass Claimed — ${cust.name}`,
+          message: `${cust.name} (+91 ${mobile}) claimed 4th-Month Free Meal Pass (${claim.claimId}, Milestone #${milestone}) valid till ${claim.validUntil}.`,
+          dedupeKey: `loyalty-${claim.claimId}`,
+          metadata: {
+            customerName: cust.name,
+            customerMobile: mobile,
+            targetScreen: 'loyalty',
+          },
+        }),
+      ]);
 
       return NextResponse.json({
         success: true,

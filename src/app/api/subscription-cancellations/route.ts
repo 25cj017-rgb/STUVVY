@@ -8,6 +8,10 @@ import {
 } from '@/lib/cancellationStorage';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
+import {
+  dispatchAdminNotification,
+  notifyAssignedExecutiveForCustomerChange,
+} from '@/lib/adminNotificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -138,15 +142,58 @@ export async function POST(request: Request) {
       reason,
     });
 
-    await dispatchCustomerNotification({
-      customerMobile,
-      customerName,
-      category: 'cancellation',
-      title: 'Subscription Cancellation Recorded',
-      message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${(result.record.refundableAmount ?? 0).toLocaleString('en-IN')}.`,
-      actionUrl: '/#subscription-logs',
-      createdBy: actor === 'admin' ? 'admin' : 'system',
-    }).catch(() => {});
+    const refundAmt = result.record.refundableAmount ?? 0;
+    await Promise.allSettled([
+      dispatchCustomerNotification({
+        customerMobile,
+        customerName,
+        category: 'cancellation',
+        title: 'Subscription Cancellation Recorded',
+        message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
+        actionUrl: '/#subscription-logs',
+        createdBy: actor === 'admin' ? 'admin' : 'system',
+      }),
+      dispatchAdminNotification({
+        category: 'subscription',
+        priority: 'urgent',
+        createdBy: actor === 'admin' ? 'admin' : 'customer',
+        title: `Subscription Cancelled (${actor === 'admin' ? 'By Admin' : 'By Customer'}) — ${customerName}`,
+        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) cancelled ${planName}. Reason: ${reason || 'N/A'}. Eligible deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
+        dedupeKey: `cancel-${normalizeMobile(customerMobile)}-${planName}`,
+        metadata: {
+          customerName,
+          customerMobile: normalizeMobile(customerMobile),
+          planName,
+          amount: refundAmt,
+          targetScreen: 'customer-plans',
+        },
+      }),
+      ...(refundAmt > 0
+        ? [
+            dispatchAdminNotification({
+              category: 'refund',
+              priority: 'high',
+              createdBy: actor === 'admin' ? 'admin' : 'customer',
+              title: `Tiffin Deposit Refund Requested — ${customerName}`,
+              message: `Insulated tiffin box deposit refund of ₹${refundAmt.toLocaleString('en-IN')} pending return verification for ${customerName} (+91 ${normalizeMobile(customerMobile)}).`,
+              dedupeKey: `refund-${normalizeMobile(customerMobile)}-${refundAmt}`,
+              metadata: {
+                customerName,
+                customerMobile: normalizeMobile(customerMobile),
+                amount: refundAmt,
+                targetScreen: 'customer-plans',
+              },
+            }),
+          ]
+        : []),
+      notifyAssignedExecutiveForCustomerChange({
+        customerName,
+        customerMobile: normalizeMobile(customerMobile),
+        category: 'cancellation',
+        title: `Delivery Cancelled — ${customerName}`,
+        message: `${customerName}'s ${planName} subscription was cancelled and removed from upcoming dispatches.`,
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,
@@ -187,15 +234,31 @@ export async function DELETE(request: Request) {
       reason,
     });
 
-    await dispatchCustomerNotification({
-      customerMobile,
-      customerName,
-      category: 'cancellation',
-      title: '🎉 Subscription Reactivated',
-      message: `Your ${planName || 'Stuvvy'} meal subscription has been reactivated by Admin.`,
-      actionUrl: '/#subscription-logs',
-      createdBy: 'admin',
-    }).catch(() => {});
+    await Promise.allSettled([
+      dispatchCustomerNotification({
+        customerMobile,
+        customerName,
+        category: 'cancellation',
+        title: '🎉 Subscription Reactivated',
+        message: `Your ${planName || 'Stuvvy'} meal subscription has been reactivated by Admin.`,
+        actionUrl: '/#subscription-logs',
+        createdBy: 'admin',
+      }),
+      dispatchAdminNotification({
+        category: 'subscription',
+        priority: 'normal',
+        createdBy: 'admin',
+        title: `Subscription Reactivated — ${customerName}`,
+        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) was reactivated on ${planName || 'Stuvvy'} plan.`,
+        dedupeKey: `reactivate-${normalizeMobile(customerMobile)}`,
+        metadata: {
+          customerName,
+          customerMobile: normalizeMobile(customerMobile),
+          planName,
+          targetScreen: 'customer-plans',
+        },
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,

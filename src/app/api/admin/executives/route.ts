@@ -19,6 +19,10 @@ import { getPlanDurationDays, parseDateFlexible } from '@/utils/subscriptionUtil
 import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused } from '@/utils/mealScheduleUtils';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import { removeExecutivePayrollProfile } from '@/lib/executivePayrollStorage';
+import { dispatchAdminNotification, dispatchExecutiveNotification } from '@/lib/adminNotificationStorage';
+import { evaluateOperationalEligibility } from '@/utils/operationalEligibility';
+import { getRegistrationStatusStore, findRegistrationOverrideForCustomer } from '@/lib/registrationStatusStorage';
+import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -77,20 +81,20 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const dateStr = searchParams.get('date') || getTodayIstDate();
 
-    const [store, customerData, logs, attendanceStore, pauseStore, deletedStore] = await Promise.all([
+    const [store, customerData, logs, attendanceStore, pauseStore, deletedStore, regStore, cancelStore] = await Promise.all([
       getSavedExecStore(),
       fetchCustomersFromSource(),
       getSavedLogs(),
       getSavedAttendanceStore(),
       getSavedPauseStore(),
       getDeletedCustomersStore(),
+      getRegistrationStatusStore(),
+      getMergedCancellationStore(),
     ]);
 
-    const selDateObj = parseDateFlexible(dateStr);
-    selDateObj.setHours(0, 0, 0, 0);
     const logsForDate = logs.filter((l) => l.date === dateStr);
 
-    // Build deduplicated active & consolidated customer summary list (excluding deleted subscribers)
+    // Build deduplicated active & consolidated customer summary list (excluding deleted, unpaid, pending & cancelled subscribers)
     const customerList = (customerData.customers || [])
       .filter((c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo))
       .map((c) => {
@@ -104,27 +108,17 @@ export async function GET(request: Request) {
           (a) => a.customerMobile === cleanMob && areCustomerNamesMatching(a.customerName, c.name)
         );
 
-      const duration = getPlanDurationDays(c.plan);
-      const startObj = parseDateFlexible(c.startDate);
-      startObj.setHours(0, 0, 0, 0);
-      const endObj = new Date(
-        startObj.getFullYear(),
-        startObj.getMonth(),
-        startObj.getDate() + duration - 1
-      );
       const pauseState = pauseStore.customers[cleanMob];
-      const effEnd = pauseState?.currentEndDate
-        ? parseDateFlexible(pauseState.currentEndDate)
-        : endObj;
-      effEnd.setHours(23, 59, 59, 999);
+      const cancelRec = findActiveCancellationForCustomer(cancelStore.records, c.name, cleanMob);
+      const regOverride = findRegistrationOverrideForCustomer(regStore.records, c.name, cleanMob);
 
-      const rawStatus = (c.orderStatus || '').toLowerCase();
-      const isClosed =
-        rawStatus.includes('closed') ||
-        rawStatus === 'completed' ||
-        rawStatus === 'expired' ||
-        selDateObj.getTime() > effEnd.getTime();
-      const isUpcoming = selDateObj.getTime() < startObj.getTime();
+      const elig = evaluateOperationalEligibility({
+        row: c,
+        targetDateIso: dateStr,
+        pauseState,
+        isCancelledRecord: Boolean(cancelRec && cancelRec.status === 'cancelled'),
+        override: regOverride,
+      });
 
       const scheduledMealsToday = getScheduledMealsForDate(dateStr, c.requestedMeals);
       return {
@@ -136,7 +130,7 @@ export async function GET(request: Request) {
         area,
         plan: c.plan || 'Monthly',
         requestedMeals: c.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
-        isActive: !isClosed && !isUpcoming,
+        isActive: elig.isOperationallyEligible,
         isPausedToday: scheduledMealsToday.length > 0 && isWholeDatePaused(pauseState, dateStr, c.requestedMeals),
         assignedExecutiveId: assignment?.executiveId || null,
         assignedExecutiveName: assignment?.executiveName || null,
@@ -454,6 +448,32 @@ export async function POST(request: Request) {
       };
 
       await saveExecStore(store);
+      await Promise.allSettled([
+        dispatchExecutiveNotification({
+          executiveId: exec.id,
+          category: 'assignment',
+          priority: 'high',
+          title: `New Customer Assigned — ${String(customerName || '').trim().toUpperCase()}`,
+          message: `You have been assigned deliveries for ${String(customerName || '').trim().toUpperCase()} (+91 ${cleanMob}) in ${area || 'Coimbatore'}.`,
+          customerName: String(customerName || '').trim().toUpperCase(),
+          dedupeKey: `assign-${exec.id}-${cleanMob}`,
+        }),
+        dispatchAdminNotification({
+          category: 'delivery',
+          priority: 'normal',
+          createdBy: 'admin',
+          title: `Executive Assigned — ${exec.name}`,
+          message: `Assigned ${customerName} (+91 ${cleanMob}) to delivery executive ${exec.name}.`,
+          dedupeKey: `adm-assign-${exec.id}-${cleanMob}`,
+          metadata: {
+            customerName,
+            customerMobile: cleanMob,
+            executiveId: exec.id,
+            executiveName: exec.name,
+            targetScreen: 'delivery-management',
+          },
+        }),
+      ]);
       return NextResponse.json({
         success: true,
         assignment: store.assignments[resolvedKey],
@@ -588,6 +608,17 @@ export async function POST(request: Request) {
         createdAt: nowIso,
       };
       await saveExecStore(store);
+      await dispatchExecutiveNotification({
+        executiveId: exec.id,
+        category: 'assignment',
+        priority: 'high',
+        title: `Date Override Assigned (${date})`,
+        message: `Admin assigned ${customerName} (${mealSession} on ${date}) to you. Reason: ${reason?.trim() || 'Route coverage'}.`,
+        date,
+        mealSession: mealSession === 'ALL' ? undefined : mealSession,
+        customerName: String(customerName || '').trim().toUpperCase(),
+        dedupeKey: `ov-${exec.id}-${id}`,
+      }).catch(() => {});
       return NextResponse.json({
         success: true,
         override: store.overrides[id],

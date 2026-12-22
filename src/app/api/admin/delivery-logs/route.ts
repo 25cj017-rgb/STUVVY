@@ -8,6 +8,7 @@ import {
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import { buildDeliveryStatusNotification, dispatchCustomerNotification } from '@/lib/notificationStorage';
+import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -181,6 +182,29 @@ export async function POST(request: Request) {
     if (notifInput) {
       const sent = await dispatchCustomerNotification(notifInput).catch(() => null);
       notificationDispatched = Boolean(sent);
+    }
+
+    if (status === 'delivered' || status === 'not_received') {
+      await dispatchAdminNotification({
+        category: 'delivery',
+        priority: status === 'not_received' ? 'urgent' : 'normal',
+        createdBy: markedBy === 'driver' ? 'driver' : 'admin',
+        title:
+          status === 'not_received'
+            ? `Delivery Failed — ${updatedRecord.customerName} (${mealSession})`
+            : `Delivery Completed — ${updatedRecord.customerName} (${mealSession})`,
+        message:
+          status === 'not_received'
+            ? `${updatedRecord.customerName} (${mealSession} on ${logDate}) marked NOT DELIVERED. Reason: ${updatedRecord.issueReason || 'Reported failed'}.`
+            : `${updatedRecord.customerName} (${mealSession} on ${logDate}) delivered at ${resolvedDeliveredAt || 'now'}.`,
+        dedupeKey: `dlog-${logDate}-${normMobile}-${mealSession}-${status}`,
+        metadata: {
+          customerName: updatedRecord.customerName,
+          customerMobile: normMobile,
+          targetScreen: 'dispatches',
+          targetDate: logDate,
+        },
+      }).catch(() => {});
     }
 
     // Optional automatic Google Sheets / Excel Web App sync

@@ -1,0 +1,225 @@
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
+import {
+  RegistrationStatusOverride,
+  PaymentVerificationState,
+  SubscriptionActivationState,
+} from '@/utils/operationalEligibility';
+import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
+
+export interface RegistrationStatusStoreData {
+  records: Record<string, RegistrationStatusOverride>; // keyed by customerKey or registration id
+  updatedAt: string;
+}
+
+const REG_GIST_FILE = 'stuvvy_registration_statuses.json';
+const GIST_ID = process.env.GITHUB_GIST_ID || 'f4540ccbc3ac842cde8a3083213f6293';
+const GITHUB_TOKEN = process.env.GITHUB_STORAGE_TOKEN || '';
+const TMP_REG_PATH = path.join(os.tmpdir(), 'stuvvy_registration_statuses.json');
+const REPO_REG_PATH = path.join(process.cwd(), 'src', 'data', 'registration_statuses.json');
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __stuvvyRegStatusStore: RegistrationStatusStoreData | undefined;
+}
+
+function emptyStore(): RegistrationStatusStoreData {
+  return { records: {}, updatedAt: new Date().toISOString() };
+}
+
+function normalizeStore(raw: any): RegistrationStatusStoreData {
+  return {
+    records: raw && typeof raw.records === 'object' && raw.records ? raw.records : {},
+    updatedAt: raw?.updatedAt || new Date().toISOString(),
+  };
+}
+
+async function fetchFromCloud(): Promise<RegistrationStatusStoreData | null> {
+  try {
+    const headers: Record<string, string> = {
+      'User-Agent': 'Stuvvy-App',
+      Accept: 'application/vnd.github.v3+json',
+    };
+    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
+      headers,
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const content = data?.files?.[REG_GIST_FILE]?.content;
+    if (!content) return null;
+    return normalizeStore(JSON.parse(content));
+  } catch {
+    return null;
+  }
+}
+
+async function syncToCloud(store: RegistrationStatusStoreData): Promise<boolean> {
+  if (!GITHUB_TOKEN) return false;
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        'User-Agent': 'Stuvvy-App',
+        Authorization: `token ${GITHUB_TOKEN}`,
+        Accept: 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [REG_GIST_FILE]: {
+            content: JSON.stringify(store, null, 2),
+          },
+        },
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function getRegistrationStatusStore(): Promise<RegistrationStatusStoreData> {
+  const cloud = await fetchFromCloud();
+  if (cloud) {
+    globalThis.__stuvvyRegStatusStore = cloud;
+    try {
+      fs.writeFileSync(TMP_REG_PATH, JSON.stringify(cloud, null, 2), 'utf-8');
+    } catch {}
+    return cloud;
+  }
+
+  if (globalThis.__stuvvyRegStatusStore) {
+    return globalThis.__stuvvyRegStatusStore;
+  }
+
+  for (const p of [TMP_REG_PATH, REPO_REG_PATH]) {
+    try {
+      if (fs.existsSync(p)) {
+        const store = normalizeStore(JSON.parse(fs.readFileSync(p, 'utf-8')));
+        globalThis.__stuvvyRegStatusStore = store;
+        return store;
+      }
+    } catch {}
+  }
+
+  const fresh = emptyStore();
+  globalThis.__stuvvyRegStatusStore = fresh;
+  return fresh;
+}
+
+export async function saveRegistrationStatusStore(store: RegistrationStatusStoreData): Promise<void> {
+  const next: RegistrationStatusStoreData = {
+    ...store,
+    updatedAt: new Date().toISOString(),
+  };
+  globalThis.__stuvvyRegStatusStore = next;
+  const json = JSON.stringify(next, null, 2);
+
+  try {
+    fs.writeFileSync(TMP_REG_PATH, json, 'utf-8');
+  } catch {}
+  try {
+    const dir = path.dirname(REPO_REG_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(REPO_REG_PATH, json, 'utf-8');
+  } catch {}
+
+  await syncToCloud(next);
+}
+
+export function findRegistrationOverrideForCustomer(
+  records: Record<string, RegistrationStatusOverride>,
+  name?: string,
+  mobile?: string
+): RegistrationStatusOverride | null {
+  const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+  if (!cleanMob) return null;
+  const key = makeCustomerKey(name || '', cleanMob);
+  if (records[key]) return records[key];
+  const byMatch = Object.values(records).find(
+    (r) => r.customerMobile === cleanMob && (!name || areCustomerNamesMatching(r.customerName, name))
+  );
+  if (byMatch) return byMatch;
+  return Object.values(records).find((r) => r.customerMobile === cleanMob) || null;
+}
+
+export async function upsertRegistrationStatus(input: {
+  customerName: string;
+  customerMobile: string;
+  email?: string;
+  address?: string;
+  locality?: string;
+  planName: string;
+  requestedMeals?: string[];
+  startDate?: string;
+  purchaseDate?: string;
+  paymentAmount?: string;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+  paymentState?: PaymentVerificationState;
+  subscriptionState?: SubscriptionActivationState;
+  paymentReference?: string;
+  receiptNote?: string;
+  adminRemarks?: string;
+  source?: 'checkout' | 'sheet_override' | 'admin';
+  actorName?: string;
+}): Promise<RegistrationStatusOverride> {
+  const store = await getRegistrationStatusStore();
+  const cleanMob = String(input.customerMobile || '').replace(/\D/g, '').slice(-10);
+  const cleanName = String(input.customerName || 'CUSTOMER').trim().toUpperCase();
+  const key = makeCustomerKey(cleanName, cleanMob);
+  const existing = findRegistrationOverrideForCustomer(store.records, cleanName, cleanMob);
+  const nowIso = new Date().toISOString();
+
+  const nextPaymentState: PaymentVerificationState =
+    input.paymentState || existing?.paymentState || 'payment_pending';
+  const nextSubState: SubscriptionActivationState =
+    input.subscriptionState || existing?.subscriptionState || 'inactive';
+
+  const record: RegistrationStatusOverride = {
+    id: existing?.id || `REG-${Date.now().toString(36).toUpperCase()}`,
+    customerKey: existing?.customerKey || key,
+    customerName: cleanName,
+    customerMobile: cleanMob,
+    email: input.email ?? existing?.email,
+    address: input.address ?? existing?.address,
+    locality: input.locality ?? existing?.locality,
+    planName: input.planName || existing?.planName || 'Monthly Plan',
+    requestedMeals: input.requestedMeals || existing?.requestedMeals,
+    startDate: input.startDate ?? existing?.startDate,
+    purchaseDate: input.purchaseDate ?? existing?.purchaseDate ?? nowIso.slice(0, 10),
+    paymentAmount: input.paymentAmount ?? existing?.paymentAmount,
+    hasInsulatedLunchBox: input.hasInsulatedLunchBox ?? existing?.hasInsulatedLunchBox,
+    lunchBoxDeposit: input.lunchBoxDeposit ?? existing?.lunchBoxDeposit,
+    registrationSubmitted: true,
+    paymentState: nextPaymentState,
+    subscriptionState: nextSubState,
+    paymentReference: input.paymentReference ?? existing?.paymentReference,
+    receiptNote: input.receiptNote ?? existing?.receiptNote,
+    adminRemarks: input.adminRemarks ?? existing?.adminRemarks,
+    source: input.source || existing?.source || 'checkout',
+    verifiedBy:
+      nextPaymentState === 'payment_verified'
+        ? input.actorName || existing?.verifiedBy || 'Stuvvy Admin'
+        : existing?.verifiedBy,
+    verifiedAt:
+      nextPaymentState === 'payment_verified'
+        ? existing?.verifiedAt || nowIso
+        : existing?.verifiedAt,
+    activatedBy:
+      nextSubState === 'active'
+        ? input.actorName || existing?.activatedBy || 'Stuvvy Admin'
+        : existing?.activatedBy,
+    activatedAt:
+      nextSubState === 'active' ? existing?.activatedAt || nowIso : existing?.activatedAt,
+    createdAt: existing?.createdAt || nowIso,
+    updatedAt: nowIso,
+  };
+
+  store.records[record.customerKey] = record;
+  await saveRegistrationStatusStore(store);
+  return record;
+}

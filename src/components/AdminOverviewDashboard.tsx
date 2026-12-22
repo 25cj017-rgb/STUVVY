@@ -37,6 +37,12 @@ import {
   parseDateFlexible,
   resolveMonthlyMealPricing,
 } from '../utils/subscriptionUtils';
+import {
+  derivePaymentStateFromRaw,
+  evaluateOperationalEligibility,
+  RegistrationStatusOverride,
+} from '../utils/operationalEligibility';
+import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
 
 type PeriodPreset = '1M' | '3M' | '6M' | 'CUSTOM';
 type CollectionGranularity = 'monthly' | 'weekly' | 'daily';
@@ -80,9 +86,19 @@ interface AdminOverviewDashboardProps {
   }>;
   cancellationRecords?: Record<string, SubscriptionCancellationRecord>;
   customerPauseStates?: Record<string, CustomerPauseState>;
+  registrationOverrides?: Record<string, RegistrationStatusOverride>;
   getAssignedExecName: (name: string, mobile: string) => string | null;
   onNavigate: (
-    screen: 'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance'
+    screen:
+      | 'overview'
+      | 'dispatches'
+      | 'customer-plans'
+      | 'meal-pauses'
+      | 'delivery-management'
+      | 'attendance'
+      | 'kitchen-prep'
+      | 'pending-registrations'
+      | 'notifications'
   ) => void;
   onOpenTomorrowDispatches?: (
     tomorrowIso: string,
@@ -136,6 +152,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   rawSubmissions = [],
   cancellationRecords = {},
   customerPauseStates = {},
+  registrationOverrides = {},
   getAssignedExecName,
   onNavigate,
   onOpenTomorrowDispatches,
@@ -231,29 +248,32 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       const iso = toIsoDate(validDate);
       const isMonthly = entry.plan.toLowerCase().includes('month') || entry.plan.toLowerCase().includes('3+1');
       const mealsCount = Math.max(1, Math.min(3, entry.requestedMeals?.length || 3));
+      const payState = derivePaymentStateFromRaw(entry.paymentStatus, entry.amount, entry.orderStatus);
+      const confirmedPaidAmount = payState === 'payment_verified' ? entry.amount : 0;
 
       let subscriptionFee = 0;
       let insulatedBoxFee = 0;
 
-      if (entry.amount > 0) {
+      if (confirmedPaidAmount > 0) {
         if (isMonthly) {
           const pricing = resolveMonthlyMealPricing({
             selectedMealsCount: mealsCount,
-            paidAmountInput: entry.amount,
+            paidAmountInput: confirmedPaidAmount,
             hasInsulatedLunchBox: entry.hasBox,
             lunchBoxDeposit: entry.boxDeposit,
           });
-          insulatedBoxFee = Math.min(entry.amount, Math.max(0, pricing.depositAmount));
-          subscriptionFee = Math.max(0, entry.amount - insulatedBoxFee);
+          insulatedBoxFee = Math.min(confirmedPaidAmount, Math.max(0, pricing.depositAmount));
+          subscriptionFee = Math.max(0, confirmedPaidAmount - insulatedBoxFee);
         } else {
           const rawBox = entry.boxDeposit && entry.boxDeposit > 0 ? Math.round(entry.boxDeposit) : entry.hasBox ? 699 : 0;
-          insulatedBoxFee = entry.amount >= rawBox ? rawBox : 0;
-          subscriptionFee = Math.max(0, entry.amount - insulatedBoxFee);
+          insulatedBoxFee = confirmedPaidAmount >= rawBox ? rawBox : 0;
+          subscriptionFee = Math.max(0, confirmedPaidAmount - insulatedBoxFee);
         }
       }
 
       return {
         ...entry,
+        amount: confirmedPaidAmount,
         dateObj: validDate,
         isoDate: iso,
         monthKey: `${validDate.getFullYear()}-${String(validDate.getMonth() + 1).padStart(2, '0')}`,
@@ -651,7 +671,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const recentSubscribers = useMemo(() => plansDirectory.slice(0, 5), [plansDirectory]);
   const formattedHeaderDate = formatDisplayDate(parseDateFlexible(selectedDate));
 
-  // Next-Day Kitchen Prep Forecast (Tomorrow = selectedDate + 1 day, accounting for pauses, cancellations & Sunday Lunch-only)
+  // Next-Day Kitchen Prep Forecast (Tomorrow = selectedDate + 1 day, strictly payment-verified & active only)
   const tomorrowPrep = useMemo(() => {
     const tmrw = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 1, 0, 0, 0, 0);
     const tmrwIso = toIsoDate(tmrw);
@@ -664,55 +684,79 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     let dinnerDeliver = 0;
     let dinnerPaused = 0;
     const activeCustomersSet = new Set<string>();
+    const excludedPendingSet = new Set<string>();
 
-    for (const sub of plansDirectory) {
-      const cleanMob = (sub.mobile || '').replace(/\D/g, '').slice(-10);
-      const cancelRec = cancellationRecords[cleanMob] || cancellationRecords[sub.customerKey];
-      const statusLow = (sub.currentPlan.status || '').toLowerCase();
-      if (statusLow.includes('cancel') || cancelRec?.status === 'cancelled') continue;
+    const sourceList =
+      rawSubmissions && rawSubmissions.length > 0
+        ? rawSubmissions
+        : plansDirectory.map((p) => ({
+            name: p.name,
+            mobileNo: p.mobile,
+            plan: p.currentPlan.name,
+            startDate: p.currentPlan.startDate,
+            paymentAmount: p.currentPlan.paymentAmount,
+            orderStatus: p.currentPlan.status,
+            requestedMeals: p.currentPlan.requestedMeals,
+            durationDays: p.currentPlan.durationDays,
+          }));
 
-      const startD = parseDateFlexible(sub.currentPlan.startDate);
-      startD.setHours(0, 0, 0, 0);
-      const dur = sub.currentPlan.durationDays || (sub.currentPlan.name.toLowerCase().includes('week') ? 7 : sub.currentPlan.name.toLowerCase().includes('day') ? 1 : 30);
-      const nominalEndD = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + dur - 1);
-      const baseEndD = parseDateFlexible(sub.currentPlan.endDate);
+    const seenCustSession = new Set<string>();
+    for (const sub of sourceList) {
+      const cleanMob = (sub.mobileNo || '').replace(/\D/g, '').slice(-10);
+      if (!cleanMob) continue;
+      const key = makeCustomerKey(sub.name || '', cleanMob);
+      const cancelRec =
+        cancellationRecords[cleanMob] ||
+        cancellationRecords[key] ||
+        Object.values(cancellationRecords).find(
+          (r) => r.customerMobile === cleanMob && areCustomerNamesMatching(r.customerName, sub.name)
+        );
+      const regOv =
+        registrationOverrides[key] ||
+        Object.values(registrationOverrides).find(
+          (r) => r.customerMobile === cleanMob && areCustomerNamesMatching(r.customerName, sub.name)
+        ) ||
+        null;
       const pState = customerPauseStates[cleanMob];
-      const pauseEndD = pState?.currentEndDate ? parseDateFlexible(pState.currentEndDate) : null;
-      const effEndD = new Date(
-        Math.max(
-          nominalEndD.getTime(),
-          !Number.isNaN(baseEndD.getTime()) ? baseEndD.getTime() : 0,
-          pauseEndD && !Number.isNaN(pauseEndD.getTime()) && pauseEndD.getTime() >= startD.getTime()
-            ? pauseEndD.getTime()
-            : 0
-        )
-      );
-      effEndD.setHours(23, 59, 59, 999);
 
-      if (statusLow.includes('closed') || statusLow.includes('expir') || statusLow.includes('inactive')) continue;
-      if (Number.isNaN(startD.getTime()) || Number.isNaN(effEndD.getTime())) continue;
-      if (tmrw.getTime() < startD.getTime() || tmrw.getTime() > effEndD.getTime()) continue;
+      const elig = evaluateOperationalEligibility({
+        row: sub,
+        targetDateIso: tmrwIso,
+        pauseState: pState,
+        isCancelledRecord: Boolean(cancelRec && cancelRec.status === 'cancelled'),
+        override: regOv,
+      });
 
-      const scheduled = getScheduledMealsForDate(tmrwIso, sub.currentPlan.requestedMeals);
-      for (const session of scheduled) {
-        const pausedFlag = isMealPausedOnDate(pState, tmrwIso, session, sub.currentPlan.requestedMeals);
+      if (!elig.isOperationallyEligible) {
+        if (!elig.isPaymentVerified || !elig.isSubscriptionActivated) {
+          excludedPendingSet.add(key);
+        }
+        continue;
+      }
+
+      for (const session of elig.scheduledMealsOnDate) {
+        const uniq = `${key}__${session}`;
+        if (seenCustSession.has(uniq)) continue;
+        seenCustSession.add(uniq);
+
+        const pausedFlag = elig.pausedMealsOnDate.includes(session);
         if (session === 'Breakfast') {
           if (pausedFlag) breakfastPaused += 1;
           else {
             breakfastDeliver += 1;
-            activeCustomersSet.add(sub.customerKey);
+            activeCustomersSet.add(key);
           }
         } else if (session === 'Lunch') {
           if (pausedFlag) lunchPaused += 1;
           else {
             lunchDeliver += 1;
-            activeCustomersSet.add(sub.customerKey);
+            activeCustomersSet.add(key);
           }
         } else if (session === 'Dinner') {
           if (pausedFlag) dinnerPaused += 1;
           else {
             dinnerDeliver += 1;
-            activeCustomersSet.add(sub.customerKey);
+            activeCustomersSet.add(key);
           }
         }
       }
@@ -734,8 +778,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       totalMeals,
       totalPaused,
       activeSubscribersCount: activeCustomersSet.size,
+      excludedPendingCount: excludedPendingSet.size,
     };
-  }, [anchorDate, plansDirectory, cancellationRecords, customerPauseStates]);
+  }, [anchorDate, rawSubmissions, plansDirectory, cancellationRecords, customerPauseStates, registrationOverrides]);
 
   return (
     <div className="space-y-5 text-left">
@@ -924,26 +969,37 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-[#6B726C]">
-                End-of-day headcount excluding paused &amp; cancelled meals ({tomorrowPrep.totalMeals} total boxes across {tomorrowPrep.activeSubscribersCount} subscribers
-                {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''})
+                Verified &amp; activated headcount excluding unpaid, pending, paused &amp; cancelled meals ({tomorrowPrep.totalMeals} total boxes across {tomorrowPrep.activeSubscribersCount} subscribers
+                {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''}
+                {tomorrowPrep.excludedPendingCount > 0 ? ` • ${tomorrowPrep.excludedPendingCount} unpaid/pending excluded` : ''})
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (onOpenTomorrowDispatches) {
-                onOpenTomorrowDispatches(tomorrowPrep.iso, 'All');
-              } else {
-                onNavigate('dispatches');
-              }
-            }}
-            className="min-h-[38px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
-          >
-            <span>Show Tomorrow&apos;s Lists</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => onNavigate('kitchen-prep')}
+              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <ChefHat className="w-3.5 h-3.5" />
+              <span>Kitchen Prep Report</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenTomorrowDispatches) {
+                  onOpenTomorrowDispatches(tomorrowPrep.iso, 'All');
+                } else {
+                  onNavigate('dispatches');
+                }
+              }}
+              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <span>Show Tomorrow&apos;s Lists</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

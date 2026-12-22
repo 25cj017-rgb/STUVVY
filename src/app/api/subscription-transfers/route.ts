@@ -6,6 +6,7 @@ import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@
 import { getSavedPauseStore, savePauseStore, normalizeCustomerPauseState } from '@/lib/pauseStorage';
 import { getSavedExecStore, saveExecStore } from '@/lib/deliveryExecutiveStorage';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
+import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 import { normalizeRequestedMeals } from '@/utils/mealScheduleUtils';
 import { parseDateFlexible, getPlanDurationDays } from '@/utils/subscriptionUtils';
 import { getSessionFromRequest } from '@/lib/authSession';
@@ -256,6 +257,20 @@ export async function POST(request: NextRequest) {
         message: `Your ${fromPlan} subscription has been transferred to ${toName} (+91 ${toMobile}).`,
         actionUrl: '/#subscription-logs',
         createdBy: 'admin',
+      }),
+      dispatchAdminNotification({
+        category: 'subscription',
+        priority: 'high',
+        createdBy: transferredBy.toLowerCase().includes('admin') ? 'admin' : 'customer',
+        title: `Subscription Transferred — ${fromName} → ${toName}`,
+        message: `${fromName} (+91 ${fromMobile}) transferred ${fromPlan} to ${toName} (+91 ${toMobile}) for ${toPlan} (${toRequestedMeals.join(', ')}).`,
+        dedupeKey: `trf-${record.id}`,
+        metadata: {
+          customerName: toName,
+          customerMobile: toMobile,
+          planName: toPlan,
+          targetScreen: 'customer-plans',
+        },
       }),
     ]);
 

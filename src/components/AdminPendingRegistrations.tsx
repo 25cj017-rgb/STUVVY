@@ -1,0 +1,482 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ShieldAlert,
+  CheckCircle2,
+  XCircle,
+  Phone,
+  MessageSquare,
+  RefreshCw,
+  FileCheck2,
+  Clock,
+  Search,
+} from 'lucide-react';
+import { formatStandardDate } from '@/utils/subscriptionUtils';
+
+export interface PendingRegistrationRow {
+  customerKey: string;
+  name: string;
+  mobile: string;
+  email?: string;
+  address?: string;
+  locality?: string;
+  plan: string;
+  requestedMeals: string[];
+  registrationDate: string;
+  startDate: string;
+  paymentAmount: string;
+  rawPaymentStatus: string;
+  rawOrderStatus: string;
+  paymentState: string;
+  subscriptionState: string;
+  registrationSubmitted: boolean;
+  paymentReference?: string;
+  receiptNote?: string;
+  adminRemarks?: string;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+}
+
+interface AdminPendingRegistrationsProps {
+  selectedDate: string;
+  onRefreshOperationalData: () => Promise<void>;
+  onShowToast: (msg: string) => void;
+}
+
+const PAYMENT_BADGE: Record<string, { label: string; cls: string }> = {
+  payment_pending: { label: 'Payment Pending', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
+  payment_verification_pending: {
+    label: 'Verification Pending',
+    cls: 'bg-blue-50 text-blue-900 border-blue-200',
+  },
+  payment_received: { label: 'Payment Received (Unverified)', cls: 'bg-purple-50 text-purple-900 border-purple-200' },
+  payment_verified: { label: 'Payment Verified', cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+  payment_failed: { label: 'Payment Failed', cls: 'bg-red-50 text-red-800 border-red-200' },
+};
+
+const SUB_BADGE: Record<string, { label: string; cls: string }> = {
+  inactive: { label: 'Subscription Inactive', cls: 'bg-zinc-100 text-zinc-700 border-zinc-200' },
+  active: { label: 'Subscription Active', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+  rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-800 border-red-200' },
+};
+
+export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps> = ({
+  selectedDate,
+  onRefreshOperationalData,
+  onShowToast,
+}) => {
+  const [items, setItems] = useState<PendingRegistrationRow[]>([]);
+  const [counts, setCounts] = useState({ pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0 });
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'rejected' | 'all'>('pending');
+  const [actioningKey, setActioningKey] = useState<string | null>(null);
+
+  // Payment Verification Modal state
+  const [verifyItem, setVerifyItem] = useState<PendingRegistrationRow | null>(null);
+  const [payAmountInput, setPayAmountInput] = useState('');
+  const [payRefInput, setPayRefInput] = useState('');
+  const [startDateInput, setStartDateInput] = useState('');
+  const [activateOnVerify, setActivateOnVerify] = useState(true);
+
+  const loadPending = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/registrations?date=${encodeURIComponent(selectedDate)}`, {
+        headers: { 'x-admin-pin': '8825' },
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (json.success) {
+        setItems(json.pendingItems || []);
+        setCounts(json.counts || { pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0 });
+      }
+    } catch {
+      onShowToast('Could not load pending registrations.');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedDate, onShowToast]);
+
+  useEffect(() => {
+    loadPending();
+  }, [loadPending]);
+
+  const callRegistrationAction = async (payload: Record<string, any>) => {
+    setActioningKey(payload.customerMobile || 'busy');
+    try {
+      const res = await fetch('/api/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '8825' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (json.success) {
+        onShowToast(json.message);
+        await Promise.all([loadPending(), onRefreshOperationalData()]);
+      } else {
+        onShowToast(json.error || 'Action failed');
+      }
+    } finally {
+      setActioningKey(null);
+    }
+  };
+
+  const filtered = items.filter((item) => {
+    if (statusFilter === 'pending' && item.subscriptionState === 'rejected') return false;
+    if (statusFilter === 'rejected' && item.subscriptionState !== 'rejected') return false;
+    if (search.trim()) {
+      const q = search.toLowerCase().trim();
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.mobile.includes(q) ||
+        item.plan.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  return (
+    <div className="space-y-5 text-left">
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-200">
+              Payment Verification Gate
+            </span>
+            <h2 className="text-xl font-black font-heading text-zinc-950 mt-1.5 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-[#EA7317]" />
+              <span>Pending Registrations &amp; Payments</span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Unpaid, payment-pending, failed, and unverified registrations are kept here and strictly excluded from Kitchen Prep, Active Counts, and Delivery Dispatches until verified &amp; activated.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={loadPending}
+            className="self-start md:self-center px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh Queue</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+            <span className="text-[10px] font-black uppercase text-amber-800 block">
+              Pending Verification
+            </span>
+            <span className="text-2xl font-black font-heading text-amber-950 mt-0.5 block">
+              {counts.pendingTotal}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
+            <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
+              Verified Active Today
+            </span>
+            <span className="text-2xl font-black font-heading text-[#102A18] mt-0.5 block">
+              {counts.verifiedActiveCount}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200">
+            <span className="text-[10px] font-black uppercase text-red-800 block">
+              Rejected
+            </span>
+            <span className="text-2xl font-black font-heading text-red-950 mt-0.5 block">
+              {counts.rejectedTotal}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search pending registrations by name, mobile, plan..."
+              className="w-full pl-9 pr-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26]"
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            {(['pending', 'rejected', 'all'] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setStatusFilter(f)}
+                className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase border cursor-pointer ${
+                  statusFilter === f
+                    ? 'bg-[#134E26] text-white border-[#134E26]'
+                    : 'bg-zinc-50 text-zinc-600 border-zinc-200'
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-10 text-center text-xs font-bold text-zinc-500">
+            Checking Google Sheet &amp; web checkout payment statuses...
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-10 text-center space-y-2">
+            <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
+            <p className="text-sm font-black text-zinc-800">No Pending Registrations</p>
+            <p className="text-xs text-zinc-500">All customer registrations in this filter have been verified or settled.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {filtered.map((item) => {
+              const payPill = PAYMENT_BADGE[item.paymentState] || PAYMENT_BADGE.payment_pending;
+              const subPill = SUB_BADGE[item.subscriptionState] || SUB_BADGE.inactive;
+              return (
+                <div
+                  key={`${item.customerKey}-${item.plan}`}
+                  className="p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] bg-white space-y-3"
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-base font-black font-heading text-zinc-950">
+                          {item.name}
+                        </span>
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
+                          Registration Submitted
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${payPill.cls}`}>
+                          {payPill.label}
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${subPill.cls}`}>
+                          {subPill.label}
+                        </span>
+                      </div>
+                      <div className="text-xs text-zinc-600 flex flex-wrap gap-x-3 gap-y-1">
+                        <span className="font-mono font-bold text-zinc-800">+91 {item.mobile}</span>
+                        <span>Plan: <strong>{item.plan}</strong></span>
+                        <span>Meals: <strong>{item.requestedMeals.join(', ')}</strong></span>
+                        <span>Reg Date: <strong>{formatStandardDate(item.registrationDate)}</strong></span>
+                        <span>Start: <strong>{formatStandardDate(item.startDate)}</strong></span>
+                      </div>
+                      {item.address && (
+                        <p className="text-[11px] text-zinc-500">{item.address}</p>
+                      )}
+                      {(item.paymentReference || item.receiptNote) && (
+                        <p className="text-[11px] font-semibold text-[#134E26]">
+                          Receipt / Ref: {item.paymentReference || ''} {item.receiptNote || ''}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="text-left lg:text-right shrink-0">
+                      <span className="text-[10px] font-black uppercase text-zinc-400 block">
+                        Expected Amount
+                      </span>
+                      <span className="text-lg font-black text-zinc-950">
+                        ₹{Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {item.paymentState !== 'payment_verified' ? (
+                        <button
+                          type="button"
+                          disabled={actioningKey === item.mobile}
+                          onClick={() => {
+                            setVerifyItem(item);
+                            setPayAmountInput(item.paymentAmount || '2499');
+                            setPayRefInput(item.paymentReference || '');
+                            setStartDateInput(item.startDate || selectedDate);
+                            setActivateOnVerify(true);
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <FileCheck2 className="w-3.5 h-3.5" />
+                          <span>Verify Payment</span>
+                        </button>
+                      ) : (
+                        item.subscriptionState !== 'active' && (
+                          <button
+                            type="button"
+                            disabled={actioningKey === item.mobile}
+                            onClick={() =>
+                              callRegistrationAction({
+                                action: 'activate_subscription',
+                                customerName: item.name,
+                                customerMobile: item.mobile,
+                                planName: item.plan,
+                                startDate: item.startDate,
+                                paymentAmount: item.paymentAmount,
+                                paymentState: 'payment_verified',
+                              })
+                            }
+                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Activate Subscription</span>
+                          </button>
+                        )
+                      )}
+
+                      {item.subscriptionState !== 'rejected' && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={actioningKey === item.mobile}
+                            onClick={() =>
+                              callRegistrationAction({
+                                action: 'mark_payment_failed',
+                                customerName: item.name,
+                                customerMobile: item.mobile,
+                                planName: item.plan,
+                              })
+                            }
+                            className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"
+                          >
+                            Mark Failed
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={actioningKey === item.mobile}
+                            onClick={() =>
+                              callRegistrationAction({
+                                action: 'reject_registration',
+                                customerName: item.name,
+                                customerMobile: item.mobile,
+                                planName: item.plan,
+                                paymentState: item.paymentState,
+                              })
+                            }
+                            className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            <span>Reject</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={`tel:+91${item.mobile}`}
+                        className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#134E26]" />
+                        <span>Call</span>
+                      </a>
+                      <a
+                        href={`https://wa.me/91${item.mobile}?text=${encodeURIComponent(
+                          `Hi ${item.name}, this is Stuvvy Kitchen Desk regarding your ${item.plan} registration payment verification. Let us know if you need payment assistance.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-2 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black flex items-center gap-1"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>WhatsApp</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Verify Payment Modal */}
+      {verifyItem && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
+            <h3 className="text-base font-black font-heading text-zinc-950">
+              Verify Payment — {verifyItem.name}
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                  Verified Paid Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={payAmountInput}
+                  onChange={(e) => setPayAmountInput(e.target.value)}
+                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-black"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                  UTR / PhonePe / GPay Reference
+                </label>
+                <input
+                  type="text"
+                  value={payRefInput}
+                  onChange={(e) => setPayRefInput(e.target.value)}
+                  placeholder="Enter payment reference"
+                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                  Subscription Start Date
+                </label>
+                <input
+                  type="date"
+                  value={startDateInput}
+                  onChange={(e) => setStartDateInput(e.target.value)}
+                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
+                />
+              </div>
+              <label className="flex items-center gap-2 font-bold text-zinc-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={activateOnVerify}
+                  onChange={(e) => setActivateOnVerify(e.target.checked)}
+                  className="w-4 h-4 accent-[#134E26]"
+                />
+                <span>Also Activate Subscription immediately (starts Kitchen Prep on start date)</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setVerifyItem(null)}
+                className="px-4 py-2 rounded-xl bg-zinc-100 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = verifyItem;
+                  setVerifyItem(null);
+                  await callRegistrationAction({
+                    action: 'verify_payment',
+                    customerName: target.name,
+                    customerMobile: target.mobile,
+                    planName: target.plan,
+                    requestedMeals: target.requestedMeals,
+                    paymentAmount: payAmountInput,
+                    paymentReference: payRefInput,
+                    startDate: startDateInput,
+                    activateNow: activateOnVerify,
+                  });
+                }}
+                className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black cursor-pointer"
+              >
+                Confirm Verification
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, ArrowLeftRight
+  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
@@ -21,7 +21,12 @@ import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
+import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
+import { AdminPendingRegistrations } from './AdminPendingRegistrations';
+import { AdminKitchenPrepReport } from './AdminKitchenPrepReport';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
+import { derivePaymentStateFromRaw, RegistrationStatusOverride } from '../utils/operationalEligibility';
+import type { AdminNotificationItem, AdminNotificationSettings } from '../utils/adminNotificationTypes';
 import {
   AdminDeliveryManagement,
   AssignExecutiveModal,
@@ -80,10 +85,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'website-profile'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'kitchen-prep' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
+
+  // Admin Centralized Notification Centre + Pending Registrations state
+  const [adminNotifications, setAdminNotifications] = useState<AdminNotificationItem[]>([]);
+  const [adminUnreadCount, setAdminUnreadCount] = useState<number>(0);
+  const [adminNotifSettings, setAdminNotifSettings] = useState<AdminNotificationSettings | null>(null);
+  const [adminPushPublicKey, setAdminPushPublicKey] = useState<string | null>(null);
+  const [adminPushSubCount, setAdminPushSubCount] = useState<number>(0);
+  const [adminEmailConfigured, setAdminEmailConfigured] = useState<boolean>(false);
+  const [pendingRegCount, setPendingRegCount] = useState<number>(0);
+  const [registrationOverrides, setRegistrationOverrides] = useState<Record<string, RegistrationStatusOverride>>({});
+  const lastUnreadSeenRef = React.useRef<number>(0);
 
   // Delivery Executive login gate & management state
   const [gateLoginMode, setGateLoginMode] = useState<'admin' | 'executive'>('admin');
@@ -580,6 +596,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         const planKey = makePlanKey(c.name, mob, c.plan, c.startDate, c.sNo || idx);
 
         const rawOrderStatus = (c.orderStatus || '').trim().toLowerCase();
+        const payState = derivePaymentStateFromRaw(c.paymentStatus, c.paymentAmount, c.orderStatus);
+        const isPaymentVerified = payState === 'payment_verified';
         const activeCancel =
           latestCancelRecords[custKey] ||
           Object.values(latestCancelRecords).find(
@@ -593,6 +611,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           rawOrderStatus === 'completed' ||
           rawOrderStatus === 'expired' ||
           rawOrderStatus === 'inactive' ||
+          rawOrderStatus.includes('reject') ||
+          !isPaymentVerified ||
           isCustCancelled;
 
         // Automatic Plan Date Check:
@@ -625,6 +645,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             ? `CANCELLED: ${activeCancel.reason}.`
             : 'CANCELLED: Subscription marked Cancelled. Kitchen dispatch permanently stopped.';
           closeReasonTag = 'CANCELLED';
+        } else if (!isPaymentVerified || rawOrderStatus === 'inactive' || rawOrderStatus.includes('reject')) {
+          closeReason = 'Payment pending or unverified registration. Excluded from Kitchen Prep & Delivery Dispatches until Admin verifies payment and activates subscription.';
+          closeReasonTag = payState === 'payment_failed' ? 'Payment Failed' : 'Payment Pending';
         } else if (isExplicitlyClosed && (c.subscriberType?.toLowerCase().includes('upgrad') || c.subscriberType?.toLowerCase().includes('downgrad') || c.subscriberType?.toLowerCase().includes('renew') || c.previousPlan)) {
           const closedTransition = classifyPlanTransition(c.plan, c.previousPlan, c.subscriberType);
           if (closedTransition === 'Upgrade') {
@@ -869,6 +892,47 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return null;
   };
 
+  const fetchAdminNotifications = async (silent = true) => {
+    try {
+      const res = await fetch('/api/admin/notifications', {
+        headers: { 'x-admin-pin': '8825' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d?.success) {
+        const nextUnread = Number(d.unreadCount || 0);
+        if (silent && lastUnreadSeenRef.current > 0 && nextUnread > lastUnreadSeenRef.current && d.notifications?.[0]) {
+          showToast(`New Alert: ${d.notifications[0].title}`);
+        } else if (silent && lastUnreadSeenRef.current === 0 && nextUnread > 0 && d.notifications?.[0]) {
+          // Initialize baseline without spurious toast on initial mount
+        }
+        lastUnreadSeenRef.current = nextUnread;
+        setAdminNotifications(d.notifications || []);
+        setAdminUnreadCount(nextUnread);
+        setAdminNotifSettings(d.settings || null);
+        setAdminPushPublicKey(d.pushPublicKey || null);
+        setAdminPushSubCount(Number(d.pushSubscribersCount || 0));
+        setAdminEmailConfigured(Boolean(d.emailConfigured));
+      }
+    } catch {}
+  };
+
+  const fetchPendingRegistrationsSummary = async () => {
+    try {
+      const res = await fetch(`/api/registrations?date=${selectedDate}`, {
+        headers: { 'x-admin-pin': '8825' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d?.success) {
+        setPendingRegCount(Number(d.counts?.pendingTotal || 0));
+        setRegistrationOverrides(d.overrides || {});
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     if (isSundayDate(selectedDate) && (selectedMealSession === 'Breakfast' || selectedMealSession === 'Dinner')) {
       setSelectedMealSession('All');
@@ -878,6 +942,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       fetchMealPauses();
       fetchCancellations();
       fetchExecutivesData();
+      fetchAdminNotifications(false);
+      fetchPendingRegistrationsSummary();
       fetch(`/api/admin/attendance?date=${selectedDate}`, { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => {
@@ -892,7 +958,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     }
   }, [isAuthenticated, selectedDate]);
 
-  // Live background sync so Executive batch 'Out for Delivery' clicks reflect automatically in Admin
+  // Real-time background polling for Admin Notifications & Dispatches without page refresh
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const notifTimer = setInterval(() => {
+      fetchAdminNotifications(true);
+    }, 12000);
+    return () => clearInterval(notifTimer);
+  }, [isAuthenticated]);
+
   useEffect(() => {
     if (!isAuthenticated) return;
     if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
@@ -1010,8 +1084,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return logs.filter((l) => {
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
-      // Exclude closed, cancelled, and individually paused meals from active dispatch queue
-      return !det?.isClosed && !det?.isCancelled && l.status !== 'paused';
+      // Exclude closed, cancelled, unpaid/pending, upcoming future-start, and paused meals from active dispatch queue
+      return !det?.isClosed && !det?.isCancelled && !det?.isUpcoming && l.status !== 'paused';
     });
   }, [logs, customerDetailsMap]);
 
@@ -1479,11 +1553,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
+      id: 'kitchen-prep',
+      label: 'Kitchen Prep Report',
+      icon: <ChefHat className="w-4 h-4" />,
+    },
+    {
       id: 'dispatches',
       label: 'Daily Dispatches',
       icon: <Truck className="w-4 h-4" />,
       badge: activePlansCount > 0 ? activePlansCount : undefined,
       badgeColor: 'neutral',
+    },
+    {
+      id: 'pending-registrations',
+      label: 'Pending Registrations & Payments',
+      icon: <ShieldAlert className="w-4 h-4" />,
+      badge: pendingRegCount > 0 ? pendingRegCount : undefined,
+      badgeColor: pendingRegCount > 0 ? 'orange' : 'neutral',
     },
     {
       id: 'customer-plans',
@@ -1510,6 +1596,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       badgeColor: 'green',
     },
     {
+      id: 'notifications',
+      label: 'Notification Centre',
+      icon: <Bell className="w-4 h-4" />,
+      badge: adminUnreadCount > 0 ? adminUnreadCount : undefined,
+      badgeColor: adminUnreadCount > 0 ? 'orange' : 'neutral',
+    },
+    {
       id: 'loyalty',
       label: 'Loyalty Rewards',
       icon: <Sparkles className="w-4 h-4" />,
@@ -1526,9 +1619,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       title: 'Operations Command Center',
       subtitle: `Live subscriber analytics, next-day kitchen forecast & revenue summary for ${formattedDateDisplay}.`,
     },
+    'kitchen-prep': {
+      title: 'Tomorrow’s Kitchen Preparation',
+      subtitle: 'Payment-verified meal quantities, customer lists, special instructions & Sunday Lunch-Only rules.',
+    },
     dispatches: {
       title: 'Daily Meal Dispatches',
       subtitle: `Breakfast, lunch & dinner dispatch verification and prep lists for ${formattedDateDisplay}.`,
+    },
+    'pending-registrations': {
+      title: 'Pending Registrations & Payments',
+      subtitle: 'Verify payments, review receipts & activate eligible subscriptions without polluting active prep lists.',
     },
     'customer-plans': {
       title: 'Subscriber Directory',
@@ -1545,6 +1646,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     attendance: {
       title: 'Attendance Monitor',
       subtitle: 'Live rider GPS pins across Coimbatore, daily shift check-ins, and persistent attendance logs.',
+    },
+    notifications: {
+      title: 'Admin Notification Centre',
+      subtitle: 'Centralized real-time meal pauses, registrations, payments, enquiries, complaints & dispatch alerts.',
     },
     loyalty: {
       title: 'Loyalty Ledger',
@@ -1610,11 +1715,43 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               )}
             </button>
 
+            <AdminNotificationBell
+              unreadCount={adminUnreadCount}
+              recentNotifications={adminNotifications}
+              onOpenCentre={() => setAdminNavScreen('notifications')}
+              onMarkRead={async (id) => {
+                await fetch('/api/admin/notifications', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json', 'x-admin-pin': '8825' },
+                  body: JSON.stringify({ action: 'mark_read', id }),
+                });
+                await fetchAdminNotifications(false);
+              }}
+              onNavigateTarget={(item) => {
+                if (item.metadata?.targetDate) setSelectedDate(item.metadata.targetDate);
+                if (item.metadata?.customerMobile && item.metadata.targetScreen === 'customer-plans') {
+                  setDirectorySearch(item.metadata.customerMobile);
+                }
+                if (item.metadata?.targetScreen) {
+                  setAdminNavScreen(item.metadata.targetScreen as any);
+                } else {
+                  setAdminNavScreen('notifications');
+                }
+              }}
+            />
+
             <button
               type="button"
               onClick={async () => {
                 setRefreshing(true);
-                await Promise.all([fetchLogs(), fetchMealPauses(), fetchCancellations(), fetchExecutivesData()]);
+                await Promise.all([
+                  fetchLogs(),
+                  fetchMealPauses(),
+                  fetchCancellations(),
+                  fetchExecutivesData(),
+                  fetchAdminNotifications(false),
+                  fetchPendingRegistrationsSummary(),
+                ]);
               }}
               disabled={refreshing}
               className="p-2 rounded-xl bg-white hover:bg-[#F3F0EA] text-[#181A18] border border-[#EAE6DF] transition-colors cursor-pointer"
@@ -1672,6 +1809,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               rawSubmissions={rawSubmissions}
               cancellationRecords={cancellationRecords}
               customerPauseStates={customerPauseStates}
+              registrationOverrides={registrationOverrides}
               getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
               onNavigate={(screen) => setAdminNavScreen(screen)}
               onOpenTomorrowDispatches={(tomorrowIso, mealFilter) => {
@@ -1687,6 +1825,42 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               onShowToast={showToast}
             />
           </div>
+        ) : adminNavScreen === 'kitchen-prep' ? (
+          <AdminKitchenPrepReport
+            baseDateIso={selectedDate}
+            rawSubmissions={rawSubmissions}
+            customerPauseStates={customerPauseStates}
+            cancellationRecords={cancellationRecords}
+            registrationOverrides={registrationOverrides}
+            getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
+          />
+        ) : adminNavScreen === 'pending-registrations' ? (
+          <AdminPendingRegistrations
+            selectedDate={selectedDate}
+            onRefreshOperationalData={async () => {
+              await Promise.all([fetchLogs(), fetchExecutivesData(), fetchPendingRegistrationsSummary()]);
+            }}
+            onShowToast={showToast}
+          />
+        ) : adminNavScreen === 'notifications' ? (
+          <AdminCentralNotificationCentre
+            notifications={adminNotifications}
+            unreadCount={adminUnreadCount}
+            settings={adminNotifSettings}
+            pushPublicKey={adminPushPublicKey}
+            pushSubscribersCount={adminPushSubCount}
+            emailConfigured={adminEmailConfigured}
+            customers={allPlansDirectory.map((p) => ({ name: p.name, mobile: p.mobile }))}
+            onRefresh={() => fetchAdminNotifications(false)}
+            onNavigateScreen={(screen, opts) => {
+              if (opts?.targetDate) setSelectedDate(opts.targetDate);
+              if (opts?.searchMobile && screen === 'customer-plans') {
+                setDirectorySearch(opts.searchMobile);
+              }
+              setAdminNavScreen(screen as any);
+            }}
+            onShowToast={showToast}
+          />
         ) : (adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses') ? (
           /* ========================================================================= */
           /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */

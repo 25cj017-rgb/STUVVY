@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ENQUIRY_DEPARTMENTS, EnquiryDepartment } from '@/config/corporateConfig';
 import { createCustomerEnquiry, getEnquiryStore, updateCustomerEnquiryStatus } from '@/lib/enquiryStorage';
+import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -78,6 +79,34 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
+
+    const combinedText = `${department} ${subject} ${message}`.toLowerCase();
+    const isComplaint =
+      combinedText.includes('complaint') ||
+      combinedText.includes('not delivered') ||
+      combinedText.includes('not received') ||
+      combinedText.includes('delay') ||
+      combinedText.includes('missing') ||
+      combinedText.includes('issue') ||
+      combinedText.includes('wrong') ||
+      combinedText.includes('problem');
+
+    await dispatchAdminNotification({
+      category: isComplaint ? 'complaint' : 'enquiry',
+      priority: isComplaint ? 'urgent' : 'high',
+      createdBy: 'customer',
+      title: `${isComplaint ? 'Customer Complaint' : 'New Customer Enquiry'}: ${fullName} (${department})`,
+      message: `${fullName} (+91 ${digits.slice(-10)} • ${email}) submitted "${subject}": ${message}`,
+      dedupeKey: `enq-${result.record.id}`,
+      metadata: {
+        customerName: fullName,
+        customerMobile: digits.slice(-10),
+        enquiryId: result.record.id,
+        department,
+        fullMessage: message,
+        targetScreen: 'website-profile',
+      },
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,

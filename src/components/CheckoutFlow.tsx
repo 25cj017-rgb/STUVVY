@@ -6,9 +6,9 @@ import { SubscriptionCalendar, CalendarDay, generateUpcomingDays } from './Subsc
 import { UserProfile, CartItem } from '../types';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
 import { getMonthlyBasePriceByMealCount, MONTHLY_MEAL_TIERS } from '../utils/subscriptionUtils';
-import { 
-  ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare, 
-  Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon, 
+import {
+  ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare,
+  Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon,
   ShoppingBag, Clock, X, AlertCircle, MapPin, Package
 } from 'lucide-react';
 
@@ -35,14 +35,14 @@ interface CheckoutFlowProps {
   onSwitchPlan?: (plan: PlanOption, days: number, price: number) => void;
 }
 
-export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({ 
-  plan, 
+export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
+  plan,
   selectedDays = plan.defaultDays || 7,
   initialPrice,
   user,
   cart = [],
   checkoutMode = 'subscription',
-  onBack, 
+  onBack,
   onCompleteCheckout,
   onSwitchPlan
 }) => {
@@ -82,7 +82,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     if (user?.fullName) setFullName(user.fullName);
     if (user?.mobileNumber) setMobileNumber(user.mobileNumber);
   }, [user?.address, user?.selectedAddress, user?.addresses, user?.fullName, user?.mobileNumber]);
-  
+
   const [showAdminPaymentNotify, setShowAdminPaymentNotify] = useState<boolean>(false);
   const [orderId] = useState<string>(() => 'STV-' + Math.floor(100000 + Math.random() * 900000));
 
@@ -109,10 +109,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     subscriptionPeriod === '1M'
       ? 1
       : subscriptionPeriod === '3M'
-      ? 3
-      : subscriptionPeriod === '6M'
-      ? 6
-      : customMonthsCount;
+        ? 3
+        : subscriptionPeriod === '6M'
+          ? 6
+          : customMonthsCount;
 
   // Cart Subtotal calculation
   const cartSubtotal = cart.reduce((acc, item) => {
@@ -128,16 +128,16 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const ratePerDay = is3Plus1
     ? STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay
     : isMonthlyStandard
-    ? monthlyTierRate / 30
-    : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
+      ? monthlyTierRate / 30
+      : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
 
   const subscriptionPrice = is3Plus1
     ? initialPrice || pricing3Plus1.finalPayable
     : isMonthlyStandard
-    ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
-      ? monthlyTierRate * monthsMultiplier
-      : Math.round(activeFoodDays * ratePerDay)
-    : Math.round(activeFoodDays * ratePerDay);
+      ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
+        ? monthlyTierRate * monthsMultiplier
+        : Math.round(activeFoodDays * ratePerDay)
+      : Math.round(activeFoodDays * ratePerDay);
 
   const finalAmount = currentMode === 'cart' ? cartSubtotal : subscriptionPrice;
 
@@ -220,6 +220,27 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       return;
     }
     setShowAdminPaymentNotify(true);
+    // Record registration & pending payment in backend + trigger Admin Notification (never counts as active kitchen subscription yet)
+    fetch('/api/registrations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'submit_registration',
+        customerName: fullName,
+        customerMobile: mobileNumber,
+        address,
+        locality: user?.locality || '',
+        email,
+        planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
+        requestedMeals: isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+        startDate: user?.startDate || new Date().toISOString().split('T')[0],
+        paymentAmount: String(finalPayableTotal),
+        hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
+        lunchBoxDeposit: depositAmount,
+        paymentState: 'payment_pending',
+        paymentReference: orderId,
+      }),
+    }).catch(() => {});
   };
 
   const handleFinalizeWithAdmin = () => {
@@ -245,7 +266,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   return (
     <div className="py-6 sm:py-8 max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-      
+
       {/* Top Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
@@ -261,22 +282,20 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           <div className="flex items-center bg-zinc-100 p-1 rounded-2xl border border-zinc-200 text-xs font-extrabold self-start sm:self-auto">
             <button
               onClick={() => setCurrentMode('cart')}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentMode === 'cart'
-                  ? 'bg-white text-zinc-950 shadow-xs'
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
+              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'cart'
+                ? 'bg-white text-zinc-950 shadow-xs'
+                : 'text-zinc-500 hover:text-zinc-900'
+                }`}
             >
               <ShoppingBag className="w-3.5 h-3.5 text-orange-500" />
               <span>Meal Cart (₹{cartSubtotal})</span>
             </button>
             <button
               onClick={() => setCurrentMode('subscription')}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-                currentMode === 'subscription'
-                  ? 'bg-white text-zinc-950 shadow-xs'
-                  : 'text-zinc-500 hover:text-zinc-900'
-              }`}
+              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'subscription'
+                ? 'bg-white text-zinc-950 shadow-xs'
+                : 'text-zinc-500 hover:text-zinc-900'
+                }`}
             >
               <CalendarIcon className="w-3.5 h-3.5 text-orange-500" />
               <span>Subscription Plan ({currentPlan.name})</span>
@@ -286,10 +305,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* LEFT COLUMN: SELECTION & CUSTOMER DETAILS (7 COLS) */}
         <div className="lg:col-span-7 space-y-6">
-          
+
           {/* VIEW A: CART ITEMS SUMMARY */}
           {currentMode === 'cart' ? (
             <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
@@ -328,7 +347,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
                 ) : (
                   cart.map((cartItem) => (
-                    <div 
+                    <div
                       key={cartItem.item.id}
                       className="flex items-center justify-between p-3 rounded-2xl bg-zinc-50 border border-zinc-200/70"
                     >
@@ -403,8 +422,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         {selectedMeals.length === 1
                           ? `1 Meal Plan • ₹${MONTHLY_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}/mo`
                           : selectedMeals.length === 2
-                          ? `2 Meals Mix • ₹${MONTHLY_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}/mo`
-                          : `All 3 Meals • ₹${MONTHLY_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}/mo`}
+                            ? `2 Meals Mix • ₹${MONTHLY_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}/mo`
+                            : `All 3 Meals • ₹${MONTHLY_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}/mo`}
                       </span>
                     </div>
 
@@ -416,11 +435,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             key={meal}
                             type="button"
                             onClick={() => handleToggleMonthlyMeal(meal)}
-                            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                              checked
-                                ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
-                                : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
-                            }`}
+                            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
+                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                              : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                              }`}
                           >
                             <span>{checked ? '✓' : '+'}</span>
                             <span>{meal}</span>
@@ -449,11 +467,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           key={opt.id}
                           type="button"
                           onClick={() => handleApplySubscriptionPeriod(opt.id)}
-                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                            subscriptionPeriod === opt.id
-                              ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
-                              : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
-                          }`}
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
+                            ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
+                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                            }`}
                         >
                           {opt.label}
                         </button>
@@ -493,13 +510,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
           {/* OPTIONAL INSULATED LUNCH BOX DEPOSIT SECTION (WEEKLY & MONTHLY PLANS) */}
           {isEligibleForDeposit && (
-            <div 
+            <div
               id="lunchbox-deposit-section"
-              className={`bg-white border rounded-2xl p-5 sm:p-7 shadow-md transition-all space-y-3.5 ${
-                includeLunchBoxDeposit 
-                  ? 'border-orange-500 ring-4 ring-orange-500/10 bg-orange-50/10' 
-                  : 'border-[#EAE6DF]'
-              }`}
+              className={`bg-white border rounded-2xl p-5 sm:p-7 shadow-md transition-all space-y-3.5 ${includeLunchBoxDeposit
+                ? 'border-orange-500 ring-4 ring-orange-500/10 bg-orange-50/10'
+                : 'border-[#EAE6DF]'
+                }`}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-zinc-100">
                 <div className="flex items-center gap-2.5">
@@ -513,18 +529,17 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <p className="text-[10px] text-zinc-400 font-medium">Keep your food steaming hot & fresh</p>
                   </div>
                 </div>
-                <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${
-                  includeLunchBoxDeposit 
-                    ? 'bg-orange-500 text-white border-orange-500 shadow-2xs' 
-                    : 'bg-zinc-100 text-zinc-600 border-zinc-200'
-                }`}>
+                <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${includeLunchBoxDeposit
+                  ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
+                  : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                  }`}>
                   {includeLunchBoxDeposit ? '+₹699 Deposit Selected' : 'Optional Choice'}
                 </span>
               </div>
 
               {/* Exact user-specified checkbox and wording */}
-              <label 
-                htmlFor="lunchbox-deposit-checkbox" 
+              <label
+                htmlFor="lunchbox-deposit-checkbox"
                 className="flex items-start gap-3.5 cursor-pointer select-none group pt-1"
               >
                 <input
@@ -605,21 +620,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           key={idx}
                           type="button"
                           onClick={() => setAddress(locAddr)}
-                          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between gap-2.5 ${
-                            isSelected
-                              ? 'bg-orange-50/70 border-2 border-orange-500 shadow-md ring-1 ring-orange-500/20'
-                              : 'bg-zinc-50 hover:bg-zinc-100 border-zinc-200 text-zinc-700'
-                          }`}
+                          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between gap-2.5 ${isSelected
+                            ? 'bg-orange-50/70 border-2 border-orange-500 shadow-md ring-1 ring-orange-500/20'
+                            : 'bg-zinc-50 hover:bg-zinc-100 border-zinc-200 text-zinc-700'
+                            }`}
                         >
                           <div className="flex items-center justify-between w-full">
-                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
-                              isSelected ? 'bg-orange-500 text-white' : 'bg-zinc-200 text-zinc-700'
-                            }`}>
+                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${isSelected ? 'bg-orange-500 text-white' : 'bg-zinc-200 text-zinc-700'
+                              }`}>
                               Location {locNum}
                             </span>
-                            <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${
-                              isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-xs' : 'border-zinc-300 bg-white'
-                            }`}>
+                            <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-xs' : 'border-zinc-300 bg-white'
+                              }`}>
                               {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                             </div>
                           </div>
@@ -732,7 +744,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS) */}
         <div className="lg:col-span-5 sticky top-24 space-y-4">
           <div className="bg-[#134E26] text-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-900 space-y-6">
-            
+
             <div className="border-b border-zinc-800 pb-4">
               <span className="text-[10px] font-black uppercase tracking-widest text-orange-400">
                 Order & Billing Summary
@@ -741,7 +753,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 {currentMode === 'cart' ? 'Homely Meals Cart' : currentPlan.name}
               </h3>
               <p className="text-xs text-zinc-400 font-medium mt-0.5">
-                {currentMode === 'cart' 
+                {currentMode === 'cart'
                   ? `Delivering ${cart.length} item types with contactless priority`
                   : `Billed for ${activeFoodDays} delivery days at ₹${ratePerDay.toFixed(2)}/day`}
               </p>
@@ -777,8 +789,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       {currentMode === 'cart'
                         ? 'Food Items Subtotal'
                         : isMonthlyStandard
-                        ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
-                        : `Active Meal Days (${activeFoodDays} days)`}
+                          ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
+                          : `Active Meal Days (${activeFoodDays} days)`}
                     </span>
                     <span className="font-black text-white">₹{finalAmount.toLocaleString('en-IN')}</span>
                   </div>
@@ -853,7 +865,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       {showAdminPaymentNotify && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
           <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative space-y-5 my-auto">
-            
+
             {/* CLOSE BUTTON */}
             <button
               onClick={() => setShowAdminPaymentNotify(false)}
@@ -887,8 +899,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <div className="flex justify-between items-center text-zinc-600">
                 <span>Coverage / Quantity:</span>
                 <span className="font-black text-zinc-950">
-                  {currentMode === 'cart' 
-                    ? `${cart.reduce((a, b) => a + b.quantity, 0)} Meals` 
+                  {currentMode === 'cart'
+                    ? `${cart.reduce((a, b) => a + b.quantity, 0)} Meals`
                     : `${activeFoodDays} Active Food Days`}
                 </span>
               </div>
@@ -964,6 +976,27 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   onClick={() => {
                     setPaymentStatusState('paid');
                     setPaymentStatusMsg('');
+                    fetch('/api/registrations', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        action: 'report_payment_status',
+                        customerName: fullName,
+                        customerMobile: mobileNumber,
+                        address,
+                        locality: user?.locality || '',
+                        email,
+                        planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
+                        requestedMeals: isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+                        startDate: user?.startDate || new Date().toISOString().split('T')[0],
+                        paymentAmount: String(finalPayableTotal),
+                        hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
+                        lunchBoxDeposit: depositAmount,
+                        paymentState: 'payment_verification_pending',
+                        paymentReference: orderId,
+                        receiptNote: 'Customer clicked Confirm Payment & Unlock Menu',
+                      }),
+                    }).catch(() => {});
                     handleFinalizeWithAdmin();
                   }}
                   disabled={isProcessing}
@@ -976,10 +1009,24 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    const nextFailState = paymentStatusState === 'failed' ? 'payment_pending' : 'payment_failed';
                     setPaymentStatusState((prev) => (prev === 'failed' ? 'pending' : 'failed'));
                     setPaymentStatusMsg(
                       'PhonePe UPI gateway timeout simulation / bank pending check. Use Retry & Activate when settlement completes.'
                     );
+                    fetch('/api/registrations', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        action: 'report_payment_status',
+                        customerName: fullName,
+                        customerMobile: mobileNumber,
+                        planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
+                        paymentAmount: String(finalPayableTotal),
+                        paymentState: nextFailState,
+                        paymentReference: orderId,
+                      }),
+                    }).catch(() => {});
                   }}
                   className="w-full min-h-[48px] bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs py-3 px-4 rounded-2xl transition-all cursor-pointer"
                 >
@@ -1001,7 +1048,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
       {/* CONFIRMATION POPUP – IF CUSTOMER SKIPS THE DEPOSIT */}
       {showSkipDepositModal && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none"
           role="dialog"
           aria-modal="true"

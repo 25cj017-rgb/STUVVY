@@ -6,6 +6,7 @@ import {
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { evaluateCustomerLoyaltyStreak } from '@/lib/loyaltyEngine';
+import type { RegistrationStatusOverride } from '@/utils/operationalEligibility';
 
 export { areCustomerNamesMatching, makeCustomerKey };
 
@@ -546,6 +547,81 @@ export function parseCsvContent(fileContent: string): CustomerRow[] {
   return attachSubscriptionHistories(raw);
 }
 
+async function applyRegistrationOverridesOverlay(
+  rows: CustomerRow[],
+  regRecords: Record<string, RegistrationStatusOverride>
+): Promise<CustomerRow[]> {
+  const entries = Object.values(regRecords || {});
+  if (entries.length === 0) return rows;
+
+  const mapPaymentToCsvStatus = (pState: RegistrationStatusOverride['paymentState']): string => {
+    if (pState === 'payment_verified') return 'PAID';
+    if (pState === 'payment_failed') return 'FAILED';
+    if (pState === 'payment_verification_pending') return 'VERIFICATION PENDING';
+    if (pState === 'payment_received') return 'PAYMENT RECEIVED';
+    return 'PENDING';
+  };
+
+  const mapSubToCsvStatus = (sState: RegistrationStatusOverride['subscriptionState']): string => {
+    if (sState === 'active') return 'On Going';
+    if (sState === 'cancelled') return 'Subscription Cancelled';
+    if (sState === 'expired') return 'Closed plan';
+    if (sState === 'rejected') return 'Rejected';
+    return 'Inactive';
+  };
+
+  const updated = [...rows];
+  const matchedOverrideIds = new Set<string>();
+
+  for (let i = 0; i < updated.length; i++) {
+    const r = updated[i];
+    const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
+    const match = entries.find(
+      (ov) =>
+        ov.customerMobile === cleanMob &&
+        (!ov.customerName || areCustomerNamesMatching(ov.customerName, r.name))
+    );
+    if (match) {
+      matchedOverrideIds.add(match.id);
+      updated[i] = {
+        ...r,
+        paymentStatus: mapPaymentToCsvStatus(match.paymentState),
+        orderStatus: mapSubToCsvStatus(match.subscriptionState),
+        paymentAmount: match.paymentAmount || r.paymentAmount,
+        startDate: match.startDate || r.startDate,
+        requestedMeals: match.requestedMeals || r.requestedMeals,
+        hasInsulatedLunchBox: match.hasInsulatedLunchBox ?? r.hasInsulatedLunchBox,
+        lunchBoxDeposit: match.lunchBoxDeposit ?? r.lunchBoxDeposit,
+      };
+    }
+  }
+
+  for (const ov of entries) {
+    if (matchedOverrideIds.has(ov.id)) continue;
+    updated.push({
+      sNo: updated.length + 1,
+      name: ov.customerName,
+      mobileNo: ov.customerMobile,
+      dob: '',
+      email: ov.email,
+      address: ov.address || '',
+      addresses: ov.address ? [ov.address] : [],
+      locality: ov.locality,
+      plan: ov.planName,
+      startDate: ov.startDate,
+      purchaseDate: ov.purchaseDate,
+      paymentStatus: mapPaymentToCsvStatus(ov.paymentState),
+      paymentAmount: ov.paymentAmount,
+      orderStatus: mapSubToCsvStatus(ov.subscriptionState),
+      requestedMeals: ov.requestedMeals,
+      hasInsulatedLunchBox: ov.hasInsulatedLunchBox,
+      lunchBoxDeposit: ov.lunchBoxDeposit,
+    });
+  }
+
+  return updated;
+}
+
 export async function fetchCustomersFromSource(): Promise<{
   source: string;
   customers: CustomerRow[];
@@ -563,16 +639,27 @@ export async function fetchCustomersFromSource(): Promise<{
       const csvText = await sheetRes.text();
       let allSubmissions = parseRawSubmissions(csvText);
       try {
-        const [{ getSavedTransfersStore }, { applySubscriptionTransfers }] = await Promise.all([
+        const [
+          { getSavedTransfersStore },
+          { applySubscriptionTransfers },
+          { getRegistrationStatusStore },
+        ] = await Promise.all([
           import('@/lib/transferStorage'),
           import('@/utils/transferUtils'),
+          import('@/lib/registrationStatusStorage'),
         ]);
-        const tStore = await getSavedTransfersStore();
+        const [tStore, regStore] = await Promise.all([
+          getSavedTransfersStore(),
+          getRegistrationStatusStore(),
+        ]);
+        if (Object.keys(regStore.records || {}).length > 0) {
+          allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
+        }
         if (tStore.transfers.length > 0) {
           allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
         }
       } catch {
-        // non-fatal transfer overlay fallback
+        // non-fatal overlay fallback
       }
       const customers = attachSubscriptionHistories(allSubmissions);
       if (customers.length > 0) {
@@ -604,16 +691,27 @@ export async function fetchCustomersFromSource(): Promise<{
       const fileContent = fs.readFileSync(/*turbopackIgnore: true*/ csvPath, 'utf8');
       let allSubmissions = parseRawSubmissions(fileContent);
       try {
-        const [{ getSavedTransfersStore }, { applySubscriptionTransfers }] = await Promise.all([
+        const [
+          { getSavedTransfersStore },
+          { applySubscriptionTransfers },
+          { getRegistrationStatusStore },
+        ] = await Promise.all([
           import('@/lib/transferStorage'),
           import('@/utils/transferUtils'),
+          import('@/lib/registrationStatusStorage'),
         ]);
-        const tStore = await getSavedTransfersStore();
+        const [tStore, regStore] = await Promise.all([
+          getSavedTransfersStore(),
+          getRegistrationStatusStore(),
+        ]);
+        if (Object.keys(regStore.records || {}).length > 0) {
+          allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
+        }
         if (tStore.transfers.length > 0) {
           allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
         }
       } catch {
-        // non-fatal transfer overlay fallback
+        // non-fatal overlay fallback
       }
       const customers = attachSubscriptionHistories(allSubmissions);
       return { source: 'local-customers.csv', customers, allSubmissions };
