@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import {
   getCurrentIstMonthKey,
   getMonthSalaryDayIso,
@@ -122,29 +123,13 @@ function normalizeStore(raw: any): ExecutivePayrollStoreData {
 
 export async function fetchPayrollStoreFromCloud(): Promise<ExecutivePayrollStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file && file.content) {
-        return normalizeStore(JSON.parse(file.content));
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch executive payroll store from GitHub Gist:', err);
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed) {
+    return normalizeStore(parsed);
   }
   return null;
 }

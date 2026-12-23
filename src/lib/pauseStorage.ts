@@ -15,6 +15,7 @@ import {
   normalizeRequestedMeals,
 } from '@/utils/mealScheduleUtils';
 import { computePauseLimitStatus, validatePauseRequestRules } from '@/lib/pauseRules';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 
 export type { MealSession };
 
@@ -239,35 +240,16 @@ export function normalizeCustomerPauseState(
 
 export async function fetchPauseStoreFromCloud(): Promise<PauseStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_meal_pauses.json',
+  });
+  if (parsed && typeof parsed === 'object') {
+    return {
+      customers: parsed.customers || {},
+      events: parsed.events || [],
     };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.['stuvvy_meal_pauses.json'];
-      if (file && file.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            customers: parsed.customers || {},
-            events: parsed.events || [],
-          };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch pause store from GitHub Gist:', err);
   }
   return null;
 }

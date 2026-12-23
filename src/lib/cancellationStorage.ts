@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import { getSavedLogs, saveLogs } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
@@ -87,35 +88,16 @@ export function normalizeMobile(m?: string): string {
 
 export async function fetchCancellationStoreFromCloud(): Promise<CancellationStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_cancellations.json',
+  });
+  if (parsed && typeof parsed === 'object') {
+    return {
+      records: parsed.records || {},
+      events: parsed.events || [],
     };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.['stuvvy_cancellations.json'];
-      if (file && file.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            records: parsed.records || {},
-            events: parsed.events || [],
-          };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch cancellation store from Gist:', err);
   }
   return null;
 }

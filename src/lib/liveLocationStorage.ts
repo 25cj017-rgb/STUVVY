@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 
 export interface ExecutiveLocationRecord {
   executiveId: string;
@@ -149,28 +150,14 @@ async function saveRecordToUpstash(record: ExecutiveLocationRecord): Promise<boo
 
 async function fetchFromGist(): Promise<LiveLocationStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file?.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed === 'object') {
-          return { locations: parsed.locations || {} };
-        }
-      }
-    }
-  } catch {}
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && typeof parsed === 'object') {
+    return { locations: parsed.locations || {} };
+  }
   return null;
 }
 

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import type { SubscriptionTransferRecord } from '@/utils/transferUtils';
 
 export interface TransferStoreData {
@@ -58,26 +59,13 @@ async function saveToUpstash(store: TransferStoreData): Promise<void> {
 
 async function fetchFromGist(): Promise<TransferStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const content = data?.files?.[GIST_FILE]?.content;
-    if (!content) return null;
-    const parsed = JSON.parse(content);
-    if (parsed && Array.isArray(parsed.transfers)) {
-      return { transfers: parsed.transfers };
-    }
-  } catch {
-    // ignore
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILE,
+  });
+  if (parsed && Array.isArray(parsed.transfers)) {
+    return { transfers: parsed.transfers };
   }
   return null;
 }

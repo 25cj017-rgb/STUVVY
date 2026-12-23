@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import crypto from 'crypto';
 
 export interface DeliveryExecutiveAccount {
@@ -184,37 +185,18 @@ export function verifyExecSessionToken(token?: string): ExecSessionPayload | nul
 
 export async function fetchExecStoreFromCloud(): Promise<DeliveryExecutiveStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && typeof parsed === 'object') {
+    return {
+      executives: Array.isArray(parsed.executives) ? parsed.executives : [],
+      assignments: parsed.assignments || {},
+      overrides: parsed.overrides || {},
+      loginAttempts: parsed.loginAttempts || {},
     };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file && file.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            executives: Array.isArray(parsed.executives) ? parsed.executives : [],
-            assignments: parsed.assignments || {},
-            overrides: parsed.overrides || {},
-            loginAttempts: parsed.loginAttempts || {},
-          };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch executive store from GitHub Gist:', err);
   }
   return null;
 }

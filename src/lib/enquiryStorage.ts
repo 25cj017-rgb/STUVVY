@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { EnquiryDepartment } from '../config/corporateConfig';
+import { fetchGistJsonFile } from './gistClient';
 
 export interface CustomerEnquiryRecord {
   id: string;
@@ -34,30 +35,13 @@ declare global {
 
 async function fetchEnquiriesFromCloud(): Promise<EnquiryStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file?.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && Array.isArray(parsed.enquiries)) {
-          return parsed as EnquiryStoreData;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch enquiries from Gist:', err);
+  const parsed = await fetchGistJsonFile<EnquiryStoreData>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && Array.isArray(parsed.enquiries)) {
+    return parsed;
   }
   return null;
 }

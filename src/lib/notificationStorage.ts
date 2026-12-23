@@ -4,6 +4,7 @@ import os from 'os';
 import * as webpush from 'web-push';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import { normalizeIndianMobile } from '@/lib/authSession';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 
 export type NotificationCategory =
   | 'out_for_delivery'
@@ -120,30 +121,17 @@ async function saveStoreToUpstash(store: NotificationStoreData): Promise<void> {
 }
 
 async function fetchStoreFromGist(): Promise<NotificationStoreData | null> {
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: NOTIF_GIST_FILE,
+  });
+  if (parsed && Array.isArray(parsed.notifications)) {
+    return {
+      notifications: parsed.notifications || [],
+      subscriptions: parsed.subscriptions || [],
+      vapidKeys: parsed.vapidKeys,
     };
-    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const content = data?.files?.[NOTIF_GIST_FILE]?.content;
-    if (!content) return null;
-    const parsed = JSON.parse(content);
-    if (parsed && Array.isArray(parsed.notifications)) {
-      return {
-        notifications: parsed.notifications || [],
-        subscriptions: parsed.subscriptions || [],
-        vapidKeys: parsed.vapidKeys,
-      };
-    }
-  } catch {
-    // ignore
   }
   return null;
 }

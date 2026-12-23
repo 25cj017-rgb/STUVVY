@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 
 export type AttendanceStatus = 'present' | 'half_day' | 'absent';
 export type AttendanceShift = 'Full Day' | 'Breakfast' | 'Lunch' | 'Dinner';
@@ -104,36 +105,17 @@ export function getTodayIstDate(): string {
 
 export async function fetchAttendanceStoreFromCloud(): Promise<AttendanceStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && typeof parsed === 'object') {
+    return {
+      executives: Array.isArray(parsed.executives) ? parsed.executives : [],
+      records: Array.isArray(parsed.records) ? parsed.records : [],
+      events: Array.isArray(parsed.events) ? parsed.events : [],
     };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file && file.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed === 'object') {
-          return {
-            executives: Array.isArray(parsed.executives) ? parsed.executives : [],
-            records: Array.isArray(parsed.records) ? parsed.records : [],
-            events: Array.isArray(parsed.events) ? parsed.events : [],
-          };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch attendance store from GitHub Gist:', err);
   }
   return null;
 }

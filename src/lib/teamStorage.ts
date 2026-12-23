@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DEFAULT_TEAM_MEMBERS, TeamMemberProfile } from '../config/corporateConfig';
+import { fetchGistJsonFile } from './gistClient';
 
 export { DEFAULT_TEAM_MEMBERS, type TeamMemberProfile };
 
@@ -23,30 +24,13 @@ declare global {
 
 async function fetchTeamFromCloud(): Promise<TeamStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file?.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
-          return parsed as TeamStoreData;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch team profiles from Gist:', err);
+  const parsed = await fetchGistJsonFile<TeamStoreData>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
+    return parsed;
   }
   return null;
 }

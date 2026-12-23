@@ -3,6 +3,7 @@ import path from 'path';
 import os from 'os';
 import * as webpush from 'web-push';
 import { getNotificationStore, PushSubscriptionPayload } from '@/lib/notificationStorage';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import {
   ALL_ADMIN_NOTIFICATION_CATEGORIES,
   ADMIN_CATEGORY_LABELS,
@@ -165,24 +166,12 @@ async function saveToUpstash(store: AdminNotificationStoreData): Promise<void> {
 }
 
 async function fetchFromGist(): Promise<AdminNotificationStoreData | null> {
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const content = data?.files?.[ADMIN_NOTIF_GIST_FILE]?.content;
-    if (!content) return null;
-    return normalizeAdminNotifStore(JSON.parse(content));
-  } catch {
-    return null;
-  }
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: ADMIN_NOTIF_GIST_FILE,
+  });
+  return parsed ? normalizeAdminNotifStore(parsed) : null;
 }
 
 async function syncToGist(store: AdminNotificationStoreData): Promise<boolean> {

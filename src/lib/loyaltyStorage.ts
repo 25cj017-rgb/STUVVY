@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fetchGistJsonFile } from './gistClient';
 
 export interface LoyaltyRewardClaim {
   claimId: string;
@@ -59,34 +60,17 @@ export function normalizeLoyaltyMobile(mobile?: string): string {
 
 async function fetchLoyaltyFromCloud(): Promise<LoyaltyStoreData | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
+  const parsed = await fetchGistJsonFile<LoyaltyStoreData>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+  });
+  if (parsed && typeof parsed.byMobile === 'object') {
+    return {
+      byMobile: parsed.byMobile || {},
+      auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
+      updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.[GIST_FILENAME];
-      if (file?.content) {
-        const parsed = JSON.parse(file.content);
-        if (parsed && typeof parsed.byMobile === 'object') {
-          return {
-            byMobile: parsed.byMobile || {},
-            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
-            updatedAt: parsed.updatedAt || new Date().toISOString(),
-          };
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch loyalty ledger from Gist:', err);
   }
   return null;
 }

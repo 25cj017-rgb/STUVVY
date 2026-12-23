@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 
 export interface DeliveryLogItem {
   id: string; // e.g. "LOG-2026-11-18-yamuna-9626531680-lunch"
@@ -212,37 +213,15 @@ export function upsertDeliveryLogRecord(
   return [record, ...filtered];
 }
 
-// Fetch logs from GitHub Gist Cloud Store
+// Fetch logs from GitHub Gist Cloud Store (handles >1 MB truncated Gist responses via raw_url)
 export async function fetchLogsFromCloud(): Promise<DeliveryLogItem[] | null> {
   if (!GIST_ID) return null;
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) {
-      headers['Authorization'] = `token ${GITHUB_TOKEN}`;
-    }
-
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      headers,
-      cache: 'no-store',
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const file = data?.files?.['stuvvy_delivery_logs.json'];
-      if (file && file.content) {
-        const parsed = JSON.parse(file.content);
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Notice: Could not fetch delivery logs from GitHub Gist:', err);
-  }
-  return null;
+  const parsed = await fetchGistJsonFile<DeliveryLogItem[]>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_delivery_logs.json',
+  });
+  return Array.isArray(parsed) ? parsed : null;
 }
 
 // Save logs to GitHub Gist Cloud Store
@@ -259,7 +238,7 @@ export async function saveLogsToCloud(logs: DeliveryLogItem[]): Promise<boolean>
       body: JSON.stringify({
         files: {
           'stuvvy_delivery_logs.json': {
-            content: JSON.stringify(logs, null, 2),
+            content: JSON.stringify(logs),
           },
         },
       }),

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fetchGistJsonFile } from '@/lib/gistClient';
 import {
   RegistrationStatusOverride,
   PaymentVerificationState,
@@ -36,24 +37,12 @@ function normalizeStore(raw: any): RegistrationStatusStoreData {
 }
 
 async function fetchFromCloud(): Promise<RegistrationStatusStoreData | null> {
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (GITHUB_TOKEN) headers.Authorization = `token ${GITHUB_TOKEN}`;
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}?t=${Date.now()}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const content = data?.files?.[REG_GIST_FILE]?.content;
-    if (!content) return null;
-    return normalizeStore(JSON.parse(content));
-  } catch {
-    return null;
-  }
+  const parsed = await fetchGistJsonFile<any>({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: REG_GIST_FILE,
+  });
+  return parsed ? normalizeStore(parsed) : null;
 }
 
 async function syncToCloud(store: RegistrationStatusStoreData): Promise<boolean> {
