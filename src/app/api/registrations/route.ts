@@ -14,6 +14,14 @@ import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustom
 import { dispatchAdminNotification, getCurrentIstDateTimeStrings } from '@/lib/adminNotificationStorage';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
+import {
+  attachReferralRecord,
+  redeemApprovedReferralCredit,
+} from '@/lib/referralStorage';
+import {
+  isMonthlyReferralEligiblePlan,
+  resolveReferrerByStuvvyId,
+} from '@/utils/referralEngine';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -199,6 +207,52 @@ export async function POST(request: NextRequest) {
         receiptNote,
         source: 'checkout',
       });
+
+      // Attach friend's Referrer Stuvvy ID if supplied on a Monthly plan checkout
+      const referralCodeInput = String(body.referralCode || '').trim();
+      if (referralCodeInput && isMonthlyReferralEligiblePlan(planName)) {
+        try {
+          const { customers } = await fetchCustomersFromSource();
+          const resolved = resolveReferrerByStuvvyId(referralCodeInput, customers, customerMobile);
+          if (resolved.matched && resolved.referrerName && resolved.referrerMobile) {
+            const attached = await attachReferralRecord({
+              referrerStuvvyId: resolved.stuvvyId,
+              referrerName: resolved.referrerName,
+              referrerMobile: resolved.referrerMobile,
+              friendName: customerName,
+              friendMobile: customerMobile,
+              friendPlanName: planName,
+              startDate,
+              paymentStatus: paymentState === 'payment_verified' ? 'PAID' : 'PENDING',
+            });
+            if (attached.ok && attached.record) {
+              dispatchAdminNotification({
+                category: 'subscription',
+                priority: 'normal',
+                createdBy: 'customer',
+                title: `Refer & Eat Linked: ${customerName} → ${resolved.referrerName}`,
+                message: `${customerName} (+91 ${customerMobile}) subscribed to ${planName} using Stuvvy ID ${resolved.stuvvyId}. Admin approval unlocks after 30 completed days.`,
+                dedupeKey: `ref-reg-${attached.record.id}`,
+                metadata: {
+                  customerName: resolved.referrerName,
+                  customerMobile: resolved.referrerMobile,
+                  planName,
+                  targetScreen: 'loyalty',
+                },
+              }).catch(() => {});
+            }
+          }
+        } catch {}
+      }
+
+      // Redeem an approved ₹200 referral credit if customer applied it on Monthly checkout
+      if (body.applyReferralDiscount && isMonthlyReferralEligiblePlan(planName)) {
+        await redeemApprovedReferralCredit({
+          customerMobile,
+          orderId: paymentReference || `REG-${customerMobile}`,
+          planName,
+        }).catch(() => {});
+      }
 
       const amtNum = Number(String(paymentAmount).replace(/[^0-9.]/g, '')) || 0;
       const notifCalls: Array<Promise<any>> = [];

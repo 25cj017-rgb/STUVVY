@@ -1,0 +1,349 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Gift,
+  Copy,
+  Check,
+  MessageSquare,
+  RefreshCw,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Sparkles,
+  Users,
+  ShieldCheck,
+  ArrowRight,
+} from 'lucide-react';
+import { getCustomerStuvvyId } from '../utils/referralEngine';
+import type { ReferralRecord } from '../lib/referralStorage';
+
+interface ReferAndEatSectionProps {
+  customerMobile?: string;
+  customerName?: string;
+  isGuestUser?: boolean;
+  onOpenLogin?: () => void;
+  onNavigateToPlans?: () => void;
+}
+
+export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
+  customerMobile,
+  customerName,
+  isGuestUser = false,
+  onOpenLogin,
+  onNavigateToPlans,
+}) => {
+  const myStuvvyId = getCustomerStuvvyId(customerMobile);
+  const [referrals, setReferrals] = useState<ReferralRecord[]>([]);
+  const [approvedCredits, setApprovedCredits] = useState(0);
+  const [availableDiscount, setAvailableDiscount] = useState(0);
+  const [totalSaved, setTotalSaved] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const loadReferrals = useCallback(async () => {
+    const clean = (customerMobile || '').replace(/\D/g, '').slice(-10);
+    if (!clean || isGuestUser) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/referrals?mobile=${encodeURIComponent(clean)}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setReferrals(Array.isArray(data.referrals) ? data.referrals : []);
+        setApprovedCredits(Number(data.approvedCreditsCount || 0));
+        setAvailableDiscount(Number(data.availableDiscountAmount || 0));
+        setTotalSaved(Number(data.totalSaved || 0));
+      }
+    } catch {
+    } finally {
+      setLoading(false);
+    }
+  }, [customerMobile, isGuestUser]);
+
+  useEffect(() => {
+    loadReferrals();
+  }, [loadReferrals]);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(myStuvvyId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {}
+  };
+
+  const whatsappInviteUrl = `https://wa.me/?text=${encodeURIComponent(
+    `Hey! I enjoy healthy, homestyle South Indian meals from Stuvvy every day. Use my Stuvvy Referral ID *${myStuvvyId}* when subscribing to a Monthly Plan on https://www.stuvvy.in/plans — once you complete 30 active meal days, I earn a ₹200 discount (and Stuvvy's Admin verifies & unlocks it)!`
+  )}`;
+
+  const renderStatusPill = (status: ReferralRecord['status']) => {
+    switch (status) {
+      case 'approved_available':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <CheckCircle2 className="w-3 h-3" />
+            <span>Approved • ₹200 Ready</span>
+          </span>
+        );
+      case 'pending_admin_approval':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300">
+            <Clock className="w-3 h-3" />
+            <span>30 Days Done • Pending Admin Approval</span>
+          </span>
+        );
+      case 'redeemed':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]">
+            <Gift className="w-3 h-3" />
+            <span>Redeemed ₹200</span>
+          </span>
+        );
+      case 'rejected':
+      case 'cancelled':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-50 text-red-700 border border-red-200">
+            <XCircle className="w-3 h-3" />
+            <span>{status === 'cancelled' ? 'Friend Cancelled' : 'Not Eligible'}</span>
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#FAF8F4] text-[#183B2B] border border-[#E2DDD2]">
+            <Clock className="w-3 h-3 text-[#C69A45]" />
+            <span>Tracking 30 Days</span>
+          </span>
+        );
+    }
+  };
+
+  if (isGuestUser) {
+    return (
+      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#155E34] mx-auto flex items-center justify-center">
+          <Gift className="w-6 h-6" />
+        </div>
+        <h3 className="text-lg font-black font-heading text-[#183B2B]">
+          Sign In to Unlock Your Refer &amp; Eat Stuvvy ID
+        </h3>
+        <p className="text-xs text-[#525B55] max-w-md mx-auto">
+          Sign in with your mobile OTP to view your unique Stuvvy Referral ID, share it with friends subscribing to Monthly Plans, and track ₹200 rewards.
+        </p>
+        {onOpenLogin && (
+          <button
+            type="button"
+            onClick={onOpenLogin}
+            className="px-5 py-2.5 rounded-xl bg-[#183B2B] text-white text-xs font-black cursor-pointer"
+          >
+            Sign In with OTP
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5 text-left">
+      {/* HERO REFERRAL CODE CARD */}
+      <div className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-8 border border-[#C69A45]/50 shadow-lg space-y-5 relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C69A45] text-[#183B2B] text-[10px] font-black uppercase tracking-wider">
+              <Gift className="w-3.5 h-3.5" />
+              <span>Refer &amp; Eat • Monthly Plan Reward</span>
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
+              Refer a Friend &amp; Earn ₹200 Off Your Next Monthly Order
+            </h2>
+            <p className="text-xs text-[#EFE8D8]/85 leading-relaxed">
+              Share your unique Stuvvy ID ({myStuvvyId}) with friends. When your friend joins a{' '}
+              <strong>Monthly Plan</strong> using your Stuvvy ID and completes{' '}
+              <strong>30 active service days</strong>, Admin approves your <strong>₹200 discount</strong>!
+            </p>
+          </div>
+
+          <div className="bg-white/10 border border-[#C69A45]/55 rounded-2xl p-4 sm:min-w-[240px] space-y-2.5 shrink-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#F8C25C]">
+              Your Unique Referral ID
+            </div>
+            <div className="font-mono text-xl sm:text-2xl font-black text-white tracking-wider">
+              {myStuvvyId}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="flex-1 px-3 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Copied!' : 'Copy ID'}</span>
+              </button>
+              <a
+                href={whatsappInviteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* 3 KPI PILLS */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/15">
+          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
+            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Approved Discount Ready</div>
+            <div className="text-lg font-black text-[#F8C25C] mt-0.5">
+              ₹{availableDiscount.toLocaleString('en-IN')}{' '}
+              <span className="text-xs font-semibold text-white/80">
+                ({approvedCredits} credit{approvedCredits === 1 ? '' : 's'})
+              </span>
+            </div>
+          </div>
+          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
+            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Friends Referred</div>
+            <div className="text-lg font-black text-white mt-0.5">{referrals.length}</div>
+          </div>
+          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
+            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Total Discount Earned</div>
+            <div className="text-lg font-black text-emerald-300 mt-0.5">₹{totalSaved.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+
+        {approvedCredits > 0 && onNavigateToPlans && (
+          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] text-[#183B2B] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="text-xs font-extrabold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#155E34] shrink-0" />
+              <span>
+                You have an Admin-approved ₹200 discount! Apply it on your next Monthly Plan checkout.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToPlans}
+              className="px-4 py-2 rounded-xl bg-[#183B2B] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+            >
+              <span>Redeem on Monthly Plan</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* HOW REFER & EAT WORKS (RULES SUMMARY) */}
+      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#183B2B]">
+          <ShieldCheck className="w-4 h-4 text-[#155E34]" />
+          <span>Refer &amp; Eat Rules (Monthly Plan Exclusivity)</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
+            <div className="font-black text-[#183B2B]">1. Friend Uses Your Stuvvy ID</div>
+            <p className="text-[#525B55] leading-relaxed">
+              Your friend enters <strong>{myStuvvyId}</strong> while checking out a <strong>Monthly Plan</strong> (Daily &amp; Weekly plans are excluded).
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
+            <div className="font-black text-[#183B2B]">2. Completes 30 Service Days</div>
+            <p className="text-[#525B55] leading-relaxed">
+              Your friend completes <strong>30 delivered meal days</strong> without cancelling (paused days extend until 30 active days finish).
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
+            <div className="font-black text-[#183B2B]">3. Admin Approval → ₹200 Off</div>
+            <p className="text-[#525B55] leading-relaxed">
+              Once Admin verifies and approves the milestone, <strong>₹200 discount</strong> unlocks automatically for your next Monthly order.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* TRACK REFERRED FRIENDS */}
+      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-[#183B2B]" />
+            <h3 className="text-base font-black font-heading text-[#183B2B]">
+              Your Referral Tracker ({referrals.length})
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={loadReferrals}
+            disabled={loading}
+            className="px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        {referrals.length === 0 ? (
+          <div className="py-8 text-center space-y-2 border border-dashed border-[#E2DDD2] rounded-2xl bg-[#FAF8F4]/60">
+            <Gift className="w-7 h-7 text-[#C69A45] mx-auto" />
+            <div className="text-sm font-black text-[#183B2B]">No friends linked yet</div>
+            <p className="text-xs text-[#525B55] max-w-md mx-auto">
+              Share your Stuvvy ID <strong>{myStuvvyId}</strong> with a friend on WhatsApp. As soon as they subscribe to a Monthly Plan, their 30-day progress appears right here!
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {referrals.map((ref) => {
+              const pct = Math.min(
+                100,
+                Math.round((ref.completedServiceDays / (ref.requiredServiceDays || 30)) * 100)
+              );
+              return (
+                <div
+                  key={ref.id}
+                  className="p-4 rounded-2xl border border-[#E2DDD2] bg-[#FAF8F4] space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-black text-[#183B2B]">
+                        {ref.friendName}{' '}
+                        <span className="text-xs font-semibold text-[#525B55]">
+                          (+91 {ref.friendMobile})
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-[#525B55]">
+                        Plan: <strong>{ref.friendPlanName}</strong> • Payment: <strong>{ref.paymentStatus}</strong>
+                      </div>
+                    </div>
+                    {renderStatusPill(ref.status)}
+                  </div>
+
+                  {/* 30-Day Service Progress Bar */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#183B2B]">
+                      <span>Active Service Days Progress</span>
+                      <span>
+                        {Math.min(ref.completedServiceDays, ref.requiredServiceDays)} / {ref.requiredServiceDays} days ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-white border border-[#E2DDD2] overflow-hidden">
+                      <div
+                        style={{ width: `${pct}%` }}
+                        className={`h-full rounded-full transition-all ${
+                          ref.status === 'approved_available' || ref.status === 'redeemed'
+                            ? 'bg-emerald-600'
+                            : ref.status === 'cancelled' || ref.status === 'rejected'
+                            ? 'bg-red-400'
+                            : 'bg-[#C69A45]'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert
+  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
@@ -19,6 +19,7 @@ import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
+import { AdminReferralsManager } from './AdminReferralsManager';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
@@ -108,9 +109,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       } catch {}
     }
   };
-  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
+  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'>('overview');
   const setAdminNavScreen = (
-    screen: 'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'
+    screen: 'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'
   ) => {
     _setAdminNavScreen(screen);
     if (typeof window !== 'undefined') {
@@ -129,7 +130,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (typeof window === 'undefined') return;
     const validScreens = [
       'overview', 'dispatches', 'pending-registrations', 'customer-plans',
-      'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'notifications', 'website-profile',
+      'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'referrals', 'notifications', 'website-profile',
     ];
     try {
       const sp = new URLSearchParams(window.location.search);
@@ -1821,7 +1822,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       adminNavScreen === 'customer-plans' ||
       adminNavScreen === 'meal-pauses' ||
       adminNavScreen === 'pending-registrations' ||
-      adminNavScreen === 'loyalty'
+      adminNavScreen === 'loyalty' ||
+      adminNavScreen === 'referrals'
     ) {
       return 'customer-plans';
     }
@@ -2069,7 +2071,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         ) : (adminNavScreen === 'pending-registrations' ||
           adminNavScreen === 'customer-plans' ||
           adminNavScreen === 'meal-pauses' ||
-          adminNavScreen === 'loyalty') ? (
+          adminNavScreen === 'loyalty' ||
+          adminNavScreen === 'referrals') ? (
           <div className="space-y-4">
             {/* SUBSCRIBERS WORKSPACE SUB-TABS */}
             <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
@@ -2131,6 +2134,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>Loyalty Rewards</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('referrals')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'referrals'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Gift className="w-3.5 h-3.5 shrink-0" />
+                <span>Refer &amp; Eat</span>
+              </button>
             </div>
 
             {adminNavScreen === 'pending-registrations' ? (
@@ -2143,6 +2158,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               />
             ) : adminNavScreen === 'loyalty' ? (
               <AdminLoyaltyManager onShowToast={showToast} />
+            ) : adminNavScreen === 'referrals' ? (
+              <AdminReferralsManager onShowToast={showToast} />
             ) : (
               /* ========================================================================= */
               /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */

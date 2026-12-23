@@ -11,6 +11,7 @@ import { StuvvyStarRewards } from './StuvvyStarRewards';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TransferSubscriptionModal } from './TransferSubscriptionModal';
+import { ReferAndEatSection } from './ReferAndEatSection';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
@@ -49,7 +50,7 @@ import {
   Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban, ArrowLeftRight
 } from 'lucide-react';
 
-export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'support' | 'notifications';
+export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'referrals' | 'support' | 'notifications';
 
 interface AccountDashboardProps {
   activePlan: PlanOption | null;
@@ -702,6 +703,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     'delivery-logs': 'Live Delivery Tracker',
     'calendar-schedule': 'Meal Scheduler',
     'subscription-logs': 'Subscription Ledger',
+    referrals: 'Refer Your Friend',
     notifications: 'Notifications',
     support: 'Customer Care'
   };
@@ -991,6 +993,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           { id: 'stuvvy-cards' as AccountSubScreen, label: 'Stuvvy Card', icon: <CreditCard className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'calendar-schedule' as AccountSubScreen, label: 'Meal Pause', icon: <PauseCircle className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'delivery-logs' as AccountSubScreen, label: 'Delivery Logs', icon: <Package className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'referrals' as AccountSubScreen, label: 'Refer & Eat ₹200', icon: <Gift className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'notifications' as AccountSubScreen, label: 'Alerts', icon: <Bell className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'subscription-logs' as AccountSubScreen, label: 'Plan History', icon: <History className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'support' as AccountSubScreen, label: 'Customer Care', icon: <MessageSquare className="w-3.5 h-3.5 shrink-0" /> },
@@ -1113,6 +1116,23 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="min-w-0">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Live Delivery Logs</div>
                   <div className="text-[11px] text-[#6B726C] truncate">Live Food Tracking • {deliveryLogs.length} Records</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveScreen('referrals')}
+              className="bg-white border border-[#C69A45]/60 hover:border-[#183B2B] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Refer Your Friend</div>
+                  <div className="text-[11px] text-[#155E34] font-bold truncate">Earn ₹200 Monthly Discount</div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
@@ -2268,6 +2288,16 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           )}
         </div>
+      )}
+
+      {activeScreen === 'referrals' && (
+        <ReferAndEatSection
+          customerMobile={currentUser.mobileNumber}
+          customerName={currentUser.fullName}
+          isGuestUser={isGuestUser}
+          onOpenLogin={onOpenLoginModal}
+          onNavigateToPlans={onNavigateToPlans}
+        />
       )}
 
       {/* ========================================================================= */}

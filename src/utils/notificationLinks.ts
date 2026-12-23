@@ -6,6 +6,7 @@ export type DashboardSubScreenTarget =
   | 'delivery-logs'
   | 'calendar-schedule'
   | 'subscription-logs'
+  | 'referrals'
   | 'support'
   | 'notifications';
 
@@ -54,6 +55,9 @@ export function mapHashToDashboardSubScreen(hashOrUrl?: string): {
   }
   if (hashPart === 'calendar-schedule' || hashPart.includes('calendar') || hashPart.includes('pause') || hashPart.includes('schedule')) {
     return { subScreen: 'calendar-schedule', openPauseModal: false };
+  }
+  if (hashPart === 'referrals' || hashPart.includes('refer')) {
+    return { subScreen: 'referrals', openPauseModal: false };
   }
   if (hashPart === 'subscription-logs' || hashPart.includes('subscription') || hashPart.includes('cancel')) {
     return { subScreen: 'subscription-logs', openPauseModal: false };

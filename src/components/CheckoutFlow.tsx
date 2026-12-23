@@ -12,9 +12,14 @@ import {
   isProteinBowlPlanName,
 } from '../utils/subscriptionUtils';
 import {
+  calculateReferralDiscountPayable,
+  isMonthlyReferralEligiblePlan,
+  normalizeStuvvyIdInput,
+} from '../utils/referralEngine';
+import {
   ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare,
   Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon,
-  ShoppingBag, Clock, X, AlertCircle, MapPin, Package, ExternalLink, FileText
+  ShoppingBag, Clock, X, AlertCircle, MapPin, Package, ExternalLink, FileText, Gift
 } from 'lucide-react';
 
 export const INSULATED_LUNCH_BOX_DEPOSIT = 699;
@@ -213,8 +218,53 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [hasConfirmedSkipDeposit, setHasConfirmedSkipDeposit] = useState<boolean>(false);
   const [skipDepositIntent, setSkipDepositIntent] = useState<'next-step' | 'register' | 'pay'>('next-step');
 
+  // Refer & Eat (Monthly Plan Only): Friend's Stuvvy ID & Admin-Approved ₹200 Discount
+  const [referralCodeInput, setReferralCodeInput] = useState<string>('');
+  const [verifiedReferrer, setVerifiedReferrer] = useState<{
+    stuvvyId: string;
+    referrerName: string;
+    referrerMobile: string;
+  } | null>(null);
+  const [referralVerifyError, setReferralVerifyError] = useState<string>('');
+  const [verifyingReferral, setVerifyingReferral] = useState<boolean>(false);
+  const [approvedReferralCreditsCount, setApprovedReferralCreditsCount] = useState<number>(0);
+  const [applyReferralDiscount, setApplyReferralDiscount] = useState<boolean>(false);
+
+  const isMonthlyReferralPlan =
+    currentMode === 'subscription' && isMonthlyReferralEligiblePlan(currentPlan.name);
+
+  useEffect(() => {
+    if (!isMonthlyReferralPlan) {
+      setApplyReferralDiscount(false);
+    }
+  }, [isMonthlyReferralPlan]);
+
+  useEffect(() => {
+    const clean = mobileNumber.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(clean)) {
+      setApprovedReferralCreditsCount(0);
+      return;
+    }
+    fetch(`/api/referrals?mobile=${encodeURIComponent(clean)}`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success) {
+          setApprovedReferralCreditsCount(Number(data.approvedCreditsCount || 0));
+        }
+      })
+      .catch(() => {});
+  }, [mobileNumber]);
+
   const depositAmount = (isEligibleForDeposit && includeLunchBoxDeposit) ? INSULATED_LUNCH_BOX_DEPOSIT : 0;
-  const finalPayableTotal = finalAmount + depositAmount;
+  const subtotalBeforeDiscount = finalAmount + depositAmount;
+  const referralCalc = calculateReferralDiscountPayable({
+    baseTotal: subtotalBeforeDiscount,
+    planName: currentMode === 'cart' ? 'Custom Meal Cart' : currentPlan.name,
+    approvedCreditsCount: approvedReferralCreditsCount,
+    applyCredit: applyReferralDiscount,
+  });
+  const referralDiscountApplied = referralCalc.discountAmount;
+  const finalPayableTotal = referralCalc.finalPayable;
 
   const handleIncrementDays = () => {
     const newCount = totalRangeDays + 1;
@@ -325,6 +375,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           paymentAmount: String(finalPayableTotal),
           hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
           lunchBoxDeposit: depositAmount,
+          referralCode: isMonthlyReferralPlan && verifiedReferrer ? verifiedReferrer.stuvvyId : undefined,
+          applyReferralDiscount: Boolean(isMonthlyReferralPlan && referralDiscountApplied > 0),
           paymentState,
           paymentReference: orderId,
           ...(receiptNote ? { receiptNote } : {}),
@@ -340,6 +392,48 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     }
   };
 
+  const handleVerifyReferrerCode = async () => {
+    setReferralVerifyError('');
+    const cleanInput = normalizeStuvvyIdInput(referralCodeInput);
+    if (!cleanInput) {
+      setVerifiedReferrer(null);
+      return;
+    }
+    if (!isMonthlyReferralPlan) {
+      setReferralVerifyError('Refer & Eat codes are strictly applicable to Monthly Plans only.');
+      return;
+    }
+    setVerifyingReferral(true);
+    try {
+      const res = await fetch('/api/referrals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'validate_code',
+          referralCode: cleanInput,
+          selfMobile: mobileNumber,
+          planName: currentPlan.name,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setVerifiedReferrer(null);
+        setReferralVerifyError(data?.error || 'Invalid Referrer Stuvvy ID.');
+        return;
+      }
+      setReferralCodeInput(data.stuvvyId);
+      setVerifiedReferrer({
+        stuvvyId: data.stuvvyId,
+        referrerName: data.referrerName,
+        referrerMobile: data.referrerMobile,
+      });
+    } catch {
+      setReferralVerifyError('Network error verifying Stuvvy ID.');
+    } finally {
+      setVerifyingReferral(false);
+    }
+  };
+
   const buildAdminWhatsAppNotifyUrl = () => {
     const mealSummary =
       isProteinBowl || isMonthlyStandard
@@ -352,6 +446,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       `Plan: ${currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name} — ${mealSummary}`,
       `Start Date: ${checkoutStartDate}`,
       `Packaging: ${isEligibleForDeposit && includeLunchBoxDeposit ? 'Insulated Lunch Box (₹699 Deposit)' : 'Regular Packaging'}`,
+      ...(verifiedReferrer ? [`Referred By: ${verifiedReferrer.referrerName} (${verifiedReferrer.stuvvyId})`] : []),
+      ...(referralDiscountApplied > 0 ? [`Refer & Eat Discount Applied: -₹${referralDiscountApplied}`] : []),
       `Total Payable: ₹${finalPayableTotal}`,
       `Address: ${address}`,
       googleFormOpened
@@ -942,6 +1038,92 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </div>
               )}
 
+              {/* REFER & EAT (MONTHLY PLAN EXCLUSIVELY) */}
+              {currentMode === 'subscription' && (
+                isMonthlyReferralPlan ? (
+                  <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 shadow-sm space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap border-b border-zinc-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#155E34] flex items-center justify-center shrink-0">
+                          <Gift className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <h3 className="text-xs sm:text-sm font-black font-heading text-[#183B2B]">
+                            Refer &amp; Eat — Enter Friend&apos;s Stuvvy ID
+                          </h3>
+                          <p className="text-[10px] text-[#525B55] font-medium">
+                            Monthly Plan only • Your friend unlocks ₹200 after you complete 30 active days &amp; Admin approval.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={referralCodeInput}
+                        onChange={(e) => {
+                          setReferralCodeInput(e.target.value.toUpperCase());
+                          if (verifiedReferrer) setVerifiedReferrer(null);
+                          setReferralVerifyError('');
+                        }}
+                        placeholder="Friend's Stuvvy ID (e.g. STV-2026-4821)"
+                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-mono text-xs font-black text-[#183B2B] outline-none focus:border-[#183B2B]"
+                      />
+                      <button
+                        type="button"
+                        disabled={verifyingReferral || !referralCodeInput.trim()}
+                        onClick={handleVerifyReferrerCode}
+                        className="px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
+                      >
+                        {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
+                      </button>
+                    </div>
+
+                    {referralVerifyError && (
+                      <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                        {referralVerifyError}
+                      </div>
+                    )}
+
+                    {verifiedReferrer && (
+                      <div className="text-[11px] font-bold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>
+                          Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId})
+                        </span>
+                      </div>
+                    )}
+
+                    {approvedReferralCreditsCount > 0 && (
+                      <label className="flex items-start gap-3 p-3 rounded-xl bg-[#ECFDF5]/80 border border-[#BBF7D0] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={applyReferralDiscount}
+                          onChange={(e) => setApplyReferralDiscount(e.target.checked)}
+                          className="w-4 h-4 mt-0.5 accent-[#155E34] cursor-pointer shrink-0"
+                        />
+                        <div className="text-xs">
+                          <div className="font-black text-[#155E34]">
+                            Redeem Approved ₹200 Refer &amp; Eat Discount (-₹200)
+                          </div>
+                          <div className="text-[11px] text-[#525B55] font-medium">
+                            You have {approvedReferralCreditsCount} Admin-approved credit ready for this Monthly order.
+                          </div>
+                        </div>
+                      </label>
+                    )}
+                  </div>
+                ) : (
+                  <div className="bg-[#FAF8F4] border border-[#E2DDD2] rounded-2xl px-4 py-3 text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
+                    <Gift className="w-4 h-4 text-[#C69A45] shrink-0" />
+                    <span>
+                      Refer &amp; Eat Stuvvy ID codes and ₹200 discounts apply exclusively to <strong>Monthly Plans</strong>.
+                    </span>
+                  </div>
+                )
+              )}
+
               {/* SUBSCRIBER DELIVERY DETAILS FORM */}
               <div id="checkout-details-section" className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
@@ -1365,6 +1547,17 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <span>Insulated Lunch Box Deposit (Refundable)</span>
                   </span>
                   <span className="font-mono font-black text-orange-400">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
+                </div>
+              )}
+
+              {/* REFER & EAT DISCOUNT LINE ITEM */}
+              {referralDiscountApplied > 0 && (
+                <div className="flex justify-between text-emerald-300 pt-1 border-t border-zinc-800/80">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <Gift className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>Refer &amp; Eat Approved Discount</span>
+                  </span>
+                  <span className="font-mono font-black text-emerald-300">-₹{referralDiscountApplied}</span>
                 </div>
               )}
 
