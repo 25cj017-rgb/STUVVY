@@ -211,6 +211,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [includeLunchBoxDeposit, setIncludeLunchBoxDeposit] = useState<boolean>(false);
   const [showSkipDepositModal, setShowSkipDepositModal] = useState<boolean>(false);
   const [hasConfirmedSkipDeposit, setHasConfirmedSkipDeposit] = useState<boolean>(false);
+  const [skipDepositIntent, setSkipDepositIntent] = useState<'next-step' | 'register' | 'pay'>('next-step');
 
   const depositAmount = (isEligibleForDeposit && includeLunchBoxDeposit) ? INSULATED_LUNCH_BOX_DEPOSIT : 0;
   const finalPayableTotal = finalAmount + depositAmount;
@@ -360,7 +361,26 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     return `https://wa.me/919344795832?text=${encodeURIComponent(msg)}`;
   };
 
+  const proceedToSlide3WithBoxCheck = () => {
+    if (!validateCheckoutDetails()) {
+      setCheckoutStep(2);
+      return;
+    }
+    if (isEligibleForDeposit && !includeLunchBoxDeposit && !hasConfirmedSkipDeposit) {
+      setSkipDepositIntent('next-step');
+      setShowSkipDepositModal(true);
+      return;
+    }
+    setCheckoutStep(3);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleOpenGoogleRegistrationForm = async () => {
+    if (isEligibleForDeposit && !includeLunchBoxDeposit && !hasConfirmedSkipDeposit) {
+      setSkipDepositIntent('register');
+      setShowSkipDepositModal(true);
+      return;
+    }
     if (typeof window !== 'undefined') {
       window.open(STUVVY_REGISTRATION_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
     }
@@ -383,6 +403,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
     // Intercept: If customer is opting for Weekly/Monthly plan without selecting the deposit, show confirmation popup
     if (isEligibleForDeposit && !includeLunchBoxDeposit && !hasConfirmedSkipDeposit) {
+      setSkipDepositIntent('pay');
       setShowSkipDepositModal(true);
       return;
     }
@@ -488,8 +509,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 key={s.num}
                 type="button"
                 onClick={() => {
-                  if (s.num === 3 && !validateCheckoutDetails()) {
-                    setCheckoutStep(2);
+                  if (s.num === 3) {
+                    proceedToSlide3WithBoxCheck();
                     return;
                   }
                   setCheckoutStep(s.num);
@@ -1040,12 +1061,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    if (validateCheckoutDetails()) {
-                      setCheckoutStep(3);
-                      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                  }}
+                  onClick={proceedToSlide3WithBoxCheck}
                   className="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
                 >
                   <span>Next: Review &amp; Payment</span>
@@ -1378,10 +1394,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   onClick={() => {
                     if (checkoutStep === 1) {
                       setCheckoutStep(2);
-                    } else if (checkoutStep === 2 && validateCheckoutDetails()) {
-                      setCheckoutStep(3);
+                      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else if (checkoutStep === 2) {
+                      proceedToSlide3WithBoxCheck();
                     }
-                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className="w-full bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -1640,21 +1656,41 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <Package className="w-6 h-6" />
             </div>
 
-            <div className="space-y-2.5">
-              <h3 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tracking-tight">
-                Are You Sure?
-              </h3>
-              <div className="text-xs text-zinc-600 font-medium leading-relaxed space-y-2">
-                <p>
-                  You have chosen to proceed without the insulated lunch box deposit.
-                </p>
-                <p>
-                  Your lunch will be delivered in regular food packaging instead of an insulated lunch box.
-                </p>
-                <p className="font-bold text-zinc-900 pt-1">
-                  Are you sure you want to continue without the insulated lunch box?
-                </p>
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">
+                Important Packaging Advisory
               </div>
+              <h3 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tracking-tight">
+                Continue Without Insulated Tiffin Box?
+              </h3>
+              <p className="text-xs text-zinc-600 font-medium leading-relaxed">
+                You have not ticked the <strong>Insulated Lunch Box (₹{INSULATED_LUNCH_BOX_DEPOSIT} Refundable Deposit)</strong>. Please note why Stuvvy recommends our insulated steel box over regular plastic packing:
+              </p>
+
+              <ul className="space-y-2 bg-[#FAF8F4] border border-[#E2DDD2] rounded-2xl p-3.5 text-xs text-zinc-800 text-left">
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Spilling &amp; Leakage Risk:</strong> Regular plastic/parcel covers may leak or spill hot sambar, rasam, and kolambu during travel.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#155E34] shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Zero Hot Food on Plastic:</strong> Our food-grade insulated tiffin box avoids direct hot-food contact with disposable plastics and keeps meals safer and fresher.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#155E34] shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Steaming Hot &amp; 100% Refundable Deposit:</strong> Keeps dishes warm until lunchtime, and the ₹{INSULATED_LUNCH_BOX_DEPOSIT} security deposit is refunded when you discontinue &amp; return the box.
+                  </span>
+                </li>
+              </ul>
+
+              <p className="text-xs font-extrabold text-zinc-900 pt-0.5">
+                Would you like to go back and select the insulated box, or proceed with regular packing?
+              </p>
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
@@ -1667,9 +1703,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     document.getElementById('lunchbox-deposit-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }, 80);
                 }}
-                className="flex-1 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
+                className="flex-1 bg-[#183B2B] hover:bg-[#1F4E39] text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
               >
-                <span>Go Back & Select Deposit</span>
+                <span>Go Back &amp; Click Insulated Box</span>
               </button>
 
               <button
@@ -1677,16 +1713,31 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 onClick={async () => {
                   setShowSkipDepositModal(false);
                   setHasConfirmedSkipDeposit(true);
-                  setModalError('');
-                  setShowAdminPaymentNotify(true);
-                  const saved = await submitRegistrationToBackend('submit_registration', 'payment_pending');
-                  if (!saved.ok) {
-                    setModalError(saved.error || 'Could not log registration on server.');
+                  if (skipDepositIntent === 'next-step') {
+                    setCheckoutStep(3);
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else if (skipDepositIntent === 'register') {
+                    if (typeof window !== 'undefined') {
+                      window.open(STUVVY_REGISTRATION_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
+                    }
+                    setGoogleFormOpened(true);
+                    await submitRegistrationToBackend(
+                      'submit_registration',
+                      'payment_pending',
+                      'Customer opened Google Registration Form (Regular Packaging Confirmed)'
+                    );
+                  } else {
+                    setModalError('');
+                    setShowAdminPaymentNotify(true);
+                    const saved = await submitRegistrationToBackend('submit_registration', 'payment_pending');
+                    if (!saved.ok) {
+                      setModalError(saved.error || 'Could not log registration on server.');
+                    }
                   }
                 }}
-                className="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs py-3.5 px-4 rounded-2xl transition-all cursor-pointer text-center"
+                className="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-xs py-3.5 px-4 rounded-2xl transition-all cursor-pointer text-center"
               >
-                <span>Continue Without Deposit</span>
+                <span>Proceed Without Insulated Box</span>
               </button>
             </div>
           </div>
