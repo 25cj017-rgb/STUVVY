@@ -40,9 +40,27 @@ export default function Home() {
   // Push tab transitions into browser history so Back button returns to the previous page
   const setActiveTab = (tab: 'landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us', pushHistory = true) => {
     _setActiveTab(tab);
-    if (typeof window !== 'undefined' && pushHistory) {
-      if (window.history.state?.tab !== tab) {
-        window.history.pushState({ tab }, '', tab === 'landing' ? window.location.pathname : '#' + tab);
+    if (typeof window !== 'undefined') {
+      try {
+        if (tab === 'landing') {
+          sessionStorage.removeItem('stuvvy_tab');
+          sessionStorage.removeItem('stuvvy_customer_subscreen');
+        } else {
+          sessionStorage.setItem('stuvvy_tab', tab);
+        }
+      } catch { }
+      if (pushHistory) {
+        const targetHash =
+          tab === 'landing'
+            ? window.location.pathname
+            : tab === 'dashboard'
+              ? customerSubScreen && customerSubScreen !== 'menu'
+                ? `#${customerSubScreen}`
+                : '#dashboard'
+              : `#${tab}`;
+        if (window.history.state?.tab !== tab || (tab !== 'landing' && window.location.hash !== targetHash)) {
+          window.history.pushState({ tab, subScreen: customerSubScreen }, '', targetHash);
+        }
       }
     }
   };
@@ -81,28 +99,50 @@ export default function Home() {
   const [selectedDay, setSelectedDay] = useState<DayOfWeek>('Mon');
   const [selectedMealTime, setSelectedMealTime] = useState<MealTime>('breakfast');
 
-  // Session persistence, browser history sync & load customers from customers.csv
+  // Initial mount: restore exact page/sub-screen across browser refresh + load session & customers
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us')[] = [
       'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'about-us', 'our-team', 'contact-us'
     ];
+    const validSubScreens: AccountSubScreen[] = [
+      'menu', 'stuvvy-cards', 'delivery-logs', 'calendar-schedule', 'subscription-logs', 'support', 'notifications'
+    ];
 
-    // Read URL hash (#discover, #checkout, #meal-pause, #delivery-logs, #stuvvy-cards, #notifications, etc.) or fallback to landing
+    // 1. Read URL hash or fallback to persisted sessionStorage tab/subScreen so F5/Refresh stays on the SAME page
     const rawHash = window.location.hash.replace('#', '');
     const dashboardDeepLink = mapHashToDashboardSubScreen(rawHash);
-    const initialTab = dashboardDeepLink
-      ? 'dashboard'
-      : validTabs.includes(rawHash as any)
-        ? (rawHash as any)
-        : 'landing';
+    let savedTab: string | null = null;
+    let savedSubScreen: string | null = null;
+    try {
+      savedTab = sessionStorage.getItem('stuvvy_tab');
+      savedSubScreen = sessionStorage.getItem('stuvvy_customer_subscreen');
+    } catch { }
+
+    let initialTab: (typeof validTabs)[number] = 'landing';
+    let initialSubScreen: AccountSubScreen | null = null;
+
+    if (dashboardDeepLink) {
+      initialTab = 'dashboard';
+      initialSubScreen = dashboardDeepLink.subScreen;
+    } else if (validTabs.includes(rawHash as any)) {
+      initialTab = rawHash as any;
+      if (initialTab === 'dashboard' && savedSubScreen && validSubScreens.includes(savedSubScreen as AccountSubScreen)) {
+        initialSubScreen = savedSubScreen as AccountSubScreen;
+      }
+    } else if (!rawHash && savedTab && validTabs.includes(savedTab as any) && savedTab !== 'landing') {
+      initialTab = savedTab as any;
+      if (initialTab === 'dashboard' && savedSubScreen && validSubScreens.includes(savedSubScreen as AccountSubScreen)) {
+        initialSubScreen = savedSubScreen as AccountSubScreen;
+      }
+    }
 
     _setActiveTab(initialTab);
-    if (dashboardDeepLink) {
-      setCustomerSubScreen(dashboardDeepLink.subScreen);
+    if (initialSubScreen) {
+      setCustomerSubScreen(initialSubScreen);
       setAccountNavTick((t) => t + 1);
-      if (dashboardDeepLink.openPauseModal) {
+      if (dashboardDeepLink?.openPauseModal) {
         setOpenPauseModalTick((t) => t + 1);
       }
     }
@@ -119,9 +159,16 @@ export default function Home() {
       setCalculatedPrice(targetPlan.price);
       setCheckoutMode('subscription');
       _setActiveTab('checkout');
+      initialTab = 'checkout';
     }
 
-    window.history.replaceState({ tab: initialTab }, '', initialTab === 'landing' ? window.location.pathname : '#' + initialTab);
+    const resolvedInitialUrl =
+      initialTab === 'landing'
+        ? window.location.pathname
+        : initialTab === 'dashboard' && initialSubScreen && initialSubScreen !== 'menu'
+          ? `#${initialSubScreen}`
+          : `#${initialTab}`;
+    window.history.replaceState({ tab: initialTab, subScreen: initialSubScreen }, '', resolvedInitialUrl);
 
     // Check existing delivery executive HttpOnly session
     fetch('/api/executive/auth', { cache: 'no-store' })
@@ -139,8 +186,6 @@ export default function Home() {
         setUser(JSON.parse(savedUser));
       }
     } catch { }
-
-    // No blocking popups on load (only direct user CTA opens 3+1 Pass info)
 
     // Load customer database directly from customers.csv via API for validation
     fetch('/api/customers')
@@ -210,10 +255,17 @@ export default function Home() {
         }
       })
       .catch(err => console.log('Notice: Could not load customers from Google Sheets API:', err));
+  }, []);
+
+  // Browser history / hash / notification click listeners
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const validTabs: ('landing' | 'discover' | 'plans' | 'checkout' | 'dashboard' | 'admin' | 'executive' | 'about-us' | 'our-team' | 'contact-us')[] = [
+      'landing', 'discover', 'plans', 'checkout', 'dashboard', 'admin', 'executive', 'about-us', 'our-team', 'contact-us'
+    ];
 
     // Handle Browser Back / Forward buttons
     const handlePopState = (event: PopStateEvent) => {
-      // If a modal or drawer is open when back is pressed, close it first
       if (isTestimonialPopupOpen) {
         setIsTestimonialPopupOpen(false);
         return;
@@ -235,7 +287,15 @@ export default function Home() {
         return;
       }
 
-      const targetTab = event.state?.tab || (window.location.hash.replace('#', '') as any);
+      const rawHash = window.location.hash.replace('#', '');
+      const deep = mapHashToDashboardSubScreen(rawHash);
+      if (deep) {
+        _setActiveTab('dashboard');
+        setCustomerSubScreen(deep.subScreen);
+        setAccountNavTick((t) => t + 1);
+        return;
+      }
+      const targetTab = event.state?.tab || (rawHash as any);
       if (validTabs.includes(targetTab)) {
         _setActiveTab(targetTab);
       } else {
@@ -261,6 +321,10 @@ export default function Home() {
       if (deepTarget) {
         _setActiveTab('dashboard');
         setCustomerSubScreen(deepTarget.subScreen);
+        try {
+          sessionStorage.setItem('stuvvy_tab', 'dashboard');
+          sessionStorage.setItem('stuvvy_customer_subscreen', deepTarget.subScreen);
+        } catch { }
         setAccountNavTick((t) => t + 1);
         if (deepTarget.openPauseModal) {
           setOpenPauseModalTick((t) => t + 1);
@@ -278,6 +342,10 @@ export default function Home() {
       if (deepTarget) {
         _setActiveTab('dashboard');
         setCustomerSubScreen(deepTarget.subScreen);
+        try {
+          sessionStorage.setItem('stuvvy_tab', 'dashboard');
+          sessionStorage.setItem('stuvvy_customer_subscreen', deepTarget.subScreen);
+        } catch { }
         setAccountNavTick((t) => t + 1);
         if (deepTarget.openPauseModal) {
           setOpenPauseModalTick((t) => t + 1);
@@ -285,7 +353,7 @@ export default function Home() {
         if (typeof window !== 'undefined' && detailUrl.includes('#')) {
           const nextHash = detailUrl.slice(detailUrl.indexOf('#'));
           if (window.location.hash !== nextHash) {
-            window.history.pushState({ tab: 'dashboard' }, '', nextHash);
+            window.history.pushState({ tab: 'dashboard', subScreen: deepTarget.subScreen }, '', nextHash);
           }
         }
       }
@@ -312,17 +380,6 @@ export default function Home() {
       }
     };
   }, [isTestimonialPopupOpen, isAdminContactOpen, isCartOpen, planMenuModal.isOpen, staffModalMode, activeTab]);
-
-  // Save current active tab whenever it changes
-  useEffect(() => {
-    try {
-      if (activeTab === 'landing') {
-        sessionStorage.removeItem('stuvvy_tab');
-      } else {
-        sessionStorage.setItem('stuvvy_tab', activeTab);
-      }
-    } catch { }
-  }, [activeTab]);
 
   const handleClaim3Plus1 = () => {
     try {
@@ -441,8 +498,11 @@ export default function Home() {
     await auth.logout();
     setIsGuestUser(true);
     setStaffModalMode(null);
+    setCustomerSubScreen('menu');
     try {
       localStorage.removeItem('stuvvy_user');
+      sessionStorage.removeItem('stuvvy_tab');
+      sessionStorage.removeItem('stuvvy_customer_subscreen');
     } catch { }
     setUser({
       ...INITIAL_USER,
@@ -973,7 +1033,19 @@ export default function Home() {
                   requestedScreen={customerSubScreen}
                   navigationTick={accountNavTick}
                   openPauseModalTick={openPauseModalTick}
-                  onActiveScreenChange={(s) => setCustomerSubScreen(s)}
+                  onActiveScreenChange={(s) => {
+                    setCustomerSubScreen(s);
+                    try {
+                      sessionStorage.setItem('stuvvy_tab', 'dashboard');
+                      sessionStorage.setItem('stuvvy_customer_subscreen', s);
+                    } catch { }
+                    if (typeof window !== 'undefined') {
+                      const nextHash = s === 'menu' ? '#dashboard' : `#${s}`;
+                      if (window.location.hash !== nextHash) {
+                        window.history.replaceState({ tab: 'dashboard', subScreen: s }, '', nextHash);
+                      }
+                    }
+                  }}
                 />
               </div>
             )}

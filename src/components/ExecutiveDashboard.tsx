@@ -236,7 +236,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   onLogout,
   onSessionExpired,
 }) => {
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
+  const [selectedDate, _setSelectedDate] = useState<string>(() => {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Kolkata',
       year: 'numeric',
@@ -248,8 +248,44 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     const d = parts.find((p) => p.type === 'day')?.value;
     return `${y}-${m}-${d}`;
   });
+  const setSelectedDate = (nextDate: string) => {
+    _setSelectedDate(nextDate);
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem(`stuvvy_exec_selected_date_${executive.id}`, nextDate);
+      } catch {}
+    }
+  };
 
-  const [activeNav, setActiveNav] = useState<ExecutiveNavScreen>('dashboard');
+  const [activeNav, _setActiveNav] = useState<ExecutiveNavScreen>('dashboard');
+  const setActiveNav = (nextScreen: ExecutiveNavScreen) => {
+    _setActiveNav(nextScreen);
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem(`stuvvy_exec_nav_screen_${executive.id}`, nextScreen);
+      } catch {}
+    }
+  };
+
+  // Restore Executive sub-screen & selectedDate cleanly across refresh
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const validExecScreens: ExecutiveNavScreen[] = [
+      'dashboard', 'today-deliveries', 'breakfast', 'lunch', 'dinner',
+      'assigned-orders', 'completed', 'pending', 'failed', 'customers',
+      'history', 'notifications', 'attendance', 'profile', 'support',
+    ];
+    try {
+      const savedNav = sessionStorage.getItem(`stuvvy_exec_nav_screen_${executive.id}`);
+      if (savedNav && validExecScreens.includes(savedNav as ExecutiveNavScreen)) {
+        _setActiveNav(savedNav as ExecutiveNavScreen);
+      }
+      const savedDate = sessionStorage.getItem(`stuvvy_exec_selected_date_${executive.id}`);
+      if (savedDate && /^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+        _setSelectedDate(savedDate);
+      }
+    } catch {}
+  }, [executive.id]);
   const [profileSubSection, setProfileSubSection] = useState<'salary' | 'petrol'>('salary');
 
   const [loading, setLoading] = useState(true);
@@ -789,6 +825,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const handleLogoutClick = async () => {
     if (isSharingLocation || watchIdRef.current !== null) {
       await stopLocationSharing(true).catch(() => {});
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.removeItem(`stuvvy_exec_nav_screen_${executive.id}`);
+        sessionStorage.removeItem(`stuvvy_exec_selected_date_${executive.id}`);
+      } catch {}
     }
     await fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => {});
     onLogout();

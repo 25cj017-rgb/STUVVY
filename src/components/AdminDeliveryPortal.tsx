@@ -84,15 +84,71 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [customerDetailsMap, setCustomerDetailsMap] = useState<Map<string, any>>(new Map());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
+  const [selectedDate, _setSelectedDate] = useState<string>(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   });
+  const setSelectedDate = (nextDate: string) => {
+    _setSelectedDate(nextDate);
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('stuvvy_admin_selected_date', nextDate);
+      } catch {}
+    }
+  };
   const [selectedMealSession, setSelectedMealSession] = useState<'All' | 'Breakfast' | 'Lunch' | 'Dinner'>('All');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
+  const [showClosedPlans, _setShowClosedPlans] = useState<boolean>(false);
+  const setShowClosedPlans = (val: boolean) => {
+    _setShowClosedPlans(val);
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('stuvvy_admin_closed_plans', String(val));
+      } catch {}
+    }
+  };
+  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
+  const setAdminNavScreen = (
+    screen: 'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'
+  ) => {
+    _setAdminNavScreen(screen);
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('stuvvy_admin_nav_screen', screen);
+      } catch {}
+      if (window.location.pathname === '/admin') {
+        const nextUrl = screen === 'overview' ? '/admin' : `/admin?tab=${screen}`;
+        window.history.replaceState({ adminScreen: screen }, '', nextUrl);
+      }
+    }
+  };
+
+  // Restore exact Admin sub-screen, dispatch date & closed toggle on refresh (zero-clobber)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const validScreens = [
+      'overview', 'dispatches', 'pending-registrations', 'customer-plans',
+      'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'notifications', 'website-profile',
+    ];
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qp = sp.get('tab');
+      const savedNav = sessionStorage.getItem('stuvvy_admin_nav_screen');
+      const targetScreen = qp && validScreens.includes(qp) ? qp : savedNav && validScreens.includes(savedNav) ? savedNav : null;
+      if (targetScreen) {
+        _setAdminNavScreen(targetScreen as any);
+      }
+      const savedDate = sessionStorage.getItem('stuvvy_admin_selected_date');
+      if (savedDate && /^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+        _setSelectedDate(savedDate);
+      }
+      const savedClosed = sessionStorage.getItem('stuvvy_admin_closed_plans');
+      if (savedClosed === 'true') {
+        _setShowClosedPlans(true);
+      }
+    } catch {}
+  }, []);
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -1809,6 +1865,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   sessionStorage.removeItem('stuvvy_admin_auth');
+                  sessionStorage.removeItem('stuvvy_admin_nav_screen');
+                  sessionStorage.removeItem('stuvvy_admin_selected_date');
+                  sessionStorage.removeItem('stuvvy_admin_closed_plans');
                 }
                 setIsAuthenticated(false);
               }}
