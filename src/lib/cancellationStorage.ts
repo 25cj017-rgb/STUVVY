@@ -47,6 +47,7 @@ export interface CancellationAuditEvent {
     | 'customer_cancelled'
     | 'admin_cancelled'
     | 'admin_reactivated'
+    | 'customer_retained'
     | 'sheet_cancelled';
   performedBy: 'customer' | 'admin' | 'sheet';
   performerName: string;
@@ -518,14 +519,22 @@ export async function reactivateCancelledSubscription(params: {
   startDate?: string;
   paidAmount?: string | number;
   adminName?: string;
+  actor?: 'customer' | 'admin';
   reason?: string;
 }): Promise<{ record: SubscriptionCancellationRecord; event: CancellationAuditEvent; store: CancellationStoreData }> {
   const store = await getSavedCancellationStore();
   const cleanMob = normalizeMobile(params.customerMobile);
   const custKey = makeCustomerKey(params.customerName, cleanMob);
   const nowIso = new Date().toISOString();
-  const performerName = params.adminName || 'Stuvvy Admin';
-  const reasonStr = (params.reason || '').trim() || 'Admin reactivated subscription';
+  const isCustomerActor = params.actor === 'customer';
+  const performerName = isCustomerActor
+    ? `Customer (${params.customerName})`
+    : params.adminName || 'Stuvvy Admin';
+  const reasonStr =
+    (params.reason || '').trim() ||
+    (isCustomerActor
+      ? 'Customer retained subscription (undid mistaken cancellation)'
+      : 'Admin retained & reactivated subscription');
 
   const existing =
     store.records[custKey] ||
@@ -546,7 +555,7 @@ export async function reactivateCancelledSubscription(params: {
       planName: params.planName || 'Monthly Plan',
       startDate: params.startDate || evalInfo.startDateStr,
       paidAmount: evalInfo.paidAmountNumber,
-      performedBy: 'admin' as const,
+      performedBy: isCustomerActor ? ('customer' as const) : ('admin' as const),
       performerName,
       daysCompleted: evalInfo.daysCompleted,
       hasCrossedFiveDays: evalInfo.hasCrossedFiveDays,
@@ -569,8 +578,8 @@ export async function reactivateCancelledSubscription(params: {
     customerName: params.customerName,
     customerMobile: cleanMob,
     planName: record.planName,
-    actionType: 'admin_reactivated',
-    performedBy: 'admin',
+    actionType: isCustomerActor ? 'customer_retained' : 'admin_reactivated',
+    performedBy: isCustomerActor ? 'customer' : 'admin',
     performerName,
     daysCompleted: record.daysCompleted,
     hasCrossedFiveDays: record.hasCrossedFiveDays,
@@ -588,6 +597,38 @@ export async function reactivateCancelledSubscription(params: {
 
   await saveCancellationStore(store);
   await syncCancellationToGoogleSheetWebhook(record);
+
+  // Restore any upcoming/today dispatch logs that were paused specifically by cancellation
+  try {
+    const todayStr = evalInfo.todayIstStr;
+    const logs = await getSavedLogs();
+    let changed = false;
+    const restoredLogs = logs.map((l) => {
+      const lMob = normalizeMobile(l.customerMobile);
+      if (
+        lMob === cleanMob &&
+        areCustomerNamesMatching(l.customerName, params.customerName) &&
+        l.date >= todayStr &&
+        l.status === 'paused' &&
+        (l.issueReason || '').toLowerCase().includes('subscription cancelled')
+      ) {
+        changed = true;
+        return {
+          ...l,
+          status: 'pending' as const,
+          issueReason: undefined,
+          markedBy: isCustomerActor ? ('customer' as const) : ('admin' as const),
+          updatedAt: nowIso,
+        };
+      }
+      return l;
+    });
+    if (changed) {
+      await saveLogs(restoredLogs);
+    }
+  } catch (err) {
+    console.warn('Notice: Could not restore dispatch logs after retention:', err);
+  }
 
   return { record, event: evt, store };
 }

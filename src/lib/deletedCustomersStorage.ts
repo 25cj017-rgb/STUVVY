@@ -185,6 +185,40 @@ export async function markCustomerDeleted(params: {
   return record;
 }
 
+export async function restoreDeletedCustomer(params: {
+  name?: string;
+  mobile?: string;
+  customerKey?: string;
+}): Promise<{ restoredCount: number; store: DeletedCustomersStoreData }> {
+  const store = await getDeletedCustomersStore();
+  const cleanMobile = normalizeMobile(params.mobile);
+  const cleanName = normalizeName(params.name);
+  const targetKey = params.customerKey ? params.customerKey.trim() : '';
+
+  let restoredCount = 0;
+  for (const [k, rec] of Object.entries(store.deleted)) {
+    const recMob = normalizeMobile(rec.mobile);
+    const recName = normalizeName(rec.name);
+    const keyMatches = Boolean(targetKey && (k === targetKey || rec.customerKey === targetKey));
+    const identityMatches = Boolean(
+      cleanMobile &&
+        recMob === cleanMobile &&
+        (!cleanName || !recName || recName === cleanName)
+    );
+    const nameOnlyMatches = Boolean(!cleanMobile && cleanName && recName === cleanName);
+
+    if (keyMatches || identityMatches || nameOnlyMatches) {
+      delete store.deleted[k];
+      restoredCount++;
+    }
+  }
+
+  if (restoredCount > 0) {
+    await saveDeletedCustomersStore(store);
+  }
+  return { restoredCount, store };
+}
+
 export function isCustomerDeleted(
   deletedMap: Record<string, DeletedCustomerRecord>,
   name?: string,

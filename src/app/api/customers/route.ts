@@ -4,6 +4,7 @@ import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 import {
   getDeletedCustomersStore,
   markCustomerDeleted,
+  restoreDeletedCustomer,
   isCustomerDeleted,
 } from '@/lib/deletedCustomersStorage';
 
@@ -15,8 +16,11 @@ function isAdminAuthorized(request: Request): boolean {
   return pin.trim() === '8825';
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const url = new URL(request.url);
+    const includeDeleted = url.searchParams.get('includeDeleted') === 'true' && isAdminAuthorized(request);
+
     const [{ source, customers, allSubmissions }, deletedStore] = await Promise.all([
       fetchCustomersFromSource(),
       getDeletedCustomersStore(),
@@ -28,6 +32,7 @@ export async function GET() {
     const activeSubmissions = (allSubmissions || customers).filter(
       (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
     );
+    const deletedList = includeDeleted ? Object.values(deletedStore.deleted || {}) : undefined;
 
     if (customers.length > 0) {
       return NextResponse.json(
@@ -37,6 +42,7 @@ export async function GET() {
           total: activeCustomers.length,
           customers: activeCustomers,
           allSubmissions: activeSubmissions,
+          ...(includeDeleted ? { deletedList } : {}),
         },
         {
           headers: {
@@ -104,6 +110,44 @@ export async function DELETE(request: Request) {
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to delete subscriber' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (!isAdminAuthorized(request)) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized: Valid Admin PIN required' },
+      { status: 401 }
+    );
+  }
+  try {
+    const body = await request.json();
+    const name = String(body?.name || '').trim();
+    const mobile = String(body?.mobile || '').trim();
+    const customerKey = String(body?.customerKey || '').trim();
+
+    if (!name && !mobile && !customerKey) {
+      return NextResponse.json(
+        { success: false, error: 'Customer name, mobile, or key is required' },
+        { status: 400 }
+      );
+    }
+
+    const res = await restoreDeletedCustomer({ name, mobile, customerKey });
+    return NextResponse.json({
+      success: true,
+      restoredCount: res.restoredCount,
+      deletedList: Object.values(res.store.deleted || {}),
+      message:
+        res.restoredCount > 0
+          ? `Restored subscriber ${name || mobile} back to registry.`
+          : 'No matching deleted subscriber record found.',
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error?.message || 'Failed to restore subscriber' },
       { status: 500 }
     );
   }

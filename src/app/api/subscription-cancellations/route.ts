@@ -215,7 +215,16 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const body = await request.json();
-    const { customerName, customerMobile, planName, startDate, paidAmount, adminName, reason } = body;
+    const {
+      customerName,
+      customerMobile,
+      planName,
+      startDate,
+      paidAmount,
+      adminName,
+      actor = 'admin',
+      reason,
+    } = body;
 
     if (!customerMobile || !customerName) {
       return NextResponse.json(
@@ -224,6 +233,7 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const isCustomerActor = actor === 'customer';
     const result = await reactivateCancelledSubscription({
       customerName,
       customerMobile,
@@ -231,6 +241,7 @@ export async function DELETE(request: Request) {
       startDate,
       paidAmount,
       adminName,
+      actor: isCustomerActor ? 'customer' : 'admin',
       reason,
     });
 
@@ -239,18 +250,20 @@ export async function DELETE(request: Request) {
         customerMobile,
         customerName,
         category: 'cancellation',
-        title: '🎉 Subscription Reactivated',
-        message: `Your ${planName || 'Stuvvy'} meal subscription has been reactivated by Admin.`,
+        title: isCustomerActor ? 'Subscription Retained' : 'Subscription Reactivated',
+        message: `Your ${planName || 'Stuvvy'} meal subscription is active again and upcoming deliveries will resume.`,
         actionUrl: '/#subscription-logs',
-        createdBy: 'admin',
+        createdBy: isCustomerActor ? 'system' : 'admin',
       }),
       dispatchAdminNotification({
         category: 'subscription',
-        priority: 'normal',
-        createdBy: 'admin',
-        title: `Subscription Reactivated — ${customerName}`,
-        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) was reactivated on ${planName || 'Stuvvy'} plan.`,
-        dedupeKey: `reactivate-${normalizeMobile(customerMobile)}`,
+        priority: isCustomerActor ? 'high' : 'normal',
+        createdBy: isCustomerActor ? 'customer' : 'admin',
+        title: isCustomerActor
+          ? `Subscription Retained by Customer — ${customerName}`
+          : `Subscription Reactivated by Admin — ${customerName}`,
+        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) retained/reactivated their ${planName || 'Stuvvy'} plan. ${reason ? `Reason: ${reason}` : ''}`,
+        dedupeKey: `reactivate-${normalizeMobile(customerMobile)}-${Date.now()}`,
         metadata: {
           customerName,
           customerMobile: normalizeMobile(customerMobile),
@@ -266,12 +279,12 @@ export async function DELETE(request: Request) {
       event: result.event,
       records: result.store.records,
       events: result.store.events,
-      message: `Subscription reactivated for ${customerName}.`,
+      message: `Subscription retained & active for ${customerName}.`,
     });
   } catch (error: any) {
     console.error('Error reactivating subscription:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to reactivate subscription' },
+      { success: false, error: error.message || 'Failed to retain/reactivate subscription' },
       { status: 500 }
     );
   }

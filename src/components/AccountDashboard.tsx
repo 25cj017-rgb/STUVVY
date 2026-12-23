@@ -112,6 +112,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Two-way Subscription Cancellation & Transfer state (integrated with Admin + Google Sheet)
   const [cancellationRecord, setCancellationRecord] = useState<SubscriptionCancellationRecord | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showRetainModal, setShowRetainModal] = useState(false);
+  const [retainingSubscription, setRetainingSubscription] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferredOutSummary, setTransferredOutSummary] = useState<{ toName: string; toMobile: string; toPlan: string } | null>(null);
 
@@ -703,7 +705,44 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const isSheetCancelled = isCancelledOrderStatus(currentUser.orderStatus);
   const isSubscriptionCancelled =
     cancellationRecord?.status === 'cancelled' ||
-    (!cancellationRecord && isSheetCancelled);
+    (cancellationRecord?.status !== 'reactivated' && isSheetCancelled);
+
+  const handleRetainCancelledSubscription = async () => {
+    const cleanMob = (currentUser.mobileNumber || '').replace(/\D/g, '').slice(-10);
+    if (!cleanMob || !currentUser.fullName) return;
+    try {
+      setRetainingSubscription(true);
+      const res = await fetch('/api/subscription-cancellations', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: currentUser.fullName,
+          customerMobile: cleanMob,
+          planName: currentUser.plan || activePlan?.name || 'Meal Plan',
+          startDate: currentUser.startDate,
+          paidAmount: currentUser.paymentAmount,
+          actor: 'customer',
+          reason: 'Customer retained subscription (undid mistaken cancellation)',
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.record) {
+        setCancellationRecord(data.record);
+        setShowRetainModal(false);
+        setStatusMessage(
+          data.message || 'Your subscription has been retained and scheduled deliveries have resumed.'
+        );
+        window.dispatchEvent(new Event('stuvvy-cancellation-updated'));
+        setTimeout(() => setStatusMessage(''), 5500);
+      } else {
+        setStatusMessage(data.error || 'Could not retain subscription right now.');
+      }
+    } catch {
+      setStatusMessage('Network error while retaining subscription.');
+    } finally {
+      setRetainingSubscription(false);
+    }
+  };
 
   return (
     <div className="w-full space-y-6 select-none font-sans">
@@ -983,13 +1022,23 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     : 'Your subscription status is marked Cancelled. No upcoming meal deliveries are scheduled.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onNavigateToPlans}
-                className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white font-black text-xs shrink-0 self-start sm:self-center cursor-pointer"
-              >
-                Renew / New Plan
-              </button>
+              <div className="flex items-center gap-2 flex-wrap shrink-0 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setShowRetainModal(true)}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Retain Plan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateToPlans}
+                  className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white font-black text-xs cursor-pointer"
+                >
+                  Renew / New Plan
+                </button>
+              </div>
             </div>
           )}
 
@@ -1607,10 +1656,21 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     <span>TRANSFERRED TO {transferredOutSummary.toName.toUpperCase()}</span>
                   </span>
                 ) : (
-                  <span className="px-4 py-2.5 rounded-xl text-xs font-black uppercase border border-red-700 bg-red-600 text-white flex items-center gap-1.5">
-                    <Ban className="w-4 h-4" />
-                    <span>CANCELLED</span>
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setShowRetainModal(true)}
+                      className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white"
+                      title="Cancelled by mistake? Retain your existing subscription & resume deliveries"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      <span>Retain Subscription</span>
+                    </button>
+                    <span className="px-4 py-2.5 rounded-xl text-xs font-black uppercase border border-red-700 bg-red-600 text-white flex items-center gap-1.5">
+                      <Ban className="w-4 h-4" />
+                      <span>CANCELLED</span>
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
@@ -1637,6 +1697,50 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     {formatDisplayDate(parseDateFlexible(cancellationRecord.cancelledAt))}
                   </span>
                 )}
+              </div>
+            )}
+
+            {/* RETAIN MISTAKEN CANCELLATION CONFIRMATION MODAL (CUSTOMER APP) */}
+            {showRetainModal && (
+              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-emerald-200 shadow-2xl space-y-4 text-left">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-emerald-800">
+                      <RotateCcw className="w-5 h-5" />
+                      <h3 className="text-base font-black font-heading text-zinc-950">
+                        Retain Your Stuvvy Subscription?
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowRetainModal(false)}
+                      className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-zinc-600 leading-relaxed">
+                    Did you cancel by mistake? Retaining your <strong>{optedPlanName}</strong> plan will cancel your cancellation request, restore active status immediately, and resume upcoming meal deliveries.
+                  </p>
+                  <div className="flex items-center justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      disabled={retainingSubscription}
+                      onClick={() => setShowRetainModal(false)}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 cursor-pointer"
+                    >
+                      Go Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={retainingSubscription}
+                      onClick={handleRetainCancelledSubscription}
+                      className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-50"
+                    >
+                      {retainingSubscription ? 'Restoring Plan...' : 'Yes, Retain Subscription'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -2029,7 +2133,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <div className="space-y-4">
               {subscriptionLogs.map((entry, index) => {
                 const isEntryCancelled =
-                  isCancelledOrderStatus(entry.orderStatus) ||
+                  (cancellationRecord?.status !== 'reactivated' && isCancelledOrderStatus(entry.orderStatus)) ||
                   (isSubscriptionCancelled && index === subscriptionLogs.length - 1);
                 const isCurrent = !entry.isClosed && !isEntryCancelled && index === subscriptionLogs.length - 1;
                 return (

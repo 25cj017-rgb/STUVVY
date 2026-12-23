@@ -18,6 +18,7 @@ import {
   X,
   Trash2,
   ArrowLeftRight,
+  RotateCcw,
 } from 'lucide-react';
 import {
   formatDisplayDate,
@@ -41,6 +42,7 @@ export interface AdminSubscriberTableProps {
   onOpenPauseModal: (item: any) => void;
   onQuickUnpause: (mobile: string, dates: string[]) => Promise<void> | void;
   onOpenCancelModal: (item: any) => void;
+  onRetainSubscription?: (item: any) => Promise<void> | void;
   onOpenTransferModal?: (item: any) => void;
   onDeleteSubscriber?: (item: any) => Promise<void> | void;
 }
@@ -55,6 +57,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   onOpenPauseModal,
   onQuickUnpause,
   onOpenCancelModal,
+  onRetainSubscription,
   onOpenTransferModal,
   onDeleteSubscriber,
 }) => {
@@ -71,6 +74,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   const [expandedJourneyKey, setExpandedJourneyKey] = useState<string | null>(null);
   const [openKebabKey, setOpenKebabKey] = useState<string | null>(null);
   const [confirmCancelItem, setConfirmCancelItem] = useState<any | null>(null);
+  const [confirmRetainItem, setConfirmRetainItem] = useState<any | null>(null);
+  const [retainingSubscriber, setRetainingSubscriber] = useState(false);
   const [confirmDeleteItem, setConfirmDeleteItem] = useState<any | null>(null);
   const [deletingSubscriber, setDeletingSubscriber] = useState(false);
 
@@ -549,7 +554,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                       </button>
                     )}
 
-                    {!row.isCancelled && (
+                    {!row.isCancelled ? (
                       <button
                         type="button"
                         onClick={() => setConfirmCancelItem(row.raw)}
@@ -558,7 +563,16 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         <Ban className="w-3.5 h-3.5" />
                         <span>Cancel</span>
                       </button>
-                    )}
+                    ) : onRetainSubscription ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRetainItem(row.raw)}
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Retain Plan</span>
+                      </button>
+                    ) : null}
 
                     {onDeleteSubscriber && (
                       <button
@@ -784,13 +798,25 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                 <span>{row.pauseDaysUsed > 0 ? 'Manage' : 'Pause'}</span>
                               </button>
                             ) : (
-                              <button
-                                type="button"
-                                onClick={() => onOpenDetails(row.raw)}
-                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold cursor-pointer"
-                              >
-                                Details
-                              </button>
+                              <div className="inline-flex items-center gap-1.5">
+                                {onRetainSubscription && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmRetainItem(row.raw)}
+                                    className="min-h-[34px] px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                    <span>Retain</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenDetails(row.raw)}
+                                  className="min-h-[34px] px-3 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold cursor-pointer"
+                                >
+                                  Details
+                                </button>
+                              </div>
                             )}
 
                             <div className="relative">
@@ -900,6 +926,23 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                       >
                                         <Ban className="w-3.5 h-3.5" />
                                         <span>Cancel Subscription</span>
+                                      </button>
+                                    </>
+                                  )}
+
+                                  {row.isCancelled && onRetainSubscription && (
+                                    <>
+                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenKebabKey(null);
+                                          setConfirmRetainItem(row.raw);
+                                        }}
+                                        className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#155E34] font-bold flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                        <span>Retain Subscription</span>
                                       </button>
                                     </>
                                   )}
@@ -1087,6 +1130,54 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 className="min-h-[42px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
               >
                 {deletingSubscriber ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Retain / Undo Cancellation Dialog */}
+      {confirmRetainItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-emerald-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left">
+            <div className="flex items-center gap-2.5 text-emerald-800">
+              <RotateCcw className="w-5 h-5 shrink-0" />
+              <h3 className="text-lg font-extrabold text-zinc-950">
+                Retain Subscription for {formatTitleCase(confirmRetainItem.name)}?
+              </h3>
+            </div>
+            <p className="text-xs text-zinc-600 leading-relaxed">
+              This will undo the cancellation for <span className="font-bold text-zinc-900">{formatTitleCase(confirmRetainItem.name)}</span> (+91 {confirmRetainItem.mobile}), reactivate their <span className="font-bold">{confirmRetainItem.currentPlan?.name || 'Meal Plan'}</span>, and resume kitchen &amp; delivery dispatches immediately.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={retainingSubscriber}
+                onClick={() => setConfirmRetainItem(null)}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+              >
+                Keep Cancelled
+              </button>
+              <button
+                type="button"
+                disabled={retainingSubscriber}
+                onClick={async () => {
+                  if (!onRetainSubscription) return;
+                  try {
+                    setRetainingSubscriber(true);
+                    await onRetainSubscription(confirmRetainItem);
+                    setConfirmRetainItem(null);
+                  } finally {
+                    setRetainingSubscriber(false);
+                  }
+                }}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              >
+                {retainingSubscriber ? 'Retaining...' : 'Yes, Retain & Resume'}
               </button>
             </div>
           </div>

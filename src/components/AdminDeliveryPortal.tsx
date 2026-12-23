@@ -201,6 +201,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [showAdminTransferModal, setShowAdminTransferModal] = useState(false);
   const [mergedPlanFilter, setMergedPlanFilter] = useState<'all' | 'active' | 'paused' | 'cancelled'>('all');
   const [auditActivityKind, setAuditActivityKind] = useState<'all' | 'pauses' | 'cancellations'>('all');
+  const [deletedSubscribers, setDeletedSubscribers] = useState<Array<{ customerKey: string; name: string; mobile: string; deletedAt?: string; reason?: string }>>([]);
 
   const fetchCancellations = async () => {
     try {
@@ -321,6 +322,38 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       }
     } catch (err: any) {
       showToast(err?.message || 'Network error while deleting subscriber.');
+    }
+  };
+
+  const handleRestoreDeletedSubscriber = async (del: { customerKey?: string; name?: string; mobile?: string }) => {
+    try {
+      const res = await fetch('/api/customers', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': '8825',
+        },
+        body: JSON.stringify({
+          name: del.name,
+          mobile: del.mobile,
+          customerKey: del.customerKey,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setDeletedSubscribers(Array.isArray(data.deletedList) ? data.deletedList : []);
+        showToast(data.message || `Restored subscriber ${del.name || del.mobile}`);
+        await Promise.all([
+          fetchLogs(),
+          fetchExecutivesData(),
+          fetchMealPauses(),
+          fetchCancellations(),
+        ]);
+      } else {
+        showToast(data.error || 'Could not restore subscriber.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Network error while restoring subscriber.');
     }
   };
 
@@ -540,7 +573,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     try {
       const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}`, { cache: 'no-store' }),
-        fetch('/api/customers', { cache: 'no-store' }).catch(() => null),
+        fetch('/api/customers?includeDeleted=true', { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
         fetch('/api/meal-pauses?admin=true', { cache: 'no-store' }).catch(() => null),
         fetch('/api/subscription-cancellations?admin=true', { cache: 'no-store' }).catch(() => null),
       ]);
@@ -608,6 +641,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           allPlanSubmissions = Array.isArray(custData.allSubmissions) && custData.allSubmissions.length > 0
             ? custData.allSubmissions
             : (Array.isArray(custData.customers) ? custData.customers : []);
+          if (Array.isArray(custData.deletedList)) {
+            setDeletedSubscribers(custData.deletedList);
+          }
         }
       }
 
@@ -2070,6 +2106,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               }}
               onQuickUnpause={handleQuickUnpause}
               onDeleteSubscriber={handleDeleteSubscriber}
+              onRetainSubscription={(item) =>
+                handleReactivatePlan(
+                  item.name,
+                  item.mobile,
+                  item.currentPlan?.name,
+                  item.currentPlan?.startDate
+                )
+              }
               onOpenTransferModal={(item) => {
                 const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
                 setActiveTransferCustomer({
@@ -2099,6 +2143,43 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 setShowAdminCancelModal(true);
               }}
             />
+
+            {deletedSubscribers.length > 0 && (
+              <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3 text-left">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <h3 className="text-sm font-black font-heading text-amber-950 flex items-center gap-2">
+                      <RotateCcw className="w-4 h-4 text-amber-700" />
+                      <span>Removed / Deleted Subscribers Recovery ({deletedSubscribers.length})</span>
+                    </h3>
+                    <p className="text-[11px] text-amber-900">
+                      Mistakenly deleted a subscriber from the 3-dots menu? Restore them back to the active registry in 1 click.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {deletedSubscribers.map((del) => (
+                    <div
+                      key={del.customerKey}
+                      className="bg-white rounded-xl border border-amber-200 p-3 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-zinc-950 truncate">{del.name || 'Subscriber'}</div>
+                        <div className="text-[10px] font-mono font-bold text-zinc-500">+91 {del.mobile}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRestoreDeletedSubscriber(del)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Restore</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* 3. MERGED TWO-WAY AUDIT TRAIL (MEAL PAUSES + SUBSCRIPTION CANCELLATIONS) */}
             <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
@@ -2176,7 +2257,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       if (entry.kind === 'cancel') {
                         const ce = entry.raw as CancellationAuditEvent;
                         const isByCust = ce.performedBy === 'customer';
-                        const isReact = ce.actionType === 'admin_reactivated';
+                        const isReact = ce.actionType === 'admin_reactivated' || ce.actionType === 'customer_retained';
                         return (
                           <div
                             key={ce.id || idx}
