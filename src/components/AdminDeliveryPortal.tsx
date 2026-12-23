@@ -1091,7 +1091,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   useEffect(() => {
     if (!isAuthenticated) return;
     const notifTimer = setInterval(() => {
-      fetchAdminNotifications(true);
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchAdminNotifications(true);
+      }
     }, 12000);
     return () => clearInterval(notifTimer);
   }, [isAuthenticated]);
@@ -1100,7 +1102,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (!isAuthenticated) return;
     if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
     const timer = setInterval(() => {
-      if (!queueFlushingRef.current && queuedPayloadsRef.current.size === 0) {
+      if (
+        (typeof document === 'undefined' || !document.hidden) &&
+        !queueFlushingRef.current &&
+        queuedPayloadsRef.current.size === 0
+      ) {
         fetchLogs(true);
       }
     }, 15000);

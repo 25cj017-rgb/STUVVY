@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import crypto from 'crypto';
 import {
   getSavedExecStore,
@@ -608,17 +608,19 @@ export async function POST(request: Request) {
         createdAt: nowIso,
       };
       await saveExecStore(store);
-      await dispatchExecutiveNotification({
-        executiveId: exec.id,
-        category: 'assignment',
-        priority: 'high',
-        title: `Date Override Assigned (${date})`,
-        message: `Admin assigned ${customerName} (${mealSession} on ${date}) to you. Reason: ${reason?.trim() || 'Route coverage'}.`,
-        date,
-        mealSession: mealSession === 'ALL' ? undefined : mealSession,
-        customerName: String(customerName || '').trim().toUpperCase(),
-        dedupeKey: `ov-${exec.id}-${id}`,
-      }).catch(() => {});
+      after(async () => {
+        await dispatchExecutiveNotification({
+          executiveId: exec.id,
+          category: 'assignment',
+          priority: 'high',
+          title: `Date Override Assigned (${date})`,
+          message: `Admin assigned ${customerName} (${mealSession} on ${date}) to you. Reason: ${reason?.trim() || 'Route coverage'}.`,
+          date,
+          mealSession: mealSession === 'ALL' ? undefined : mealSession,
+          customerName: String(customerName || '').trim().toUpperCase(),
+          dedupeKey: `ov-${exec.id}-${id}`,
+        }).catch(() => {});
+      });
       return NextResponse.json({
         success: true,
         override: store.overrides[id],

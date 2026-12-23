@@ -78,6 +78,41 @@ export function enqueueGistWrite<T>(gistId: string, fn: () => Promise<T>): Promi
   return next;
 }
 
+export async function patchGistJsonFile(params: {
+  gistId: string;
+  token?: string;
+  fileName: string;
+  data: unknown;
+}): Promise<boolean> {
+  const { gistId, token, fileName, data } = params;
+  if (!gistId || !token || !fileName) return false;
+
+  return enqueueGistWrite(gistId, async () => {
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+        method: 'PATCH',
+        headers: {
+          'User-Agent': 'Stuvvy-App',
+          Authorization: `token ${token}`,
+          Accept: 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          files: {
+            [fileName]: {
+              content: typeof data === 'string' ? data : JSON.stringify(data),
+            },
+          },
+        }),
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn(`Notice: Could not patch Gist file ${fileName}:`, err);
+      return false;
+    }
+  });
+}
+
 async function fetchGistMetadata(gistId: string, token?: string, forceFresh?: boolean): Promise<any | null> {
   const metaCache = getMetaCache();
   const now = Date.now();

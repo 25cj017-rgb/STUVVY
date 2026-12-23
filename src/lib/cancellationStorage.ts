@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 import { getSavedLogs, saveLogs } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
@@ -103,28 +103,12 @@ export async function fetchCancellationStoreFromCloud(): Promise<CancellationSto
 }
 
 export async function saveCancellationStoreToCloud(store: CancellationStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          'stuvvy_cancellations.json': {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save cancellation store to Gist:', err);
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_cancellations.json',
+    data: store,
+  });
 }
 
 export async function getSavedCancellationStore(): Promise<CancellationStoreData> {

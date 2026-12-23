@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DEFAULT_TEAM_MEMBERS, TeamMemberProfile } from '../config/corporateConfig';
-import { fetchGistJsonFile } from './gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
 
 export { DEFAULT_TEAM_MEMBERS, type TeamMemberProfile };
 
@@ -36,28 +36,12 @@ async function fetchTeamFromCloud(): Promise<TeamStoreData | null> {
 }
 
 async function saveTeamToCloud(store: TeamStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save team profiles to Gist:', err);
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+    data: store,
+  });
 }
 
 export async function getTeamProfiles(): Promise<TeamStoreData> {

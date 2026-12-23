@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/customerSheets';
 import {
   getRegistrationStatusStore,
   upsertRegistrationStatus,
@@ -424,31 +424,34 @@ export async function POST(request: NextRequest) {
         actorName: 'Stuvvy Admin',
       });
 
-      await Promise.allSettled([
-        dispatchAdminNotification({
-          category: 'subscription',
-          priority: 'high',
-          createdBy: 'admin',
-          title: `Subscription Activated — ${customerName}`,
-          message: `${customerName} (+91 ${customerMobile}) ${planName} activated starting ${record.startDate || 'today'}. Included in Kitchen Prep & Dispatch.`,
-          dedupeKey: `adm-act-${customerMobile}`,
-          metadata: {
-            customerName,
+      invalidateCustomersCache();
+      after(async () => {
+        await Promise.allSettled([
+          dispatchAdminNotification({
+            category: 'subscription',
+            priority: 'high',
+            createdBy: 'admin',
+            title: `Subscription Activated — ${customerName}`,
+            message: `${customerName} (+91 ${customerMobile}) ${planName} activated starting ${record.startDate || 'today'}. Included in Kitchen Prep & Dispatch.`,
+            dedupeKey: `adm-act-${customerMobile}`,
+            metadata: {
+              customerName,
+              customerMobile,
+              planName,
+              targetScreen: 'kitchen-prep',
+            },
+          }),
+          dispatchCustomerNotification({
             customerMobile,
-            planName,
-            targetScreen: 'kitchen-prep',
-          },
-        }),
-        dispatchCustomerNotification({
-          customerMobile,
-          customerName,
-          category: 'announcement',
-          title: '🎉 Stuvvy Subscription Activated!',
-          message: `Your ${planName} is now active! View your upcoming meal schedule and delivery status anytime.`,
-          actionUrl: '/#calendar-schedule',
-          createdBy: 'admin',
-        }),
-      ]);
+            customerName,
+            category: 'announcement',
+            title: '🎉 Stuvvy Subscription Activated!',
+            message: `Your ${planName} is now active! View your upcoming meal schedule and delivery status anytime.`,
+            actionUrl: '/#calendar-schedule',
+            createdBy: 'admin',
+          }),
+        ]);
+      });
 
       return NextResponse.json({
         success: true,
@@ -468,20 +471,23 @@ export async function POST(request: NextRequest) {
         source: 'admin',
       });
 
-      await dispatchAdminNotification({
-        category: 'payment',
-        priority: 'urgent',
-        createdBy: 'admin',
-        title: `Payment Marked Failed — ${customerName}`,
-        message: `${customerName} (+91 ${customerMobile}) ${planName} marked Payment Failed.`,
-        dedupeKey: `adm-fail-${customerMobile}`,
-        metadata: {
-          customerName,
-          customerMobile,
-          planName,
-          targetScreen: 'pending-registrations',
-        },
-      }).catch(() => {});
+      invalidateCustomersCache();
+      after(async () => {
+        await dispatchAdminNotification({
+          category: 'payment',
+          priority: 'urgent',
+          createdBy: 'admin',
+          title: `Payment Marked Failed — ${customerName}`,
+          message: `${customerName} (+91 ${customerMobile}) ${planName} marked Payment Failed.`,
+          dedupeKey: `adm-fail-${customerMobile}`,
+          metadata: {
+            customerName,
+            customerMobile,
+            planName,
+            targetScreen: 'pending-registrations',
+          },
+        }).catch(() => {});
+      });
 
       return NextResponse.json({
         success: true,
@@ -501,20 +507,23 @@ export async function POST(request: NextRequest) {
         source: 'admin',
       });
 
-      await dispatchAdminNotification({
-        category: 'subscription',
-        priority: 'normal',
-        createdBy: 'admin',
-        title: `Registration Rejected — ${customerName}`,
-        message: `Rejected pending registration for ${customerName} (+91 ${customerMobile}).`,
-        dedupeKey: `adm-rej-${customerMobile}`,
-        metadata: {
-          customerName,
-          customerMobile,
-          planName,
-          targetScreen: 'pending-registrations',
-        },
-      }).catch(() => {});
+      invalidateCustomersCache();
+      after(async () => {
+        await dispatchAdminNotification({
+          category: 'subscription',
+          priority: 'normal',
+          createdBy: 'admin',
+          title: `Registration Rejected — ${customerName}`,
+          message: `Rejected pending registration for ${customerName} (+91 ${customerMobile}).`,
+          dedupeKey: `adm-rej-${customerMobile}`,
+          metadata: {
+            customerName,
+            customerMobile,
+            planName,
+            targetScreen: 'pending-registrations',
+          },
+        }).catch(() => {});
+      });
 
       return NextResponse.json({
         success: true,

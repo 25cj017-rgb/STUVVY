@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 
 export interface ExecutiveLocationRecord {
   executiveId: string;
@@ -162,27 +162,12 @@ async function fetchFromGist(): Promise<LiveLocationStoreData | null> {
 }
 
 async function saveToGist(store: LiveLocationStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify({ locations: store.locations }, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+    data: { locations: store.locations },
+  });
 }
 
 export async function getLiveLocationsStore(): Promise<LiveLocationStoreData> {

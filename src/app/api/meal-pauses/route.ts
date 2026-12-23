@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import {
   getSavedPauseStore,
   getCustomerPauseState,
@@ -214,36 +214,38 @@ export async function POST(request: Request) {
         ? 'extended'
         : 'paused';
 
-      await Promise.allSettled([
-        dispatchCustomerNotification({
-          customerMobile,
-          customerName: resolvedCustName,
-          category: 'meal_pause',
-          title: '⏸️ Meal Pause Confirmed',
-          message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
-          actionUrl: '/#calendar-schedule',
-          createdBy: performedBy === 'admin' ? 'admin' : 'system',
-        }),
-        dispatchAdminNotification(
-          buildMealPauseAdminNotificationPayload({
-            action: actionKind,
+      after(async () => {
+        await Promise.allSettled([
+          dispatchCustomerNotification({
+            customerMobile,
+            customerName: resolvedCustName,
+            category: 'meal_pause',
+            title: '⏸️ Meal Pause Confirmed',
+            message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
+            actionUrl: '/#calendar-schedule',
+            createdBy: performedBy === 'admin' ? 'admin' : 'system',
+          }),
+          dispatchAdminNotification(
+            buildMealPauseAdminNotificationPayload({
+              action: actionKind,
+              customerName: resolvedCustName,
+              customerMobile: normalizeMobile(customerMobile),
+              affectedDates,
+              pausedMealsByDate: pausedMealsMap,
+              totalPausedDays: result.state.totalPausedDays || affectedDates.length,
+              performedBy: performedBy === 'admin' ? 'admin' : 'customer',
+            })
+          ),
+          notifyAssignedExecutiveForCustomerChange({
             customerName: resolvedCustName,
             customerMobile: normalizeMobile(customerMobile),
-            affectedDates,
-            pausedMealsByDate: pausedMealsMap,
-            totalPausedDays: result.state.totalPausedDays || affectedDates.length,
-            performedBy: performedBy === 'admin' ? 'admin' : 'customer',
-          })
-        ),
-        notifyAssignedExecutiveForCustomerChange({
-          customerName: resolvedCustName,
-          customerMobile: normalizeMobile(customerMobile),
-          category: 'pause_change',
-          title: `Meal Paused — ${resolvedCustName}`,
-          message: `${resolvedCustName} paused meals for ${affectedDates.join(', ')}. Removed from those dispatch sessions.`,
-          date: affectedDates[0],
-        }),
-      ]);
+            category: 'pause_change',
+            title: `Meal Paused — ${resolvedCustName}`,
+            message: `${resolvedCustName} paused meals for ${affectedDates.join(', ')}. Removed from those dispatch sessions.`,
+            date: affectedDates[0],
+          }),
+        ]);
+      });
     }
 
     return NextResponse.json(
@@ -320,36 +322,38 @@ export async function DELETE(request: Request) {
       const resumedDates = result.event?.pausedDates || [];
       const resumedMealsMap = result.event?.pausedMealsByDate || {};
 
-      await Promise.allSettled([
-        dispatchCustomerNotification({
-          customerMobile,
-          customerName: resolvedCustName,
-          category: 'meal_pause',
-          title: '▶️ Meals Resumed',
-          message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
-          actionUrl: '/#calendar-schedule',
-          createdBy: performedBy === 'admin' ? 'admin' : 'system',
-        }),
-        dispatchAdminNotification(
-          buildMealPauseAdminNotificationPayload({
-            action: 'resumed',
+      after(async () => {
+        await Promise.allSettled([
+          dispatchCustomerNotification({
+            customerMobile,
+            customerName: resolvedCustName,
+            category: 'meal_pause',
+            title: '▶️ Meals Resumed',
+            message: `${result.message}${result.state.currentEndDate ? ` Valid till ${result.state.currentEndDate}.` : ''}`,
+            actionUrl: '/#calendar-schedule',
+            createdBy: performedBy === 'admin' ? 'admin' : 'system',
+          }),
+          dispatchAdminNotification(
+            buildMealPauseAdminNotificationPayload({
+              action: 'resumed',
+              customerName: resolvedCustName,
+              customerMobile: normalizeMobile(customerMobile),
+              affectedDates: resumedDates,
+              pausedMealsByDate: resumedMealsMap,
+              totalPausedDays: result.state.totalPausedDays || 0,
+              performedBy: performedBy === 'admin' ? 'admin' : 'customer',
+            })
+          ),
+          notifyAssignedExecutiveForCustomerChange({
             customerName: resolvedCustName,
             customerMobile: normalizeMobile(customerMobile),
-            affectedDates: resumedDates,
-            pausedMealsByDate: resumedMealsMap,
-            totalPausedDays: result.state.totalPausedDays || 0,
-            performedBy: performedBy === 'admin' ? 'admin' : 'customer',
-          })
-        ),
-        notifyAssignedExecutiveForCustomerChange({
-          customerName: resolvedCustName,
-          customerMobile: normalizeMobile(customerMobile),
-          category: 'pause_change',
-          title: `Meals Resumed — ${resolvedCustName}`,
-          message: `${resolvedCustName} resumed meals for ${resumedDates.join(', ')}. Added back to active dispatch.`,
-          date: resumedDates[0],
-        }),
-      ]);
+            category: 'pause_change',
+            title: `Meals Resumed — ${resolvedCustName}`,
+            message: `${resolvedCustName} resumed meals for ${resumedDates.join(', ')}. Added back to active dispatch.`,
+            date: resumedDates[0],
+          }),
+        ]);
+      });
     }
 
     return NextResponse.json(

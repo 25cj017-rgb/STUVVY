@@ -5,6 +5,17 @@ import { STUVVY_3_PLUS_1_CONFIG } from '@/config/subscriptionConfig';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+export async function GET() {
+  return NextResponse.json({
+    success: true,
+    planId: STUVVY_3_PLUS_1_CONFIG.planId,
+    planName: STUVVY_3_PLUS_1_CONFIG.name,
+    packagePrice: STUVVY_3_PLUS_1_CONFIG.packagePrice,
+    freeMonthsCount: 1,
+    totalDurationDays: STUVVY_3_PLUS_1_CONFIG.totalDays,
+  });
+}
+
 /**
  * Backend Authoritative Pricing Endpoint for Stuvvy 3+1 Meal Pass
  * Validates whether a mobile number has an eligible paid monthly subscription

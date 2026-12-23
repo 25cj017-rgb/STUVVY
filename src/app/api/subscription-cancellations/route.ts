@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { invalidateCustomersCache } from '@/lib/customerSheets';
 import {
   getMergedCancellationStore,
   findActiveCancellationForCustomer,
@@ -142,58 +143,61 @@ export async function POST(request: Request) {
       reason,
     });
 
+    invalidateCustomersCache();
     const refundAmt = result.record.refundableAmount ?? 0;
-    await Promise.allSettled([
-      dispatchCustomerNotification({
-        customerMobile,
-        customerName,
-        category: 'cancellation',
-        title: 'Subscription Cancellation Recorded',
-        message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
-        actionUrl: '/#subscription-logs',
-        createdBy: actor === 'admin' ? 'admin' : 'system',
-      }),
-      dispatchAdminNotification({
-        category: 'subscription',
-        priority: 'urgent',
-        createdBy: actor === 'admin' ? 'admin' : 'customer',
-        title: `Subscription Cancelled (${actor === 'admin' ? 'By Admin' : 'By Customer'}) — ${customerName}`,
-        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) cancelled ${planName}. Reason: ${reason || 'N/A'}. Eligible deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
-        dedupeKey: `cancel-${normalizeMobile(customerMobile)}-${planName}`,
-        metadata: {
+    after(async () => {
+      await Promise.allSettled([
+        dispatchCustomerNotification({
+          customerMobile,
+          customerName,
+          category: 'cancellation',
+          title: 'Subscription Cancellation Recorded',
+          message: `Your ${planName} subscription is marked CANCELLED. Eligible tiffin deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
+          actionUrl: '/#subscription-logs',
+          createdBy: actor === 'admin' ? 'admin' : 'system',
+        }),
+        dispatchAdminNotification({
+          category: 'subscription',
+          priority: 'urgent',
+          createdBy: actor === 'admin' ? 'admin' : 'customer',
+          title: `Subscription Cancelled (${actor === 'admin' ? 'By Admin' : 'By Customer'}) — ${customerName}`,
+          message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) cancelled ${planName}. Reason: ${reason || 'N/A'}. Eligible deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
+          dedupeKey: `cancel-${normalizeMobile(customerMobile)}-${planName}`,
+          metadata: {
+            customerName,
+            customerMobile: normalizeMobile(customerMobile),
+            planName,
+            amount: refundAmt,
+            targetScreen: 'customer-plans',
+          },
+        }),
+        ...(refundAmt > 0
+          ? [
+              dispatchAdminNotification({
+                category: 'refund',
+                priority: 'high',
+                createdBy: actor === 'admin' ? 'admin' : 'customer',
+                title: `Tiffin Deposit Refund Requested — ${customerName}`,
+                message: `Insulated tiffin box deposit refund of ₹${refundAmt.toLocaleString('en-IN')} pending return verification for ${customerName} (+91 ${normalizeMobile(customerMobile)}).`,
+                dedupeKey: `refund-${normalizeMobile(customerMobile)}-${refundAmt}`,
+                metadata: {
+                  customerName,
+                  customerMobile: normalizeMobile(customerMobile),
+                  amount: refundAmt,
+                  targetScreen: 'customer-plans',
+                },
+              }),
+            ]
+          : []),
+        notifyAssignedExecutiveForCustomerChange({
           customerName,
           customerMobile: normalizeMobile(customerMobile),
-          planName,
-          amount: refundAmt,
-          targetScreen: 'customer-plans',
-        },
-      }),
-      ...(refundAmt > 0
-        ? [
-            dispatchAdminNotification({
-              category: 'refund',
-              priority: 'high',
-              createdBy: actor === 'admin' ? 'admin' : 'customer',
-              title: `Tiffin Deposit Refund Requested — ${customerName}`,
-              message: `Insulated tiffin box deposit refund of ₹${refundAmt.toLocaleString('en-IN')} pending return verification for ${customerName} (+91 ${normalizeMobile(customerMobile)}).`,
-              dedupeKey: `refund-${normalizeMobile(customerMobile)}-${refundAmt}`,
-              metadata: {
-                customerName,
-                customerMobile: normalizeMobile(customerMobile),
-                amount: refundAmt,
-                targetScreen: 'customer-plans',
-              },
-            }),
-          ]
-        : []),
-      notifyAssignedExecutiveForCustomerChange({
-        customerName,
-        customerMobile: normalizeMobile(customerMobile),
-        category: 'cancellation',
-        title: `Delivery Cancelled — ${customerName}`,
-        message: `${customerName}'s ${planName} subscription was cancelled and removed from upcoming dispatches.`,
-      }),
-    ]);
+          category: 'cancellation',
+          title: `Delivery Cancelled — ${customerName}`,
+          message: `${customerName}'s ${planName} subscription was cancelled and removed from upcoming dispatches.`,
+        }),
+      ]);
+    });
 
     return NextResponse.json({
       success: true,
@@ -245,33 +249,36 @@ export async function DELETE(request: Request) {
       reason,
     });
 
-    await Promise.allSettled([
-      dispatchCustomerNotification({
-        customerMobile,
-        customerName,
-        category: 'cancellation',
-        title: isCustomerActor ? 'Subscription Retained' : 'Subscription Reactivated',
-        message: `Your ${planName || 'Stuvvy'} meal subscription is active again and upcoming deliveries will resume.`,
-        actionUrl: '/#subscription-logs',
-        createdBy: isCustomerActor ? 'system' : 'admin',
-      }),
-      dispatchAdminNotification({
-        category: 'subscription',
-        priority: isCustomerActor ? 'high' : 'normal',
-        createdBy: isCustomerActor ? 'customer' : 'admin',
-        title: isCustomerActor
-          ? `Subscription Retained by Customer — ${customerName}`
-          : `Subscription Reactivated by Admin — ${customerName}`,
-        message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) retained/reactivated their ${planName || 'Stuvvy'} plan. ${reason ? `Reason: ${reason}` : ''}`,
-        dedupeKey: `reactivate-${normalizeMobile(customerMobile)}-${Date.now()}`,
-        metadata: {
+    invalidateCustomersCache();
+    after(async () => {
+      await Promise.allSettled([
+        dispatchCustomerNotification({
+          customerMobile,
           customerName,
-          customerMobile: normalizeMobile(customerMobile),
-          planName,
-          targetScreen: 'customer-plans',
-        },
-      }),
-    ]);
+          category: 'cancellation',
+          title: isCustomerActor ? 'Subscription Retained' : 'Subscription Reactivated',
+          message: `Your ${planName || 'Stuvvy'} meal subscription is active again and upcoming deliveries will resume.`,
+          actionUrl: '/#subscription-logs',
+          createdBy: isCustomerActor ? 'system' : 'admin',
+        }),
+        dispatchAdminNotification({
+          category: 'subscription',
+          priority: isCustomerActor ? 'high' : 'normal',
+          createdBy: isCustomerActor ? 'customer' : 'admin',
+          title: isCustomerActor
+            ? `Subscription Retained by Customer — ${customerName}`
+            : `Subscription Reactivated by Admin — ${customerName}`,
+          message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) retained/reactivated their ${planName || 'Stuvvy'} plan. ${reason ? `Reason: ${reason}` : ''}`,
+          dedupeKey: `reactivate-${normalizeMobile(customerMobile)}-${Date.now()}`,
+          metadata: {
+            customerName,
+            customerMobile: normalizeMobile(customerMobile),
+            planName,
+            targetScreen: 'customer-plans',
+          },
+        }),
+      ]);
+    });
 
     return NextResponse.json({
       success: true,

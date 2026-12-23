@@ -628,14 +628,32 @@ declare global {
   var __stuvvyCustomersCache:
     | { data: { source: string; customers: CustomerRow[]; allSubmissions: CustomerRow[] }; fetchedAt: number }
     | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyCustomersInFlight:
+    | Promise<{ source: string; customers: CustomerRow[]; allSubmissions: CustomerRow[] }>
+    | undefined;
 }
 
-export async function fetchCustomersFromSource(options?: { maxAgeMs?: number }): Promise<{
+const DEFAULT_CUSTOMERS_CACHE_MS = 20000;
+
+export function invalidateCustomersCache(): void {
+  globalThis.__stuvvyCustomersCache = undefined;
+}
+
+export async function fetchCustomersFromSource(options?: {
+  maxAgeMs?: number;
+  forceFresh?: boolean;
+}): Promise<{
   source: string;
   customers: CustomerRow[];
   allSubmissions: CustomerRow[];
 }> {
-  const maxAgeMs = options?.maxAgeMs || 0;
+  const maxAgeMs = options?.forceFresh
+    ? 0
+    : typeof options?.maxAgeMs === 'number'
+    ? options.maxAgeMs
+    : DEFAULT_CUSTOMERS_CACHE_MS;
+
   if (
     maxAgeMs > 0 &&
     globalThis.__stuvvyCustomersCache &&
@@ -644,101 +662,123 @@ export async function fetchCustomersFromSource(options?: { maxAgeMs?: number }):
     return globalThis.__stuvvyCustomersCache.data;
   }
 
-  try {
-    const sheetRes = await fetch(GOOGLE_SHEET_CSV_URL, {
-      cache: 'no-store',
-      headers: {
-        Accept: 'text/csv, text/plain, */*',
-      },
-    });
+  if (!options?.forceFresh && globalThis.__stuvvyCustomersInFlight) {
+    return globalThis.__stuvvyCustomersInFlight;
+  }
 
-    if (sheetRes.ok) {
-      const csvText = await sheetRes.text();
-      let allSubmissions = parseRawSubmissions(csvText);
-      try {
-        const [
-          { getSavedTransfersStore },
-          { applySubscriptionTransfers },
-          { getRegistrationStatusStore },
-        ] = await Promise.all([
-          import('@/lib/transferStorage'),
-          import('@/utils/transferUtils'),
-          import('@/lib/registrationStatusStorage'),
-        ]);
-        const [tStore, regStore] = await Promise.all([
-          getSavedTransfersStore(),
-          getRegistrationStatusStore(),
-        ]);
-        if (Object.keys(regStore.records || {}).length > 0) {
-          allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
+  const runFetch = async (): Promise<{
+    source: string;
+    customers: CustomerRow[];
+    allSubmissions: CustomerRow[];
+  }> => {
+    try {
+      const sheetRes = await fetch(GOOGLE_SHEET_CSV_URL, {
+        cache: 'no-store',
+        headers: {
+          Accept: 'text/csv, text/plain, */*',
+        },
+      });
+
+      if (sheetRes.ok) {
+        const csvText = await sheetRes.text();
+        let allSubmissions = parseRawSubmissions(csvText);
+        try {
+          const [
+            { getSavedTransfersStore },
+            { applySubscriptionTransfers },
+            { getRegistrationStatusStore },
+          ] = await Promise.all([
+            import('@/lib/transferStorage'),
+            import('@/utils/transferUtils'),
+            import('@/lib/registrationStatusStorage'),
+          ]);
+          const [tStore, regStore] = await Promise.all([
+            getSavedTransfersStore(),
+            getRegistrationStatusStore(),
+          ]);
+          if (Object.keys(regStore.records || {}).length > 0) {
+            allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
+          }
+          if (tStore.transfers.length > 0) {
+            allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
+          }
+        } catch {
+          // non-fatal overlay fallback
         }
-        if (tStore.transfers.length > 0) {
-          allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
+        const customers = attachSubscriptionHistories(allSubmissions);
+        if (customers.length > 0) {
+          const result = { source: 'google-sheets-live', customers, allSubmissions };
+          globalThis.__stuvvyCustomersCache = { data: result, fetchedAt: Date.now() };
+          return result;
         }
-      } catch {
-        // non-fatal overlay fallback
       }
-      const customers = attachSubscriptionHistories(allSubmissions);
-      if (customers.length > 0) {
-        const result = { source: 'google-sheets-live', customers, allSubmissions };
+    } catch (sheetErr) {
+      console.warn('Could not fetch live Google Sheet, falling back to local CSV:', sheetErr);
+    }
+
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      const rootPath = path.join(process.cwd(), 'customers.csv');
+      const publicPath = path.join(process.cwd(), 'public', 'customers.csv');
+
+      let csvPath = '';
+      if (fs.existsSync(rootPath) && fs.existsSync(publicPath)) {
+        const rootMtime = fs.statSync(rootPath).mtimeMs;
+        const pubMtime = fs.statSync(publicPath).mtimeMs;
+        csvPath = pubMtime > rootMtime ? publicPath : rootPath;
+      } else if (fs.existsSync(rootPath)) {
+        csvPath = rootPath;
+      } else if (fs.existsSync(publicPath)) {
+        csvPath = publicPath;
+      }
+
+      if (csvPath && fs.existsSync(/*turbopackIgnore: true*/ csvPath)) {
+        const fileContent = fs.readFileSync(/*turbopackIgnore: true*/ csvPath, 'utf8');
+        let allSubmissions = parseRawSubmissions(fileContent);
+        try {
+          const [
+            { getSavedTransfersStore },
+            { applySubscriptionTransfers },
+            { getRegistrationStatusStore },
+          ] = await Promise.all([
+            import('@/lib/transferStorage'),
+            import('@/utils/transferUtils'),
+            import('@/lib/registrationStatusStorage'),
+          ]);
+          const [tStore, regStore] = await Promise.all([
+            getSavedTransfersStore(),
+            getRegistrationStatusStore(),
+          ]);
+          if (Object.keys(regStore.records || {}).length > 0) {
+            allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
+          }
+          if (tStore.transfers.length > 0) {
+            allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
+          }
+        } catch {
+          // non-fatal overlay fallback
+        }
+        const customers = attachSubscriptionHistories(allSubmissions);
+        const result = { source: 'local-customers.csv', customers, allSubmissions };
         globalThis.__stuvvyCustomersCache = { data: result, fetchedAt: Date.now() };
         return result;
       }
+    } catch (error) {
+      console.error('Error reading local customers.csv:', error);
     }
-  } catch (sheetErr) {
-    console.warn('Could not fetch live Google Sheet, falling back to local CSV:', sheetErr);
+
+    return { source: 'empty', customers: [], allSubmissions: [] };
+  };
+
+  if (options?.forceFresh) {
+    return runFetch();
   }
 
-  try {
-    const fs = await import('fs');
-    const path = await import('path');
-    const rootPath = path.join(process.cwd(), 'customers.csv');
-    const publicPath = path.join(process.cwd(), 'public', 'customers.csv');
-
-    let csvPath = '';
-    if (fs.existsSync(rootPath) && fs.existsSync(publicPath)) {
-      const rootMtime = fs.statSync(rootPath).mtimeMs;
-      const pubMtime = fs.statSync(publicPath).mtimeMs;
-      csvPath = pubMtime > rootMtime ? publicPath : rootPath;
-    } else if (fs.existsSync(rootPath)) {
-      csvPath = rootPath;
-    } else if (fs.existsSync(publicPath)) {
-      csvPath = publicPath;
-    }
-
-    if (csvPath && fs.existsSync(/*turbopackIgnore: true*/ csvPath)) {
-      const fileContent = fs.readFileSync(/*turbopackIgnore: true*/ csvPath, 'utf8');
-      let allSubmissions = parseRawSubmissions(fileContent);
-      try {
-        const [
-          { getSavedTransfersStore },
-          { applySubscriptionTransfers },
-          { getRegistrationStatusStore },
-        ] = await Promise.all([
-          import('@/lib/transferStorage'),
-          import('@/utils/transferUtils'),
-          import('@/lib/registrationStatusStorage'),
-        ]);
-        const [tStore, regStore] = await Promise.all([
-          getSavedTransfersStore(),
-          getRegistrationStatusStore(),
-        ]);
-        if (Object.keys(regStore.records || {}).length > 0) {
-          allSubmissions = await applyRegistrationOverridesOverlay(allSubmissions, regStore.records);
-        }
-        if (tStore.transfers.length > 0) {
-          allSubmissions = applySubscriptionTransfers(allSubmissions, tStore.transfers);
-        }
-      } catch {
-        // non-fatal overlay fallback
-      }
-      const customers = attachSubscriptionHistories(allSubmissions);
-      return { source: 'local-customers.csv', customers, allSubmissions };
-    }
-  } catch (error) {
-    console.error('Error reading local customers.csv:', error);
-  }
-
-  return { source: 'empty', customers: [], allSubmissions: [] };
+  const inFlight = runFetch().finally(() => {
+    globalThis.__stuvvyCustomersInFlight = undefined;
+  });
+  globalThis.__stuvvyCustomersInFlight = inFlight;
+  return inFlight;
 }
 

@@ -83,7 +83,11 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
 
   useEffect(() => {
     fetchFleet();
-    const timer = setInterval(() => fetchFleet(true), 12000);
+    const timer = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchFleet(true);
+      }
+    }, 12000);
     return () => clearInterval(timer);
   }, []);
 

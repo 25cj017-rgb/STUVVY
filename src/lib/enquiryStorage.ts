@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { EnquiryDepartment } from '../config/corporateConfig';
-import { fetchGistJsonFile } from './gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
 
 export interface CustomerEnquiryRecord {
   id: string;
@@ -47,28 +47,12 @@ async function fetchEnquiriesFromCloud(): Promise<EnquiryStoreData | null> {
 }
 
 async function saveEnquiriesToCloud(store: EnquiryStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save enquiries to Gist:', err);
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+    data: store,
+  });
 }
 
 async function notifyWebhook(record: CustomerEnquiryRecord): Promise<boolean> {

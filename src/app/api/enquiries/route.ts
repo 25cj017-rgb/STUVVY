@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { ENQUIRY_DEPARTMENTS, EnquiryDepartment } from '@/config/corporateConfig';
 import { createCustomerEnquiry, getEnquiryStore, updateCustomerEnquiryStatus } from '@/lib/enquiryStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
@@ -91,22 +91,24 @@ export async function POST(req: NextRequest) {
       combinedText.includes('wrong') ||
       combinedText.includes('problem');
 
-    await dispatchAdminNotification({
-      category: isComplaint ? 'complaint' : 'enquiry',
-      priority: isComplaint ? 'urgent' : 'high',
-      createdBy: 'customer',
-      title: `${isComplaint ? 'Customer Complaint' : 'New Customer Enquiry'}: ${fullName} (${department})`,
-      message: `${fullName} (+91 ${digits.slice(-10)} • ${email}) submitted "${subject}": ${message}`,
-      dedupeKey: `enq-${result.record.id}`,
-      metadata: {
-        customerName: fullName,
-        customerMobile: digits.slice(-10),
-        enquiryId: result.record.id,
-        department,
-        fullMessage: message,
-        targetScreen: 'website-profile',
-      },
-    }).catch(() => {});
+    after(async () => {
+      await dispatchAdminNotification({
+        category: isComplaint ? 'complaint' : 'enquiry',
+        priority: isComplaint ? 'urgent' : 'high',
+        createdBy: 'customer',
+        title: `${isComplaint ? 'Customer Complaint' : 'New Customer Enquiry'}: ${fullName} (${department})`,
+        message: `${fullName} (+91 ${digits.slice(-10)} • ${email}) submitted "${subject}": ${message}`,
+        dedupeKey: `enq-${result.record.id}`,
+        metadata: {
+          customerName: fullName,
+          customerMobile: digits.slice(-10),
+          enquiryId: result.record.id,
+          department,
+          fullMessage: message,
+          targetScreen: 'website-profile',
+        },
+      }).catch(() => {});
+    });
 
     return NextResponse.json({
       success: true,

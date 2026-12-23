@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 import {
   RegistrationStatusOverride,
   PaymentVerificationState,
@@ -46,28 +46,12 @@ async function fetchFromCloud(): Promise<RegistrationStatusStoreData | null> {
 }
 
 async function syncToCloud(store: RegistrationStatusStoreData): Promise<boolean> {
-  if (!GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        Accept: 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [REG_GIST_FILE]: {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: REG_GIST_FILE,
+    data: store,
+  });
 }
 
 export async function getRegistrationStatusStore(): Promise<RegistrationStatusStoreData> {

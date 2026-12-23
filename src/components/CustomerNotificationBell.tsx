@@ -131,7 +131,11 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
 
   useEffect(() => {
     fetchNotifications();
-    const timer = setInterval(fetchNotifications, 12000);
+    const timer = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchNotifications();
+      }
+    }, 12000);
     return () => clearInterval(timer);
   }, [cleanMob, customerName]);
 
@@ -271,7 +275,9 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
 
     if (targetUrl.startsWith('/#') && pathname === '/' && typeof window !== 'undefined') {
       const nextHash = targetUrl.slice(1);
-      window.location.hash = nextHash;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState({}, '', targetUrl);
+      }
       window.dispatchEvent(new CustomEvent('stuvvy-navigate', { detail: { url: targetUrl } }));
       window.dispatchEvent(new Event('hashchange'));
       return;

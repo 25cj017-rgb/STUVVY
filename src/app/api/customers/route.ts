@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/customerSheets';
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 import {
   getDeletedCustomersStore,
@@ -101,6 +101,7 @@ export async function DELETE(request: Request) {
       deletedBy: 'Admin',
       reason,
     });
+    invalidateCustomersCache();
 
     return NextResponse.json({
       success: true,
@@ -136,6 +137,7 @@ export async function PATCH(request: Request) {
     }
 
     const res = await restoreDeletedCustomer({ name, mobile, customerKey });
+    invalidateCustomersCache();
     return NextResponse.json({
       success: true,
       restoredCount: res.restoredCount,

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { getSavedTransfersStore, saveTransfersStore } from '@/lib/transferStorage';
 import type { SubscriptionTransferRecord } from '@/utils/transferUtils';
 import { makeCustomerKey } from '@/utils/customerMatching';
@@ -10,7 +10,7 @@ import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 import { normalizeRequestedMeals } from '@/utils/mealScheduleUtils';
 import { parseDateFlexible, getPlanDurationDays } from '@/utils/subscriptionUtils';
 import { getSessionFromRequest } from '@/lib/authSession';
-import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/customerSheets';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 
 export const dynamic = 'force-dynamic';
@@ -193,6 +193,7 @@ export async function POST(request: NextRequest) {
     const store = await getSavedTransfersStore();
     store.transfers.unshift(record);
     await saveTransfersStore(store);
+    invalidateCustomersCache();
 
     // Optional: copy active meal pause balances to recipient's mobile record
     if (preservePauses && fromMobile !== toMobile) {
@@ -238,41 +239,45 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Notify both the new recipient and the previous subscriber
-    await Promise.allSettled([
-      dispatchCustomerNotification({
-        customerMobile: toMobile,
-        customerName: toName,
-        category: 'announcement',
-        title: '🔄 Subscription Transferred to You',
-        message: `${fromName} transferred their ${toPlan} (${toRequestedMeals.join(', ')}) plan to you. Open Meal Scheduler or Delivery Logs to manage your meals.`,
-        actionUrl: '/#calendar-schedule',
-        createdBy: 'admin',
-      }),
-      dispatchCustomerNotification({
-        customerMobile: fromMobile,
-        customerName: fromName,
-        category: 'cancellation',
-        title: '🔄 Subscription Transferred',
-        message: `Your ${fromPlan} subscription has been transferred to ${toName} (+91 ${toMobile}).`,
-        actionUrl: '/#subscription-logs',
-        createdBy: 'admin',
-      }),
-      dispatchAdminNotification({
-        category: 'subscription',
-        priority: 'high',
-        createdBy: transferredBy.toLowerCase().includes('admin') ? 'admin' : 'customer',
-        title: `Subscription Transferred — ${fromName} → ${toName}`,
-        message: `${fromName} (+91 ${fromMobile}) transferred ${fromPlan} to ${toName} (+91 ${toMobile}) for ${toPlan} (${toRequestedMeals.join(', ')}).`,
-        dedupeKey: `trf-${record.id}`,
-        metadata: {
-          customerName: toName,
+    invalidateCustomersCache();
+
+    // Notify both the new recipient, previous subscriber, and Admin in background
+    after(async () => {
+      await Promise.allSettled([
+        dispatchCustomerNotification({
           customerMobile: toMobile,
-          planName: toPlan,
-          targetScreen: 'customer-plans',
-        },
-      }),
-    ]);
+          customerName: toName,
+          category: 'announcement',
+          title: '🔄 Subscription Transferred to You',
+          message: `${fromName} transferred their ${toPlan} (${toRequestedMeals.join(', ')}) plan to you. Open Meal Scheduler or Delivery Logs to manage your meals.`,
+          actionUrl: '/#calendar-schedule',
+          createdBy: 'admin',
+        }),
+        dispatchCustomerNotification({
+          customerMobile: fromMobile,
+          customerName: fromName,
+          category: 'cancellation',
+          title: '🔄 Subscription Transferred',
+          message: `Your ${fromPlan} subscription has been transferred to ${toName} (+91 ${toMobile}).`,
+          actionUrl: '/#subscription-logs',
+          createdBy: 'admin',
+        }),
+        dispatchAdminNotification({
+          category: 'subscription',
+          priority: 'high',
+          createdBy: transferredBy.toLowerCase().includes('admin') ? 'admin' : 'customer',
+          title: `Subscription Transferred — ${fromName} → ${toName}`,
+          message: `${fromName} (+91 ${fromMobile}) transferred ${fromPlan} to ${toName} (+91 ${toMobile}) for ${toPlan} (${toRequestedMeals.join(', ')}).`,
+          dedupeKey: `trf-${record.id}`,
+          metadata: {
+            customerName: toName,
+            customerMobile: toMobile,
+            planName: toPlan,
+            targetScreen: 'customer-plans',
+          },
+        }),
+      ]);
+    });
 
     return NextResponse.json({
       success: true,
@@ -311,6 +316,7 @@ export async function DELETE(request: Request) {
     target.status = 'reverted';
     target.updatedAt = new Date().toISOString();
     await saveTransfersStore(store);
+    invalidateCustomersCache();
 
     return NextResponse.json({
       success: true,

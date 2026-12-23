@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 import {
   getCurrentIstMonthKey,
   getMonthSalaryDayIso,
@@ -135,28 +135,12 @@ export async function fetchPayrollStoreFromCloud(): Promise<ExecutivePayrollStor
 }
 
 export async function savePayrollStoreToCloud(store: ExecutivePayrollStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save executive payroll store to GitHub Gist:', err);
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+    data: store,
+  });
 }
 
 export async function getSavedPayrollStore(): Promise<ExecutivePayrollStoreData> {

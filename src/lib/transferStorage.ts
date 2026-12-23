@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 import type { SubscriptionTransferRecord } from '@/utils/transferUtils';
 
 export interface TransferStoreData {
@@ -71,27 +71,12 @@ async function fetchFromGist(): Promise<TransferStoreData | null> {
 }
 
 async function saveToGist(store: TransferStoreData): Promise<void> {
-  if (!GIST_ID || !GITHUB_TOKEN) return;
-  try {
-    await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        Accept: 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILE]: {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-  } catch {
-    // ignore
-  }
+  await patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILE,
+    data: store,
+  });
 }
 
 export async function getSavedTransfersStore(): Promise<TransferStoreData> {

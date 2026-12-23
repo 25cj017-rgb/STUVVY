@@ -260,6 +260,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   const [activeNav, _setActiveNav] = useState<ExecutiveNavScreen>('dashboard');
   const [deliveryTab, setDeliveryTab] = useState<ExecutiveDeliveryTab>('all');
+  const [profileSubSection, setProfileSubSection] = useState<'salary' | 'petrol' | 'notifications' | 'support'>('salary');
   const setActiveNav = (nextScreen: ExecutiveNavScreen) => {
     _setActiveNav(nextScreen);
     if (typeof window !== 'undefined') {
@@ -299,8 +300,6 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       }
     } catch {}
   }, [executive.id]);
-  const [profileSubSection, setProfileSubSection] = useState<'salary' | 'petrol' | 'notifications' | 'support'>('salary');
-
   // Attendance regularisation form state (when executive missed check-in / check-out)
   const [showRegulariseForm, setShowRegulariseForm] = useState(false);
   const [regDate, setRegDate] = useState<string>(() => {
@@ -483,8 +482,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     fetchPayroll();
     fetchExecNotifications();
     const pollTimer = setInterval(() => {
-      fetchDashboard(true);
-      fetchExecNotifications();
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchDashboard(true);
+        fetchExecNotifications();
+      }
     }, 12000);
     const handleForegroundRefresh = () => {
       if (typeof document === 'undefined' || document.visibilityState === 'visible') {

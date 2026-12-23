@@ -15,7 +15,7 @@ import {
   normalizeRequestedMeals,
 } from '@/utils/mealScheduleUtils';
 import { computePauseLimitStatus, validatePauseRequestRules } from '@/lib/pauseRules';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 
 export type { MealSession };
 
@@ -255,28 +255,12 @@ export async function fetchPauseStoreFromCloud(): Promise<PauseStoreData | null>
 }
 
 export async function savePauseStoreToCloud(store: PauseStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          'stuvvy_meal_pauses.json': {
-            content: JSON.stringify(store, null, 2),
-          },
-        },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save pause store to GitHub Gist:', err);
-    return false;
-  }
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_meal_pauses.json',
+    data: store,
+  });
 }
 
 export async function getSavedPauseStore(): Promise<PauseStoreData> {

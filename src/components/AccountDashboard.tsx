@@ -376,7 +376,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     const onRefreshEvent = () => loadAndMergeLogs(false);
     window.addEventListener('stuvvy-logs-updated', onRefreshEvent);
     window.addEventListener('storage', onRefreshEvent);
-    const pollTimer = setInterval(() => loadAndMergeLogs(true), 15000);
+    const pollTimer = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        loadAndMergeLogs(true);
+      }
+    }, 15000);
     return () => {
       clearInterval(pollTimer);
       window.removeEventListener('stuvvy-logs-updated', onRefreshEvent);

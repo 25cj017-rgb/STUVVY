@@ -101,7 +101,11 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
 
   useEffect(() => {
     fetchTracking(false);
-    const interval = setInterval(() => fetchTracking(true), 12000);
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchTracking(true);
+      }
+    }, 12000);
     return () => clearInterval(interval);
   }, [cleanMob, customerName]);
 

@@ -637,16 +637,19 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     const friendsCount = counts.get('Referred by Friends')?.count || 0;
     const friendsPct = Math.round((friendsCount / totalRef) * 100);
 
-    // Compute SVG donut arc segments (r=44, circ=2*pi*44)
+    // Compute SVG donut arc segments (r=44, circ=2*pi*44) without mutating outer render vars
     const r = 44;
     const circ = 2 * Math.PI * r;
-    let offset = 0;
-    const segments = list.map((item) => {
-      const segLen = (item.count / totalRef) * circ;
-      const seg = { ...item, segLen, offset };
-      offset += segLen;
-      return seg;
-    });
+    const segments = list.reduce<Array<(typeof list)[number] & { segLen: number; offset: number }>>(
+      (acc, item) => {
+        const prevOffset =
+          acc.length === 0 ? 0 : acc[acc.length - 1].offset + acc[acc.length - 1].segLen;
+        const segLen = (item.count / totalRef) * circ;
+        acc.push({ ...item, segLen, offset: prevOffset });
+        return acc;
+      },
+      []
+    );
 
     return { list, totalRef, friendsCount, friendsPct, segments, circ, r };
   }, [periodPayments, normalizedPayments]);

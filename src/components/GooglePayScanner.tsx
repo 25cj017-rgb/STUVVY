@@ -18,12 +18,14 @@ interface GooglePayScannerProps {
 
 export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
   amount,
-  orderId = `STV-${Date.now().toString().slice(-6)}`,
+  orderId,
   customerName = 'Valued Customer',
   defaultUpiId = '9344795832@okaxis',
   onPaymentSuccess,
   isProcessing = false
 }) => {
+  const [fallbackOrderId] = useState<string>(() => `STV-${Date.now().toString().slice(-6)}`);
+  const effectiveOrderId = orderId || fallbackOrderId;
   const [upiId, setUpiId] = useState<string>(defaultUpiId);
   const [payeeName, setPayeeName] = useState<string>('STUVVY HOME FOODS');
   const [scannerMode, setScannerMode] = useState<'dynamic' | 'custom_image'>('dynamic');
@@ -36,7 +38,7 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // NPCI Standard UPI URI
-  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Stuvvy Order #${orderId}`)}`;
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(`Stuvvy Order #${effectiveOrderId}`)}`;
 
   // Generate crisp QR Code
   useEffect(() => {
