@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
 
 export interface DeliveryLogItem {
   id: string; // e.g. "LOG-2026-11-18-yamuna-9626531680-lunch"
@@ -28,6 +29,9 @@ const TMP_CSV_PATH = path.join(os.tmpdir(), 'stuvvy_delivery_orders.csv');
 
 const GIST_ID = process.env.GITHUB_GIST_ID || 'f4540ccbc3ac842cde8a3083213f6293';
 const GITHUB_TOKEN = process.env.GITHUB_STORAGE_TOKEN || '';
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || '';
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const UPSTASH_LOGS_KEY = 'stuvvy_delivery_logs_v1';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -125,6 +129,89 @@ export function generateSeedLogs(): DeliveryLogItem[] {
   ];
 }
 
+// Fetch logs from Upstash Redis Cloud Store
+export async function fetchLogsFromUpstash(): Promise<DeliveryLogItem[] | null> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return null;
+  try {
+    const res = await fetch(`${UPSTASH_URL}/get/${UPSTASH_LOGS_KEY}`, {
+      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.result) return null;
+    const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLogsToUpstash(logs: DeliveryLogItem[]): Promise<boolean> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return false;
+  try {
+    const res = await fetch(`${UPSTASH_URL}/set/${UPSTASH_LOGS_KEY}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(logs),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function sortLogsByLatest(logs: DeliveryLogItem[]): DeliveryLogItem[] {
+  return [...logs].sort(
+    (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
+  );
+}
+
+export function findLatestDeliveryLogForCustomer(
+  logs: DeliveryLogItem[],
+  query: {
+    date: string;
+    mobile?: string;
+    name?: string;
+    mealSession: 'Breakfast' | 'Lunch' | 'Dinner' | string;
+    deliveryId?: string;
+  }
+): DeliveryLogItem | undefined {
+  const cleanMob = (query.mobile || '').replace(/\D/g, '').slice(-10);
+  const candidates = logs.filter((l) => {
+    if (l.date !== query.date) return false;
+    if (query.deliveryId && l.id === query.deliveryId) return true;
+    const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
+    if (!cleanMob || lMob !== cleanMob) return false;
+    if (l.mealSession !== query.mealSession) return false;
+    if (query.name && !areCustomerNamesMatching(l.customerName, query.name)) return false;
+    return true;
+  });
+  if (candidates.length === 0) return undefined;
+  return sortLogsByLatest(candidates)[0];
+}
+
+export function upsertDeliveryLogRecord(
+  logs: DeliveryLogItem[],
+  record: DeliveryLogItem
+): DeliveryLogItem[] {
+  const normMob = (record.customerMobile || '').replace(/\D/g, '').slice(-10);
+  const filtered = logs.filter((l) => {
+    if (l.id === record.id) return false;
+    const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const sameCustMeal =
+      l.date === record.date &&
+      lMob === normMob &&
+      l.mealSession === record.mealSession &&
+      areCustomerNamesMatching(l.customerName, record.customerName);
+    return !sameCustMeal;
+  });
+  return [record, ...filtered];
+}
+
 // Fetch logs from GitHub Gist Cloud Store
 export async function fetchLogsFromCloud(): Promise<DeliveryLogItem[] | null> {
   if (!GIST_ID) return null;
@@ -184,40 +271,54 @@ export async function saveLogsToCloud(logs: DeliveryLogItem[]): Promise<boolean>
   }
 }
 
-// Read logs with multi-layer persistence (Cloud Gist -> /tmp -> local file -> memory)
+// Read logs with multi-layer persistence (Upstash -> Cloud Gist -> memory -> /tmp -> local file)
 export async function getSavedLogs(): Promise<DeliveryLogItem[]> {
-  // 1. Check cloud gist first so all systems and browsers have the exact same real-time logs
+  // 1. Check Upstash Redis first (strongest immediate read-after-write consistency)
+  const upstashLogs = await fetchLogsFromUpstash();
+  if (upstashLogs && upstashLogs.length > 0) {
+    const sorted = sortLogsByLatest(upstashLogs);
+    globalThis.__stuvvyDeliveryLogs = sorted;
+    try {
+      fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
+    } catch {}
+    return sorted;
+  }
+
+  // 2. Check cloud gist so all systems and browsers share persistent logs
   const cloudLogs = await fetchLogsFromCloud();
   if (cloudLogs && cloudLogs.length > 0) {
-    globalThis.__stuvvyDeliveryLogs = cloudLogs;
+    const sorted = sortLogsByLatest(cloudLogs);
+    globalThis.__stuvvyDeliveryLogs = sorted;
     try {
-      fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(cloudLogs, null, 2), 'utf-8');
+      fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
     } catch {}
-    return cloudLogs;
+    return sorted;
   }
 
-  // 2. In-memory cache
+  // 3. In-memory cache
   if (Array.isArray(globalThis.__stuvvyDeliveryLogs) && globalThis.__stuvvyDeliveryLogs.length > 0) {
-    return globalThis.__stuvvyDeliveryLogs;
+    return sortLogsByLatest(globalThis.__stuvvyDeliveryLogs);
   }
 
-  // 3. Writable /tmp container file
+  // 4. Writable /tmp container file
   try {
     if (fs.existsSync(TMP_LOGS_PATH)) {
       const raw = fs.readFileSync(TMP_LOGS_PATH, 'utf-8');
       const parsed = JSON.parse(raw) as DeliveryLogItem[];
-      globalThis.__stuvvyDeliveryLogs = parsed;
-      return parsed;
+      const sorted = sortLogsByLatest(parsed);
+      globalThis.__stuvvyDeliveryLogs = sorted;
+      return sorted;
     }
   } catch {}
 
-  // 4. Repo fallback seed file
+  // 5. Repo fallback seed file
   try {
     if (fs.existsSync(REPO_LOGS_PATH)) {
       const raw = fs.readFileSync(REPO_LOGS_PATH, 'utf-8');
       const parsed = JSON.parse(raw) as DeliveryLogItem[];
-      globalThis.__stuvvyDeliveryLogs = parsed;
-      return parsed;
+      const sorted = sortLogsByLatest(parsed);
+      globalThis.__stuvvyDeliveryLogs = sorted;
+      return sorted;
     }
   } catch {}
 
@@ -228,26 +329,26 @@ export async function getSavedLogs(): Promise<DeliveryLogItem[]> {
 
 // Save logs across all storage layers
 export async function saveLogs(logs: DeliveryLogItem[]): Promise<boolean> {
-  globalThis.__stuvvyDeliveryLogs = logs;
+  const sorted = sortLogsByLatest(logs);
+  globalThis.__stuvvyDeliveryLogs = sorted;
 
   try {
-    fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(logs, null, 2), 'utf-8');
+    fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
   } catch {}
   try {
     const dir = path.dirname(REPO_LOGS_PATH);
     if (fs.existsSync(dir)) {
-      fs.writeFileSync(REPO_LOGS_PATH, JSON.stringify(logs, null, 2), 'utf-8');
+      fs.writeFileSync(REPO_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
     }
   } catch {}
 
-  syncExcelCsv(logs);
+  syncExcelCsv(sorted);
 
-  // Sync to Cloud Gist so new devices and refreshed browsers immediately see it
-  try {
-    await saveLogsToCloud(logs);
-  } catch (err) {
-    console.warn('Notice: Background Gist sync failed:', err);
-  }
+  // Sync to Upstash Redis & GitHub Gist so Executive & Customer devices immediately reflect Admin updates
+  await Promise.all([
+    saveLogsToUpstash(sorted).catch(() => false),
+    saveLogsToCloud(sorted).catch(() => false),
+  ]);
 
   return true;
 }

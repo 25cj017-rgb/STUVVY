@@ -3,12 +3,16 @@ import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   getSavedLogs,
   saveLogs,
+  findLatestDeliveryLogForCustomer,
+  upsertDeliveryLogRecord,
   DeliveryLogItem,
 } from '@/lib/deliveryStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import { buildDeliveryStatusNotification, dispatchCustomerNotification } from '@/lib/notificationStorage';
-import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
+import { dispatchAdminNotification, dispatchExecutiveNotification } from '@/lib/adminNotificationStorage';
+import { getSavedExecStore, resolveAssignedExecutiveForDelivery } from '@/lib/deliveryExecutiveStorage';
+import { makeCustomerKey } from '@/utils/customerMatching';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -111,14 +115,13 @@ export async function POST(request: Request) {
     const logId = id || `LOG-${logDate}-${cleanNameSlug}-${normMobile}-${String(mealSession).toLowerCase()}`;
 
     const logs = await getSavedLogs();
-    const existingIndex = logs.findIndex(
-      (l) =>
-        l.id === logId ||
-        (l.date === logDate &&
-          (l.customerMobile || '').replace(/\D/g, '').slice(-10) === normMobile &&
-          (!customerName || (l.customerName || '').trim().toUpperCase() === (customerName || '').trim().toUpperCase()) &&
-          l.mealSession === mealSession)
-    );
+    const existingRecord = findLatestDeliveryLogForCustomer(logs, {
+      date: logDate,
+      mobile: normMobile,
+      name: customerName,
+      mealSession,
+      deliveryId: id,
+    });
 
     // Exact real-time in Indian Standard Time (Asia/Kolkata) as guaranteed fallback
     const istNowStr = new Intl.DateTimeFormat('en-IN', {
@@ -135,19 +138,19 @@ export async function POST(request: Request) {
         : undefined;
 
     const updatedRecord: DeliveryLogItem = {
-      id: existingIndex >= 0 ? logs[existingIndex].id : logId,
+      id: existingRecord?.id || logId,
       date: logDate,
-      customerName: customerName || (existingIndex >= 0 ? logs[existingIndex].customerName : 'Subscriber'),
+      customerName: customerName || existingRecord?.customerName || 'Subscriber',
       customerMobile: normMobile,
-      planName: planName || (existingIndex >= 0 ? logs[existingIndex].planName : 'Monthly'),
-      deliveryAddress: deliveryAddress || (existingIndex >= 0 ? logs[existingIndex].deliveryAddress : ''),
-      locality: locality || (existingIndex >= 0 ? logs[existingIndex].locality : ''),
+      planName: planName || existingRecord?.planName || 'Monthly',
+      deliveryAddress: deliveryAddress || existingRecord?.deliveryAddress || '',
+      locality: locality || existingRecord?.locality || '',
       mealSession,
       status,
       deliveredAt: resolvedDeliveredAt,
       recipientNote:
         status === 'delivered'
-          ? (recipientNote || 'Food received in good condition')
+          ? (recipientNote || existingRecord?.recipientNote || 'Food received in good condition')
           : undefined,
       issueReason:
         status === 'not_received'
@@ -159,13 +162,29 @@ export async function POST(request: Request) {
       updatedAt: timestampIso,
     };
 
-    if (existingIndex >= 0) {
-      logs[existingIndex] = updatedRecord;
-    } else {
-      logs.unshift(updatedRecord);
-    }
+    const nextLogs = upsertDeliveryLogRecord(logs, updatedRecord);
+    await saveLogs(nextLogs);
 
-    await saveLogs(logs);
+    if (markedBy === 'admin') {
+      try {
+        const execStore = await getSavedExecStore();
+        const custKey = makeCustomerKey(updatedRecord.customerName, normMobile);
+        const resolved = resolveAssignedExecutiveForDelivery(execStore, custKey, logDate, mealSession);
+        if (resolved.executive) {
+          await dispatchExecutiveNotification({
+            executiveId: resolved.executive.id,
+            category: 'instruction',
+            priority: status === 'not_received' ? 'high' : 'normal',
+            title: `Admin Updated ${mealSession} — ${updatedRecord.customerName}`,
+            message: `Admin marked ${updatedRecord.customerName} (${mealSession} on ${logDate}) as ${status.replace(/_/g, ' ').toUpperCase()}${resolvedDeliveredAt ? ` at ${resolvedDeliveredAt}` : ''}.`,
+            date: logDate,
+            mealSession: mealSession as 'Breakfast' | 'Lunch' | 'Dinner',
+            customerName: updatedRecord.customerName,
+            dedupeKey: `adm-upd-${logDate}-${normMobile}-${mealSession}-${status}-${resolvedDeliveredAt || ''}`,
+          }).catch(() => {});
+        }
+      } catch {}
+    }
 
     const notifInput = buildDeliveryStatusNotification({
       customerMobile: normMobile,

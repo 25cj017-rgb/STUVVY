@@ -40,6 +40,14 @@ import {
 import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
+  shouldPromptForDeliveryTime,
+  getMealTimePresets,
+  getDefaultTime24ForMeal,
+  formatTime24ToDisplay12,
+  formatDisplay12ToTime24,
+  getCurrentIstTimeDisplay,
+} from '../utils/deliveryTimePrompt';
+import {
   getScheduledMealsForDate,
   getPausedMealsForDate,
   getActiveMealsForDate,
@@ -270,6 +278,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Issue modal state
   const [activeIssueLog, setActiveIssueLog] = useState<DeliveryLogItem | null>(null);
   const [issueReasonInput, setIssueReasonInput] = useState('');
+  const [deliveryTimePromptLog, setDeliveryTimePromptLog] = useState<DeliveryLogItem | null>(null);
+  const [deliveryTime24Input, setDeliveryTime24Input] = useState<string>('08:30');
 
   // Success toast
   const [toastMessage, setToastMessage] = useState('');
@@ -531,7 +541,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           mergedById.set(l.id, l);
         }
       }
-      const combinedExisting = Array.from(mergedById.values());
+      const combinedExisting = Array.from(mergedById.values()).sort(
+        (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
+      );
 
       let allPlanSubmissions: any[] = [];
       if (custRes && custRes.ok) {
@@ -989,21 +1001,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const handleUpdateStatus = async (
     log: DeliveryLogItem,
     newStatus: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused',
-    issueText?: string
+    issueText?: string,
+    customDeliveredAt?: string,
+    forceDelivered?: boolean
   ) => {
     try {
-      // Reversible toggle: if operator clicks the status that is already active, toggle back to 'pending'!
+      // Reversible toggle: if operator clicks the status that is already active (without forcing time edit), toggle back to 'pending'!
       const targetStatus: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused' =
-        log.status === newStatus ? 'pending' : newStatus;
+        !forceDelivered && log.status === newStatus ? 'pending' : newStatus;
 
-      // Capture the exact real-time clock from admin's device right at the moment they mark it
-      const realTimeNow = new Intl.DateTimeFormat('en-IN', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }).format(new Date()).toUpperCase();
+      // Capture the exact real-time clock from admin's device in IST
+      const realTimeNow = getCurrentIstTimeDisplay();
 
-      const deliveredAtTime = targetStatus === 'delivered' ? (log.deliveredAt || realTimeNow) : undefined;
+      const deliveredAtTime =
+        targetStatus === 'delivered'
+          ? customDeliveredAt && customDeliveredAt.trim()
+            ? customDeliveredAt.trim()
+            : log.deliveredAt || realTimeNow
+          : undefined;
       const issueReasonText = targetStatus === 'not_received' ? (issueText || 'Customer reported order not received') : undefined;
 
       const payload: Partial<DeliveryLogItem> = {
@@ -2755,10 +2770,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                     <div className="lg:col-span-4 space-y-0.5">
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         {isDelivered && (
-                                          <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 whitespace-nowrap">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setDeliveryTimePromptLog(log);
+                                              setDeliveryTime24Input(
+                                                formatDisplay12ToTime24(log.deliveredAt) ||
+                                                  getDefaultTime24ForMeal(log.mealSession)
+                                              );
+                                            }}
+                                            title="Click to update or correct delivery time"
+                                            className="text-[10px] font-black uppercase bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+                                          >
                                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                            <span>Delivered ({log.deliveredAt || 'Confirmed'})</span>
-                                          </span>
+                                            <span>Delivered ({log.deliveredAt || 'Confirmed'}) • Edit</span>
+                                          </button>
                                         )}
                                         {isOutForDelivery && (
                                           <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full border border-[#C9E7D2] inline-flex items-center gap-1 whitespace-nowrap">
@@ -2797,7 +2823,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                     <div className="lg:col-span-6 flex items-center lg:justify-end gap-1 flex-wrap lg:flex-nowrap">
                                       <button
                                         type="button"
-                                        onClick={() => handleUpdateStatus(log, 'delivered')}
+                                        onClick={() => {
+                                          if (!isDelivered && shouldPromptForDeliveryTime(log.mealSession, selectedDate)) {
+                                            setDeliveryTimePromptLog(log);
+                                            setDeliveryTime24Input(getDefaultTime24ForMeal(log.mealSession));
+                                            return;
+                                          }
+                                          handleUpdateStatus(log, 'delivered');
+                                        }}
                                         title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
                                         className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
                                           ? 'bg-emerald-600 text-white ring-1 ring-emerald-300'
@@ -2876,6 +2909,119 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               )}
             </div>
           </>
+        )}
+
+        {/* ========================================================================= */}
+        {/* 4B. CROSSED-TIMELINE / EDIT DELIVERY TIME PROMPT MODAL                    */}
+        {/* ========================================================================= */}
+        {deliveryTimePromptLog && (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black font-heading text-zinc-950">
+                      Confirm Actual Delivery Time
+                    </h3>
+                    <p className="text-xs text-zinc-500 font-medium">
+                      <strong className="text-zinc-900">{deliveryTimePromptLog.customerName}</strong> • {deliveryTimePromptLog.mealSession}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDeliveryTimePromptLog(null)}
+                  className="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 flex items-center justify-center font-bold cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {shouldPromptForDeliveryTime(deliveryTimePromptLog.mealSession, selectedDate) && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                  {deliveryTimePromptLog.mealSession} timeline crossed 2:00 PM IST. Please select the actual time this meal was delivered so Customer &amp; Executive logs stay accurate.
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600">
+                  Quick {deliveryTimePromptLog.mealSession} Presets
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {getMealTimePresets(deliveryTimePromptLog.mealSession).map((preset) => {
+                    const p24 = formatDisplay12ToTime24(preset);
+                    const isSelected = p24 === deliveryTime24Input;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => p24 && setDeliveryTime24Input(p24)}
+                        className={`text-[11px] px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                            : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:bg-zinc-100'
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nowDisplay = getCurrentIstTimeDisplay();
+                      const now24 = formatDisplay12ToTime24(nowDisplay);
+                      if (now24) setDeliveryTime24Input(now24);
+                    }}
+                    className="text-[11px] px-2.5 py-1.5 rounded-lg font-bold border bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100 cursor-pointer"
+                  >
+                    Now ({getCurrentIstTimeDisplay()})
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600">
+                  Or Pick Exact Time
+                </label>
+                <input
+                  type="time"
+                  value={deliveryTime24Input}
+                  onChange={(e) => setDeliveryTime24Input(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#183B2B]"
+                />
+                <div className="text-[11px] font-semibold text-emerald-700">
+                  Will be saved as: <strong>{formatTime24ToDisplay12(deliveryTime24Input) || getCurrentIstTimeDisplay()}</strong>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDeliveryTimePromptLog(null)}
+                  className="flex-1 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-xl font-bold text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = deliveryTimePromptLog;
+                    const formattedTime =
+                      formatTime24ToDisplay12(deliveryTime24Input) || getCurrentIstTimeDisplay();
+                    setDeliveryTimePromptLog(null);
+                    handleUpdateStatus(target, 'delivered', undefined, formattedTime, true);
+                  }}
+                  className="flex-1 py-2.5 bg-[#183B2B] hover:bg-[#1F4E39] text-white rounded-xl font-black text-xs cursor-pointer shadow-md"
+                >
+                  Save Delivered Time
+                </button>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ========================================================================= */}

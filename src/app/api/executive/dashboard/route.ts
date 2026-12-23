@@ -8,7 +8,13 @@ import {
   DeliveryExecutiveAccount,
 } from '@/lib/deliveryExecutiveStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
-import { getSavedLogs, saveLogs, DeliveryLogItem } from '@/lib/deliveryStorage';
+import {
+  getSavedLogs,
+  saveLogs,
+  findLatestDeliveryLogForCustomer,
+  upsertDeliveryLogRecord,
+  DeliveryLogItem,
+} from '@/lib/deliveryStorage';
 import { getSavedPauseStore } from '@/lib/pauseStorage';
 import {
   getSavedAttendanceStore,
@@ -239,12 +245,14 @@ async function buildDeliveriesForExecutive(
       if (seenKeys.has(uniqueMealKey)) continue;
       seenKeys.add(uniqueMealKey);
 
-      const matchedLog = logsForDate.find(
-        (l) =>
-          (l.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob &&
-          areCustomerNamesMatching(l.customerName, c.name) &&
-          l.mealSession === mealSession
-      );
+      const cardId = `LOG-${dateStr}-${cleanNameSlug}-${cleanMob}-${mealSession.toLowerCase()}-${cleanPlanSlug}`;
+      const matchedLog = findLatestDeliveryLogForCustomer(logsForDate, {
+        date: dateStr,
+        mobile: cleanMob,
+        name: c.name,
+        mealSession,
+        deliveryId: cardId,
+      });
 
       const isThisMealPaused =
         isMealPausedOnDate(pauseState, dateStr, mealSession, c.requestedMeals) ||
@@ -440,6 +448,8 @@ export async function POST(request: Request) {
       const mealSession = body.mealSession as 'Breakfast' | 'Lunch' | 'Dinner';
       const status = body.status as 'out_for_delivery' | 'delivered' | 'pending';
       const items = Array.isArray(body.items) ? body.items : [];
+      const customDeliveredAt =
+        body.deliveredAt && String(body.deliveredAt).trim() ? String(body.deliveredAt).trim() : '';
 
       if (!['Breakfast', 'Lunch', 'Dinner'].includes(mealSession)) {
         return NextResponse.json({ success: false, error: 'Valid mealSession is required' }, { status: 400 });
@@ -465,8 +475,10 @@ export async function POST(request: Request) {
       })
         .format(new Date())
         .toUpperCase();
+      const effectiveDeliveredAt = customDeliveredAt || istNowStr;
       const nowIso = new Date().toISOString();
 
+      let currentLogs = [...logs];
       let updatedCount = 0;
       const updatedCustomerNames: string[] = [];
       const notificationsToSend: DispatchNotificationInput[] = [];
@@ -488,17 +500,16 @@ export async function POST(request: Request) {
         if (activeCancel) continue;
 
         const cleanMob = assignedCard.customerMobile;
-        const existingIndex = logs.findIndex(
-          (l) =>
-            l.id === assignedCard.id ||
-            (l.date === dateStr &&
-              (l.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob &&
-              areCustomerNamesMatching(l.customerName, assignedCard.customerName) &&
-              l.mealSession === mealSession)
-        );
+        const existingRec = findLatestDeliveryLogForCustomer(currentLogs, {
+          date: dateStr,
+          mobile: cleanMob,
+          name: assignedCard.customerName,
+          mealSession,
+          deliveryId: assignedCard.id,
+        });
 
         const updatedLog: DeliveryLogItem = {
-          id: existingIndex >= 0 ? logs[existingIndex].id : assignedCard.id,
+          id: existingRec?.id || assignedCard.id,
           date: dateStr,
           customerName: assignedCard.customerName,
           customerMobile: cleanMob,
@@ -507,7 +518,7 @@ export async function POST(request: Request) {
           locality: assignedCard.area,
           mealSession,
           status,
-          deliveredAt: status === 'delivered' ? istNowStr : undefined,
+          deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
           recipientNote:
             status === 'delivered'
               ? `Food handed over (By ${auth.exec.name})`
@@ -516,11 +527,7 @@ export async function POST(request: Request) {
           updatedAt: nowIso,
         };
 
-        if (existingIndex >= 0) {
-          logs[existingIndex] = updatedLog;
-        } else {
-          logs.unshift(updatedLog);
-        }
+        currentLogs = upsertDeliveryLogRecord(currentLogs, updatedLog);
         updatedCount++;
         updatedCustomerNames.push(assignedCard.customerName);
 
@@ -532,7 +539,7 @@ export async function POST(request: Request) {
           date: dateStr,
           actorName: auth.exec.name,
           createdBy: 'driver',
-          deliveredAt: status === 'delivered' ? istNowStr : undefined,
+          deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
         });
         if (notifInput) notificationsToSend.push(notifInput);
       }
@@ -544,7 +551,7 @@ export async function POST(request: Request) {
         );
       }
 
-      await saveLogs(logs);
+      await saveLogs(currentLogs);
       if (notificationsToSend.length > 0) {
         await dispatchBulkCustomerNotifications(notificationsToSend).catch(() => {});
       }
@@ -559,7 +566,7 @@ export async function POST(request: Request) {
     }
 
     // Option 2: Executive updating delivery status (strictly verified against their assigned deliveries)
-    const { customerKey, mealSession, status, issueReason, recipientNote, deliveryId } = body;
+    const { customerKey, mealSession, status, issueReason, recipientNote, deliveryId, deliveredAt } = body;
     if (!customerKey || !mealSession || !status) {
       return NextResponse.json(
         { success: false, error: 'customerKey, mealSession, and status are required' },
@@ -607,14 +614,13 @@ export async function POST(request: Request) {
 
     const logs = await getSavedLogs();
     const cleanMob = assignedCard.customerMobile;
-    const existingIndex = logs.findIndex(
-      (l) =>
-        l.id === assignedCard.id ||
-        (l.date === dateStr &&
-          (l.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob &&
-          areCustomerNamesMatching(l.customerName, assignedCard.customerName) &&
-          l.mealSession === mealSession)
-    );
+    const existingRec = findLatestDeliveryLogForCustomer(logs, {
+      date: dateStr,
+      mobile: cleanMob,
+      name: assignedCard.customerName,
+      mealSession,
+      deliveryId: assignedCard.id,
+    });
 
     const istNowStr = new Intl.DateTimeFormat('en-IN', {
       hour: 'numeric',
@@ -625,8 +631,15 @@ export async function POST(request: Request) {
       .format(new Date())
       .toUpperCase();
 
+    const effectiveDeliveredAt =
+      status === 'delivered'
+        ? deliveredAt && String(deliveredAt).trim()
+          ? String(deliveredAt).trim()
+          : istNowStr
+        : undefined;
+
     const updatedLog: DeliveryLogItem = {
-      id: existingIndex >= 0 ? logs[existingIndex].id : assignedCard.id,
+      id: existingRec?.id || assignedCard.id,
       date: dateStr,
       customerName: assignedCard.customerName,
       customerMobile: cleanMob,
@@ -635,7 +648,7 @@ export async function POST(request: Request) {
       locality: assignedCard.area,
       mealSession,
       status,
-      deliveredAt: status === 'delivered' ? istNowStr : undefined,
+      deliveredAt: effectiveDeliveredAt,
       recipientNote:
         status === 'delivered'
           ? `${recipientNote || 'Food handed over'} (By ${auth.exec.name})`
@@ -648,13 +661,8 @@ export async function POST(request: Request) {
       updatedAt: new Date().toISOString(),
     };
 
-    if (existingIndex >= 0) {
-      logs[existingIndex] = updatedLog;
-    } else {
-      logs.unshift(updatedLog);
-    }
-
-    await saveLogs(logs);
+    const nextLogs = upsertDeliveryLogRecord(logs, updatedLog);
+    await saveLogs(nextLogs);
 
     const singleNotif = buildDeliveryStatusNotification({
       customerMobile: cleanMob,
@@ -664,7 +672,7 @@ export async function POST(request: Request) {
       date: dateStr,
       actorName: auth.exec.name,
       createdBy: 'driver',
-      deliveredAt: status === 'delivered' ? istNowStr : undefined,
+      deliveredAt: effectiveDeliveredAt,
       issueReason,
     });
     if (singleNotif) {
@@ -682,8 +690,8 @@ export async function POST(request: Request) {
         message:
           status === 'not_received'
             ? `${auth.exec.name} marked ${assignedCard.customerName} (${mealSession}) NOT DELIVERED on ${dateStr}. Reason: ${issueReason || 'Customer unavailable'}.`
-            : `${auth.exec.name} completed ${mealSession} delivery for ${assignedCard.customerName} at ${istNowStr}.`,
-        dedupeKey: `exec-del-${dateStr}-${cleanMob}-${mealSession}-${status}`,
+            : `${auth.exec.name} completed ${mealSession} delivery for ${assignedCard.customerName} at ${effectiveDeliveredAt || istNowStr}.`,
+        dedupeKey: `exec-del-${dateStr}-${cleanMob}-${mealSession}-${status}-${effectiveDeliveredAt || ''}`,
         metadata: {
           customerName: assignedCard.customerName,
           customerMobile: cleanMob,

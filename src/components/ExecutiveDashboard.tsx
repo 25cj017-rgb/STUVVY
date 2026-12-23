@@ -49,6 +49,14 @@ import { isSundayDate } from '@/utils/mealScheduleUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
+import {
+  shouldPromptForDeliveryTime,
+  getMealTimePresets,
+  getDefaultTime24ForMeal,
+  formatTime24ToDisplay12,
+  formatDisplay12ToTime24,
+  getCurrentIstTimeDisplay,
+} from '@/utils/deliveryTimePrompt';
 
 export interface AuthenticatedExecutive {
   id: string;
@@ -265,6 +273,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [issueReason, setIssueReason] = useState('');
   const [deliveredRemarkCard, setDeliveredRemarkCard] = useState<ExecutiveDeliveryCardItem | null>(null);
   const [deliveredRemarkText, setDeliveredRemarkText] = useState('');
+  const [deliveredTime24, setDeliveredTime24] = useState<string>('');
+  const [showBulkTimeModal, setShowBulkTimeModal] = useState<boolean>(false);
+  const [bulkTime24, setBulkTime24] = useState<string>('13:15');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Batch multi-select & filters
@@ -312,9 +323,11 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     setTimeout(() => setToastMsg(''), 3400);
   };
 
-  const fetchDashboard = async () => {
+  const fetchDashboard = async (silent = false) => {
     try {
-      const res = await fetch(`/api/executive/dashboard?date=${selectedDate}`, { cache: 'no-store' });
+      const res = await fetch(`/api/executive/dashboard?date=${selectedDate}&t=${Date.now()}`, {
+        cache: 'no-store',
+      });
       if (res.status === 401 || res.status === 403) {
         onSessionExpired?.();
         return;
@@ -337,7 +350,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         setAttendance(data.attendance || null);
       }
     } catch (err) {
-      console.warn('Error loading executive dashboard:', err);
+      if (!silent) console.warn('Error loading executive dashboard:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -393,15 +406,30 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    fetchDashboard();
+    fetchDashboard(false);
   }, [selectedDate]);
 
   useEffect(() => {
     fetchPayroll();
     fetchExecNotifications();
-    const timer = setInterval(fetchExecNotifications, 15000);
-    return () => clearInterval(timer);
-  }, [executive.id]);
+    const pollTimer = setInterval(() => {
+      fetchDashboard(true);
+      fetchExecNotifications();
+    }, 12000);
+    const handleForegroundRefresh = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        fetchDashboard(true);
+        fetchExecNotifications();
+      }
+    };
+    window.addEventListener('focus', handleForegroundRefresh);
+    document.addEventListener('visibilitychange', handleForegroundRefresh);
+    return () => {
+      clearInterval(pollTimer);
+      window.removeEventListener('focus', handleForegroundRefresh);
+      document.removeEventListener('visibilitychange', handleForegroundRefresh);
+    };
+  }, [executive.id, selectedDate]);
 
   // GPS Logic
   const sendLocationPing = async (lat: number, lng: number, accuracy?: number, speed?: number | null) => {
@@ -657,11 +685,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     card: ExecutiveDeliveryCardItem,
     nextStatus: 'out_for_delivery' | 'delivered' | 'not_received' | 'pending',
     reasonText?: string,
-    remarkNote?: string
+    remarkNote?: string,
+    customDeliveredAt?: string,
+    forceDelivered?: boolean
   ) => {
     try {
       setUpdatingId(card.id);
-      const targetStatus = card.status === nextStatus ? 'pending' : nextStatus;
+      const targetStatus = !forceDelivered && card.status === nextStatus ? 'pending' : nextStatus;
       const res = await fetch('/api/executive/dashboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -674,6 +704,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           status: targetStatus,
           issueReason: reasonText,
           recipientNote: remarkNote,
+          deliveredAt: targetStatus === 'delivered' ? customDeliveredAt : undefined,
         }),
       });
       if (res.status === 401 || res.status === 403) {
@@ -683,7 +714,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       const data = await res.json();
       if (data.success) {
         showToast(data.message || 'Delivery status updated!');
-        await fetchDashboard();
+        await fetchDashboard(true);
       } else {
         showToast(data.error || 'Could not update delivery');
       }
@@ -694,10 +725,26 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
   };
 
-  const handleBulkStatusUpdate = async (nextStatus: 'out_for_delivery' | 'delivered') => {
+  const handleBulkStatusUpdate = async (
+    nextStatus: 'out_for_delivery' | 'delivered',
+    customDeliveredAt?: string
+  ) => {
     const targets = visibleDeliveriesForNav.filter((d) => selectedIds.includes(d.id) && !d.isPaused);
     if (targets.length === 0) {
       showToast('Select at least one customer checkbox first.');
+      return;
+    }
+
+    // If bulk-marking Breakfast or Lunch Delivered after 2:00 PM IST without a chosen time yet, prompt first
+    if (
+      nextStatus === 'delivered' &&
+      !customDeliveredAt &&
+      targets.some((t) => shouldPromptForDeliveryTime(t.mealSession, selectedDate))
+    ) {
+      const firstPromptMeal =
+        targets.find((t) => shouldPromptForDeliveryTime(t.mealSession, selectedDate))?.mealSession || 'Lunch';
+      setBulkTime24(getDefaultTime24ForMeal(firstPromptMeal));
+      setShowBulkTimeModal(true);
       return;
     }
 
@@ -720,6 +767,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             date: selectedDate,
             mealSession,
             status: nextStatus,
+            deliveredAt: nextStatus === 'delivered' ? customDeliveredAt : undefined,
             items: items.map((t) => ({ deliveryId: t.id, customerKey: t.customerKey })),
           }),
         });
@@ -730,7 +778,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       }
       showToast(`Updated ${targets.length} selected deliver${targets.length === 1 ? 'y' : 'ies'}!`);
       setSelectedIds([]);
-      await fetchDashboard();
+      await fetchDashboard(true);
     } catch (err: any) {
       showToast(err.message || 'Could not apply batch update');
     } finally {
@@ -1057,6 +1105,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               } else {
                 setDeliveredRemarkCard(card);
                 setDeliveredRemarkText('');
+                setDeliveredTime24(
+                  shouldPromptForDeliveryTime(card.mealSession, selectedDate)
+                    ? getDefaultTime24ForMeal(card.mealSession)
+                    : formatDisplay12ToTime24(getCurrentIstTimeDisplay()) ||
+                      getDefaultTime24ForMeal(card.mealSession)
+                );
               }
             }}
             className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
@@ -1068,6 +1122,24 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>{isDelivered ? 'Delivered ✓' : 'Mark as Delivered'}</span>
           </button>
+
+          {isDelivered && (
+            <button
+              type="button"
+              disabled={updatingId === card.id}
+              onClick={() => {
+                setDeliveredRemarkCard(card);
+                setDeliveredRemarkText('');
+                setDeliveredTime24(
+                  formatDisplay12ToTime24(card.deliveredAt) ||
+                    getDefaultTime24ForMeal(card.mealSession)
+                );
+              }}
+              className="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 cursor-pointer disabled:opacity-50"
+            >
+              Edit Time
+            </button>
+          )}
 
           <button
             type="button"
@@ -1918,14 +1990,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         )}
       </StuvvySidebarShell>
 
-      {/* MARK DELIVERED REMARKS MODAL */}
+      {/* MARK DELIVERED REMARKS & TIME MODAL */}
       {deliveredRemarkCard && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black font-heading text-zinc-950">
-                Complete Delivery — {deliveredRemarkCard.customerName}
-              </h3>
+              <div>
+                <h3 className="text-base font-black font-heading text-zinc-950">
+                  Complete Delivery — {deliveredRemarkCard.customerName}
+                </h3>
+                <p className="text-[11px] font-bold text-zinc-500">{deliveredRemarkCard.mealSession} Session</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setDeliveredRemarkCard(null)}
@@ -1934,6 +2009,58 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            {shouldPromptForDeliveryTime(deliveredRemarkCard.mealSession, selectedDate) && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                {deliveredRemarkCard.mealSession} timeline crossed 2:00 PM IST. Confirm the actual time this meal was delivered.
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-zinc-600">
+                Actual Delivery Time
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {getMealTimePresets(deliveredRemarkCard.mealSession).map((preset) => {
+                  const p24 = formatDisplay12ToTime24(preset);
+                  const isSel = p24 === deliveredTime24;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => p24 && setDeliveredTime24(p24)}
+                      className={`text-[11px] px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                        isSel
+                          ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                          : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const n24 = formatDisplay12ToTime24(getCurrentIstTimeDisplay());
+                    if (n24) setDeliveredTime24(n24);
+                  }}
+                  className="text-[11px] px-2.5 py-1 rounded-lg font-bold border bg-blue-50 text-blue-800 border-blue-200 cursor-pointer"
+                >
+                  Now ({getCurrentIstTimeDisplay()})
+                </button>
+              </div>
+              <input
+                type="time"
+                value={deliveredTime24}
+                onChange={(e) => setDeliveredTime24(e.target.value)}
+                className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#134E26]"
+              />
+              <div className="text-[11px] font-semibold text-emerald-700">
+                Saved delivery time: <strong>{formatTime24ToDisplay12(deliveredTime24) || getCurrentIstTimeDisplay()}</strong>
+              </div>
+            </div>
+
             <input
               type="text"
               value={deliveredRemarkText}
@@ -1954,17 +2081,72 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 onClick={async () => {
                   const target = deliveredRemarkCard;
                   const remark = deliveredRemarkText.trim();
+                  const chosenTime = formatTime24ToDisplay12(deliveredTime24) || getCurrentIstTimeDisplay();
                   setDeliveredRemarkCard(null);
                   await handleUpdateDeliveryStatus(
                     target,
                     'delivered',
                     undefined,
-                    remark || 'Food handed over'
+                    remark || 'Food handed over',
+                    chosenTime,
+                    true
                   );
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer"
               >
                 Confirm Delivered
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BULK DELIVERED TIME MODAL (AFTER 2 PM IST FOR BREAKFAST/LUNCH) */}
+      {showBulkTimeModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-black font-heading text-zinc-950">
+                Confirm Batch Delivery Time ({selectedIds.length} Orders)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowBulkTimeModal(false)}
+                className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+              Breakfast/Lunch timeline crossed 2:00 PM IST. Select the delivery time for the selected orders:
+            </div>
+            <input
+              type="time"
+              value={bulkTime24}
+              onChange={(e) => setBulkTime24(e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#134E26]"
+            />
+            <div className="text-[11px] font-semibold text-emerald-700">
+              Saved delivery time: <strong>{formatTime24ToDisplay12(bulkTime24) || getCurrentIstTimeDisplay()}</strong>
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowBulkTimeModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const chosen = formatTime24ToDisplay12(bulkTime24) || getCurrentIstTimeDisplay();
+                  setShowBulkTimeModal(false);
+                  await handleBulkStatusUpdate('delivered', chosen);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-700 text-white cursor-pointer"
+              >
+                Save &amp; Mark Delivered
               </button>
             </div>
           </div>
