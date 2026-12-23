@@ -215,7 +215,12 @@ export default function Home() {
                   ? parseInt(matched.paymentAmount.replace(/\D/g, ''), 10) || undefined
                   : undefined;
 
-                if (matched.plan) {
+                const isCheckoutIntent =
+                  typeof window !== 'undefined' &&
+                  (new URLSearchParams(window.location.search).has('checkoutPlan') ||
+                    window.location.hash === '#checkout');
+
+                if (matched.plan && !isCheckoutIntent) {
                   const normPlan = matched.plan.toLowerCase().trim();
                   const p =
                     normPlan.includes('protein') || normPlan.includes('bowl')
@@ -368,9 +373,27 @@ export default function Home() {
       }
     };
 
+    const handleSelectCheckoutPlanEvent = (ev: Event) => {
+      const planId = (ev as CustomEvent<{ planId?: string }>).detail?.planId;
+      if (!planId) return;
+      const targetPlan =
+        planId === '3plus1'
+          ? PLAN_3_PLUS_1
+          : SUBSCRIPTION_PLANS.find((p) => p.id === planId) || SUBSCRIPTION_PLANS[1];
+      setSelectedPlan(targetPlan);
+      setSelectedDays(targetPlan.defaultDays || 7);
+      setCalculatedPrice(targetPlan.price);
+      setCheckoutMode('subscription');
+      _setActiveTab('checkout');
+      try {
+        sessionStorage.setItem('stuvvy_tab', 'checkout');
+      } catch {}
+    };
+
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('stuvvy-navigate', handleCustomNavigate);
+    window.addEventListener('stuvvy-checkout-plan', handleSelectCheckoutPlanEvent);
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', handleSwMessage);
     }
@@ -378,6 +401,7 @@ export default function Home() {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('hashchange', syncFromHash);
       window.removeEventListener('stuvvy-navigate', handleCustomNavigate);
+      window.removeEventListener('stuvvy-checkout-plan', handleSelectCheckoutPlanEvent);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.removeEventListener('message', handleSwMessage);
       }
@@ -1002,8 +1026,9 @@ export default function Home() {
                         planDurationDays: is3Plus1 ? 120 : (selectedPlan.defaultDays || 7),
                         hasInsulatedLunchBox: orderMeta?.insulatedLunchBox ?? prev.hasInsulatedLunchBox,
                         lunchBoxDeposit: orderMeta?.depositAmount ?? prev.lunchBoxDeposit,
+                        requestedMeals: (orderMeta?.selectedMeals as any) ?? prev.requestedMeals,
                         paymentAmount: orderMeta?.totalPaid ? String(orderMeta.totalPaid) : (calculatedPrice ? String(calculatedPrice) : prev.paymentAmount),
-                        paymentStatus: 'PAID',
+                        paymentStatus: 'VERIFICATION_PENDING',
                       };
                       try {
                         localStorage.setItem('stuvvy_user', JSON.stringify(updated));

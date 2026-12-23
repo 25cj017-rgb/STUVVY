@@ -105,6 +105,9 @@ export const LoginOverlay: React.FC = () => {
     setTimeout(() => {
       closeLogin();
       if (action.type === 'subscribe') {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('stuvvy-checkout-plan', { detail: { planId: action.planId } }));
+        }
         router.push(`/?checkoutPlan=${encodeURIComponent(action.planId)}#checkout`);
         setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
       } else if (action.type === 'unlock-menu') {

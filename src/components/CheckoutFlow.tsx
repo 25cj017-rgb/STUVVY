@@ -51,11 +51,33 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   onCompleteCheckout,
   onSwitchPlan
 }) => {
+  const todayIstStr = React.useMemo(() => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === 'year')?.value;
+    const m = parts.find((p) => p.type === 'month')?.value;
+    const d = parts.find((p) => p.type === 'day')?.value;
+    return `${y}-${m}-${d}`;
+  }, []);
+
+  const [checkoutStartDate, setCheckoutStartDate] = useState<string>(() => {
+    if (user?.startDate && /^\d{4}-\d{2}-\d{2}$/.test(user.startDate) && user.startDate >= todayIstStr) {
+      return user.startDate;
+    }
+    return todayIstStr;
+  });
+
   const [currentMode, setCurrentMode] = useState<'subscription' | 'cart'>(checkoutMode);
   const [currentPlan, setCurrentPlan] = useState<PlanOption>(plan);
   const [totalRangeDays, setTotalRangeDays] = useState<number>(selectedDays);
-  const [calendarDays, setCalendarDays] = useState<CalendarDay[]>(() => generateUpcomingDays(selectedDays, user?.startDate));
+  const [calendarDays, setCalendarDays] = useState<CalendarDay[]>(() => generateUpcomingDays(selectedDays, checkoutStartDate));
   const [activeFoodDays, setActiveFoodDays] = useState<number>(selectedDays);
+  const [formError, setFormError] = useState<string>('');
+  const [modalError, setModalError] = useState<string>('');
 
   // Synchronize when parent navigation changes modes or plans
   React.useEffect(() => {
@@ -68,10 +90,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   React.useEffect(() => {
     setTotalRangeDays(selectedDays);
-    const newGen = generateUpcomingDays(selectedDays, user?.startDate);
+    const newGen = generateUpcomingDays(selectedDays, checkoutStartDate);
     setCalendarDays(newGen);
     setActiveFoodDays(newGen.filter(d => d.isDelivery).length);
-  }, [selectedDays, user?.startDate]);
+  }, [selectedDays, checkoutStartDate]);
 
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [mobileNumber, setMobileNumber] = useState(user?.mobileNumber || '');
@@ -184,7 +206,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const handleIncrementDays = () => {
     const newCount = totalRangeDays + 1;
     setTotalRangeDays(newCount);
-    const newGen = generateUpcomingDays(newCount, user?.startDate);
+    const newGen = generateUpcomingDays(newCount, checkoutStartDate);
     setCalendarDays(newGen);
     setActiveFoodDays(newGen.filter(d => d.isDelivery).length);
   };
@@ -192,7 +214,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const handleDecrementDays = () => {
     const newCount = Math.max(1, totalRangeDays - 1);
     setTotalRangeDays(newCount);
-    const newGen = generateUpcomingDays(newCount, user?.startDate);
+    const newGen = generateUpcomingDays(newCount, checkoutStartDate);
     setCalendarDays(newGen);
     setActiveFoodDays(newGen.filter(d => d.isDelivery).length);
   };
@@ -201,7 +223,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     const weekly = SUBSCRIPTION_PLANS.find(p => p.id === 'weekly') || SUBSCRIPTION_PLANS[1];
     setCurrentPlan(weekly);
     setTotalRangeDays(7);
-    const newGen = generateUpcomingDays(7, user?.startDate);
+    const newGen = generateUpcomingDays(7, checkoutStartDate);
     setCalendarDays(newGen);
     setActiveFoodDays(7);
     if (onSwitchPlan) {
@@ -230,61 +252,136 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       explicitDays ??
       (preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : Math.max(1, customMonthsCount * 30));
     setTotalRangeDays(days);
-    const newGen = generateUpcomingDays(days, user?.startDate);
+    const newGen = generateUpcomingDays(days, checkoutStartDate);
     setCalendarDays(newGen);
     setActiveFoodDays(newGen.filter((d) => d.isDelivery).length);
   };
 
-  const handleSubmitPayment = (e: React.FormEvent) => {
+  const validateCheckoutDetails = (): boolean => {
+    const cleanName = fullName.trim();
+    const cleanMob = mobileNumber.replace(/\D/g, '').slice(-10);
+    const cleanAddr = address.trim();
+
+    if (currentMode === 'cart' && cart.length === 0) {
+      setFormError('Your meal tray is empty. Please add at least one meal item before checkout.');
+      return false;
+    }
+    if (finalPayableTotal <= 0) {
+      setFormError('Order total must be greater than ₹0.');
+      return false;
+    }
+    if (cleanName.length < 2) {
+      setFormError('Please enter your Full Name.');
+      document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    if (!/^[6-9]\d{9}$/.test(cleanMob)) {
+      setFormError('Please enter a valid 10-digit Indian Mobile Number.');
+      document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    if (cleanAddr.length < 8) {
+      setFormError('Please enter your complete Delivery Address (house/flat, street, area).');
+      document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    setFormError('');
+    return true;
+  };
+
+  const submitRegistrationToBackend = async (
+    actionType: 'submit_registration' | 'report_payment_status',
+    paymentState: 'payment_pending' | 'payment_verification_pending' | 'payment_failed',
+    receiptNote?: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const cleanMob = mobileNumber.replace(/\D/g, '').slice(-10);
+    try {
+      const res = await fetch('/api/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: actionType,
+          customerName: fullName.trim(),
+          customerMobile: cleanMob,
+          address: address.trim(),
+          locality: user?.locality || '',
+          email: email.trim(),
+          planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
+          requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+          startDate: checkoutStartDate,
+          paymentAmount: String(finalPayableTotal),
+          hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
+          lunchBoxDeposit: depositAmount,
+          paymentState,
+          paymentReference: orderId,
+          ...(receiptNote ? { receiptNote } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        return { ok: false, error: data?.error || 'Could not save registration details.' };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error communicating with server. Please retry.' };
+    }
+  };
+
+  const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateCheckoutDetails()) return;
+    setModalError('');
+
     // Intercept: If customer is opting for Weekly/Monthly plan without selecting the deposit, show confirmation popup
     if (isEligibleForDeposit && !includeLunchBoxDeposit && !hasConfirmedSkipDeposit) {
       setShowSkipDepositModal(true);
       return;
     }
+
     setShowAdminPaymentNotify(true);
     // Record registration & pending payment in backend + trigger Admin Notification (never counts as active kitchen subscription yet)
-    fetch('/api/registrations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'submit_registration',
-        customerName: fullName,
-        customerMobile: mobileNumber,
-        address,
-        locality: user?.locality || '',
-        email,
-        planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
-        requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
-        startDate: user?.startDate || new Date().toISOString().split('T')[0],
-        paymentAmount: String(finalPayableTotal),
-        hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
-        lunchBoxDeposit: depositAmount,
-        paymentState: 'payment_pending',
-        paymentReference: orderId,
-      }),
-    }).catch(() => { });
+    const saved = await submitRegistrationToBackend('submit_registration', 'payment_pending');
+    if (!saved.ok) {
+      setModalError(saved.error || 'Could not log registration on server. You can still message Admin directly.');
+    }
   };
 
-  const handleFinalizeWithAdmin = () => {
+  const handleFinalizeWithAdmin = async () => {
+    if (!validateCheckoutDetails()) return;
     setIsProcessing(true);
-    setTimeout(() => {
+    setModalError('');
+
+    const saved = await submitRegistrationToBackend(
+      'report_payment_status',
+      'payment_verification_pending',
+      'Customer clicked Confirm Payment & Unlock Menu'
+    );
+
+    if (!saved.ok) {
       setIsProcessing(false);
-      setIsSuccess(true);
-      setShowAdminPaymentNotify(false);
-      setTimeout(() => {
-        onCompleteCheckout(
-          currentMode === 'subscription' ? calendarDays : undefined,
-          {
-            insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
-            depositAmount: depositAmount,
-            totalPaid: finalPayableTotal,
-            selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
-            subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
-          }
-        );
-      }, 1000);
-    }, 700);
+      setPaymentStatusState('pending');
+      setModalError(saved.error || 'Could not submit payment confirmation. Please retry.');
+      return;
+    }
+
+    setPaymentStatusState('paid');
+    setPaymentStatusMsg('');
+    setIsProcessing(false);
+    setIsSuccess(true);
+    setShowAdminPaymentNotify(false);
+
+    setTimeout(() => {
+      onCompleteCheckout(
+        currentMode === 'subscription' ? calendarDays : undefined,
+        {
+          insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
+          depositAmount: depositAmount,
+          totalPaid: finalPayableTotal,
+          selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
+          subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
+        }
+      );
+    }, 600);
   };
 
   return (
@@ -601,11 +698,25 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </div>
               )}
 
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] border border-[#E2DDD2] rounded-xl px-3.5 py-2.5">
+                <div>
+                  <span className="text-xs font-bold text-[#183B2B] block">Subscription Start Date</span>
+                  <span className="text-[11px] text-[#525B55]">Choose when your meals should begin</span>
+                </div>
+                <input
+                  type="date"
+                  min={todayIstStr}
+                  value={checkoutStartDate}
+                  onChange={(e) => setCheckoutStartDate(e.target.value || todayIstStr)}
+                  className="px-3 py-1.5 rounded-lg border border-[#D4CEBF] bg-white text-xs font-black text-[#183B2B] outline-none focus:border-[#134E26]"
+                />
+              </div>
+
               <SubscriptionCalendar
                 totalRangeDays={totalRangeDays}
                 ratePerDay={ratePerDay}
                 isPaid={false}
-                startDate={user?.startDate}
+                startDate={checkoutStartDate}
                 onDaysChange={handleCalendarDaysChange}
                 onPeriodChange={handleApplySubscriptionPeriod}
               />
@@ -669,7 +780,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           )}
 
           {/* SUBSCRIBER DELIVERY DETAILS FORM */}
-          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
+          <div id="checkout-details-section" className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
               <span className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-xs flex items-center justify-center">
                 2
@@ -678,6 +789,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 Subscriber Details
               </h2>
             </div>
+
+            {formError && (
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -895,8 +1013,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         : isProteinBowl
                           ? `Protein Bowl (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} days)`
                           : isMonthlyStandard
-                          ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
-                          : `Active Meal Days (${activeFoodDays} days)`}
+                            ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
+                            : `Active Meal Days (${activeFoodDays} days)`}
                     </span>
                     <span className="font-black text-white">₹{finalAmount.toLocaleString('en-IN')}</span>
                   </div>
@@ -1034,6 +1152,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </div>
             </div>
 
+            {modalError && (
+              <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold">
+                {modalError}
+              </div>
+            )}
+
             {/* PAYMENT STATUS & PHONEPE RETRY FEEDBACK */}
             {paymentStatusState === 'failed' && (
               <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#C62828] text-xs font-bold space-y-1">
@@ -1079,37 +1203,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   id="modal-confirm-admin-btn"
-                  onClick={() => {
-                    setPaymentStatusState('paid');
-                    setPaymentStatusMsg('');
-                    fetch('/api/registrations', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        action: 'report_payment_status',
-                        customerName: fullName,
-                        customerMobile: mobileNumber,
-                        address,
-                        locality: user?.locality || '',
-                        email,
-                        planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
-                        requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
-                        startDate: user?.startDate || new Date().toISOString().split('T')[0],
-                        paymentAmount: String(finalPayableTotal),
-                        hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
-                        lunchBoxDeposit: depositAmount,
-                        paymentState: 'payment_verification_pending',
-                        paymentReference: orderId,
-                        receiptNote: 'Customer clicked Confirm Payment & Unlock Menu',
-                      }),
-                    }).catch(() => { });
-                    handleFinalizeWithAdmin();
-                  }}
+                  onClick={() => handleFinalizeWithAdmin()}
                   disabled={isProcessing}
                   className="w-full min-h-[48px] bg-[#183B2B] hover:bg-[#1F4E39] text-white font-bold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
-                  <span>{isProcessing ? 'Activating Plan...' : paymentStatusState === 'failed' ? 'Retry & Activate Subscription' : 'Confirm Payment & Unlock Menu'}</span>
+                  <span>{isProcessing ? 'Submitting Order...' : paymentStatusState === 'failed' ? 'Retry & Submit Order' : 'Confirm Payment & Submit'}</span>
                 </button>
 
                 <button
@@ -1206,10 +1305,15 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setShowSkipDepositModal(false);
                   setHasConfirmedSkipDeposit(true);
+                  setModalError('');
                   setShowAdminPaymentNotify(true);
+                  const saved = await submitRegistrationToBackend('submit_registration', 'payment_pending');
+                  if (!saved.ok) {
+                    setModalError(saved.error || 'Could not log registration on server.');
+                  }
                 }}
                 className="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs py-3.5 px-4 rounded-2xl transition-all cursor-pointer text-center"
               >
