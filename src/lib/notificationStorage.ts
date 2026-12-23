@@ -27,6 +27,7 @@ export interface CustomerNotificationItem {
   readByCustomer: boolean;
   createdBy: 'driver' | 'admin' | 'system';
   createdAt: string;
+  dedupeKey?: string;
 }
 
 export interface PushSubscriptionPayload {
@@ -363,6 +364,7 @@ export interface DispatchNotificationInput {
   date?: string;
   actionUrl?: string;
   createdBy?: 'driver' | 'admin' | 'system';
+  dedupeKey?: string;
 }
 
 async function sendWebPushToSubscribers(
@@ -432,7 +434,20 @@ export async function dispatchBulkCustomerNotifications(
   const store = await getNotificationStore();
   const nowIso = new Date().toISOString();
 
-  const createdItems: CustomerNotificationItem[] = inputs.map((inp, idx) => {
+  const existingDedupeKeys = new Set(
+    store.notifications.map((n) => n.dedupeKey).filter((k): k is string => Boolean(k))
+  );
+
+  const filteredInputs = inputs.filter((inp) => {
+    if (!inp.dedupeKey) return true;
+    if (existingDedupeKeys.has(inp.dedupeKey)) return false;
+    existingDedupeKeys.add(inp.dedupeKey);
+    return true;
+  });
+
+  if (filteredInputs.length === 0) return [];
+
+  const createdItems: CustomerNotificationItem[] = filteredInputs.map((inp, idx) => {
     const mob = inp.customerMobile === 'ALL' ? 'ALL' : normalizeIndianMobile(inp.customerMobile);
     return {
       id: `NTF-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
@@ -447,6 +462,7 @@ export async function dispatchBulkCustomerNotifications(
       readByCustomer: false,
       createdBy: inp.createdBy || 'system',
       createdAt: nowIso,
+      ...(inp.dedupeKey ? { dedupeKey: inp.dedupeKey } : {}),
     };
   });
 

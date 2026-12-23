@@ -21,11 +21,14 @@ import {
   X,
   ChefHat,
   Sun,
+  Bell,
+  AlertTriangle,
 } from 'lucide-react';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
 import type { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { CustomerPauseState } from '../lib/pauseStorage';
+import { evaluateSubscriptionExpiryWindow } from '../utils/expiryUtils';
 import {
   getScheduledMealsForDate,
   isMealPausedOnDate,
@@ -103,6 +106,8 @@ interface AdminOverviewDashboardProps {
     tomorrowIso: string,
     mealFilter?: 'All' | 'Breakfast' | 'Lunch' | 'Dinner'
   ) => void;
+  onOpenSubscriberDetails?: (item: any) => void;
+  onShowToast?: (msg: string) => void;
 }
 
 function toIsoDate(d: Date): string {
@@ -155,6 +160,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   getAssignedExecName,
   onNavigate,
   onOpenTomorrowDispatches,
+  onOpenSubscriberDetails,
+  onShowToast,
 }) => {
   const [previewMeal, setPreviewMeal] = useState<'breakfast' | 'lunch' | 'dinner'>('breakfast');
   const [periodPreset, setPeriodPreset] = useState<PeriodPreset>('3M');
@@ -162,6 +169,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const [selectedPlanDrill, setSelectedPlanDrill] = useState<string | null>(null);
   const [selectedTierDrill, setSelectedTierDrill] = useState<'tier1399' | 'tier1899' | 'tier2499' | null>(null);
   const [showTomorrowRoster, setShowTomorrowRoster] = useState<boolean>(false);
+  const [expiryFilter, setExpiryFilter] = useState<'all' | 'urgent2d' | 'today'>('all');
+  const [sendingExpiryReminders, setSendingExpiryReminders] = useState<boolean>(false);
 
   const anchorDate = useMemo(() => {
     const parsed = parseDateFlexible(selectedDate);
@@ -628,19 +637,77 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     return { list, totalRef, friendsCount, friendsPct, segments, circ, r };
   }, [periodPayments, normalizedPayments]);
 
-  // 5. Expiring Soon Watchlist (next 7 days from selectedDate)
+  // 5. Expiring Soon Watchlist (Paid, Active, Started subscriptions ending today through next 7 days, honoring extended pause end dates)
   const upcomingRenewals = useMemo(() => {
-    const startWindow = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate(), 0, 0, 0);
-    const endWindow = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 7, 23, 59, 59);
+    const targetIso = toIsoDate(anchorDate);
     return plansDirectory
-      .filter((sub) => {
+      .map((sub) => {
+        const cleanMob = (sub.mobile || '').replace(/\D/g, '').slice(-10);
         const sLow = (sub.currentPlan.status || '').toLowerCase();
-        if (sLow.includes('cancel') || sLow.includes('closed') || sLow.includes('expir')) return false;
-        const endD = parseDateFlexible(sub.currentPlan.endDate);
-        return !Number.isNaN(endD.getTime()) && endD.getTime() >= startWindow.getTime() && endD.getTime() <= endWindow.getTime();
+        const isPayVerified =
+          derivePaymentStateFromRaw(
+            (sub.currentPlan as any).paymentStatus,
+            sub.currentPlan.paymentAmount,
+            sub.currentPlan.status
+          ) === 'payment_verified';
+        if (!isPayVerified || (sub as any).isCancelled) return null;
+        if (
+          sLow.includes('cancel') ||
+          sLow.includes('closed') ||
+          sLow.includes('expir') ||
+          sLow.includes('pending') ||
+          sLow.includes('upcoming')
+        ) {
+          return null;
+        }
+        const pauseState = customerPauseStates[cleanMob];
+        const effectiveEnd = pauseState?.currentEndDate || sub.currentPlan.endDate;
+        const expiry = evaluateSubscriptionExpiryWindow({
+          endDateInput: effectiveEnd,
+          targetDateIso: targetIso,
+          status: sub.currentPlan.status,
+        });
+        if (expiry.urgency === 'expired' || expiry.urgency === 'normal') return null;
+
+        return {
+          ...sub,
+          cleanMob,
+          effectiveEnd,
+          pausedDaysCount: pauseState?.totalPausedDays || 0,
+          execName: getAssignedExecName(sub.name, sub.mobile),
+          expiry,
+        };
       })
-      .slice(0, 4);
-  }, [plansDirectory, anchorDate]);
+      .filter((item): item is NonNullable<typeof item> => Boolean(item))
+      .sort((a, b) => a.expiry.daysRemaining - b.expiry.daysRemaining);
+  }, [plansDirectory, anchorDate, customerPauseStates, getAssignedExecName]);
+
+  const filteredExpiringList = useMemo(() => {
+    if (expiryFilter === 'today') return upcomingRenewals.filter((u) => u.expiry.daysRemaining === 0);
+    if (expiryFilter === 'urgent2d') return upcomingRenewals.filter((u) => u.expiry.daysRemaining <= 2);
+    return upcomingRenewals;
+  }, [upcomingRenewals, expiryFilter]);
+
+  const handleSendExpiryRemindersNow = async () => {
+    try {
+      setSendingExpiryReminders(true);
+      const res = await fetch('/api/notifications/expiry-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '8825' },
+        body: JSON.stringify({ date: toIsoDate(anchorDate) }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        onShowToast?.(data.message || `Sent ${data.customerNotificationsSent} reminder(s).`);
+      } else {
+        onShowToast?.(data.error || 'Could not dispatch reminders.');
+      }
+    } catch {
+      onShowToast?.('Network error while sending expiry reminders.');
+    } finally {
+      setSendingExpiryReminders(false);
+    }
+  };
 
   // Per-meal stats for live bar/curve chart
   const mealStats = useMemo(() => {
@@ -1177,6 +1244,154 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 </table>
               </div>
             )}
+          </div>
+        )}
+      </div>
+
+      {/* 1C. PLANS COMING TO AN END (CLICKABLE SUBSCRIBER NAMES + DAILY & 2-DAY REMINDERS) */}
+      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm sm:text-base font-black font-heading text-[#181A18]">
+                  Plans Coming to an End ({upcomingRenewals.length})
+                </h3>
+                {upcomingRenewals.filter((u) => u.expiry.daysRemaining <= 2).length > 0 && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-red-50 border border-red-200 text-[10px] font-black text-red-700">
+                    {upcomingRenewals.filter((u) => u.expiry.daysRemaining <= 2).length} Due ≤2 Days
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-[#6B726C]">
+                Click any subscriber&apos;s name to open their full plan details. Daily &amp; 2-day-before expiry reminders notify customers automatically.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center bg-[#FAF8F4] p-1 rounded-xl border border-[#E2DDD2] text-[11px] font-bold">
+              {([
+                { id: 'all', label: `All ≤7d (${upcomingRenewals.length})` },
+                {
+                  id: 'urgent2d',
+                  label: `≤2 Days (${upcomingRenewals.filter((u) => u.expiry.daysRemaining <= 2).length})`,
+                },
+                {
+                  id: 'today',
+                  label: `Ends Today (${upcomingRenewals.filter((u) => u.expiry.daysRemaining === 0).length})`,
+                },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setExpiryFilter(tab.id)}
+                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                    expiryFilter === tab.id
+                      ? 'bg-[#183B2B] text-white'
+                      : 'text-[#525B55] hover:text-[#181A18]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={sendingExpiryReminders || upcomingRenewals.length === 0}
+              onClick={handleSendExpiryRemindersNow}
+              className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#EA7317] hover:bg-[#D56510] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>{sendingExpiryReminders ? 'Sending...' : 'Notify Expiring (≤2d)'}</span>
+            </button>
+          </div>
+        </div>
+
+        {filteredExpiringList.length === 0 ? (
+          <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#6B726C] text-center">
+            No active paid subscriptions expiring in this window.
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
+                  <th className="py-2.5 px-3">Subscriber Name</th>
+                  <th className="py-2.5 px-3">Plan &amp; Paid</th>
+                  <th className="py-2.5 px-3">End Date</th>
+                  <th className="py-2.5 px-3">Time Left</th>
+                  <th className="py-2.5 px-3 text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2EFE9]">
+                {filteredExpiringList.map((entry) => {
+                  const badgeTone =
+                    entry.expiry.urgency === 'today'
+                      ? 'bg-red-100 text-red-800 border-red-300'
+                      : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
+                      ? 'bg-amber-100 text-amber-900 border-amber-300'
+                      : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
+                  return (
+                    <tr
+                      key={entry.customerKey}
+                      onClick={() =>
+                        onOpenSubscriberDetails
+                          ? onOpenSubscriberDetails(entry)
+                          : onNavigate('customer-plans')
+                      }
+                      className="hover:bg-[#FAF8F4] cursor-pointer transition-colors group"
+                    >
+                      <td className="py-2.5 px-3">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onOpenSubscriberDetails) onOpenSubscriberDetails(entry);
+                            else onNavigate('customer-plans');
+                          }}
+                          className="text-left font-black text-[#183B2B] group-hover:underline cursor-pointer block"
+                        >
+                          {formatTitleCase(entry.name)}
+                        </button>
+                        <div className="text-[10px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className="font-bold text-[#181A18]">{entry.currentPlan.name}</span>
+                        {entry.currentPlan.paymentAmount && (
+                          <div className="text-[10px] text-emerald-700 font-bold">
+                            Paid ₹{entry.currentPlan.paymentAmount}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        <span className="font-bold text-[#181A18]">{entry.expiry.displayEnd}</span>
+                        {entry.pausedDaysCount > 0 && (
+                          <span className="ml-1.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            +{entry.pausedDaysCount}d
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-black whitespace-nowrap ${badgeTone}`}>
+                          {entry.expiry.badgeLabel}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] group-hover:translate-x-0.5 transition-transform">
+                          <span>Plan Details</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -1852,14 +2067,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <span>Renewing Within 7 Days ({upcomingRenewals.length})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {upcomingRenewals.map((r) => (
+                {upcomingRenewals.slice(0, 6).map((r) => (
                   <button
                     key={r.customerKey}
                     type="button"
-                    onClick={() => onNavigate('customer-plans')}
+                    onClick={() =>
+                      onOpenSubscriberDetails
+                        ? onOpenSubscriberDetails(r)
+                        : onNavigate('customer-plans')
+                    }
                     className="text-[10px] font-bold bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] px-2 py-1 rounded-lg hover:border-[#B45309] cursor-pointer"
                   >
-                    {formatTitleCase(r.name)} • {formatDisplayDate(parseDateFlexible(r.currentPlan.endDate))}
+                    {formatTitleCase(r.name)} • {r.expiry.badgeLabel}
                   </button>
                 ))}
               </div>
@@ -1960,7 +2179,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <button
                   key={sub.customerKey}
                   type="button"
-                  onClick={() => onNavigate('customer-plans')}
+                  onClick={() =>
+                    onOpenSubscriberDetails
+                      ? onOpenSubscriberDetails(sub)
+                      : onNavigate('customer-plans')
+                  }
                   className="w-full text-left p-3 rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 space-y-1.5 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -2009,7 +2232,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   return (
                     <tr
                       key={sub.customerKey}
-                      onClick={() => onNavigate('customer-plans')}
+                      onClick={() =>
+                        onOpenSubscriberDetails
+                          ? onOpenSubscriberDetails(sub)
+                          : onNavigate('customer-plans')
+                      }
                       className="hover:bg-[#FAF8F4] cursor-pointer transition-colors"
                     >
                       <td className="py-2.5 pl-3 pr-2 font-bold text-[#181A18] truncate">

@@ -10,6 +10,7 @@ import {
   markCustomerNotificationsRead,
   NotificationCategory,
 } from '@/lib/notificationStorage';
+import { runPlanExpiryNotificationsCheck } from '@/lib/expiryReminderService';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -58,6 +59,9 @@ export async function GET(request: NextRequest) {
   if (!auth) {
     return NextResponse.json({ success: false, error: 'Unauthorized notification lookup' }, { status: 401 });
   }
+
+  // Non-blocking throttled daily/2-day-before plan expiry check so active customers always see timely reminders
+  await runPlanExpiryNotificationsCheck({ throttleMinutes: 120 }).catch(() => {});
 
   const [{ notifications, unreadCount }, vapid] = await Promise.all([
     getNotificationsForCustomer(auth.mobile, auth.name),

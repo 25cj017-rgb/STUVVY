@@ -1015,6 +1015,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const d = await res.json();
       if (d?.success) {
         const nextUnread = Number(d.unreadCount || 0);
+        // Trigger non-blocking daily/2-day plan expiry check once per hour in background
+        fetch('/api/notifications/expiry-check').catch(() => {});
         if (silent && lastUnreadSeenRef.current > 0 && nextUnread > lastUnreadSeenRef.current && d.notifications?.[0]) {
           showToast(`New Alert: ${d.notifications[0].title}`);
         } else if (silent && lastUnreadSeenRef.current === 0 && nextUnread > 0 && d.notifications?.[0]) {
@@ -1842,7 +1844,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               onNavigateTarget={(item) => {
                 if (item.metadata?.targetDate) setSelectedDate(item.metadata.targetDate);
                 if (item.metadata?.customerMobile && item.metadata.targetScreen === 'customer-plans') {
-                  setDirectorySearch(item.metadata.customerMobile);
+                  const targetMob = item.metadata.customerMobile.replace(/\D/g, '').slice(-10);
+                  setDirectorySearch(targetMob);
+                  const foundSub = allPlansDirectory.find(
+                    (p) => (p.mobile || '').replace(/\D/g, '').slice(-10) === targetMob
+                  );
+                  if (foundSub) setActivePlanDetailsModalCustomer(foundSub);
                 }
                 if (item.metadata?.targetScreen) {
                   setAdminNavScreen(
@@ -1931,6 +1938,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               registrationOverrides={registrationOverrides}
               getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
               onNavigate={(screen) => setAdminNavScreen(screen)}
+              onOpenSubscriberDetails={(item) => {
+                const mob = (item?.mobile || '').replace(/\D/g, '').slice(-10);
+                const found =
+                  allPlansDirectory.find((p) => p.customerKey === item?.customerKey) ||
+                  allPlansDirectory.find((p) => (p.mobile || '').replace(/\D/g, '').slice(-10) === mob) ||
+                  item;
+                if (found) {
+                  setActivePlanDetailsModalCustomer(found);
+                } else {
+                  setAdminNavScreen('customer-plans');
+                }
+              }}
+              onShowToast={showToast}
               onOpenTomorrowDispatches={(tomorrowIso, mealFilter) => {
                 setSelectedDate(tomorrowIso);
                 setSelectedMealSession(mealFilter || 'All');
