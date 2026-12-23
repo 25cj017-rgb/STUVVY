@@ -14,10 +14,12 @@ import {
 import {
   ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare,
   Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon,
-  ShoppingBag, Clock, X, AlertCircle, MapPin, Package
+  ShoppingBag, Clock, X, AlertCircle, MapPin, Package, ExternalLink, FileText
 } from 'lucide-react';
 
 export const INSULATED_LUNCH_BOX_DEPOSIT = 699;
+export const STUVVY_REGISTRATION_GOOGLE_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfHy9iLzSlXZCHeFTuu1hs1u0rHc70dKRmMG9_OeqFAolwsPA/viewform?usp=header';
 
 interface CheckoutFlowProps {
   plan: PlanOption;
@@ -118,6 +120,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
   const [showCalendarCustomize, setShowCalendarCustomize] = useState<boolean>(false);
+  const [googleFormOpened, setGoogleFormOpened] = useState<boolean>(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -331,6 +334,40 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     } catch {
       return { ok: false, error: 'Network error communicating with server. Please retry.' };
     }
+  };
+
+  const buildAdminWhatsAppNotifyUrl = () => {
+    const mealSummary =
+      isProteinBowl || isMonthlyStandard
+        ? `${selectedMeals.join(', ')} (${monthsMultiplier} Month${monthsMultiplier > 1 ? 's' : ''})`
+        : `${activeFoodDays} Days`;
+    const msg = [
+      `Hi Stuvvy Administrator, New Subscription Registration!`,
+      `Ref ID: ${orderId}`,
+      `Subscriber: ${fullName || 'Guest'} (+91 ${mobileNumber || ''})`,
+      `Plan: ${currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name} — ${mealSummary}`,
+      `Start Date: ${checkoutStartDate}`,
+      `Packaging: ${isEligibleForDeposit && includeLunchBoxDeposit ? 'Insulated Lunch Box (₹699 Deposit)' : 'Regular Packaging'}`,
+      `Total Payable: ₹${finalPayableTotal}`,
+      `Address: ${address}`,
+      googleFormOpened
+        ? `Status: I have completed the Stuvvy Registration Google Form. Please verify and activate my meals.`
+        : `Status: Ready to register & settle payment.`,
+    ].join('\n');
+    return `https://wa.me/919344795832?text=${encodeURIComponent(msg)}`;
+  };
+
+  const handleOpenGoogleRegistrationForm = async () => {
+    if (typeof window !== 'undefined') {
+      window.open(STUVVY_REGISTRATION_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
+    }
+    setGoogleFormOpened(true);
+    // Notify Admin Command Center immediately when customer opens/submits registration
+    await submitRegistrationToBackend(
+      'submit_registration',
+      'payment_pending',
+      'Customer clicked Click Here to Register (Official Google Registration Form)'
+    );
   };
 
   const handleSubmitPayment = async (e: React.FormEvent) => {
@@ -1052,6 +1089,70 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
                 </div>
 
+                {/* OFFICIAL GOOGLE REGISTRATION FORM STEP */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5]/80 border-2 border-[#183B2B]/25 space-y-3">
+                  <div className="flex items-start justify-between gap-2 flex-wrap">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <FileText className="w-5 h-5 text-[#C69A45]" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <div className="text-xs sm:text-sm font-black text-[#183B2B]">
+                          Complete Your Stuvvy Subscriber Registration
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-[#525B55] leading-relaxed">
+                          Submit your official subscriber registration form first, then notify our Administrator on WhatsApp or in-app to activate your daily meals.
+                        </p>
+                      </div>
+                    </div>
+                    {googleFormOpened && (
+                      <span className="text-[10px] font-black uppercase bg-[#155E34] text-white px-2.5 py-1 rounded-full shrink-0">
+                        Form Opened ✓
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      id="checkout-google-form-btn"
+                      onClick={handleOpenGoogleRegistrationForm}
+                      className="min-h-[46px] px-4 py-3 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                    >
+                      <ExternalLink className="w-4 h-4 text-[#C69A45]" />
+                      <span>Click Here to Register (Google Form)</span>
+                    </button>
+
+                    <a
+                      href={buildAdminWhatsAppNotifyUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        submitRegistrationToBackend(
+                          'report_payment_status',
+                          'payment_verification_pending',
+                          'Customer submitted registration & notified Administrator on WhatsApp'
+                        );
+                      }}
+                      className="min-h-[46px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>Notify Administrator on WhatsApp</span>
+                    </a>
+                  </div>
+
+                  {googleFormOpened && (
+                    <div className="p-3 rounded-xl bg-white border border-[#BBF7D0] text-[11px] font-bold text-[#155E34] flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#155E34]" />
+                      <span>
+                        Registration alert logged in Admin Panel! After submitting the Google Form, tap{' '}
+                        <strong>Notify Administrator on WhatsApp</strong> above or{' '}
+                        <strong>Pay ₹{finalPayableTotal.toLocaleString('en-IN')}</strong> to finalize.
+                      </span>
+                    </div>
+                  )}
+                </div>
+
                 <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -1088,9 +1189,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     </a>
 
                     <a
-                      href={`https://wa.me/919344795832?text=${encodeURIComponent(
-                        `Hi Stuvvy Administrator, I would like to pay ₹${finalPayableTotal} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
-                      )}`}
+                      href={buildAdminWhatsAppNotifyUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bg-white hover:bg-zinc-50 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all"
@@ -1356,19 +1455,30 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </div>
             )}
 
-            {/* QUICK CONTACT ACTIONS */}
+            {/* QUICK REGISTRATION & CONTACT ACTIONS */}
             <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={handleOpenGoogleRegistrationForm}
+                className="w-full bg-[#183B2B] hover:bg-[#1F4E39] text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <ExternalLink className="w-4 h-4 text-[#C69A45]" />
+                <span>
+                  {googleFormOpened
+                    ? 'Open Registration Form Again (Google Form)'
+                    : 'Click Here to Register (Google Form)'}
+                </span>
+              </button>
+
               <a
                 id="modal-whatsapp-admin-btn"
-                href={`https://wa.me/919344795832?text=${encodeURIComponent(
-                  `Hi Stuvvy Administrator, I would like to pay ₹${finalPayableTotal} for my ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name}${isEligibleForDeposit && includeLunchBoxDeposit ? ' (including ₹699 Insulated Lunch Box Refundable Deposit)' : ''} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}. Packaging Preference: ${isEligibleForDeposit && includeLunchBoxDeposit ? 'Insulated Lunch Box' : 'Regular Food Packaging'}. Please confirm payment instructions.`
-                )}`}
+                href={buildAdminWhatsAppNotifyUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Message Administrator on WhatsApp</span>
+                <span>Notify Administrator on WhatsApp (+91 9344795832)</span>
               </a>
 
               <a
