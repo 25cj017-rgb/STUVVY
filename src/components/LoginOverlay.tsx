@@ -35,6 +35,13 @@ export const LoginOverlay: React.FC = () => {
   const [fullNameInput, setFullNameInput] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [previewOtp, setPreviewOtp] = useState<string | null>(null);
+  const [deliveryChannel, setDeliveryChannel] = useState<'sms' | 'email' | 'fallback'>('fallback');
+  const [deliveryProvider, setDeliveryProvider] = useState<string>('');
+  const [maskedTarget, setMaskedTarget] = useState<string>('');
+  const [otpCapabilities, setOtpCapabilities] = useState<{ smsConfigured: boolean; emailConfigured: boolean }>({
+    smsConfigured: false,
+    emailConfigured: false,
+  });
   const [resendSeconds, setResendSeconds] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
@@ -54,9 +61,37 @@ export const LoginOverlay: React.FC = () => {
     setErrorMsg('');
     setSuccessMsg('');
     setDragY(0);
+    fetch('/api/auth/otp', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((caps) => {
+        if (caps?.success) {
+          setOtpCapabilities({
+            smsConfigured: Boolean(caps.smsConfigured),
+            emailConfigured: Boolean(caps.emailConfigured),
+          });
+        }
+      })
+      .catch(() => {});
     setTimeout(() => {
       firstInputRef.current?.focus();
     }, 100);
+  }, [isLoginOpen, step]);
+
+  // Android Chrome WebOTP auto-read listener when SMS OTP step is active
+  useEffect(() => {
+    if (!isLoginOpen || step !== 'otp') return;
+    if (typeof window === 'undefined' || !('OTPCredential' in window)) return;
+    const ac = new AbortController();
+    (navigator.credentials as any)
+      ?.get({ otp: { transport: ['sms'] }, signal: ac.signal })
+      .then((cred: any) => {
+        const code = String(cred?.code || '').replace(/\D/g, '').slice(0, 6);
+        if (code.length === 6) {
+          setOtpDigits(code.split(''));
+        }
+      })
+      .catch(() => {});
+    return () => ac.abort();
   }, [isLoginOpen, step]);
 
   // Resend timer
@@ -119,7 +154,7 @@ export const LoginOverlay: React.FC = () => {
     }, 350);
   };
 
-  const handleRequestOtp = async (e?: React.FormEvent) => {
+  const handleRequestOtp = async (e?: React.FormEvent, preferredChannel: 'auto' | 'sms' | 'email' = 'auto') => {
     e?.preventDefault();
     setErrorMsg('');
     const clean = mobileInput.replace(/\D/g, '').slice(-10);
@@ -133,7 +168,11 @@ export const LoginOverlay: React.FC = () => {
       const res = await fetch('/api/auth/otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile: clean }),
+        body: JSON.stringify({
+          mobile: clean,
+          email: emailInput.trim() || undefined,
+          preferredChannel,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -143,6 +182,9 @@ export const LoginOverlay: React.FC = () => {
       setIsNewUser(Boolean(data.isNewUser));
       if (data.existingName) setFullNameInput(data.existingName);
       setPreviewOtp(data.previewOtp || null);
+      setDeliveryChannel(data.deliveryChannel || (data.previewOtp ? 'fallback' : 'sms'));
+      setDeliveryProvider(data.deliveryProvider || '');
+      setMaskedTarget(data.maskedTarget || `+91 ${clean}`);
       setOtpDigits(['', '', '', '', '', '']);
       setStep('otp');
       setResendSeconds(data.resendAfterSeconds || 30);
@@ -341,10 +383,40 @@ export const LoginOverlay: React.FC = () => {
                   </div>
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="stuvvy-otp-email"
+                    className="block text-xs font-bold text-[#1A1F1C] mb-1.5"
+                  >
+                    Email Address{' '}
+                    <span className="font-semibold text-[#525B55]">
+                      {otpCapabilities.emailConfigured
+                        ? '(Free OTP delivery to Inbox + Receipts)'
+                        : '(Optional, for receipts & plan alerts)'}
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#525B55] absolute left-3.5 top-3.5" />
+                    <input
+                      id="stuvvy-otp-email"
+                      type="email"
+                      autoComplete="email"
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      placeholder="name@example.com"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl border border-[#E2DDD2] focus:border-[#183B2B] focus:ring-2 focus:ring-[#183B2B]/15 bg-[#F7F5F0] text-sm font-semibold text-[#1A1F1C] outline-none"
+                    />
+                  </div>
+                </div>
+
                 <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#155E34] shrink-0 mt-0.5" />
                   <span>
-                    Existing subscribers unlock their active meal plan, calendar, and Stuvvy Card automatically.
+                    {otpCapabilities.smsConfigured
+                      ? 'SMS OTP enabled: your 6-digit verification code will be sent directly to your mobile.'
+                      : otpCapabilities.emailConfigured
+                      ? 'Free Verified Email OTP enabled: enter your email above (or use your registered subscriber email) to receive your 6-digit OTP.'
+                      : 'Instant verification active: existing subscribers automatically unlock their active meal plan, calendar & Stuvvy Card.'}
                   </span>
                 </div>
               </form>
@@ -366,12 +438,32 @@ export const LoginOverlay: React.FC = () => {
                   </button>
                 </div>
 
-                {previewOtp && (
-                  <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-bold text-[#155E34] flex items-center justify-between">
-                    <span>Verification OTP:</span>
-                    <span className="font-mono text-sm tracking-widest bg-white px-2.5 py-0.5 rounded-lg border border-[#BBF7D0]">
-                      {previewOtp}
+                {!previewOtp ? (
+                  <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-semibold text-[#155E34] flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      6-digit verification code sent via{' '}
+                      <strong>{deliveryProvider || (deliveryChannel === 'email' ? 'Free Email OTP' : 'SMS')}</strong> to{' '}
+                      <strong className="text-[#183B2B]">{maskedTarget}</strong>.{' '}
+                      {deliveryChannel === 'email' ? 'Please check your Inbox or Spam folder.' : 'Check your messages.'}
                     </span>
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">
+                        Quick-Verify Mode{' '}
+                        <span className="font-normal text-[#B45309]">(SMS gateway standby)</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOtpDigits(previewOtp.split('').slice(0, 6))}
+                        className="px-2.5 py-1 rounded-lg bg-[#183B2B] hover:bg-[#1F4E39] text-white font-mono text-xs font-bold tracking-wider cursor-pointer transition-colors shrink-0"
+                        title="Tap to fill your 6-digit code automatically"
+                      >
+                        Fill {previewOtp}
+                      </button>
+                    </div>
                   </div>
                 )}
 

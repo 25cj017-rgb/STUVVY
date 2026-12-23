@@ -10,8 +10,21 @@ import {
   signPayload,
   verifySignedPayload,
 } from '@/lib/authSession';
+import {
+  dispatchRealOtp,
+  getOtpChannelCapabilities,
+  isRealCustomerEmail,
+  maskEmailAddress,
+} from '@/lib/freeOtpSender';
 
 export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  return NextResponse.json({
+    success: true,
+    ...getOtpChannelCapabilities(),
+  });
+}
 
 interface RateLimitBucket {
   count: number;
@@ -75,6 +88,7 @@ export async function POST(req: NextRequest) {
     // Check existing subscriber identity without leaking full directory
     let isNewUser = true;
     let existingName = '';
+    let matchedEmail = '';
 
     if (cleanMobile === DEMO_SUBSCRIBER_CREDENTIALS.mobile) {
       isNewUser = false;
@@ -85,8 +99,20 @@ export async function POST(req: NextRequest) {
       if (matched) {
         isNewUser = false;
         existingName = matched.name;
+        if (isRealCustomerEmail(matched.email)) {
+          matchedEmail = String(matched.email).trim();
+        }
       }
     }
+
+    const inputEmail = typeof body?.email === 'string' && isRealCustomerEmail(body.email)
+      ? body.email.trim()
+      : '';
+    const recipientEmail = inputEmail || matchedEmail;
+    const preferredChannel =
+      body?.preferredChannel === 'email' || body?.preferredChannel === 'sms'
+        ? body.preferredChannel
+        : 'auto';
 
     const otpCode = String(crypto.randomInt(100000, 999999));
     const nonce = crypto.randomBytes(12).toString('hex');
@@ -109,22 +135,35 @@ export async function POST(req: NextRequest) {
     memoryRateLimits.set(cleanMobile, nextRlBucket);
     const rlToken = signPayload(nextRlBucket);
 
-    // Optional real SMS provider integration if credentials are present
-    const hasLiveSmsGateway = Boolean(process.env.MSG91_AUTH_KEY);
+    const caps = getOtpChannelCapabilities();
+    const dispatchResult = await dispatchRealOtp({
+      mobile: cleanMobile,
+      otpCode,
+      email: recipientEmail || undefined,
+      customerName: existingName || undefined,
+      preferredChannel,
+    });
 
     const res = NextResponse.json({
       success: true,
       mobile: cleanMobile,
       isNewUser,
       existingName: existingName || undefined,
+      hasRegisteredEmail: Boolean(matchedEmail),
+      maskedEmail: recipientEmail ? maskEmailAddress(recipientEmail) : undefined,
       expiresInSeconds: 300,
       resendAfterSeconds: 30,
-      deliveryMode: hasLiveSmsGateway ? 'sms' : 'instant-otp',
-      // Only expose verification preview code when live SMS gateway is not configured
-      previewOtp: hasLiveSmsGateway ? undefined : otpCode,
-      message: hasLiveSmsGateway
-        ? `OTP sent to +91 ${cleanMobile}.`
-        : `Verification OTP generated for +91 ${cleanMobile}.`,
+      deliveryMode: dispatchResult.sent ? dispatchResult.channel : 'instant-otp',
+      deliveryChannel: dispatchResult.channel,
+      deliveryProvider: dispatchResult.provider,
+      maskedTarget: dispatchResult.maskedTarget,
+      smsConfigured: caps.smsConfigured,
+      emailConfigured: caps.emailConfigured,
+      // Only expose verification fallback code when NO real SMS/Email delivery succeeded
+      previewOtp: dispatchResult.sent ? undefined : otpCode,
+      message: dispatchResult.sent
+        ? `6-digit OTP sent via ${dispatchResult.provider} to ${dispatchResult.maskedTarget}.`
+        : `Quick verification code ready for +91 ${cleanMobile}.`,
     });
 
     const isProd = process.env.NODE_ENV === 'production';

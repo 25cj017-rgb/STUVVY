@@ -181,6 +181,12 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
   const [emailsInput, setEmailsInput] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
   const [enablingPush, setEnablingPush] = useState(false);
+  const [otpCaps, setOtpCaps] = useState<{
+    smsConfigured: boolean;
+    emailConfigured: boolean;
+    smsProvider: string | null;
+    emailProvider: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (settings) {
@@ -188,6 +194,23 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
       setEmailsInput((settings.adminEmails || []).join(', '));
     }
   }, [settings]);
+
+  useEffect(() => {
+    if (subTab !== 'settings') return;
+    fetch('/api/auth/otp', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success) {
+          setOtpCaps({
+            smsConfigured: Boolean(data.smsConfigured),
+            emailConfigured: Boolean(data.emailConfigured),
+            smsProvider: data.smsProvider || null,
+            emailProvider: data.emailProvider || null,
+          });
+        }
+      })
+      .catch(() => {});
+  }, [subTab]);
 
   const filteredList = notifications.filter((n) => {
     if (unreadOnly && n.read) return false;
@@ -421,6 +444,65 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
                 . Provider free-tier limits apply (e.g. Resend free plan up to 100 emails/day). No paid SMS/WhatsApp APIs are enabled.
               </p>
             </div>
+          </div>
+
+          {/* FREE CUSTOMER OTP DELIVERY STATUS & 1-MINUTE SETUP GUIDE */}
+          <div className="p-4 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-2.5 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-black text-[#183B2B]">
+                <ShieldCheck className="w-4 h-4 text-[#155E34]" />
+                <span>Customer Login OTP Delivery (₹0 Free Setup Supported)</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                    otpCaps?.emailConfigured
+                      ? 'bg-[#ECFDF5] text-[#155E34] border-[#BBF7D0]'
+                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                  }`}
+                >
+                  Free Email OTP: {otpCaps?.emailConfigured ? `Active (${otpCaps.emailProvider})` : 'Standby'}
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                    otpCaps?.smsConfigured
+                      ? 'bg-[#ECFDF5] text-[#155E34] border-[#BBF7D0]'
+                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                  }`}
+                >
+                  SMS Gateway: {otpCaps?.smsConfigured ? `Active (${otpCaps.smsProvider})` : 'Not Linked'}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-zinc-600 leading-relaxed">
+              Every customer OTP login works securely without paid SMS bills using either a{' '}
+              <strong>100% Free Gmail Apps Script Mailer</strong> (from <code>stuvvy.in@gmail.com</code> — 100 free emails/day) or{' '}
+              <strong>Resend / Brevo Free Tier</strong> (up to 300/day or 3,000/month), plus Android Chrome WebOTP auto-read when SMS is enabled.
+            </p>
+
+            {!otpCaps?.emailConfigured && (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const appsScriptSnippet = `function doPost(e) {\n  var body = JSON.parse(e.postData.contents || '{}');\n  if (body.type === 'stuvvy_otp_email' || body.type === 'stuvvy_admin_notification') {\n    var to = body.to || (body.recipients && body.recipients[0]);\n    if (to) {\n      MailApp.sendEmail({ to: to, subject: body.subject || 'Stuvvy Verification', body: body.text || body.message, htmlBody: body.html || undefined, name: 'Stuvvy Home Kitchen' });\n    }\n  }\n  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);\n}`;
+                    try {
+                      await navigator.clipboard.writeText(appsScriptSnippet);
+                      onShowToast('Copied free Gmail Apps Script! Deploy as Web App & set OTP_EMAIL_WEBHOOK_URL in Vercel.');
+                    } catch {
+                      onShowToast('Could not copy script automatically.');
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-[11px] font-black cursor-pointer transition-colors"
+                >
+                  Copy Free Gmail OTP Apps Script
+                </button>
+                <span className="text-[10px] font-bold text-zinc-500">
+                  Set env var <code>OTP_EMAIL_WEBHOOK_URL</code> or <code>RESEND_API_KEY</code> on Vercel to enable live inbox OTPs immediately.
+                </span>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSaveSettings} className="space-y-4">

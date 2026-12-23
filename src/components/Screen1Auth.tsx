@@ -15,22 +15,23 @@ export const Screen1Auth: React.FC<Screen1AuthProps> = ({
   onSaveProfile,
   onCompleteAuth,
 }) => {
-  const [mobileNumber, setMobileNumber] = useState(user.mobileNumber || '+91 93447 95832');
-  const [fullName, setFullName] = useState(user.fullName || 'Aarav Sharma');
-  const [dob, setDob] = useState(user.dob || '15/08/1995');
-  const [beneficiaryStatus, setBeneficiaryStatus] = useState<BeneficiaryStatus>(user.beneficiaryStatus || 'Subsidized');
+  const [mobileNumber, setMobileNumber] = useState(user.mobileNumber || '');
+  const [fullName, setFullName] = useState(user.fullName || '');
+  const [dob, setDob] = useState(user.dob || '');
+  const [beneficiaryStatus, setBeneficiaryStatus] = useState<BeneficiaryStatus>(user.beneficiaryStatus || 'Standard');
   
   // OTP modal state
   const [otpSent, setOtpSent] = useState(false);
-  const [otpDigits, setOtpDigits] = useState(['4', '8', '2', '9']);
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationSuccess, setVerificationSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleRequestOtp = (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!mobileNumber.trim() || mobileNumber.length < 8) {
-      setErrorMsg('Please enter a valid mobile number.');
+    const clean = mobileNumber.replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(clean)) {
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
     if (!fullName.trim()) {
@@ -38,30 +39,59 @@ export const Screen1Auth: React.FC<Screen1AuthProps> = ({
       return;
     }
     setErrorMsg('');
-    setOtpSent(true);
+    try {
+      const res = await fetch('/api/auth/otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: clean }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.error || 'Could not request OTP.');
+        return;
+      }
+      setOtpDigits(['', '', '', '', '', '']);
+      setOtpSent(true);
+    } catch {
+      setErrorMsg('Network error sending OTP.');
+    }
   };
 
-  const handleVerifyOtp = () => {
+  const handleVerifyOtp = async () => {
+    const clean = mobileNumber.replace(/\D/g, '').slice(-10);
+    const otp = otpDigits.join('');
+    if (otp.length !== 6) {
+      setErrorMsg('Please enter the 6-digit OTP.');
+      return;
+    }
     setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: clean, otp, fullName }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setErrorMsg(data.error || 'OTP verification failed.');
+        return;
+      }
       setVerificationSuccess(true);
-      
-      const updatedUser: UserProfile = {
+      onSaveProfile({
         ...user,
         fullName,
-        mobileNumber,
+        mobileNumber: clean,
         dob,
         beneficiaryStatus,
         isVerified: true,
-      };
-      
-      onSaveProfile(updatedUser);
-
-      setTimeout(() => {
-        onCompleteAuth();
-      }, 800);
-    }, 900);
+      });
+      setTimeout(() => onCompleteAuth(), 500);
+    } catch {
+      setErrorMsg('Network error verifying OTP.');
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   return (

@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Utensils, Sparkles, ShieldCheck, MapPin, CheckCircle2,
-  ArrowRight, Truck, Heart, Quote,
-  Compass, Calendar, Landmark
+  ArrowRight, Truck, Heart, Quote, Phone,
+  Compass, Calendar, Landmark, PauseCircle, CreditCard, UserCheck
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
@@ -244,52 +244,139 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
     <div className="min-h-dvh flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
       <SiteHeader activePath="/" />
 
-      {/* NATIVE MOBILE APP QUICK-ACTION BAR (FITS SCREEN CLEANLY ON ANDROID & IOS) */}
-      <div className="md:hidden bg-white border-b border-[#E2DDD2] px-3 py-2.5">
-        <div className="grid grid-cols-4 gap-2">
-          <Link
-            href="/menu"
-            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] active:scale-95 transition-transform"
-          >
-            <Utensils className="w-4 h-4 text-[#183B2B]" />
-            <span className="text-[10px] font-extrabold text-[#183B2B] leading-none">Menu</span>
-          </Link>
-          <Link
-            href="/plans"
-            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] active:scale-95 transition-transform"
-          >
-            <Sparkles className="w-4 h-4 text-[#155E34]" />
-            <span className="text-[10px] font-extrabold text-[#155E34] leading-none">Plans</span>
-          </Link>
-          <Link
-            href="/#meal-pause"
-            onClick={() => {
-              if (!isVerifiedUser) onOpenCustomerLogin();
-            }}
-            className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] active:scale-95 transition-transform"
-          >
-            <Calendar className="w-4 h-4 text-[#B45309]" />
-            <span className="text-[10px] font-extrabold text-[#B45309] leading-none">Pause</span>
-          </Link>
-          {isVerifiedUser ? (
+      {/* FRIENDLY QUICK-ACCESS HUB (UNIFIED ACROSS MOBILE, TABLET & DESKTOP) */}
+      <div className="bg-white border-b border-[#E2DDD2] shadow-2xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+          {/* Mobile Compact 4-Tile Command Row */}
+          <div className="grid grid-cols-4 gap-2 md:hidden">
+            <Link
+              href="/menu"
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] active:scale-95 transition-transform"
+            >
+              <Utensils className="w-4 h-4 text-[#183B2B]" />
+              <span className="text-[10px] font-extrabold text-[#183B2B] leading-none">Menu</span>
+            </Link>
+            <Link
+              href="/plans"
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] active:scale-95 transition-transform"
+            >
+              <Sparkles className="w-4 h-4 text-[#155E34]" />
+              <span className="text-[10px] font-extrabold text-[#155E34] leading-none">Plans</span>
+            </Link>
+            <Link
+              href="/#meal-pause"
+              onClick={() => {
+                if (!isVerifiedUser) onOpenCustomerLogin();
+              }}
+              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] active:scale-95 transition-transform"
+            >
+              <Calendar className="w-4 h-4 text-[#B45309]" />
+              <span className="text-[10px] font-extrabold text-[#B45309] leading-none">Pause</span>
+            </Link>
+            {isVerifiedUser ? (
+              <button
+                type="button"
+                onClick={onOpenAccount}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
+                <span className="text-[10px] font-extrabold leading-none truncate max-w-full px-1">Account</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenCustomerLogin}
+                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+              >
+                <ArrowRight className="w-4 h-4 text-[#C69A45]" />
+                <span className="text-[10px] font-extrabold leading-none">Sign In</span>
+              </button>
+            )}
+          </div>
+
+          {/* Desktop & Tablet Easy-Access 5-Action Command Ribbon */}
+          <div className="hidden md:grid grid-cols-5 gap-2.5">
+            <Link
+              href="/menu"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] transition-all group text-left"
+            >
+              <span className="w-8 h-8 rounded-xl bg-white border border-[#E2DDD2] flex items-center justify-center text-[#183B2B] shrink-0 group-hover:scale-105 transition-transform">
+                <Utensils className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-[#183B2B] truncate">Today&apos;s Menu</span>
+                <span className="block text-[10px] font-semibold text-[#525B55] truncate">3-day live schedule</span>
+              </span>
+            </Link>
+
+            <Link
+              href="/plans"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#ECFDF5]/70 hover:bg-[#ECFDF5] border border-[#BBF7D0] transition-all group text-left"
+            >
+              <span className="w-8 h-8 rounded-xl bg-white border border-[#BBF7D0] flex items-center justify-center text-[#155E34] shrink-0 group-hover:scale-105 transition-transform">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-[#155E34] truncate">Meal Plans</span>
+                <span className="block text-[10px] font-semibold text-[#155E34]/80 truncate">From ₹1,399 / month</span>
+              </span>
+            </Link>
+
             <button
               type="button"
-              onClick={onOpenAccount}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+              onClick={() => {
+                if (isVerifiedUser && onOpenAccount) {
+                  window.location.hash = '#calendar-schedule';
+                  onOpenAccount();
+                } else {
+                  onOpenCustomerLogin();
+                }
+              }}
+              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#FFFBEB]/80 hover:bg-[#FFFBEB] border border-[#FDE68A] transition-all group text-left cursor-pointer"
             >
-              <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
-              <span className="text-[10px] font-extrabold leading-none truncate max-w-full px-1">Account</span>
+              <span className="w-8 h-8 rounded-xl bg-white border border-[#FDE68A] flex items-center justify-center text-[#B45309] shrink-0 group-hover:scale-105 transition-transform">
+                <PauseCircle className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-[#92400E] truncate">Pause Meals</span>
+                <span className="block text-[10px] font-semibold text-[#B45309] truncate">Extends validity auto</span>
+              </span>
             </button>
-          ) : (
+
             <button
               type="button"
-              onClick={onOpenCustomerLogin}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
+              onClick={() => {
+                if (isVerifiedUser && onOpenAccount) {
+                  window.location.hash = '#delivery-logs';
+                  onOpenAccount();
+                } else {
+                  onOpenCustomerLogin();
+                }
+              }}
+              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] transition-all group text-left cursor-pointer"
             >
-              <ArrowRight className="w-4 h-4 text-[#C69A45]" />
-              <span className="text-[10px] font-extrabold leading-none">Sign In</span>
+              <span className="w-8 h-8 rounded-xl bg-white border border-[#E2DDD2] flex items-center justify-center text-[#183B2B] shrink-0 group-hover:scale-105 transition-transform">
+                <Truck className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-[#183B2B] truncate">Track Delivery</span>
+                <span className="block text-[10px] font-semibold text-[#525B55] truncate">Live GPS &amp; logs</span>
+              </span>
             </button>
-          )}
+
+            <Link
+              href="/contact-us"
+              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] border border-[#183B2B] text-white transition-all group text-left"
+            >
+              <span className="w-8 h-8 rounded-xl bg-white/15 border border-[#C69A45]/40 flex items-center justify-center text-[#C69A45] shrink-0 group-hover:scale-105 transition-transform">
+                <Phone className="w-4 h-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-extrabold text-white truncate">Kitchen Support</span>
+                <span className="block text-[10px] font-semibold text-[#C69A45] truncate">+91 93447 95832</span>
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -891,17 +978,50 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </button>
             </div>
 
-            <div className="pt-4 border-t border-[#E3DAC8] flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#777B70]">
-              <button type="button" onClick={onOpenCustomerLogin} className="hover:text-[#183B2B] underline cursor-pointer">
-                Customer Login
+            <div className="pt-6 border-t border-[#D8CFC0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-3xl mx-auto">
+              <button
+                type="button"
+                onClick={onOpenCustomerLogin}
+                className="bg-white hover:bg-[#ECFDF5] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <CreditCard className="w-4 h-4 text-[#155E34] shrink-0" />
+                  <span>
+                    <span className="block text-xs font-extrabold text-[#183B2B]">Subscriber Login</span>
+                    <span className="block text-[10px] font-semibold text-[#525B55]">OTP sign-in &amp; pauses</span>
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
-              <span>•</span>
-              <button type="button" onClick={onOpenAdminLogin} className="hover:text-[#183B2B] underline cursor-pointer">
-                Admin Login
+
+              <button
+                type="button"
+                onClick={onOpenExecutiveLogin}
+                className="bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Truck className="w-4 h-4 text-[#873F2B] shrink-0" />
+                  <span>
+                    <span className="block text-xs font-extrabold text-[#183B2B]">Delivery Executive</span>
+                    <span className="block text-[10px] font-semibold text-[#525B55]">STV access &amp; routes</span>
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
-              <span>•</span>
-              <button type="button" onClick={onOpenExecutiveLogin} className="hover:text-[#183B2B] underline cursor-pointer">
-                Delivery Executive Login
+
+              <button
+                type="button"
+                onClick={onOpenAdminLogin}
+                className="bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <UserCheck className="w-4 h-4 text-[#183B2B] shrink-0" />
+                  <span>
+                    <span className="block text-xs font-extrabold text-[#183B2B]">Admin Portal</span>
+                    <span className="block text-[10px] font-semibold text-[#525B55]">Kitchen &amp; fleet control</span>
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
             </div>
           </div>

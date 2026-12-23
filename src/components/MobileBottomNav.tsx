@@ -33,7 +33,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       <div className="max-w-md mx-auto grid grid-cols-4 items-center gap-1">
         <Link
           href="/"
-          onClick={() => setActiveTab?.('landing')}
+          onClick={() => {
+            setActiveTab?.('landing');
+            if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
             isHome ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
           }`}
@@ -71,7 +74,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         {user?.isVerified ? (
           <Link
             href="/#dashboard"
-            onClick={() => setActiveTab?.('dashboard')}
+            onClick={() => {
+              setActiveTab?.('dashboard');
+              if (typeof window !== 'undefined') {
+                setTimeout(() => window.dispatchEvent(new Event('hashchange')), 50);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
               isAccount ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
             }`}
