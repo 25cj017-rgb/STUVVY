@@ -12,6 +12,7 @@ import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { DailyThirukkuralBanner } from './DailyThirukkuralBanner';
+import { FestivalCelebrationModal } from './FestivalCelebrationModal';
 
 interface ReviewItem {
   name: string;
@@ -399,6 +400,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E3DAC8]">
           <TamilNaduHorizonBackdrop variant="light" />
           <DailyThirukkuralBanner />
+          <FestivalCelebrationModal />
           <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center text-left">
             <div className="lg:col-span-6 space-y-5">

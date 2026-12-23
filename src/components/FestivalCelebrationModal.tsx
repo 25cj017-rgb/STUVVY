@@ -1,0 +1,277 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { Sparkles, X, ArrowRight } from 'lucide-react';
+import {
+  FestivalTheme,
+  FestivalWish,
+  getDailyThirukkural,
+  getFestivalByMonthDayOrDate,
+} from '@/data/dailyTamilWisdom';
+
+const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed';
+
+const PongalCowAndPotArtwork: React.FC = () => (
+  <svg viewBox="0 0 360 155" className="w-full max-w-[330px] h-auto mx-auto" fill="none" aria-hidden="true">
+    {/* Warm Morning Harvest Sun */}
+    <circle cx="180" cy="46" r="26" fill="#F8C25C" fillOpacity="0.35" />
+    <circle cx="180" cy="46" r="18" fill="#F8C25C" />
+    {/* Sugarcane Stalks Behind */}
+    <path d="M46 140 L62 22 M58 140 L74 28" stroke="#1E7B3A" strokeWidth="4" strokeLinecap="round" />
+    <path d="M52 24 C40 16, 26 20, 22 30 M62 22 C74 12, 88 18, 92 26" stroke="#2CA04F" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M314 140 L298 22 M302 140 L286 28" stroke="#1E7B3A" strokeWidth="4" strokeLinecap="round" />
+    <path d="M300 22 C314 14, 328 18, 332 28 M290 22 C278 12, 266 16, 262 26" stroke="#2CA04F" strokeWidth="2.5" strokeLinecap="round" />
+
+    {/* Overflowing Pongal Mud/Brass Pot on Left-Center */}
+    <ellipse cx="116" cy="134" rx="34" ry="8" fill="#183B2B" fillOpacity="0.2" />
+    <path d="M90 95 C86 122, 98 134, 116 134 C134 134, 146 122, 142 95 Z" fill="#A64B2A" stroke="#7A3218" strokeWidth="2" />
+    <ellipse cx="116" cy="95" rx="26" ry="7" fill="#D98A4E" stroke="#7A3218" strokeWidth="2" />
+    {/* Boiling Pongal Foam */}
+    <path d="M98 92 Q108 79 118 88 Q128 78 136 92 Q128 106 116 104 Q102 106 98 92 Z" fill="#FFFDF7" />
+    {/* Turmeric Leaf Tied Around Pot */}
+    <path d="M92 108 Q116 116 140 108" stroke="#C69A45" strokeWidth="3" />
+
+    {/* Decorated Sacred Pongal Cow (Mattu Pongal Pasu) on Right-Center */}
+    <ellipse cx="225" cy="136" rx="46" ry="8" fill="#183B2B" fillOpacity="0.2" />
+    {/* Legs */}
+    <path d="M196 112 V135 M210 114 V135 M238 114 V135 M252 110 V135" stroke="#FFFDF7" strokeWidth="6" strokeLinecap="round" />
+    {/* Body & Hump */}
+    <path d="M186 92 C186 78, 200 72, 224 72 C240 60, 254 66, 258 84 C264 96, 260 114, 242 116 L198 116 C188 114, 184 104, 186 92 Z" fill="#FFFDF7" stroke="#C69A45" strokeWidth="2" />
+    {/* Traditional Kumkum & Turmeric Dots */}
+    <circle cx="210" cy="92" r="2.2" fill="#D9381E" />
+    <circle cx="224" cy="90" r="2.2" fill="#C69A45" />
+    <circle cx="236" cy="94" r="2.2" fill="#D9381E" />
+    {/* Flower Garland Around Neck */}
+    <path d="M236 86 Q244 102 256 96" stroke="#EA7317" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="246" cy="97" r="3" fill="#F8C25C" />
+    {/* Cow Head & Face */}
+    <ellipse cx="268" cy="82" rx="14" ry="11" fill="#FFFDF7" stroke="#C69A45" strokeWidth="2" />
+    {/* Painted Red & Gold Pongal Horns */}
+    <path d="M262 72 Q256 54 264 46" stroke="#D9381E" strokeWidth="4" strokeLinecap="round" />
+    <path d="M274 72 Q284 54 280 46" stroke="#1E7B3A" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="264" cy="46" r="2.5" fill="#F8C25C" />
+    <circle cx="280" cy="46" r="2.5" fill="#F8C25C" />
+    {/* Gentle Eye & Tilak */}
+    <circle cx="272" cy="80" r="1.6" fill="#183B2B" />
+    <circle cx="268" cy="76" r="1.8" fill="#D9381E" />
+  </svg>
+);
+
+const ChristmasTreeArtwork: React.FC = () => (
+  <svg viewBox="0 0 260 135" className="w-56 h-auto mx-auto" fill="none" aria-hidden="true">
+    <path d="M130 16 L96 58 H114 L82 94 H104 L70 120 H190 L156 94 H178 L146 58 H164 Z" fill="#155E34" stroke="#C69A45" strokeWidth="2" />
+    <rect x="122" y="120" width="16" height="12" rx="2" fill="#873F2B" />
+    {/* Star & Ornaments */}
+    <path d="M130 4 L134 12 L142 13 L136 19 L137 27 L130 23 L123 27 L124 19 L118 13 L126 12 Z" fill="#F8C25C" />
+    <circle cx="116" cy="76" r="4" fill="#E53935" />
+    <circle cx="144" cy="82" r="4" fill="#F8C25C" />
+    <circle cx="126" cy="104" r="4.5" fill="#F8C25C" />
+    <circle cx="152" cy="108" r="4" fill="#E53935" />
+    <circle cx="102" cy="108" r="4" fill="#FFFFFF" />
+  </svg>
+);
+
+const DiwaliDiyasArtwork: React.FC = () => (
+  <svg viewBox="0 0 260 110" className="w-56 h-auto mx-auto" fill="none" aria-hidden="true">
+    {[65, 130, 195].map((cx, i) => (
+      <g key={i}>
+        <path d={`M${cx} 28 Q${cx + 8} 44 ${cx} 54 Q${cx - 8} 44 ${cx} 28 Z`} fill="#F8C25C" />
+        <path d={`M${cx} 36 Q${cx + 4} 46 ${cx} 53 Q${cx - 4} 46 ${cx} 36 Z`} fill="#FFFFFF" />
+        <path d={`M${cx - 24} 62 Q${cx} 84 ${cx + 24} 62 Z`} fill="#873F2B" stroke="#C69A45" strokeWidth="2" />
+        <ellipse cx={cx} cy={62} rx={24} ry={5} fill="#C69A45" />
+      </g>
+    ))}
+  </svg>
+);
+
+const FLOATING_PARTICLES: Array<{ left: string; dur: string; delay: string; color: string }> = [
+  { left: '6%', dur: '6.8s', delay: '0s', color: '#E53935' },
+  { left: '16%', dur: '7.6s', delay: '0.7s', color: '#F8C25C' },
+  { left: '28%', dur: '6.2s', delay: '1.2s', color: '#1E8E3E' },
+  { left: '42%', dur: '8.1s', delay: '0.4s', color: '#EA7317' },
+  { left: '58%', dur: '6.9s', delay: '1.5s', color: '#C69A45' },
+  { left: '72%', dur: '7.4s', delay: '0.2s', color: '#E53935' },
+  { left: '84%', dur: '6.5s', delay: '1.0s', color: '#1E8E3E' },
+  { left: '92%', dur: '7.9s', delay: '0.8s', color: '#F8C25C' },
+];
+
+export const FestivalCelebrationModal: React.FC = () => {
+  const { festival: todayFestival, istIsoDate, formattedDate } = useMemo(
+    () => getDailyThirukkural(),
+    []
+  );
+
+  const [activeFestival, setActiveFestival] = useState<FestivalWish | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const previewKey = params.get('festivalPreview');
+    const chosenFestival = previewKey
+      ? getFestivalByMonthDayOrDate(previewKey)
+      : todayFestival;
+
+    if (!chosenFestival) return;
+
+    setActiveFestival(chosenFestival);
+    if (previewKey) {
+      setIsOpen(true);
+      return;
+    }
+
+    try {
+      const seen = sessionStorage.getItem(FESTIVAL_MODAL_SEEN_KEY);
+      if (seen !== istIsoDate) {
+        const t = setTimeout(() => setIsOpen(true), 250);
+        return () => clearTimeout(t);
+      }
+    } catch {
+      setIsOpen(true);
+    }
+  }, [todayFestival, istIsoDate]);
+
+  const handleClose = () => {
+    setIsOpen(false);
+    try {
+      sessionStorage.setItem(FESTIVAL_MODAL_SEEN_KEY, istIsoDate);
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  if (!isOpen || !activeFestival) return null;
+
+  const theme: FestivalTheme = activeFestival.theme;
+
+  return (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-hidden select-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label={activeFestival.titleEn}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      {/* Screen-wide Celebration Floating Balloons & Falling Poppers */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        {FLOATING_PARTICLES.map((p, idx) => (
+          <React.Fragment key={idx}>
+            {/* Rising Balloons / Lanterns */}
+            <div
+              style={{
+                left: p.left,
+                ['--dur' as any]: p.dur,
+                ['--delay' as any]: p.delay,
+              }}
+              className="fest-float-balloon absolute -bottom-16"
+            >
+              <svg width="34" height="48" viewBox="0 0 34 48" fill="none">
+                <ellipse
+                  cx="17"
+                  cy="17"
+                  rx="13"
+                  ry="16"
+                  fill={
+                    theme === 'national'
+                      ? ['#FF9933', '#FFFFFF', '#138808'][idx % 3]
+                      : theme === 'pongal'
+                      ? ['#F8C25C', '#1E8E3E', '#EA7317'][idx % 3]
+                      : p.color
+                  }
+                  fillOpacity="0.92"
+                />
+                <path d="M17 33 Q14 40 18 47" stroke="#FAF6EB" strokeWidth="1.4" />
+              </svg>
+            </div>
+
+            {/* Falling Confetti / Flower Petals */}
+            <div
+              style={{
+                left: `${(idx * 12 + 7) % 94}%`,
+                ['--dur' as any]: `${4.2 + (idx % 3) * 0.8}s`,
+                ['--delay' as any]: `${(idx % 4) * 0.35}s`,
+                backgroundColor:
+                  theme === 'christmas'
+                    ? ['#E53935', '#155E34', '#F8C25C', '#FFFFFF'][idx % 4]
+                    : theme === 'pongal'
+                    ? ['#F8C25C', '#EA7317', '#1E8E3E', '#C69A45'][idx % 4]
+                    : p.color,
+              }}
+              className="fest-fall-confetti absolute -top-6 w-3 h-3 rounded-sm shadow-xs"
+            />
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Main Centered Festival Celebration Window */}
+      <div className="relative z-10 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-[#C69A45] bg-[#183B2B] text-white shadow-2xl animate-in zoom-in-95 duration-200 text-center">
+        {/* Top Close X Mark */}
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close festival wishes"
+          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-[#C69A45] text-[#183B2B] shadow-md flex items-center justify-center transition-colors cursor-pointer z-20"
+        >
+          <X className="w-4 h-4 stroke-[2.5]" />
+        </button>
+
+        {/* Traditional Visual Stage */}
+        <div className="bg-[#FAF6EB] px-5 pt-6 pb-4 border-b border-[#C69A45]/60">
+          {theme === 'pongal' ? (
+            <PongalCowAndPotArtwork />
+          ) : theme === 'christmas' ? (
+            <ChristmasTreeArtwork />
+          ) : theme === 'diwali' ? (
+            <DiwaliDiyasArtwork />
+          ) : (
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#183B2B] text-[#F8C25C] flex items-center justify-center shadow-md border-2 border-[#C69A45]">
+              <Sparkles className="w-8 h-8" />
+            </div>
+          )}
+        </div>
+
+        <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
+
+        {/* Greeting Copy */}
+        <div className="p-6 space-y-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C69A45] text-[#183B2B] text-[10px] font-black uppercase tracking-wider">
+            <Sparkles className="w-3 h-3" />
+            <span>{activeFestival.badge} • {formattedDate}</span>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-white leading-snug">
+            {activeFestival.titleTa}
+          </h2>
+          <div className="text-sm font-black text-[#F8C25C]">
+            {activeFestival.titleEn}
+          </div>
+
+          <p className="text-xs sm:text-sm text-[#EFE8D8] leading-relaxed font-medium">
+            {activeFestival.wishTa}
+          </p>
+          <p className="text-[11px] text-[#DCEEE1]/80 leading-relaxed">
+            {activeFestival.wishEn}
+          </p>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
+          >
+            <span>Celebrate &amp; Continue to Stuvvy</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

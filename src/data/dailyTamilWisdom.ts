@@ -12,12 +12,22 @@ export interface ThirukkuralEntry {
   welcomeNote: string;
 }
 
+export type FestivalTheme =
+  | 'christmas'
+  | 'newyear'
+  | 'pongal'
+  | 'diwali'
+  | 'national'
+  | 'holi'
+  | 'traditional';
+
 export interface FestivalWish {
   titleEn: string;
   titleTa: string;
   wishEn: string;
   wishTa: string;
   badge: 'Indian Festival' | 'Tamil Heritage' | 'Global Celebration' | 'Stuvvy Milestone';
+  theme: FestivalTheme;
 }
 
 export const DAILY_THIRUKKURAL_LIST: ThirukkuralEntry[] = [
@@ -161,32 +171,36 @@ export const DAILY_THIRUKKURAL_LIST: ThirukkuralEntry[] = [
 // Recurring Month-Day (MM-DD) Indian, Tamil Heritage & Global Holidays/Observances
 const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
   '01-01': {
-    titleEn: "Happy New Year!",
+    titleEn: 'Happy New Year!',
     titleTa: 'ஆங்கிலப் புத்தாண்டு நல்வாழ்த்துக்கள்!',
     wishEn: 'Wishing you a healthy, joyful, and nourishing year ahead from Stuvvy.',
     wishTa: 'புதிய ஆண்டு உங்கள் குடும்பத்திற்கு நலமும் வளமும் மகிழ்ச்சியும் தர வாழ்த்துகிறோம்.',
     badge: 'Global Celebration',
+    theme: 'newyear',
   },
   '01-14': {
-    titleEn: 'Happy Bhogi & Pongal Eve!',
+    titleEn: 'Happy Bhogi Thirunal!',
     titleTa: 'போகிப் பண்டிகை நல்வாழ்த்துக்கள்!',
     wishEn: 'Celebrate fresh beginnings, warmth, and traditional harvest flavours.',
     wishTa: 'பழையன கழிதலும் புதியன புகுதலும் என இனிய போகி வாழ்த்துக்கள்!',
     badge: 'Tamil Heritage',
+    theme: 'pongal',
   },
   '01-15': {
     titleEn: 'Happy Thai Pongal!',
     titleTa: 'இனிய தைப் பொங்கல் நல்வாழ்த்துக்கள்!',
     wishEn: 'Pongalo Pongal! May abundance, harvest joy, and good health fill your home.',
-    wishTa: 'தை பிறந்தால் வழி பிறக்கும்! பொங்கலோ பொங்கல் — இனிய பொங்கல் நல்வாழ்த்துக்கள்.',
+    wishTa: 'தை பிறந்தால் வழி பிறக்கும்! பொங்கலோ பொங்கல் — இனிய தைப் பொங்கல் நல்வாழ்த்துக்கள்.',
     badge: 'Tamil Heritage',
+    theme: 'pongal',
   },
   '01-16': {
-    titleEn: 'Thiruvalluvar Day & Mattu Pongal!',
-    titleTa: 'திருவள்ளுவர் தினம் & மாட்டுப் பொங்கல் வாழ்த்துக்கள்!',
-    wishEn: 'Honouring Saint Thiruvalluvar’s timeless wisdom and rural gratitude.',
-    wishTa: 'அய்யன் திருவள்ளுவர் தினம் மற்றும் உழவர் நன்றியறிதல் திருநாள் வாழ்த்துக்கள்.',
+    titleEn: 'Mattu Pongal & Thiruvalluvar Day!',
+    titleTa: 'மாட்டுப் பொங்கல் & திருவள்ளுவர் தின வாழ்த்துக்கள்!',
+    wishEn: 'Honouring sacred cattle, farmers, and Saint Thiruvalluvar’s timeless gratitude.',
+    wishTa: 'பசுக்களுக்கும் உழவர்களுக்கும் அய்யன் திருவள்ளுவருக்கும் நன்றியுடன் மாட்டுப் பொங்கல் வாழ்த்துக்கள்!',
     badge: 'Tamil Heritage',
+    theme: 'pongal',
   },
   '01-26': {
     titleEn: 'Happy Republic Day of India!',
@@ -194,6 +208,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Saluting India’s unity, heritage, and constitution on 26 January.',
     wishTa: 'இந்தியக் குடியரசுத் திருநாள் நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'national',
   },
   '03-08': {
     titleEn: "Happy International Women's Day!",
@@ -201,6 +216,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Celebrating the strength, care, and inspiration of women everywhere.',
     wishTa: 'அன்பாலும் ஆற்றலாலும் உலகை ஒளிரச்செய்யும் அனைத்து மகளிருக்கும் நல்வாழ்த்துக்கள்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '04-07': {
     titleEn: 'World Health Day!',
@@ -208,6 +224,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Good health starts with balanced, clean, everyday home cooking.',
     wishTa: 'நோயற்ற வாழ்வே குறைவற்ற செல்வம் — நலமான உணவுடன் வாழ வாழ்த்துகிறோம்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '04-14': {
     titleEn: 'Happy Tamil Puthandu!',
@@ -215,6 +232,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing peace, prosperity, and authentic Tamil harvest flavours all year.',
     wishTa: 'தமிழ்ப் புத்தாண்டு உங்கள் இல்லத்தில் இன்பம், நலம் மற்றும் வளம் சேர்க்கட்டும்!',
     badge: 'Tamil Heritage',
+    theme: 'pongal',
   },
   '05-01': {
     titleEn: "Happy International Workers' Day!",
@@ -222,6 +240,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Thanking all hardworking hands—especially kitchen teams & delivery riders.',
     wishTa: 'உழைக்கும் அனைவருக்கும் ஸ்டவ்வியின் மனமார்ந்த நல்வாழ்த்துக்கள்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '06-05': {
     titleEn: 'World Environment Day!',
@@ -229,6 +248,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Choosing reusable insulated steel tiffins helps reduce single-use plastic.',
     wishTa: 'இயற்கையைக் காப்போம் — மறுபயன்பாட்டு டிபன் பெட்டிகளுடன் பசுமை காப்போம்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '06-21': {
     titleEn: 'International Yoga Day!',
@@ -236,6 +256,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Mindful movement paired with wholesome sattvic home meals.',
     wishTa: 'உடல் நலமும் மன அமைதியும் இணைந்து வாழ வாழ்த்துக்கள்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '08-15': {
     titleEn: 'Happy Independence Day!',
@@ -243,6 +264,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Warm Independence Day greetings to every family across India.',
     wishTa: 'அனைவருக்கும் இனிய இந்திய சுதந்திர தின நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'national',
   },
   '09-05': {
     titleEn: "Happy Teachers' Day!",
@@ -250,6 +272,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Gratitude to the mentors and teachers who shape bright futures.',
     wishTa: 'எழுத்தறிவித்த இறைவனாம் ஆசிரியர்கள் அனைவருக்கும் இனிய வாழ்த்துக்கள்.',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '10-02': {
     titleEn: 'Gandhi Jayanti Greetings!',
@@ -257,6 +280,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Remembering simplicity, truth, peace, and service to all.',
     wishTa: 'அமைதி, அன்பு மற்றும் எளிமையின் திருவுருவம் மகாத்மா காந்தி நினைவு நல்வாழ்த்துக்கள்.',
     badge: 'Indian Festival',
+    theme: 'national',
   },
   '10-16': {
     titleEn: 'World Food Day!',
@@ -264,6 +288,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Celebrating clean, nutritious home-cooked food shared with care.',
     wishTa: 'உணவே மருந்து — அனைவருக்கும் சத்தான நல்உணவு கிடைக்க வாழ்த்துகிறோம்.',
     badge: 'Global Celebration',
+    theme: 'traditional',
   },
   '10-25': {
     titleEn: 'Happy Stuvvy Founders Day!',
@@ -271,6 +296,7 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Thank you for making traditional home-style meals an everyday habit in Coimbatore.',
     wishTa: 'கோயம்புத்தூர் இல்லங்களில் ஆரோக்கிய உணவைச் சேர்க்கும் ஸ்டவ்வி குடும்பத்தினருக்கு நன்றி!',
     badge: 'Stuvvy Milestone',
+    theme: 'traditional',
   },
   '11-14': {
     titleEn: "Happy Children's Day!",
@@ -278,34 +304,15 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing smiles, energy, and wholesome nourishment for every child.',
     wishTa: 'நாளைய தலைமுறையாம் குழந்தைகள் அனைவருக்கும் இனிய நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
-  },
-  '12-23': {
-    titleEn: 'Warm Festive Season & Farmers’ Gratitude!',
-    titleTa: 'விழாக்கால நல்வாழ்த்துக்கள் & உழவர் நன்றி நாள்!',
-    wishEn: 'Warm winter wishes from Stuvvy kitchen as Christmas & festive celebrations begin!',
-    wishTa: 'கிறிஸ்துமஸ் மற்றும் விழாக்கால மகிழ்ச்சியுடன், நலமான உணவு வாழ்த்துக்கள்!',
-    badge: 'Global Celebration',
-  },
-  '12-24': {
-    titleEn: 'Merry Christmas Eve!',
-    titleTa: 'கிறிஸ்துமஸ் முன் தின நல்வாழ்த்துக்கள்!',
-    wishEn: 'Wishing your home peace, warmth, and joyful festive gatherings tonight.',
-    wishTa: 'இனிய கிறிஸ்துமஸ் விழாக்கால அமைதியும் மகிழ்ச்சியும் உங்கள் இல்லத்தில் பொங்கட்டும்!',
-    badge: 'Global Celebration',
+    theme: 'newyear',
   },
   '12-25': {
     titleEn: 'Merry Christmas!',
     titleTa: 'இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',
-    wishEn: 'May peace, joy, good health, and shared meals brighten your Christmas.',
+    wishEn: 'May peace, joy, good health, and shared feasts brighten your Christmas!',
     wishTa: 'அன்பும் அமைதியும் நலமும் பெருகும் இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',
     badge: 'Global Celebration',
-  },
-  '12-31': {
-    titleEn: "Happy New Year's Eve!",
-    titleTa: 'புத்தாண்டு வரவேற்பு நல்வாழ்த்துக்கள்!',
-    wishEn: 'Thank you for dining with Stuvvy this year. Wishing a joyful new beginning!',
-    wishTa: 'இனிதே விடியும் புத்தாண்டை மகிழ்ச்சியுடன் வரவேற்க இனிய வாழ்த்துக்கள்!',
-    badge: 'Global Celebration',
+    theme: 'christmas',
   },
 };
 
@@ -318,6 +325,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing abundance, harmony, and traditional festive sadhya joy.',
     wishTa: 'அன்பும் வளமும் நிறைந்த இனிய ஓணம் நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2026-09-14': {
     titleEn: 'Happy Vinayagar Chaturthi!',
@@ -325,6 +333,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'May Lord Ganesha bless your family with wisdom, health & auspicious beginnings.',
     wishTa: 'முழுமுதற் கடவுள் விநாயகரின் அருளால் நலமும் வெற்றியும் பெருக வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2026-10-19': {
     titleEn: 'Happy Ayudha & Saraswati Pooja!',
@@ -332,6 +341,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Celebrating skill, knowledge, craftsmanship & daily dedication.',
     wishTa: 'கல்வியும் தொழிலும் செழிக்கும் இனிய சரஸ்வதி & ஆயுத பூஜை நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2026-10-20': {
     titleEn: 'Happy Vijayadashami!',
@@ -339,6 +349,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing victory, positive beginnings, and good fortune.',
     wishTa: 'தொடங்கும் நற்செயல்கள் அனைத்திலும் வெற்றி பெற விஜயதசமி நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'diwali',
   },
   '2026-11-08': {
     titleEn: 'Happy Deepavali!',
@@ -346,6 +357,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'May the festival of lights illuminate your home with health, warmth & joy.',
     wishTa: 'ஒளியும் மகிழ்ச்சியும் நலமும் இல்லம் தோறும் நிறைந்திட இனிய தீபாவளி நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'diwali',
   },
   '2026-11-24': {
     titleEn: 'Happy Karthigai Deepam!',
@@ -353,6 +365,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Celebrating light, devotion, and warmth across Tamil Nadu.',
     wishTa: 'அகமும் புறமும் ஒளிரும் இனிய கார்த்திகை தீபத் திருநாள் நல்வாழ்த்துக்கள்!',
     badge: 'Tamil Heritage',
+    theme: 'diwali',
   },
   // 2027 key lunar festivals
   '2027-03-06': {
@@ -361,6 +374,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing inner peace, devotion, and serene reflection.',
     wishTa: 'மகா சிவராத்திரி திருநாள் அமைதியும் அருளும் தர வாழ்த்துகிறோம்.',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2027-03-10': {
     titleEn: 'Eid Mubarak!',
@@ -368,6 +382,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing peace, brotherhood, joy & blessed feasts with loved ones.',
     wishTa: 'அன்பும் சகோதரத்துவமும் பெருகும் இனிய ஈத் பெருநாள் நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'newyear',
   },
   '2027-03-22': {
     titleEn: 'Happy Holi!',
@@ -375,6 +390,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'May colours of happiness, health, and friendship brighten your day.',
     wishTa: 'மகிழ்ச்சி மற்றும் நலத்தின் வண்ணங்கள் நிறைந்த இனிய ஹோலி வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'holi',
   },
   '2027-03-28': {
     titleEn: 'Happy Easter!',
@@ -382,6 +398,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing hope, renewal, and joyful family meals.',
     wishTa: 'நம்பிக்கையும் அமைதியும் மகிழ்ச்சியும் தரும் இனிய ஈஸ்டர் நல்வாழ்த்துக்கள்!',
     badge: 'Global Celebration',
+    theme: 'christmas',
   },
   '2027-04-08': {
     titleEn: 'Happy Ugadi!',
@@ -389,6 +406,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing prosperity and sweet new beginnings for the Telugu & Kannada New Year.',
     wishTa: 'புதிய ஆண்டில் நலமும் வளமும் பொங்க இனிய யுகாதி வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2027-09-04': {
     titleEn: 'Happy Vinayagar Chaturthi!',
@@ -396,6 +414,7 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing auspicious beginnings, peace & wellness.',
     wishTa: 'விநாயகர் அருளால் நலமும் வளமும் பெருக வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'traditional',
   },
   '2027-10-29': {
     titleEn: 'Happy Deepavali!',
@@ -403,8 +422,13 @@ const VARIABLE_DATE_FESTIVALS: Record<string, FestivalWish> = {
     wishEn: 'Wishing radiant joy, safe celebrations, and healthy feasts.',
     wishTa: 'ஒளியும் நலமும் பெருகும் இனிய தீபாவளி நல்வாழ்த்துக்கள்!',
     badge: 'Indian Festival',
+    theme: 'diwali',
   },
 };
+
+export function getFestivalByMonthDayOrDate(key: string): FestivalWish | null {
+  return VARIABLE_DATE_FESTIVALS[key] || RECURRING_MONTH_DAY_FESTIVALS[key] || null;
+}
 
 export function getTodayIstIso(now = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {

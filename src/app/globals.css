@@ -205,6 +205,51 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   box-shadow: 0 8px 26px rgba(24, 59, 43, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
+@keyframes floatBalloonUp {
+  0% {
+    transform: translateY(105vh) rotate(-6deg) scale(0.92);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(45vh) rotate(6deg) scale(1);
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-18vh) rotate(-4deg) scale(1.04);
+    opacity: 0;
+  }
+}
+
+@keyframes fallPopperConfetti {
+  0% {
+    transform: translateY(-12vh) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg) scale(1);
+    opacity: 0;
+  }
+}
+
+.fest-float-balloon {
+  animation: floatBalloonUp var(--dur, 7.5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.fest-fall-confetti {
+  animation: fallPopperConfetti var(--dur, 4.8s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
 @media print {
   body {
     background: #ffffff !important;
