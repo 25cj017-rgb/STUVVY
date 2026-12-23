@@ -35,8 +35,10 @@ import {
   isSundayDate,
 } from '../utils/mealScheduleUtils';
 import {
+  calculateServiceEndDate,
   formatDisplayDate,
   formatTitleCase,
+  getPlanDurationDays,
   isProteinBowlPlanName,
   parseDateFlexible,
   resolveMonthlyMealPricing,
@@ -678,7 +680,48 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           return null;
         }
         const pauseState = customerPauseStates[cleanMob];
-        const effectiveEnd = pauseState?.currentEndDate || sub.currentPlan.endDate;
+        const startObj = parseDateFlexible(sub.currentPlan.startDate);
+        const startIso = toIsoDate(startObj);
+        const duration = sub.currentPlan.durationDays || getPlanDurationDays(sub.currentPlan.name);
+        const baseEndObj = new Date(
+          startObj.getFullYear(),
+          startObj.getMonth(),
+          startObj.getDate() + Math.max(0, duration - 1)
+        );
+        const startDateDisplay = formatDisplayDate(startObj);
+        const baseEndDisplay = formatDisplayDate(baseEndObj);
+
+        const rawPausedDates = Array.from(
+          new Set<string>([
+            ...(pauseState?.activePausedDates || []),
+            ...Object.keys(pauseState?.pausedMealsByDate || {}).filter(
+              (d) => (pauseState?.pausedMealsByDate?.[d] || []).length > 0
+            ),
+          ])
+        )
+          .filter((d) => !startIso || d >= startIso)
+          .sort();
+
+        const pausedDateLabels = rawPausedDates.map((iso) => {
+          const dt = parseDateFlexible(iso);
+          const shortDate = dt.toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+          });
+          const detail = pauseState?.pausedDatesDetails?.find((p) => p.date === iso);
+          const meals = pauseState?.pausedMealsByDate?.[iso] || detail?.meals;
+          if (meals && meals.length > 0 && detail?.isFullDay === false && meals.length < 3) {
+            return `${shortDate} (${meals.map((m) => m[0]).join('+')})`;
+          }
+          return shortDate;
+        });
+
+        const pausedDaysCount = pauseState?.fullPausedDays ?? pauseState?.totalPausedDays ?? 0;
+        const computedExtended = calculateServiceEndDate(startObj, duration, pausedDaysCount);
+        const effectiveEnd =
+          pauseState?.currentEndDate ||
+          (pausedDaysCount > 0 ? formatDisplayDate(computedExtended) : sub.currentPlan.endDate);
+
         const expiry = evaluateSubscriptionExpiryWindow({
           endDateInput: effectiveEnd,
           targetDateIso: targetIso,
@@ -686,11 +729,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         });
         if (expiry.urgency === 'expired' || expiry.urgency === 'normal') return null;
 
+        const isExtendedByPauses =
+          pausedDaysCount > 0 && expiry.displayEnd !== baseEndDisplay;
+
         return {
           ...sub,
           cleanMob,
+          startDateDisplay,
+          baseEndDisplay,
           effectiveEnd,
-          pausedDaysCount: pauseState?.totalPausedDays || 0,
+          pausedDaysCount,
+          pausedDateLabels,
+          isExtendedByPauses,
           execName: getAssignedExecName(sub.name, sub.mobile),
           expiry,
         };
@@ -1334,82 +1384,210 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             No active paid subscriptions expiring in this window.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
-                  <th className="py-2.5 px-3">Subscriber Name</th>
-                  <th className="py-2.5 px-3">Plan &amp; Paid</th>
-                  <th className="py-2.5 px-3">End Date</th>
-                  <th className="py-2.5 px-3">Time Left</th>
-                  <th className="py-2.5 px-3 text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F2EFE9]">
-                {filteredExpiringList.map((entry) => {
-                  const badgeTone =
-                    entry.expiry.urgency === 'today'
-                      ? 'bg-red-100 text-red-800 border-red-300'
-                      : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
-                      ? 'bg-amber-100 text-amber-900 border-amber-300'
-                      : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
-                  return (
-                    <tr
-                      key={entry.customerKey}
-                      onClick={() =>
-                        onOpenSubscriberDetails
-                          ? onOpenSubscriberDetails(entry)
-                          : onNavigate('customer-plans')
-                      }
-                      className="hover:bg-[#FAF8F4] cursor-pointer transition-colors group"
-                    >
-                      <td className="py-2.5 px-3">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (onOpenSubscriberDetails) onOpenSubscriberDetails(entry);
-                            else onNavigate('customer-plans');
-                          }}
-                          className="text-left font-black text-[#183B2B] group-hover:underline cursor-pointer block"
-                        >
+          <>
+            {/* Mobile Clean Summary Cards */}
+            <div className="grid grid-cols-1 gap-3 md:hidden">
+              {filteredExpiringList.map((entry) => {
+                const badgeTone =
+                  entry.expiry.urgency === 'today'
+                    ? 'bg-red-100 text-red-800 border-red-300'
+                    : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
+                return (
+                  <div
+                    key={entry.customerKey}
+                    onClick={() =>
+                      onOpenSubscriberDetails
+                        ? onOpenSubscriberDetails(entry)
+                        : onNavigate('customer-plans')
+                    }
+                    className="rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 p-3.5 space-y-2.5 text-xs cursor-pointer hover:border-[#183B2B]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-black text-[#183B2B] text-sm">
                           {formatTitleCase(entry.name)}
-                        </button>
-                        <div className="text-[10px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
-                      </td>
-                      <td className="py-2.5 px-3">
+                        </div>
+                        <div className="text-[11px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-black whitespace-nowrap ${badgeTone}`}>
+                        {entry.expiry.badgeLabel}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E6E0D4] text-[11px]">
+                      <div>
+                        <span className="text-[9px] font-black uppercase text-[#6B726C] block">Plan &amp; Paid</span>
                         <span className="font-bold text-[#181A18]">{entry.currentPlan.name}</span>
                         {entry.currentPlan.paymentAmount && (
-                          <div className="text-[10px] text-emerald-700 font-bold">
+                          <span className="block text-[10px] text-emerald-700 font-bold">
                             Paid ₹{entry.currentPlan.paymentAmount}
-                          </div>
+                          </span>
                         )}
-                      </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <span className="font-bold text-[#181A18]">{entry.expiry.displayEnd}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-black uppercase text-[#6B726C] block">Start Date</span>
+                        <span className="font-bold text-[#181A18]">{entry.startDateDisplay}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-black uppercase text-[#6B726C] block">Base End Date</span>
+                        <span className="font-semibold text-[#525B55]">{entry.baseEndDisplay}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] font-black uppercase text-[#6B726C] block">
+                          {entry.isExtendedByPauses ? 'Extended End Date' : 'Final End Date'}
+                        </span>
+                        <span className="font-black text-[#183B2B]">{entry.expiry.displayEnd}</span>
                         {entry.pausedDaysCount > 0 && (
-                          <span className="ml-1.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                          <span className="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
                             +{entry.pausedDaysCount}d
                           </span>
                         )}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-black whitespace-nowrap ${badgeTone}`}>
-                          {entry.expiry.badgeLabel}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] group-hover:translate-x-0.5 transition-transform">
-                          <span>Plan Details</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E6E0D4]">
+                      <div className="flex items-center gap-1 flex-wrap text-[10px]">
+                        <span className="font-black text-[#6B726C] uppercase">Paused:</span>
+                        {entry.pausedDateLabels.length === 0 ? (
+                          <span className="text-[#777B70] font-medium">No pauses</span>
+                        ) : (
+                          entry.pausedDateLabels.map((lbl) => (
+                            <span
+                              key={lbl}
+                              className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-bold"
+                            >
+                              {lbl}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] shrink-0">
+                        <span>Details</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
+              <table className="w-full text-left border-collapse text-xs min-w-[920px]">
+                <thead>
+                  <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
+                    <th className="py-2.5 px-3">Subscriber</th>
+                    <th className="py-2.5 px-3">Plan &amp; Paid</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Start Date</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Base End Date</th>
+                    <th className="py-2.5 px-3">Paused Dates</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Extended / Final End</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Time Left</th>
+                    <th className="py-2.5 px-3 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2EFE9]">
+                  {filteredExpiringList.map((entry) => {
+                    const badgeTone =
+                      entry.expiry.urgency === 'today'
+                        ? 'bg-red-100 text-red-800 border-red-300'
+                        : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
+                        ? 'bg-amber-100 text-amber-900 border-amber-300'
+                        : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
+                    return (
+                      <tr
+                        key={entry.customerKey}
+                        onClick={() =>
+                          onOpenSubscriberDetails
+                            ? onOpenSubscriberDetails(entry)
+                            : onNavigate('customer-plans')
+                        }
+                        className="hover:bg-[#FAF8F4] cursor-pointer transition-colors group"
+                      >
+                        <td className="py-2.5 px-3">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (onOpenSubscriberDetails) onOpenSubscriberDetails(entry);
+                              else onNavigate('customer-plans');
+                            }}
+                            className="text-left font-black text-[#183B2B] group-hover:underline cursor-pointer block"
+                          >
+                            {formatTitleCase(entry.name)}
+                          </button>
+                          <div className="text-[10px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="font-bold text-[#181A18]">{entry.currentPlan.name}</span>
+                          {entry.currentPlan.paymentAmount && (
+                            <div className="text-[10px] text-emerald-700 font-bold">
+                              Paid ₹{entry.currentPlan.paymentAmount}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#181A18]">
+                          {entry.startDateDisplay}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#525B55]">
+                          {entry.baseEndDisplay}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          {entry.pausedDateLabels.length === 0 ? (
+                            <span className="text-[11px] font-medium text-[#777B70]">No pauses</span>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-1 max-w-[200px]">
+                              {entry.pausedDateLabels.slice(0, 4).map((lbl) => (
+                                <span
+                                  key={lbl}
+                                  className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 whitespace-nowrap"
+                                >
+                                  {lbl}
+                                </span>
+                              ))}
+                              {entry.pausedDateLabels.length > 4 && (
+                                <span className="text-[10px] font-black text-amber-800">
+                                  +{entry.pausedDateLabels.length - 4} more
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-black text-[#183B2B]">{entry.expiry.displayEnd}</span>
+                            {entry.pausedDaysCount > 0 && (
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                +{entry.pausedDaysCount}d ext
+                              </span>
+                            )}
+                          </div>
+                          {entry.isExtendedByPauses && (
+                            <div className="text-[9px] font-semibold text-emerald-700">
+                              Moved from {entry.baseEndDisplay}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-black whitespace-nowrap ${badgeTone}`}>
+                            {entry.expiry.badgeLabel}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+                            <span>Plan Details</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
