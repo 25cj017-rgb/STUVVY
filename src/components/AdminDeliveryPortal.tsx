@@ -23,10 +23,9 @@ import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
-import { AdminKitchenPrepReport } from './AdminKitchenPrepReport';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import { derivePaymentStateFromRaw, RegistrationStatusOverride } from '../utils/operationalEligibility';
-import type { AdminNotificationItem, AdminNotificationSettings } from '../utils/adminNotificationTypes';
+import type { AdminNotificationItem, AdminNotificationSettings } from '../lib/adminNotificationStorage';
 import {
   AdminDeliveryManagement,
   AssignExecutiveModal,
@@ -85,7 +84,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<'All' | 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showClosedPlans, setShowClosedPlans] = useState<boolean>(false);
-  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'kitchen-prep' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
+  const [adminNavScreen, setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'notifications' | 'website-profile'>('overview');
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -616,16 +615,26 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           isCustCancelled;
 
         // Automatic Plan Date Check:
-        // Daily = 1 day, Weekly = 7 days, Monthly = 30 days
+        // Daily = 1 day, Weekly = 7 days, Monthly = 30 days (+ pause extensions)
         const duration = getPlanDurationDays(c.plan);
+        const hasStart = Boolean((c.startDate || '').trim());
         const startDateObj = parseDateFlexible(c.startDate);
         startDateObj.setHours(0, 0, 0, 0);
 
-        // The last active day of the customer's subscription
-        const lastActiveDate = new Date(
+        const nominalLastActive = new Date(
           startDateObj.getFullYear(),
           startDateObj.getMonth(),
           startDateObj.getDate() + duration - 1
+        );
+        const pStateForCustomer = latestPauseStates[mob] || customerPauseStates[mob];
+        const extendedEndObj = pStateForCustomer?.currentEndDate ? parseDateFlexible(pStateForCustomer.currentEndDate) : null;
+        const lastActiveDate = new Date(
+          Math.max(
+            nominalLastActive.getTime(),
+            extendedEndObj && !Number.isNaN(extendedEndObj.getTime()) && extendedEndObj.getTime() >= startDateObj.getTime()
+              ? extendedEndObj.getTime()
+              : 0
+          )
         );
         lastActiveDate.setHours(23, 59, 59, 999);
 
@@ -633,8 +642,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         selDateObj.setHours(0, 0, 0, 0);
 
         // If the selected dispatch date is strictly after the plan's end date, the plan has ended!
-        const isDateExpired = selDateObj.getTime() > lastActiveDate.getTime();
-        const isUpcoming = selDateObj.getTime() < startDateObj.getTime();
+        const isDateExpired = hasStart && selDateObj.getTime() > lastActiveDate.getTime();
+        const isUpcoming = !hasStart || selDateObj.getTime() < startDateObj.getTime();
         const isClosed = isExplicitlyClosed || isDateExpired;
 
         let closeReason = 'This plan is closed & fully delivered. No kitchen dispatch required.';
@@ -915,7 +924,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         setAdminPushSubCount(Number(d.pushSubscribersCount || 0));
         setAdminEmailConfigured(Boolean(d.emailConfigured));
       }
-    } catch {}
+    } catch { }
   };
 
   const fetchPendingRegistrationsSummary = async () => {
@@ -930,7 +939,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         setPendingRegCount(Number(d.counts?.pendingTotal || 0));
         setRegistrationOverrides(d.overrides || {});
       }
-    } catch {}
+    } catch { }
   };
 
   useEffect(() => {
@@ -1089,12 +1098,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     });
   }, [logs, customerDetailsMap]);
 
-  // Keep reference to paused/canceled rows in non-closed plans so Admin can view them under Canceled filter
+  // Keep reference to paused/canceled rows in non-closed, already-started plans so Admin can view them under Canceled filter
   const pausedActivePlanLogs = useMemo(() => {
     return logs.filter((l) => {
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
-      return !det?.isClosed && !det?.isCancelled && l.status === 'paused';
+      return !det?.isClosed && !det?.isCancelled && !det?.isUpcoming && l.status === 'paused';
     });
   }, [logs, customerDetailsMap]);
 
@@ -1124,9 +1133,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const pKey = getLogPlanKey(log);
       const planDetails = customerDetailsMap.get(pKey);
       const isClosed = !!(planDetails?.isClosed || planDetails?.isCancelled);
+      const isUpcoming = !!planDetails?.isUpcoming;
 
-      // Exclude closed plans when viewing active queue, and exclude active plans when viewing closed plans
-      if (!showClosedPlans && isClosed) return false;
+      // Exclude closed AND future-start (not started yet) plans when viewing active queue, and exclude active plans when viewing closed plans
+      if (!showClosedPlans && (isClosed || isUpcoming)) return false;
       if (showClosedPlans && !isClosed) return false;
 
       // Meal session filter
@@ -1271,12 +1281,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         (!activeCancel && isCancelledOrderStatus(currentSub.orderStatus));
 
       const rawOrderStatus = (currentSub.orderStatus || '').toLowerCase();
-      let currentStatus: 'Active' | 'Closed' | 'Upcoming' | 'Cancelled' = 'Active';
+      const dirPayState = derivePaymentStateFromRaw(currentSub.paymentStatus, currentSub.paymentAmount, currentSub.orderStatus);
+      const isDirPaymentVerified = dirPayState === 'payment_verified';
+      let currentStatus: 'Active' | 'Closed' | 'Upcoming' | 'Cancelled' | 'Pending Payment' = 'Active';
       if (isCustCancelled) {
         currentStatus = 'Cancelled';
+      } else if (!isDirPaymentVerified || rawOrderStatus.includes('reject')) {
+        currentStatus = 'Pending Payment';
       } else if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > endObj.getTime()) {
         currentStatus = 'Closed';
-      } else if (today.getTime() < startObj.getTime()) {
+      } else if (!currentSub.startDate || today.getTime() < startObj.getTime()) {
         currentStatus = 'Upcoming';
       }
 
@@ -1553,11 +1567,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       icon: <LayoutDashboard className="w-4 h-4" />,
     },
     {
-      id: 'kitchen-prep',
-      label: 'Kitchen Prep Report',
-      icon: <ChefHat className="w-4 h-4" />,
-    },
-    {
       id: 'dispatches',
       label: 'Daily Dispatches',
       icon: <Truck className="w-4 h-4" />,
@@ -1618,10 +1627,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     overview: {
       title: 'Operations Command Center',
       subtitle: `Live subscriber analytics, next-day kitchen forecast & revenue summary for ${formattedDateDisplay}.`,
-    },
-    'kitchen-prep': {
-      title: 'Tomorrow’s Kitchen Preparation',
-      subtitle: 'Payment-verified meal quantities, customer lists, special instructions & Sunday Lunch-Only rules.',
     },
     dispatches: {
       title: 'Daily Meal Dispatches',
@@ -1700,8 +1705,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               type="button"
               onClick={() => setAdminNavScreen('attendance')}
               className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
-                  ? 'bg-[#134E26] text-white border-[#134E26]'
-                  : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
+                ? 'bg-[#134E26] text-white border-[#134E26]'
+                : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
                 }`}
               title="Delivery Executives: Mark daily attendance & view live GPS tracking"
             >
@@ -1733,7 +1738,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   setDirectorySearch(item.metadata.customerMobile);
                 }
                 if (item.metadata?.targetScreen) {
-                  setAdminNavScreen(item.metadata.targetScreen as any);
+                  setAdminNavScreen(
+                    item.metadata.targetScreen === 'kitchen-prep'
+                      ? 'overview'
+                      : (item.metadata.targetScreen as any)
+                  );
                 } else {
                   setAdminNavScreen('notifications');
                 }
@@ -1825,15 +1834,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               onShowToast={showToast}
             />
           </div>
-        ) : adminNavScreen === 'kitchen-prep' ? (
-          <AdminKitchenPrepReport
-            baseDateIso={selectedDate}
-            rawSubmissions={rawSubmissions}
-            customerPauseStates={customerPauseStates}
-            cancellationRecords={cancellationRecords}
-            registrationOverrides={registrationOverrides}
-            getAssignedExecName={(name, mob) => getCustomerAssignmentInfo(name, mob, selectedDate)?.executiveName || null}
-          />
         ) : adminNavScreen === 'pending-registrations' ? (
           <AdminPendingRegistrations
             selectedDate={selectedDate}
@@ -2046,9 +2046,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         key={kind}
                         type="button"
                         onClick={() => setAuditActivityKind(kind)}
-                        className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${
-                          auditActivityKind === kind ? 'bg-[#EA7317] text-white shadow-2xs' : 'text-zinc-600 hover:text-zinc-950'
-                        }`}
+                        className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${auditActivityKind === kind ? 'bg-[#EA7317] text-white shadow-2xs' : 'text-zinc-600 hover:text-zinc-950'
+                          }`}
                       >
                         {kind === 'all' ? 'All Events' : kind === 'pauses' ? 'Meal Pauses' : 'Cancellations'}
                       </button>
@@ -2080,8 +2079,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     : []),
                   ...(auditActivityKind !== 'pauses'
                     ? globalCancelEvents
-                        .filter((e) => auditFilterPerformedBy === 'all' || e.performedBy === auditFilterPerformedBy)
-                        .map((e) => ({ kind: 'cancel' as const, createdAt: e.createdAt, raw: e }))
+                      .filter((e) => auditFilterPerformedBy === 'all' || e.performedBy === auditFilterPerformedBy)
+                      .map((e) => ({ kind: 'cancel' as const, createdAt: e.createdAt, raw: e }))
                     : []),
                 ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
@@ -2107,15 +2106,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         return (
                           <div
                             key={ce.id || idx}
-                            className={`p-4 rounded-2xl border transition-all grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-start text-xs ${
-                              isReact ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'
-                            }`}
+                            className={`p-4 rounded-2xl border transition-all grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-start text-xs ${isReact ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'
+                              }`}
                           >
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${
-                                  isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
-                                }`}>
+                                <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                                  }`}>
                                   {ce.actionType.replace(/_/g, ' ')}
                                 </span>
                                 <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap">
@@ -2731,144 +2728,144 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           ) : (
                             <>
                               {sortedMeals.map((log) => {
-                              const isDelivered = log.status === 'delivered';
-                              const isOutForDelivery = log.status === 'out_for_delivery';
-                              const isPending = log.status === 'pending';
-                              const isNotReceived = log.status === 'not_received';
-                              const isPausedStatus = log.status === 'paused';
+                                const isDelivered = log.status === 'delivered';
+                                const isOutForDelivery = log.status === 'out_for_delivery';
+                                const isPending = log.status === 'pending';
+                                const isNotReceived = log.status === 'not_received';
+                                const isPausedStatus = log.status === 'paused';
 
-                              return (
-                                <div
-                                  key={log.id}
-                                  className={`rounded-xl border px-3 py-2 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-2 transition-all ${isNotReceived
-                                    ? 'bg-red-50/70 border-red-200 text-red-950'
-                                    : isDelivered
-                                      ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
-                                      : isPausedStatus
-                                        ? 'bg-amber-50/70 border-amber-200 text-amber-950'
-                                        : 'bg-zinc-50/70 border-[#EAE6DF]'
-                                    }`}
-                                >
-                                  <div className="lg:col-span-2">
-                                    <span className="text-[11px] font-black uppercase tracking-wider text-zinc-900">
-                                      {log.mealSession}
-                                    </span>
-                                  </div>
+                                return (
+                                  <div
+                                    key={log.id}
+                                    className={`rounded-xl border px-3 py-2 grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-2 transition-all ${isNotReceived
+                                      ? 'bg-red-50/70 border-red-200 text-red-950'
+                                      : isDelivered
+                                        ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
+                                        : isPausedStatus
+                                          ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                                          : 'bg-zinc-50/70 border-[#EAE6DF]'
+                                      }`}
+                                  >
+                                    <div className="lg:col-span-2">
+                                      <span className="text-[11px] font-black uppercase tracking-wider text-zinc-900">
+                                        {log.mealSession}
+                                      </span>
+                                    </div>
 
-                                  <div className="lg:col-span-4 space-y-0.5">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      {isDelivered && (
-                                        <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 whitespace-nowrap">
-                                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                          <span>Delivered ({log.deliveredAt || 'Confirmed'})</span>
-                                        </span>
-                                      )}
-                                      {isOutForDelivery && (
-                                        <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full border border-[#C9E7D2] inline-flex items-center gap-1 whitespace-nowrap">
-                                          <Truck className="w-3 h-3 text-[#134E26]" />
-                                          <span>Out for Delivery</span>
-                                        </span>
-                                      )}
-                                      {isPending && (
-                                        <span className="text-[10px] font-bold bg-white text-zinc-600 px-2 py-0.5 rounded-full border border-zinc-200 inline-flex items-center gap-1 whitespace-nowrap">
-                                          <Clock className="w-3 h-3 text-zinc-500" />
-                                          <span>Pending</span>
-                                        </span>
-                                      )}
-                                      {isNotReceived && (
-                                        <span className="text-[10px] font-black uppercase bg-red-100 text-red-800 px-2 py-0.5 rounded-full border border-red-300 inline-flex items-center gap-1 whitespace-nowrap">
-                                          <AlertTriangle className="w-3 h-3 text-red-600" />
-                                          <span>Not Delivered</span>
-                                        </span>
-                                      )}
-                                      {isPausedStatus && (
-                                        <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300 inline-flex items-center gap-1 whitespace-nowrap">
-                                          <PauseCircle className="w-3 h-3 text-amber-700" />
-                                          <span>Paused</span>
-                                        </span>
+                                    <div className="lg:col-span-4 space-y-0.5">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        {isDelivered && (
+                                          <span className="text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300 inline-flex items-center gap-1 whitespace-nowrap">
+                                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                            <span>Delivered ({log.deliveredAt || 'Confirmed'})</span>
+                                          </span>
+                                        )}
+                                        {isOutForDelivery && (
+                                          <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] px-2 py-0.5 rounded-full border border-[#C9E7D2] inline-flex items-center gap-1 whitespace-nowrap">
+                                            <Truck className="w-3 h-3 text-[#134E26]" />
+                                            <span>Out for Delivery</span>
+                                          </span>
+                                        )}
+                                        {isPending && (
+                                          <span className="text-[10px] font-bold bg-white text-zinc-600 px-2 py-0.5 rounded-full border border-zinc-200 inline-flex items-center gap-1 whitespace-nowrap">
+                                            <Clock className="w-3 h-3 text-zinc-500" />
+                                            <span>Pending</span>
+                                          </span>
+                                        )}
+                                        {isNotReceived && (
+                                          <span className="text-[10px] font-black uppercase bg-red-100 text-red-800 px-2 py-0.5 rounded-full border border-red-300 inline-flex items-center gap-1 whitespace-nowrap">
+                                            <AlertTriangle className="w-3 h-3 text-red-600" />
+                                            <span>Not Delivered</span>
+                                          </span>
+                                        )}
+                                        {isPausedStatus && (
+                                          <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full border border-amber-300 inline-flex items-center gap-1 whitespace-nowrap">
+                                            <PauseCircle className="w-3 h-3 text-amber-700" />
+                                            <span>Paused</span>
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      {log.issueReason && isNotReceived && (
+                                        <div className="text-[10px] text-red-700 font-semibold truncate" title={log.issueReason}>
+                                          Reason: {log.issueReason}
+                                        </div>
                                       )}
                                     </div>
 
-                                    {log.issueReason && isNotReceived && (
-                                      <div className="text-[10px] text-red-700 font-semibold truncate" title={log.issueReason}>
-                                        Reason: {log.issueReason}
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  {/* PER-MEAL STATUS BUTTONS (COMPACT SINGLE-ROW) */}
-                                  <div className="lg:col-span-6 flex items-center lg:justify-end gap-1 flex-wrap lg:flex-nowrap">
-                                    <button
-                                      type="button"
-                                      onClick={() => handleUpdateStatus(log, 'delivered')}
-                                      title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
-                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
-                                        ? 'bg-emerald-600 text-white ring-1 ring-emerald-300'
-                                        : 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                        }`}
-                                    >
-                                      <Check className="w-3 h-3 stroke-[3] shrink-0" />
-                                      <span>Delivered</span>
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
-                                      title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
-                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
-                                        ? 'bg-[#134E26] text-white ring-1 ring-[#B8E6C5]'
-                                        : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
-                                        }`}
-                                    >
-                                      <Truck className="w-3 h-3 shrink-0" />
-                                      <span>Out</span>
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActiveIssueLog(log);
-                                        setIssueReasonInput(log.issueReason || '');
-                                      }}
-                                      title="Report Delivery Issue"
-                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
-                                        ? 'bg-red-600 text-white'
-                                        : 'bg-white hover:bg-red-100 text-red-800 border border-red-200'
-                                        }`}
-                                    >
-                                      <AlertTriangle className="w-3 h-3 shrink-0" />
-                                      <span>Issue</span>
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handleUpdateStatus(log, 'paused', 'Meal paused by customer/admin')}
-                                      title={isPausedStatus ? "Active (Click again to revert back to Pending)" : "Mark as Paused"}
-                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isPausedStatus
-                                        ? 'bg-amber-600 text-white'
-                                        : 'bg-white hover:bg-amber-100 text-amber-800 border border-amber-200'
-                                        }`}
-                                    >
-                                      <PauseCircle className="w-3 h-3 shrink-0" />
-                                      <span>Paused</span>
-                                    </button>
-
-                                    {/* ONE-CLICK REVERT / RESET BUTTON (IF MISTAKENLY CLICKED) */}
-                                    {log.status !== 'pending' && (
+                                    {/* PER-MEAL STATUS BUTTONS (COMPACT SINGLE-ROW) */}
+                                    <div className="lg:col-span-6 flex items-center lg:justify-end gap-1 flex-wrap lg:flex-nowrap">
                                       <button
                                         type="button"
-                                        onClick={() => handleUpdateStatus(log, 'pending')}
-                                        title="Mistakenly clicked? Click to reset back to Pending"
-                                        className="px-2 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 whitespace-nowrap"
+                                        onClick={() => handleUpdateStatus(log, 'delivered')}
+                                        title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
+                                          ? 'bg-emerald-600 text-white ring-1 ring-emerald-300'
+                                          : 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                          }`}
                                       >
-                                        <RotateCcw className="w-3 h-3 text-zinc-500" />
-                                        <span>Reset</span>
+                                        <Check className="w-3 h-3 stroke-[3] shrink-0" />
+                                        <span>Delivered</span>
                                       </button>
-                                    )}
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
+                                        title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
+                                          ? 'bg-[#134E26] text-white ring-1 ring-[#B8E6C5]'
+                                          : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
+                                          }`}
+                                      >
+                                        <Truck className="w-3 h-3 shrink-0" />
+                                        <span>Out</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setActiveIssueLog(log);
+                                          setIssueReasonInput(log.issueReason || '');
+                                        }}
+                                        title="Report Delivery Issue"
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
+                                          ? 'bg-red-600 text-white'
+                                          : 'bg-white hover:bg-red-100 text-red-800 border border-red-200'
+                                          }`}
+                                      >
+                                        <AlertTriangle className="w-3 h-3 shrink-0" />
+                                        <span>Issue</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleUpdateStatus(log, 'paused', 'Meal paused by customer/admin')}
+                                        title={isPausedStatus ? "Active (Click again to revert back to Pending)" : "Mark as Paused"}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isPausedStatus
+                                          ? 'bg-amber-600 text-white'
+                                          : 'bg-white hover:bg-amber-100 text-amber-800 border border-amber-200'
+                                          }`}
+                                      >
+                                        <PauseCircle className="w-3 h-3 shrink-0" />
+                                        <span>Paused</span>
+                                      </button>
+
+                                      {/* ONE-CLICK REVERT / RESET BUTTON (IF MISTAKENLY CLICKED) */}
+                                      {log.status !== 'pending' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleUpdateStatus(log, 'pending')}
+                                          title="Mistakenly clicked? Click to reset back to Pending"
+                                          className="px-2 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 whitespace-nowrap"
+                                        >
+                                          <RotateCcw className="w-3 h-3 text-zinc-500" />
+                                          <span>Reset</span>
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
                             </>
                           )}
                         </div>
@@ -3059,37 +3056,37 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       </span>
                     </div>
                     {!item.isCancelled && (
-                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
-                      <div>
-                        <span className="text-[10px] text-emerald-800 block font-bold uppercase">
-                          Assigned Delivery Executive
-                        </span>
-                        <span className="font-black text-emerald-950">
-                          {getCustomerAssignmentInfo(item.name, item.mobile)?.executiveName || 'Not Assigned Yet'}
-                        </span>
+                      <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                          <span className="text-[10px] text-emerald-800 block font-bold uppercase">
+                            Assigned Delivery Executive
+                          </span>
+                          <span className="font-black text-emerald-950">
+                            {getCustomerAssignmentInfo(item.name, item.mobile)?.executiveName || 'Not Assigned Yet'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
+                            setActivePlanDetailsModalCustomer(null);
+                            setAssignModalMeal('ALL');
+                            setAssignModalCustomer({
+                              customerKey: makeCustomerKey(item.name, item.mobile),
+                              name: item.name,
+                              mobile: item.mobile,
+                              area: item.locality || 'Coimbatore',
+                              address: item.address,
+                              assignedExecutiveId: assigned?.executiveId || null,
+                              assignedExecutiveName: assigned?.executiveName || null,
+                            });
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black cursor-pointer flex items-center gap-1"
+                        >
+                          <Truck className="w-3.5 h-3.5" />
+                          <span>Assign Delivery Executive</span>
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                          setActivePlanDetailsModalCustomer(null);
-                          setAssignModalMeal('ALL');
-                          setAssignModalCustomer({
-                            customerKey: makeCustomerKey(item.name, item.mobile),
-                            name: item.name,
-                            mobile: item.mobile,
-                            area: item.locality || 'Coimbatore',
-                            address: item.address,
-                            assignedExecutiveId: assigned?.executiveId || null,
-                            assignedExecutiveName: assigned?.executiveName || null,
-                          });
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black cursor-pointer flex items-center gap-1"
-                      >
-                        <Truck className="w-3.5 h-3.5" />
-                        <span>Assign Delivery Executive</span>
-                      </button>
-                    </div>
                     )}
                   </div>
                 </div>

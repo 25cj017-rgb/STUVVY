@@ -96,7 +96,6 @@ interface AdminOverviewDashboardProps {
       | 'meal-pauses'
       | 'delivery-management'
       | 'attendance'
-      | 'kitchen-prep'
       | 'pending-registrations'
       | 'notifications'
   ) => void;
@@ -162,6 +161,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const [collectionGranularity, setCollectionGranularity] = useState<CollectionGranularity>('monthly');
   const [selectedPlanDrill, setSelectedPlanDrill] = useState<string | null>(null);
   const [selectedTierDrill, setSelectedTierDrill] = useState<'tier1399' | 'tier1899' | 'tier2499' | null>(null);
+  const [showTomorrowRoster, setShowTomorrowRoster] = useState<boolean>(false);
 
   const anchorDate = useMemo(() => {
     const parsed = parseDateFlexible(selectedDate);
@@ -340,6 +340,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         statusLow.includes('cancel') ||
         statusLow.includes('closed') ||
         statusLow.includes('expir') ||
+        statusLow.includes('pending') ||
+        statusLow.includes('upcoming') ||
         cancelRec?.status === 'cancelled';
 
       if (isInactive) buckets[bucketKey].inactive += 1;
@@ -671,7 +673,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const recentSubscribers = useMemo(() => plansDirectory.slice(0, 5), [plansDirectory]);
   const formattedHeaderDate = formatDisplayDate(parseDateFlexible(selectedDate));
 
-  // Next-Day Kitchen Prep Forecast (Tomorrow = selectedDate + 1 day, strictly payment-verified & active only)
+  // Next-Day Kitchen Prep Forecast (Tomorrow = selectedDate + 1 day, strictly paid, started & active only)
   const tomorrowPrep = useMemo(() => {
     const tmrw = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + 1, 0, 0, 0, 0);
     const tmrwIso = toIsoDate(tmrw);
@@ -685,6 +687,20 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     let dinnerPaused = 0;
     const activeCustomersSet = new Set<string>();
     const excludedPendingSet = new Set<string>();
+    const excludedFutureStartSet = new Set<string>();
+    const eligibleRosterMap = new Map<
+      string,
+      {
+        key: string;
+        name: string;
+        mobile: string;
+        plan: string;
+        startDisplay: string;
+        activeMeals: string[];
+        pausedMeals: string[];
+        execName: string | null;
+      }
+    >();
 
     const sourceList =
       rawSubmissions && rawSubmissions.length > 0
@@ -695,6 +711,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             plan: p.currentPlan.name,
             startDate: p.currentPlan.startDate,
             paymentAmount: p.currentPlan.paymentAmount,
+            paymentStatus: (p.currentPlan as any).paymentStatus,
             orderStatus: p.currentPlan.status,
             requestedMeals: p.currentPlan.requestedMeals,
             durationDays: p.currentPlan.durationDays,
@@ -730,9 +747,25 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       if (!elig.isOperationallyEligible) {
         if (!elig.isPaymentVerified || !elig.isSubscriptionActivated) {
           excludedPendingSet.add(key);
+        } else if (elig.isFutureStart && !elig.isCancelled && !elig.isExpired) {
+          excludedFutureStartSet.add(key);
         }
         continue;
       }
+
+      if (!eligibleRosterMap.has(key)) {
+        eligibleRosterMap.set(key, {
+          key,
+          name: formatTitleCase(sub.name || 'Subscriber'),
+          mobile: cleanMob,
+          plan: regOv?.planName || sub.plan || 'Monthly Plan',
+          startDisplay: elig.startDisplay,
+          activeMeals: [],
+          pausedMeals: [],
+          execName: getAssignedExecName(sub.name || '', cleanMob),
+        });
+      }
+      const rosterEntry = eligibleRosterMap.get(key)!;
 
       for (const session of elig.scheduledMealsOnDate) {
         const uniq = `${key}__${session}`;
@@ -740,6 +773,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         seenCustSession.add(uniq);
 
         const pausedFlag = elig.pausedMealsOnDate.includes(session);
+        if (pausedFlag) {
+          rosterEntry.pausedMeals.push(session);
+        } else {
+          rosterEntry.activeMeals.push(session);
+        }
+
         if (session === 'Breakfast') {
           if (pausedFlag) breakfastPaused += 1;
           else {
@@ -764,6 +803,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
     const totalMeals = breakfastDeliver + lunchDeliver + dinnerDeliver;
     const totalPaused = breakfastPaused + lunchPaused + dinnerPaused;
+    const eligibleRoster = Array.from(eligibleRosterMap.values()).filter((r) => r.activeMeals.length > 0);
     return {
       iso: tmrwIso,
       displayDate: formatDisplayDate(tmrw),
@@ -779,8 +819,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       totalPaused,
       activeSubscribersCount: activeCustomersSet.size,
       excludedPendingCount: excludedPendingSet.size,
+      excludedFutureStartCount: excludedFutureStartSet.size,
+      eligibleRoster,
     };
-  }, [anchorDate, rawSubmissions, plansDirectory, cancellationRecords, customerPauseStates, registrationOverrides]);
+  }, [anchorDate, rawSubmissions, plansDirectory, cancellationRecords, customerPauseStates, registrationOverrides, getAssignedExecName]);
 
   return (
     <div className="space-y-5 text-left">
@@ -969,9 +1011,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-[#6B726C]">
-                Verified &amp; activated headcount excluding unpaid, pending, paused &amp; cancelled meals ({tomorrowPrep.totalMeals} total boxes across {tomorrowPrep.activeSubscribersCount} subscribers
+                Only paid &amp; started subscriptions active on {tomorrowPrep.displayDate} ({tomorrowPrep.totalMeals} boxes across {tomorrowPrep.activeSubscribersCount} subscribers
                 {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''}
-                {tomorrowPrep.excludedPendingCount > 0 ? ` • ${tomorrowPrep.excludedPendingCount} unpaid/pending excluded` : ''})
+                {tomorrowPrep.excludedPendingCount > 0 ? ` • ${tomorrowPrep.excludedPendingCount} unpaid/pending excluded` : ''}
+                {tomorrowPrep.excludedFutureStartCount > 0 ? ` • ${tomorrowPrep.excludedFutureStartCount} not started yet excluded` : ''})
               </p>
             </div>
           </div>
@@ -979,11 +1022,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
               type="button"
-              onClick={() => onNavigate('kitchen-prep')}
-              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              onClick={() => setShowTomorrowRoster((v) => !v)}
+              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE6] text-[#183B2B] border border-[#E2DDD2] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
-              <ChefHat className="w-3.5 h-3.5" />
-              <span>Kitchen Prep Report</span>
+              <span>{showTomorrowRoster ? 'Hide Breakdown' : `Eligible Roster (${tomorrowPrep.eligibleRoster.length})`}</span>
             </button>
             <button
               type="button"
@@ -1069,6 +1111,74 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </button>
           ))}
         </div>
+
+        {showTomorrowRoster && (
+          <div className="pt-2 border-t border-[#EAE6DF] space-y-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="text-[11px] font-black uppercase tracking-wider text-[#183B2B]">
+                Paid &amp; Started Subscribers for {tomorrowPrep.weekday}, {tomorrowPrep.displayDate} ({tomorrowPrep.eligibleRoster.length})
+              </div>
+              <span className="text-[10px] font-semibold text-[#6B726C]">
+                Unpaid, pending, cancelled, paused &amp; future-start customers excluded
+              </span>
+            </div>
+            {tomorrowPrep.eligibleRoster.length === 0 ? (
+              <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#6B726C] text-center">
+                No paid &amp; started deliveries scheduled for {tomorrowPrep.displayDate}.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
+                      <th className="py-2 px-3">Subscriber</th>
+                      <th className="py-2 px-3">Plan &amp; Started</th>
+                      <th className="py-2 px-3">Tomorrow&apos;s Meals</th>
+                      <th className="py-2 px-3">Executive</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2EFE9]">
+                    {tomorrowPrep.eligibleRoster.map((item) => (
+                      <tr key={item.key} className="hover:bg-[#FAF8F4]/70">
+                        <td className="py-2 px-3 font-bold text-[#181A18]">
+                          <div>{item.name}</div>
+                          <div className="text-[10px] text-[#6B726C] font-semibold">+91 {item.mobile}</div>
+                        </td>
+                        <td className="py-2 px-3">
+                          <span className="font-bold text-[#183B2B]">{item.plan}</span>
+                          <div className="text-[10px] text-[#6B726C]">Started {item.startDisplay}</div>
+                        </td>
+                        <td className="py-2 px-3">
+                          <div className="flex flex-wrap gap-1">
+                            {item.activeMeals.map((m) => (
+                              <span
+                                key={m}
+                                className="px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] text-[10px] font-black"
+                              >
+                                {m}
+                              </span>
+                            ))}
+                            {item.pausedMeals.map((m) => (
+                              <span
+                                key={`p-${m}`}
+                                className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold line-through"
+                              >
+                                {m}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="py-2 px-3 text-[11px] font-semibold text-[#525B55]">
+                          {item.execName || 'Unassigned'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 2. SUBSCRIBER PLAN BREAKDOWN (CLICKABLE DRILL-DOWN) & REFERRAL DONUT */}

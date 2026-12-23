@@ -144,9 +144,11 @@ export function evaluateOperationalEligibility(params: {
       override?.subscriptionState === 'cancelled'
   );
 
-  const startRaw = override?.startDate || row.startDate || targetDateIso;
-  const startDateObj = parseDateFlexible(startRaw);
-  const validStart = Number.isNaN(startDateObj.getTime()) ? parseDateFlexible(targetDateIso) : startDateObj;
+  const startRaw = (override?.startDate || row.startDate || '').trim();
+  const hasExplicitStartDate = Boolean(startRaw);
+  const startDateObj = hasExplicitStartDate ? parseDateFlexible(startRaw) : parseDateFlexible(targetDateIso);
+  const isValidStartParsed = hasExplicitStartDate && !Number.isNaN(startDateObj.getTime());
+  const validStart = isValidStartParsed ? startDateObj : parseDateFlexible(targetDateIso);
   validStart.setHours(0, 0, 0, 0);
 
   const planName = override?.planName || row.plan || 'Monthly Plan';
@@ -180,9 +182,9 @@ export function evaluateOperationalEligibility(params: {
     override?.subscriptionState === 'expired';
 
   const isRejected = override?.subscriptionState === 'rejected' || rawOrderStatus.includes('reject');
-  const isFutureStart = targetDateIso < startIso;
+  const isFutureStart = !isValidStartParsed || targetDateIso < startIso;
   const isDateExpired = targetDateIso > effectiveEndIso;
-  const isWithinDateWindow = targetDateIso >= startIso && targetDateIso <= effectiveEndIso;
+  const isWithinDateWindow = isValidStartParsed && targetDateIso >= startIso && targetDateIso <= effectiveEndIso;
 
   let subscriptionState: SubscriptionActivationState = 'active';
   if (isCancelled) {
@@ -219,6 +221,7 @@ export function evaluateOperationalEligibility(params: {
   else if (paymentState === 'payment_verification_pending') exclusionReason = 'Payment verification pending';
   else if (paymentState === 'payment_received') exclusionReason = 'Payment received, awaiting Admin verification';
   else if (!isSubscriptionActivated) exclusionReason = 'Subscription not yet activated';
+  else if (!isValidStartParsed) exclusionReason = 'Start date not scheduled';
   else if (isFutureStart) exclusionReason = `Subscription starts on ${startDisplay}`;
   else if (isExpired) exclusionReason = `Subscription ended on ${effectiveEndDisplay}`;
 
