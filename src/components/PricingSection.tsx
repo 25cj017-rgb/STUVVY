@@ -98,6 +98,25 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
       'Full flexibility to pause during vacations'
     ]
   },
+  {
+    id: 'protein-bowl',
+    name: 'Protein Bowl Plan',
+    price: 3499,
+    period: '/ month',
+    billingText: '1 High-Protein Meal/Day • Breakfast or Dinner',
+    savingsBadge: 'HIGH PROTEIN • 1 MEAL/DAY',
+    description: 'Hearty protein-rich bowl crafted daily (Mon–Sat). Choose Breakfast OR Dinner.',
+    defaultDays: 30,
+    ratePerDay: 116.63,
+    features: [
+      '1 Protein Bowl Meal per day (30 service days)',
+      'Choose Breakfast OR Dinner in checkout',
+      'High-protein portions crafted fresh Mon–Sat',
+      'Up to 5 pause days per monthly cycle (+auto extension)',
+      'Optional insulated box delivery (₹699 refundable deposit)',
+      'Eligible for 12-Star Monthly Loyalty rewards'
+    ]
+  },
   PLAN_3_PLUS_1
 ];
 
@@ -119,7 +138,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   // Check if current logged in user has a specific assigned plan from customers.csv
   const userPlanNormalized = (user?.plan || '').trim().toLowerCase();
   const assignedPlan = userPlanNormalized 
-    ? (SUBSCRIPTION_PLANS.find(p => p.id === userPlanNormalized || userPlanNormalized.includes(p.id) || p.name.toLowerCase().includes(userPlanNormalized)) || null)
+    ? (userPlanNormalized.includes('protein') || userPlanNormalized.includes('bowl')
+        ? SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || null
+        : SUBSCRIPTION_PLANS.find(p => p.id === userPlanNormalized || userPlanNormalized.includes(p.id) || p.name.toLowerCase().includes(userPlanNormalized)) || null)
     : null;
 
   // Upgrade modal & unlocked plans state
@@ -157,7 +178,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   const [daysState, setDaysState] = useState<Record<string, number>>({
     daily: 1,
     weekly: 7,
-    monthly: 30
+    monthly: 30,
+    'protein-bowl': 30,
   });
 
   // State to track dismiss or active suggestion popup (hidden if user already has an assigned plan)
@@ -367,8 +389,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
       )}
 
-      {/* Pricing Cards Grid (Renders ONLY assigned plan if user has one, or all 3 plans if not) */}
-      <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-4' : 'md:grid-cols-3 gap-6'} items-stretch`}>
+      {/* Pricing Cards Grid (Renders ONLY assigned plan if user has one, or all standard plans if not) */}
+      <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-4' : plansToDisplay.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4 gap-5' : 'md:grid-cols-3 gap-6'} items-stretch`}>
         {plansToDisplay.map((plan) => {
           const isSelected = selectedPlan?.id === plan.id;
           const currentDays = daysState[plan.id] || plan.defaultDays;

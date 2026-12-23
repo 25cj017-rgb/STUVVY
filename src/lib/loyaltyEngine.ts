@@ -56,7 +56,7 @@ export function isQualifyingMonthlyPlanName(planName?: string): boolean {
   if (!lower) return false;
   if (lower.includes('weekly') || lower.includes('week')) return false;
   if (lower.includes('daily') || lower.includes('day') || lower.includes('cart') || lower.includes('single')) return false;
-  return lower.includes('month') || lower.includes('3+1') || lower.includes('3plus1');
+  return lower.includes('month') || lower.includes('3+1') || lower.includes('3plus1') || lower.includes('protein') || lower.includes('bowl');
 }
 
 /**

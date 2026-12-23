@@ -657,7 +657,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {SUBSCRIPTION_PLANS.map((plan) => (
               <div
                 key={plan.id}
@@ -693,6 +693,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   {plan.id === 'monthly' && (
                     <div className="text-[10px] font-bold text-[#183B2B] bg-[#EFE8D8] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/35">
                       1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 Meals ₹2,499
+                    </div>
+                  )}
+                  {plan.id === 'protein-bowl' && (
+                    <div className="text-[10px] font-bold text-[#873F2B] bg-[#FFFBEB] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/45">
+                      1 Protein Meal/Day • Breakfast OR Dinner
                     </div>
                   )}
                   <p className={`text-xs leading-relaxed ${plan.id === '3plus1' ? 'text-[#EFE8D8]/90' : 'text-[#777B70]'}`}>

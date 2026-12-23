@@ -5,7 +5,12 @@ import { PlanOption, SUBSCRIPTION_PLANS } from './PricingSection';
 import { SubscriptionCalendar, CalendarDay, generateUpcomingDays } from './SubscriptionCalendar';
 import { UserProfile, CartItem } from '../types';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
-import { getMonthlyBasePriceByMealCount, MONTHLY_MEAL_TIERS } from '../utils/subscriptionUtils';
+import {
+  getMonthlyBasePriceByMealCount,
+  MONTHLY_MEAL_TIERS,
+  PROTEIN_BOWL_MONTHLY_PRICE,
+  isProteinBowlPlanName,
+} from '../utils/subscriptionUtils';
 import {
   ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare,
   Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon,
@@ -100,11 +105,28 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [subscriptionPeriod, setSubscriptionPeriod] = useState<'1M' | '3M' | '6M' | 'CUSTOM'>('1M');
   const [customMonthsCount, setCustomMonthsCount] = useState<number>(1);
 
-  const isMonthlyStandard =
-    (currentPlan.id || '').toLowerCase() === 'monthly' ||
-    ((currentPlan.name || '').toLowerCase().includes('monthly') && currentPlan.id !== '3plus1');
+  const isProteinBowl =
+    isProteinBowlPlanName(currentPlan.id) || isProteinBowlPlanName(currentPlan.name);
 
-  const monthlyTierRate = getMonthlyBasePriceByMealCount(selectedMeals.length);
+  const isMonthlyStandard =
+    !isProteinBowl &&
+    ((currentPlan.id || '').toLowerCase() === 'monthly' ||
+      ((currentPlan.name || '').toLowerCase().includes('monthly') && currentPlan.id !== '3plus1'));
+
+  React.useEffect(() => {
+    if (isProteinBowl) {
+      setSelectedMeals((prev) => {
+        const firstValid = prev.find((m) => m === 'Breakfast' || m === 'Dinner');
+        const next: Array<'Breakfast' | 'Lunch' | 'Dinner'> = [firstValid || 'Breakfast'];
+        if (prev.length === 1 && prev[0] === next[0]) return prev;
+        return next;
+      });
+    }
+  }, [isProteinBowl]);
+
+  const monthlyTierRate = isProteinBowl
+    ? PROTEIN_BOWL_MONTHLY_PRICE
+    : getMonthlyBasePriceByMealCount(selectedMeals.length);
   const monthsMultiplier =
     subscriptionPeriod === '1M'
       ? 1
@@ -127,13 +149,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   // Subscription calculation
   const ratePerDay = is3Plus1
     ? STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay
-    : isMonthlyStandard
+    : isProteinBowl || isMonthlyStandard
       ? monthlyTierRate / 30
       : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
 
   const subscriptionPrice = is3Plus1
     ? initialPrice || pricing3Plus1.finalPayable
-    : isMonthlyStandard
+    : isProteinBowl || isMonthlyStandard
       ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
         ? monthlyTierRate * monthsMultiplier
         : Math.round(activeFoodDays * ratePerDay)
@@ -141,10 +163,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const finalAmount = currentMode === 'cart' ? cartSubtotal : subscriptionPrice;
 
-  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly & Monthly Plans
+  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly, Monthly, Protein Bowl & 3+1 Plans
   const isEligibleForDeposit =
     currentMode === 'subscription' &&
-    ((currentPlan.id || '').toLowerCase().includes('month') ||
+    (isProteinBowl ||
+      (currentPlan.id || '').toLowerCase().includes('month') ||
       (currentPlan.id || '').toLowerCase().includes('week') ||
       (currentPlan.id || '').toLowerCase().includes('3plus1') ||
       (currentPlan.name || '').toLowerCase().includes('monthly') ||
@@ -232,7 +255,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         locality: user?.locality || '',
         email,
         planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
-        requestedMeals: isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+        requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
         startDate: user?.startDate || new Date().toISOString().split('T')[0],
         paymentAmount: String(finalPayableTotal),
         hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
@@ -240,7 +263,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         paymentState: 'payment_pending',
         paymentReference: orderId,
       }),
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const handleFinalizeWithAdmin = () => {
@@ -256,8 +279,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
             depositAmount: depositAmount,
             totalPaid: finalPayableTotal,
-            selectedMeals: isMonthlyStandard ? selectedMeals : undefined,
-            subscriptionMonths: isMonthlyStandard ? monthsMultiplier : undefined,
+            selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
+            subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
           }
         );
       }, 1000);
@@ -409,6 +432,87 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   {activeFoodDays} Active Days Selected
                 </div>
               </div>
+
+              {isProteinBowl && (
+                <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#C69A45]/50 space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
+                        Protein Bowl Plan • Choose 1 Meal Session Daily
+                      </span>
+                      <span className="text-[11px] font-black text-[#873F2B] bg-[#FFFBEB] border border-[#C69A45]/40 px-2.5 py-0.5 rounded-full">
+                        1 Protein Meal/Day • ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}/mo
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(['Breakfast', 'Dinner'] as const).map((meal) => {
+                        const checked = selectedMeals[0] === meal;
+                        return (
+                          <button
+                            key={meal}
+                            type="button"
+                            onClick={() => setSelectedMeals([meal])}
+                            className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
+                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                              : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                              }`}
+                          >
+                            <span>{checked ? '✓' : '+'}</span>
+                            <span>{meal} Protein Bowl</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-[#6B726C]">
+                      Includes 1 hearty, high-protein bowl every day (<strong>Breakfast OR Dinner</strong>, Mon–Sat • 30 service days).
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
+                    <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
+                      Choose Subscription Period
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {([
+                        { id: '1M', label: '1 Month' },
+                        { id: '3M', label: '3 Months' },
+                        { id: '6M', label: '6 Months' },
+                        { id: 'CUSTOM', label: 'Custom' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleApplySubscriptionPeriod(opt.id)}
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
+                            ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
+                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                            }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                      {subscriptionPeriod === 'CUSTOM' && (
+                        <div className="flex items-center gap-1.5">
+                          <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={12}
+                            value={customMonthsCount}
+                            onChange={(e) => {
+                              const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
+                              setCustomMonthsCount(m);
+                              handleApplySubscriptionPeriod('CUSTOM', m * 30);
+                            }}
+                            className="w-16 min-h-[38px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-[#181A18]"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {isMonthlyStandard && (
                 <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-4">
@@ -788,7 +892,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <span>
                       {currentMode === 'cart'
                         ? 'Food Items Subtotal'
-                        : isMonthlyStandard
+                        : isProteinBowl
+                          ? `Protein Bowl (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} days)`
+                          : isMonthlyStandard
                           ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
                           : `Active Meal Days (${activeFoodDays} days)`}
                     </span>
@@ -987,7 +1093,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         locality: user?.locality || '',
                         email,
                         planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
-                        requestedMeals: isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+                        requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
                         startDate: user?.startDate || new Date().toISOString().split('T')[0],
                         paymentAmount: String(finalPayableTotal),
                         hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
@@ -996,7 +1102,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         paymentReference: orderId,
                         receiptNote: 'Customer clicked Confirm Payment & Unlock Menu',
                       }),
-                    }).catch(() => {});
+                    }).catch(() => { });
                     handleFinalizeWithAdmin();
                   }}
                   disabled={isProcessing}
@@ -1026,7 +1132,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         paymentState: nextFailState,
                         paymentReference: orderId,
                       }),
-                    }).catch(() => {});
+                    }).catch(() => { });
                   }}
                   className="w-full min-h-[48px] bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs py-3 px-4 rounded-2xl transition-all cursor-pointer"
                 >

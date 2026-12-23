@@ -33,13 +33,15 @@ export const PlansPageClient: React.FC = () => {
         </p>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {SUBSCRIPTION_PLANS.map((plan) => (
           <div
             key={plan.id}
-            className={`rounded-3xl p-6 border flex flex-col justify-between transition-all ${
+            className={`rounded-3xl p-5 border flex flex-col justify-between transition-all ${
               plan.id === 'monthly'
                 ? 'bg-[#183B2B] text-white border-[#C69A45]/60 shadow-lg'
+                : plan.id === 'protein-bowl'
+                ? 'bg-gradient-to-b from-[#FAF8F4] to-white text-[#1A1F1C] border-[#C69A45]/70 shadow-sm'
                 : 'bg-white text-[#1A1F1C] border-[#E2DDD2] shadow-2xs'
             }`}
           >
@@ -50,6 +52,8 @@ export const PlansPageClient: React.FC = () => {
                     className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                       plan.id === 'monthly'
                         ? 'bg-[#C69A45] text-[#183B2B]'
+                        : plan.id === 'protein-bowl'
+                        ? 'bg-[#183B2B] text-[#C69A45]'
                         : 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
                     }`}
                   >
@@ -68,6 +72,11 @@ export const PlansPageClient: React.FC = () => {
                 {plan.id === 'monthly' && (
                   <div className="text-[11px] font-bold text-[#FDE68A] bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/15">
                     1 Meal: Rs. 1,399 • Any 2 Meals: Rs. 1,899 • All 3 Meals: Rs. 2,499
+                  </div>
+                )}
+                {plan.id === 'protein-bowl' && (
+                  <div className="text-[11px] font-bold text-[#183B2B] bg-[#EFE8D8] rounded-lg px-2.5 py-1.5 border border-[#C69A45]/40">
+                    1 Protein Meal/Day • Choose Breakfast OR Dinner
                   </div>
                 )}
                 <p className={`text-xs leading-relaxed ${plan.id === 'monthly' ? 'text-[#EFECE4]/90' : 'text-[#525B55]'}`}>
@@ -120,28 +129,35 @@ export const PlansPageClient: React.FC = () => {
         <div className="grid grid-cols-1 gap-3 md:hidden">
           {[
             {
-              plan: SUBSCRIPTION_PLANS[0],
+              plan: SUBSCRIPTION_PLANS.find((p) => p.id === 'daily') || SUBSCRIPTION_PLANS[0],
               fee: 'Rs. 149 / day',
               days: '1 service day',
               pause: 'Not applicable',
               loyalty: 'Not eligible',
             },
             {
-              plan: SUBSCRIPTION_PLANS[1],
+              plan: SUBSCRIPTION_PLANS.find((p) => p.id === 'weekly') || SUBSCRIPTION_PLANS[1],
               fee: 'Rs. 689 / week',
               days: '7 service days',
               pause: 'Up to 2 days (+extension)',
               loyalty: 'Not eligible',
             },
             {
-              plan: SUBSCRIPTION_PLANS[2],
+              plan: SUBSCRIPTION_PLANS.find((p) => p.id === 'monthly') || SUBSCRIPTION_PLANS[2],
               fee: 'Rs. 1,399 (1M) • Rs. 1,899 (2M) • Rs. 2,499 (3M)',
               days: '30 service days',
               pause: 'Max 5 days / cycle (+extension)',
               loyalty: '+1 ★ / consecutive month',
             },
             {
-              plan: SUBSCRIPTION_PLANS[3],
+              plan: SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || SUBSCRIPTION_PLANS[3],
+              fee: 'Rs. 3,499 / month (Breakfast OR Dinner)',
+              days: '30 service days (Mon–Sat)',
+              pause: 'Max 5 days / cycle (+extension)',
+              loyalty: '+1 ★ / consecutive month',
+            },
+            {
+              plan: SUBSCRIPTION_PLANS.find((p) => p.id === '3plus1') || SUBSCRIPTION_PLANS[SUBSCRIPTION_PLANS.length - 1],
               fee: 'Rs. 7,999 / 4 mos',
               days: '120 service days',
               pause: '5 days / cycle (+extension)',
@@ -177,14 +193,15 @@ export const PlansPageClient: React.FC = () => {
         </div>
 
         <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E2DDD2]">
-          <table className="w-full text-left border-collapse table-fixed min-w-[680px] text-xs">
+          <table className="w-full text-left border-collapse table-fixed min-w-[760px] text-xs">
             <thead className="bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
               <tr>
-                <th className="py-3.5 px-4 w-[24%]">Feature</th>
-                <th className="py-3.5 px-3 w-[19%]">Daily Trial</th>
-                <th className="py-3.5 px-3 w-[19%]">Weekly Plan</th>
-                <th className="py-3.5 px-3 w-[19%] text-[#183B2B] bg-[#ECFDF5]/60">Monthly Plan</th>
-                <th className="py-3.5 px-3 w-[19%]">3+1 Meal Pass</th>
+                <th className="py-3.5 px-4 w-[20%]">Feature</th>
+                <th className="py-3.5 px-3 w-[16%]">Daily Trial</th>
+                <th className="py-3.5 px-3 w-[16%]">Weekly Plan</th>
+                <th className="py-3.5 px-3 w-[16%] text-[#183B2B] bg-[#ECFDF5]/60">Monthly Plan</th>
+                <th className="py-3.5 px-3 w-[16%] text-[#873F2B] bg-[#FFFBEB]/60">Protein Bowl</th>
+                <th className="py-3.5 px-3 w-[16%]">3+1 Meal Pass</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFECE4] text-[#1A1F1C]">
@@ -195,6 +212,9 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3 font-extrabold bg-[#ECFDF5]/40 text-[#155E34]">
                   Rs. 1,399 (1 Meal) • Rs. 1,899 (2 Meals) • Rs. 2,499 (3 Meals)
                 </td>
+                <td className="py-3 px-3 font-extrabold bg-[#FFFBEB]/40 text-[#873F2B]">
+                  Rs. 3,499 / mo (1 Meal: Breakfast OR Dinner)
+                </td>
                 <td className="py-3 px-3 font-extrabold">Rs. 7,999 / 4 mos</td>
               </tr>
               <tr>
@@ -202,6 +222,7 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3">1 day</td>
                 <td className="py-3 px-3">7 service days</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">30 service days</td>
+                <td className="py-3 px-3 bg-[#FFFBEB]/40 font-semibold">30 service days (Mon–Sat)</td>
                 <td className="py-3 px-3">120 service days</td>
               </tr>
               <tr>
@@ -209,6 +230,7 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3 text-[#525B55]">—</td>
                 <td className="py-3 px-3">Up to 2 days</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">Max 5 days / cycle</td>
+                <td className="py-3 px-3 bg-[#FFFBEB]/40 font-semibold">Max 5 days / cycle</td>
                 <td className="py-3 px-3">5 days / cycle</td>
               </tr>
               <tr>
@@ -216,6 +238,7 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3 text-[#525B55]">Single day</td>
                 <td className="py-3 px-3 text-[#155E34] font-semibold">Yes (+paused days)</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 text-[#155E34] font-bold">Yes (+paused days)</td>
+                <td className="py-3 px-3 bg-[#FFFBEB]/40 text-[#155E34] font-bold">Yes (+paused days)</td>
                 <td className="py-3 px-3 text-[#155E34] font-semibold">Yes (+paused days)</td>
               </tr>
               <tr>
@@ -223,12 +246,13 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3 text-[#525B55]">Not Eligible</td>
                 <td className="py-3 px-3 text-[#525B55]">Not Eligible</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 text-[#155E34] font-extrabold">+1 ★ / Consec. Month</td>
+                <td className="py-3 px-3 bg-[#FFFBEB]/40 text-[#155E34] font-extrabold">+1 ★ / Consec. Month</td>
                 <td className="py-3 px-3 text-[#155E34] font-bold">4th Month Included</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-[#183B2B]">Select Plan</td>
                 {SUBSCRIPTION_PLANS.map((p) => (
-                  <td key={p.id} className={`py-3 px-3 ${p.id === 'monthly' ? 'bg-[#ECFDF5]/40' : ''}`}>
+                  <td key={p.id} className={`py-3 px-3 ${p.id === 'monthly' ? 'bg-[#ECFDF5]/40' : p.id === 'protein-bowl' ? 'bg-[#FFFBEB]/40' : ''}`}>
                     <button
                       type="button"
                       onClick={() => handleSubscribe(p)}

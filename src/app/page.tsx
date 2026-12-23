@@ -217,7 +217,10 @@ export default function Home() {
 
                 if (matched.plan) {
                   const normPlan = matched.plan.toLowerCase().trim();
-                  const p = SUBSCRIPTION_PLANS.find(sp => sp.id === normPlan || normPlan.includes(sp.id) || sp.name.toLowerCase().includes(normPlan));
+                  const p =
+                    normPlan.includes('protein') || normPlan.includes('bowl')
+                      ? SUBSCRIPTION_PLANS.find((sp) => sp.id === 'protein-bowl')
+                      : SUBSCRIPTION_PLANS.find(sp => sp.id === normPlan || normPlan.includes(sp.id) || sp.name.toLowerCase().includes(normPlan));
                   if (p) {
                     setSelectedPlan(matchedPaid ? { ...p, price: matchedPaid } : p);
                     setSelectedDays(p.defaultDays);

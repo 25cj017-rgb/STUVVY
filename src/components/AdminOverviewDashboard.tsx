@@ -37,8 +37,10 @@ import {
 import {
   formatDisplayDate,
   formatTitleCase,
+  isProteinBowlPlanName,
   parseDateFlexible,
   resolveMonthlyMealPricing,
+  resolveProteinBowlPricing,
 } from '../utils/subscriptionUtils';
 import {
   derivePaymentStateFromRaw,
@@ -255,7 +257,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       const parsedD = parseDateFlexible(entry.dateRaw);
       const validDate = Number.isNaN(parsedD.getTime()) ? anchorDate : parsedD;
       const iso = toIsoDate(validDate);
-      const isMonthly = entry.plan.toLowerCase().includes('month') || entry.plan.toLowerCase().includes('3+1');
+      const isProteinBowl = isProteinBowlPlanName(entry.plan);
+      const isMonthly = !isProteinBowl && (entry.plan.toLowerCase().includes('month') || entry.plan.toLowerCase().includes('3+1'));
       const mealsCount = Math.max(1, Math.min(3, entry.requestedMeals?.length || 3));
       const payState = derivePaymentStateFromRaw(entry.paymentStatus, entry.amount, entry.orderStatus);
       const confirmedPaidAmount = payState === 'payment_verified' ? entry.amount : 0;
@@ -264,7 +267,15 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       let insulatedBoxFee = 0;
 
       if (confirmedPaidAmount > 0) {
-        if (isMonthly) {
+        if (isProteinBowl) {
+          const pricing = resolveProteinBowlPricing({
+            paidAmountInput: confirmedPaidAmount,
+            hasInsulatedLunchBox: entry.hasBox,
+            lunchBoxDeposit: entry.boxDeposit,
+          });
+          insulatedBoxFee = Math.min(confirmedPaidAmount, Math.max(0, pricing.depositAmount));
+          subscriptionFee = Math.max(0, confirmedPaidAmount - insulatedBoxFee);
+        } else if (isMonthly) {
           const pricing = resolveMonthlyMealPricing({
             selectedMealsCount: mealsCount,
             paidAmountInput: confirmedPaidAmount,
@@ -321,6 +332,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const planAnalytics = useMemo(() => {
     const buckets: Record<string, { label: string; active: number; inactive: number }> = {
       Monthly: { label: 'Monthly', active: 0, inactive: 0 },
+      'Protein Bowl': { label: 'Protein Bowl', active: 0, inactive: 0 },
       Weekly: { label: 'Weekly', active: 0, inactive: 0 },
       Daily: { label: 'Daily', active: 0, inactive: 0 },
       '3+1 Offer': { label: '3+1 Offer', active: 0, inactive: 0 },
@@ -336,6 +348,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       const planLow = (sub.currentPlan.name || '').toLowerCase();
       const bucketKey = planLow.includes('3+1')
         ? '3+1 Offer'
+        : isProteinBowlPlanName(planLow)
+        ? 'Protein Bowl'
         : planLow.includes('week')
         ? 'Weekly'
         : planLow.includes('day') || planLow.includes('daily')

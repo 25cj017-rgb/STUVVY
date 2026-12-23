@@ -191,7 +191,7 @@ export function getPlanDurationDays(planName?: string): number {
   if (norm.includes('3+1') || norm.includes('3plus1') || norm.includes('3 plus 1') || norm.includes('three') || (norm.includes('meal pass') && !norm.includes('week') && !norm.includes('daily'))) {
     return 120;
   }
-  if (norm.includes('month')) return 30;
+  if (norm.includes('month') || norm.includes('protein') || norm.includes('bowl')) return 30;
   if (norm.includes('week')) return 7;
   if (norm.includes('day') || norm.includes('daily')) return 1;
   return 7;
@@ -344,6 +344,55 @@ export const MONTHLY_MEAL_TIERS = {
   twoMeals: 1899,
   threeMeals: 2499,
 } as const;
+
+export const PROTEIN_BOWL_MONTHLY_PRICE = 3499;
+
+export function isProteinBowlPlanName(planName?: string): boolean {
+  const lower = (planName || '').toLowerCase();
+  return lower.includes('protein') || lower.includes('bowl');
+}
+
+export function resolveProteinBowlPricing(params: {
+  paidAmountInput?: string | number;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+}) {
+  const baseMonthlyPrice = PROTEIN_BOWL_MONTHLY_PRICE;
+  const numericPaid =
+    typeof params.paidAmountInput === 'number'
+      ? Math.max(0, Math.round(params.paidAmountInput))
+      : parseInt(String(params.paidAmountInput || '').replace(/\D/g, ''), 10) || 0;
+
+  let depositAmount = 0;
+  if (numericPaid > baseMonthlyPrice) {
+    const extra = numericPaid - baseMonthlyPrice;
+    if (params.lunchBoxDeposit && params.lunchBoxDeposit > 0 && extra >= params.lunchBoxDeposit - 50) {
+      depositAmount = Math.round(params.lunchBoxDeposit);
+    } else if (extra >= 499 && extra <= 800) {
+      depositAmount = extra === 600 || extra === 601 ? 600 : Math.min(699, extra);
+    } else if (params.hasInsulatedLunchBox) {
+      depositAmount = Math.min(699, extra);
+    }
+  } else if (numericPaid === 0) {
+    depositAmount =
+      params.lunchBoxDeposit && params.lunchBoxDeposit > 0
+        ? Math.round(params.lunchBoxDeposit)
+        : params.hasInsulatedLunchBox
+        ? 699
+        : 0;
+  }
+
+  const subscriptionFee =
+    numericPaid > 0 ? Math.max(0, numericPaid - depositAmount) : baseMonthlyPrice;
+
+  return {
+    mealTierLabel: 'Protein Bowl Monthly (₹3,499)',
+    baseMonthlyPrice,
+    subscriptionFee,
+    depositAmount,
+    effectiveTotalPaid: numericPaid > 0 ? numericPaid : baseMonthlyPrice + depositAmount,
+  };
+}
 
 export function getMonthlyBasePriceByMealCount(mealCount: number): number {
   if (mealCount <= 1) return MONTHLY_MEAL_TIERS.oneMeal;

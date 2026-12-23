@@ -124,6 +124,7 @@ function normalizePlanLabel(rawPlan?: string): string {
   const lower = trimmed.toLowerCase();
   if (lower.includes('daily')) return '₹149 Daily Plan';
   if (lower.includes('weekly')) return 'Weekly Plan';
+  if (lower.includes('protein') || lower.includes('bowl')) return 'Protein Bowl Plan';
   if (lower.includes('monthly')) return 'Monthly Plan';
   return trimmed;
 }
