@@ -71,7 +71,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
   return (
     <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2DDD2] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
           <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#C69A45]/60 bg-white shrink-0">
@@ -85,21 +85,21 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             <div className="text-lg font-extrabold tracking-tight text-[#183B2B] leading-none">
               STUVVY
             </div>
-            <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden sm:block truncate">
+            <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden 2xl:block truncate">
               Sit back and relax, let Stuvvy serve you.
             </div>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`px-2.5 xl:px-3 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                   active
                     ? 'bg-[#183B2B] text-white'
                     : 'text-[#1A1F1C] hover:bg-[#F7F5F0] hover:text-[#183B2B]'
@@ -112,21 +112,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href="tel:+919344795832"
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-bold text-[#183B2B] transition-colors whitespace-nowrap"
-            title="Call Stuvvy Kitchen Orders Desk"
-          >
-            <Phone className="w-3.5 h-3.5 text-[#155E34]" />
-            <span>Orders: 93447 95832</span>
-          </a>
-
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {user?.isVerified ? (
-            <div className="flex items-center gap-2" ref={dropdownRef}>
+            <div className="flex items-center gap-1.5 sm:gap-2" ref={dropdownRef}>
               {isSubscriberActive && user.activeTillDisplay && (
-                <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold whitespace-nowrap">
-                  <CalendarCheck className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[11px] font-bold whitespace-nowrap">
+                  <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Active till {user.activeTillDisplay}</span>
                 </span>
               )}
@@ -143,13 +134,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   onClick={() => setDropdownOpen((o) => !o)}
                   aria-expanded={dropdownOpen}
                   aria-haspopup="menu"
-                  className="min-h-[44px] pl-1.5 pr-3 py-1 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] flex items-center gap-2 text-xs font-bold text-[#183B2B] cursor-pointer"
+                  className="min-h-[40px] sm:min-h-[42px] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#183B2B] cursor-pointer shrink-0"
                 >
                   <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
                     {initial}
                   </span>
-                  <span className="max-w-[96px] truncate">{firstName || 'Account'}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#525B55]" />
+                  <span className="max-w-[90px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#525B55] shrink-0" />
                 </button>
 
                 {dropdownOpen && (
