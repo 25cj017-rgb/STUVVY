@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { enqueueGistWrite, fetchGistJsonFile } from '@/lib/gistClient';
 
 export type AttendanceStatus = 'present' | 'half_day' | 'absent';
 export type AttendanceShift = 'Full Day' | 'Breakfast' | 'Lunch' | 'Dinner';
@@ -29,6 +29,7 @@ export interface AttendanceLogRecord {
   route?: string;
   note?: string;
   loggedBy?: 'executive' | 'admin';
+  isRegularised?: boolean;
   markedAt: string;
   updatedAt: string;
 }
@@ -122,27 +123,29 @@ export async function fetchAttendanceStoreFromCloud(): Promise<AttendanceStoreDa
 
 export async function saveAttendanceStoreToCloud(store: AttendanceStoreData): Promise<boolean> {
   if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [GIST_FILENAME]: {
-            content: JSON.stringify(store, null, 2),
-          },
+  return enqueueGistWrite(GIST_ID, async () => {
+    try {
+      const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+        method: 'PATCH',
+        headers: {
+          'User-Agent': 'Stuvvy-App',
+          Authorization: `token ${GITHUB_TOKEN}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save attendance store to GitHub Gist:', err);
-    return false;
-  }
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(store),
+            },
+          },
+        }),
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn('Notice: Could not save attendance store to GitHub Gist:', err);
+      return false;
+    }
+  });
 }
 
 export async function getSavedAttendanceStore(): Promise<AttendanceStoreData> {
@@ -221,7 +224,10 @@ export async function recordExecutiveAttendance(params: {
   executiveName: string;
   executiveMobile?: string;
   date?: string;
-  action: 'check_in' | 'check_out' | 'half_day' | 'absent';
+  action: 'check_in' | 'check_out' | 'half_day' | 'absent' | 'regularise';
+  regulariseStatus?: 'present' | 'half_day';
+  customCheckInTime?: string;
+  customCheckOutTime?: string;
   shift?: AttendanceShift;
   route?: string;
   note?: string;
@@ -239,11 +245,20 @@ export async function recordExecutiveAttendance(params: {
   }
 
   const cleanMobile = normalizeExecMobile(params.executiveMobile);
-  const date = (params.date || getTodayIstDate()).trim();
+  const todayIst = getTodayIstDate();
+  const date = (params.date || todayIst).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error('Invalid date format. Expected YYYY-MM-DD.');
+  }
+  if (params.action === 'regularise' && date > todayIst) {
+    throw new Error('Cannot regularise attendance for a future date.');
+  }
+
   const shift: AttendanceShift = params.shift || 'Full Day';
   const now = new Date();
   const nowIso = now.toISOString();
   const nowTime = formatIstTime(now);
+  const isRegularise = params.action === 'regularise';
 
   const store = await getSavedAttendanceStore();
 
@@ -277,12 +292,30 @@ export async function recordExecutiveAttendance(params: {
   );
   const existing = existingIdx >= 0 ? store.records[existingIdx] : undefined;
 
-  let nextStatus: AttendanceStatus =
-    params.action === 'absent' ? 'absent' : params.action === 'half_day' ? 'half_day' : 'present';
+  let nextStatus: AttendanceStatus = isRegularise
+    ? params.regulariseStatus === 'half_day'
+      ? 'half_day'
+      : 'present'
+    : params.action === 'absent'
+    ? 'absent'
+    : params.action === 'half_day'
+    ? 'half_day'
+    : 'present';
 
   if (params.action === 'check_out' && existing) {
     nextStatus = existing.status === 'absent' ? 'present' : existing.status;
   }
+
+  const cleanCustomIn = params.customCheckInTime?.trim();
+  const cleanCustomOut = params.customCheckOutTime?.trim();
+  const rawNote = params.note?.trim();
+  const resolvedNote = isRegularise
+    ? rawNote
+      ? rawNote.startsWith('[Regularised]')
+        ? rawNote
+        : `[Regularised] ${rawNote}`
+      : '[Regularised] Missed check-in regularised by executive'
+    : rawNote || existing?.note;
 
   const updatedRecord: AttendanceLogRecord = {
     id: existing?.id || recordId,
@@ -292,23 +325,36 @@ export async function recordExecutiveAttendance(params: {
     executiveMobile: executive.mobile || cleanMobile || existing?.executiveMobile,
     shift: params.shift || existing?.shift || shift,
     status: nextStatus,
-    checkInTime:
-      params.action === 'absent'
-        ? undefined
-        : params.action === 'check_out'
-        ? existing?.checkInTime || nowTime
-        : existing?.checkInTime || nowTime,
-    checkInIso:
-      params.action === 'absent'
-        ? undefined
-        : params.action === 'check_out'
-        ? existing?.checkInIso || nowIso
-        : existing?.checkInIso || nowIso,
-    checkOutTime: params.action === 'check_out' ? nowTime : existing?.checkOutTime,
-    checkOutIso: params.action === 'check_out' ? nowIso : existing?.checkOutIso,
+    checkInTime: isRegularise
+      ? cleanCustomIn || existing?.checkInTime || nowTime
+      : params.action === 'absent'
+      ? undefined
+      : params.action === 'check_out'
+      ? existing?.checkInTime || nowTime
+      : existing?.checkInTime || nowTime,
+    checkInIso: isRegularise
+      ? existing?.checkInIso || nowIso
+      : params.action === 'absent'
+      ? undefined
+      : params.action === 'check_out'
+      ? existing?.checkInIso || nowIso
+      : existing?.checkInIso || nowIso,
+    checkOutTime: isRegularise
+      ? cleanCustomOut || existing?.checkOutTime
+      : params.action === 'check_out'
+      ? nowTime
+      : existing?.checkOutTime,
+    checkOutIso: isRegularise
+      ? cleanCustomOut
+        ? nowIso
+        : existing?.checkOutIso
+      : params.action === 'check_out'
+      ? nowIso
+      : existing?.checkOutIso,
     route: params.route?.trim() || existing?.route || executive.route,
-    note: params.note?.trim() || existing?.note,
+    note: resolvedNote,
     loggedBy: params.loggedBy || existing?.loggedBy || 'executive',
+    isRegularised: isRegularise || existing?.isRegularised,
     markedAt: existing?.markedAt || nowIso,
     updatedAt: nowIso,
   };
@@ -319,6 +365,9 @@ export async function recordExecutiveAttendance(params: {
     store.records.unshift(updatedRecord);
   }
 
+  const eventAction: AttendanceActivityEvent['action'] =
+    params.action === 'regularise' ? 'updated' : params.action;
+
   const event: AttendanceActivityEvent = {
     id: `ATT-EVT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     logId: updatedRecord.id,
@@ -326,11 +375,11 @@ export async function recordExecutiveAttendance(params: {
     executiveId: executive.id,
     executiveName: executive.name,
     executiveMobile: updatedRecord.executiveMobile,
-    action: params.action,
-    timeDisplay: nowTime,
+    action: eventAction,
+    timeDisplay: isRegularise ? `${updatedRecord.checkInTime || nowTime}` : nowTime,
     shift: updatedRecord.shift,
     loggedBy: params.loggedBy || 'executive',
-    note: params.note?.trim() || (params.route?.trim() ? `Route: ${params.route.trim()}` : undefined),
+    note: resolvedNote || (params.route?.trim() ? `Route: ${params.route.trim()}` : undefined),
     createdAt: nowIso,
   };
 
@@ -347,14 +396,15 @@ export async function recordExecutiveAttendance(params: {
 
   await saveAttendanceStore(store);
 
-  const actionLabel =
-    params.action === 'check_in'
-      ? `Checked In at ${nowTime}`
-      : params.action === 'check_out'
-      ? `Checked Out at ${nowTime}`
-      : params.action === 'half_day'
-      ? `Marked Half Day (${nowTime})`
-      : `Marked Absent / Leave`;
+  const actionLabel = isRegularise
+    ? `Regularised (${nextStatus === 'half_day' ? 'Half Day' : 'Present'} • In ${updatedRecord.checkInTime || nowTime}${updatedRecord.checkOutTime ? ` • Out ${updatedRecord.checkOutTime}` : ''})`
+    : params.action === 'check_in'
+    ? `Checked In at ${nowTime}`
+    : params.action === 'check_out'
+    ? `Checked Out at ${nowTime}`
+    : params.action === 'half_day'
+    ? `Marked Half Day (${nowTime})`
+    : `Marked Absent / Leave`;
 
   return {
     success: true,

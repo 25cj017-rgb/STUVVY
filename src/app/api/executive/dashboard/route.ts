@@ -420,11 +420,31 @@ export async function POST(request: Request) {
     const body = await request.json();
     const dateStr = body?.date || getTodayIstDate();
 
-    // Option 1: Executive self-marking attendance
+    // Option 1: Executive self-marking or regularising missed attendance
     if (body?.type === 'attendance') {
-      const action = body.action as 'check_in' | 'check_out' | 'half_day' | 'absent';
-      if (!['check_in', 'check_out', 'half_day', 'absent'].includes(action)) {
+      const action = body.action as 'check_in' | 'check_out' | 'half_day' | 'absent' | 'regularise';
+      if (!['check_in', 'check_out', 'half_day', 'absent', 'regularise'].includes(action)) {
         return NextResponse.json({ success: false, error: 'Invalid attendance action' }, { status: 400 });
+      }
+
+      if (action === 'regularise') {
+        const todayIst = getTodayIstDate();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || dateStr > todayIst) {
+          return NextResponse.json(
+            { success: false, error: 'Select today or a past date to regularise attendance.' },
+            { status: 400 }
+          );
+        }
+        const diffDays = Math.floor(
+          (new Date(`${todayIst}T00:00:00Z`).getTime() - new Date(`${dateStr}T00:00:00Z`).getTime()) /
+            (24 * 60 * 60 * 1000)
+        );
+        if (diffDays > 45) {
+          return NextResponse.json(
+            { success: false, error: 'Regularisation is allowed for dates within the last 45 days. Contact Admin for older dates.' },
+            { status: 400 }
+          );
+        }
       }
 
       const result = await recordExecutiveAttendance({
@@ -432,11 +452,33 @@ export async function POST(request: Request) {
         executiveMobile: auth.exec.mobile,
         date: dateStr,
         action,
+        regulariseStatus: body.regulariseStatus === 'half_day' ? 'half_day' : 'present',
+        customCheckInTime: body.customCheckInTime,
+        customCheckOutTime: body.customCheckOutTime,
         shift: (body.shift || 'Full Day') as AttendanceShift,
         route: auth.exec.areas.join(', ') || undefined,
         note: body.note,
         loggedBy: 'executive',
       });
+
+      if (action === 'regularise') {
+        after(async () => {
+          await dispatchAdminNotification({
+            category: 'delivery',
+            priority: 'normal',
+            createdBy: 'driver',
+            title: `Attendance Regularised — ${auth.exec.name} (${dateStr})`,
+            message: `${auth.exec.name} regularised attendance for ${dateStr} (${result.record.status === 'half_day' ? 'Half Day' : 'Present'} • In ${result.record.checkInTime || '-'}${result.record.checkOutTime ? ` • Out ${result.record.checkOutTime}` : ''}). ${result.record.note || ''}`,
+            dedupeKey: `exec-att-reg-${auth.exec.id}-${dateStr}-${result.record.updatedAt}`,
+            metadata: {
+              executiveId: auth.exec.id,
+              executiveName: auth.exec.name,
+              targetScreen: 'attendance',
+              targetDate: dateStr,
+            },
+          }).catch(() => {});
+        });
+      }
 
       return NextResponse.json({
         success: true,
