@@ -42,7 +42,7 @@ import {
 import { areCustomerNamesMatching } from '../utils/customerMatching';
 import { getFreeMonthStatus } from '../config/subscriptionConfig';
 import {
-  User, Calendar, CreditCard, MapPin, PauseCircle, PlayCircle,
+  User, Calendar, CreditCard, MapPin, PauseCircle, PlayCircle, Bell,
   RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle,
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
@@ -983,23 +983,36 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 2. SUB-SCREEN NAVIGATION BAR (WHEN USER HAS CLICKED AN OPTION)            */}
+      {/* 2. ACCOUNT WORKSPACE PILL BAR (ALL ACCOUNT TOOLS IN ONE CLEAN HORIZONTAL BAR) */}
       {/* ========================================================================= */}
-      {activeScreen !== 'menu' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-4 sm:px-5 py-3 rounded-2xl border border-zinc-200 shadow-xs">
-          <button
-            onClick={() => setActiveScreen('menu')}
-            className="inline-flex items-center gap-2 text-xs font-black text-[#183B2B] hover:text-[#183B2B] bg-[#EFE8D8] hover:bg-[#DCF1E3] px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer border border-[#D8C79D] shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
-            <span>Back to My Account</span>
-          </button>
-
-          <div className="text-[11px] sm:text-xs font-semibold text-zinc-400">
-            My Account / <strong className="text-zinc-950 font-black">{screenTitles[activeScreen]}</strong>
-          </div>
-        </div>
-      )}
+      <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+        {[
+          { id: 'menu' as AccountSubScreen, label: 'Overview', icon: <User className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'stuvvy-cards' as AccountSubScreen, label: 'Stuvvy Card', icon: <CreditCard className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'calendar-schedule' as AccountSubScreen, label: 'Meal Pause', icon: <PauseCircle className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'delivery-logs' as AccountSubScreen, label: 'Delivery Logs', icon: <Package className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'notifications' as AccountSubScreen, label: 'Alerts', icon: <Bell className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'subscription-logs' as AccountSubScreen, label: 'Plan History', icon: <History className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'support' as AccountSubScreen, label: 'Customer Care', icon: <MessageSquare className="w-3.5 h-3.5 shrink-0" /> },
+        ].map((tab) => {
+          const isSelected = activeScreen === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveScreen(tab.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                isSelected
+                  ? 'bg-[#183B2B] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* 3. CLEAN ACCOUNT QUICK SUMMARY & ACTIONS (FULL DETAILS VIA SIDEBAR) */}
       {activeScreen === 'menu' && (

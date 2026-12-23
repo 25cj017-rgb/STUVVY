@@ -773,31 +773,16 @@ export default function Home() {
             navItems={[
               { id: 'landing', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
               { id: 'discover', label: 'Daily Menu', icon: <Utensils className="w-4 h-4" /> },
-              { id: 'plans', label: 'Subscription Plans', icon: <Sparkles className="w-4 h-4" /> },
+              { id: 'plans', label: 'Meal Plans', icon: <Sparkles className="w-4 h-4" /> },
               { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
-              { id: 'stuvvy-card', label: 'Stuvvy Card', icon: <CreditCard className="w-4 h-4" /> },
-              { id: 'meal-pause', label: 'Meal Scheduler', icon: <PauseCircle className="w-4 h-4" /> },
-              { id: 'delivery-logs', label: 'Delivery Logs', icon: <Package className="w-4 h-4" /> },
-              { id: 'notifications', label: 'Notifications', icon: <Bell className="w-4 h-4" /> },
-              { id: 'subscription-logs', label: 'Subscription History', icon: <FileText className="w-4 h-4" /> },
-              { id: 'about-us', label: 'About Us', icon: <Building2 className="w-4 h-4" /> },
-              { id: 'our-team', label: 'Our Team', icon: <Users className="w-4 h-4" /> },
-              { id: 'contact-us', label: 'Contact Us', icon: <Phone className="w-4 h-4" /> },
+              { id: 'about-us', label: 'Company', icon: <Building2 className="w-4 h-4" /> },
             ]}
             activeId={
-              activeTab === 'dashboard'
-                ? customerSubScreen === 'stuvvy-cards'
-                  ? 'stuvvy-card'
-                  : customerSubScreen === 'calendar-schedule'
-                    ? 'meal-pause'
-                    : customerSubScreen === 'delivery-logs'
-                      ? 'delivery-logs'
-                      : customerSubScreen === 'notifications'
-                        ? 'notifications'
-                        : customerSubScreen === 'subscription-logs'
-                          ? 'subscription-logs'
-                          : 'dashboard'
-                : activeTab
+              activeTab === 'about-us' || activeTab === 'our-team' || activeTab === 'contact-us'
+                ? 'about-us'
+                : activeTab === 'checkout'
+                  ? 'plans'
+                  : activeTab
             }
             onSelect={(id) => {
               if (id === 'landing') {
@@ -805,27 +790,6 @@ export default function Home() {
                 setActiveTab('landing');
               } else if (id === 'dashboard') {
                 setCustomerSubScreen('menu');
-                setAccountNavTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else if (id === 'stuvvy-card') {
-                setCustomerSubScreen('stuvvy-cards');
-                setAccountNavTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else if (id === 'meal-pause') {
-                setCustomerSubScreen('calendar-schedule');
-                setAccountNavTick((t) => t + 1);
-                setOpenPauseModalTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else if (id === 'delivery-logs') {
-                setCustomerSubScreen('delivery-logs');
-                setAccountNavTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else if (id === 'notifications') {
-                setCustomerSubScreen('notifications');
-                setAccountNavTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else if (id === 'subscription-logs') {
-                setCustomerSubScreen('subscription-logs');
                 setAccountNavTick((t) => t + 1);
                 setActiveTab('dashboard');
               } else {
@@ -1078,30 +1042,66 @@ export default function Home() {
               </div>
             )}
 
-            {activeTab === 'about-us' && (
-              <div className="pb-8 max-w-6xl mx-auto">
-                <AboutUsSection
-                  onNavigateTeam={() => setActiveTab('our-team')}
-                  onNavigateContact={() => setActiveTab('contact-us')}
-                />
-              </div>
-            )}
+            {(activeTab === 'about-us' || activeTab === 'our-team' || activeTab === 'contact-us') && (
+              <div className="pb-8 max-w-6xl mx-auto space-y-5">
+                {/* COMPANY WORKSPACE SUB-TABS */}
+                <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('about-us')}
+                    className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                      activeTab === 'about-us'
+                        ? 'bg-[#183B2B] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                    }`}
+                  >
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>About Us</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('our-team')}
+                    className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                      activeTab === 'our-team'
+                        ? 'bg-[#183B2B] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5 shrink-0" />
+                    <span>Our Team</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('contact-us')}
+                    className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                      activeTab === 'contact-us'
+                        ? 'bg-[#183B2B] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                    }`}
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    <span>Contact Us</span>
+                  </button>
+                </div>
 
-            {activeTab === 'our-team' && (
-              <div className="pb-8 max-w-6xl mx-auto">
-                <OurTeamSection
-                  onNavigateAbout={() => setActiveTab('about-us')}
-                  onNavigateContact={() => setActiveTab('contact-us')}
-                />
-              </div>
-            )}
-
-            {activeTab === 'contact-us' && (
-              <div className="pb-8 max-w-6xl mx-auto">
-                <ContactUsSection
-                  onNavigateAbout={() => setActiveTab('about-us')}
-                  onNavigateTeam={() => setActiveTab('our-team')}
-                />
+                {activeTab === 'about-us' && (
+                  <AboutUsSection
+                    onNavigateTeam={() => setActiveTab('our-team')}
+                    onNavigateContact={() => setActiveTab('contact-us')}
+                  />
+                )}
+                {activeTab === 'our-team' && (
+                  <OurTeamSection
+                    onNavigateAbout={() => setActiveTab('about-us')}
+                    onNavigateContact={() => setActiveTab('contact-us')}
+                  />
+                )}
+                {activeTab === 'contact-us' && (
+                  <ContactUsSection
+                    onNavigateAbout={() => setActiveTab('about-us')}
+                    onNavigateTeam={() => setActiveTab('our-team')}
+                  />
+                )}
               </div>
             )}
           </StuvvySidebarShell>

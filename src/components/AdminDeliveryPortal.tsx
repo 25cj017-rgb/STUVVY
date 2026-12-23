@@ -1769,6 +1769,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   const cancelledCustomersCount = allPlansDirectory.filter((i: any) => i.isCancelled).length;
 
+  // Friendly 5-item left sidebar (matching Executive Portal density); grouped workspaces switch via sleek top tabs
   const sidebarNavItems: SidebarNavItem[] = [
     {
       id: 'overview',
@@ -1783,54 +1784,55 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       badgeColor: 'neutral',
     },
     {
-      id: 'pending-registrations',
-      label: 'Pending Registrations & Payments',
-      icon: <ShieldAlert className="w-4 h-4" />,
-      badge: pendingRegCount > 0 ? pendingRegCount : undefined,
-      badgeColor: pendingRegCount > 0 ? 'orange' : 'neutral',
-    },
-    {
       id: 'customer-plans',
-      label: 'Subscriber Registry',
+      label: 'Subscribers',
       icon: <Package className="w-4 h-4" />,
-      badge: allPlansDirectory.length > 0 ? allPlansDirectory.length : undefined,
-      badgeColor: pausedCustomersCount > 0 || cancelledCustomersCount > 0 ? 'orange' : 'neutral',
+      badge:
+        pendingRegCount > 0
+          ? `${allPlansDirectory.length} • ${pendingRegCount} due`
+          : allPlansDirectory.length > 0
+            ? allPlansDirectory.length
+            : undefined,
+      badgeColor: pendingRegCount > 0 || pausedCustomersCount > 0 || cancelledCustomersCount > 0 ? 'orange' : 'neutral',
     },
     {
       id: 'delivery-management',
-      label: 'Delivery Executives',
+      label: 'Delivery Fleet',
       icon: <Users className="w-4 h-4" />,
-      badge: executivesList.length > 0 ? executivesList.length : undefined,
-      badgeColor: 'neutral',
-    },
-    {
-      id: 'attendance',
-      label: 'Fleet Attendance',
-      icon: <UserCheck className="w-4 h-4" />,
       badge:
         attendanceBadge && attendanceBadge.totalExecutives > 0
           ? `${attendanceBadge.presentToday}/${attendanceBadge.totalExecutives}`
-          : undefined,
+          : executivesList.length > 0
+            ? executivesList.length
+            : undefined,
       badgeColor: 'green',
     },
     {
       id: 'notifications',
-      label: 'Notification Centre',
+      label: 'Inbox & Brand',
       icon: <Bell className="w-4 h-4" />,
       badge: adminUnreadCount > 0 ? adminUnreadCount : undefined,
       badgeColor: adminUnreadCount > 0 ? 'orange' : 'neutral',
     },
-    {
-      id: 'loyalty',
-      label: 'Loyalty Rewards',
-      icon: <Sparkles className="w-4 h-4" />,
-    },
-    {
-      id: 'website-profile',
-      label: 'Brand Studio',
-      icon: <Globe className="w-4 h-4" />,
-    },
   ];
+
+  const sidebarActiveId = useMemo(() => {
+    if (
+      adminNavScreen === 'customer-plans' ||
+      adminNavScreen === 'meal-pauses' ||
+      adminNavScreen === 'pending-registrations' ||
+      adminNavScreen === 'loyalty'
+    ) {
+      return 'customer-plans';
+    }
+    if (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') {
+      return 'delivery-management';
+    }
+    if (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile') {
+      return 'notifications';
+    }
+    return adminNavScreen;
+  }, [adminNavScreen]);
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
@@ -1887,7 +1889,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
       <StuvvySidebarShell
         navItems={sidebarNavItems}
-        activeId={adminNavScreen}
+        activeId={sidebarActiveId}
         onSelect={(id) => setAdminNavScreen(id as any)}
         subtitle="Operations Control"
         headerTitle={screenMeta[adminNavScreen]?.title || 'Operations Command Center'}
@@ -2064,36 +2066,86 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               onShowToast={showToast}
             />
           </div>
-        ) : adminNavScreen === 'pending-registrations' ? (
-          <AdminPendingRegistrations
-            selectedDate={selectedDate}
-            onRefreshOperationalData={async () => {
-              await Promise.all([fetchLogs(), fetchExecutivesData(), fetchPendingRegistrationsSummary()]);
-            }}
-            onShowToast={showToast}
-          />
-        ) : adminNavScreen === 'notifications' ? (
-          <AdminCentralNotificationCentre
-            notifications={adminNotifications}
-            unreadCount={adminUnreadCount}
-            settings={adminNotifSettings}
-            pushPublicKey={adminPushPublicKey}
-            pushSubscribersCount={adminPushSubCount}
-            emailConfigured={adminEmailConfigured}
-            customers={allPlansDirectory.map((p) => ({ name: p.name, mobile: p.mobile }))}
-            onRefresh={() => fetchAdminNotifications(false)}
-            onNavigateScreen={(screen, opts) => {
-              if (opts?.targetDate) setSelectedDate(opts.targetDate);
-              if (opts?.searchMobile && screen === 'customer-plans') {
-                setDirectorySearch(opts.searchMobile);
-              }
-              setAdminNavScreen(screen as any);
-            }}
-            onShowToast={showToast}
-          />
-        ) : (adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses') ? (
-          /* ========================================================================= */
-          /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */
+        ) : (adminNavScreen === 'pending-registrations' ||
+          adminNavScreen === 'customer-plans' ||
+          adminNavScreen === 'meal-pauses' ||
+          adminNavScreen === 'loyalty') ? (
+          <div className="space-y-4">
+            {/* SUBSCRIBERS WORKSPACE SUB-TABS */}
+            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('customer-plans')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Package className="w-3.5 h-3.5 shrink-0" />
+                <span>Subscriber Registry</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                    adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#F3F0EA] text-[#181A18]'
+                  }`}
+                >
+                  {allPlansDirectory.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('pending-registrations')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'pending-registrations'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <span>Pending Payments</span>
+                {pendingRegCount > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      adminNavScreen === 'pending-registrations'
+                        ? 'bg-[#C69A45] text-white'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {pendingRegCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('loyalty')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'loyalty'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>Loyalty Rewards</span>
+              </button>
+            </div>
+
+            {adminNavScreen === 'pending-registrations' ? (
+              <AdminPendingRegistrations
+                selectedDate={selectedDate}
+                onRefreshOperationalData={async () => {
+                  await Promise.all([fetchLogs(), fetchExecutivesData(), fetchPendingRegistrationsSummary()]);
+                }}
+                onShowToast={showToast}
+              />
+            ) : adminNavScreen === 'loyalty' ? (
+              <AdminLoyaltyManager onShowToast={showToast} />
+            ) : (
+              /* ========================================================================= */
+              /* MERGED SCREEN: CUSTOMER PLANS, MEAL PAUSES & SUBSCRIPTION CANCELLATIONS   */
           /* ========================================================================= */
           <div className="space-y-6">
             {/* 1. TOP SUMMARY, KPI METRICS, SEARCH & FILTER TABS */}
@@ -2496,28 +2548,146 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               })()}
             </div>
           </div>
-        ) : adminNavScreen === 'delivery-management' ? (
-          <AdminDeliveryManagement
-            executives={executivesList}
-            customers={execCustomersList}
-            overrides={execOverridesList}
-            selectedDate={selectedDate}
-            onRefreshData={fetchExecutivesData}
-            onShowToast={showToast}
-            onOpenAssignModal={(cust) => {
-              setAssignModalMeal('ALL');
-              setAssignModalCustomer(cust);
-            }}
-          />
-        ) : adminNavScreen === 'attendance' ? (
-          <AdminAttendanceTracker
-            onShowToast={showToast}
-            onStatsChange={(stats) => setAttendanceBadge(stats)}
-          />
-        ) : adminNavScreen === 'loyalty' ? (
-          <AdminLoyaltyManager onShowToast={showToast} />
-        ) : adminNavScreen === 'website-profile' ? (
-          <AdminWebsiteSettings onShowToast={showToast} />
+            )}
+          </div>
+        ) : (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') ? (
+          <div className="space-y-4">
+            {/* FLEET WORKSPACE SUB-TABS */}
+            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('delivery-management')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'delivery-management'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5 shrink-0" />
+                <span>Executives &amp; Routes</span>
+                {executivesList.length > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      adminNavScreen === 'delivery-management'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#F3F0EA] text-[#181A18]'
+                    }`}
+                  >
+                    {executivesList.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('attendance')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'attendance'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Attendance &amp; Live GPS</span>
+                {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      adminNavScreen === 'attendance'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-[#EAF7EE] text-[#134E26]'
+                    }`}
+                  >
+                    {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {adminNavScreen === 'delivery-management' ? (
+              <AdminDeliveryManagement
+                executives={executivesList}
+                customers={execCustomersList}
+                overrides={execOverridesList}
+                selectedDate={selectedDate}
+                onRefreshData={fetchExecutivesData}
+                onShowToast={showToast}
+                onOpenAssignModal={(cust) => {
+                  setAssignModalMeal('ALL');
+                  setAssignModalCustomer(cust);
+                }}
+              />
+            ) : (
+              <AdminAttendanceTracker
+                onShowToast={showToast}
+                onStatsChange={(stats) => setAttendanceBadge(stats)}
+              />
+            )}
+          </div>
+        ) : (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile') ? (
+          <div className="space-y-4">
+            {/* INBOX & BRAND WORKSPACE SUB-TABS */}
+            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('notifications')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'notifications'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Bell className="w-3.5 h-3.5 shrink-0" />
+                <span>Notification Centre</span>
+                {adminUnreadCount > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      adminNavScreen === 'notifications'
+                        ? 'bg-[#C69A45] text-white'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {adminUnreadCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('website-profile')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  adminNavScreen === 'website-profile'
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <span>Brand &amp; Enquiries</span>
+              </button>
+            </div>
+
+            {adminNavScreen === 'notifications' ? (
+              <AdminCentralNotificationCentre
+                notifications={adminNotifications}
+                unreadCount={adminUnreadCount}
+                settings={adminNotifSettings}
+                pushPublicKey={adminPushPublicKey}
+                pushSubscribersCount={adminPushSubCount}
+                emailConfigured={adminEmailConfigured}
+                customers={allPlansDirectory.map((p) => ({ name: p.name, mobile: p.mobile }))}
+                onRefresh={() => fetchAdminNotifications(false)}
+                onNavigateScreen={(screen, opts) => {
+                  if (opts?.targetDate) setSelectedDate(opts.targetDate);
+                  if (opts?.searchMobile && screen === 'customer-plans') {
+                    setDirectorySearch(opts.searchMobile);
+                  }
+                  setAdminNavScreen(screen as any);
+                }}
+                onShowToast={showToast}
+              />
+            ) : (
+              <AdminWebsiteSettings onShowToast={showToast} />
+            )}
+          </div>
         ) : (
           <>
             {/* TOP HEADER: NORMAL STUVVY HEADING TYPOGRAPHY */}
