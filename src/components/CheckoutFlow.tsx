@@ -91,6 +91,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     setCurrentPlan(plan);
     setCheckoutStep(1);
     setShowCalendarCustomize(false);
+    setGoogleFormOpened(false);
+    setRegistrationSubmittedConfirmed(false);
   }, [plan]);
 
   React.useEffect(() => {
@@ -121,6 +123,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
   const [showCalendarCustomize, setShowCalendarCustomize] = useState<boolean>(false);
   const [googleFormOpened, setGoogleFormOpened] = useState<boolean>(false);
+  const [registrationSubmittedConfirmed, setRegistrationSubmittedConfirmed] = useState<boolean>(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -1089,71 +1092,113 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
                 </div>
 
-                {/* OFFICIAL GOOGLE REGISTRATION FORM STEP */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5]/80 border-2 border-[#183B2B]/25 space-y-3">
+                {/* STEP 3A: REGISTER NOW (REQUIRED FIRST) -> STEP 3B: PAY NEXT */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5]/90 border-2 border-[#183B2B]/30 space-y-3.5">
                   <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0 shadow-xs">
                         <FileText className="w-5 h-5 text-[#C69A45]" />
                       </div>
                       <div className="space-y-0.5">
+                        <div className="text-[10px] font-black uppercase tracking-wider text-[#155E34]">
+                          Step A • Mandatory First Step
+                        </div>
                         <div className="text-xs sm:text-sm font-black text-[#183B2B]">
-                          Complete Your Stuvvy Subscriber Registration
+                          Register Now to Unlock Payment
                         </div>
                         <p className="text-[11px] sm:text-xs text-[#525B55] leading-relaxed">
-                          Submit your official subscriber registration form first, then notify our Administrator on WhatsApp or in-app to activate your daily meals.
+                          First complete your Stuvvy Subscriber Registration in the official Google Form. After submitting, confirm below to unlock <strong>Pay Next</strong> and notify our Administrator for payment.
                         </p>
                       </div>
                     </div>
-                    {googleFormOpened && (
+                    {registrationSubmittedConfirmed ? (
                       <span className="text-[10px] font-black uppercase bg-[#155E34] text-white px-2.5 py-1 rounded-full shrink-0">
-                        Form Opened ✓
+                        Registered ✓
                       </span>
-                    )}
+                    ) : googleFormOpened ? (
+                      <span className="text-[10px] font-black uppercase bg-[#C69A45] text-[#183B2B] px-2.5 py-1 rounded-full shrink-0">
+                        Form Opened
+                      </span>
+                    ) : null}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      id="checkout-google-form-btn"
-                      onClick={handleOpenGoogleRegistrationForm}
-                      className="min-h-[46px] px-4 py-3 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
-                    >
-                      <ExternalLink className="w-4 h-4 text-[#C69A45]" />
-                      <span>Click Here to Register (Google Form)</span>
-                    </button>
+                  {/* Primary Register Now Button */}
+                  <button
+                    type="button"
+                    id="checkout-google-form-btn"
+                    onClick={handleOpenGoogleRegistrationForm}
+                    className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                  >
+                    <ExternalLink className="w-4 h-4 text-[#C69A45]" />
+                    <span>
+                      {googleFormOpened
+                        ? 'Open Registration Form Again (Google Form)'
+                        : '1. Register Now (Open Google Form)'}
+                    </span>
+                  </button>
 
-                    <a
-                      href={buildAdminWhatsAppNotifyUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => {
-                        submitRegistrationToBackend(
-                          'report_payment_status',
-                          'payment_verification_pending',
-                          'Customer submitted registration & notified Administrator on WhatsApp'
-                        );
-                      }}
-                      className="min-h-[46px] px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      <span>Notify Administrator on WhatsApp</span>
-                    </a>
-                  </div>
+                  {/* Confirm Submission Step -> Unlocks Pay Next */}
+                  {googleFormOpened && !registrationSubmittedConfirmed && (
+                    <div className="p-3.5 rounded-xl bg-white border-2 border-[#C69A45] space-y-2.5">
+                      <div className="text-xs font-extrabold text-[#183B2B]">
+                        Finished submitting your Google Registration Form?
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRegistrationSubmittedConfirmed(true);
+                          submitRegistrationToBackend(
+                            'submit_registration',
+                            'payment_pending',
+                            'Customer confirmed Google Registration Form submitted; ready for Pay Next'
+                          );
+                        }}
+                        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Yes, I Submitted Registration — Unlock Pay Next →</span>
+                      </button>
+                    </div>
+                  )}
 
-                  {googleFormOpened && (
-                    <div className="p-3 rounded-xl bg-white border border-[#BBF7D0] text-[11px] font-bold text-[#155E34] flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#155E34]" />
-                      <span>
-                        Registration alert logged in Admin Panel! After submitting the Google Form, tap{' '}
-                        <strong>Notify Administrator on WhatsApp</strong> above or{' '}
-                        <strong>Pay ₹{finalPayableTotal.toLocaleString('en-IN')}</strong> to finalize.
-                      </span>
+                  {registrationSubmittedConfirmed && (
+                    <div className="p-3.5 rounded-xl bg-white border border-[#BBF7D0] space-y-2.5">
+                      <div className="text-[11px] font-bold text-[#155E34] flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-[#155E34]" />
+                        <span>Registration submitted! Now proceed to Step B (Pay Next) to notify Administrator for payment.</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={handleSubmitPayment}
+                          className="min-h-[46px] px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                        >
+                          <Phone className="w-4 h-4" />
+                          <span>2. Pay Next (Notify Admin • ₹{finalPayableTotal.toLocaleString('en-IN')})</span>
+                        </button>
+                        <a
+                          href={buildAdminWhatsAppNotifyUrl()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => {
+                            submitRegistrationToBackend(
+                              'report_payment_status',
+                              'payment_verification_pending',
+                              'Customer submitted registration & notified Administrator on WhatsApp for payment'
+                            );
+                          }}
+                          className="min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                        >
+                          <MessageSquare className="w-4 h-4" />
+                          <span>Notify Admin on WhatsApp</span>
+                        </a>
+                      </div>
                     </div>
                   )}
                 </div>
 
-                <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                {/* STEP B: ADMIN SETTLEMENT DETAILS */}
+                <div className={`bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5 transition-opacity ${registrationSubmittedConfirmed ? 'opacity-100' : 'opacity-60'}`}>
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0 shadow-xs">
                       <ShieldCheck className="w-5 h-5 text-[#C69A45]" />
@@ -1161,14 +1206,16 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-black text-zinc-950 uppercase tracking-wider">
-                          Administrator Direct Settlement
+                          Step B • Pay Next (Notify Administrator)
                         </span>
                         <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                           Zero Fees
                         </span>
                       </div>
                       <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                        Click <strong>Pay ₹{finalPayableTotal.toLocaleString('en-IN')}</strong> to lock in your order and connect with our Administrator via PhonePe / GPay / UPI or WhatsApp.
+                        {registrationSubmittedConfirmed
+                          ? `Ready for payment! Tap Pay Next (₹${finalPayableTotal.toLocaleString('en-IN')}) or message our Administrator on WhatsApp to settle via PhonePe / GPay / UPI.`
+                          : 'Locked until registration is completed above. Click "Register Now" first, then Pay Next to notify Administrator for payment.'}
                       </p>
                     </div>
                   </div>
@@ -1344,6 +1391,31 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       : 'Continue to Review & Pay →'}
                   </span>
                 </button>
+              ) : !googleFormOpened ? (
+                <button
+                  type="button"
+                  onClick={handleOpenGoogleRegistrationForm}
+                  className="w-full bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>1. Register Now (Google Form) →</span>
+                </button>
+              ) : !registrationSubmittedConfirmed ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegistrationSubmittedConfirmed(true);
+                    submitRegistrationToBackend(
+                      'submit_registration',
+                      'payment_pending',
+                      'Customer confirmed Google Registration Form submitted; ready for Pay Next'
+                    );
+                  }}
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>I Submitted Registration — Unlock Pay Next →</span>
+                </button>
               ) : (
                 <button
                   id="checkout-pay-btn"
@@ -1352,7 +1424,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-zinc-800 text-white font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>{isProcessing ? 'Processing Order...' : `Pay ₹${finalPayableTotal} (Notify Administrator)`}</span>
+                  <span>
+                    {isProcessing
+                      ? 'Notifying Administrator...'
+                      : `2. Pay Next ₹${finalPayableTotal} (Notify Administrator)`}
+                  </span>
                 </button>
               )}
             </div>
