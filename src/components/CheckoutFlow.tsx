@@ -82,10 +82,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   // Synchronize when parent navigation changes modes or plans
   React.useEffect(() => {
     setCurrentMode(checkoutMode);
+    setCheckoutStep(1);
   }, [checkoutMode]);
 
   React.useEffect(() => {
     setCurrentPlan(plan);
+    setCheckoutStep(1);
+    setShowCalendarCustomize(false);
   }, [plan]);
 
   React.useEffect(() => {
@@ -112,6 +115,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const [showAdminPaymentNotify, setShowAdminPaymentNotify] = useState<boolean>(false);
   const [orderId] = useState<string>(() => 'STV-' + Math.floor(100000 + Math.random() * 900000));
+
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
+  const [showCalendarCustomize, setShowCalendarCustomize] = useState<boolean>(false);
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -329,7 +335,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateCheckoutDetails()) return;
+    if (!validateCheckoutDetails()) {
+      setCheckoutStep(2);
+      return;
+    }
     setModalError('');
 
     // Intercept: If customer is opting for Weekly/Monthly plan without selecting the deposit, show confirmation popup
@@ -387,579 +396,734 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   return (
     <div className="py-6 sm:py-8 max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
 
-      {/* Top Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700 hover:text-zinc-950 bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-full transition-all border border-zinc-200 shadow-xs hover:scale-105 cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Menu / Plans</span>
-        </button>
+      {/* Top Header Row + Interactive 3-Slide Stepper */}
+      <div className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700 hover:text-zinc-950 bg-white/95 px-3.5 py-2 rounded-full transition-all border border-[#E2DDD2] shadow-2xs cursor-pointer self-start"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Plans</span>
+          </button>
 
-        {/* Mode Selector Toggle if cart has items */}
-        {cart.length > 0 && (
-          <div className="flex items-center bg-zinc-100 p-1 rounded-2xl border border-zinc-200 text-xs font-extrabold self-start sm:self-auto">
-            <button
-              onClick={() => setCurrentMode('cart')}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'cart'
-                ? 'bg-white text-zinc-950 shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-900'
+          {/* Mode Selector Toggle if cart has items */}
+          {cart.length > 0 && (
+            <div className="flex items-center bg-zinc-100 p-1 rounded-2xl border border-zinc-200 text-xs font-extrabold self-start sm:self-auto">
+              <button
+                onClick={() => setCurrentMode('cart')}
+                className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'cart'
+                  ? 'bg-white text-zinc-950 shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5 text-orange-500" />
+                <span>Meal Cart (₹{cartSubtotal})</span>
+              </button>
+              <button
+                onClick={() => setCurrentMode('subscription')}
+                className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'subscription'
+                  ? 'bg-white text-zinc-950 shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
+              >
+                <CalendarIcon className="w-3.5 h-3.5 text-orange-500" />
+                <span>Subscription Plan ({currentPlan.name})</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Interactive 3-Step Progress Stepper (Click any step or use Next / Back) */}
+        <div className="bg-white border border-[#E2DDD2] rounded-2xl p-2 sm:p-2.5 shadow-2xs grid grid-cols-3 gap-1.5 sm:gap-2.5">
+          {[
+            { num: 1 as const, label: currentMode === 'cart' ? 'Meals & Slot' : 'Plan & Meals', short: '1. Plan' },
+            { num: 2 as const, label: 'Box & Delivery', short: '2. Delivery' },
+            { num: 3 as const, label: 'Review & Pay', short: '3. Pay' },
+          ].map((s) => {
+            const isCurrent = checkoutStep === s.num;
+            const isCompleted = checkoutStep > s.num;
+            return (
+              <button
+                key={s.num}
+                type="button"
+                onClick={() => {
+                  if (s.num === 3 && !validateCheckoutDetails()) {
+                    setCheckoutStep(2);
+                    return;
+                  }
+                  setCheckoutStep(s.num);
+                }}
+                className={`min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  isCurrent
+                    ? 'bg-[#183B2B] text-white shadow-sm'
+                    : isCompleted
+                    ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                    : 'bg-[#FAF8F4] text-[#525B55] hover:bg-[#EFECE4]'
                 }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-orange-500" />
-              <span>Meal Cart (₹{cartSubtotal})</span>
-            </button>
-            <button
-              onClick={() => setCurrentMode('subscription')}
-              className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${currentMode === 'subscription'
-                ? 'bg-white text-zinc-950 shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-900'
-                }`}
-            >
-              <CalendarIcon className="w-3.5 h-3.5 text-orange-500" />
-              <span>Subscription Plan ({currentPlan.name})</span>
-            </button>
-          </div>
-        )}
+              >
+                <span
+                  className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${
+                    isCurrent
+                      ? 'bg-[#C69A45] text-[#183B2B]'
+                      : isCompleted
+                      ? 'bg-[#155E34] text-white'
+                      : 'bg-white border border-[#D4CEBF] text-[#525B55]'
+                  }`}
+                >
+                  {isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : s.num}
+                </span>
+                <span className="hidden sm:inline truncate">{s.label}</span>
+                <span className="sm:hidden truncate">{s.short}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-        {/* LEFT COLUMN: SELECTION & CUSTOMER DETAILS (7 COLS) */}
-        <div className="lg:col-span-7 space-y-6">
+        {/* LEFT COLUMN: SLIDE WIZARD CARDS (ONE STEP AT A TIME, ZERO LONG SCROLL) */}
+        <div className="lg:col-span-7 space-y-5">
 
-          {/* VIEW A: CART ITEMS SUMMARY */}
-          {currentMode === 'cart' ? (
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full bg-orange-500 text-white font-black text-xs flex items-center justify-center">
-                    1
-                  </span>
-                  <h2 className="text-lg font-black font-heading text-zinc-950">
-                    Review Your Selected Meals
-                  </h2>
-                </div>
-                <span className="text-xs font-extrabold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200">
-                  {cart.reduce((a, b) => a + b.quantity, 0)} Items
-                </span>
-              </div>
-
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-                {cart.length === 0 ? (
-                  <div className="py-6 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 mx-auto flex items-center justify-center">
-                      <ShoppingBag className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-sm font-black text-zinc-900">Your meal tray is empty</div>
-                      <p className="text-xs text-zinc-500">Pick any delicious fresh meal from the menu to checkout.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onBack}
-                      className="inline-flex items-center gap-1.5 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
-                    >
-                      <span>Browse Menu</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ) : (
-                  cart.map((cartItem) => (
-                    <div
-                      key={cartItem.item.id}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-zinc-50 border border-zinc-200/70"
-                    >
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={cartItem.item.image}
-                          alt={cartItem.item.name}
-                          className="w-12 h-12 rounded-xl object-cover border border-zinc-200"
-                        />
-                        <div>
-                          <div className="text-xs font-black text-zinc-950 font-heading">
-                            {cartItem.item.name}
-                          </div>
-                          <div className="text-[11px] text-zinc-500 font-medium">
-                            Qty: {cartItem.quantity} × ₹{cartItem.item.standardPrice}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-xs font-black text-zinc-950">
-                        ₹{cartItem.quantity * cartItem.item.standardPrice}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* Delivery slot */}
-              <div className="pt-3 border-t border-zinc-100 space-y-2">
-                <label className="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-zinc-500" />
-                  <span>Delivery Time Slot</span>
-                </label>
-                <select
-                  value={deliverySlot}
-                  onChange={(e) => setDeliverySlot(e.target.value)}
-                  className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-zinc-900 focus:outline-none focus:border-orange-500"
-                >
-                  <option>Morning Breakfast (7:30 - 8:30 AM)</option>
-                  <option>Afternoon Lunch (12:30 - 1:30 PM)</option>
-                  <option>Evening Dinner (7:30 - 8:30 PM)</option>
-                </select>
-              </div>
-            </div>
-          ) : (
-            /* VIEW B: SUBSCRIPTION CALENDAR WINDOW */
-            <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full bg-orange-500 text-white font-black text-xs flex items-center justify-center">
-                    1
-                  </span>
-                  <h2 className="text-lg font-black font-heading text-zinc-950">
-                    Choose Delivery Days
-                  </h2>
-                </div>
-
-                <div className="text-xs font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full">
-                  {activeFoodDays} Active Days Selected
-                </div>
-              </div>
-
-              {isProteinBowl && (
-                <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#C69A45]/50 space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
-                        Protein Bowl Plan • Choose 1 Meal Session Daily
+          {/* ===================================================================== */}
+          {/* SLIDE 1: MEAL SELECTION, PERIOD & START DATE                          */}
+          {/* ===================================================================== */}
+          {checkoutStep === 1 && (
+            <div className="space-y-4">
+              {currentMode === 'cart' ? (
+                <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                    <div className="flex items-center gap-3">
+                      <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white font-black text-xs flex items-center justify-center">
+                        1
                       </span>
-                      <span className="text-[11px] font-black text-[#873F2B] bg-[#FFFBEB] border border-[#C69A45]/40 px-2.5 py-0.5 rounded-full">
-                        1 Protein Meal/Day • ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}/mo
-                      </span>
+                      <h2 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+                        Review Your Selected Meals
+                      </h2>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2.5">
-                      {(['Breakfast', 'Dinner'] as const).map((meal) => {
-                        const checked = selectedMeals[0] === meal;
-                        return (
-                          <button
-                            key={meal}
-                            type="button"
-                            onClick={() => setSelectedMeals([meal])}
-                            className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
-                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
-                              : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
-                              }`}
-                          >
-                            <span>{checked ? '✓' : '+'}</span>
-                            <span>{meal} Protein Bowl</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="text-[11px] text-[#6B726C]">
-                      Includes 1 hearty, high-protein bowl every day (<strong>Breakfast OR Dinner</strong>, Mon–Sat • 30 service days).
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
-                    <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
-                      Choose Subscription Period
+                    <span className="text-xs font-extrabold text-[#155E34] bg-[#ECFDF5] px-2.5 py-1 rounded-full border border-[#BBF7D0]">
+                      {cart.reduce((a, b) => a + b.quantity, 0)} Items
                     </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {([
-                        { id: '1M', label: '1 Month' },
-                        { id: '3M', label: '3 Months' },
-                        { id: '6M', label: '6 Months' },
-                        { id: 'CUSTOM', label: 'Custom' },
-                      ] as const).map((opt) => (
+                  </div>
+
+                  <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+                    {cart.length === 0 ? (
+                      <div className="py-6 text-center space-y-3">
+                        <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 mx-auto flex items-center justify-center">
+                          <ShoppingBag className="w-6 h-6" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-sm font-black text-zinc-900">Your meal tray is empty</div>
+                          <p className="text-xs text-zinc-500">Pick any delicious fresh meal from the menu to checkout.</p>
+                        </div>
                         <button
-                          key={opt.id}
                           type="button"
-                          onClick={() => handleApplySubscriptionPeriod(opt.id)}
-                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
-                            ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
-                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
-                            }`}
+                          onClick={onBack}
+                          className="inline-flex items-center gap-1.5 bg-[#183B2B] hover:bg-[#1F4E39] text-white font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
                         >
-                          {opt.label}
+                          <span>Browse Menu</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </button>
-                      ))}
-                      {subscriptionPeriod === 'CUSTOM' && (
-                        <div className="flex items-center gap-1.5">
-                          <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={12}
-                            value={customMonthsCount}
-                            onChange={(e) => {
-                              const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
-                              setCustomMonthsCount(m);
-                              handleApplySubscriptionPeriod('CUSTOM', m * 30);
-                            }}
-                            className="w-16 min-h-[38px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-[#181A18]"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {isMonthlyStandard && (
-                <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-4">
-                  {/* Meal Combination Tier Picker */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
-                        Choose Your Monthly Meal Combination
-                      </span>
-                      <span className="text-[11px] font-black text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
-                        {selectedMeals.length === 1
-                          ? `1 Meal Plan • ₹${MONTHLY_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}/mo`
-                          : selectedMeals.length === 2
-                            ? `2 Meals Mix • ₹${MONTHLY_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}/mo`
-                            : `All 3 Meals • ₹${MONTHLY_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}/mo`}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
-                        const checked = selectedMeals.includes(meal);
-                        return (
-                          <button
-                            key={meal}
-                            type="button"
-                            onClick={() => handleToggleMonthlyMeal(meal)}
-                            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
-                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
-                              : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
-                              }`}
-                          >
-                            <span>{checked ? '✓' : '+'}</span>
-                            <span>{meal}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p className="text-[11px] text-[#6B726C]">
-                      Any 1 meal (B / L / D) = <strong>₹1,399</strong> • Any 2 meals mix (B+L, L+D, B+D) = <strong>₹1,899</strong> • All 3 meals = <strong>₹2,499</strong>/mo
-                    </p>
-                  </div>
-
-                  {/* Period Choice (1M | 3M | 6M | Custom) */}
-                  <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
-                    <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
-                      Choose Subscription Period
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {([
-                        { id: '1M', label: '1 Month' },
-                        { id: '3M', label: '3 Months' },
-                        { id: '6M', label: '6 Months' },
-                        { id: 'CUSTOM', label: 'Custom' },
-                      ] as const).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handleApplySubscriptionPeriod(opt.id)}
-                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
-                            ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
-                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
-                            }`}
+                      </div>
+                    ) : (
+                      cart.map((cartItem) => (
+                        <div
+                          key={cartItem.item.id}
+                          className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2]"
                         >
-                          {opt.label}
-                        </button>
-                      ))}
-                      {subscriptionPeriod === 'CUSTOM' && (
-                        <div className="flex items-center gap-1.5">
-                          <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={12}
-                            value={customMonthsCount}
-                            onChange={(e) => {
-                              const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
-                              setCustomMonthsCount(m);
-                              handleApplySubscriptionPeriod('CUSTOM', m * 30);
-                            }}
-                            className="w-16 min-h-[38px] px-2 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-center"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] border border-[#E2DDD2] rounded-xl px-3.5 py-2.5">
-                <div>
-                  <span className="text-xs font-bold text-[#183B2B] block">Subscription Start Date</span>
-                  <span className="text-[11px] text-[#525B55]">Choose when your meals should begin</span>
-                </div>
-                <input
-                  type="date"
-                  min={todayIstStr}
-                  value={checkoutStartDate}
-                  onChange={(e) => setCheckoutStartDate(e.target.value || todayIstStr)}
-                  className="px-3 py-1.5 rounded-lg border border-[#D4CEBF] bg-white text-xs font-black text-[#183B2B] outline-none focus:border-[#134E26]"
-                />
-              </div>
-
-              <SubscriptionCalendar
-                totalRangeDays={totalRangeDays}
-                ratePerDay={ratePerDay}
-                isPaid={false}
-                startDate={checkoutStartDate}
-                onDaysChange={handleCalendarDaysChange}
-                onPeriodChange={handleApplySubscriptionPeriod}
-              />
-            </div>
-          )}
-
-          {/* OPTIONAL INSULATED LUNCH BOX DEPOSIT SECTION (WEEKLY & MONTHLY PLANS) */}
-          {isEligibleForDeposit && (
-            <div
-              id="lunchbox-deposit-section"
-              className={`bg-white border rounded-2xl p-5 sm:p-7 shadow-md transition-all space-y-3.5 ${includeLunchBoxDeposit
-                ? 'border-orange-500 ring-4 ring-orange-500/10 bg-orange-50/10'
-                : 'border-[#EAE6DF]'
-                }`}
-            >
-              <div className="flex items-center justify-between gap-2 flex-wrap pb-2.5 border-b border-zinc-100">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                    <Package className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-black font-heading text-zinc-950 uppercase tracking-wide">
-                      Insulated Lunch Box Option
-                    </h3>
-                    <p className="text-[10px] text-zinc-400 font-medium">Keep your food steaming hot & fresh</p>
-                  </div>
-                </div>
-                <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${includeLunchBoxDeposit
-                  ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
-                  : 'bg-zinc-100 text-zinc-600 border-zinc-200'
-                  }`}>
-                  {includeLunchBoxDeposit ? '+₹699 Deposit Selected' : 'Optional Choice'}
-                </span>
-              </div>
-
-              {/* Exact user-specified checkbox and wording */}
-              <label
-                htmlFor="lunchbox-deposit-checkbox"
-                className="flex items-start gap-3.5 cursor-pointer select-none group pt-1"
-              >
-                <input
-                  type="checkbox"
-                  id="lunchbox-deposit-checkbox"
-                  checked={includeLunchBoxDeposit}
-                  onChange={(e) => {
-                    setIncludeLunchBoxDeposit(e.target.checked);
-                    if (e.target.checked) setHasConfirmedSkipDeposit(false);
-                  }}
-                  className="w-5 h-5 mt-0.5 rounded-md border-zinc-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600 shrink-0"
-                />
-                <div className="space-y-1.5 flex-1">
-                  <div className="text-xs sm:text-sm font-black text-zinc-950 leading-snug group-hover:text-orange-600 transition-colors">
-                    I want my lunch delivered in an insulated lunch box – ₹699 refundable deposit.
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-zinc-600 font-medium leading-relaxed bg-zinc-50/80 p-2.5 rounded-xl border border-zinc-100">
-                    “The ₹699 deposit is applicable only for customers who prefer to receive their lunch in an insulated lunch box. This deposit is collected separately and is refundable subject to the return of the lunch box in acceptable condition.”
-                  </p>
-                </div>
-              </label>
-            </div>
-          )}
-
-          {/* SUBSCRIBER DELIVERY DETAILS FORM */}
-          <div id="checkout-details-section" className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
-            <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <span className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-xs flex items-center justify-center">
-                2
-              </span>
-              <h2 className="text-lg font-black font-heading text-zinc-950">
-                Subscriber Details
-              </h2>
-            </div>
-
-            {formError && (
-              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                <span>{formError}</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-zinc-700 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-orange-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-zinc-700 mb-1">Mobile Number</label>
-                <input
-                  type="tel"
-                  required
-                  value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-orange-500"
-                />
-              </div>
-
-              {/* ADDRESS SELECTION: If user has 2+ addresses, prompt asking which address to deliver to */}
-              {user?.addresses && user.addresses.length > 1 ? (
-                <div className="sm:col-span-2 space-y-3 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-black text-zinc-950 flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-orange-600" />
-                      <span>Which delivery address should we deliver to?</span>
-                    </label>
-                    <span className="text-[10px] font-black uppercase bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full border border-orange-200">
-                      Select Location
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {user.addresses.map((locAddr, idx) => {
-                      const isSelected = address.trim() === locAddr.trim();
-                      const locNum = idx + 1;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setAddress(locAddr)}
-                          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between gap-2.5 ${isSelected
-                            ? 'bg-orange-50/70 border-2 border-orange-500 shadow-md ring-1 ring-orange-500/20'
-                            : 'bg-zinc-50 hover:bg-zinc-100 border-zinc-200 text-zinc-700'
-                            }`}
-                        >
-                          <div className="flex items-center justify-between w-full">
-                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${isSelected ? 'bg-orange-500 text-white' : 'bg-zinc-200 text-zinc-700'
-                              }`}>
-                              Location {locNum}
-                            </span>
-                            <div className={`w-5 h-5 rounded-full flex items-center justify-center border transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-xs' : 'border-zinc-300 bg-white'
-                              }`}>
-                              {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={cartItem.item.image}
+                              alt={cartItem.item.name}
+                              className="w-12 h-12 rounded-xl object-cover border border-zinc-200"
+                            />
+                            <div>
+                              <div className="text-xs font-black text-zinc-950 font-heading">
+                                {cartItem.item.name}
+                              </div>
+                              <div className="text-[11px] text-zinc-500 font-medium">
+                                Qty: {cartItem.quantity} × ₹{cartItem.item.standardPrice}
+                              </div>
                             </div>
                           </div>
-                          <p className={`text-xs font-bold leading-relaxed ${isSelected ? 'text-zinc-950' : 'text-zinc-600'}`}>
-                            {locAddr}
-                          </p>
-                        </button>
-                      );
-                    })}
+
+                          <div className="text-xs font-black text-zinc-950">
+                            ₹{cartItem.quantity * cartItem.item.standardPrice}
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
 
-                  <div className="pt-1">
-                    <label className="block text-[11px] font-bold text-zinc-500 mb-1">
-                      Selected Delivery Address
+                  {/* Delivery slot */}
+                  <div className="pt-3 border-t border-zinc-100 space-y-2">
+                    <label className="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                      <span>Delivery Time Slot</span>
                     </label>
-                    <textarea
-                      rows={2}
-                      required
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-orange-500"
-                    />
+                    <select
+                      value={deliverySlot}
+                      onChange={(e) => setDeliverySlot(e.target.value)}
+                      className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                    >
+                      <option>Morning Breakfast (7:30 - 8:30 AM)</option>
+                      <option>Afternoon Lunch (12:30 - 1:30 PM)</option>
+                      <option>Evening Dinner (7:30 - 8:30 PM)</option>
+                    </select>
                   </div>
                 </div>
               ) : (
-                /* Single Address (No prompt needed for people with one address) */
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-zinc-700 mb-1">Delivery Address</label>
-                  <textarea
-                    rows={2}
-                    required
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-orange-500"
-                  />
+                <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between gap-2 flex-wrap border-b border-zinc-100 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white font-black text-xs flex items-center justify-center">
+                        1
+                      </span>
+                      <div>
+                        <h2 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+                          Customize Your {currentPlan.name}
+                        </h2>
+                        <p className="text-[11px] text-[#525B55] font-medium">
+                          Pick your meals, duration &amp; start date — then tap Next.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-xs font-extrabold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 rounded-full">
+                      {activeFoodDays} Service Days
+                    </div>
+                  </div>
+
+                  {isProteinBowl && (
+                    <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#C69A45]/50 space-y-3.5">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
+                            Protein Bowl • Choose 1 Meal Session
+                          </span>
+                          <span className="text-[11px] font-black text-[#873F2B] bg-[#FFFBEB] border border-[#C69A45]/40 px-2.5 py-0.5 rounded-full">
+                            ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}/mo
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {(['Breakfast', 'Dinner'] as const).map((meal) => {
+                            const checked = selectedMeals[0] === meal;
+                            return (
+                              <button
+                                key={meal}
+                                type="button"
+                                onClick={() => setSelectedMeals([meal])}
+                                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
+                                  ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                                  : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                                  }`}
+                              >
+                                <span>{checked ? '✓' : '+'}</span>
+                                <span>{meal} Bowl</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
+                        <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
+                          Subscription Period
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {([
+                            { id: '1M', label: '1 Month' },
+                            { id: '3M', label: '3 Months' },
+                            { id: '6M', label: '6 Months' },
+                            { id: 'CUSTOM', label: 'Custom' },
+                          ] as const).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleApplySubscriptionPeriod(opt.id)}
+                              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
+                                ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
+                                : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                                }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                          {subscriptionPeriod === 'CUSTOM' && (
+                            <div className="flex items-center gap-1.5">
+                              <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={12}
+                                value={customMonthsCount}
+                                onChange={(e) => {
+                                  const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
+                                  setCustomMonthsCount(m);
+                                  handleApplySubscriptionPeriod('CUSTOM', m * 30);
+                                }}
+                                className="w-16 min-h-[38px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-[#181A18]"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {isMonthlyStandard && (
+                    <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-3.5">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
+                            Choose Your Meal Sessions
+                          </span>
+                          <span className="text-[11px] font-black text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
+                            {selectedMeals.length === 1
+                              ? `1 Meal • ₹${MONTHLY_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}/mo`
+                              : selectedMeals.length === 2
+                                ? `2 Meals • ₹${MONTHLY_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}/mo`
+                                : `All 3 Meals • ₹${MONTHLY_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}/mo`}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                            const checked = selectedMeals.includes(meal);
+                            return (
+                              <button
+                                key={meal}
+                                type="button"
+                                onClick={() => handleToggleMonthlyMeal(meal)}
+                                className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
+                                  ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                                  : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                                  }`}
+                              >
+                                <span>{checked ? '✓' : '+'}</span>
+                                <span>{meal}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[11px] text-[#6B726C]">
+                          1 meal = <strong>₹1,399</strong> • Any 2 meals = <strong>₹1,899</strong> • All 3 meals = <strong>₹2,499</strong>/mo
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#E2DDD2] space-y-2">
+                        <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider block">
+                          Subscription Period
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {([
+                            { id: '1M', label: '1 Month' },
+                            { id: '3M', label: '3 Months' },
+                            { id: '6M', label: '6 Months' },
+                            { id: 'CUSTOM', label: 'Custom' },
+                          ] as const).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleApplySubscriptionPeriod(opt.id)}
+                              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
+                                ? 'bg-[#C69A45] text-[#183B2B] shadow-xs'
+                                : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                                }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                          {subscriptionPeriod === 'CUSTOM' && (
+                            <div className="flex items-center gap-1.5">
+                              <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={12}
+                                value={customMonthsCount}
+                                onChange={(e) => {
+                                  const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
+                                  setCustomMonthsCount(m);
+                                  handleApplySubscriptionPeriod('CUSTOM', m * 30);
+                                }}
+                                className="w-16 min-h-[38px] px-2 rounded-xl border border-[#E2DDD2] bg-white text-xs font-black text-center"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Start Date Picker */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] border border-[#E2DDD2] rounded-xl px-4 py-3">
+                    <div>
+                      <span className="text-xs font-bold text-[#183B2B] block">Subscription Start Date</span>
+                      <span className="text-[11px] text-[#525B55]">First day your meal deliveries begin</span>
+                    </div>
+                    <input
+                      type="date"
+                      min={todayIstStr}
+                      value={checkoutStartDate}
+                      onChange={(e) => setCheckoutStartDate(e.target.value || todayIstStr)}
+                      className="px-3 py-2 rounded-lg border border-[#D4CEBF] bg-white text-xs font-black text-[#183B2B] outline-none focus:border-[#134E26]"
+                    />
+                  </div>
+
+                  {/* Compact Collapsible Calendar Customize Drawer (Keeps Step 1 short & clean) */}
+                  <div className="border border-[#E2DDD2] rounded-2xl overflow-hidden bg-[#FAF8F4]">
+                    <button
+                      type="button"
+                      onClick={() => setShowCalendarCustomize((v) => !v)}
+                      className="w-full px-4 py-3 flex items-center justify-between gap-2 text-xs font-extrabold text-[#183B2B] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        <CalendarIcon className="w-4 h-4 text-[#C69A45]" />
+                        <span>Preview or Adjust Individual Delivery Dates ({activeFoodDays} days)</span>
+                      </span>
+                      <span className="text-[11px] font-bold text-[#155E34] underline">
+                        {showCalendarCustomize ? 'Hide Calendar' : 'Customize Dates'}
+                      </span>
+                    </button>
+
+                    {showCalendarCustomize && (
+                      <div className="p-3 sm:p-4 bg-white border-t border-[#E2DDD2]">
+                        <SubscriptionCalendar
+                          totalRangeDays={totalRangeDays}
+                          ratePerDay={ratePerDay}
+                          isPaid={false}
+                          startDate={checkoutStartDate}
+                          onDaysChange={handleCalendarDaysChange}
+                          onPeriodChange={handleApplySubscriptionPeriod}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
-            </div>
-          </div>
 
-          {/* PAYMENT OPTION / INSTRUCTIONS (ADMIN SETTLEMENT) */}
-          <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-7 shadow-md space-y-4">
-            <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <span className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-xs flex items-center justify-center">
-                3
-              </span>
-              <h2 className="text-lg font-black font-heading text-zinc-950">
-                Payment & Verification
-              </h2>
+              {/* Step 1 Bottom Slide Action */}
+              <div className="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckoutStep(2);
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                >
+                  <span>Next: Box &amp; Delivery Address</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
+          )}
 
-            <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <ShieldCheck className="w-5 h-5 text-amber-400" />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-black text-zinc-950 uppercase tracking-wider">
-                      Administrator Direct Settlement
-                    </span>
-                    <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
-                      Zero Fees
+          {/* ===================================================================== */}
+          {/* SLIDE 2: OPTIONAL INSULATED BOX + SUBSCRIBER & DELIVERY ADDRESS       */}
+          {/* ===================================================================== */}
+          {checkoutStep === 2 && (
+            <div className="space-y-4">
+              {isEligibleForDeposit && (
+                <div
+                  id="lunchbox-deposit-section"
+                  className={`bg-white border rounded-2xl p-5 shadow-sm transition-all space-y-3 ${includeLunchBoxDeposit
+                    ? 'border-orange-500 ring-2 ring-orange-500/15 bg-orange-50/10'
+                    : 'border-[#E2DDD2]'
+                    }`}
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-zinc-100">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                        <Package className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-xs sm:text-sm font-black font-heading text-zinc-950 uppercase tracking-wide">
+                          Insulated Lunch Box Option
+                        </h3>
+                        <p className="text-[10px] text-zinc-400 font-medium">Keep your food steaming hot &amp; fresh</p>
+                      </div>
+                    </div>
+                    <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${includeLunchBoxDeposit
+                      ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
+                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                      }`}>
+                      {includeLunchBoxDeposit ? '+₹699 Deposit Selected' : 'Optional Choice'}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-600 leading-relaxed font-medium">
-                    All subscription and meal tray payments are verified directly by our Stuvvy Administrator. When you click <strong>Pay & Confirm</strong>, you will receive our administrator contact card to settle via Google Pay, PhonePe, Paytm, Bank Transfer, or Cash.
-                  </p>
+
+                  <label
+                    htmlFor="lunchbox-deposit-checkbox"
+                    className="flex items-start gap-3 cursor-pointer select-none group pt-0.5"
+                  >
+                    <input
+                      type="checkbox"
+                      id="lunchbox-deposit-checkbox"
+                      checked={includeLunchBoxDeposit}
+                      onChange={(e) => {
+                        setIncludeLunchBoxDeposit(e.target.checked);
+                        if (e.target.checked) setHasConfirmedSkipDeposit(false);
+                      }}
+                      className="w-5 h-5 mt-0.5 rounded-md border-zinc-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600 shrink-0"
+                    />
+                    <div className="space-y-1 flex-1">
+                      <div className="text-xs sm:text-sm font-black text-zinc-950 leading-snug group-hover:text-orange-600 transition-colors">
+                        I want my lunch delivered in an insulated lunch box – ₹699 refundable deposit.
+                      </div>
+                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed bg-zinc-50 p-2 rounded-xl border border-zinc-100">
+                        Collected separately and refundable subject to returning the tiffin box in acceptable condition.
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              )}
+
+              {/* SUBSCRIBER DELIVERY DETAILS FORM */}
+              <div id="checkout-details-section" className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
+                  <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white font-black text-xs flex items-center justify-center">
+                    2
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+                    Subscriber &amp; Delivery Address
+                  </h2>
+                </div>
+
+                {formError && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value.toUpperCase())}
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Mobile Number</label>
+                    <input
+                      type="tel"
+                      required
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                    />
+                  </div>
+
+                  {user?.addresses && user.addresses.length > 1 ? (
+                    <div className="sm:col-span-2 space-y-2.5 pt-1">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-black text-zinc-950 flex items-center gap-1.5">
+                          <MapPin className="w-4 h-4 text-orange-600" />
+                          <span>Which delivery address should we deliver to?</span>
+                        </label>
+                        <span className="text-[10px] font-black uppercase bg-orange-100 text-orange-800 px-2.5 py-0.5 rounded-full border border-orange-200">
+                          Select Location
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {user.addresses.map((locAddr, idx) => {
+                          const isSelected = address.trim() === locAddr.trim();
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setAddress(locAddr)}
+                              className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${isSelected
+                                ? 'bg-orange-50/70 border-2 border-orange-500 shadow-xs'
+                                : 'bg-zinc-50 hover:bg-zinc-100 border-zinc-200 text-zinc-700'
+                                }`}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${isSelected ? 'bg-orange-500 text-white' : 'bg-zinc-200 text-zinc-700'
+                                  }`}>
+                                  Location {idx + 1}
+                                </span>
+                                {isSelected && <Check className="w-3.5 h-3.5 text-orange-600 stroke-[3]" />}
+                              </div>
+                              <p className="text-xs font-bold leading-snug text-zinc-900">{locAddr}</p>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        required
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                      />
+                    </div>
+                  ) : (
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-zinc-700 mb-1">Complete Delivery Address</label>
+                      <textarea
+                        rows={2}
+                        required
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        placeholder="Flat / House No., Street, Landmark, Coimbatore Area"
+                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#183B2B]"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <a
-                  href="tel:+919344795832"
-                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all group"
+              {/* Step 2 Bottom Slide Actions */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckoutStep(1);
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="min-h-[48px] px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Phone className="w-4 h-4 text-amber-600 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Admin Hotline</div>
-                      <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md shrink-0">Call</span>
-                </a>
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Previous</span>
+                </button>
 
-                <a
-                  href={`https://wa.me/919344795832?text=${encodeURIComponent(
-                    `Hi Stuvvy Administrator, I would like to pay ₹${finalAmount} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white hover:bg-zinc-100/80 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all group"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (validateCheckoutDetails()) {
+                      setCheckoutStep(3);
+                      if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                  className="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">WhatsApp Direct</div>
-                      <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Chat</span>
-                </a>
+                  <span>Next: Review &amp; Payment</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* ===================================================================== */}
+          {/* SLIDE 3: FINAL REVIEW & PAYMENT SETTLEMENT                            */}
+          {/* ===================================================================== */}
+          {checkoutStep === 3 && (
+            <div className="space-y-4">
+              <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white font-black text-xs flex items-center justify-center">
+                      3
+                    </span>
+                    <h2 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+                      Confirm &amp; Pay
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutStep(2)}
+                    className="text-xs font-bold text-[#155E34] hover:underline cursor-pointer"
+                  >
+                    Edit Details
+                  </button>
+                </div>
+
+                {/* Compact Snapshot of Chosen Order */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs">
+                  <div>
+                    <div className="text-[10px] font-black uppercase text-[#525B55]">Subscriber</div>
+                    <div className="font-extrabold text-[#183B2B]">{fullName}</div>
+                    <div className="text-[11px] text-[#525B55]">+91 {mobileNumber}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-black uppercase text-[#525B55]">Delivery Location</div>
+                    <div className="font-bold text-[#1A1F1C] line-clamp-2">{address}</div>
+                  </div>
+                </div>
+
+                <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <ShieldCheck className="w-5 h-5 text-[#C69A45]" />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-black text-zinc-950 uppercase tracking-wider">
+                          Administrator Direct Settlement
+                        </span>
+                        <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                          Zero Fees
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-600 leading-relaxed font-medium">
+                        Click <strong>Pay ₹{finalPayableTotal.toLocaleString('en-IN')}</strong> to lock in your order and connect with our Administrator via PhonePe / GPay / UPI or WhatsApp.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                      href="tel:+919344795832"
+                      className="bg-white hover:bg-zinc-50 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Phone className="w-4 h-4 text-amber-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Admin Hotline</div>
+                          <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md shrink-0">Call</span>
+                    </a>
+
+                    <a
+                      href={`https://wa.me/919344795832?text=${encodeURIComponent(
+                        `Hi Stuvvy Administrator, I would like to pay ₹${finalPayableTotal} for my Stuvvy ${currentMode === 'cart' ? 'Meal Order' : currentPlan.name} (Ref: ${orderId}). Subscriber: ${fullName}, Phone: ${mobileNumber}.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-white hover:bg-zinc-50 p-3 rounded-xl border border-amber-200/90 flex items-center justify-between gap-2 shadow-2xs transition-all"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">WhatsApp Direct</div>
+                          <div className="text-xs font-black text-zinc-950 truncate">+91 9344795832</div>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Chat</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 3 Bottom Navigation */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckoutStep(2);
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="min-h-[48px] px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Previous</span>
+                </button>
+              </div>
+            </div>
+          )}
 
         </div>
 
@@ -1055,13 +1219,32 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </div>
             </div>
 
-            {/* Submit / Pay Button */}
+            {/* Submit / Next Step / Pay Button */}
             <div>
               {isSuccess ? (
                 <div className="bg-emerald-600 text-white font-extrabold py-4 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-md animate-bounce">
                   <CheckCircle2 className="w-5 h-5 text-white" />
                   <span>Order Logged! Redirecting to Dashboard...</span>
                 </div>
+              ) : checkoutStep < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (checkoutStep === 1) {
+                      setCheckoutStep(2);
+                    } else if (checkoutStep === 2 && validateCheckoutDetails()) {
+                      setCheckoutStep(3);
+                    }
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="w-full bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>
+                    {checkoutStep === 1
+                      ? 'Continue to Box & Delivery →'
+                      : 'Continue to Review & Pay →'}
+                  </span>
+                </button>
               ) : (
                 <button
                   id="checkout-pay-btn"
@@ -1293,10 +1476,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 type="button"
                 onClick={() => {
                   setShowSkipDepositModal(false);
-                  const el = document.getElementById('lunchbox-deposit-section');
-                  if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }
+                  setCheckoutStep(2);
+                  setTimeout(() => {
+                    document.getElementById('lunchbox-deposit-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 80);
                 }}
                 className="flex-1 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
               >
