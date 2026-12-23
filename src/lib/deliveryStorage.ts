@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { enqueueGistWrite, fetchGistJsonFile, invalidateGistCache } from '@/lib/gistClient';
 
 export interface DeliveryLogItem {
   id: string; // e.g. "LOG-2026-11-18-yamuna-9626531680-lunch"
@@ -37,6 +37,10 @@ const UPSTASH_LOGS_KEY = 'stuvvy_delivery_logs_v1';
 declare global {
   // eslint-disable-next-line no-var
   var __stuvvyDeliveryLogs: DeliveryLogItem[] | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyDeliveryLastWriteAt: number | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyDeliveryMutationQueue: Promise<unknown> | undefined;
 }
 
 function escapeCsvField(val: string | undefined): string {
@@ -214,44 +218,48 @@ export function upsertDeliveryLogRecord(
 }
 
 // Fetch logs from GitHub Gist Cloud Store (handles >1 MB truncated Gist responses via raw_url)
-export async function fetchLogsFromCloud(): Promise<DeliveryLogItem[] | null> {
+export async function fetchLogsFromCloud(forceFresh = false): Promise<DeliveryLogItem[] | null> {
   if (!GIST_ID) return null;
   const parsed = await fetchGistJsonFile<DeliveryLogItem[]>({
     gistId: GIST_ID,
     token: GITHUB_TOKEN,
     fileName: 'stuvvy_delivery_logs.json',
+    forceFresh,
   });
   return Array.isArray(parsed) ? parsed : null;
 }
 
-// Save logs to GitHub Gist Cloud Store
+// Save logs to GitHub Gist Cloud Store (serialized via enqueueGistWrite to avoid concurrent PATCH collisions)
 export async function saveLogsToCloud(logs: DeliveryLogItem[]): Promise<boolean> {
   if (!GIST_ID || !GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          'stuvvy_delivery_logs.json': {
-            content: JSON.stringify(logs),
-          },
+  return enqueueGistWrite(GIST_ID, async () => {
+    try {
+      const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+        method: 'PATCH',
+        headers: {
+          'User-Agent': 'Stuvvy-App',
+          Authorization: `token ${GITHUB_TOKEN}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('Notice: Could not save delivery logs to GitHub Gist:', err);
-    return false;
-  }
+        body: JSON.stringify({
+          files: {
+            'stuvvy_delivery_logs.json': {
+              content: JSON.stringify(logs),
+            },
+          },
+        }),
+      });
+      return res.ok;
+    } catch (err) {
+      console.warn('Notice: Could not save delivery logs to GitHub Gist:', err);
+      return false;
+    }
+  });
 }
 
 // Read logs with multi-layer persistence (Upstash -> Cloud Gist -> memory -> /tmp -> local file)
-export async function getSavedLogs(): Promise<DeliveryLogItem[]> {
+export async function getSavedLogs(options?: { forceFresh?: boolean }): Promise<DeliveryLogItem[]> {
+  const forceFresh = Boolean(options?.forceFresh);
   // 1. Check Upstash Redis first (strongest immediate read-after-write consistency)
   const upstashLogs = await fetchLogsFromUpstash();
   if (upstashLogs && upstashLogs.length > 0) {
@@ -264,7 +272,7 @@ export async function getSavedLogs(): Promise<DeliveryLogItem[]> {
   }
 
   // 2. Check cloud gist so all systems and browsers share persistent logs
-  const cloudLogs = await fetchLogsFromCloud();
+  const cloudLogs = await fetchLogsFromCloud(forceFresh);
   if (cloudLogs && cloudLogs.length > 0) {
     const sorted = sortLogsByLatest(cloudLogs);
     globalThis.__stuvvyDeliveryLogs = sorted;
@@ -310,14 +318,16 @@ export async function getSavedLogs(): Promise<DeliveryLogItem[]> {
 export async function saveLogs(logs: DeliveryLogItem[]): Promise<boolean> {
   const sorted = sortLogsByLatest(logs);
   globalThis.__stuvvyDeliveryLogs = sorted;
+  globalThis.__stuvvyDeliveryLastWriteAt = Date.now();
+  invalidateGistCache(GIST_ID);
 
   try {
-    fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
+    fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted), 'utf-8');
   } catch {}
   try {
     const dir = path.dirname(REPO_LOGS_PATH);
     if (fs.existsSync(dir)) {
-      fs.writeFileSync(REPO_LOGS_PATH, JSON.stringify(sorted, null, 2), 'utf-8');
+      fs.writeFileSync(REPO_LOGS_PATH, JSON.stringify(sorted), 'utf-8');
     }
   } catch {}
 
@@ -329,5 +339,39 @@ export async function saveLogs(logs: DeliveryLogItem[]): Promise<boolean> {
     saveLogsToCloud(sorted).catch(() => false),
   ]);
 
+  globalThis.__stuvvyDeliveryLastWriteAt = Date.now();
   return true;
+}
+
+/**
+ * Serializes delivery log read-modify-write mutations inside an async mutex queue so rapid
+ * concurrent clicks never read stale snapshots and overwrite each other. Reuses the warm
+ * in-memory log array when a write just finished within the last 1,500ms on the same instance.
+ */
+export function mutateDeliveryLogs<T>(
+  mutator: (currentLogs: DeliveryLogItem[]) => Promise<{ nextLogs: DeliveryLogItem[]; result: T }> | { nextLogs: DeliveryLogItem[]; result: T },
+  options?: { initialLogs?: DeliveryLogItem[] }
+): Promise<T> {
+  const prev = globalThis.__stuvvyDeliveryMutationQueue || Promise.resolve();
+  const next = prev
+    .catch(() => undefined)
+    .then(async () => {
+      const recentlyWritten =
+        typeof globalThis.__stuvvyDeliveryLastWriteAt === 'number' &&
+        Date.now() - globalThis.__stuvvyDeliveryLastWriteAt < 1500 &&
+        Array.isArray(globalThis.__stuvvyDeliveryLogs) &&
+        globalThis.__stuvvyDeliveryLogs.length > 0;
+
+      const baseLogs = recentlyWritten
+        ? [...globalThis.__stuvvyDeliveryLogs!]
+        : options?.initialLogs && options.initialLogs.length > 0
+        ? options.initialLogs
+        : await getSavedLogs({ forceFresh: true });
+
+      const { nextLogs, result } = await mutator(baseLogs);
+      await saveLogs(nextLogs);
+      return result;
+    });
+  globalThis.__stuvvyDeliveryMutationQueue = next.catch(() => undefined);
+  return next;
 }

@@ -1,32 +1,150 @@
 /**
- * Shared GitHub Gist JSON reader that automatically handles GitHub's ~1 MB Gist API
- * truncation (`file.truncated === true` or malformed partial `file.content`) by
- * fetching the un-truncated `file.raw_url`.
+ * Shared GitHub Gist JSON reader/writer with:
+ * - Single-flight deduplication + short TTL metadata/raw cache so parallel reads
+ *   within a request don't hammer GitHub Gist API repeatedly.
+ * - Automatic fallback to `file.raw_url` when GitHub sets `file.truncated = true` (>~1 MB Gist).
+ * - Per-Gist serialized write queue (`enqueueGistWrite`) so concurrent PATCHes never collide.
  */
+
+interface CachedGistMeta {
+  data: any;
+  fetchedAt: number;
+}
+
+interface CachedRawFile {
+  data: any;
+  fetchedAt: number;
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __stuvvyGistMetaCache: Record<string, CachedGistMeta | undefined> | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyGistMetaInFlight: Record<string, Promise<any> | undefined> | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyGistRawCache: Record<string, CachedRawFile | undefined> | undefined;
+  // eslint-disable-next-line no-var
+  var __stuvvyGistWriteQueues: Record<string, Promise<unknown> | undefined> | undefined;
+}
+
+const META_TTL_MS = 2500;
+
+function getMetaCache() {
+  if (!globalThis.__stuvvyGistMetaCache) globalThis.__stuvvyGistMetaCache = {};
+  return globalThis.__stuvvyGistMetaCache;
+}
+
+function getMetaInFlight() {
+  if (!globalThis.__stuvvyGistMetaInFlight) globalThis.__stuvvyGistMetaInFlight = {};
+  return globalThis.__stuvvyGistMetaInFlight;
+}
+
+function getRawCache() {
+  if (!globalThis.__stuvvyGistRawCache) globalThis.__stuvvyGistRawCache = {};
+  return globalThis.__stuvvyGistRawCache;
+}
+
+function getWriteQueues() {
+  if (!globalThis.__stuvvyGistWriteQueues) globalThis.__stuvvyGistWriteQueues = {};
+  return globalThis.__stuvvyGistWriteQueues;
+}
+
+export function invalidateGistCache(gistId: string): void {
+  if (!gistId) return;
+  delete getMetaCache()[gistId];
+  delete getMetaInFlight()[gistId];
+  const rawCache = getRawCache();
+  for (const key of Object.keys(rawCache)) {
+    if (key.startsWith(`${gistId}:`)) {
+      delete rawCache[key];
+    }
+  }
+}
+
+export function enqueueGistWrite<T>(gistId: string, fn: () => Promise<T>): Promise<T> {
+  const queues = getWriteQueues();
+  const prev = queues[gistId] || Promise.resolve();
+  const next = prev
+    .catch(() => undefined)
+    .then(async () => {
+      invalidateGistCache(gistId);
+      try {
+        return await fn();
+      } finally {
+        invalidateGistCache(gistId);
+      }
+    });
+  queues[gistId] = next.catch(() => undefined);
+  return next;
+}
+
+async function fetchGistMetadata(gistId: string, token?: string, forceFresh?: boolean): Promise<any | null> {
+  const metaCache = getMetaCache();
+  const now = Date.now();
+  if (!forceFresh) {
+    const cached = metaCache[gistId];
+    if (cached && now - cached.fetchedAt < META_TTL_MS) {
+      return cached.data;
+    }
+  }
+
+  const inFlight = getMetaInFlight();
+  const activePromise = inFlight[gistId];
+  if (!forceFresh && activePromise) {
+    return activePromise;
+  }
+
+  const promise = (async () => {
+    try {
+      const headers: Record<string, string> = {
+        'User-Agent': 'Stuvvy-App',
+        Accept: 'application/vnd.github.v3+json',
+      };
+      if (token) {
+        headers['Authorization'] = `token ${token}`;
+      }
+
+      const res = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`, {
+        headers,
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      metaCache[gistId] = { data, fetchedAt: Date.now() };
+      return data;
+    } catch {
+      return null;
+    } finally {
+      delete inFlight[gistId];
+    }
+  })();
+
+  if (!forceFresh) {
+    inFlight[gistId] = promise;
+  }
+  return promise;
+}
+
 export async function fetchGistJsonFile<T = any>(params: {
   gistId: string;
   token?: string;
   fileName: string;
+  forceFresh?: boolean;
 }): Promise<T | null> {
-  const { gistId, token, fileName } = params;
+  const { gistId, token, fileName, forceFresh } = params;
   if (!gistId || !fileName) return null;
 
-  try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'Stuvvy-App',
-      Accept: 'application/vnd.github.v3+json',
-    };
-    if (token) {
-      headers['Authorization'] = `token ${token}`;
+  const rawKey = `${gistId}:${fileName}`;
+  const rawCache = getRawCache();
+  if (!forceFresh) {
+    const cachedRaw = rawCache[rawKey];
+    if (cachedRaw && Date.now() - cachedRaw.fetchedAt < META_TTL_MS) {
+      return cachedRaw.data as T;
     }
+  }
 
-    const res = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`, {
-      headers,
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-
-    const data = await res.json();
+  try {
+    const data = await fetchGistMetadata(gistId, token, forceFresh);
     const file = data?.files?.[fileName];
     if (!file) return null;
 
@@ -34,7 +152,9 @@ export async function fetchGistJsonFile<T = any>(params: {
     // Always fetch raw_url when truncated or when content is missing.
     if (!file.truncated && typeof file.content === 'string' && file.content.trim().length > 0) {
       try {
-        return JSON.parse(file.content) as T;
+        const parsed = JSON.parse(file.content) as T;
+        rawCache[rawKey] = { data: parsed, fetchedAt: Date.now() };
+        return parsed;
       } catch {
         // Fallback to raw_url if partial content failed to parse
       }
@@ -50,7 +170,9 @@ export async function fetchGistJsonFile<T = any>(params: {
       if (rawRes.ok) {
         const rawText = await rawRes.text();
         if (rawText && rawText.trim().length > 0) {
-          return JSON.parse(rawText) as T;
+          const parsed = JSON.parse(rawText) as T;
+          rawCache[rawKey] = { data: parsed, fetchedAt: Date.now() };
+          return parsed;
         }
       }
     }

@@ -3,7 +3,7 @@ import path from 'path';
 import os from 'os';
 import * as webpush from 'web-push';
 import { getNotificationStore, PushSubscriptionPayload } from '@/lib/notificationStorage';
-import { fetchGistJsonFile } from '@/lib/gistClient';
+import { enqueueGistWrite, fetchGistJsonFile } from '@/lib/gistClient';
 import {
   ALL_ADMIN_NOTIFICATION_CATEGORIES,
   ADMIN_CATEGORY_LABELS,
@@ -176,27 +176,29 @@ async function fetchFromGist(): Promise<AdminNotificationStoreData | null> {
 
 async function syncToGist(store: AdminNotificationStoreData): Promise<boolean> {
   if (!GITHUB_TOKEN) return false;
-  try {
-    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-      method: 'PATCH',
-      headers: {
-        'User-Agent': 'Stuvvy-App',
-        Authorization: `token ${GITHUB_TOKEN}`,
-        Accept: 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        files: {
-          [ADMIN_NOTIF_GIST_FILE]: {
-            content: JSON.stringify(store, null, 2),
-          },
+  return enqueueGistWrite(GIST_ID, async () => {
+    try {
+      const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+        method: 'PATCH',
+        headers: {
+          'User-Agent': 'Stuvvy-App',
+          Authorization: `token ${GITHUB_TOKEN}`,
+          Accept: 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json',
         },
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+        body: JSON.stringify({
+          files: {
+            [ADMIN_NOTIF_GIST_FILE]: {
+              content: JSON.stringify(store),
+            },
+          },
+        }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  });
 }
 
 export async function getAdminNotificationStore(): Promise<AdminNotificationStoreData> {

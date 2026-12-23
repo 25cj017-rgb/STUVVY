@@ -313,6 +313,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [showBulkTimeModal, setShowBulkTimeModal] = useState<boolean>(false);
   const [bulkTime24, setBulkTime24] = useState<string>('13:15');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const execWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   // Batch multi-select & filters
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -717,7 +718,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
   };
 
-  const handleUpdateDeliveryStatus = async (
+  useEffect(() => {
+    if (loading) return;
+    setMetrics((prevMetrics) => ({
+      ...prevMetrics,
+      totalAssigned: deliveries.length,
+      pending: deliveries.filter((d) => d.status === 'pending' || d.status === 'out_for_delivery').length,
+      completed: deliveries.filter((d) => d.status === 'delivered').length,
+      notDelivered: deliveries.filter((d) => d.status === 'not_received').length,
+    }));
+  }, [deliveries, loading]);
+
+  const handleUpdateDeliveryStatus = (
     card: ExecutiveDeliveryCardItem,
     nextStatus: 'out_for_delivery' | 'delivered' | 'not_received' | 'pending',
     reasonText?: string,
@@ -725,40 +737,79 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     customDeliveredAt?: string,
     forceDelivered?: boolean
   ) => {
-    try {
-      setUpdatingId(card.id);
-      const targetStatus = !forceDelivered && card.status === nextStatus ? 'pending' : nextStatus;
-      const res = await fetch('/api/executive/dashboard', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'delivery_status',
-          date: selectedDate,
-          deliveryId: card.id,
-          customerKey: card.customerKey,
-          mealSession: card.mealSession,
-          status: targetStatus,
-          issueReason: reasonText,
-          recipientNote: remarkNote,
-          deliveredAt: targetStatus === 'delivered' ? customDeliveredAt : undefined,
-        }),
+    const targetStatus = !forceDelivered && card.status === nextStatus ? 'pending' : nextStatus;
+    const optimisticTime =
+      targetStatus === 'delivered'
+        ? customDeliveredAt || getCurrentIstTimeDisplay()
+        : undefined;
+
+    const prevSnapshot = card;
+    setDeliveries((prev) =>
+      prev.map((d) =>
+        d.id === card.id
+          ? {
+              ...d,
+              status: targetStatus,
+              deliveredAt: optimisticTime,
+              updatedAt: new Date().toISOString(),
+            }
+          : d
+      )
+    );
+
+    execWriteQueueRef.current = execWriteQueueRef.current
+      .catch(() => undefined)
+      .then(async () => {
+        try {
+          setUpdatingId(card.id);
+          const res = await fetch('/api/executive/dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: 'delivery_status',
+              date: selectedDate,
+              deliveryId: card.id,
+              customerKey: card.customerKey,
+              mealSession: card.mealSession,
+              status: targetStatus,
+              issueReason: reasonText,
+              recipientNote: remarkNote,
+              deliveredAt: targetStatus === 'delivered' ? optimisticTime : undefined,
+            }),
+          });
+          if (res.status === 401 || res.status === 403) {
+            onSessionExpired?.();
+            return;
+          }
+          const data = await res.json();
+          if (data.success && data.log) {
+            setDeliveries((prev) =>
+              prev.map((d) =>
+                d.id === card.id
+                  ? {
+                      ...d,
+                      status: data.log.status,
+                      deliveredAt: data.log.deliveredAt,
+                      updatedAt: data.log.updatedAt,
+                    }
+                  : d
+              )
+            );
+            showToast(data.message || 'Delivery status updated!');
+          } else {
+            // Rollback optimistic change on rejection
+            setDeliveries((prev) => prev.map((d) => (d.id === card.id ? prevSnapshot : d)));
+            showToast(data?.error || 'Could not update delivery');
+          }
+        } catch (err: any) {
+          setDeliveries((prev) => prev.map((d) => (d.id === card.id ? prevSnapshot : d)));
+          showToast(err.message || 'Network error');
+        } finally {
+          setUpdatingId(null);
+        }
       });
-      if (res.status === 401 || res.status === 403) {
-        onSessionExpired?.();
-        return;
-      }
-      const data = await res.json();
-      if (data.success) {
-        showToast(data.message || 'Delivery status updated!');
-        await fetchDashboard(true);
-      } else {
-        showToast(data.error || 'Could not update delivery');
-      }
-    } catch (err: any) {
-      showToast(err.message || 'Network error');
-    } finally {
-      setUpdatingId(null);
-    }
+
+    return execWriteQueueRef.current;
   };
 
   const handleBulkStatusUpdate = async (
@@ -784,6 +835,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       return;
     }
 
+    const optimisticTime = nextStatus === 'delivered' ? customDeliveredAt || getCurrentIstTimeDisplay() : undefined;
+    const targetIdSet = new Set(targets.map((t) => t.id));
+    setDeliveries((prev) =>
+      prev.map((d) =>
+        targetIdSet.has(d.id)
+          ? { ...d, status: nextStatus, deliveredAt: optimisticTime, updatedAt: new Date().toISOString() }
+          : d
+      )
+    );
+    setSelectedIds([]);
+
     // Group cleanly by mealSession so Today's / Pending batch updates work per meal session
     const bySession = new Map<'Breakfast' | 'Lunch' | 'Dinner', ExecutiveDeliveryCardItem[]>();
     for (const t of targets) {
@@ -803,7 +865,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             date: selectedDate,
             mealSession,
             status: nextStatus,
-            deliveredAt: nextStatus === 'delivered' ? customDeliveredAt : undefined,
+            deliveredAt: nextStatus === 'delivered' ? optimisticTime : undefined,
             items: items.map((t) => ({ deliveryId: t.id, customerKey: t.customerKey })),
           }),
         });
@@ -811,12 +873,24 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           onSessionExpired?.();
           return;
         }
+        const data = await res.json().catch(() => null);
+        if (data?.success && Array.isArray(data.logs)) {
+          const savedById = new Map<string, any>();
+          for (const l of data.logs) savedById.set(l.id, l);
+          setDeliveries((prev) =>
+            prev.map((d) => {
+              const saved = savedById.get(d.id);
+              return saved
+                ? { ...d, status: saved.status, deliveredAt: saved.deliveredAt, updatedAt: saved.updatedAt }
+                : d;
+            })
+          );
+        }
       }
       showToast(`Updated ${targets.length} selected deliver${targets.length === 1 ? 'y' : 'ies'}!`);
-      setSelectedIds([]);
-      await fetchDashboard(true);
     } catch (err: any) {
       showToast(err.message || 'Could not apply batch update');
+      await fetchDashboard(true);
     } finally {
       setBulkUpdating(false);
     }

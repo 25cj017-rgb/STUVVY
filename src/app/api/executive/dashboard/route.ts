@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { cookies } from 'next/headers';
 import {
   EXEC_SESSION_COOKIE_NAME,
@@ -10,7 +10,7 @@ import {
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import {
   getSavedLogs,
-  saveLogs,
+  mutateDeliveryLogs,
   findLatestDeliveryLogForCustomer,
   upsertDeliveryLogRecord,
   DeliveryLogItem,
@@ -135,10 +135,11 @@ export interface ExecutiveDeliveryCardItem {
 async function buildDeliveriesForExecutive(
   exec: DeliveryExecutiveAccount,
   store: Awaited<ReturnType<typeof getSavedExecStore>>,
-  dateStr: string
+  dateStr: string,
+  options?: { sheetMaxAgeMs?: number }
 ) {
   const [{ allSubmissions, customers }, existingLogs, pauseStore, cancellationStore, regStore, deletedStore] = await Promise.all([
-    fetchCustomersFromSource(),
+    fetchCustomersFromSource({ maxAgeMs: options?.sheetMaxAgeMs || 0 }),
     getSavedLogs(),
     getSavedPauseStore(),
     getMergedCancellationStore(),
@@ -327,6 +328,7 @@ async function buildDeliveriesForExecutive(
     deliveries,
     assignedCustomers: Array.from(assignedCustomersMap.values()),
     historyLogs: execHistoryLogs,
+    cancellationStore,
     metrics: {
       totalAssigned,
       pending,
@@ -461,11 +463,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, error: 'Select at least one customer' }, { status: 400 });
       }
 
-      const [{ deliveries }, cancellationStore, logs] = await Promise.all([
-        buildDeliveriesForExecutive(auth.exec, auth.store, dateStr),
-        getMergedCancellationStore(),
-        getSavedLogs(),
-      ]);
+      const { deliveries, cancellationStore } = await buildDeliveriesForExecutive(
+        auth.exec,
+        auth.store,
+        dateStr,
+        { sheetMaxAgeMs: 15000 }
+      );
 
       const istNowStr = new Intl.DateTimeFormat('en-IN', {
         hour: 'numeric',
@@ -478,11 +481,7 @@ export async function POST(request: Request) {
       const effectiveDeliveredAt = customDeliveredAt || istNowStr;
       const nowIso = new Date().toISOString();
 
-      let currentLogs = [...logs];
-      let updatedCount = 0;
-      const updatedCustomerNames: string[] = [];
-      const notificationsToSend: DispatchNotificationInput[] = [];
-
+      const eligibleCards: ExecutiveDeliveryCardItem[] = [];
       for (const reqItem of items) {
         const assignedCard = deliveries.find(
           (d) =>
@@ -498,70 +497,82 @@ export async function POST(request: Request) {
           assignedCard.customerMobile
         );
         if (activeCancel) continue;
-
-        const cleanMob = assignedCard.customerMobile;
-        const existingRec = findLatestDeliveryLogForCustomer(currentLogs, {
-          date: dateStr,
-          mobile: cleanMob,
-          name: assignedCard.customerName,
-          mealSession,
-          deliveryId: assignedCard.id,
-        });
-
-        const updatedLog: DeliveryLogItem = {
-          id: existingRec?.id || assignedCard.id,
-          date: dateStr,
-          customerName: assignedCard.customerName,
-          customerMobile: cleanMob,
-          planName: assignedCard.planName,
-          deliveryAddress: assignedCard.deliveryAddress,
-          locality: assignedCard.area,
-          mealSession,
-          status,
-          deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
-          recipientNote:
-            status === 'delivered'
-              ? `Food handed over (By ${auth.exec.name})`
-              : undefined,
-          markedBy: 'driver',
-          updatedAt: nowIso,
-        };
-
-        currentLogs = upsertDeliveryLogRecord(currentLogs, updatedLog);
-        updatedCount++;
-        updatedCustomerNames.push(assignedCard.customerName);
-
-        const notifInput = buildDeliveryStatusNotification({
-          customerMobile: cleanMob,
-          customerName: assignedCard.customerName,
-          mealSession,
-          status,
-          date: dateStr,
-          actorName: auth.exec.name,
-          createdBy: 'driver',
-          deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
-        });
-        if (notifInput) notificationsToSend.push(notifInput);
+        eligibleCards.push(assignedCard);
       }
 
-      if (updatedCount === 0) {
+      if (eligibleCards.length === 0) {
         return NextResponse.json(
           { success: false, error: 'No eligible deliveries matched your selection for this meal session.' },
           { status: 400 }
         );
       }
 
-      await saveLogs(currentLogs);
+      const notificationsToSend: DispatchNotificationInput[] = [];
+      const updatedLogs = await mutateDeliveryLogs((currentLogs) => {
+        let workingLogs = [...currentLogs];
+        const savedList: DeliveryLogItem[] = [];
+
+        for (const assignedCard of eligibleCards) {
+          const cleanMob = assignedCard.customerMobile;
+          const existingRec = findLatestDeliveryLogForCustomer(workingLogs, {
+            date: dateStr,
+            mobile: cleanMob,
+            name: assignedCard.customerName,
+            mealSession,
+            deliveryId: assignedCard.id,
+          });
+
+          const updatedLog: DeliveryLogItem = {
+            id: existingRec?.id || assignedCard.id,
+            date: dateStr,
+            customerName: assignedCard.customerName,
+            customerMobile: cleanMob,
+            planName: assignedCard.planName,
+            deliveryAddress: assignedCard.deliveryAddress,
+            locality: assignedCard.area,
+            mealSession,
+            status,
+            deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
+            recipientNote:
+              status === 'delivered'
+                ? `Food handed over (By ${auth.exec.name})`
+                : undefined,
+            markedBy: 'driver',
+            updatedAt: nowIso,
+          };
+
+          workingLogs = upsertDeliveryLogRecord(workingLogs, updatedLog);
+          savedList.push(updatedLog);
+
+          const notifInput = buildDeliveryStatusNotification({
+            customerMobile: cleanMob,
+            customerName: assignedCard.customerName,
+            mealSession,
+            status,
+            date: dateStr,
+            actorName: auth.exec.name,
+            createdBy: 'driver',
+            deliveredAt: status === 'delivered' ? effectiveDeliveredAt : undefined,
+          });
+          if (notifInput) notificationsToSend.push(notifInput);
+        }
+
+        return { nextLogs: workingLogs, result: savedList };
+      });
+
       if (notificationsToSend.length > 0) {
-        await dispatchBulkCustomerNotifications(notificationsToSend).catch(() => {});
+        after(async () => {
+          await dispatchBulkCustomerNotifications(notificationsToSend).catch(() => {});
+        });
       }
 
       return NextResponse.json({
         success: true,
-        updatedCount,
+        updatedCount: updatedLogs.length,
+        logs: updatedLogs,
         mealSession,
         status,
-        message: `${updatedCount} ${mealSession} ${updatedCount === 1 ? 'order' : 'orders'} marked as ${status.replace(/_/g, ' ')}!`,
+        message: `${updatedLogs.length} ${mealSession} ${updatedLogs.length === 1 ? 'order' : 'orders'} marked as ${status.replace(/_/g, ' ')}!`,
       });
     }
 
@@ -574,15 +585,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const { deliveries } = await buildDeliveriesForExecutive(auth.exec, auth.store, dateStr);
+    const { deliveries, cancellationStore } = await buildDeliveriesForExecutive(
+      auth.exec,
+      auth.store,
+      dateStr,
+      { sheetMaxAgeMs: 15000 }
+    );
     const assignedCard = deliveries.find(
       (d) =>
         (deliveryId && d.id === deliveryId) ||
         (d.customerKey === customerKey && d.mealSession === mealSession)
     );
 
-    // Extra server-side safety lock: verify not actively cancelled
-    const cancellationStore = await getMergedCancellationStore();
     const activeCancel = findActiveCancellationForCustomer(
       cancellationStore.records,
       assignedCard?.customerName,
@@ -612,16 +626,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const logs = await getSavedLogs();
     const cleanMob = assignedCard.customerMobile;
-    const existingRec = findLatestDeliveryLogForCustomer(logs, {
-      date: dateStr,
-      mobile: cleanMob,
-      name: assignedCard.customerName,
-      mealSession,
-      deliveryId: assignedCard.id,
-    });
-
     const istNowStr = new Intl.DateTimeFormat('en-IN', {
       hour: 'numeric',
       minute: '2-digit',
@@ -638,70 +643,88 @@ export async function POST(request: Request) {
           : istNowStr
         : undefined;
 
-    const updatedLog: DeliveryLogItem = {
-      id: existingRec?.id || assignedCard.id,
-      date: dateStr,
-      customerName: assignedCard.customerName,
-      customerMobile: cleanMob,
-      planName: assignedCard.planName,
-      deliveryAddress: assignedCard.deliveryAddress,
-      locality: assignedCard.area,
-      mealSession,
-      status,
-      deliveredAt: effectiveDeliveredAt,
-      recipientNote:
-        status === 'delivered'
-          ? `${recipientNote || 'Food handed over'} (By ${auth.exec.name})`
-          : undefined,
-      issueReason:
-        status === 'not_received'
-          ? `${issueReason || 'Customer unavailable / Not delivered'} (Reported by ${auth.exec.name})`
-          : undefined,
-      markedBy: 'driver',
-      updatedAt: new Date().toISOString(),
-    };
+    const updatedLog = await mutateDeliveryLogs((currentLogs) => {
+      const existingRec = findLatestDeliveryLogForCustomer(currentLogs, {
+        date: dateStr,
+        mobile: cleanMob,
+        name: assignedCard.customerName,
+        mealSession,
+        deliveryId: assignedCard.id,
+      });
 
-    const nextLogs = upsertDeliveryLogRecord(logs, updatedLog);
-    await saveLogs(nextLogs);
+      const record: DeliveryLogItem = {
+        id: existingRec?.id || assignedCard.id,
+        date: dateStr,
+        customerName: assignedCard.customerName,
+        customerMobile: cleanMob,
+        planName: assignedCard.planName,
+        deliveryAddress: assignedCard.deliveryAddress,
+        locality: assignedCard.area,
+        mealSession,
+        status,
+        deliveredAt: effectiveDeliveredAt,
+        recipientNote:
+          status === 'delivered'
+            ? `${recipientNote || 'Food handed over'} (By ${auth.exec.name})`
+            : undefined,
+        issueReason:
+          status === 'not_received'
+            ? `${issueReason || 'Customer unavailable / Not delivered'} (Reported by ${auth.exec.name})`
+            : undefined,
+        markedBy: 'driver',
+        updatedAt: new Date().toISOString(),
+      };
 
-    const singleNotif = buildDeliveryStatusNotification({
-      customerMobile: cleanMob,
-      customerName: assignedCard.customerName,
-      mealSession,
-      status,
-      date: dateStr,
-      actorName: auth.exec.name,
-      createdBy: 'driver',
-      deliveredAt: effectiveDeliveredAt,
-      issueReason,
+      const nextLogs = upsertDeliveryLogRecord(currentLogs, record);
+      return { nextLogs, result: record };
     });
-    if (singleNotif) {
-      await dispatchCustomerNotification(singleNotif).catch(() => {});
-    }
-    if (status === 'delivered' || status === 'not_received') {
-      await dispatchAdminNotification({
-        category: 'delivery',
-        priority: status === 'not_received' ? 'urgent' : 'normal',
-        createdBy: 'driver',
-        title:
-          status === 'not_received'
-            ? `Delivery Failed by ${auth.exec.name} — ${assignedCard.customerName}`
-            : `Delivered by ${auth.exec.name} — ${assignedCard.customerName}`,
-        message:
-          status === 'not_received'
-            ? `${auth.exec.name} marked ${assignedCard.customerName} (${mealSession}) NOT DELIVERED on ${dateStr}. Reason: ${issueReason || 'Customer unavailable'}.`
-            : `${auth.exec.name} completed ${mealSession} delivery for ${assignedCard.customerName} at ${effectiveDeliveredAt || istNowStr}.`,
-        dedupeKey: `exec-del-${dateStr}-${cleanMob}-${mealSession}-${status}-${effectiveDeliveredAt || ''}`,
-        metadata: {
-          customerName: assignedCard.customerName,
+
+    after(async () => {
+      try {
+        const bgTasks: Array<Promise<unknown>> = [];
+        const singleNotif = buildDeliveryStatusNotification({
           customerMobile: cleanMob,
-          executiveId: auth.exec.id,
-          executiveName: auth.exec.name,
-          targetScreen: 'dispatches',
-          targetDate: dateStr,
-        },
-      }).catch(() => {});
-    }
+          customerName: assignedCard.customerName,
+          mealSession,
+          status,
+          date: dateStr,
+          actorName: auth.exec.name,
+          createdBy: 'driver',
+          deliveredAt: effectiveDeliveredAt,
+          issueReason,
+        });
+        if (singleNotif) {
+          bgTasks.push(dispatchCustomerNotification(singleNotif).catch(() => {}));
+        }
+        if (status === 'delivered' || status === 'not_received') {
+          bgTasks.push(
+            dispatchAdminNotification({
+              category: 'delivery',
+              priority: status === 'not_received' ? 'urgent' : 'normal',
+              createdBy: 'driver',
+              title:
+                status === 'not_received'
+                  ? `Delivery Failed by ${auth.exec.name} — ${assignedCard.customerName}`
+                  : `Delivered by ${auth.exec.name} — ${assignedCard.customerName}`,
+              message:
+                status === 'not_received'
+                  ? `${auth.exec.name} marked ${assignedCard.customerName} (${mealSession}) NOT DELIVERED on ${dateStr}. Reason: ${issueReason || 'Customer unavailable'}.`
+                  : `${auth.exec.name} completed ${mealSession} delivery for ${assignedCard.customerName} at ${effectiveDeliveredAt || istNowStr}.`,
+              dedupeKey: `exec-del-${dateStr}-${cleanMob}-${mealSession}-${status}-${effectiveDeliveredAt || ''}`,
+              metadata: {
+                customerName: assignedCard.customerName,
+                customerMobile: cleanMob,
+                executiveId: auth.exec.id,
+                executiveName: auth.exec.name,
+                targetScreen: 'dispatches',
+                targetDate: dateStr,
+              },
+            }).catch(() => {})
+          );
+        }
+        await Promise.allSettled(bgTasks);
+      } catch {}
+    });
 
     return NextResponse.json({
       success: true,

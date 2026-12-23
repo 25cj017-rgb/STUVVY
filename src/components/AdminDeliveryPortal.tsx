@@ -149,6 +149,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       }
     } catch {}
   }, []);
+  const pendingUpdatesRef = React.useRef<
+    Map<string, { log: DeliveryLogItem; previousLog: DeliveryLogItem; queuedAt: number }>
+  >(new Map());
+  const queuedPayloadsRef = React.useRef<Map<string, Partial<DeliveryLogItem>>>(new Map());
+  const queueFlushTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const queueFlushingRef = React.useRef<boolean>(false);
   const [directorySearch, setDirectorySearch] = useState('');
   const [rawSubmissions, setRawSubmissions] = useState<any[]>([]);
   const [attendanceBadge, setAttendanceBadge] = useState<{ presentToday: number; totalExecutives: number } | null>(null);
@@ -630,6 +636,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           mergedById.set(l.id, l);
         }
       }
+      for (const [id, entry] of pendingUpdatesRef.current.entries()) {
+        // Preserve in-flight or very recently committed local writes so polling never snaps cards back to Pending
+        if (Date.now() - entry.queuedAt < 20000) {
+          mergedById.set(id, entry.log);
+        } else {
+          pendingUpdatesRef.current.delete(id);
+        }
+      }
       const combinedExisting = Array.from(mergedById.values()).sort(
         (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
       );
@@ -1086,12 +1100,111 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (!isAuthenticated) return;
     if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
     const timer = setInterval(() => {
-      fetchLogs(true);
+      if (!queueFlushingRef.current && queuedPayloadsRef.current.size === 0) {
+        fetchLogs(true);
+      }
     }, 15000);
     return () => clearInterval(timer);
   }, [isAuthenticated, adminNavScreen, selectedDate]);
 
-  // Update order delivery status - completely changeable and reversible
+  const persistLogsToLocalCache = (updatedItems: DeliveryLogItem[]) => {
+    try {
+      const rawLocal = localStorage.getItem('stuvvy_delivery_logs');
+      const parsedLocal: DeliveryLogItem[] = rawLocal ? JSON.parse(rawLocal) : [];
+      const byId = new Map<string, DeliveryLogItem>();
+      for (const item of parsedLocal) byId.set(item.id, item);
+      for (const item of updatedItems) byId.set(item.id, item);
+      localStorage.setItem('stuvvy_delivery_logs', JSON.stringify(Array.from(byId.values())));
+      window.dispatchEvent(new Event('stuvvy-logs-updated'));
+    } catch { }
+  };
+
+  const flushPendingDeliveryQueue = async () => {
+    if (queueFlushingRef.current || queuedPayloadsRef.current.size === 0) return;
+    queueFlushingRef.current = true;
+    try {
+      while (queuedPayloadsRef.current.size > 0) {
+        const entries = Array.from(queuedPayloadsRef.current.entries());
+        queuedPayloadsRef.current.clear();
+        const batchPayloads = entries.map(([, p]) => p);
+
+        const res = await fetch('/api/admin/delivery-logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(batchPayloads.length === 1 ? batchPayloads[0] : { updates: batchPayloads }),
+        });
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data?.success) {
+          // Revert optimistic state for failed items if server rejected the batch
+          const failedIds = new Set(entries.map(([id]) => id));
+          setLogs((prev) =>
+            prev.map((item) => {
+              if (!failedIds.has(item.id)) return item;
+              const pendingEntry = pendingUpdatesRef.current.get(item.id);
+              return pendingEntry ? pendingEntry.previousLog : item;
+            })
+          );
+          for (const [id] of entries) {
+            pendingUpdatesRef.current.delete(id);
+          }
+          showToast(data?.error || 'Could not save delivery update. Reverted.');
+          continue;
+        }
+
+        const savedLogs: DeliveryLogItem[] = Array.isArray(data.logs)
+          ? data.logs
+          : data.log
+          ? [data.log]
+          : [];
+
+        if (savedLogs.length > 0) {
+          const savedMap = new Map<string, DeliveryLogItem>();
+          for (const s of savedLogs) savedMap.set(s.id, s);
+
+          setLogs((prev) =>
+            prev.map((item) => {
+              // Do not overwrite if user clicked the same row again while this batch was in flight
+              if (queuedPayloadsRef.current.has(item.id)) return item;
+              return savedMap.get(item.id) || item;
+            })
+          );
+          persistLogsToLocalCache(savedLogs);
+
+          for (const s of savedLogs) {
+            if (!queuedPayloadsRef.current.has(s.id)) {
+              const prevEntry = pendingUpdatesRef.current.get(s.id);
+              if (prevEntry) {
+                pendingUpdatesRef.current.set(s.id, {
+                  ...prevEntry,
+                  log: s,
+                  queuedAt: Date.now(),
+                });
+              }
+            }
+          }
+
+          if (savedLogs.length === 1) {
+            const single = savedLogs[0];
+            if (single.status === 'pending') {
+              showToast(`Reverted ${single.customerName} (${single.mealSession}) back to PENDING`);
+            } else {
+              showToast(`Saved "${single.status.replace(/_/g, ' ').toUpperCase()}" for ${single.customerName}`);
+            }
+          } else {
+            showToast(`Saved ${savedLogs.length} delivery updates!`);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error flushing delivery queue:', err);
+      showToast('Network error saving delivery update. Please check connection.');
+    } finally {
+      queueFlushingRef.current = false;
+    }
+  };
+
+  // Update order delivery status - optimistic + batched/serialized so rapid clicks never wait or overwrite each other
   const handleUpdateStatus = async (
     log: DeliveryLogItem,
     newStatus: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused',
@@ -1099,81 +1212,62 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     customDeliveredAt?: string,
     forceDelivered?: boolean
   ) => {
-    try {
-      // Reversible toggle: if operator clicks the status that is already active (without forcing time edit), toggle back to 'pending'!
-      const targetStatus: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused' =
-        !forceDelivered && log.status === newStatus ? 'pending' : newStatus;
+    // Reversible toggle: if operator clicks the status that is already active (without forcing time edit), toggle back to 'pending'!
+    const targetStatus: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused' =
+      !forceDelivered && log.status === newStatus ? 'pending' : newStatus;
 
-      // Capture the exact real-time clock from admin's device in IST
-      const realTimeNow = getCurrentIstTimeDisplay();
+    // Capture the exact real-time clock from admin's device in IST
+    const realTimeNow = getCurrentIstTimeDisplay();
 
-      const deliveredAtTime =
-        targetStatus === 'delivered'
-          ? customDeliveredAt && customDeliveredAt.trim()
-            ? customDeliveredAt.trim()
-            : log.deliveredAt || realTimeNow
-          : undefined;
-      const issueReasonText = targetStatus === 'not_received' ? (issueText || 'Customer reported order not received') : undefined;
+    const deliveredAtTime =
+      targetStatus === 'delivered'
+        ? customDeliveredAt && customDeliveredAt.trim()
+          ? customDeliveredAt.trim()
+          : log.deliveredAt || realTimeNow
+        : undefined;
+    const issueReasonText = targetStatus === 'not_received' ? (issueText || 'Customer reported order not received') : undefined;
 
-      const payload: Partial<DeliveryLogItem> = {
-        id: log.id,
-        date: log.date || selectedDate,
-        customerName: log.customerName,
-        customerMobile: log.customerMobile,
-        planName: log.planName,
-        deliveryAddress: log.deliveryAddress,
-        locality: log.locality,
-        mealSession: log.mealSession,
-        status: targetStatus,
-        deliveredAt: deliveredAtTime,
-        issueReason: issueReasonText,
-        markedBy: 'admin'
-      };
+    const payload: Partial<DeliveryLogItem> = {
+      id: log.id,
+      date: log.date || selectedDate,
+      customerName: log.customerName,
+      customerMobile: log.customerMobile,
+      planName: log.planName,
+      deliveryAddress: log.deliveryAddress,
+      locality: log.locality,
+      mealSession: log.mealSession,
+      status: targetStatus,
+      deliveredAt: deliveredAtTime,
+      issueReason: issueReasonText,
+      markedBy: 'admin',
+    };
 
-      // Optimistic update so UI reflects real-time delivered timestamp or reversal instantly
-      const optimisticLog: DeliveryLogItem = {
-        ...log,
-        status: targetStatus,
-        deliveredAt: deliveredAtTime,
-        issueReason: issueReasonText,
-        updatedAt: new Date().toISOString(),
-      };
-      setLogs((prev) => prev.map((item) => (item.id === log.id ? optimisticLog : item)));
+    const optimisticLog: DeliveryLogItem = {
+      ...log,
+      status: targetStatus,
+      deliveredAt: deliveredAtTime,
+      issueReason: issueReasonText,
+      updatedAt: new Date().toISOString(),
+    };
 
-      const res = await fetch('/api/admin/delivery-logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
+    // Instant UI + localStorage persistence + enqueue for coalesced server sync
+    setLogs((prev) => prev.map((item) => (item.id === log.id ? optimisticLog : item)));
+    persistLogsToLocalCache([optimisticLog]);
+    const existingPending = pendingUpdatesRef.current.get(log.id);
+    pendingUpdatesRef.current.set(log.id, {
+      log: optimisticLog,
+      previousLog: existingPending?.previousLog || log,
+      queuedAt: Date.now(),
+    });
+    queuedPayloadsRef.current.set(log.id, payload);
 
-      if (data.success && data.log) {
-        setLogs(prev => prev.map(item => item.id === log.id ? data.log : item));
-        try {
-          const rawLocal = localStorage.getItem('stuvvy_delivery_logs');
-          const parsedLocal: DeliveryLogItem[] = rawLocal ? JSON.parse(rawLocal) : [];
-          const idx = parsedLocal.findIndex((item) => item.id === data.log.id);
-          if (idx >= 0) {
-            parsedLocal[idx] = data.log;
-          } else {
-            parsedLocal.unshift(data.log);
-          }
-          localStorage.setItem('stuvvy_delivery_logs', JSON.stringify(parsedLocal));
-          window.dispatchEvent(new Event('stuvvy-logs-updated'));
-        } catch { }
-
-        if (targetStatus === 'pending') {
-          showToast(`Reverted ${log.customerName} (${log.mealSession}) back to PENDING`);
-        } else if (data.notificationDispatched) {
-          showToast(`Saved "${targetStatus.replace(/_/g, ' ').toUpperCase()}" for ${log.customerName} & notified customer`);
-        } else {
-          showToast(`Saved "${targetStatus.replace(/_/g, ' ').toUpperCase()}" for ${log.customerName}`);
-        }
-      }
-    } catch (err) {
-      console.error('Error updating status:', err);
-      showToast('Failed to update status. Please try again.');
+    if (queueFlushTimerRef.current) {
+      clearTimeout(queueFlushTimerRef.current);
     }
+    // 60ms coalescing window batches rapid multi-clicks into a single fast cloud write
+    queueFlushTimerRef.current = setTimeout(() => {
+      flushPendingDeliveryQueue();
+    }, 60);
   };
 
   const getLogPlanKey = (l: DeliveryLogItem) => {

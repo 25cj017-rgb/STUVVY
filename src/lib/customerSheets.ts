@@ -623,11 +623,27 @@ async function applyRegistrationOverridesOverlay(
   return updated;
 }
 
-export async function fetchCustomersFromSource(): Promise<{
+declare global {
+  // eslint-disable-next-line no-var
+  var __stuvvyCustomersCache:
+    | { data: { source: string; customers: CustomerRow[]; allSubmissions: CustomerRow[] }; fetchedAt: number }
+    | undefined;
+}
+
+export async function fetchCustomersFromSource(options?: { maxAgeMs?: number }): Promise<{
   source: string;
   customers: CustomerRow[];
   allSubmissions: CustomerRow[];
 }> {
+  const maxAgeMs = options?.maxAgeMs || 0;
+  if (
+    maxAgeMs > 0 &&
+    globalThis.__stuvvyCustomersCache &&
+    Date.now() - globalThis.__stuvvyCustomersCache.fetchedAt < maxAgeMs
+  ) {
+    return globalThis.__stuvvyCustomersCache.data;
+  }
+
   try {
     const sheetRes = await fetch(GOOGLE_SHEET_CSV_URL, {
       cache: 'no-store',
@@ -664,7 +680,9 @@ export async function fetchCustomersFromSource(): Promise<{
       }
       const customers = attachSubscriptionHistories(allSubmissions);
       if (customers.length > 0) {
-        return { source: 'google-sheets-live', customers, allSubmissions };
+        const result = { source: 'google-sheets-live', customers, allSubmissions };
+        globalThis.__stuvvyCustomersCache = { data: result, fetchedAt: Date.now() };
+        return result;
       }
     }
   } catch (sheetErr) {
