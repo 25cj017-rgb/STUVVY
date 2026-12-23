@@ -88,6 +88,17 @@ const TAMIL_NADU_HERITAGE = [
     accentBg: 'from-[#252820] via-[#34392D] to-[#183B2B]',
     motif: 'kolam',
   },
+  {
+    id: 'malabar-udupi-sattvic',
+    place: 'Kerala & Karnataka • Coastal & Temple Roots',
+    dishTitle: 'Banana-Leaf Avial, Rasam & Pure Sattvic Sides',
+    subtitle: 'Coconut-tempered calm & soothing Ayurvedic warmth across South India',
+    image: '/dishes/masala_dosa.jpg',
+    href: '/menu',
+    cta: 'Taste Regional Dishes',
+    accentBg: 'from-[#183B2B] via-[#2C4B38] to-[#5A4218]',
+    motif: 'temple',
+  },
 ];
 
 const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
@@ -445,32 +456,43 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
             </div>
 
-            {/* Hero Visual Bento */}
+            {/* Hero Visual Bento (Framed in Heritage Gold & Banana Leaf Style) */}
             <div className="lg:col-span-6 grid grid-cols-12 gap-2.5 sm:gap-4">
-              <div className="col-span-7 rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3DAC8] bg-white shadow-md aspect-[4/3.6] sm:aspect-[4/4.3]">
+              <div className="col-span-7 relative group rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#C69A45]/55 bg-white shadow-lg aspect-[4/3.6] sm:aspect-[4/4.3]">
                 <img
                   src="/dishes/south_thali.jpg"
                   alt="Authentic South Indian home-style meal thali"
                   fetchPriority="high"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
+                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#183B2B]/90 via-[#183B2B]/40 to-transparent">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold text-[#F8C25C]">
+                    <span>இலை விருந்து • Home Banana-Leaf Thali</span>
+                  </span>
+                </div>
               </div>
               <div className="col-span-5 grid grid-rows-2 gap-3 sm:gap-4">
-                <div className="rounded-2xl overflow-hidden border border-[#E3DAC8] bg-white shadow-sm">
+                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
                   <img
                     src="/dishes/steamed_idli.jpg"
                     alt="Steamed home-style South Indian idli breakfast"
                     fetchPriority="high"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
+                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-[#183B2B]/85 to-transparent">
+                    <span className="text-[10px] font-bold text-[#F7F3E9]">மல்லிகை இட்லி</span>
+                  </div>
                 </div>
-                <div className="rounded-2xl overflow-hidden border border-[#E3DAC8] bg-white shadow-sm">
+                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
                   <img
                     src="/dishes/ven_pongal.jpg"
                     alt="Freshly prepared traditional pongal"
                     fetchPriority="high"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
+                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-[#183B2B]/85 to-transparent">
+                    <span className="text-[10px] font-bold text-[#F7F3E9]">நெய் வெண்பொங்கல்</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -573,10 +595,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
 
         {/* ================================================================= */}
-        {/* SECTION 3B – TAMIL NADU TRADITIONAL PLACES & CULINARY HERITAGE    */}
+        {/* SECTION 3B – ALL-SOUTH-INDIAN TRADITIONAL CULINARY HERITAGE       */}
         {/* ================================================================= */}
         <section className="bg-tn-athangudi-tile text-white py-14 sm:py-18 relative overflow-hidden">
-          <div className="bg-tn-temple-frieze w-full absolute top-0 inset-x-0" />
+          <div className="bg-si-kanjeevaram-border w-full absolute top-0 inset-x-0" />
           <TamilNaduHorizonBackdrop variant="dark" />
           <div className="bg-tn-temple-frieze w-full absolute bottom-0 inset-x-0" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left relative z-10">
@@ -584,17 +606,17 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <div className="space-y-2 max-w-2xl">
                 <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#C69A45]">
                   <Landmark className="w-4 h-4" />
-                  <span>Tamil Nadu Culinary Heritage</span>
+                  <span>தென்னிந்தியப் பாரம்பரியம் • South Indian Culinary Heritage</span>
                 </span>
                 <h2 className="heading-section font-heading text-white">
-                  Inspired by Iconic Tamil Nadu Regions &amp; Home Kitchens
+                  Inspired by Sacred South Indian Homes &amp; Heritage Kitchens
                 </h2>
                 <p className="text-xs sm:text-sm text-[#EFE8D8]/85 leading-relaxed">
-                  Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours regional Tamil culinary roots from Kongu hills and Kaveri delta harvests to Madurai virundhu and Chettinad spice craft.
+                  Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours timeless South Indian culinary culture from Kongu hills, Kaveri delta, Madurai, and Chettinad to serene coastal banana-leaf kitchens.
                 </p>
               </div>
               <Link
-                href="/about"
+                href="/about-us"
                 className="px-4 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
               >
                 <span>Read Our Food Culture</span>
@@ -603,28 +625,26 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {TAMIL_NADU_HERITAGE.map((item, idx) => (
+              {TAMIL_NADU_HERITAGE.map((item) => (
                 <Link
                   key={item.id}
                   href={item.href}
-                  className={`rounded-2xl border border-[#C69A45]/35 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] transition-all group flex flex-col justify-between ${
-                    idx === 0 ? 'lg:col-span-2' : ''
-                  }`}
+                  className={`rounded-2xl border border-[#C69A45]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] hover:-translate-y-0.5 transition-all group flex flex-col justify-between`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-12 h-full">
-                    <div className={`${idx === 0 ? 'sm:col-span-5' : 'sm:col-span-5'} min-h-[168px] relative overflow-hidden bg-black/20`}>
+                    <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-black/20">
                       <img
                         src={item.image}
                         alt={`${item.place} — ${item.dishTitle}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                       <span className="absolute bottom-2.5 left-2.5 bg-[#183B2B]/90 backdrop-blur-xs text-[#FDE68A] border border-[#C69A45]/50 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
                         {item.place.split('•')[0].trim()}
                       </span>
                     </div>
 
-                    <div className={`${idx === 0 ? 'sm:col-span-7' : 'sm:col-span-7'} p-5 flex flex-col justify-between space-y-3`}>
+                    <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <span className="text-[10px] font-black uppercase tracking-wider text-[#FDE68A]">
@@ -883,6 +903,85 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <p className="text-xs text-[#252820] font-semibold">
                   Planned future service expansion: Additional Coimbatore neighborhoods, Erode district, Chennai focus, and more working professionals &amp; families.
                 </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* SECTION 7B – POSITIVE SOUTH INDIAN COURTYARD & MINDFUL VALUES     */}
+        {/* ================================================================= */}
+        <section className="bg-tn-kolam-pattern border-b border-[#E3DAC8] py-12 sm:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
+            {/* Serene Heritage Courtyard Artwork Frame */}
+            <div className="lg:col-span-6 space-y-3">
+              <div className="rounded-3xl overflow-hidden border-2 border-[#C69A45]/60 bg-white shadow-lg relative group">
+                <img
+                  src="/images/south-indian-courtyard.jpg"
+                  alt="Traditional South Indian Agraharam and Chettinad Heritage Home Courtyard"
+                  className="w-full h-64 sm:h-80 object-cover group-hover:scale-[1.02] transition-transform duration-700"
+                />
+                <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
+                <div className="p-4 sm:p-5 bg-[#FAF6EB] flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#873F2B]">
+                      மங்கலமும் மனநலமும் • Timeless Heritage
+                    </div>
+                    <div className="text-sm font-extrabold text-[#183B2B] mt-0.5">
+                      Warmth of Morning Kolam, Brass Lamp &amp; Home Kitchen Care
+                    </div>
+                  </div>
+                  <Sparkles className="w-5 h-5 text-[#C69A45] shrink-0" />
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Admirable Pillars of Positive Traditional Living */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                  இல்லற நலம் &amp; நேர்மறை சிந்தனை
+                </span>
+                <h2 className="heading-section font-heading text-[#183B2B]">
+                  A Calm Space for Positive Living &amp; Traditional Pride
+                </h2>
+                <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
+                  In South Indian tradition, food is never rushed or commercial — it is an offering of peace, gratitude, and wellbeing shared from our home kitchen to yours.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {[
+                  {
+                    ta: 'விருந்தோம்பல்',
+                    title: 'Athithi Devo Bhava',
+                    desc: 'Every subscriber meal is prepared and delivered with personal warmth and care.',
+                  },
+                  {
+                    ta: 'உணவே மருந்து',
+                    title: 'Nourishment That Heals',
+                    desc: 'Native rice, mild home spices, and greens crafted for calm daily digestion.',
+                  },
+                  {
+                    ta: 'மண் மணம்',
+                    title: 'Soil & Farmer Gratitude',
+                    desc: 'Proudly rooted in Coimbatore agricultural culture and fresh local produce.',
+                  },
+                  {
+                    ta: 'சுத்தம் & அமைதி',
+                    title: 'Clean Mindful Kitchen',
+                    desc: 'Hygienic morning cooking with reusable zero-plastic insulated steel tiffins.',
+                  },
+                ].map((pillar) => (
+                  <div
+                    key={pillar.title}
+                    className="bg-si-brass-card rounded-2xl p-4 space-y-1.5 hover:border-[#183B2B]/60 transition-all"
+                  >
+                    <div className="text-[11px] font-extrabold text-[#873F2B]">{pillar.ta}</div>
+                    <div className="text-sm font-black text-[#183B2B] font-heading">{pillar.title}</div>
+                    <p className="text-[11px] text-[#525B55] leading-relaxed">{pillar.desc}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

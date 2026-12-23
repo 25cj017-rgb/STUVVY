@@ -183,6 +183,28 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   background-repeat: repeat-x;
 }
 
+/* Kanjeevaram Zari Woven Silk Border Trim & South Indian Brass Parchment Surface */
+.bg-si-kanjeevaram-border {
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #183B2B 0px,
+    #183B2B 14px,
+    #C69A45 14px,
+    #C69A45 22px,
+    #873F2B 22px,
+    #873F2B 30px,
+    #C69A45 30px,
+    #C69A45 38px
+  );
+}
+
+.bg-si-brass-card {
+  background: linear-gradient(145deg, #FFFDF7 0%, #FAF5E8 55%, #F4EBDA 100%);
+  border: 1px solid rgba(198, 154, 69, 0.45);
+  box-shadow: 0 8px 26px rgba(24, 59, 43, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
 @media print {
   body {
     background: #ffffff !important;
