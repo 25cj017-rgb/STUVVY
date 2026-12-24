@@ -46,11 +46,12 @@
   --shadow-card: 0 2px 12px rgba(24, 59, 43, 0.05);
   --shadow-elevated: 0 12px 32px rgba(24, 59, 43, 0.14);
 
-  /* Unified Typography System (Inter across UI & Headings) */
+  /* Unified Executive Typography System (Plus Jakarta Sans Headings · Inter UI · JetBrains Mono) */
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-editorial: var(--font-inter), system-ui, sans-serif;
-  --font-ostrich: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-ostrich: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-mono-ui: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 .font-editorial,
@@ -59,8 +60,12 @@
 .font-ostrich-heavy,
 .font-ostrich-bold {
   font-family: var(--font-heading) !important;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   text-transform: none;
+}
+
+.font-mono {
+  font-family: var(--font-mono-ui);
 }
 
 html {
@@ -79,11 +84,25 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: clamp(0.875rem, 0.85rem + 0.12vw, 1rem);
-  line-height: 1.55;
-  letter-spacing: -0.01em;
+  font-size: clamp(0.9375rem, 0.9rem + 0.14vw, 1rem);
+  line-height: 1.6;
+  letter-spacing: -0.011em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+table,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Prevent iOS Safari / Capacitor WKWebView viewport auto-zoom on form focus */
@@ -114,18 +133,22 @@ html.capacitor-native .hide-in-native-app {
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
   letter-spacing: -0.025em;
-  line-height: 1.18;
+  line-height: 1.2;
 }
 
 .heading-hero {
-  font-size: clamp(1.875rem, 1.35rem + 2.2vw, 3.125rem);
+  font-family: var(--font-heading);
+  font-size: clamp(1.95rem, 1.4rem + 2.3vw, 3.25rem);
   line-height: 1.12;
+  letter-spacing: -0.03em;
   font-weight: 800;
 }
 
 .heading-section {
-  font-size: clamp(1.375rem, 1.15rem + 1vw, 2.125rem);
-  line-height: 1.2;
+  font-family: var(--font-heading);
+  font-size: clamp(1.425rem, 1.2rem + 1.05vw, 2.2rem);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   font-weight: 800;
 }
 

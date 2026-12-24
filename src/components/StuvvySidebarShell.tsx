@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import Link from 'next/link';
+import { Home, Menu, X } from 'lucide-react';
 import { SiteFooter } from './SiteFooter';
 
 export interface SidebarNavItem {
@@ -112,10 +113,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                   onSelect(item.id);
                   if (isMobile) setMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer text-left ${
+                className={`w-full min-h-[42px] flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] transition-all cursor-pointer text-left ${
                   isActive
-                    ? 'bg-[#EA7317] text-white font-black shadow-xs'
-                    : 'text-[#DCEEE1] hover:bg-[#1B6032] hover:text-white'
+                    ? 'bg-[#EA7317] text-white font-bold shadow-xs'
+                    : 'text-[#DCEEE1] font-semibold hover:bg-[#1B6032] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -145,10 +146,41 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       </div>
 
       {/* BOTTOM MOTTO & ACTION */}
-      <div className="relative z-10 p-4 space-y-3 border-t border-white/15 bg-[#0F3F1E]/75 shrink-0">
+      <div className="relative z-10 p-4 space-y-2.5 border-t border-white/15 bg-[#0F3F1E]/75 shrink-0">
         {bottomAction}
-        <div className="pt-1 text-left">
-          <p className="font-heading italic text-sm leading-snug text-[#EAF7EE]">
+        <div className="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+          <Link
+            href="/"
+            onClick={() => {
+              if (isMobile) setMobileMenuOpen(false);
+            }}
+            className="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#EAF7EE] text-center truncate transition-colors"
+          >
+            Website
+          </Link>
+          <Link
+            href="/#dashboard"
+            onClick={() => {
+              if (isMobile) setMobileMenuOpen(false);
+              setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+            }}
+            className="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#EAF7EE] text-center truncate transition-colors"
+          >
+            Customer
+          </Link>
+          <Link
+            href="/#executive"
+            onClick={() => {
+              if (isMobile) setMobileMenuOpen(false);
+              setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+            }}
+            className="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#EAF7EE] text-center truncate transition-colors"
+          >
+            Rider
+          </Link>
+        </div>
+        <div className="pt-0.5 text-left">
+          <p className="font-heading italic text-xs leading-snug text-[#EAF7EE]">
             Sit back and relax, let{' '}
             <span className="text-[#F8C25C] font-semibold">Stuvvy</span> serve you.
           </p>
@@ -194,23 +226,29 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                 </button>
                 <div className="min-w-0 flex-1 text-left">
                   {headerTitle && (
-                    <h1 className="text-base sm:text-xl font-black font-heading text-[#181A18] tracking-tight leading-snug break-words">
+                    <h1 className="text-lg sm:text-2xl font-extrabold font-heading text-[#181A18] tracking-tight leading-snug break-words">
                       {headerTitle}
                     </h1>
                   )}
                   {headerSubtitle && (
-                    <p className="text-[11px] sm:text-xs text-[#6B726C] font-medium line-clamp-1">
+                    <p className="text-xs text-[#525B55] font-medium line-clamp-1">
                       {headerSubtitle}
                     </p>
                   )}
                 </div>
               </div>
 
-              {topRightActions && (
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:justify-end">
-                  {topRightActions}
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:justify-end">
+                <Link
+                  href="/"
+                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#EFE8D8] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  title="Open Public Stuvvy Website"
+                >
+                  <Home className="w-3.5 h-3.5 text-[#155E34]" />
+                  <span className="hidden sm:inline">Home</span>
+                </Link>
+                {topRightActions}
+              </div>
             </div>
           </header>
         )}

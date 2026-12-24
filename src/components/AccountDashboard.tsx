@@ -1021,10 +1021,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveScreen(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl text-[13px] flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 isSelected
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#183B2B] text-white font-bold shadow-sm'
+                  : 'text-[#525B55] font-semibold hover:bg-[#FAF8F4] hover:text-[#183B2B]'
               }`}
             >
               {tab.icon}

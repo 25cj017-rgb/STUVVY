@@ -185,8 +185,21 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           </div>
         </div>
 
-        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#BBE0C6] font-medium">
+        <div className="pt-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#BBE0C6] font-medium">
           <p>{STUVVY_CORPORATE.copyright}</p>
+          <div className="flex items-center gap-3 flex-wrap justify-center">
+            <Link href="/#dashboard" className="hover:text-white underline-offset-4 hover:underline">
+              Customer Account
+            </Link>
+            <span className="text-white/30">•</span>
+            <Link href="/#executive" className="hover:text-white underline-offset-4 hover:underline">
+              Delivery Executive
+            </Link>
+            <span className="text-white/30">•</span>
+            <Link href="/admin" className="hover:text-white underline-offset-4 hover:underline">
+              Admin &amp; Kitchen POS
+            </Link>
+          </div>
           <p>
             Coimbatore, Tamil Nadu • Traditional Home-Style Meals
           </p>

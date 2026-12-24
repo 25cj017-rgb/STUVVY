@@ -44,13 +44,18 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   const currentPath = activePath || pathname || '/';
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [portalsOpen, setPortalsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const portalsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
+      }
+      if (portalsRef.current && !portalsRef.current.contains(e.target as Node)) {
+        setPortalsOpen(false);
       }
     };
     document.addEventListener('mousedown', onDocClick);
@@ -93,16 +98,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 min-w-0">
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-2.5 xl:px-3 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#183B2B] text-white'
+                    ? 'bg-[#183B2B] text-white font-bold shadow-2xs'
                     : 'text-[#1A1F1C] hover:bg-[#F7F5F0] hover:text-[#183B2B]'
                 }`}
               >
@@ -114,6 +119,93 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Quick Portals Switcher (Customer / Delivery Executive / Admin) */}
+          <div className="relative hidden md:block" ref={portalsRef}>
+            <button
+              type="button"
+              onClick={() => setPortalsOpen((o) => !o)}
+              aria-expanded={portalsOpen}
+              aria-haspopup="menu"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[13px] font-semibold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#C69A45]" />
+              <span>Portals</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#525B55]" />
+            </button>
+
+            {portalsOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-60 bg-white border border-[#E2DDD2] rounded-2xl shadow-xl py-2 z-50 text-left"
+              >
+                <div className="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#525B55] border-b border-[#EFECE4]">
+                  Quick Access Portals
+                </div>
+                {user?.isVerified ? (
+                  <Link
+                    href="/#dashboard"
+                    onClick={() => {
+                      setPortalsOpen(false);
+                      setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+                    }}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                  >
+                    <User className="w-4 h-4 text-[#155E34]" />
+                    <span>Customer Dashboard</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPortalsOpen(false);
+                      openLogin({ type: 'account' });
+                    }}
+                    role="menuitem"
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0] cursor-pointer text-left"
+                  >
+                    <User className="w-4 h-4 text-[#155E34]" />
+                    <span>Customer Account Login</span>
+                  </button>
+                )}
+
+                <Link
+                  href="/#executive"
+                  onClick={() => {
+                    setPortalsOpen(false);
+                    setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+                  }}
+                  role="menuitem"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                >
+                  <Truck className="w-4 h-4 text-[#C69A45]" />
+                  <span>Delivery Executive Portal</span>
+                </Link>
+
+                <Link
+                  href="/admin"
+                  onClick={() => setPortalsOpen(false)}
+                  role="menuitem"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#183B2B]" />
+                  <span>Admin Operations &amp; POS</span>
+                </Link>
+
+                <div className="border-t border-[#EFECE4] mt-1 pt-1">
+                  <Link
+                    href="/app"
+                    onClick={() => setPortalsOpen(false)}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#155E34] hover:bg-[#ECFDF5]"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Get Mobile App</span>
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
           {user?.isVerified ? (
             <div className="flex items-center gap-1.5 sm:gap-2" ref={dropdownRef}>
               {isSubscriberActive && user.activeTillDisplay && (
@@ -313,24 +405,21 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             </Link>
           </div>
 
-          <div className="pt-2 flex items-center justify-between gap-2 text-[11px] font-bold text-[#525B55]">
+          <div className="pt-2 flex items-center justify-between gap-2 text-xs font-bold text-[#525B55]">
             <Link
               href="/#executive"
               onClick={() => {
                 setMobileMenuOpen(false);
                 setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
               }}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-center text-[#183B2B]"
+              className="flex-1 py-3 px-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-center text-[#183B2B]"
             >
-              Delivery Rider Portal
+              Executive Portal
             </Link>
             <Link
-              href="/#admin"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
-              }}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-center text-[#183B2B]"
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex-1 py-3 px-3 rounded-xl bg-[#183B2B] text-center text-white"
             >
               Admin Portal
             </Link>
