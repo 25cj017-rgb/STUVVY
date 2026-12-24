@@ -17,6 +17,7 @@ export type AdminTargetScreen =
   | 'customer-plans'
   | 'pending-registrations'
   | 'kitchen-prep'
+  | 'kitchen-pos'
   | 'delivery-management'
   | 'attendance'
   | 'loyalty'

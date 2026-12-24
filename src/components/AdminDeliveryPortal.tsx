@@ -20,6 +20,7 @@ import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminReferralsManager } from './AdminReferralsManager';
+import { AdminKitchenPosDesk } from './AdminKitchenPosDesk';
 import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
@@ -107,9 +108,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       } catch {}
     }
   };
-  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'>('overview');
+  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'>('overview');
   const setAdminNavScreen = (
-    screen: 'overview' | 'dispatches' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'
+    screen: 'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'
   ) => {
     _setAdminNavScreen(screen);
     if (typeof window !== 'undefined') {
@@ -127,7 +128,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const validScreens = [
-      'overview', 'dispatches', 'pending-registrations', 'customer-plans',
+      'overview', 'dispatches', 'kitchen-pos', 'pending-registrations', 'customer-plans',
       'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'referrals', 'notifications', 'website-profile',
     ];
     try {
@@ -1924,6 +1925,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       badgeColor: 'neutral',
     },
     {
+      id: 'kitchen-pos',
+      label: 'Kitchen POS',
+      icon: <ChefHat className="w-4 h-4" />,
+    },
+    {
       id: 'customer-plans',
       label: 'Subscribers',
       icon: <Package className="w-4 h-4" />,
@@ -1983,6 +1989,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     dispatches: {
       title: 'Daily Meal Dispatches',
       subtitle: `Breakfast, lunch & dinner dispatch verification and prep lists for ${formattedDateDisplay}.`,
+    },
+    'kitchen-pos': {
+      title: 'Kitchen POS & Aggregators',
+      subtitle: 'Receive live Zomato, Swiggy, Zepto & walk-in orders, print KOT tickets & manage webhook keys.',
     },
     'pending-registrations': {
       title: 'Pending Registrations & Payments',
@@ -2866,6 +2876,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <AdminWebsiteSettings onShowToast={showToast} />
             )}
           </div>
+        ) : adminNavScreen === 'kitchen-pos' ? (
+          <AdminKitchenPosDesk selectedDate={selectedDate} onShowToast={showToast} />
         ) : (
           <>
             {/* TOP HEADER: NORMAL STUVVY HEADING TYPOGRAPHY */}
