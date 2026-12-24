@@ -121,6 +121,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Authoritative Backend Loyalty Ledger State
   const [loyaltyData, setLoyaltyData] = useState<LoyaltyCalculationResult | null>(null);
   const [loyaltyClaims, setLoyaltyClaims] = useState<LoyaltyRewardClaim[]>([]);
+  const [approvedReferralCount, setApprovedReferralCount] = useState<number>(0);
+  const [approvedReferralBalance, setApprovedReferralBalance] = useState<number>(0);
+  const [myStuvvyIdSummary, setMyStuvvyIdSummary] = useState<string>('');
   const [activeAddress, setActiveAddress] = useState<string>(
     currentUser.selectedAddress || currentUser.address || (currentUser.addresses && currentUser.addresses[0]) || ''
   );
@@ -190,6 +193,23 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       }
     } catch (err) {
       console.warn('Failed to fetch customer loyalty state:', err);
+    }
+  };
+
+  const fetchCustomerReferrals = async (mobile?: string) => {
+    const rawMobile = mobile || currentUser?.mobileNumber || user?.mobileNumber || '';
+    const cleanMobile = rawMobile.replace(/\D/g, '').slice(-10);
+    if (!cleanMobile) return;
+    try {
+      const res = await fetch(`/api/referrals?mobile=${cleanMobile}&t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data?.success) {
+        setApprovedReferralCount(Number(data.approvedCreditsCount || 0));
+        setApprovedReferralBalance(Number(data.availableDiscount || 0));
+        if (data.myStuvvyId) setMyStuvvyIdSummary(String(data.myStuvvyId));
+      }
+    } catch (err) {
+      console.warn('Failed to fetch customer referral wallet:', err);
     }
   };
 
@@ -328,6 +348,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       .catch(err => console.error('Error fetching customer subscription logs:', err))
       .finally(() => setLoadingSubscriptions(false));
     fetchCustomerLoyalty(user?.mobileNumber);
+    fetchCustomerReferrals(user?.mobileNumber);
   }, [user?.mobileNumber, user?.fullName, user?.subscriptionHistory]);
 
   // Fetch real delivery records for this subscriber + sync with local Admin updates
@@ -1058,6 +1079,41 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           )}
 
+          {approvedReferralBalance > 0 && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left shadow-xs">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#155E34] text-white flex items-center justify-center shrink-0">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <div className="text-xs sm:text-sm font-black text-[#155E34]">
+                    ₹{approvedReferralBalance.toLocaleString('en-IN')} Refer &amp; Eat Credit in Your Profile ({approvedReferralCount} Approved)
+                  </div>
+                  <p className="text-[11px] font-medium text-[#183B2B]">
+                    {myStuvvyIdSummary ? `Stuvvy ID: ${myStuvvyIdSummary} • ` : ''}
+                    Automatically deducted (-₹200) when you upgrade or pay for your next Monthly Plan.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveScreen('referrals')}
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF8F4] text-[#155E34] border border-[#BBF7D0] font-bold text-xs cursor-pointer"
+                >
+                  View Wallet
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateToPlans}
+                  className="px-4 py-2 rounded-xl bg-[#155E34] hover:bg-[#124C2A] text-white font-black text-xs cursor-pointer shadow-xs"
+                >
+                  Upgrade / Pay Next (-₹200) →
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
             <button
               type="button"
@@ -1128,7 +1184,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
                 <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Refer Your Friend</div>
-                  <div className="text-[11px] text-[#155E34] font-bold truncate">Earn ₹200 Monthly Discount</div>
+                  <div className="text-[11px] text-[#155E34] font-bold truncate">
+                    {approvedReferralBalance > 0
+                      ? `₹${approvedReferralBalance} Credit Ready (-₹200)`
+                      : 'Earn ₹200 Monthly Discount'}
+                  </div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />

@@ -219,6 +219,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [skipDepositIntent, setSkipDepositIntent] = useState<'next-step' | 'register' | 'pay'>('next-step');
 
   // Refer & Eat (Monthly Plan Only): Friend's Stuvvy ID & Admin-Approved ₹200 Discount
+  const [hasReferralChoice, setHasReferralChoice] = useState<'no' | 'yes'>('no');
   const [referralCodeInput, setReferralCodeInput] = useState<string>('');
   const [verifiedReferrer, setVerifiedReferrer] = useState<{
     stuvvyId: string;
@@ -229,6 +230,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [verifyingReferral, setVerifyingReferral] = useState<boolean>(false);
   const [approvedReferralCreditsCount, setApprovedReferralCreditsCount] = useState<number>(0);
   const [applyReferralDiscount, setApplyReferralDiscount] = useState<boolean>(false);
+  const referralDiscountTouchedRef = React.useRef<boolean>(false);
 
   const isMonthlyReferralPlan =
     currentMode === 'subscription' && isMonthlyReferralEligiblePlan(currentPlan.name);
@@ -236,24 +238,30 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   useEffect(() => {
     if (!isMonthlyReferralPlan) {
       setApplyReferralDiscount(false);
+    } else if (approvedReferralCreditsCount > 0 && !referralDiscountTouchedRef.current) {
+      setApplyReferralDiscount(true);
     }
-  }, [isMonthlyReferralPlan]);
+  }, [isMonthlyReferralPlan, approvedReferralCreditsCount]);
 
   useEffect(() => {
-    const clean = mobileNumber.replace(/\D/g, '').slice(-10);
-    if (!/^[6-9]\d{9}$/.test(clean)) {
+    const rawMobile = (mobileNumber || user?.mobileNumber || '').replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(rawMobile)) {
       setApprovedReferralCreditsCount(0);
       return;
     }
-    fetch(`/api/referrals?mobile=${encodeURIComponent(clean)}`, { cache: 'no-store' })
+    fetch(`/api/referrals?mobile=${encodeURIComponent(rawMobile)}&t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => {
         if (data?.success) {
-          setApprovedReferralCreditsCount(Number(data.approvedCreditsCount || 0));
+          const count = Number(data.approvedCreditsCount || 0);
+          setApprovedReferralCreditsCount(count);
+          if (count > 0 && isMonthlyReferralPlan && !referralDiscountTouchedRef.current) {
+            setApplyReferralDiscount(true);
+          }
         }
       })
       .catch(() => {});
-  }, [mobileNumber]);
+  }, [mobileNumber, user?.mobileNumber, isMonthlyReferralPlan]);
 
   const depositAmount = (isEligibleForDeposit && includeLunchBoxDeposit) ? INSULATED_LUNCH_BOX_DEPOSIT : 0;
   const subtotalBeforeDiscount = finalAmount + depositAmount;
@@ -962,6 +970,32 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </div>
               )}
 
+              {/* Approved Refer & Eat Profile Credit Quick Notice on Step 1 */}
+              {currentMode === 'subscription' && isMonthlyReferralPlan && approvedReferralCreditsCount > 0 && (
+                <label className="flex items-start gap-3 p-4 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] cursor-pointer select-none shadow-xs">
+                  <input
+                    type="checkbox"
+                    checked={applyReferralDiscount}
+                    onChange={(e) => {
+                      referralDiscountTouchedRef.current = true;
+                      setApplyReferralDiscount(e.target.checked);
+                    }}
+                    className="w-4 h-4 mt-0.5 accent-[#155E34] cursor-pointer shrink-0"
+                  />
+                  <div className="text-xs space-y-0.5">
+                    <div className="font-black text-[#155E34] flex items-center gap-1.5 flex-wrap">
+                      <Gift className="w-4 h-4 shrink-0" />
+                      <span>
+                        ₹{approvedReferralCreditsCount * 200} Refer &amp; Eat Credit in Your Profile — Deduct ₹200 (-₹200)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#525B55] font-medium">
+                      Unlocked &amp; Admin-approved in your account. Applied automatically when upgrading or paying for your next Monthly Plan.
+                    </p>
+                  </div>
+                </label>
+              )}
+
               {/* Step 1 Bottom Slide Action */}
               <div className="flex items-center justify-end gap-3">
                 <button
@@ -1049,49 +1083,83 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         </span>
                         <div>
                           <h3 className="text-xs sm:text-sm font-black font-heading text-[#183B2B]">
-                            Refer &amp; Eat — Enter Friend&apos;s Stuvvy ID
+                            Do you have a Friend&apos;s Referral Stuvvy ID?
                           </h3>
                           <p className="text-[10px] text-[#525B55] font-medium">
-                            Monthly Plan only • Your friend unlocks ₹200 after you complete 30 active days &amp; Admin approval.
+                            Monthly Plan only • Paste before registering. ₹200 unlocks for your friend after 30 active days &amp; Admin approval.
                           </p>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        type="text"
-                        value={referralCodeInput}
-                        onChange={(e) => {
-                          setReferralCodeInput(e.target.value.toUpperCase());
-                          if (verifiedReferrer) setVerifiedReferrer(null);
-                          setReferralVerifyError('');
-                        }}
-                        placeholder="Friend's Stuvvy ID (e.g. STV-2026-4821)"
-                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-mono text-xs font-black text-[#183B2B] outline-none focus:border-[#183B2B]"
-                      />
-                      <button
-                        type="button"
-                        disabled={verifyingReferral || !referralCodeInput.trim()}
-                        onClick={handleVerifyReferrerCode}
-                        className="px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
-                      >
-                        {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
-                      </button>
-                    </div>
-
-                    {referralVerifyError && (
-                      <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
-                        {referralVerifyError}
+                      <div className="inline-flex rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHasReferralChoice('no');
+                            setReferralCodeInput('');
+                            setVerifiedReferrer(null);
+                            setReferralVerifyError('');
+                          }}
+                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                            hasReferralChoice === 'no' && !verifiedReferrer
+                              ? 'bg-[#183B2B] text-white'
+                              : 'text-[#525B55] hover:text-[#183B2B]'
+                          }`}
+                        >
+                          No
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHasReferralChoice('yes')}
+                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                            hasReferralChoice === 'yes' || !!verifiedReferrer
+                              ? 'bg-[#183B2B] text-white'
+                              : 'text-[#525B55] hover:text-[#183B2B]'
+                          }`}
+                        >
+                          Yes, Paste ID
+                        </button>
                       </div>
-                    )}
+                    </div>
 
-                    {verifiedReferrer && (
-                      <div className="text-[11px] font-bold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>
-                          Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId})
-                        </span>
+                    {(hasReferralChoice === 'yes' || !!verifiedReferrer || !!referralCodeInput.trim()) && (
+                      <div className="space-y-2.5">
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            value={referralCodeInput}
+                            onChange={(e) => {
+                              setHasReferralChoice('yes');
+                              setReferralCodeInput(e.target.value.toUpperCase());
+                              if (verifiedReferrer) setVerifiedReferrer(null);
+                              setReferralVerifyError('');
+                            }}
+                            placeholder="Paste Friend's Stuvvy ID (e.g. STV-2026-4821)"
+                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-mono text-xs font-black text-[#183B2B] outline-none focus:border-[#183B2B]"
+                          />
+                          <button
+                            type="button"
+                            disabled={verifyingReferral || !referralCodeInput.trim()}
+                            onClick={handleVerifyReferrerCode}
+                            className="px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
+                          >
+                            {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
+                          </button>
+                        </div>
+
+                        {referralVerifyError && (
+                          <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                            {referralVerifyError}
+                          </div>
+                        )}
+
+                        {verifiedReferrer && (
+                          <div className="text-[11px] font-bold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            <span>
+                              Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId})
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -1100,15 +1168,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         <input
                           type="checkbox"
                           checked={applyReferralDiscount}
-                          onChange={(e) => setApplyReferralDiscount(e.target.checked)}
+                          onChange={(e) => {
+                            referralDiscountTouchedRef.current = true;
+                            setApplyReferralDiscount(e.target.checked);
+                          }}
                           className="w-4 h-4 mt-0.5 accent-[#155E34] cursor-pointer shrink-0"
                         />
                         <div className="text-xs">
                           <div className="font-black text-[#155E34]">
-                            Redeem Approved ₹200 Refer &amp; Eat Discount (-₹200)
+                            Deduct Approved ₹200 Profile Credit (-₹200)
                           </div>
                           <div className="text-[11px] text-[#525B55] font-medium">
-                            You have {approvedReferralCreditsCount} Admin-approved credit ready for this Monthly order.
+                            Available Credit Balance: ₹{approvedReferralCreditsCount * 200} ({approvedReferralCreditsCount} approved). Automatically reduces your upgrade or next Monthly payment.
                           </div>
                         </div>
                       </label>
@@ -1118,7 +1189,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   <div className="bg-[#FAF8F4] border border-[#E2DDD2] rounded-2xl px-4 py-3 text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
                     <Gift className="w-4 h-4 text-[#C69A45] shrink-0" />
                     <span>
-                      Refer &amp; Eat Stuvvy ID codes and ₹200 discounts apply exclusively to <strong>Monthly Plans</strong>.
+                      Refer &amp; Eat Stuvvy ID codes and ₹200 profile credit deductions apply exclusively to <strong>Monthly Plans</strong>.
                     </span>
                   </div>
                 )
@@ -1289,6 +1360,130 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <div className="font-bold text-[#1A1F1C] line-clamp-2">{address}</div>
                   </div>
                 </div>
+
+                {/* BEFORE REGISTERING: REFERRAL ID PROMPT & APPROVED CREDIT DEDUCTION (MONTHLY ONLY) */}
+                {currentMode === 'subscription' && (
+                  isMonthlyReferralPlan ? (
+                    <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#D4CEBF] space-y-3">
+                      <div className="flex items-start justify-between gap-2 flex-wrap">
+                        <div className="flex items-start gap-2.5">
+                          <span className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                            <Gift className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <div className="text-xs font-black text-[#183B2B]">
+                              Before Registering: Do you have a Referral Stuvvy ID?
+                            </div>
+                            <p className="text-[11px] text-[#525B55] font-medium leading-snug">
+                              Paste your friend&apos;s Stuvvy ID before opening the Registration Form (Monthly Plan only). After 30 active days &amp; Admin approval, ₹200 is credited to their profile.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="inline-flex rounded-xl bg-white border border-[#D4CEBF] p-0.5 text-[11px] font-bold shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setHasReferralChoice('no');
+                              setReferralCodeInput('');
+                              setVerifiedReferrer(null);
+                              setReferralVerifyError('');
+                            }}
+                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
+                              hasReferralChoice === 'no' && !verifiedReferrer
+                                ? 'bg-[#183B2B] text-white'
+                                : 'text-[#525B55] hover:text-[#183B2B]'
+                            }`}
+                          >
+                            No Referral
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setHasReferralChoice('yes')}
+                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
+                              hasReferralChoice === 'yes' || !!verifiedReferrer
+                                ? 'bg-[#183B2B] text-white'
+                                : 'text-[#525B55] hover:text-[#183B2B]'
+                            }`}
+                          >
+                            Yes, Paste ID
+                          </button>
+                        </div>
+                      </div>
+
+                      {(hasReferralChoice === 'yes' || !!verifiedReferrer || !!referralCodeInput.trim()) && (
+                        <div className="space-y-2">
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="text"
+                              value={referralCodeInput}
+                              onChange={(e) => {
+                                setHasReferralChoice('yes');
+                                setReferralCodeInput(e.target.value.toUpperCase());
+                                if (verifiedReferrer) setVerifiedReferrer(null);
+                                setReferralVerifyError('');
+                              }}
+                              placeholder="Paste Friend's Stuvvy ID (e.g. STV-2026-4821)"
+                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-mono text-xs font-black text-[#183B2B] outline-none focus:border-[#183B2B]"
+                            />
+                            <button
+                              type="button"
+                              disabled={verifyingReferral || !referralCodeInput.trim()}
+                              onClick={handleVerifyReferrerCode}
+                              className="px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
+                            >
+                              {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
+                            </button>
+                          </div>
+
+                          {referralVerifyError && (
+                            <div className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                              {referralVerifyError}
+                            </div>
+                          )}
+
+                          {verifiedReferrer && (
+                            <div className="text-[11px] font-bold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                              <span>
+                                Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId}) — saved for this registration!
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {approvedReferralCreditsCount > 0 && (
+                        <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={applyReferralDiscount}
+                            onChange={(e) => {
+                              referralDiscountTouchedRef.current = true;
+                              setApplyReferralDiscount(e.target.checked);
+                            }}
+                            className="w-4 h-4 mt-0.5 accent-[#155E34] cursor-pointer shrink-0"
+                          />
+                          <div className="text-xs">
+                            <div className="font-black text-[#155E34]">
+                              Deduct ₹200 from Your Approved Referral Credit (-₹200)
+                            </div>
+                            <div className="text-[11px] text-[#525B55] font-medium">
+                              Your profile has ₹{approvedReferralCreditsCount * 200} Admin-approved credit ({approvedReferralCreditsCount} available).
+                              Payable drops to <strong>₹{finalPayableTotal.toLocaleString('en-IN')}</strong>!
+                            </div>
+                          </div>
+                        </label>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="px-4 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
+                      <Gift className="w-4 h-4 text-[#C69A45] shrink-0" />
+                      <span>
+                        Friend Stuvvy ID referral codes &amp; ₹200 profile credit deductions apply exclusively to <strong>Monthly Plans</strong>.
+                      </span>
+                    </div>
+                  )
+                )}
 
                 {/* STEP 3A: REGISTER NOW (REQUIRED FIRST) -> STEP 3B: PAY NEXT */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5]/90 border-2 border-[#183B2B]/30 space-y-3.5">

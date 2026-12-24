@@ -20,6 +20,7 @@ export type AdminTargetScreen =
   | 'delivery-management'
   | 'attendance'
   | 'loyalty'
+  | 'referrals'
   | 'website-profile'
   | 'notifications';
 

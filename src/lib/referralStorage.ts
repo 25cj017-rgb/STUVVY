@@ -237,6 +237,15 @@ export async function redeemApprovedReferralCredit(params: {
   }
   const cleanMob = normalizeIndianMobile10(params.customerMobile);
   const store = await getReferralStore();
+  const alreadyRedeemed = store.records.find(
+    (r) =>
+      normalizeIndianMobile10(r.referrerMobile) === cleanMob &&
+      r.status === 'redeemed' &&
+      r.redeemedOrderId === params.orderId
+  );
+  if (alreadyRedeemed) {
+    return { ok: true, redeemedRecord: alreadyRedeemed };
+  }
   const idx = store.records.findIndex(
     (r) =>
       normalizeIndianMobile10(r.referrerMobile) === cleanMob &&

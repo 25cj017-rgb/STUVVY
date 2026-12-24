@@ -118,7 +118,7 @@ async function syncAllReferralsLive(): Promise<ReferralRecord[]> {
           customerMobile: matured.referrerMobile,
           planName: matured.friendPlanName,
           amount: matured.discountAmount,
-          targetScreen: 'loyalty',
+          targetScreen: 'referrals',
         },
       }).catch(() => {});
     });

@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
                   customerName: resolved.referrerName,
                   customerMobile: resolved.referrerMobile,
                   planName,
-                  targetScreen: 'loyalty',
+                  targetScreen: 'referrals',
                 },
               }).catch(() => {});
             }
