@@ -130,28 +130,39 @@ export function evaluateOperationalEligibility(params: {
 }): OperationalEligibilityResult {
   const { row, targetDateIso, pauseState, isCancelledRecord, override } = params;
 
-  const paymentState: PaymentVerificationState = override?.paymentState
-    ? override.paymentState
-    : derivePaymentStateFromRaw(row.paymentStatus, row.paymentAmount, row.orderStatus);
+  const rawOrderStatus = String(row.orderStatus || '').trim().toLowerCase();
+  const sheetPayState = derivePaymentStateFromRaw(row.paymentStatus, row.paymentAmount, row.orderStatus);
+  const sheetAlreadyActivePaid =
+    sheetPayState === 'payment_verified' &&
+    (rawOrderStatus.includes('on going') || rawOrderStatus.includes('ongoing') || rawOrderStatus.includes('active'));
+  const overrideIsStalePending =
+    Boolean(override) &&
+    override!.paymentState !== 'payment_verified' &&
+    override!.subscriptionState !== 'rejected' &&
+    override!.subscriptionState !== 'cancelled';
+  const effectiveOverride = sheetAlreadyActivePaid && overrideIsStalePending ? null : override;
+
+  const paymentState: PaymentVerificationState = effectiveOverride?.paymentState
+    ? effectiveOverride.paymentState
+    : sheetPayState;
 
   const isPaymentVerified = paymentState === 'payment_verified';
 
-  const rawOrderStatus = String(row.orderStatus || '').trim().toLowerCase();
   const sheetCancelled = isCancelledOrderStatus(row.orderStatus);
   const isCancelled = Boolean(
     isCancelledRecord ||
       sheetCancelled ||
-      override?.subscriptionState === 'cancelled'
+      effectiveOverride?.subscriptionState === 'cancelled'
   );
 
-  const startRaw = (override?.startDate || row.startDate || '').trim();
+  const startRaw = (effectiveOverride?.startDate || row.startDate || '').trim();
   const hasExplicitStartDate = Boolean(startRaw);
   const startDateObj = hasExplicitStartDate ? parseDateFlexible(startRaw) : parseDateFlexible(targetDateIso);
   const isValidStartParsed = hasExplicitStartDate && !Number.isNaN(startDateObj.getTime());
   const validStart = isValidStartParsed ? startDateObj : parseDateFlexible(targetDateIso);
   validStart.setHours(0, 0, 0, 0);
 
-  const planName = override?.planName || row.plan || 'Monthly Plan';
+  const planName = effectiveOverride?.planName || row.plan || 'Monthly Plan';
   const dur = row.durationDays || getPlanDurationDays(planName);
   const nominalEndObj = new Date(
     validStart.getFullYear(),
@@ -179,9 +190,9 @@ export function evaluateOperationalEligibility(params: {
     rawOrderStatus === 'delivered' ||
     rawOrderStatus === 'completed' ||
     rawOrderStatus === 'expired' ||
-    override?.subscriptionState === 'expired';
+    effectiveOverride?.subscriptionState === 'expired';
 
-  const isRejected = override?.subscriptionState === 'rejected' || rawOrderStatus.includes('reject');
+  const isRejected = effectiveOverride?.subscriptionState === 'rejected' || rawOrderStatus.includes('reject');
   const isFutureStart = !isValidStartParsed || targetDateIso < startIso;
   const isDateExpired = targetDateIso > effectiveEndIso;
   const isWithinDateWindow = isValidStartParsed && targetDateIso >= startIso && targetDateIso <= effectiveEndIso;
@@ -193,9 +204,9 @@ export function evaluateOperationalEligibility(params: {
     subscriptionState = 'rejected';
   } else if (isExplicitlyClosedOrExpired || isDateExpired) {
     subscriptionState = 'expired';
-  } else if (override?.subscriptionState === 'inactive' || rawOrderStatus === 'inactive' || !isPaymentVerified) {
+  } else if (effectiveOverride?.subscriptionState === 'inactive' || rawOrderStatus === 'inactive' || !isPaymentVerified) {
     subscriptionState = 'inactive';
-  } else if (override?.subscriptionState === 'active') {
+  } else if (effectiveOverride?.subscriptionState === 'active') {
     subscriptionState = 'active';
   } else {
     subscriptionState = 'active';
