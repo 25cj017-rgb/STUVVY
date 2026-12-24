@@ -818,6 +818,36 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         });
       }
 
+      // Deduplicate multiple active rows for the SAME subscriber (e.g., when a transferred plan
+      // also appears in Google Sheets) so Daily Meal Dispatches shows each customer ONLY ONCE.
+      const activeKeysByCustomer = new Map<string, string[]>();
+      for (const [pKey, info] of customerMap.entries()) {
+        if (!info.isClosed && !info.isUpcoming && !info.isCancelled) {
+          const arr = activeKeysByCustomer.get(info.customerKey) || [];
+          arr.push(pKey);
+          activeKeysByCustomer.set(info.customerKey, arr);
+        }
+      }
+      for (const pKeys of activeKeysByCustomer.values()) {
+        if (pKeys.length <= 1) continue;
+        // Keep the transferred row if present, otherwise the latest row
+        let keepKey = pKeys[pKeys.length - 1];
+        const transferredKey = pKeys.find((k) =>
+          String(customerMap.get(k)?.orderStatus || '').toLowerCase().includes('transfer')
+        );
+        if (transferredKey) keepKey = transferredKey;
+
+        for (const k of pKeys) {
+          if (k === keepKey) continue;
+          const dup = customerMap.get(k);
+          if (dup) {
+            dup.isClosed = true;
+            dup.closeReasonTag = 'Transferred / Merged';
+            dup.closeReason = 'Superseded by active transferred subscription to prevent duplicate dispatches.';
+          }
+        }
+      }
+
       // Avoid duplicate customer cards from existingLogs if the customer is already in customerMap from Google Sheets
       const existingMobileSet = new Set(Array.from(customerMap.values()).map(c => c.mobile));
       for (const l of existingLogs) {

@@ -93,6 +93,28 @@ export function applySubscriptionTransfers(
       };
     }
 
+    // Also close any already-existing active row for the SAME recipient (e.g. if the sheet was
+    // edited directly alongside an in-app transfer) so Daily Meal Dispatches never shows duplicates.
+    let inheritedRecipientPayment = '';
+    for (let i = 0; i < cloned.length; i++) {
+      if (i === targetIdx) continue;
+      const r = cloned[i];
+      if (normMobile(r.mobileNo) !== toMob) continue;
+      if (!areCustomerNamesMatching(r.name, t.toName)) continue;
+      const st = (r.orderStatus || '').toLowerCase();
+      if (st.includes('closed') || st.includes('inactive') || isCancelledOrderStatus(r.orderStatus)) continue;
+      if (!inheritedRecipientPayment && r.paymentAmount) {
+        inheritedRecipientPayment = r.paymentAmount;
+      }
+      cloned[i] = {
+        ...r,
+        orderStatus: 'Closed (Transferred)',
+        transferredToName: t.toName,
+        transferredToMobile: toMob,
+        transferredAt: t.createdAt,
+      };
+    }
+
     maxSNo += 1;
     const recipientMeals =
       t.toRequestedMeals && t.toRequestedMeals.length > 0
@@ -116,7 +138,7 @@ export function applySubscriptionTransfers(
       email: sourceRow?.email,
       locality: (t.toLocality || sourceRow?.locality || '').trim(),
       paymentStatus: sourceRow?.paymentStatus || 'PAID',
-      paymentAmount: sourceRow?.paymentAmount || '',
+      paymentAmount: sourceRow?.paymentAmount || inheritedRecipientPayment || '',
       orderStatus: 'Active (Transferred)',
       requestedMeals: recipientMeals,
       hasInsulatedLunchBox: sourceRow?.hasInsulatedLunchBox,
