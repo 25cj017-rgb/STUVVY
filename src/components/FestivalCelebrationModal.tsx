@@ -9,7 +9,7 @@ import {
   getFestivalByMonthDayOrDate,
 } from '@/data/dailyTamilWisdom';
 
-const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v3';
+const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v4';
 
 const STUVVY_SCATTER_OFFSETS: Array<{ sx: string; sy: string; sr: string; delay: string; color: string }> = [
   { sx: '-115px', sy: '-78px', sr: '-28deg', delay: '60ms', color: 'text-[#F8C25C]' },
@@ -95,16 +95,96 @@ const PongalCowAndPotArtwork: React.FC = () => (
 );
 
 const ChristmasTreeArtwork: React.FC = () => (
-  <svg viewBox="0 0 260 135" className="w-56 h-auto mx-auto" fill="none" aria-hidden="true">
-    <path d="M130 16 L96 58 H114 L82 94 H104 L70 120 H190 L156 94 H178 L146 58 H164 Z" fill="#155E34" stroke="#C69A45" strokeWidth="2" />
-    <rect x="122" y="120" width="16" height="12" rx="2" fill="#873F2B" />
-    {/* Star & Ornaments */}
-    <path d="M130 4 L134 12 L142 13 L136 19 L137 27 L130 23 L123 27 L124 19 L118 13 L126 12 Z" fill="#F8C25C" />
-    <circle cx="116" cy="76" r="4" fill="#E53935" />
-    <circle cx="144" cy="82" r="4" fill="#F8C25C" />
-    <circle cx="126" cy="104" r="4.5" fill="#F8C25C" />
-    <circle cx="152" cy="108" r="4" fill="#E53935" />
-    <circle cx="102" cy="108" r="4" fill="#FFFFFF" />
+  <svg viewBox="0 0 340 150" className="w-full max-w-[320px] h-auto mx-auto overflow-visible" fill="none" aria-hidden="true">
+    {/* Snowy Festive Ground Shadow */}
+    <ellipse cx="170" cy="138" rx="138" ry="8" fill="#183B2B" fillOpacity="0.14" />
+
+    {/* Decorated Christmas Tree on Left */}
+    <g transform="translate(8, 6)">
+      <path d="M90 18 L58 58 H74 L46 92 H66 L36 118 H144 L114 92 H134 L106 58 H122 Z" fill="#155E34" stroke="#C69A45" strokeWidth="2" />
+      <rect x="82" y="118" width="16" height="12" rx="2" fill="#873F2B" />
+      {/* Star & Ornaments */}
+      <path d="M90 4 L94 12 L102 13 L96 19 L97 27 L90 23 L83 27 L84 19 L78 13 L86 12 Z" fill="#F8C25C" />
+      <circle cx="78" cy="74" r="4" fill="#E53935" />
+      <circle cx="104" cy="80" r="4" fill="#F8C25C" />
+      <circle cx="86" cy="102" r="4.5" fill="#F8C25C" />
+      <circle cx="110" cy="106" r="4" fill="#E53935" />
+      <circle cx="64" cy="106" r="4" fill="#FFFFFF" />
+    </g>
+
+    {/* Mini Dancing Santa Claus Carrying Gift Sack */}
+    <g transform="translate(152, 22)">
+      <g className="fest-santa-dance">
+        {/* Red Gift Sack Behind Left Shoulder */}
+        <ellipse cx="12" cy="74" rx="18" ry="22" fill="#B71C1C" stroke="#F8C25C" strokeWidth="1.5" />
+        <path d="M6 56 Q12 49 18 56" stroke="#F8C25C" strokeWidth="2" strokeLinecap="round" />
+        {/* Miniature Gift Peeking Out of Sack */}
+        <rect x="4" y="47" width="11" height="10" rx="2" fill="#F8C25C" />
+        <path d="M9.5 47 V57" stroke="#E53935" strokeWidth="2" />
+
+        {/* Santa Boots */}
+        <ellipse cx="29" cy="112" rx="8" ry="4.5" fill="#1A1F1C" />
+        <ellipse cx="47" cy="112" rx="8" ry="4.5" fill="#1A1F1C" />
+
+        {/* Red Santa Coat Body */}
+        <path d="M22 60 C22 52, 54 52, 54 60 L58 102 H18 Z" fill="#D9381E" />
+        {/* White Fur Coat Hem & Center Trim */}
+        <rect x="17" y="98" width="42" height="7" rx="3.5" fill="#FFFFFF" />
+        <rect x="35" y="60" width="6" height="38" rx="2" fill="#FFFFFF" />
+        {/* Black Belt & Gold Buckle */}
+        <rect x="20" y="81" width="36" height="6" fill="#1A1F1C" />
+        <rect x="33" y="80" width="10" height="8" rx="1.5" fill="none" stroke="#F8C25C" strokeWidth="2.2" />
+
+        {/* Santa Waving Right Arm Distributing Gifts */}
+        <g className="fest-santa-arm">
+          <path d="M51 64 L69 54" stroke="#D9381E" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="71" cy="53" r="5" fill="#FFFFFF" />
+          {/* Held Small Gift Box */}
+          <rect x="68" y="42" width="14" height="13" rx="2" fill="#155E34" stroke="#F8C25C" strokeWidth="1.2" />
+          <path d="M75 42 V55 M68 48.5 H82" stroke="#F8C25C" strokeWidth="2" />
+        </g>
+
+        {/* Santa Face & Rosy Cheeks */}
+        <circle cx="38" cy="40" r="14" fill="#FAD7BE" />
+        <circle cx="31" cy="43" r="2.5" fill="#F28B82" fillOpacity="0.65" />
+        <circle cx="45" cy="43" r="2.5" fill="#F28B82" fillOpacity="0.65" />
+        {/* Eyes & Smile */}
+        <circle cx="33.5" cy="37.5" r="1.7" fill="#181A18" />
+        <circle cx="42.5" cy="37.5" r="1.7" fill="#181A18" />
+        {/* Fluffy White Beard & Mustache */}
+        <path d="M24 42 C24 59, 52 59, 52 42 C47 46, 42 47, 38 45 C34 47, 29 46, 24 42 Z" fill="#FFFFFF" />
+        <circle cx="38" cy="41.5" r="2.4" fill="#E57373" />
+
+        {/* Red Santa Hat & Pom-Pom */}
+        <path d="M23 32 C25 14, 48 10, 56 26 L52 32 Z" fill="#D9381E" />
+        <rect x="22" y="29" width="32" height="6" rx="3" fill="#FFFFFF" />
+        <circle cx="58" cy="27" r="4.5" fill="#FFFFFF" />
+      </g>
+    </g>
+
+    {/* Distributed Gift Boxes Popping Out on Right */}
+    <g transform="translate(242, 102)">
+      <g className="fest-gift-pop" style={{ ['--gift-delay' as any]: '0ms' }}>
+        <rect x="0" y="6" width="28" height="24" rx="3" fill="#E53935" stroke="#B71C1C" strokeWidth="1.2" />
+        <path d="M14 6 V30 M0 18 H28" stroke="#F8C25C" strokeWidth="3.5" />
+        <path d="M14 6 C8 0, 5 5, 14 6 C23 5, 20 0, 14 6 Z" stroke="#F8C25C" strokeWidth="2" fill="#F8C25C" />
+      </g>
+    </g>
+
+    <g transform="translate(274, 110)">
+      <g className="fest-gift-pop" style={{ ['--gift-delay' as any]: '320ms' }}>
+        <rect x="0" y="4" width="24" height="20" rx="3" fill="#155E34" stroke="#0F3F1E" strokeWidth="1.2" />
+        <path d="M12 4 V24 M0 14 H24" stroke="#F8C25C" strokeWidth="3" />
+        <path d="M12 4 C7 -1, 5 3, 12 4 C19 3, 17 -1, 12 4 Z" stroke="#F8C25C" strokeWidth="1.8" fill="#F8C25C" />
+      </g>
+    </g>
+
+    <g transform="translate(256, 82)">
+      <g className="fest-gift-pop" style={{ ['--gift-delay' as any]: '640ms' }}>
+        <rect x="0" y="4" width="20" height="18" rx="3" fill="#F8C25C" stroke="#C69A45" strokeWidth="1.2" />
+        <path d="M10 4 V22 M0 13 H20" stroke="#E53935" strokeWidth="2.8" />
+      </g>
+    </g>
   </svg>
 );
 

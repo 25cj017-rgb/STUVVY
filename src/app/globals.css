@@ -379,6 +379,61 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation-delay: var(--delay, 0s);
 }
 
+@keyframes festSantaDance {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  25% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+
+@keyframes festSantaArmWave {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes festGiftBounce {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px) scale(1);
+  }
+  40% {
+    transform: translateX(6px) translateY(-7px) scale(1.07);
+  }
+  70% {
+    transform: translateX(3px) translateY(-2px) scale(1.02);
+  }
+}
+
+.fest-santa-dance {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: festSantaDance 1.35s ease-in-out infinite;
+}
+
+.fest-santa-arm {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: festSantaArmWave 0.9s ease-in-out infinite;
+}
+
+.fest-gift-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: festGiftBounce 1.8s ease-in-out infinite;
+  animation-delay: var(--gift-delay, 0ms);
+}
+
 @media print {
   body {
     background: #ffffff !important;
