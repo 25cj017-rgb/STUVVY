@@ -582,7 +582,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const cacheBust = Date.now();
       const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}&t=${cacheBust}`, { cache: 'no-store' }),
-        fetch(`/api/customers?includeDeleted=true&t=${cacheBust}`, { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
+        fetch(`/api/customers?includeDeleted=true&fresh=1&t=${cacheBust}`, { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
         fetch(`/api/meal-pauses?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
         fetch(`/api/subscription-cancellations?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
       ]);
@@ -1398,7 +1398,34 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   const deliveredPercent = targetQueueLogs.length > 0 ? Math.round((deliveredCount / targetQueueLogs.length) * 100) : 0;
 
-  // Filtered logs calculation (strictly honors active queue vs closed plans, plus excludes paused meals from active dispatch list)
+  // Summary helpers for plans marked Closed Plan on selectedDate or Paid & starting Tomorrow
+  const selectedDateScheduleHighlights = useMemo(() => {
+    const selObj = parseDateFlexible(selectedDate);
+    selObj.setHours(0, 0, 0, 0);
+    const tmrwObj = new Date(selObj.getFullYear(), selObj.getMonth(), selObj.getDate() + 1);
+    const tmrwIso = `${tmrwObj.getFullYear()}-${String(tmrwObj.getMonth() + 1).padStart(2, '0')}-${String(tmrwObj.getDate()).padStart(2, '0')}`;
+
+    const closedTodayNames: string[] = [];
+    const startingTomorrowNames: string[] = [];
+
+    for (const det of customerDetailsMap.values()) {
+      const startObj = parseDateFlexible(det.startDate);
+      startObj.setHours(0, 0, 0, 0);
+      const sIso = `${startObj.getFullYear()}-${String(startObj.getMonth() + 1).padStart(2, '0')}-${String(startObj.getDate()).padStart(2, '0')}`;
+      const payVerified = derivePaymentStateFromRaw(det.paymentStatus, det.paymentAmount, det.orderStatus) === 'payment_verified';
+
+      if (det.isClosed && !det.isCancelled && payVerified && sIso === selectedDate) {
+        closedTodayNames.push(`${det.name} (${det.plan})`);
+      }
+      if (!det.isClosed && !det.isCancelled && payVerified && sIso === tmrwIso) {
+        startingTomorrowNames.push(`${det.name} (${det.plan})`);
+      }
+    }
+
+    return { tmrwIso, closedTodayNames, startingTomorrowNames };
+  }, [customerDetailsMap, selectedDate]);
+
+  // Filtered logs calculation (strictly honors active queue vs closed plans, plus prioritizes selectedDate closed plans at top)
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
       const pKey = getLogPlanKey(log);
@@ -3125,6 +3152,53 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
             </div>
 
+            {/* DATE SCHEDULE NOTICE: SHOW PLANS MARKED CLOSED FOR TODAY OR STARTING TOMORROW */}
+            {(selectedDateScheduleHighlights.closedTodayNames.length > 0 ||
+              selectedDateScheduleHighlights.startingTomorrowNames.length > 0) && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+                <div className="space-y-1">
+                  {selectedDateScheduleHighlights.closedTodayNames.length > 0 && (
+                    <div>
+                      <strong>Marked &ldquo;Closed Plan&rdquo; in Sheet for {formattedDateDisplay}:</strong>{' '}
+                      <span>{selectedDateScheduleHighlights.closedTodayNames.join(', ')}</span>
+                    </div>
+                  )}
+                  {selectedDateScheduleHighlights.startingTomorrowNames.length > 0 && (
+                    <div>
+                      <strong>Paid &amp; Starting Next Day ({formatDisplayDate(parseDateFlexible(selectedDateScheduleHighlights.tmrwIso))}):</strong>{' '}
+                      <span>{selectedDateScheduleHighlights.startingTomorrowNames.join(', ')}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  {selectedDateScheduleHighlights.closedTodayNames.length > 0 && !showClosedPlans && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowClosedPlans(true);
+                        setSelectedStatusFilter('All');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-950 font-black text-[11px] hover:bg-amber-100 cursor-pointer"
+                    >
+                      View Closed ({selectedDateScheduleHighlights.closedTodayNames.length})
+                    </button>
+                  )}
+                  {selectedDateScheduleHighlights.startingTomorrowNames.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDate(selectedDateScheduleHighlights.tmrwIso);
+                        setShowClosedPlans(false);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-[#183B2B] text-white font-black text-[11px] hover:bg-[#10291E] cursor-pointer"
+                    >
+                      Open {formatDisplayDate(parseDateFlexible(selectedDateScheduleHighlights.tmrwIso))} Dispatches →
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* ========================================================================= */}
             {/* 3. LOGS LIST (DESKTOP TABLE + MOBILE TOUCH CARDS)                         */}
             {/* ========================================================================= */}
@@ -3175,7 +3249,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       acc.set(key, list);
                       return acc;
                     }, new Map<string, DeliveryLogItem[]>())
-                  ).map(([planKey, custLogs]) => {
+                  )
+                    .sort(([keyA], [keyB]) => {
+                      if (!showClosedPlans) return 0;
+                      const detA = customerDetailsMap.get(keyA);
+                      const detB = customerDetailsMap.get(keyB);
+                      const matchA = detA?.startDate && parseDateFlexible(detA.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString() ? 1 : 0;
+                      const matchB = detB?.startDate && parseDateFlexible(detB.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString() ? 1 : 0;
+                      return matchB - matchA;
+                    })
+                    .map(([planKey, custLogs]) => {
                     const primary = custLogs[0];
                     const mealOrder: Record<string, number> = { Breakfast: 0, Lunch: 1, Dinner: 2 };
                     const sortedMeals = [...custLogs].sort(

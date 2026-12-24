@@ -20,9 +20,10 @@ export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
     const includeDeleted = url.searchParams.get('includeDeleted') === 'true' && isAdminAuthorized(request);
+    const forceFresh = url.searchParams.get('fresh') === '1' || isAdminAuthorized(request);
 
     const [{ source, customers, allSubmissions }, deletedStore] = await Promise.all([
-      fetchCustomersFromSource(),
+      fetchCustomersFromSource({ forceFresh }),
       getDeletedCustomersStore(),
     ]);
 

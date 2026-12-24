@@ -676,7 +676,7 @@ declare global {
     | undefined;
 }
 
-const DEFAULT_CUSTOMERS_CACHE_MS = 20000;
+const DEFAULT_CUSTOMERS_CACHE_MS = 5000;
 
 export function invalidateCustomersCache(): void {
   globalThis.__stuvvyCustomersCache = undefined;

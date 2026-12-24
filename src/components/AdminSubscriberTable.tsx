@@ -69,7 +69,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'paid' | 'pending'>('all');
   const [execFilter, setExecFilter] = useState<'all' | 'assigned' | 'unassigned'>('all');
   const [statusFilter, setStatusFilter] = useState<
-    'all' | 'active' | 'pending_payment' | 'paused' | 'expired' | 'cancelled' | 'over_limit'
+    'all' | 'active' | 'upcoming' | 'closed' | 'pending_payment' | 'paused' | 'expired' | 'cancelled' | 'over_limit'
   >('all');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
@@ -114,7 +114,10 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       const nowMid = new Date();
       nowMid.setHours(0, 0, 0, 0);
       const isCancelled = Boolean(item.isCancelled);
+      const rawPlanStatus = String(item.currentPlan?.status || '').toLowerCase();
       const isExpired = !isCancelled && extEndObj.getTime() < nowMid.getTime();
+      const isClosedPlan = !isCancelled && (rawPlanStatus === 'closed' || isExpired);
+      const isUpcomingPlan = !isCancelled && !isClosedPlan && rawPlanStatus === 'upcoming';
       const payState = derivePaymentStateFromRaw(
         item.currentPlan?.paymentStatus,
         item.currentPlan?.paymentAmount,
@@ -139,6 +142,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
         endDisplay: formatDisplayDate(extEndObj),
         isCancelled,
         isExpired,
+        isClosedPlan,
+        isUpcomingPlan,
         isPaid,
         isPendingPayment,
         transitionType: (item.transitionType || (item.isUpgraded ? 'Upgrade' : 'New')) as PlanTransitionType,
@@ -194,10 +199,12 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       if (execFilter === 'assigned' && !row.assignedExec) return false;
       if (execFilter === 'unassigned' && row.assignedExec) return false;
 
-      if (statusFilter === 'active' && (row.isCancelled || row.isExpired || row.isPendingPayment)) return false;
+      if (statusFilter === 'active' && (row.isCancelled || row.isClosedPlan || row.isPendingPayment || row.isUpcomingPlan)) return false;
+      if (statusFilter === 'upcoming' && !row.isUpcomingPlan) return false;
+      if (statusFilter === 'closed' && !row.isClosedPlan) return false;
       if (statusFilter === 'pending_payment' && !row.isPendingPayment) return false;
       if (statusFilter === 'paused' && row.pauseDaysUsed === 0) return false;
-      if (statusFilter === 'expired' && !row.isExpired) return false;
+      if (statusFilter === 'expired' && !row.isClosedPlan) return false;
       if (statusFilter === 'cancelled' && !row.isCancelled) return false;
       if (statusFilter === 'over_limit' && !row.needsLimitReview) return false;
 
@@ -372,11 +379,12 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Statuses</option>
-              <option value="active">Active (Paid)</option>
+              <option value="active">Active (Running)</option>
+              <option value="upcoming">Upcoming (Future Start)</option>
+              <option value="closed">Closed / Completed</option>
               <option value="pending_payment">Pending Payment</option>
               <option value="paused">Has Pauses</option>
               <option value="over_limit">Flagged (&gt;5 Pauses)</option>
-              <option value="expired">Expired</option>
               <option value="cancelled">Cancelled</option>
             </select>
 
@@ -462,9 +470,13 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                   key={`mob-${row.rowKey}`}
                   className={`p-3.5 space-y-2.5 text-left ${
                     row.isCancelled
-                      ? 'bg-[#FEF2F2]/60'
+                      ? 'bg-[#FEF2F2]/60 border-l-4 border-l-red-500'
+                      : row.isClosedPlan
+                      ? 'bg-slate-100/90 border-l-4 border-l-slate-500'
+                      : row.isUpcomingPlan
+                      ? 'bg-sky-50/50 border-l-4 border-l-sky-500'
                       : row.needsLimitReview
-                      ? 'bg-[#FFFBEB]/60'
+                      ? 'bg-[#FFFBEB]/60 border-l-4 border-l-amber-500'
                       : 'bg-white'
                   }`}
                 >
@@ -481,6 +493,16 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         {row.isCancelled && (
                           <span className="px-2 py-0.5 rounded-full bg-[#C62828] text-white text-[9px] font-extrabold uppercase">
                             Cancelled
+                          </span>
+                        )}
+                        {row.isClosedPlan && (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-700 text-white text-[9px] font-extrabold uppercase">
+                            Closed Plan
+                          </span>
+                        )}
+                        {row.isUpcomingPlan && (
+                          <span className="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[9px] font-extrabold uppercase">
+                            Starts {row.startDisplay}
                           </span>
                         )}
                         {row.needsLimitReview && (
@@ -696,9 +718,13 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                       <tr
                         className={`min-h-[56px] transition-colors ${
                           row.isCancelled
-                            ? 'bg-[#FEF2F2]/60'
+                            ? 'bg-[#FEF2F2]/60 border-l-4 border-l-red-500'
+                            : row.isClosedPlan
+                            ? 'bg-slate-100/85 hover:bg-slate-200/70 border-l-4 border-l-slate-500'
+                            : row.isUpcomingPlan
+                            ? 'bg-sky-50/45 hover:bg-sky-50/80 border-l-4 border-l-sky-500'
                             : row.needsLimitReview
-                            ? 'bg-[#FFFBEB]/60'
+                            ? 'bg-[#FFFBEB]/60 border-l-4 border-l-amber-500'
                             : 'hover:bg-[#F7F5F0]/60'
                         }`}
                       >
@@ -716,6 +742,16 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               {row.isCancelled && (
                                 <span className="px-2 py-0.5 rounded-full bg-[#C62828] text-white text-[9px] font-extrabold uppercase">
                                   Cancelled
+                                </span>
+                              )}
+                              {row.isClosedPlan && (
+                                <span className="px-2 py-0.5 rounded-full bg-slate-700 text-white text-[9px] font-extrabold uppercase">
+                                  Closed Plan
+                                </span>
+                              )}
+                              {row.isUpcomingPlan && (
+                                <span className="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[9px] font-extrabold uppercase">
+                                  Starts {row.startDisplay}
                                 </span>
                               )}
                               {row.needsLimitReview && (
@@ -795,6 +831,16 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                 ? ` Rs. ${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
                                 : ''}
                             </span>
+                            {Array.isArray(row.raw.previousPlans) && row.raw.previousPlans.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenDetails(row.raw)}
+                                className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 whitespace-nowrap cursor-pointer"
+                                title="Click to view all past plans & payments"
+                              >
+                                +{row.raw.previousPlans.length} Past/Closed ({row.raw.previousPlans[row.raw.previousPlans.length - 1]?.paymentAmount ? `₹${String(row.raw.previousPlans[row.raw.previousPlans.length - 1].paymentAmount).replace(/[^\d]/g, '')}` : 'View'})
+                              </button>
+                            )}
                           </div>
                         </td>
 
@@ -810,9 +856,15 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                   +{row.fullPausedDays}d ext
                                 </span>
                               )}
-                              {row.isExpired && (
-                                <span className="text-[10px] font-bold text-[#525B55]">Expired</span>
-                              )}
+                              {row.isClosedPlan ? (
+                                <span className="px-2 py-0.5 rounded-full bg-slate-200 border border-slate-300 text-[10px] font-extrabold text-slate-800">
+                                  Closed Plan
+                                </span>
+                              ) : row.isUpcomingPlan ? (
+                                <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-[10px] font-extrabold text-sky-900">
+                                  Upcoming
+                                </span>
+                              ) : null}
                             </div>
                           </div>
                         </td>

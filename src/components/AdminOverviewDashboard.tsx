@@ -225,10 +225,19 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
   // Normalize payment & submission entries for Period Charts & Payment Calendar
   // Guarantee: subscriptionFee + insulatedBoxFee === amount for every paid record!
+  // Excludes synthetic Active (Transferred) rows so a transfer never double-counts the same payment.
   const normalizedPayments = useMemo(() => {
     const sourceList =
       rawSubmissions.length > 0
-        ? rawSubmissions.map((s) => ({
+        ? rawSubmissions
+            .filter(
+              (s) =>
+                !(
+                  (s as any).transferredFromName &&
+                  String(s.orderStatus || '').toLowerCase().includes('active (transferred)')
+                )
+            )
+            .map((s) => ({
             name: s.name || 'Customer',
             mobile: (s.mobileNo || '').replace(/\D/g, '').slice(-10),
             plan: s.plan || 'Monthly',
@@ -2006,7 +2015,17 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 ({paymentCalendarData.payingCount} receipts • avg ₹{paymentCalendarData.avgReceipt.toLocaleString('en-IN')})
               </p>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setCalendarMonth({ year: anchorDate.getFullYear(), month: anchorDate.getMonth() });
+                  setSelectedPaymentDay(toIsoDate(anchorDate));
+                }}
+                className="px-2.5 py-1 rounded-lg bg-[#EAF7EE] hover:bg-[#D5EEDF] text-[#134E26] border border-[#C9E7D2] text-[10px] font-black cursor-pointer"
+              >
+                Today ({formatDisplayDate(anchorDate).slice(0, 6)})
+              </button>
               <button
                 type="button"
                 aria-label="Previous payment calendar month"
@@ -2083,7 +2102,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           {effectiveSelectedDay && (
-            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2 max-h-40 overflow-y-auto">
+            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2 max-h-64 overflow-y-auto">
               <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
                 <span>Receipts • {formatDisplayDate(parseDateFlexible(effectiveSelectedDay))}</span>
                 <span>{selectedDayDetails.length} payment(s)</span>
