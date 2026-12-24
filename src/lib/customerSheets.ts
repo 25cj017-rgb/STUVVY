@@ -577,6 +577,22 @@ async function applyRegistrationOverridesOverlay(
   const updated = [...rows];
   const matchedOverrideIds = new Set<string>();
 
+  // Identify customers who already have an active PAID + On Going row in the Google Sheet
+  // so stale pending/inactive overrides never downgrade their sheet rows or closed history.
+  const activePaidSheetKeys = new Set<string>();
+  for (const r of updated) {
+    const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
+    const sheetPay = derivePaymentStateFromRaw(r.paymentStatus, r.paymentAmount, r.orderStatus);
+    const sheetOrderLow = (r.orderStatus || '').trim().toLowerCase();
+    if (
+      cleanMob &&
+      sheetPay === 'payment_verified' &&
+      (sheetOrderLow.includes('on going') || sheetOrderLow.includes('ongoing') || sheetOrderLow.includes('active'))
+    ) {
+      activePaidSheetKeys.add(makeCustomerKey(r.name, cleanMob));
+    }
+  }
+
   for (let i = 0; i < updated.length; i++) {
     const r = updated[i];
     const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
@@ -588,15 +604,23 @@ async function applyRegistrationOverridesOverlay(
     if (match) {
       const sheetPayState = derivePaymentStateFromRaw(r.paymentStatus, r.paymentAmount, r.orderStatus);
       const sheetOrderLow = (r.orderStatus || '').trim().toLowerCase();
-      const sheetIsAlreadyVerifiedActive =
+      const sheetIsAlreadyVerifiedOrClosed =
         sheetPayState === 'payment_verified' &&
-        (sheetOrderLow.includes('on going') || sheetOrderLow.includes('ongoing') || sheetOrderLow.includes('active'));
+        (sheetOrderLow.includes('on going') ||
+          sheetOrderLow.includes('ongoing') ||
+          sheetOrderLow.includes('active') ||
+          sheetOrderLow.includes('closed'));
+      const custAlreadyActivePaidInSheet =
+        activePaidSheetKeys.has(makeCustomerKey(r.name, cleanMob)) ||
+        Array.from(activePaidSheetKeys).some(
+          (k) => k.endsWith(`_${cleanMob}`) && areCustomerNamesMatching(k.split('_')[0], r.name)
+        );
       const overrideIsStalePending =
         match.paymentState !== 'payment_verified' &&
         match.subscriptionState !== 'rejected' &&
         match.subscriptionState !== 'cancelled';
 
-      if (sheetIsAlreadyVerifiedActive && overrideIsStalePending) {
+      if ((sheetIsAlreadyVerifiedOrClosed || custAlreadyActivePaidInSheet) && overrideIsStalePending) {
         matchedOverrideIds.add(match.id);
         continue;
       }
