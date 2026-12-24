@@ -9,39 +9,44 @@ import {
   getFestivalByMonthDayOrDate,
 } from '@/data/dailyTamilWisdom';
 
-const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v2';
+const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v3';
 
-const JumpingLetters: React.FC<{
-  text: string;
-  className?: string;
-  alternateGold?: boolean;
-}> = ({ text, className = '', alternateGold = false }) => (
-  <span className={className} aria-label={text}>
-    {Array.from(text).map((ch, idx) =>
-      ch === ' ' ? (
-        <span key={idx} className="inline-block w-[0.3em]">
-          &nbsp;
-        </span>
-      ) : (
-        <span
-          key={idx}
-          style={{ ['--letter-delay' as any]: `${idx * 65}ms` }}
-          className={`fest-letter-jump ${
-            alternateGold
-              ? idx % 3 === 0
-                ? 'text-[#F8C25C]'
-                : idx % 3 === 1
-                ? 'text-white'
-                : 'text-[#6FD18E]'
-              : ''
-          }`}
-        >
-          {ch}
-        </span>
-      )
-    )}
-  </span>
-);
+const STUVVY_SCATTER_OFFSETS: Array<{ sx: string; sy: string; sr: string; delay: string; color: string }> = [
+  { sx: '-115px', sy: '-78px', sr: '-28deg', delay: '60ms', color: 'text-[#F8C25C]' },
+  { sx: '-58px', sy: '86px', sr: '22deg', delay: '160ms', color: 'text-white' },
+  { sx: '-18px', sy: '-95px', sr: '-16deg', delay: '260ms', color: 'text-[#6FD18E]' },
+  { sx: '28px', sy: '92px', sr: '24deg', delay: '360ms', color: 'text-[#F8C25C]' },
+  { sx: '76px', sy: '-84px', sr: '-22deg', delay: '460ms', color: 'text-white' },
+  { sx: '122px', sy: '68px', sr: '30deg', delay: '560ms', color: 'text-[#E53935]' },
+];
+
+const AssemblingStuvvyWordmark: React.FC = () => {
+  const letters = ['S', 'T', 'U', 'V', 'V', 'Y'];
+  return (
+    <div
+      className="py-1 flex items-center justify-center gap-0.5 sm:gap-1 font-heading font-extrabold text-3xl sm:text-4xl tracking-[0.14em]"
+      aria-label="STUVVY"
+    >
+      {letters.map((ch, idx) => {
+        const cfg = STUVVY_SCATTER_OFFSETS[idx];
+        return (
+          <span
+            key={idx}
+            style={{
+              ['--sx' as any]: cfg.sx,
+              ['--sy' as any]: cfg.sy,
+              ['--sr' as any]: cfg.sr,
+              ['--letter-delay' as any]: cfg.delay,
+            }}
+            className={`fest-letter-gather drop-shadow-[0_2px_10px_rgba(248,194,92,0.35)] ${cfg.color}`}
+          >
+            {ch}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
 
 const PongalCowAndPotArtwork: React.FC = () => (
   <svg viewBox="0 0 360 155" className="w-full max-w-[330px] h-auto mx-auto" fill="none" aria-hidden="true">
@@ -311,40 +316,40 @@ export const FestivalCelebrationModal: React.FC = () => {
 
         <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
 
-        {/* Greeting Copy with Jumping/Moving Welcome Letters (Logo stays still) */}
-        <div className="p-6 space-y-3">
+        {/* Greeting Copy: Single STUVVY letters fly together into one place, then show wishes */}
+        <div className="p-6 space-y-3 overflow-hidden">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C69A45] text-[#183B2B] text-[10px] font-black uppercase tracking-wider">
             <Sparkles className="w-3 h-3" />
             <span>{activeFestival.badge} • {formattedDate}</span>
           </div>
 
-          <div className="text-lg sm:text-xl font-extrabold font-heading tracking-wide pt-1">
-            <JumpingLetters text="Welcome to STUVVY!" alternateGold />
+          <AssemblingStuvvyWordmark />
+
+          <div className="fest-wishes-reveal space-y-2.5">
+            <div className="text-lg sm:text-xl font-extrabold font-heading text-[#F8C25C] tracking-tight">
+              {activeFestival.titleEn}
+            </div>
+
+            <h2 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
+              {activeFestival.titleTa}
+            </h2>
+
+            <p className="text-xs sm:text-sm text-[#EFE8D8] leading-relaxed font-medium">
+              {activeFestival.wishTa}
+            </p>
+            <p className="text-[11px] text-[#DCEEE1]/85 leading-relaxed">
+              {activeFestival.wishEn}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
+            >
+              <span>Celebrate &amp; Continue to Stuvvy</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-
-          <div className="text-base sm:text-lg font-extrabold font-heading text-[#F8C25C]">
-            <JumpingLetters text={activeFestival.titleEn} />
-          </div>
-
-          <h2 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
-            {activeFestival.titleTa}
-          </h2>
-
-          <p className="text-xs sm:text-sm text-[#EFE8D8] leading-relaxed font-medium">
-            {activeFestival.wishTa}
-          </p>
-          <p className="text-[11px] text-[#DCEEE1]/80 leading-relaxed">
-            {activeFestival.wishEn}
-          </p>
-
-          <button
-            type="button"
-            onClick={handleClose}
-            className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
-          >
-            <span>Celebrate &amp; Continue to Stuvvy</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
         </div>
       </div>
     </div>
