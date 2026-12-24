@@ -273,6 +273,89 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation-delay: var(--delay, 0s);
 }
 
+@keyframes festLetterJump {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-9px) scale(1.12);
+  }
+  50% {
+    transform: translateY(2px) scale(0.97);
+  }
+  75% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+@keyframes festSnowFall {
+  0% {
+    transform: translateY(-10vh) translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(48vh) translateX(18px);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(105vh) translateX(-12px);
+    opacity: 0;
+  }
+}
+
+@keyframes festPopperShootLeft {
+  0% {
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(160px, -190px) scale(1.1) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes festPopperShootRight {
+  0% {
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-160px, -190px) scale(1.1) rotate(-320deg);
+    opacity: 0;
+  }
+}
+
+.fest-letter-jump {
+  display: inline-block;
+  animation: festLetterJump 1.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  animation-delay: var(--letter-delay, 0ms);
+  will-change: transform;
+}
+
+.fest-snow-drop {
+  animation: festSnowFall var(--dur, 6s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.fest-popper-left {
+  animation: festPopperShootLeft var(--dur, 2.8s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.fest-popper-right {
+  animation: festPopperShootRight var(--dur, 2.8s) ease-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
 @media print {
   body {
     background: #ffffff !important;

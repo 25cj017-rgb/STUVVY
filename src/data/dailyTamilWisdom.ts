@@ -306,6 +306,14 @@ const RECURRING_MONTH_DAY_FESTIVALS: Record<string, FestivalWish> = {
     badge: 'Indian Festival',
     theme: 'newyear',
   },
+  '12-24': {
+    titleEn: 'Merry Christmas!',
+    titleTa: 'இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',
+    wishEn: 'Christmas cheer is here! Wishing peace, joy, good health & warm home-style feasts from Stuvvy.',
+    wishTa: 'அன்பும் அமைதியும் ஆரோக்கியமும் பெருகும் இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',
+    badge: 'Global Celebration',
+    theme: 'christmas',
+  },
   '12-25': {
     titleEn: 'Merry Christmas!',
     titleTa: 'இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!',

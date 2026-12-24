@@ -9,7 +9,39 @@ import {
   getFestivalByMonthDayOrDate,
 } from '@/data/dailyTamilWisdom';
 
-const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed';
+const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v2';
+
+const JumpingLetters: React.FC<{
+  text: string;
+  className?: string;
+  alternateGold?: boolean;
+}> = ({ text, className = '', alternateGold = false }) => (
+  <span className={className} aria-label={text}>
+    {Array.from(text).map((ch, idx) =>
+      ch === ' ' ? (
+        <span key={idx} className="inline-block w-[0.3em]">
+          &nbsp;
+        </span>
+      ) : (
+        <span
+          key={idx}
+          style={{ ['--letter-delay' as any]: `${idx * 65}ms` }}
+          className={`fest-letter-jump ${
+            alternateGold
+              ? idx % 3 === 0
+                ? 'text-[#F8C25C]'
+                : idx % 3 === 1
+                ? 'text-white'
+                : 'text-[#6FD18E]'
+              : ''
+          }`}
+        >
+          {ch}
+        </span>
+      )
+    )}
+  </span>
+);
 
 const PongalCowAndPotArtwork: React.FC = () => (
   <svg viewBox="0 0 360 155" className="w-full max-w-[330px] h-auto mx-auto" fill="none" aria-hidden="true">
@@ -208,6 +240,44 @@ export const FestivalCelebrationModal: React.FC = () => {
               }}
               className="fest-fall-confetti absolute -top-6 w-3 h-3 rounded-sm shadow-xs"
             />
+
+            {/* Drifting Festive Snowflakes & Star Sparkles */}
+            <div
+              style={{
+                left: `${(idx * 13 + 3) % 96}%`,
+                ['--dur' as any]: `${5.2 + (idx % 4) * 0.9}s`,
+                ['--delay' as any]: `${(idx % 5) * 0.4}s`,
+              }}
+              className="fest-snow-drop absolute -top-6 text-[#FAF6EB] text-sm sm:text-base drop-shadow"
+            >
+              {theme === 'christmas' ? (idx % 2 === 0 ? '❄' : '✨') : '✨'}
+            </div>
+          </React.Fragment>
+        ))}
+
+        {/* Bottom-Left & Bottom-Right Party Popper Confetti Bursts */}
+        {[0, 1, 2, 3, 4, 5].map((b) => (
+          <React.Fragment key={`burst-${b}`}>
+            <span
+              style={{
+                left: `${12 + b * 14}px`,
+                bottom: `${18 + (b % 3) * 14}px`,
+                ['--dur' as any]: `${2.5 + (b % 3) * 0.45}s`,
+                ['--delay' as any]: `${b * 0.22}s`,
+                backgroundColor: ['#E53935', '#F8C25C', '#4CAF6E', '#FFFFFF', '#EA7317', '#F8C25C'][b],
+              }}
+              className="fest-popper-left absolute w-3 h-3 rounded-full shadow-sm"
+            />
+            <span
+              style={{
+                right: `${12 + b * 14}px`,
+                bottom: `${18 + (b % 3) * 14}px`,
+                ['--dur' as any]: `${2.5 + (b % 3) * 0.45}s`,
+                ['--delay' as any]: `${b * 0.22}s`,
+                backgroundColor: ['#F8C25C', '#E53935', '#FFFFFF', '#4CAF6E', '#EA7317', '#E53935'][b],
+              }}
+              className="fest-popper-right absolute w-3 h-3 rounded-full shadow-sm"
+            />
           </React.Fragment>
         ))}
       </div>
@@ -241,19 +311,24 @@ export const FestivalCelebrationModal: React.FC = () => {
 
         <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
 
-        {/* Greeting Copy */}
+        {/* Greeting Copy with Jumping/Moving Welcome Letters (Logo stays still) */}
         <div className="p-6 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C69A45] text-[#183B2B] text-[10px] font-black uppercase tracking-wider">
             <Sparkles className="w-3 h-3" />
             <span>{activeFestival.badge} • {formattedDate}</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-white leading-snug">
+          <div className="text-lg sm:text-xl font-extrabold font-heading tracking-wide pt-1">
+            <JumpingLetters text="Welcome to STUVVY!" alternateGold />
+          </div>
+
+          <div className="text-base sm:text-lg font-extrabold font-heading text-[#F8C25C]">
+            <JumpingLetters text={activeFestival.titleEn} />
+          </div>
+
+          <h2 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
             {activeFestival.titleTa}
           </h2>
-          <div className="text-sm font-black text-[#F8C25C]">
-            {activeFestival.titleEn}
-          </div>
 
           <p className="text-xs sm:text-sm text-[#EFE8D8] leading-relaxed font-medium">
             {activeFestival.wishTa}
