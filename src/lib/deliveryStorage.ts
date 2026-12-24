@@ -207,14 +207,36 @@ export function upsertDeliveryLogRecord(
   const filtered = logs.filter((l) => {
     if (l.id === record.id) return false;
     const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const samePlanKey = !record.planKey || !l.planKey || record.planKey === l.planKey;
     const sameCustMeal =
       l.date === record.date &&
       lMob === normMob &&
       l.mealSession === record.mealSession &&
+      samePlanKey &&
       areCustomerNamesMatching(l.customerName, record.customerName);
     return !sameCustMeal;
   });
   return [record, ...filtered];
+}
+
+export function deduplicateDeliveryLogs(logs: DeliveryLogItem[]): DeliveryLogItem[] {
+  const sorted = sortLogsByLatest(logs);
+  const kept: DeliveryLogItem[] = [];
+  for (const item of sorted) {
+    const normMob = (item.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const duplicate = kept.some((k) => {
+      if (k.id === item.id) return true;
+      if (k.date !== item.date || k.mealSession !== item.mealSession) return false;
+      const kMob = (k.customerMobile || '').replace(/\D/g, '').slice(-10);
+      if (!normMob || kMob !== normMob) return false;
+      const samePlanKey = !item.planKey || !k.planKey || item.planKey === k.planKey;
+      return samePlanKey && areCustomerNamesMatching(k.customerName, item.customerName);
+    });
+    if (!duplicate) {
+      kept.push(item);
+    }
+  }
+  return kept;
 }
 
 // Fetch logs from GitHub Gist Cloud Store (handles >1 MB truncated Gist responses via raw_url)
@@ -229,31 +251,40 @@ export async function fetchLogsFromCloud(forceFresh = false): Promise<DeliveryLo
   return Array.isArray(parsed) ? parsed : null;
 }
 
-// Save logs to GitHub Gist Cloud Store (serialized via enqueueGistWrite to avoid concurrent PATCH collisions)
+// Save logs to GitHub Gist Cloud Store (serialized via enqueueGistWrite with retry for transient collisions)
 export async function saveLogsToCloud(logs: DeliveryLogItem[]): Promise<boolean> {
   if (!GIST_ID || !GITHUB_TOKEN) return false;
+  const payloadBody = JSON.stringify({
+    files: {
+      'stuvvy_delivery_logs.json': {
+        content: JSON.stringify(logs),
+      },
+    },
+  });
   return enqueueGistWrite(GIST_ID, async () => {
-    try {
-      const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-        method: 'PATCH',
-        headers: {
-          'User-Agent': 'Stuvvy-App',
-          Authorization: `token ${GITHUB_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          files: {
-            'stuvvy_delivery_logs.json': {
-              content: JSON.stringify(logs),
-            },
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+          method: 'PATCH',
+          headers: {
+            'User-Agent': 'Stuvvy-App',
+            Authorization: `token ${GITHUB_TOKEN}`,
+            Accept: 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json',
           },
-        }),
-      });
-      return res.ok;
-    } catch (err) {
-      console.warn('Notice: Could not save delivery logs to GitHub Gist:', err);
-      return false;
+          body: payloadBody,
+        });
+        if (res.ok) return true;
+        const retryable = [409, 429, 500, 502, 503, 504].includes(res.status);
+        console.warn(`Delivery logs Gist PATCH failed status=${res.status} attempt=${attempt + 1}`);
+        if (!retryable || attempt === 1) return false;
+      } catch (err) {
+        console.warn(`Notice: Could not save delivery logs to GitHub Gist attempt=${attempt + 1}:`, err);
+        if (attempt === 1) return false;
+      }
+      await new Promise((r) => setTimeout(r, 250));
     }
+    return false;
   });
 }
 
@@ -314,12 +345,28 @@ export async function getSavedLogs(options?: { forceFresh?: boolean }): Promise<
   return defaultLogs;
 }
 
-// Save logs across all storage layers
+// Save logs across all storage layers. Fails loudly if configured remote persistence fails.
 export async function saveLogs(logs: DeliveryLogItem[]): Promise<boolean> {
-  const sorted = sortLogsByLatest(logs);
+  const sorted = deduplicateDeliveryLogs(logs);
+  const previousSnapshot = globalThis.__stuvvyDeliveryLogs;
+  invalidateGistCache(GIST_ID);
+
+  const remoteUpstashConfigured = Boolean(UPSTASH_URL && UPSTASH_TOKEN);
+  const remoteGistConfigured = Boolean(GIST_ID && GITHUB_TOKEN);
+  const remoteConfigured = remoteUpstashConfigured || remoteGistConfigured;
+
+  const [upstashOk, cloudOk] = await Promise.all([
+    saveLogsToUpstash(sorted).catch(() => false),
+    saveLogsToCloud(sorted).catch(() => false),
+  ]);
+
+  if (remoteConfigured && !upstashOk && !cloudOk) {
+    globalThis.__stuvvyDeliveryLogs = previousSnapshot;
+    throw new Error('Could not save delivery update to cloud database. Please retry.');
+  }
+
   globalThis.__stuvvyDeliveryLogs = sorted;
   globalThis.__stuvvyDeliveryLastWriteAt = Date.now();
-  invalidateGistCache(GIST_ID);
 
   try {
     fs.writeFileSync(TMP_LOGS_PATH, JSON.stringify(sorted), 'utf-8');
@@ -332,21 +379,12 @@ export async function saveLogs(logs: DeliveryLogItem[]): Promise<boolean> {
   } catch {}
 
   syncExcelCsv(sorted);
-
-  // Sync to Upstash Redis & GitHub Gist so Executive & Customer devices immediately reflect Admin updates
-  await Promise.all([
-    saveLogsToUpstash(sorted).catch(() => false),
-    saveLogsToCloud(sorted).catch(() => false),
-  ]);
-
-  globalThis.__stuvvyDeliveryLastWriteAt = Date.now();
   return true;
 }
 
 /**
- * Serializes delivery log read-modify-write mutations inside an async mutex queue so rapid
- * concurrent clicks never read stale snapshots and overwrite each other. Reuses the warm
- * in-memory log array when a write just finished within the last 1,500ms on the same instance.
+ * Serializes delivery log read-modify-write mutations inside an async mutex queue.
+ * Always reads fresh cloud state so concurrent mobile & laptop devices never overwrite each other.
  */
 export function mutateDeliveryLogs<T>(
   mutator: (currentLogs: DeliveryLogItem[]) => Promise<{ nextLogs: DeliveryLogItem[]; result: T }> | { nextLogs: DeliveryLogItem[]; result: T },
@@ -356,17 +394,10 @@ export function mutateDeliveryLogs<T>(
   const next = prev
     .catch(() => undefined)
     .then(async () => {
-      const recentlyWritten =
-        typeof globalThis.__stuvvyDeliveryLastWriteAt === 'number' &&
-        Date.now() - globalThis.__stuvvyDeliveryLastWriteAt < 1500 &&
-        Array.isArray(globalThis.__stuvvyDeliveryLogs) &&
-        globalThis.__stuvvyDeliveryLogs.length > 0;
-
-      const baseLogs = recentlyWritten
-        ? [...globalThis.__stuvvyDeliveryLogs!]
-        : options?.initialLogs && options.initialLogs.length > 0
-        ? options.initialLogs
-        : await getSavedLogs({ forceFresh: true });
+      const baseLogs =
+        options?.initialLogs && options.initialLogs.length > 0
+          ? options.initialLogs
+          : await getSavedLogs({ forceFresh: true });
 
       const { nextLogs, result } = await mutator(baseLogs);
       await saveLogs(nextLogs);

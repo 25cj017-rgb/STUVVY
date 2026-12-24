@@ -335,6 +335,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   });
   const [attendance, setAttendance] = useState<any | null>(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [toastIsError, setToastIsError] = useState(false);
 
   // Delivery remark / failure modals
   const [notDeliveredCard, setNotDeliveredCard] = useState<ExecutiveDeliveryCardItem | null>(null);
@@ -346,6 +347,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [bulkTime24, setBulkTime24] = useState<string>('13:15');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const execWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const activeWriteCountRef = useRef<number>(0);
 
   // Batch multi-select & filters
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -389,12 +391,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     currentMealRef.current = currentMealContext;
   }, [currentMealContext]);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, isError = false) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3400);
+    setToastIsError(isError);
+    setTimeout(() => {
+      setToastMsg('');
+      setToastIsError(false);
+    }, isError ? 4200 : 3200);
   };
 
   const fetchDashboard = async (silent = false) => {
+    if (silent && activeWriteCountRef.current > 0) return;
     try {
       const res = await fetch(`/api/executive/dashboard?date=${selectedDate}&t=${Date.now()}`, {
         cache: 'no-store',
@@ -405,6 +412,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       }
       const data = await res.json();
       if (data.success) {
+        if (silent && activeWriteCountRef.current > 0) return;
         setDeliveries(data.deliveries || []);
         setAssignedCustomers(data.assignedCustomers || []);
         setHistoryLogs(data.historyLogs || []);
@@ -877,6 +885,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       )
     );
 
+    activeWriteCountRef.current += 1;
     execWriteQueueRef.current = execWriteQueueRef.current
       .catch(() => undefined)
       .then(async () => {
@@ -901,13 +910,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             onSessionExpired?.();
             return;
           }
-          const data = await res.json();
-          if (data.success && data.log) {
+          const data = await res.json().catch(() => null);
+          if (res.ok && data?.success && data.log) {
             setDeliveries((prev) =>
               prev.map((d) =>
-                d.id === card.id
+                d.id === card.id || d.id === data.log.id || (data.clientCardId && d.id === data.clientCardId)
                   ? {
                       ...d,
+                      id: data.log.id || d.id,
                       status: data.log.status,
                       deliveredAt: data.log.deliveredAt,
                       updatedAt: data.log.updatedAt,
@@ -919,13 +929,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           } else {
             // Rollback optimistic change on rejection
             setDeliveries((prev) => prev.map((d) => (d.id === card.id ? prevSnapshot : d)));
-            showToast(data?.error || 'Could not update delivery');
+            showToast(data?.error || `Could not save delivery update (HTTP ${res.status}). Reverted.`, true);
           }
         } catch (err: any) {
           setDeliveries((prev) => prev.map((d) => (d.id === card.id ? prevSnapshot : d)));
-          showToast(err.message || 'Network error');
+          showToast(err?.message || 'Network error saving delivery update. Reverted.', true);
         } finally {
           setUpdatingId(null);
+          activeWriteCountRef.current = Math.max(0, activeWriteCountRef.current - 1);
         }
       });
 
@@ -974,8 +985,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       bySession.set(t.mealSession, arr);
     }
 
+    const prevSnapshots = new Map<string, ExecutiveDeliveryCardItem>();
+    for (const t of targets) prevSnapshots.set(t.id, t);
+    activeWriteCountRef.current += 1;
+
     try {
       setBulkUpdating(true);
+      let updatedTotal = 0;
       for (const [mealSession, items] of bySession.entries()) {
         const res = await fetch('/api/executive/dashboard', {
           method: 'POST',
@@ -994,25 +1010,50 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           return;
         }
         const data = await res.json().catch(() => null);
-        if (data?.success && Array.isArray(data.logs)) {
+        if (!res.ok || !data?.success) {
+          const failedIds = new Set(items.map((t) => t.id));
+          setDeliveries((prev) =>
+            prev.map((d) => (failedIds.has(d.id) ? prevSnapshots.get(d.id) || d : d))
+          );
+          showToast(data?.error || `Failed to save ${mealSession} batch update. Reverted.`, true);
+          continue;
+        }
+        if (Array.isArray(data.logs)) {
+          updatedTotal += data.logs.length;
           const savedById = new Map<string, any>();
           for (const l of data.logs) savedById.set(l.id, l);
           setDeliveries((prev) =>
             prev.map((d) => {
-              const saved = savedById.get(d.id);
+              const saved =
+                savedById.get(d.id) ||
+                data.logs.find(
+                  (l: any) =>
+                    l.mealSession === d.mealSession &&
+                    (l.customerMobile || '').replace(/\D/g, '').slice(-10) ===
+                      (d.customerMobile || '').replace(/\D/g, '').slice(-10)
+                );
               return saved
-                ? { ...d, status: saved.status, deliveredAt: saved.deliveredAt, updatedAt: saved.updatedAt }
+                ? {
+                    ...d,
+                    id: saved.id || d.id,
+                    status: saved.status,
+                    deliveredAt: saved.deliveredAt,
+                    updatedAt: saved.updatedAt,
+                  }
                 : d;
             })
           );
         }
       }
-      showToast(`Updated ${targets.length} selected deliver${targets.length === 1 ? 'y' : 'ies'}!`);
+      if (updatedTotal > 0) {
+        showToast(`Updated ${updatedTotal} selected deliver${updatedTotal === 1 ? 'y' : 'ies'}!`);
+      }
     } catch (err: any) {
-      showToast(err.message || 'Could not apply batch update');
-      await fetchDashboard(true);
+      setDeliveries((prev) => prev.map((d) => prevSnapshots.get(d.id) || d));
+      showToast(err?.message || 'Could not apply batch update. Reverted.', true);
     } finally {
       setBulkUpdating(false);
+      activeWriteCountRef.current = Math.max(0, activeWriteCountRef.current - 1);
     }
   };
 
@@ -1324,8 +1365,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   return (
     <div className="select-none font-sans">
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 bg-[#134E26] text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border border-emerald-500">
-          <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+        <div
+          className={`fixed top-5 right-5 z-50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border max-w-sm ${
+            toastIsError
+              ? 'bg-red-700 border-red-400'
+              : 'bg-[#134E26] border-emerald-500'
+          }`}
+        >
+          {toastIsError ? (
+            <AlertTriangle className="w-4 h-4 text-red-200 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+          )}
           <span>{toastMsg}</span>
         </div>
       )}

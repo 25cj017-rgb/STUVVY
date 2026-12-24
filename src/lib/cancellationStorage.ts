@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
-import { getSavedLogs, saveLogs } from '@/lib/deliveryStorage';
+import { mutateDeliveryLogs } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
@@ -443,34 +443,33 @@ export async function recordSubscriptionCancellation(params: {
 
   await saveCancellationStore(store);
 
-  // Also halt any pending/out_for_delivery logs for today onward so kitchen/executives don't dispatch
+  // Also halt any pending/out_for_delivery logs for today onward atomically
   try {
     const todayStr = evalInfo.todayIstStr;
-    const logs = await getSavedLogs();
-    let changed = false;
     const label = params.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer';
-    const updatedLogs = logs.map((l) => {
-      const lMob = normalizeMobile(l.customerMobile);
-      if (
-        lMob === cleanMob &&
-        areCustomerNamesMatching(l.customerName, params.customerName) &&
-        l.date >= todayStr &&
-        (l.status === 'pending' || l.status === 'out_for_delivery')
-      ) {
-        changed = true;
-        return {
-          ...l,
-          status: 'paused' as const,
-          issueReason: `Subscription Cancelled by ${label} (${reasonStr})`,
-          markedBy: params.performedBy,
-          updatedAt: nowIso,
-        };
-      }
-      return l;
+    await mutateDeliveryLogs((logs) => {
+      let changed = false;
+      const updatedLogs = logs.map((l) => {
+        const lMob = normalizeMobile(l.customerMobile);
+        if (
+          lMob === cleanMob &&
+          areCustomerNamesMatching(l.customerName, params.customerName) &&
+          l.date >= todayStr &&
+          (l.status === 'pending' || l.status === 'out_for_delivery')
+        ) {
+          changed = true;
+          return {
+            ...l,
+            status: 'paused' as const,
+            issueReason: `Subscription Cancelled by ${label} (${reasonStr})`,
+            markedBy: params.performedBy,
+            updatedAt: nowIso,
+          };
+        }
+        return l;
+      });
+      return { nextLogs: changed ? updatedLogs : logs, result: changed };
     });
-    if (changed) {
-      await saveLogs(updatedLogs);
-    }
   } catch (err) {
     console.warn('Notice: Could not update dispatch logs after cancellation:', err);
   }
@@ -564,34 +563,33 @@ export async function reactivateCancelledSubscription(params: {
   await saveCancellationStore(store);
   await syncCancellationToGoogleSheetWebhook(record);
 
-  // Restore any upcoming/today dispatch logs that were paused specifically by cancellation
+  // Restore any upcoming/today dispatch logs that were paused specifically by cancellation atomically
   try {
     const todayStr = evalInfo.todayIstStr;
-    const logs = await getSavedLogs();
-    let changed = false;
-    const restoredLogs = logs.map((l) => {
-      const lMob = normalizeMobile(l.customerMobile);
-      if (
-        lMob === cleanMob &&
-        areCustomerNamesMatching(l.customerName, params.customerName) &&
-        l.date >= todayStr &&
-        l.status === 'paused' &&
-        (l.issueReason || '').toLowerCase().includes('subscription cancelled')
-      ) {
-        changed = true;
-        return {
-          ...l,
-          status: 'pending' as const,
-          issueReason: undefined,
-          markedBy: isCustomerActor ? ('customer' as const) : ('admin' as const),
-          updatedAt: nowIso,
-        };
-      }
-      return l;
+    await mutateDeliveryLogs((logs) => {
+      let changed = false;
+      const restoredLogs = logs.map((l) => {
+        const lMob = normalizeMobile(l.customerMobile);
+        if (
+          lMob === cleanMob &&
+          areCustomerNamesMatching(l.customerName, params.customerName) &&
+          l.date >= todayStr &&
+          l.status === 'paused' &&
+          (l.issueReason || '').toLowerCase().includes('subscription cancelled')
+        ) {
+          changed = true;
+          return {
+            ...l,
+            status: 'pending' as const,
+            issueReason: undefined,
+            markedBy: isCustomerActor ? ('customer' as const) : ('admin' as const),
+            updatedAt: nowIso,
+          };
+        }
+        return l;
+      });
+      return { nextLogs: changed ? restoredLogs : logs, result: changed };
     });
-    if (changed) {
-      await saveLogs(restoredLogs);
-    }
   } catch (err) {
     console.warn('Notice: Could not restore dispatch logs after retention:', err);
   }

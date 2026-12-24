@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     getSavedExecStore(),
     getLiveLocationsStore(),
     getSavedAttendanceStore(),
-    getSavedLogs(),
+    getSavedLogs({ forceFresh: true }),
   ]);
 
   const todayLogs = savedLogs.filter((l) => l.date === todayStr);

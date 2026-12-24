@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
     fetchCustomersFromSource(),
     getSavedExecStore(),
     getLiveLocationsStore(),
-    getSavedLogs(),
+    getSavedLogs({ forceFresh: true }),
     getSavedPauseStore(),
     getMergedCancellationStore(),
   ]);

@@ -5,8 +5,10 @@ import {
   mutateDeliveryLogs,
   findLatestDeliveryLogForCustomer,
   upsertDeliveryLogRecord,
+  deduplicateDeliveryLogs,
   DeliveryLogItem,
 } from '@/lib/deliveryStorage';
+import { getTodayIstIso } from '@/utils/deliveryTimePrompt';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import {
@@ -31,11 +33,11 @@ export async function GET(request: Request) {
   const filterName = searchParams.get('name');
 
   const [savedLogs, deletedStore] = await Promise.all([
-    getSavedLogs(),
+    getSavedLogs({ forceFresh: true }),
     getDeletedCustomersStore(),
   ]);
 
-  let logs = savedLogs.filter(
+  let logs = deduplicateDeliveryLogs(savedLogs).filter(
     (l) => !isCustomerDeleted(deletedStore.deleted, l.customerName, l.customerMobile)
   );
 
@@ -137,6 +139,7 @@ export async function POST(request: Request) {
       for (const item of eligibleUpdates) {
         const {
           id,
+          planKey,
           date,
           customerName,
           normMobile,
@@ -151,7 +154,7 @@ export async function POST(request: Request) {
           markedBy = 'admin',
         } = item;
 
-        const logDate = date || new Date().toISOString().split('T')[0];
+        const logDate = date || getTodayIstIso();
         const cleanNameSlug = (customerName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
         const logId = id || `LOG-${logDate}-${cleanNameSlug}-${normMobile}-${String(mealSession).toLowerCase()}`;
 
@@ -172,6 +175,7 @@ export async function POST(request: Request) {
 
         const updatedRecord: DeliveryLogItem = {
           id: existingRecord?.id || logId,
+          planKey: planKey || existingRecord?.planKey,
           date: logDate,
           customerName: customerName || existingRecord?.customerName || 'Subscriber',
           customerMobile: normMobile,

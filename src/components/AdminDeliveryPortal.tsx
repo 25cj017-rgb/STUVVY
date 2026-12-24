@@ -47,6 +47,7 @@ import {
   formatTime24ToDisplay12,
   formatDisplay12ToTime24,
   getCurrentIstTimeDisplay,
+  getTodayIstIso,
 } from '../utils/deliveryTimePrompt';
 import {
   getScheduledMealsForDate,
@@ -85,10 +86,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [customerDetailsMap, setCustomerDetailsMap] = useState<Map<string, any>>(new Map());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedDate, _setSelectedDate] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  });
+  const [selectedDate, _setSelectedDate] = useState<string>(() => getTodayIstIso());
   const setSelectedDate = (nextDate: string) => {
     _setSelectedDate(nextDate);
     if (typeof window !== 'undefined') {
@@ -154,6 +152,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     Map<string, { log: DeliveryLogItem; previousLog: DeliveryLogItem; queuedAt: number }>
   >(new Map());
   const queuedPayloadsRef = React.useRef<Map<string, Partial<DeliveryLogItem>>>(new Map());
+  const inFlightIdsRef = React.useRef<Set<string>>(new Set());
   const queueFlushTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const queueFlushingRef = React.useRef<boolean>(false);
   const [directorySearch, setDirectorySearch] = useState('');
@@ -377,12 +376,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [deliveryTimePromptLog, setDeliveryTimePromptLog] = useState<DeliveryLogItem | null>(null);
   const [deliveryTime24Input, setDeliveryTime24Input] = useState<string>('08:30');
 
-  // Success toast
+  // Feedback toast (green for confirmed writes, red for rejected/network errors)
   const [toastMessage, setToastMessage] = useState('');
+  const [toastIsError, setToastIsError] = useState(false);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, isError = false) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
+    setToastIsError(isError);
+    setTimeout(() => {
+      setToastMessage('');
+      setToastIsError(false);
+    }, isError ? 4500 : 3000);
   };
 
   // Instant full CSV export with BOM so Excel opens with all customer data perfectly
@@ -533,10 +537,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   };
 
   const handleToday = () => {
-    const now = new Date();
-    setSelectedDate(
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    );
+    setSelectedDate(getTodayIstIso());
   };
 
   const formattedDateDisplay = useMemo(() => {
@@ -578,11 +579,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const fetchLogs = async (silent = false) => {
     if (!silent) setLoading(true);
     try {
+      const cacheBust = Date.now();
       const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
-        fetch(`/api/admin/delivery-logs?date=${selectedDate}`, { cache: 'no-store' }),
-        fetch('/api/customers?includeDeleted=true', { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
-        fetch('/api/meal-pauses?admin=true', { cache: 'no-store' }).catch(() => null),
-        fetch('/api/subscription-cancellations?admin=true', { cache: 'no-store' }).catch(() => null),
+        fetch(`/api/admin/delivery-logs?date=${selectedDate}&t=${cacheBust}`, { cache: 'no-store' }),
+        fetch(`/api/customers?includeDeleted=true&t=${cacheBust}`, { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
+        fetch(`/api/meal-pauses?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+        fetch(`/api/subscription-cancellations?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
       ]);
       const data = await logsRes.json();
       const existingLogs: DeliveryLogItem[] = data.success && Array.isArray(data.logs) ? data.logs : [];
@@ -615,31 +617,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         } catch { }
       }
 
-      // Merge any locally persisted logs for this date (ensures persistence even on serverless cold starts)
-      let localLogsForDate: DeliveryLogItem[] = [];
-      try {
-        const rawLocal = localStorage.getItem('stuvvy_delivery_logs');
-        if (rawLocal) {
-          const parsedLocal = JSON.parse(rawLocal) as DeliveryLogItem[];
-          if (Array.isArray(parsedLocal)) {
-            localLogsForDate = parsedLocal.filter((l) => l.date === selectedDate);
-          }
-        }
-      } catch { }
-
+      // Server API is ALWAYS the single source of truth across Mobile & Laptop.
+      // Never merge stale device-local localStorage over server logs; only preserve
+      // clicks on THIS tab that are actively queued or in-flight to the server right now.
       const mergedById = new Map<string, DeliveryLogItem>();
       for (const l of existingLogs) {
         mergedById.set(l.id, l);
       }
-      for (const l of localLogsForDate) {
-        const prev = mergedById.get(l.id);
-        if (!prev || new Date(l.updatedAt).getTime() >= new Date(prev.updatedAt).getTime()) {
-          mergedById.set(l.id, l);
-        }
-      }
       for (const [id, entry] of pendingUpdatesRef.current.entries()) {
-        // Preserve in-flight or very recently committed local writes so polling never snaps cards back to Pending
-        if (Date.now() - entry.queuedAt < 20000) {
+        if (queuedPayloadsRef.current.has(id) || inFlightIdsRef.current.has(id)) {
           mergedById.set(id, entry.log);
         } else {
           pendingUpdatesRef.current.delete(id);
@@ -881,16 +867,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           const isThisMealPaused = isMealPausedOnDate(pState, selectedDate, session, info.requestedMeals);
           const pauseReasonText = `Meal paused (${session}) by ${pausePerformer} (${pauseDetail?.reason || 'Personal Leave / On Hold'})`;
 
-          const found = combinedExisting.find((l) => {
+          const matchingCandidates = combinedExisting.filter((l) => {
             const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
             const lCustKey = makeCustKey(l.customerName, lMob);
             const sameCust = (lMob === info.mobile) || (lCustKey === info.customerKey);
             if (!sameCust) return false;
             if (l.mealSession !== session) return false;
-            if ((l as any).planKey && (l as any).planKey === planKey) return true;
-            if (l.planName && info.plan && l.planName.trim().toLowerCase() === info.plan.trim().toLowerCase()) return true;
+            if ((l as any).planKey && (l as any).planKey !== planKey) return false;
             return true;
           });
+          const found =
+            matchingCandidates.find((l) => (l as any).planKey === planKey) ||
+            matchingCandidates.find(
+              (l) => l.planName && info.plan && l.planName.trim().toLowerCase() === info.plan.trim().toLowerCase()
+            ) ||
+            matchingCandidates[0];
 
           if (isThisMealPaused) {
             mergedLogs.push({
@@ -1102,16 +1093,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   useEffect(() => {
     if (!isAuthenticated) return;
     if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
-    const timer = setInterval(() => {
+    const pollIfIdle = () => {
       if (
         (typeof document === 'undefined' || !document.hidden) &&
         !queueFlushingRef.current &&
-        queuedPayloadsRef.current.size === 0
+        queuedPayloadsRef.current.size === 0 &&
+        inFlightIdsRef.current.size === 0
       ) {
         fetchLogs(true);
       }
-    }, 15000);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(pollIfIdle, 12000);
+    window.addEventListener('focus', pollIfIdle);
+    document.addEventListener('visibilitychange', pollIfIdle);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', pollIfIdle);
+      document.removeEventListener('visibilitychange', pollIfIdle);
+    };
   }, [isAuthenticated, adminNavScreen, selectedDate]);
 
   const persistLogsToLocalCache = (updatedItems: DeliveryLogItem[]) => {
@@ -1126,6 +1125,26 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     } catch { }
   };
 
+  const findMatchedServerLog = (
+    item: DeliveryLogItem,
+    savedLogs: DeliveryLogItem[]
+  ): DeliveryLogItem | undefined => {
+    const byId = savedLogs.find((s) => s.id === item.id);
+    if (byId) return byId;
+    const itemMob = (item.customerMobile || '').replace(/\D/g, '').slice(-10);
+    return savedLogs.find((s) => {
+      const sMob = (s.customerMobile || '').replace(/\D/g, '').slice(-10);
+      const samePlan = !s.planKey || !item.planKey || s.planKey === item.planKey;
+      return (
+        s.date === item.date &&
+        sMob === itemMob &&
+        s.mealSession === item.mealSession &&
+        samePlan &&
+        areCustomerNamesMatching(s.customerName, item.customerName)
+      );
+    });
+  };
+
   const flushPendingDeliveryQueue = async () => {
     if (queueFlushingRef.current || queuedPayloadsRef.current.size === 0) return;
     queueFlushingRef.current = true;
@@ -1133,81 +1152,93 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       while (queuedPayloadsRef.current.size > 0) {
         const entries = Array.from(queuedPayloadsRef.current.entries());
         queuedPayloadsRef.current.clear();
+        inFlightIdsRef.current = new Set(entries.map(([id]) => id));
         const batchPayloads = entries.map(([, p]) => p);
 
-        const res = await fetch('/api/admin/delivery-logs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(batchPayloads.length === 1 ? batchPayloads[0] : { updates: batchPayloads }),
-        });
-        const data = await res.json().catch(() => null);
-
-        if (!res.ok || !data?.success) {
-          // Revert optimistic state for failed items if server rejected the batch
+        const rollbackBatch = (errorMsg: string) => {
           const failedIds = new Set(entries.map(([id]) => id));
           setLogs((prev) =>
             prev.map((item) => {
-              if (!failedIds.has(item.id)) return item;
+              if (!failedIds.has(item.id) || queuedPayloadsRef.current.has(item.id)) return item;
               const pendingEntry = pendingUpdatesRef.current.get(item.id);
               return pendingEntry ? pendingEntry.previousLog : item;
             })
           );
           for (const [id] of entries) {
-            pendingUpdatesRef.current.delete(id);
+            if (!queuedPayloadsRef.current.has(id)) {
+              pendingUpdatesRef.current.delete(id);
+            }
           }
-          showToast(data?.error || 'Could not save delivery update. Reverted.');
-          continue;
-        }
+          showToast(errorMsg, true);
+        };
 
-        const savedLogs: DeliveryLogItem[] = Array.isArray(data.logs)
-          ? data.logs
-          : data.log
-          ? [data.log]
-          : [];
+        try {
+          const res = await fetch(`/api/admin/delivery-logs?t=${Date.now()}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(batchPayloads.length === 1 ? batchPayloads[0] : { updates: batchPayloads }),
+          });
+          const data = await res.json().catch(() => null);
 
-        if (savedLogs.length > 0) {
-          const savedMap = new Map<string, DeliveryLogItem>();
-          for (const s of savedLogs) savedMap.set(s.id, s);
+          if (!res.ok || !data?.success) {
+            rollbackBatch(data?.error || `Save failed (HTTP ${res.status}). Reverted.`);
+            continue;
+          }
 
-          setLogs((prev) =>
-            prev.map((item) => {
-              // Do not overwrite if user clicked the same row again while this batch was in flight
-              if (queuedPayloadsRef.current.has(item.id)) return item;
-              return savedMap.get(item.id) || item;
-            })
-          );
-          persistLogsToLocalCache(savedLogs);
+          const savedLogs: DeliveryLogItem[] = Array.isArray(data.logs)
+            ? data.logs
+            : data.log
+            ? [data.log]
+            : [];
 
-          for (const s of savedLogs) {
-            if (!queuedPayloadsRef.current.has(s.id)) {
-              const prevEntry = pendingUpdatesRef.current.get(s.id);
-              if (prevEntry) {
-                pendingUpdatesRef.current.set(s.id, {
-                  ...prevEntry,
-                  log: s,
-                  queuedAt: Date.now(),
-                });
+          if (savedLogs.length > 0) {
+            setLogs((prev) =>
+              prev.map((item) => {
+                if (queuedPayloadsRef.current.has(item.id)) return item;
+                const matched = findMatchedServerLog(item, savedLogs);
+                if (!matched) return item;
+                return {
+                  ...item,
+                  ...matched,
+                  planKey: matched.planKey || (item as any).planKey,
+                };
+              })
+            );
+            persistLogsToLocalCache(savedLogs);
+
+            for (const [id] of entries) {
+              if (!queuedPayloadsRef.current.has(id)) {
+                pendingUpdatesRef.current.delete(id);
+              }
+            }
+
+            if (savedLogs.length === 1) {
+              const single = savedLogs[0];
+              if (single.status === 'pending') {
+                showToast(`Reverted ${single.customerName} (${single.mealSession}) back to PENDING`);
+              } else {
+                showToast(`Saved "${single.status.replace(/_/g, ' ').toUpperCase()}" for ${single.customerName}`);
+              }
+            } else {
+              showToast(`Saved ${savedLogs.length} delivery updates!`);
+            }
+          } else {
+            for (const [id] of entries) {
+              if (!queuedPayloadsRef.current.has(id)) {
+                pendingUpdatesRef.current.delete(id);
               }
             }
           }
-
-          if (savedLogs.length === 1) {
-            const single = savedLogs[0];
-            if (single.status === 'pending') {
-              showToast(`Reverted ${single.customerName} (${single.mealSession}) back to PENDING`);
-            } else {
-              showToast(`Saved "${single.status.replace(/_/g, ' ').toUpperCase()}" for ${single.customerName}`);
-            }
-          } else {
-            showToast(`Saved ${savedLogs.length} delivery updates!`);
-          }
+        } catch (batchErr: any) {
+          console.error('Error flushing delivery batch:', batchErr);
+          rollbackBatch(batchErr?.message || 'Network error saving delivery update. Reverted.');
+        } finally {
+          inFlightIdsRef.current.clear();
         }
       }
-    } catch (err) {
-      console.error('Error flushing delivery queue:', err);
-      showToast('Network error saving delivery update. Please check connection.');
     } finally {
       queueFlushingRef.current = false;
+      inFlightIdsRef.current.clear();
     }
   };
 
@@ -1236,6 +1267,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
     const payload: Partial<DeliveryLogItem> = {
       id: log.id,
+      planKey: (log as any).planKey,
       date: log.date || selectedDate,
       customerName: log.customerName,
       customerMobile: log.customerMobile,
@@ -1257,9 +1289,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    // Instant UI + localStorage persistence + enqueue for coalesced server sync
+    // Instant optimistic UI + enqueue for serialized cloud write (rollback automatic if rejected)
     setLogs((prev) => prev.map((item) => (item.id === log.id ? optimisticLog : item)));
-    persistLogsToLocalCache([optimisticLog]);
     const existingPending = pendingUpdatesRef.current.get(log.id);
     pendingUpdatesRef.current.set(log.id, {
       log: optimisticLog,
@@ -1873,6 +1904,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       title: 'Loyalty Ledger',
       subtitle: 'Track consecutive Monthly streaks, free meal pass claims, and audit logs.',
     },
+    referrals: {
+      title: 'Refer & Eat Desk',
+      subtitle: 'Review friend 30-day Monthly progress and approve ₹200 referral credits.',
+    },
     'website-profile': {
       title: 'Brand Management',
       subtitle: 'Update Our Team profiles and reply to Contact Us enquiries.',
@@ -1883,8 +1918,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     <div className="select-none font-sans">
       {/* TOAST ALERT */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-50 bg-[#134E26] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-black border border-[#1E8E3E]">
-          <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+        <div
+          className={`fixed top-5 right-5 z-50 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-black border max-w-sm ${
+            toastIsError
+              ? 'bg-red-700 border-red-400'
+              : 'bg-[#134E26] border-[#1E8E3E]'
+          }`}
+        >
+          {toastIsError ? (
+            <AlertTriangle className="w-4 h-4 text-red-200 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+          )}
           <span>{toastMessage}</span>
         </div>
       )}
@@ -3034,7 +3079,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       const list = acc.get(key) || [];
                       const existingIdx = list.findIndex(item => item.mealSession === log.mealSession);
                       if (existingIdx >= 0) {
-                        if (log.status !== 'pending' && list[existingIdx].status === 'pending') {
+                        const existingTime = new Date(list[existingIdx].updatedAt || 0).getTime();
+                        const nextTime = new Date(log.updatedAt || 0).getTime();
+                        if (nextTime > existingTime) {
                           list[existingIdx] = log;
                         }
                       } else {
@@ -3266,8 +3313,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       )}
                                     </div>
 
-                                    {/* PER-MEAL STATUS BUTTONS (COMPACT SINGLE-ROW) */}
-                                    <div className="lg:col-span-6 flex items-center lg:justify-end gap-1 flex-wrap lg:flex-nowrap">
+                                    {/* PER-MEAL STATUS BUTTONS (MOBILE & DESKTOP FRIENDLY TAP TARGETS) */}
+                                    <div className="lg:col-span-6 flex items-center lg:justify-end gap-1.5 flex-wrap lg:flex-nowrap">
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -3279,7 +3326,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           handleUpdateStatus(log, 'delivered');
                                         }}
                                         title={isDelivered ? "Active (Click again to revert back to Pending)" : "Mark as Delivered"}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
+                                        className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isDelivered
                                           ? 'bg-emerald-600 text-white ring-1 ring-emerald-300'
                                           : 'bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
                                           }`}
@@ -3292,7 +3339,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                         type="button"
                                         onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
                                         title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
+                                        className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
                                           ? 'bg-[#134E26] text-white ring-1 ring-[#B8E6C5]'
                                           : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
                                           }`}
@@ -3308,7 +3355,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           setIssueReasonInput(log.issueReason || '');
                                         }}
                                         title="Report Delivery Issue"
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
+                                        className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isNotReceived
                                           ? 'bg-red-600 text-white'
                                           : 'bg-white hover:bg-red-100 text-red-800 border border-red-200'
                                           }`}
@@ -3321,7 +3368,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                         type="button"
                                         onClick={() => handleUpdateStatus(log, 'paused', 'Meal paused by customer/admin')}
                                         title={isPausedStatus ? "Active (Click again to revert back to Pending)" : "Mark as Paused"}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isPausedStatus
+                                        className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isPausedStatus
                                           ? 'bg-amber-600 text-white'
                                           : 'bg-white hover:bg-amber-100 text-amber-800 border border-amber-200'
                                           }`}
@@ -3336,7 +3383,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           type="button"
                                           onClick={() => handleUpdateStatus(log, 'pending')}
                                           title="Mistakenly clicked? Click to reset back to Pending"
-                                          className="px-2 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 whitespace-nowrap"
+                                          className="min-h-[34px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200 whitespace-nowrap"
                                         >
                                           <RotateCcw className="w-3 h-3 text-zinc-500" />
                                           <span>Reset</span>

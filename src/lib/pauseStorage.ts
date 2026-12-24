@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { parseDateFlexible, formatDisplayDate } from '@/utils/subscriptionUtils';
-import { getSavedLogs, saveLogs } from '@/lib/deliveryStorage';
+import { mutateDeliveryLogs, upsertDeliveryLogRecord } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
@@ -678,53 +678,47 @@ export async function recordMealPause(params: {
   store.events.unshift(event);
   await savePauseStore(store);
 
-  // Sync ONLY the newly paused meal sessions to deliveryStorage (never touching remaining active meals!)
+  // Sync ONLY the newly paused meal sessions atomically via mutateDeliveryLogs (never overwriting concurrent dispatch marks)
   try {
-    const deliveryLogs = await getSavedLogs();
-    let logsModified = false;
+    await mutateDeliveryLogs((currentLogs) => {
+      let workingLogs = [...currentLogs];
+      let logsModified = false;
 
-    for (const pDate of changedDates) {
-      const targetMeals = nextMealsByDate[pDate] || [];
-      const scheduled = getScheduledMealsForDate(pDate, resolvedRequestedMeals);
+      for (const pDate of changedDates) {
+        const targetMeals = nextMealsByDate[pDate] || [];
+        const scheduled = getScheduledMealsForDate(pDate, resolvedRequestedMeals);
 
-      for (const session of scheduled) {
-        const shouldPause = targetMeals.includes(session);
-        const existingLog = deliveryLogs.find(
-          (l) =>
-            l.date === pDate &&
-            normalizeMobile(l.customerMobile) === norm &&
-            l.mealSession === session
-        );
+        for (const session of scheduled) {
+          const shouldPause = targetMeals.includes(session);
+          const existingLog = workingLogs.find(
+            (l) =>
+              l.date === pDate &&
+              normalizeMobile(l.customerMobile) === norm &&
+              l.mealSession === session
+          );
 
-        if (shouldPause) {
-          if (existingLog) {
-            existingLog.status = 'paused';
-            existingLog.issueReason = `Meal paused (${session}) by ${performerName} (${reason})`;
-            existingLog.markedBy = performedBy;
-            existingLog.updatedAt = nowIso;
-          } else {
-            deliveryLogs.push({
-              id: `LOG-${pDate}-${norm}-${session.toLowerCase()}-paused`,
+          if (shouldPause) {
+            workingLogs = upsertDeliveryLogRecord(workingLogs, {
+              ...(existingLog || {}),
+              id: existingLog?.id || `LOG-${pDate}-${norm}-${session.toLowerCase()}-paused`,
               date: pDate,
               customerName,
               customerMobile: norm,
-              planName: existingState.planName || planName,
-              deliveryAddress: 'Customer Subscription',
+              planName: existingState.planName || existingLog?.planName || planName,
+              deliveryAddress: existingLog?.deliveryAddress || 'Customer Subscription',
               mealSession: session,
               status: 'paused',
               issueReason: `Meal paused (${session}) by ${performerName} (${reason})`,
               markedBy: performedBy,
               updatedAt: nowIso,
             });
+            logsModified = true;
           }
-          logsModified = true;
         }
       }
-    }
 
-    if (logsModified) {
-      await saveLogs(deliveryLogs);
-    }
+      return { nextLogs: logsModified ? workingLogs : currentLogs, result: logsModified };
+    });
   } catch (syncErr) {
     console.error('Error synchronizing meal pause with deliveryStorage:', syncErr);
   }
@@ -931,34 +925,27 @@ export async function cancelMealPause(params: {
   store.events.unshift(event);
   await savePauseStore(store);
 
-  // Sync ONLY resumed meal sessions back to pending
+  // Sync ONLY resumed meal sessions back to pending atomically
   try {
-    const deliveryLogs = await getSavedLogs();
-    let modified = false;
-
-    for (const rDate of resumedDates) {
-      const resumedSessions = resumedByDateRecord[rDate] || [];
-      const matchingLogs = deliveryLogs.filter(
-        (l) =>
-          l.date === rDate &&
-          normalizeMobile(l.customerMobile) === norm &&
-          resumedSessions.includes(l.mealSession as MealSession)
-      );
-
-      for (const log of matchingLogs) {
-        if (log.status === 'paused') {
-          log.status = 'pending';
-          log.issueReason = undefined;
-          log.recipientNote = `Meal resumed (${log.mealSession}) by ${performerName}`;
-          log.updatedAt = nowIso;
-          modified = true;
-        }
-      }
-    }
-
-    if (modified) {
-      await saveLogs(deliveryLogs);
-    }
+    await mutateDeliveryLogs((currentLogs) => {
+      let modified = false;
+      const nextLogs = currentLogs.map((log) => {
+        if (normalizeMobile(log.customerMobile) !== norm) return log;
+        if (!resumedDates.includes(log.date)) return log;
+        const resumedSessions = resumedByDateRecord[log.date] || [];
+        if (!resumedSessions.includes(log.mealSession as MealSession)) return log;
+        if (log.status !== 'paused') return log;
+        modified = true;
+        return {
+          ...log,
+          status: 'pending' as const,
+          issueReason: undefined,
+          recipientNote: `Meal resumed (${log.mealSession}) by ${performerName}`,
+          updatedAt: nowIso,
+        };
+      });
+      return { nextLogs: modified ? nextLogs : currentLogs, result: modified };
+    });
   } catch (syncErr) {
     console.error('Error synchronizing resume with deliveryStorage:', syncErr);
   }

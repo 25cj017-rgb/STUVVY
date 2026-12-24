@@ -84,7 +84,7 @@ export async function GET(request: Request) {
     const [store, customerData, logs, attendanceStore, pauseStore, deletedStore, regStore, cancelStore] = await Promise.all([
       getSavedExecStore(),
       fetchCustomersFromSource(),
-      getSavedLogs(),
+      getSavedLogs({ forceFresh: true }),
       getSavedAttendanceStore(),
       getSavedPauseStore(),
       getDeletedCustomersStore(),

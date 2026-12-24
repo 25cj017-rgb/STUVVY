@@ -340,10 +340,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
     const loadAndMergeLogs = (silent = false) => {
       if (!silent) setLoadingLogs(true);
-      fetch(`/api/admin/delivery-logs?mobile=${cleanMobile}&name=${cleanName}`, { cache: 'no-store' })
+      fetch(`/api/admin/delivery-logs?mobile=${cleanMobile}&name=${cleanName}&t=${Date.now()}`, {
+        cache: 'no-store',
+      })
         .then(res => res.json())
         .then(data => {
-          const serverLogs: DeliveryLogItem[] = data.success && Array.isArray(data.logs) ? data.logs : [];
+          if (data.success && Array.isArray(data.logs)) {
+            setDeliveryLogs(data.logs as DeliveryLogItem[]);
+            return;
+          }
           let localLogs: DeliveryLogItem[] = [];
           try {
             const rawLocal = localStorage.getItem('stuvvy_delivery_logs');
@@ -358,16 +363,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               }
             }
           } catch { }
-
-          const merged = new Map<string, DeliveryLogItem>();
-          for (const l of serverLogs) merged.set(l.id, l);
-          for (const l of localLogs) {
-            const prev = merged.get(l.id);
-            if (!prev || new Date(l.updatedAt).getTime() >= new Date(prev.updatedAt).getTime()) {
-              merged.set(l.id, l);
-            }
-          }
-          setDeliveryLogs(Array.from(merged.values()));
+          setDeliveryLogs(localLogs);
         })
         .catch(err => console.error('Error fetching delivery logs:', err))
         .finally(() => setLoadingLogs(false));

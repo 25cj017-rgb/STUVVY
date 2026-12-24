@@ -87,29 +87,38 @@ export async function patchGistJsonFile(params: {
   const { gistId, token, fileName, data } = params;
   if (!gistId || !token || !fileName) return false;
 
+  const payloadBody = JSON.stringify({
+    files: {
+      [fileName]: {
+        content: typeof data === 'string' ? data : JSON.stringify(data),
+      },
+    },
+  });
+
   return enqueueGistWrite(gistId, async () => {
-    try {
-      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
-        method: 'PATCH',
-        headers: {
-          'User-Agent': 'Stuvvy-App',
-          Authorization: `token ${token}`,
-          Accept: 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          files: {
-            [fileName]: {
-              content: typeof data === 'string' ? data : JSON.stringify(data),
-            },
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          method: 'PATCH',
+          headers: {
+            'User-Agent': 'Stuvvy-App',
+            Authorization: `token ${token}`,
+            Accept: 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json',
           },
-        }),
-      });
-      return res.ok;
-    } catch (err) {
-      console.warn(`Notice: Could not patch Gist file ${fileName}:`, err);
-      return false;
+          body: payloadBody,
+        });
+        if (res.ok) return true;
+        const retryable = [409, 429, 500, 502, 503, 504].includes(res.status);
+        console.warn(`Gist PATCH failed (${fileName}) status=${res.status} attempt=${attempt + 1}`);
+        if (!retryable || attempt === 1) return false;
+      } catch (err) {
+        console.warn(`Notice: Could not patch Gist file ${fileName} attempt=${attempt + 1}:`, err);
+        if (attempt === 1) return false;
+      }
+      await new Promise((r) => setTimeout(r, 250));
     }
+    return false;
   });
 }
 
@@ -134,6 +143,8 @@ async function fetchGistMetadata(gistId: string, token?: string, forceFresh?: bo
       const headers: Record<string, string> = {
         'User-Agent': 'Stuvvy-App',
         Accept: 'application/vnd.github.v3+json',
+        'Cache-Control': 'no-cache, no-store',
+        Pragma: 'no-cache',
       };
       if (token) {
         headers['Authorization'] = `token ${token}`;
@@ -196,10 +207,14 @@ export async function fetchGistJsonFile<T = any>(params: {
     }
 
     if (file.raw_url) {
+      const rawHeaders: Record<string, string> = {
+        'User-Agent': 'Stuvvy-App',
+        'Cache-Control': 'no-cache, no-store',
+        Pragma: 'no-cache',
+      };
+      if (token) rawHeaders['Authorization'] = `token ${token}`;
       const rawRes = await fetch(file.raw_url, {
-        headers: token
-          ? { 'User-Agent': 'Stuvvy-App', Authorization: `token ${token}` }
-          : { 'User-Agent': 'Stuvvy-App' },
+        headers: rawHeaders,
         cache: 'no-store',
       });
       if (rawRes.ok) {

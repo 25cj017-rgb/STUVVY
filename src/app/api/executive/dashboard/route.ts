@@ -140,7 +140,7 @@ async function buildDeliveriesForExecutive(
 ) {
   const [{ allSubmissions, customers }, existingLogs, pauseStore, cancellationStore, regStore, deletedStore] = await Promise.all([
     fetchCustomersFromSource({ maxAgeMs: options?.sheetMaxAgeMs || 0 }),
-    getSavedLogs(),
+    getSavedLogs({ forceFresh: true }),
     getSavedPauseStore(),
     getMergedCancellationStore(),
     getRegistrationStatusStore(),
@@ -768,11 +768,15 @@ export async function POST(request: Request) {
       } catch {}
     });
 
-    return NextResponse.json({
-      success: true,
-      log: updatedLog,
-      message: `${assignedCard.customerName} (${mealSession}) marked as ${status.replace(/_/g, ' ')}`,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        log: updatedLog,
+        clientCardId: assignedCard.id,
+        message: `${assignedCard.customerName} (${mealSession}) marked as ${status.replace(/_/g, ' ')}`,
+      },
+      { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || 'Failed to update delivery status' },

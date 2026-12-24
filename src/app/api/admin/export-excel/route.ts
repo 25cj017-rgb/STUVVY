@@ -19,8 +19,8 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const filterDate = searchParams.get('date') || new Date().toISOString().split('T')[0];
 
-    // 1. Fetch saved logs from multi-layer storage
-    const savedLogs = await getSavedLogs();
+    // 1. Fetch saved logs freshly from multi-layer storage
+    const savedLogs = await getSavedLogs({ forceFresh: true });
     const dateLogs = savedLogs.filter((l) => l.date === filterDate);
 
     // 2. Fetch customer directory & pause store to build full scheduled deliveries for this date
