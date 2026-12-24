@@ -831,16 +831,31 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                 ? ` Rs. ${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
                                 : ''}
                             </span>
-                            {Array.isArray(row.raw.previousPlans) && row.raw.previousPlans.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => onOpenDetails(row.raw)}
-                                className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 whitespace-nowrap cursor-pointer"
-                                title="Click to view all past plans & payments"
-                              >
-                                +{row.raw.previousPlans.length} Past/Closed ({row.raw.previousPlans[row.raw.previousPlans.length - 1]?.paymentAmount ? `₹${String(row.raw.previousPlans[row.raw.previousPlans.length - 1].paymentAmount).replace(/[^\d]/g, '')}` : 'View'})
-                              </button>
-                            )}
+                            {Array.isArray(row.raw.previousPlans) && row.raw.previousPlans.length > 0 && (() => {
+                              const nextPlan = row.raw.previousPlans.find((p: any) =>
+                                String(p.status || '').startsWith('Scheduled Next')
+                              );
+                              const lastPlan = nextPlan || row.raw.previousPlans[row.raw.previousPlans.length - 1];
+                              const amtTag = lastPlan?.paymentAmount
+                                ? `₹${String(lastPlan.paymentAmount).replace(/[^\d]/g, '')}`
+                                : '';
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenDetails(row.raw)}
+                                  className={`px-2 py-0.5 rounded-full text-[9px] font-bold border whitespace-nowrap cursor-pointer ${
+                                    nextPlan
+                                      ? 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-sky-900'
+                                      : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
+                                  }`}
+                                  title="Click to view all scheduled, active & past plans with payments"
+                                >
+                                  {nextPlan
+                                    ? `Next: ${nextPlan.name}${amtTag ? ` ${amtTag}` : ''} (${formatDisplayDate(parseDateFlexible(nextPlan.startDate))})`
+                                    : `+${row.raw.previousPlans.length} Past/Closed${amtTag ? ` (${amtTag})` : ''}`}
+                                </button>
+                              );
+                            })()}
                           </div>
                         </td>
 

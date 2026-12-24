@@ -1572,31 +1572,53 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     for (const group of customerGroups) {
       const key = group.key;
       const list = group.rows;
-      // Sort submissions chronologically
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Sort submissions chronologically by startDate ascending (tie-broken by purchaseDate, then sNo)
       const sorted = [...list].sort((a, b) => {
-        const sA = Number(a.sNo || 0);
-        const sB = Number(b.sNo || 0);
-        if (sA && sB) return sA - sB;
-        const dA = parseDateFlexible(a.startDate).getTime();
-        const dB = parseDateFlexible(b.startDate).getTime();
-        return dA - dB;
+        const dA = parseDateFlexible(a.startDate || a.purchaseDate).getTime();
+        const dB = parseDateFlexible(b.startDate || b.purchaseDate).getTime();
+        if (dA !== dB) return dA - dB;
+        const pA = parseDateFlexible(a.purchaseDate || a.startDate).getTime();
+        const pB = parseDateFlexible(b.purchaseDate || b.startDate).getTime();
+        if (pA !== pB) return pA - pB;
+        return Number(a.sNo || 0) - Number(b.sNo || 0);
       });
 
-      // Latest active plan is current plan (prioritize active over closed/cancelled)
-      const currentSub = sorted.slice().reverse().find(s => {
+      const isSubClosedOrInactive = (s: any) => {
         const st = (s.orderStatus || '').toLowerCase();
-        return !st.includes('closed') && !st.includes('inactive') && !isCancelledOrderStatus(s.orderStatus);
-      }) || sorted[sorted.length - 1];
+        return st.includes('closed') || st.includes('inactive') || isCancelledOrderStatus(s.orderStatus);
+      };
+
+      const isSubRunningToday = (s: any) => {
+        if (isSubClosedOrInactive(s)) return false;
+        const payOk = derivePaymentStateFromRaw(s.paymentStatus, s.paymentAmount, s.orderStatus) === 'payment_verified';
+        if (!payOk || !s.startDate) return false;
+        const sStart = parseDateFlexible(s.startDate);
+        sStart.setHours(0, 0, 0, 0);
+        const sDur = getPlanDurationDays(s.plan);
+        const sEnd = new Date(sStart.getFullYear(), sStart.getMonth(), sStart.getDate() + Math.max(0, sDur - 1));
+        const cleanMobSub = (s.mobileNo || '').replace(/\D/g, '').slice(-10);
+        const pSt = customerPauseStates[cleanMobSub];
+        const sExt = pSt?.currentEndDate ? parseDateFlexible(pSt.currentEndDate) : sEnd;
+        sExt.setHours(23, 59, 59, 999);
+        return today.getTime() >= sStart.getTime() && today.getTime() <= sExt.getTime();
+      };
+
+      // Priority 1: Active plan running TODAY; Priority 2: Latest non-closed plan; Priority 3: Latest overall
+      const currentSub =
+        sorted.slice().reverse().find((s) => isSubRunningToday(s)) ||
+        sorted.slice().reverse().find((s) => !isSubClosedOrInactive(s)) ||
+        sorted[sorted.length - 1];
 
       const priorSubs = sorted.filter(s => s !== currentSub);
 
       const planName = currentSub.plan || 'Monthly Plan';
       const duration = getPlanDurationDays(planName);
       const startObj = parseDateFlexible(currentSub.startDate);
+      startObj.setHours(0, 0, 0, 0);
       const endObj = new Date(startObj.getFullYear(), startObj.getMonth(), startObj.getDate() + duration - 1);
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
 
       const cleanCustMob = (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10);
       const cKey = makeCustomerKey(currentSub.name || 'Subscriber', cleanCustMob);
@@ -1655,7 +1677,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       for (const p of priorSubs) {
         const pDuration = getPlanDurationDays(p.plan);
         const pStart = parseDateFlexible(p.startDate);
+        pStart.setHours(0, 0, 0, 0);
         const pEnd = new Date(pStart.getFullYear(), pStart.getMonth(), pStart.getDate() + pDuration - 1);
+        const pStatusLow = String(p.orderStatus || '').toLowerCase();
+        const isUpcomingNext =
+          !isCancelledOrderStatus(p.orderStatus) &&
+          !pStatusLow.includes('closed') &&
+          !pStatusLow.includes('inactive') &&
+          pStart.getTime() > today.getTime();
         previousPlansList.push({
           name: p.plan || 'Daily / Previous Plan',
           purchaseDate: p.purchaseDate,
@@ -1667,15 +1696,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           requestedMeals: p.requestedMeals,
           status: isCancelledOrderStatus(p.orderStatus)
             ? 'Cancelled'
-            : String(p.orderStatus || '').toLowerCase().includes('transfer')
+            : pStatusLow.includes('transfer')
               ? 'Closed (Transferred)'
-              : transitionType === 'Upgrade'
-                ? 'Completed (Upgraded)'
-                : transitionType === 'Downgraded'
-                  ? 'Completed (Downgraded)'
-                  : transitionType === 'Renewal / Re-activation'
-                    ? 'Completed (Renewed)'
-                    : 'Completed',
+              : isUpcomingNext
+                ? `Scheduled Next (Starts ${formatDisplayDate(pStart)})`
+                : transitionType === 'Upgrade'
+                  ? 'Completed (Upgraded)'
+                  : transitionType === 'Downgraded'
+                    ? 'Completed (Downgraded)'
+                    : transitionType === 'Renewal / Re-activation'
+                      ? 'Completed (Renewed)'
+                      : 'Completed',
         });
       }
 
