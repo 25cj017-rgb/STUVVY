@@ -848,36 +848,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         }
       }
 
-      // Avoid duplicate customer cards from existingLogs if the customer is already in customerMap from Google Sheets
-      const existingMobileSet = new Set(Array.from(customerMap.values()).map(c => c.mobile));
-      for (const l of existingLogs) {
-        const mob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
-        if (!mob || existingMobileSet.has(mob)) continue;
-        const custKey = makeCustKey(l.customerName, mob);
-        const planKey = `OFFLINE_${custKey}_${(l.planName || 'PLAN').toUpperCase()}`;
-        const activeCancel =
-          latestCancelRecords[custKey] ||
-          Object.values(latestCancelRecords).find(
-            (rec) => rec.customerMobile === mob && areCustomerNamesMatching(rec.customerName, l.customerName)
-          );
-        const isOfflineCancelled = activeCancel?.status === 'cancelled';
-        if (!customerMap.has(planKey)) {
-          customerMap.set(planKey, {
-            planKey,
-            customerKey: custKey,
-            name: l.customerName,
-            mobile: mob,
-            plan: l.planName || 'Monthly',
-            address: l.deliveryAddress,
-            locality: l.locality || '',
-            isClosed: isOfflineCancelled,
-            isCancelled: isOfflineCancelled,
-            closeReason: isOfflineCancelled ? 'CANCELLED: No kitchen dispatch required.' : undefined,
-            closeReasonTag: isOfflineCancelled ? 'CANCELLED' : undefined,
-          });
-          existingMobileSet.add(mob);
-        }
-      }
+      // Only real subscribers from allPlanSubmissions (Google Sheets + verified registrations + transfers)
+      // belong in customerMap and allPlansDirectory — never promote orphan paused/offline logs into
+      // phantom subscribers (e.g. mistyped mobile numbers from unsubscribed sessions).
 
       const mergedLogs: DeliveryLogItem[] = [];
 

@@ -13,6 +13,9 @@ import {
   buildMealPauseAdminNotificationPayload,
   notifyAssignedExecutiveForCustomerChange,
 } from '@/lib/adminNotificationStorage';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { getRegistrationStatusStore } from '@/lib/registrationStatusStorage';
+import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -163,6 +166,32 @@ export async function POST(request: Request) {
         { success: false, error: 'Customer mobile and at least one date/meal selection are required' },
         { status: 400 }
       );
+    }
+
+    if (performedBy !== 'admin') {
+      const cleanMob = normalizeMobile(customerMobile);
+      const [custData, regStore] = await Promise.all([
+        fetchCustomersFromSource().catch(() => ({ allSubmissions: [], customers: [] })),
+        getRegistrationStatusStore().catch(() => ({ records: {} })),
+      ]);
+      const inSheet = [...(custData.allSubmissions || []), ...(custData.customers || [])].some(
+        (c) => normalizeMobile(c.mobileNo) === cleanMob
+      );
+      const inReg = Object.values(regStore.records || {}).some(
+        (r: any) => normalizeMobile(r?.customerMobile) === cleanMob
+      );
+      const inDemo = DEMO_CUSTOMERS_DATABASE.some(
+        (d) => normalizeMobile(d.mobileNo) === cleanMob
+      );
+      if (!inSheet && !inReg && !inDemo) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `No active Stuvvy subscription found for +91 ${cleanMob}. Please verify your registered mobile number.`,
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const result = await recordMealPause({
