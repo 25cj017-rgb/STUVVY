@@ -30,10 +30,12 @@ import {
 } from '@/utils/subscriptionUtils';
 import type { CustomerPauseState } from '@/lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '@/lib/cancellationStorage';
+import { derivePaymentStateFromRaw } from '@/utils/operationalEligibility';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 
 export interface AdminSubscriberTableProps {
   records: any[];
+  rawSubmissions?: any[];
   loading: boolean;
   customerPauseStates: Record<string, CustomerPauseState>;
   getCustomerAssignmentInfo: (name: string, mobile: string) => { executiveName: string } | null;
@@ -49,6 +51,7 @@ export interface AdminSubscriberTableProps {
 
 export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   records,
+  rawSubmissions = [],
   loading,
   customerPauseStates,
   getCustomerAssignmentInfo,
@@ -66,7 +69,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'paid' | 'pending'>('all');
   const [execFilter, setExecFilter] = useState<'all' | 'assigned' | 'unassigned'>('all');
   const [statusFilter, setStatusFilter] = useState<
-    'all' | 'active' | 'paused' | 'expired' | 'cancelled' | 'over_limit'
+    'all' | 'active' | 'pending_payment' | 'paused' | 'expired' | 'cancelled' | 'over_limit'
   >('all');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
@@ -112,8 +115,13 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       nowMid.setHours(0, 0, 0, 0);
       const isCancelled = Boolean(item.isCancelled);
       const isExpired = !isCancelled && extEndObj.getTime() < nowMid.getTime();
-      const payStr = (item.currentPlan?.paymentStatus || 'PAID').toLowerCase();
-      const isPaid = payStr.includes('paid') || payStr.includes('success');
+      const payState = derivePaymentStateFromRaw(
+        item.currentPlan?.paymentStatus,
+        item.currentPlan?.paymentAmount,
+        item.currentPlan?.status
+      );
+      const isPaid = payState === 'payment_verified';
+      const isPendingPayment = !isCancelled && !isPaid;
       const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
 
       return {
@@ -132,12 +140,41 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
         isCancelled,
         isExpired,
         isPaid,
+        isPendingPayment,
         transitionType: (item.transitionType || (item.isUpgraded ? 'Upgrade' : 'New')) as PlanTransitionType,
         assignedExec: assigned?.executiveName || null,
         rowKey: item.customerKey || `${cleanMob}-${item.name}`,
       };
     });
   }, [records, customerPauseStates, getCustomerAssignmentInfo]);
+
+  const paymentSummary = useMemo(() => {
+    const parseNum = (v?: any) => {
+      const n = Number(String(v || '').replace(/[^\d.]/g, ''));
+      return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+    };
+    const currentPaidRows = enrichedRows.filter((r) => r.isPaid);
+    const currentPaidTotal = currentPaidRows.reduce(
+      (sum, r) => sum + parseNum(r.raw.currentPlan?.paymentAmount),
+      0
+    );
+    const pendingRows = enrichedRows.filter((r) => r.isPendingPayment);
+    const allSubsPaidList = (rawSubmissions || []).filter((s) => {
+      const st = derivePaymentStateFromRaw(s.paymentStatus, s.paymentAmount, s.orderStatus);
+      return st === 'payment_verified' && parseNum(s.paymentAmount) > 0 && !String(s.orderStatus || '').toLowerCase().includes('closed (transferred)');
+    });
+    const allSubsPaidTotal = allSubsPaidList.reduce(
+      (sum, s) => sum + parseNum(s.paymentAmount),
+      0
+    );
+    return {
+      currentPaidCount: currentPaidRows.length,
+      currentPaidTotal,
+      pendingCount: pendingRows.length,
+      allSubsPaidCount: allSubsPaidList.length,
+      allSubsPaidTotal,
+    };
+  }, [enrichedRows, rawSubmissions]);
 
   const overLimitRows = useMemo(
     () => enrichedRows.filter((r) => r.needsLimitReview),
@@ -157,7 +194,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       if (execFilter === 'assigned' && !row.assignedExec) return false;
       if (execFilter === 'unassigned' && row.assignedExec) return false;
 
-      if (statusFilter === 'active' && (row.isCancelled || row.isExpired)) return false;
+      if (statusFilter === 'active' && (row.isCancelled || row.isExpired || row.isPendingPayment)) return false;
+      if (statusFilter === 'pending_payment' && !row.isPendingPayment) return false;
       if (statusFilter === 'paused' && row.pauseDaysUsed === 0) return false;
       if (statusFilter === 'expired' && !row.isExpired) return false;
       if (statusFilter === 'cancelled' && !row.isCancelled) return false;
@@ -334,7 +372,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Statuses</option>
-              <option value="active">Active</option>
+              <option value="active">Active (Paid)</option>
+              <option value="pending_payment">Pending Payment</option>
               <option value="paused">Has Pauses</option>
               <option value="over_limit">Flagged (&gt;5 Pauses)</option>
               <option value="expired">Expired</option>
@@ -352,10 +391,32 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#525B55] pt-1">
-          <span>
-            Showing <strong>{pageRows.length}</strong> of <strong>{filteredRows.length}</strong> subscribers
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525B55] pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              Showing <strong>{pageRows.length}</strong> of <strong>{filteredRows.length}</strong> subscribers
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] font-extrabold text-[11px]">
+              Current Paid ({paymentSummary.currentPaidCount}): ₹{paymentSummary.currentPaidTotal.toLocaleString('en-IN')}
+            </span>
+            {paymentSummary.allSubsPaidTotal > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-extrabold text-[11px]">
+                All Payments ({paymentSummary.allSubsPaidCount}): ₹{paymentSummary.allSubsPaidTotal.toLocaleString('en-IN')}
+              </span>
+            )}
+            {paymentSummary.pendingCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter('pending_payment');
+                  setPage(1);
+                }}
+                className="px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] font-extrabold text-[11px] cursor-pointer hover:bg-amber-100"
+              >
+                Pending Payment: {paymentSummary.pendingCount}
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <span>Rows:</span>
             <select
@@ -454,7 +515,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                           : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
                       }`}
                     >
-                      {row.isPaid ? 'PAID' : 'PENDING'}
+                      {row.isPaid ? 'PAID' : (row.raw.currentPlan?.paymentStatus || 'PENDING')}
                       {row.raw.currentPlan?.paymentAmount
                         ? ` ₹${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
                         : ''}
@@ -729,7 +790,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                   : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
                               }`}
                             >
-                              {row.isPaid ? 'PAID' : 'PENDING'}
+                              {row.isPaid ? 'PAID' : (row.raw.currentPlan?.paymentStatus || 'PENDING')}
                               {row.raw.currentPlan?.paymentAmount
                                 ? ` Rs. ${String(row.raw.currentPlan.paymentAmount).replace(/[^\d]/g, '')}`
                                 : ''}

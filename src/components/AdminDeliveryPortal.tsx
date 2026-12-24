@@ -1439,30 +1439,54 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const totalOrders = logs.length;
 
   // Assemble horizontal directory of all plans with previous plan / upgrade tracking
+  // Groups by BOTH mobile and matching customer name so family members sharing a phone number
+  // (e.g. Sanjana & Chandran on 9444746064) remain distinct subscribers with their own payments.
   const allPlansDirectory = useMemo(() => {
-    const customerGroups = new Map<string, any[]>();
+    const customerGroups: Array<{ key: string; mobile: string; primaryName: string; rows: any[] }> = [];
 
-    const makeKey = (name?: string, mobile?: string) => {
+    const findOrCreateGroup = (name?: string, mobile?: string) => {
       const mob = (mobile || '').replace(/\D/g, '').slice(-10);
-      if (mob) return mob;
-      return (name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanName = (name || '').trim();
+      const existing = customerGroups.find((g) => {
+        if (mob && g.mobile === mob) {
+          if (!cleanName || !g.primaryName) return true;
+          return areCustomerNamesMatching(g.primaryName, cleanName);
+        }
+        if (!mob && !g.mobile && cleanName && g.primaryName) {
+          return areCustomerNamesMatching(g.primaryName, cleanName);
+        }
+        return false;
+      });
+      if (existing) return existing;
+      const newGroup = {
+        key: makeCustomerKey(cleanName || 'Subscriber', mob || '0000000000'),
+        mobile: mob,
+        primaryName: cleanName || 'Subscriber',
+        rows: [] as any[],
+      };
+      customerGroups.push(newGroup);
+      return newGroup;
     };
 
     // 1. Group raw submissions
     for (const sub of rawSubmissions) {
-      const key = makeKey(sub.name, sub.mobileNo);
-      if (!key) continue;
-      const list = customerGroups.get(key) || [];
-      list.push(sub);
-      customerGroups.set(key, list);
+      const mob = (sub.mobileNo || '').replace(/\D/g, '').slice(-10);
+      if (!mob && !(sub.name || '').trim()) continue;
+      findOrCreateGroup(sub.name, mob).rows.push(sub);
     }
 
     // 2. Fallback to customerDetailsMap if rawSubmissions is empty or missing a customer
     for (const info of customerDetailsMap.values()) {
-      const key = makeKey(info.name, info.mobile);
-      if (!key) continue;
-      if (!customerGroups.has(key)) {
-        customerGroups.set(key, [{
+      const mob = (info.mobile || '').replace(/\D/g, '').slice(-10);
+      if (!mob && !(info.name || '').trim()) continue;
+      const existing = customerGroups.find((g) => {
+        if (mob && g.mobile === mob) {
+          return areCustomerNamesMatching(g.primaryName, info.name);
+        }
+        return false;
+      });
+      if (!existing) {
+        findOrCreateGroup(info.name, mob).rows.push({
           name: info.name,
           mobileNo: info.mobile,
           plan: info.plan,
@@ -1473,7 +1497,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           paymentStatus: info.paymentStatus,
           orderStatus: info.orderStatus,
           requestedMeals: info.requestedMeals,
-        }]);
+        });
       }
     }
 
@@ -1481,12 +1505,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       customerKey: string;
       name: string;
       mobile: string;
+      email?: string;
       address: string;
       locality: string;
+      referralSource?: string;
       isCancelled: boolean;
       cancellationRecord: SubscriptionCancellationRecord | null;
       currentPlan: {
         name: string;
+        purchaseDate?: string;
         startDate: string;
         endDate: string;
         durationDays: number;
@@ -1504,14 +1531,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       transferredAt?: string;
       previousPlans: Array<{
         name: string;
+        purchaseDate?: string;
         startDate?: string;
         endDate?: string;
         durationDays?: number;
+        paymentStatus?: string;
+        paymentAmount?: string;
+        requestedMeals?: string[];
         status: string;
       }>;
     }> = [];
 
-    for (const [key, list] of customerGroups.entries()) {
+    for (const group of customerGroups) {
+      const key = group.key;
+      const list = group.rows;
       // Sort submissions chronologically
       const sorted = [...list].sort((a, b) => {
         const sA = Number(a.sNo || 0);
@@ -1551,6 +1584,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         activeCancel?.status === 'cancelled' ||
         (!activeCancel && isCancelledOrderStatus(currentSub.orderStatus));
 
+      const custPState = customerPauseStates[cleanCustMob];
+      const effectiveEndObj = custPState?.currentEndDate
+        ? parseDateFlexible(custPState.currentEndDate)
+        : endObj;
+      const effectiveEndDate = formatDisplayDate(effectiveEndObj);
+
       const rawOrderStatus = (currentSub.orderStatus || '').toLowerCase();
       const dirPayState = derivePaymentStateFromRaw(currentSub.paymentStatus, currentSub.paymentAmount, currentSub.orderStatus);
       const isDirPaymentVerified = dirPayState === 'payment_verified';
@@ -1559,7 +1598,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         currentStatus = 'Cancelled';
       } else if (!isDirPaymentVerified || rawOrderStatus.includes('reject')) {
         currentStatus = 'Pending Payment';
-      } else if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > endObj.getTime()) {
+      } else if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > effectiveEndObj.getTime()) {
         currentStatus = 'Closed';
       } else if (!currentSub.startDate || today.getTime() < startObj.getTime()) {
         currentStatus = 'Upcoming';
@@ -1576,9 +1615,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
       const previousPlansList: Array<{
         name: string;
+        purchaseDate?: string;
         startDate?: string;
         endDate?: string;
         durationDays?: number;
+        paymentStatus?: string;
+        paymentAmount?: string;
+        requestedMeals?: string[];
         status: string;
       }> = [];
 
@@ -1588,18 +1631,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         const pEnd = new Date(pStart.getFullYear(), pStart.getMonth(), pStart.getDate() + pDuration - 1);
         previousPlansList.push({
           name: p.plan || 'Daily / Previous Plan',
+          purchaseDate: p.purchaseDate,
           startDate: p.startDate,
           endDate: formatDisplayDate(pEnd),
           durationDays: pDuration,
+          paymentStatus: p.paymentStatus,
+          paymentAmount: p.paymentAmount,
+          requestedMeals: p.requestedMeals,
           status: isCancelledOrderStatus(p.orderStatus)
             ? 'Cancelled'
-            : transitionType === 'Upgrade'
-              ? 'Completed (Upgraded)'
-              : transitionType === 'Downgraded'
-                ? 'Completed (Downgraded)'
-                : transitionType === 'Renewal / Re-activation'
-                  ? 'Completed (Renewed)'
-                  : 'Completed',
+            : String(p.orderStatus || '').toLowerCase().includes('transfer')
+              ? 'Closed (Transferred)'
+              : transitionType === 'Upgrade'
+                ? 'Completed (Upgraded)'
+                : transitionType === 'Downgraded'
+                  ? 'Completed (Downgraded)'
+                  : transitionType === 'Renewal / Re-activation'
+                    ? 'Completed (Renewed)'
+                    : 'Completed',
         });
       }
 
@@ -1617,26 +1666,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         });
       }
 
-      const custPState = customerPauseStates[cleanCustMob];
-      const effectiveEndDate = custPState?.currentEndDate
-        ? formatDisplayDate(parseDateFlexible(custPState.currentEndDate))
-        : formatDisplayDate(endObj);
-
       result.push({
         customerKey: key,
         name: currentSub.name || 'Subscriber',
         mobile: cleanCustMob,
+        email: currentSub.email || sorted.find((s) => s.email)?.email || '',
         address: currentSub.address || '',
         locality: currentSub.locality || '',
+        referralSource: currentSub.referralSource || currentSub.rawReferral || '',
         isCancelled: isCustCancelled,
         cancellationRecord: activeCancel?.status === 'cancelled' ? activeCancel : null,
         currentPlan: {
           name: planName,
+          purchaseDate: currentSub.purchaseDate || '',
           startDate: currentSub.startDate || formatDisplayDate(startObj),
           endDate: effectiveEndDate,
           durationDays: duration,
           status: currentStatus as any,
-          paymentStatus: currentSub.paymentStatus || 'Paid',
+          paymentStatus: currentSub.paymentStatus || (currentSub.paymentAmount ? 'PAID' : 'PENDING'),
           paymentAmount: currentSub.paymentAmount || '',
           requestedMeals: currentSub.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
           hasInsulatedLunchBox: Boolean(currentSub.hasInsulatedLunchBox),
@@ -2025,9 +2072,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 if (item.metadata?.customerMobile && item.metadata.targetScreen === 'customer-plans') {
                   const targetMob = item.metadata.customerMobile.replace(/\D/g, '').slice(-10);
                   setDirectorySearch(targetMob);
-                  const foundSub = allPlansDirectory.find(
-                    (p) => (p.mobile || '').replace(/\D/g, '').slice(-10) === targetMob
-                  );
+                  const targetName = item.metadata?.customerName;
+                  const foundSub =
+                    allPlansDirectory.find(
+                      (p) =>
+                        (p.mobile || '').replace(/\D/g, '').slice(-10) === targetMob &&
+                        (!targetName || areCustomerNamesMatching(p.name, targetName))
+                    ) ||
+                    allPlansDirectory.find(
+                      (p) => (p.mobile || '').replace(/\D/g, '').slice(-10) === targetMob
+                    );
                   if (foundSub) setActivePlanDetailsModalCustomer(foundSub);
                 }
                 if (item.metadata?.targetScreen) {
@@ -2339,6 +2393,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             {/* 2. REBUILT FIXED-GRID SUBSCRIBER TABLE WITH TRAIN-ROUTE JOURNEYS */}
             <AdminSubscriberTable
               records={allPlansDirectory}
+              rawSubmissions={rawSubmissions}
               loading={loading}
               customerPauseStates={customerPauseStates}
               getCustomerAssignmentInfo={getCustomerAssignmentInfo}
@@ -3716,15 +3771,38 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
                       <span className="text-[10px] text-emerald-800 block font-bold uppercase">Total Paid Amount</span>
                       <span className="font-black text-emerald-950">
-                        {item.currentPlan.paymentAmount ? (item.currentPlan.paymentAmount.includes('₹') ? item.currentPlan.paymentAmount : `₹${item.currentPlan.paymentAmount}`) : '₹2500'} ({item.currentPlan.paymentStatus || 'PAID'})
+                        {item.currentPlan.paymentAmount
+                          ? `${item.currentPlan.paymentAmount.includes('₹') ? item.currentPlan.paymentAmount : `₹${item.currentPlan.paymentAmount}`} (${item.currentPlan.paymentStatus || 'PAID'})`
+                          : `Not Paid Yet (${item.currentPlan.paymentStatus || 'PENDING'})`}
                       </span>
+                      {(item.currentPlan.hasInsulatedLunchBox || (item.currentPlan.lunchBoxDeposit || 0) > 0) && (
+                        <span className="text-[10px] font-bold text-emerald-800 block mt-0.5">
+                          Includes Insulated Box Deposit: ₹{item.currentPlan.lunchBoxDeposit || 699}
+                        </span>
+                      )}
                     </div>
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
                       <span className="text-[10px] text-zinc-400 block font-bold uppercase">Subscription Status</span>
                       <span className={`font-black ${item.isCancelled ? 'text-red-700 uppercase' : 'text-zinc-900 capitalize'}`}>
-                        {item.isCancelled ? 'CANCELLED' : totalPausedDays > 0 ? 'Active (Paused Extended)' : 'Active & Running'}
+                        {item.isCancelled ? 'CANCELLED' : totalPausedDays > 0 ? 'Active (Paused Extended)' : item.currentPlan.status || 'Active & Running'}
                       </span>
                     </div>
+                    {(item.email || item.referralSource) && (
+                      <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 col-span-2 sm:col-span-3 flex flex-wrap gap-4">
+                        {item.email && (
+                          <div>
+                            <span className="text-[10px] text-zinc-400 block font-bold uppercase">Email Address</span>
+                            <span className="font-bold text-zinc-900">{item.email}</span>
+                          </div>
+                        )}
+                        {item.referralSource && (
+                          <div>
+                            <span className="text-[10px] text-zinc-400 block font-bold uppercase">Acquisition / Referral</span>
+                            <span className="font-bold text-zinc-900">{item.referralSource}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {!item.isCancelled && (
                       <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
                         <div>
@@ -3854,6 +3932,42 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     </div>
                   </div>
                 </div>
+
+                {/* 4. PAYMENT HISTORY & PAST PLANS */}
+                {Array.isArray(item.previousPlans) && item.previousPlans.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
+                      <FileText className="w-4 h-4 text-[#134E26]" />
+                      <span>4. Past Plans &amp; Payment History ({item.previousPlans.length})</span>
+                    </div>
+                    <div className="space-y-2">
+                      {item.previousPlans.map((prev: any, pIdx: number) => (
+                        <div
+                          key={pIdx}
+                          className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2 text-xs flex-wrap"
+                        >
+                          <div className="space-y-0.5">
+                            <div className="font-black text-zinc-950">{prev.name}</div>
+                            <div className="text-[11px] text-zinc-600">
+                              {prev.startDate ? formatDisplayDate(parseDateFlexible(prev.startDate)) : '—'}
+                              {prev.endDate ? ` ➔ ${prev.endDate}` : ''}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                              {prev.paymentAmount
+                                ? `₹${String(prev.paymentAmount).replace(/[^\d]/g, '')} (${prev.paymentStatus || 'PAID'})`
+                                : prev.paymentStatus || 'Recorded'}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-800">
+                              {prev.status}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Actions Footer */}
                 <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3 flex-wrap">

@@ -6,7 +6,10 @@ import {
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { evaluateCustomerLoyaltyStreak } from '@/lib/loyaltyEngine';
-import type { RegistrationStatusOverride } from '@/utils/operationalEligibility';
+import {
+  derivePaymentStateFromRaw,
+  type RegistrationStatusOverride,
+} from '@/utils/operationalEligibility';
 
 export { areCustomerNamesMatching, makeCustomerKey };
 
@@ -583,6 +586,21 @@ async function applyRegistrationOverridesOverlay(
         (!ov.customerName || areCustomerNamesMatching(ov.customerName, r.name))
     );
     if (match) {
+      const sheetPayState = derivePaymentStateFromRaw(r.paymentStatus, r.paymentAmount, r.orderStatus);
+      const sheetOrderLow = (r.orderStatus || '').trim().toLowerCase();
+      const sheetIsAlreadyVerifiedActive =
+        sheetPayState === 'payment_verified' &&
+        (sheetOrderLow.includes('on going') || sheetOrderLow.includes('ongoing') || sheetOrderLow.includes('active'));
+      const overrideIsStalePending =
+        match.paymentState !== 'payment_verified' &&
+        match.subscriptionState !== 'rejected' &&
+        match.subscriptionState !== 'cancelled';
+
+      if (sheetIsAlreadyVerifiedActive && overrideIsStalePending) {
+        matchedOverrideIds.add(match.id);
+        continue;
+      }
+
       matchedOverrideIds.add(match.id);
       updated[i] = {
         ...r,

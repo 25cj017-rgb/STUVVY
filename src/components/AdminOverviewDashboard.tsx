@@ -360,7 +360,15 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
       const statusLow = (sub.currentPlan.status || '').toLowerCase();
       const cleanMob = (sub.mobile || '').replace(/\D/g, '').slice(-10);
-      const cancelRec = cancellationRecords[cleanMob];
+      const cKey = makeCustomerKey(sub.name, cleanMob);
+      const cancelRec =
+        cancellationRecords[cKey] ||
+        cancellationRecords[sub.customerKey] ||
+        Object.values(cancellationRecords).find(
+          (r) =>
+            r.customerMobile === cleanMob &&
+            areCustomerNamesMatching(r.customerName, sub.name)
+        );
       const isInactive =
         statusLow.includes('cancel') ||
         statusLow.includes('closed') ||
