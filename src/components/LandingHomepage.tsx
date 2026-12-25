@@ -41,8 +41,8 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Kongu Home-Style Sadam & Paruppu',
     subtitle: 'Siruvani water warmth & native millet nourishment',
     image: '/dishes/ven_pongal.jpg',
-    href: '/delivery-areas',
-    cta: 'View 6+ Active Zones',
+    categoryId: 'rice',
+    cta: 'Explore Kongu Rice & Sadam',
     accentBg: 'from-[#183B2B] via-[#1E4735] to-[#275440]',
     motif: 'hills',
   },
@@ -52,7 +52,7 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Traditional Red & Native Rice Meals',
     subtitle: 'Chola granary heritage on every balanced banana leaf',
     image: '/dishes/south_thali.jpg',
-    href: '/menu',
+    categoryId: 'rice',
     cta: 'Explore Rice Varieties',
     accentBg: 'from-[#6B3122] via-[#873F2B] to-[#9E4F38]',
     motif: 'gopuram',
@@ -63,8 +63,8 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Steamed Idli, Malli Chutney & Kolambu',
     subtitle: 'Temple city hospitality & stone-ground morning batter',
     image: '/dishes/steamed_idli.jpg',
-    href: '/menu',
-    cta: 'Explore Breakfast',
+    categoryId: 'breakfast',
+    cta: 'Explore Breakfast Varieties',
     accentBg: 'from-[#233D2E] via-[#2C4B38] to-[#183B2B]',
     motif: 'temple',
   },
@@ -74,7 +74,7 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Slow-Simmered Kara Kolambu & Poriyal',
     subtitle: 'Hand-roasted spices without heavy restaurant oil',
     image: '/dishes/poori_masala.jpg',
-    href: '/menu',
+    categoryId: 'kolambu',
     cta: 'Explore Kolambu & Sides',
     accentBg: 'from-[#5A4218] via-[#7A5B23] to-[#4A3512]',
     motif: 'athangudi',
@@ -85,8 +85,8 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Wholesome Tiffin, Veg Stews & Fresh Juices',
     subtitle: 'Gentle, nourishing flavours crafted for daily wellness',
     image: '/dishes/rava_upma.jpg',
-    href: '/menu',
-    cta: 'See Full Menu',
+    categoryId: 'steamed',
+    cta: 'Explore Steamed & Tiffin',
     accentBg: 'from-[#252820] via-[#34392D] to-[#183B2B]',
     motif: 'kolam',
   },
@@ -96,8 +96,8 @@ const TAMIL_NADU_HERITAGE = [
     dishTitle: 'Banana-Leaf Avial, Rasam & Pure Sattvic Sides',
     subtitle: 'Coconut-tempered calm & soothing Ayurvedic warmth across South India',
     image: '/dishes/masala_dosa.jpg',
-    href: '/menu',
-    cta: 'Taste Regional Dishes',
+    categoryId: 'poriyal',
+    cta: 'Explore Poriyal & Sattvic Sides',
     accentBg: 'from-[#183B2B] via-[#2C4B38] to-[#5A4218]',
     motif: 'temple',
   },
@@ -873,12 +873,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {TAMIL_NADU_HERITAGE.map((item) => (
-                <Link
+                <button
                   key={item.id}
-                  href={item.href}
-                  className={`rounded-2xl border border-[#C69A45]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] hover:-translate-y-0.5 transition-all group flex flex-col justify-between`}
+                  type="button"
+                  onClick={() => setActiveCategoryId(item.categoryId)}
+                  className={`rounded-2xl border border-[#C69A45]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 h-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-12 h-full w-full">
                     <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-black/20">
                       <img
                         src={item.image}
@@ -886,7 +887,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                      <span className="absolute bottom-2.5 left-2.5 bg-[#183B2B]/90 backdrop-blur-xs text-[#FDE68A] border border-[#C69A45]/50 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                      <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] truncate bg-[#183B2B]/90 backdrop-blur-xs text-[#FDE68A] border border-[#C69A45]/50 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
                         {item.place.split('•')[0].trim()}
                       </span>
                     </div>
@@ -913,7 +914,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       </div>
                     </div>
                   </div>
-                </Link>
+                </button>
               ))}
             </div>
           </div>
