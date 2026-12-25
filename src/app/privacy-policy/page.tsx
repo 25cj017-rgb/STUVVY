@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Official Policy</span>
           <h1 className="text-3xl font-black font-heading text-zinc-950">Privacy Policy</h1>
           <p className="text-xs text-zinc-500 font-semibold">
-            Effective Date: {STUVVY_CORPORATE.foundedDate} • {STUVVY_CORPORATE.brandName} ({STUVVY_CORPORATE.address.cityPin} {STUVVY_CORPORATE.address.stateCountry})
+            Effective Date: {STUVVY_CORPORATE.foundedDate} • Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} ({STUVVY_CORPORATE.address.cityPin} {STUVVY_CORPORATE.address.stateCountry})
           </p>
         </div>
 

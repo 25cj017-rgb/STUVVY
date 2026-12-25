@@ -15,7 +15,7 @@ export default function ShippingDeliveryPolicyPage() {
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Official Policy</span>
           <h1 className="text-3xl font-black font-heading text-zinc-950">Delivery Policy</h1>
           <p className="text-xs text-zinc-500 font-semibold">
-            Fresh local kitchen-to-doorstep delivery across Coimbatore, Tamil Nadu
+            Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} • Fresh local kitchen-to-doorstep delivery across Coimbatore, Tamil Nadu
           </p>
         </div>
 

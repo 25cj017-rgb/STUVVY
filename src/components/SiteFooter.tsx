@@ -36,12 +36,14 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
             </Link>
 
             <p className="text-xs text-[#EFE8D8]/85 leading-relaxed max-w-sm">
-              Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu.
+              Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu. Operated by Cloud Kitchen <strong className="text-white">{STUVVY_CORPORATE.cloudKitchenName}</strong>.
             </p>
 
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/35 rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#F7F3E9]">
-              <ShieldCheck className="w-4 h-4 text-[#C69A45] shrink-0" />
-              <span>FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
+            <div className="flex flex-wrap gap-2">
+              <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/35 rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#F7F3E9]">
+                <ShieldCheck className="w-4 h-4 text-[#C69A45] shrink-0" />
+                <span>Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} • FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
+              </div>
             </div>
           </div>
 

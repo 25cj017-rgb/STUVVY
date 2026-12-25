@@ -48,7 +48,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
 
             <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed max-w-2xl">
-              Stuvvy is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
+              Stuvvy — registered Cloud Kitchen name <strong className="text-white">{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.websiteUrl}) — is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -134,8 +134,8 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       {/* 2. BRAND HIGHLIGHTS BAR */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Official Launch', value: '25 Oct 2026', sub: 'Coimbatore, Tamil Nadu', icon: Calendar },
-          { label: 'Active Coverage', value: '6+ Locations', sub: 'Coimbatore Delivery Zones', icon: MapPin },
+          { label: 'Cloud Kitchen Name', value: STUVVY_CORPORATE.cloudKitchenName, sub: STUVVY_CORPORATE.websiteUrl, icon: Calendar },
+          { label: 'Active Coverage', value: '8 Locations', sub: 'Coimbatore Delivery Zones', icon: MapPin },
           { label: 'Daily Schedule', value: 'Mon – Sat (3 Meals)', sub: 'Sunday: Lunch Only', icon: Clock },
           { label: 'Food Safety Reg.', value: 'FSSAI Registered', sub: STUVVY_CORPORATE.fssai.registrationNumber, icon: ShieldCheck },
         ].map((stat) => {
@@ -343,15 +343,23 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 Official Food Safety Compliance
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold font-heading">
-                Food Safety Registration
+                Cloud Kitchen &amp; Food Safety Registration
               </h2>
               <p className="text-xs sm:text-sm text-[#D5E8DA] max-w-2xl leading-relaxed">
-                Stuvvy operates with official FSSAI Food Safety Registration in Coimbatore, Tamil Nadu. Every meal is freshly cooked and hygienically packed daily.
+                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> (Cloud Kitchen operating at {STUVVY_CORPORATE.websiteUrl}) holds official FSSAI Food Safety Registration in Coimbatore, Tamil Nadu ({STUVVY_CORPORATE.address.singleLine}). Every meal is freshly cooked and hygienically packed daily.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-3 shrink-0">
+            <div className="bg-white/10 border border-[#C69A45]/40 rounded-2xl px-4 py-3">
+              <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
+                Registered Cloud Kitchen Name
+              </div>
+              <div className="text-base sm:text-lg font-mono font-black text-[#F8C25C] tracking-wider mt-0.5">
+                {STUVVY_CORPORATE.cloudKitchenName}
+              </div>
+            </div>
             <div className="bg-white/10 border border-[#C69A45]/40 rounded-2xl px-4 py-3">
               <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
                 FSSAI Registration Number

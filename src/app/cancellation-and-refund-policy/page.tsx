@@ -15,7 +15,7 @@ export default function CancellationRefundPolicyPage() {
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Official Policy</span>
           <h1 className="text-3xl font-black font-heading text-zinc-950">Refund Policy</h1>
           <p className="text-xs text-zinc-500 font-semibold">
-            Transparent cancellation terms for Stuvvy Meal Subscriptions
+            Transparent cancellation terms for {STUVVY_CORPORATE.cloudKitchenName} (Cloud Kitchen) Meal Subscriptions
           </p>
         </div>
 

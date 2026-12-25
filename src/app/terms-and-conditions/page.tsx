@@ -15,15 +15,15 @@ export default function TermsPage() {
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Official Policy</span>
           <h1 className="text-3xl font-black font-heading text-zinc-950">Terms of Service</h1>
           <p className="text-xs text-zinc-500 font-semibold">
-            {STUVVY_CORPORATE.brandName} • FSSAI Reg No: {STUVVY_CORPORATE.fssai.registrationNumber} ({STUVVY_CORPORATE.fssai.registrationYear})
+            Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} • FSSAI Reg No: {STUVVY_CORPORATE.fssai.registrationNumber} ({STUVVY_CORPORATE.fssai.registrationYear})
           </p>
         </div>
 
         <div className="space-y-5 text-sm text-zinc-700 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-base font-black font-heading text-zinc-950">1. Service Scope</h2>
+            <h2 className="text-base font-black font-heading text-zinc-950">1. Service Scope &amp; Business Entity</h2>
             <p>
-              Stuvvy prepares and delivers traditional South Indian home-style meals (Breakfast, Lunch, and Dinner from Monday to Saturday, and Lunch Only on Sundays) within active service zones across Coimbatore, Tamil Nadu.
+              This platform ({STUVVY_CORPORATE.websiteUrl}) is operated by Cloud Kitchen <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.address.singleLine}). {STUVVY_CORPORATE.cloudKitchenName} prepares and delivers traditional South Indian home-style meals (Breakfast, Lunch, and Dinner from Monday to Saturday, and Lunch Only on Sundays) within active service zones across Coimbatore, Tamil Nadu.
             </p>
           </section>
 
