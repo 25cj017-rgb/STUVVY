@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Utensils, Sparkles, MapPin, CheckCircle2,
-  ArrowRight, Truck, Heart, Quote,
+  ArrowLeft, ArrowRight, Truck, Heart, Quote,
   Compass, Calendar, Landmark, X
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
@@ -334,6 +334,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 }) => {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const [activePlanIdx, setActivePlanIdx] = useState<number>(0);
+  const [slideMealTier, setSlideMealTier] = useState<1 | 2 | 3>(1);
 
   const activeCategory = activeCategoryId
     ? FOOD_CATEGORIES.find((c) => c.id === activeCategoryId) || null
@@ -839,73 +841,328 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {SUBSCRIPTION_PLANS.map((plan) => (
-              <div
-                key={plan.id}
-                className={`rounded-2xl p-5 border flex flex-col justify-between space-y-4 ${
-                  plan.id === '3plus1'
-                    ? 'bg-[#183B2B] text-white border-[#C69A45]'
-                    : 'bg-white border-[#E3DAC8] text-[#252820]'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                        plan.id === '3plus1'
-                          ? 'bg-[#C69A45] text-[#183B2B]'
-                          : 'bg-[#EFE8D8] text-[#183B2B]'
-                      }`}
+          {(() => {
+            const totalSlides = SUBSCRIPTION_PLANS.length;
+            const currentPlan = SUBSCRIPTION_PLANS[activePlanIdx] || SUBSCRIPTION_PLANS[0];
+            const prevIdx = (activePlanIdx - 1 + totalSlides) % totalSlides;
+            const nextIdx = (activePlanIdx + 1) % totalSlides;
+            const nextPlan = SUBSCRIPTION_PLANS[nextIdx];
+
+            const formatPlanPrice = (plan: PlanOption) => {
+              if (plan.id === 'monthly') {
+                return slideMealTier === 1 ? '1,399' : slideMealTier === 2 ? '1,899' : '2,499';
+              }
+              if (plan.id === '3plus1') {
+                return slideMealTier === 1 ? '4,197' : slideMealTier === 2 ? '5,697' : '7,999';
+              }
+              return plan.price.toLocaleString('en-IN');
+            };
+
+            const formatPlanPeriod = (plan: PlanOption) => {
+              if (plan.id === 'monthly') {
+                return slideMealTier === 1 ? '/ month (1 meal)' : slideMealTier === 2 ? '/ month (any 2 meals)' : '/ month (all 3 meals)';
+              }
+              if (plan.id === '3plus1') {
+                return slideMealTier === 1 ? '/ 4 mos (1 meal)' : slideMealTier === 2 ? '/ 4 mos (any 2 meals)' : '/ 4 mos (all 3 meals)';
+              }
+              return plan.period;
+            };
+
+            const formatDuration = (days: number) => (days === 1 ? '1 Day' : `${days} Days`);
+            const isHeroDark = currentPlan.id === '3plus1';
+
+            return (
+              <div className="space-y-5">
+                {/* Trendy Slide Stepper & Arrow Controls */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    {SUBSCRIPTION_PLANS.map((plan, idx) => {
+                      const isActive = idx === activePlanIdx;
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          onClick={() => setActivePlanIdx(idx)}
+                          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
+                              : 'bg-white text-[#575B51] border-[#E3DAC8] hover:border-[#C69A45] hover:text-[#183B2B]'
+                          }`}
+                        >
+                          <span className={`text-[10px] font-black tabular-nums ${isActive ? 'text-[#F8C25C]' : 'text-[#873F2B]'}`}>
+                            0{idx + 1}
+                          </span>
+                          <span>{plan.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                    <span className="text-[11px] font-black tracking-widest text-[#777B70] tabular-nums mr-1">
+                      0{activePlanIdx + 1} / 0{totalSlides}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Previous plan slide"
+                      onClick={() => setActivePlanIdx(prevIdx)}
+                      className="w-9 h-9 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      {plan.defaultDays} Days
-                    </span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next plan slide"
+                      onClick={() => setActivePlanIdx(nextIdx)}
+                      className="w-9 h-9 rounded-full bg-[#183B2B] hover:bg-[#214F3A] text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
-                  <h3 className={`font-heading text-xl ${plan.id === '3plus1' ? 'text-white' : 'text-[#183B2B]'}`}>
-                    {plan.name}
-                  </h3>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black font-heading">
-                      ₹{plan.id === 'monthly' ? '1,399' : plan.id === '3plus1' ? '4,197' : plan.price.toLocaleString('en-IN')}
-                    </span>
-                    <span className={`text-xs ${plan.id === '3plus1' ? 'text-[#EFE8D8]/80' : 'text-[#777B70]'}`}>
-                      {plan.id === 'monthly' ? '/ mo onwards' : plan.id === '3plus1' ? '/ 4 mos onwards' : plan.period}
-                    </span>
-                  </div>
-                  {plan.id === 'monthly' && (
-                    <div className="text-[10px] font-bold text-[#183B2B] bg-[#EFE8D8] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/35">
-                      1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 Meals ₹2,499
-                    </div>
-                  )}
-                  {plan.id === '3plus1' && (
-                    <div className="text-[10px] font-bold text-[#183B2B] bg-[#F8C25C] px-2.5 py-1.5 rounded-lg">
-                      1 Meal ₹4,197 • Any 2 Meals ₹5,697 • All 3 Meals ₹7,999
-                    </div>
-                  )}
-                  {plan.id === 'protein-bowl' && (
-                    <div className="text-[10px] font-bold text-[#873F2B] bg-[#FFFBEB] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/45">
-                      1 Protein Meal/Day • Breakfast OR Dinner
-                    </div>
-                  )}
-                  <p className={`text-xs leading-relaxed ${plan.id === '3plus1' ? 'text-[#EFE8D8]/90' : 'text-[#777B70]'}`}>
-                    {plan.description}
-                  </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectPlan(plan)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer transition-colors ${
-                    plan.id === '3plus1'
-                      ? 'bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B]'
-                      : 'bg-[#183B2B] hover:bg-[#214F3A] text-white'
-                  }`}
-                >
-                  Choose {plan.name}
-                </button>
+                {/* Next-to-Next Slide Stage */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                  {/* Active Spotlight Slide */}
+                  <div
+                    key={currentPlan.id}
+                    className={`lg:col-span-8 rounded-3xl p-6 sm:p-8 border transition-all flex flex-col justify-between gap-6 ${
+                      isHeroDark
+                        ? 'bg-[#183B2B] text-white border-[#C69A45] shadow-md'
+                        : 'bg-white text-[#252820] border-[#E3DAC8] shadow-sm'
+                    }`}
+                  >
+                    <div className="space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
+                              isHeroDark ? 'bg-[#C69A45] text-[#183B2B]' : 'bg-[#EFE8D8] text-[#183B2B]'
+                            }`}
+                          >
+                            {formatDuration(currentPlan.defaultDays)}
+                          </span>
+                          {currentPlan.savingsBadge && (
+                            <span
+                              className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
+                                isHeroDark
+                                  ? 'bg-[#F8C25C]/20 text-[#F8C25C] border border-[#F8C25C]/35'
+                                  : 'bg-[#FFF5EC] text-[#873F2B] border border-[#C69A45]/35'
+                              }`}
+                            >
+                              {currentPlan.savingsBadge}
+                            </span>
+                          )}
+                        </div>
+                        <span className={`text-[11px] font-bold uppercase tracking-wider ${isHeroDark ? 'text-[#EFE8D8]/75' : 'text-[#777B70]'}`}>
+                          {currentPlan.billingText}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-current/10">
+                        <div className="space-y-1.5">
+                          <h3 className={`font-heading text-2xl sm:text-3xl leading-tight ${isHeroDark ? 'text-white' : 'text-[#183B2B]'}`}>
+                            {currentPlan.name}
+                          </h3>
+                          <p className={`text-sm leading-relaxed max-w-xl ${isHeroDark ? 'text-[#EFE8D8]/85' : 'text-[#575B51]'}`}>
+                            {currentPlan.description}
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 md:text-right">
+                          <div className="flex items-baseline md:justify-end gap-1.5">
+                            <span className="text-3xl sm:text-4xl font-black font-heading tabular-nums">
+                              ₹{formatPlanPrice(currentPlan)}
+                            </span>
+                          </div>
+                          <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#777B70]'}`}>
+                            {formatPlanPeriod(currentPlan)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
+                        <div className="space-y-2">
+                          <span className={`text-[11px] font-extrabold uppercase tracking-wider ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#873F2B]'}`}>
+                            Preview Meal Tier Price
+                          </span>
+                          <div className="grid grid-cols-3 gap-2">
+                            {[
+                              { tier: 1 as const, label: '1 Meal / Day', price: currentPlan.id === 'monthly' ? '₹1,399' : '₹4,197' },
+                              { tier: 2 as const, label: 'Any 2 Meals', price: currentPlan.id === 'monthly' ? '₹1,899' : '₹5,697' },
+                              { tier: 3 as const, label: 'All 3 Meals', price: currentPlan.id === 'monthly' ? '₹2,499' : '₹7,999' },
+                            ].map((opt) => {
+                              const activeTier = slideMealTier === opt.tier;
+                              return (
+                                <button
+                                  key={opt.tier}
+                                  type="button"
+                                  onClick={() => setSlideMealTier(opt.tier)}
+                                  className={`px-3 py-2 rounded-xl text-left transition-all cursor-pointer border ${
+                                    activeTier
+                                      ? isHeroDark
+                                        ? 'bg-[#F8C25C] text-[#183B2B] border-[#F8C25C]'
+                                        : 'bg-[#183B2B] text-white border-[#183B2B]'
+                                      : isHeroDark
+                                        ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
+                                        : 'bg-[#F7F5F0] text-[#183B2B] border-[#E3DAC8] hover:border-[#C69A45]'
+                                  }`}
+                                >
+                                  <div className="text-[10px] font-bold uppercase opacity-80">{opt.label}</div>
+                                  <div className="text-sm font-black tabular-nums">{opt.price}</div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {currentPlan.id === 'protein-bowl' && (
+                        <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#873F2B] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#C69A45]/45">
+                          <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                          <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        {currentPlan.features.slice(0, 4).map((feat, fIdx) => (
+                          <div
+                            key={fIdx}
+                            className={`flex items-start gap-2 text-xs leading-snug ${isHeroDark ? 'text-[#EFE8D8]/90' : 'text-[#4B5146]'}`}
+                          >
+                            <CheckCircle2
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#183B2B]'}`}
+                            />
+                            <span>{feat}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlan(currentPlan)}
+                        className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl text-sm font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+                          isHeroDark
+                            ? 'bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B]'
+                            : 'bg-[#183B2B] hover:bg-[#214F3A] text-white'
+                        }`}
+                      >
+                        <span>Choose {currentPlan.name}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActivePlanIdx(nextIdx)}
+                        className={`w-full sm:w-auto py-3.5 px-5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border ${
+                          isHeroDark
+                            ? 'border-white/25 text-white hover:bg-white/10'
+                            : 'border-[#E3DAC8] bg-[#F7F5F0] text-[#183B2B] hover:border-[#C69A45]'
+                        }`}
+                      >
+                        <span>Next: {nextPlan.name}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Next-to-Next Adjacent Peek Slide */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setActivePlanIdx(nextIdx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActivePlanIdx(nextIdx);
+                      }
+                    }}
+                    className={`lg:col-span-4 rounded-3xl p-6 border cursor-pointer transition-all flex flex-col justify-between gap-5 group ${
+                      nextPlan.id === '3plus1'
+                        ? 'bg-[#183B2B]/95 text-white border-[#C69A45]/70 hover:border-[#C69A45]'
+                        : 'bg-[#EFE8D8]/65 hover:bg-white text-[#252820] border-[#E3DAC8] hover:border-[#183B2B]'
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`text-[10px] font-black uppercase tracking-widest ${
+                            nextPlan.id === '3plus1' ? 'text-[#F8C25C]' : 'text-[#873F2B]'
+                          }`}
+                        >
+                          Up Next • 0{nextIdx + 1}
+                        </span>
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 ${
+                            nextPlan.id === '3plus1' ? 'bg-[#C69A45] text-[#183B2B]' : 'bg-white text-[#183B2B] border border-[#E3DAC8]'
+                          }`}
+                        >
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span
+                          className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                            nextPlan.id === '3plus1' ? 'bg-white/15 text-white' : 'bg-white text-[#183B2B]'
+                          }`}
+                        >
+                          {formatDuration(nextPlan.defaultDays)}
+                        </span>
+                        <h4
+                          className={`font-heading text-xl pt-1 ${
+                            nextPlan.id === '3plus1' ? 'text-white' : 'text-[#183B2B]'
+                          }`}
+                        >
+                          {nextPlan.name}
+                        </h4>
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-2xl font-black font-heading tabular-nums">
+                            ₹{nextPlan.id === 'monthly' ? '1,399' : nextPlan.id === '3plus1' ? '4,197' : nextPlan.price.toLocaleString('en-IN')}
+                          </span>
+                          <span className={`text-xs ${nextPlan.id === '3plus1' ? 'text-[#EFE8D8]/80' : 'text-[#777B70]'}`}>
+                            {nextPlan.id === 'monthly' ? '/ mo onwards' : nextPlan.id === '3plus1' ? '/ 4 mos onwards' : nextPlan.period}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className={`text-xs leading-relaxed ${nextPlan.id === '3plus1' ? 'text-[#EFE8D8]/85' : 'text-[#575B51]'}`}>
+                        {nextPlan.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 pt-2 border-t border-current/10">
+                      <div className="flex items-center justify-between text-xs font-extrabold">
+                        <span className={nextPlan.id === '3plus1' ? 'text-[#F8C25C]' : 'text-[#183B2B]'}>
+                          Slide to view plan
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                      </div>
+                      {/* Visual Progress Dots */}
+                      <div className="flex items-center gap-1.5">
+                        {SUBSCRIPTION_PLANS.map((p, dotIdx) => (
+                          <span
+                            key={p.id}
+                            className={`h-1.5 rounded-full transition-all ${
+                              dotIdx === activePlanIdx
+                                ? nextPlan.id === '3plus1'
+                                  ? 'w-6 bg-[#F8C25C]'
+                                  : 'w-6 bg-[#183B2B]'
+                                : nextPlan.id === '3plus1'
+                                  ? 'w-1.5 bg-white/30'
+                                  : 'w-1.5 bg-[#183B2B]/20'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </section>
 
         {/* ================================================================= */}
