@@ -4,7 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { PlanOption, SUBSCRIPTION_PLANS } from './PricingSection';
 import { SubscriptionCalendar, CalendarDay, generateUpcomingDays } from './SubscriptionCalendar';
 import { UserProfile, CartItem } from '../types';
-import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
+import {
+  STUVVY_3_PLUS_1_CONFIG,
+  THREE_PLUS_ONE_MEAL_TIERS,
+  calculate3Plus1Pricing,
+} from '../config/subscriptionConfig';
 import {
   getMonthlyBasePriceByMealCount,
   MONTHLY_MEAL_TIERS,
@@ -181,19 +185,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     return acc + price * item.quantity;
   }, 0);
 
-  // 3+1 Meal Pass pricing & eligibility
+  // 3+1 Meal Pass pricing & eligibility (dynamically scales by selected Breakfast / Lunch / Dinner count)
   const is3Plus1 = currentPlan.id === '3plus1';
-  const pricing3Plus1 = calculate3Plus1Pricing(user);
+  const pricing3Plus1 = calculate3Plus1Pricing(user, selectedMeals.length);
 
   // Subscription calculation
   const ratePerDay = is3Plus1
-    ? STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay
+    ? pricing3Plus1.finalPayable / 120
     : isProteinBowl || isMonthlyStandard
       ? monthlyTierRate / 30
       : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
 
   const subscriptionPrice = is3Plus1
-    ? initialPrice || pricing3Plus1.finalPayable
+    ? pricing3Plus1.finalPayable
     : isProteinBowl || isMonthlyStandard
       ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
         ? monthlyTierRate * monthsMultiplier
@@ -931,7 +935,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           3+1 Pass • Choose Your Meal Sessions
                         </span>
                         <span className="text-[11px] font-black text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
-                          Flat ₹7,999 • No Extra Cost
+                          {selectedMeals.length === 1
+                            ? `1 Meal • ₹${THREE_PLUS_ONE_MEAL_TIERS.oneMeal.toLocaleString('en-IN')} / 4 mos`
+                            : selectedMeals.length === 2
+                              ? `2 Meals • ₹${THREE_PLUS_ONE_MEAL_TIERS.twoMeals.toLocaleString('en-IN')} / 4 mos`
+                              : `All 3 Meals • ₹${THREE_PLUS_ONE_MEAL_TIERS.threeMeals.toLocaleString('en-IN')} / 4 mos`}
                         </span>
                       </div>
 
@@ -956,7 +964,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
 
                       <p className="text-[11px] text-[#525B55] leading-relaxed">
-                        Select <strong>Breakfast</strong>, <strong>Lunch</strong>, and/or <strong>Dinner</strong> for your 120-day 3+1 pass — total remains flat <strong>₹7,999</strong> with zero extra meal charges.
+                        1 meal = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}</strong> • Any 2 meals = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}</strong> • All 3 meals = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}</strong> (3 Months Paid + 4th Month FREE).
                       </p>
                     </div>
                   )}
@@ -1727,7 +1735,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               {is3Plus1 ? (
                 <>
                   <div className="flex justify-between text-zinc-300">
-                    <span>Three-Month Package (90 Days)</span>
+                    <span>Three-Month Package (90 Days • {selectedMeals.length} Meal{selectedMeals.length > 1 ? 's' : ''}/Day)</span>
                     <span className="font-mono font-bold text-white">₹{pricing3Plus1.packagePrice.toLocaleString('en-IN')}</span>
                   </div>
 
@@ -1739,7 +1747,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   <div className="flex justify-between text-zinc-300">
                     <span>Selected Meals</span>
                     <span className="text-emerald-300 font-bold text-right">
-                      {selectedMeals.join(' + ')} (Included ₹0 Extra)
+                      {selectedMeals.join(' + ')}
                     </span>
                   </div>
 
@@ -1749,7 +1757,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
 
                   <div className="p-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-[11px] text-zinc-300 leading-snug">
-                    Pay for 3 months upfront (₹7,999) and enjoy your 4th month completely FREE! (Total 120 days of homely meals)
+                    Pay ₹{pricing3Plus1.finalPayable.toLocaleString('en-IN')} for 3 months upfront and enjoy your 4th month completely FREE! (Total 120 days of homely meals)
                   </div>
                 </>
               ) : (

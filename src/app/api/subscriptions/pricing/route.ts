@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
-import { STUVVY_3_PLUS_1_CONFIG } from '@/config/subscriptionConfig';
+import {
+  STUVVY_3_PLUS_1_CONFIG,
+  THREE_PLUS_ONE_MEAL_TIERS,
+  calculate3Plus1Pricing,
+} from '@/config/subscriptionConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -24,7 +28,9 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { mobileNumber, customerName } = body;
+    const { mobileNumber, selectedMealsCount } = body;
+    const mealCount = Number(selectedMealsCount) || 3;
+    const calc = calculate3Plus1Pricing(null, mealCount);
 
     let isEligibleMonthly = false;
     let customerRecord: any = null;
@@ -56,11 +62,12 @@ export async function POST(request: Request) {
       success: true,
       planId: STUVVY_3_PLUS_1_CONFIG.planId,
       planName: STUVVY_3_PLUS_1_CONFIG.name,
-      isEligibleMonthlySubscriber: false,
-      packagePrice: STUVVY_3_PLUS_1_CONFIG.packagePrice, // ₹7,999
+      isEligibleMonthlySubscriber: isEligibleMonthly,
+      packagePrice: calc.packagePrice,
       alreadyPaidCredit: 0,
       upgradeDiscount: 0,
-      finalPayableAmount: STUVVY_3_PLUS_1_CONFIG.packagePrice, // ₹7,999
+      finalPayableAmount: calc.finalPayable,
+      tiers: THREE_PLUS_ONE_MEAL_TIERS,
       freeMonthsCount: 1,
       totalDurationDays: STUVVY_3_PLUS_1_CONFIG.totalDays, // 120 days
       freeMonthEntitlement: {
@@ -69,7 +76,7 @@ export async function POST(request: Request) {
         durationDays: 30,
         guaranteedFree: true
       },
-      message: 'Pay ₹7,999 for 3 months upfront and enjoy your 4th month completely FREE! (Total 120 days of meals).'
+      message: calc.message,
     });
   } catch (err: any) {
     return NextResponse.json(

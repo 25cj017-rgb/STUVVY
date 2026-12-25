@@ -158,7 +158,7 @@ export const PlansPageClient: React.FC = () => {
             },
             {
               plan: SUBSCRIPTION_PLANS.find((p) => p.id === '3plus1') || SUBSCRIPTION_PLANS[SUBSCRIPTION_PLANS.length - 1],
-              fee: 'Rs. 7,999 / 4 mos',
+              fee: 'Rs. 4,197 (1M) • Rs. 5,697 (2M) • Rs. 7,999 (3M)',
               days: '120 service days',
               pause: '5 days / cycle (+extension)',
               loyalty: '4th month included',
@@ -215,7 +215,9 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3 font-extrabold bg-[#FFFBEB]/40 text-[#873F2B]">
                   Rs. 3,499 / mo (1 Meal: Breakfast OR Dinner)
                 </td>
-                <td className="py-3 px-3 font-extrabold">Rs. 7,999 / 4 mos</td>
+                <td className="py-3 px-3 font-extrabold">
+                  Rs. 4,197 (1 Meal) • Rs. 5,697 (2 Meals) • Rs. 7,999 (3 Meals)
+                </td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-[#183B2B]">Active Service Days</td>

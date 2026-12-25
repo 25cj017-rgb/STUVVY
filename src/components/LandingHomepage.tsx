@@ -866,15 +866,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   </h3>
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black font-heading">
-                      ₹{plan.id === 'monthly' ? '1,399' : plan.price.toLocaleString('en-IN')}
+                      ₹{plan.id === 'monthly' ? '1,399' : plan.id === '3plus1' ? '4,197' : plan.price.toLocaleString('en-IN')}
                     </span>
                     <span className={`text-xs ${plan.id === '3plus1' ? 'text-[#EFE8D8]/80' : 'text-[#777B70]'}`}>
-                      {plan.id === 'monthly' ? '/ mo onwards' : plan.period}
+                      {plan.id === 'monthly' ? '/ mo onwards' : plan.id === '3plus1' ? '/ 4 mos onwards' : plan.period}
                     </span>
                   </div>
                   {plan.id === 'monthly' && (
                     <div className="text-[10px] font-bold text-[#183B2B] bg-[#EFE8D8] px-2.5 py-1.5 rounded-lg border border-[#C69A45]/35">
                       1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 Meals ₹2,499
+                    </div>
+                  )}
+                  {plan.id === '3plus1' && (
+                    <div className="text-[10px] font-bold text-[#183B2B] bg-[#F8C25C] px-2.5 py-1.5 rounded-lg">
+                      1 Meal ₹4,197 • Any 2 Meals ₹5,697 • All 3 Meals ₹7,999
                     </div>
                   )}
                   {plan.id === 'protein-bowl' && (

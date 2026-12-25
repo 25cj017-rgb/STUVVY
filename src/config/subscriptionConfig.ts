@@ -10,6 +10,18 @@ import { parseDateFlexible } from '../utils/subscriptionUtils';
  * - Fourth month: 100% completely FREE (₹0).
  * - Total payable: ₹7,999 for 120 days of meals.
  */
+export const THREE_PLUS_ONE_MEAL_TIERS = {
+  oneMeal: 4197, // 3 x ₹1,399
+  twoMeals: 5697, // 3 x ₹1,899
+  threeMeals: 7999, // Full 3-meal 3+1 launch package
+} as const;
+
+export function get3Plus1PackagePriceByMealCount(mealCount: number): number {
+  if (mealCount <= 1) return THREE_PLUS_ONE_MEAL_TIERS.oneMeal;
+  if (mealCount === 2) return THREE_PLUS_ONE_MEAL_TIERS.twoMeals;
+  return THREE_PLUS_ONE_MEAL_TIERS.threeMeals;
+}
+
 export const STUVVY_3_PLUS_1_CONFIG = {
   planId: '3plus1',
   name: 'Stuvvy 3+1 Meal Pass',
@@ -64,14 +76,19 @@ export function checkMonthlyUpgradeEligibility(user?: UserProfile | null): boole
  * Calculates authoritative pricing and dynamic breakdown for the 3+1 Meal Pass.
  * Unified for all users: Pay ₹7,999 for 3 months and get the 4th month completely free.
  */
-export function calculate3Plus1Pricing(user?: UserProfile | null): PricingCalculationResult {
+export function calculate3Plus1Pricing(
+  user?: UserProfile | null,
+  selectedMealsCount = 3
+): PricingCalculationResult {
+  const pkgPrice = get3Plus1PackagePriceByMealCount(selectedMealsCount);
+  const mealsLabel = selectedMealsCount <= 1 ? '1 meal/day' : selectedMealsCount === 2 ? '2 meals/day' : '3 meals/day';
   return {
     isEligibleUpgrade: false,
-    packagePrice: STUVVY_3_PLUS_1_CONFIG.packagePrice,
+    packagePrice: pkgPrice,
     monthlyCredit: 0,
     upgradeDiscount: 0,
-    finalPayable: STUVVY_3_PLUS_1_CONFIG.packagePrice, // ₹7,999
-    message: STUVVY_3_PLUS_1_CONFIG.newCustomerMessage,
+    finalPayable: pkgPrice,
+    message: `Pay ₹${pkgPrice.toLocaleString('en-IN')} for 3 months (${mealsLabel}) upfront and enjoy your 4th month completely FREE! (Total 120 days of meals).`,
     totalDays: STUVVY_3_PLUS_1_CONFIG.totalDays,
     paidDays: STUVVY_3_PLUS_1_CONFIG.paidDurationDays,
     freeDays: STUVVY_3_PLUS_1_CONFIG.freeDurationDays,
