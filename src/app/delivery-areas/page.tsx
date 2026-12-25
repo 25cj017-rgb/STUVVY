@@ -1,57 +1,63 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, Truck, Clock, CheckCircle2, Compass, ArrowRight } from 'lucide-react';
+import { MapPin, Truck, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 
 export const metadata: Metadata = {
   title: 'Delivery Areas in Coimbatore • STUVVY',
   description:
-    'Check active Coimbatore meal subscription delivery zones including Saravanampatti, Peelamedu, Thudiyalur, Kuniyamuthur, and R.S. Puram.',
+    'Check active Coimbatore meal subscription delivery zones including Saravanampatti, Peelamedu, Thudiyalur, Kuniyamuthur, R.S. Puram, Saibaba Colony, Gandhipuram, and Ganapathy.',
 };
 
 const ACTIVE_ZONES = [
   {
-    name: 'Saravanampatti Tech Corridor',
+    name: 'Saravanampatti',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Peelamedu Avinashi Hub',
+    name: 'Peelamedu',
     breakfast: '7:45 AM – 9:00 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Thudiyalur NGGO Colony',
+    name: 'Thudiyalur',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Kuniyamuthur South Zone',
+    name: 'Kuniyamuthur',
     breakfast: '7:45 AM – 9:00 AM',
     lunch: '12:30 PM – 1:45 PM',
     dinner: '7:45 PM – 9:00 PM',
   },
   {
-    name: 'R.S. Puram Central Zone',
+    name: 'R.S. Puram',
     breakfast: '7:30 AM – 8:45 AM',
     lunch: '12:15 PM – 1:30 PM',
     dinner: '7:30 PM – 8:45 PM',
   },
   {
-    name: 'Coimbatore Campus Zones',
-    breakfast: '7:30 AM – 9:00 AM',
-    lunch: '12:15 PM – 1:45 PM',
-    dinner: '7:30 PM – 9:00 PM',
+    name: 'Saibaba Colony',
+    breakfast: '7:30 AM – 8:45 AM',
+    lunch: '12:15 PM – 1:30 PM',
+    dinner: '7:30 PM – 8:45 PM',
   },
-];
-
-const EXPANSION_ZONES = [
-  'Additional Coimbatore neighborhoods',
-  'Expansion into Erode district',
-  'Chennai as our next major expansion',
+  {
+    name: 'Gandhipuram',
+    breakfast: '7:30 AM – 8:45 AM',
+    lunch: '12:15 PM – 1:30 PM',
+    dinner: '7:30 PM – 8:45 PM',
+  },
+  {
+    name: 'Ganapathy',
+    breakfast: '7:30 AM – 8:45 AM',
+    lunch: '12:15 PM – 1:30 PM',
+    dinner: '7:30 PM – 8:45 PM',
+  },
 ];
 
 export default function DeliveryAreasPage() {
@@ -61,13 +67,13 @@ export default function DeliveryAreasPage() {
         <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold">
             <MapPin className="w-4 h-4" />
-            <span>Coimbatore Service Coverage</span>
+            <span>Coimbatore Service Locations</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#183B2B]">
             Stuvvy Delivery Areas
           </h1>
           <p className="text-sm sm:text-base text-[#525B55] max-w-2xl leading-relaxed">
-            Our dedicated kitchen dispatch team delivers fresh, hot home-style meals across Coimbatore Monday through Saturday (Breakfast, Lunch &amp; Dinner) and Sunday Lunch. Click any zone below to view plans and subscribe.
+            Our dedicated kitchen dispatch team delivers fresh, hot home-style meals across 8 Coimbatore neighborhoods Monday through Saturday (Breakfast, Lunch &amp; Dinner) and Sunday Lunch. Click any location below to view plans and subscribe.
           </p>
         </section>
 
@@ -119,19 +125,12 @@ export default function DeliveryAreasPage() {
           ))}
         </section>
 
-        <section className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 text-[#183B2B]">
-            <Compass className="w-5 h-5" />
-            <h2 className="text-lg font-extrabold">Upcoming Expansion Roadmap</h2>
+        <section className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
+          <div className="space-y-1">
+            <h2 className="text-base font-extrabold text-[#183B2B]">Ready to start your Coimbatore meal subscription?</h2>
+            <p className="text-xs text-[#525B55]">Check your pin code or pick your Daily, Weekly, Monthly, or Protein Bowl plan.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-semibold text-[#1A1F1C]">
-            {EXPANSION_ZONES.map((plan) => (
-              <div key={plan} className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2]">
-                {plan}
-              </div>
-            ))}
-          </div>
-          <div className="pt-2 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               href="/plans"
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"

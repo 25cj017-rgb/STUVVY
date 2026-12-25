@@ -14,7 +14,9 @@ export const STUVVY_CORPORATE = {
     'Thudiyalur',
     'Kuniyamuthur',
     'R.S. Puram',
-    'Other nearby service locations',
+    'Saibaba Colony',
+    'Gandhipuram',
+    'Ganapathy',
   ],
   expansionPlans: [
     'Additional delivery locations across Coimbatore',

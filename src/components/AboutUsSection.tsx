@@ -287,96 +287,47 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
         </div>
       </section>
 
-      {/* 5. OUR PRESENCE & EXPANSION VISION */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#525B55] block">
-                  Current Operations
-                </span>
-                <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                  Our Presence in Coimbatore
-                </h2>
-              </div>
+      {/* 5. OUR PRESENCE */}
+      <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+              <MapPin className="w-5 h-5" />
             </div>
-
-            <p className="text-sm text-[#525B55] leading-relaxed">
-              Our active Coimbatore kitchen dispatch serves 6+ neighborhoods with dedicated breakfast, lunch, and dinner routes:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {STUVVY_CORPORATE.serviceAreas.map((area) => (
-                <Link
-                  key={area}
-                  href="/delivery-areas"
-                  className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E2DDD2] text-xs font-extrabold text-[#183B2B] flex items-center justify-between gap-2 transition-colors group"
-                >
-                  <span className="truncate">{area}</span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
-                </Link>
-              ))}
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#525B55] block">
+                Current Operations
+              </span>
+              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+                Our Presence in Coimbatore
+              </h2>
             </div>
           </div>
 
           <Link
             href="/delivery-areas"
-            className="text-xs font-extrabold text-[#155E34] hover:underline inline-flex items-center gap-1"
+            className="text-xs font-extrabold text-[#155E34] hover:underline inline-flex items-center gap-1 shrink-0"
           >
             <span>View Full Zone Schedule &amp; Timings</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] flex items-center justify-center shrink-0">
-                <Compass className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#B45309] block">
-                  Future Roadmap (Planned)
-                </span>
-                <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                  Our Expansion Vision
-                </h2>
-              </div>
-            </div>
+        <p className="text-sm text-[#525B55] leading-relaxed">
+          Our active Coimbatore kitchen dispatch serves {STUVVY_CORPORATE.serviceAreas.length} neighborhoods with dedicated breakfast, lunch, and dinner routes:
+        </p>
 
-            <p className="text-sm text-[#525B55] leading-relaxed">
-              Our journey begins in Coimbatore. As part of our upcoming growth roadmap (planned future expansion, not yet operational branches), we aim to bring home kitchens to:
-            </p>
-
-            <ul className="space-y-2">
-              {[
-                'Additional delivery neighborhoods across Coimbatore',
-                'Expansion into Erode district',
-                'Chennai as our next major regional focus',
-                'Serving busy working professionals, students, and families',
-              ].map((plan) => (
-                <li
-                  key={plan}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] flex items-center gap-2.5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#C69A45] shrink-0" />
-                  <span>{plan}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <Link
-            href="/contact-us"
-            className="text-xs font-extrabold text-[#183B2B] hover:underline inline-flex items-center gap-1"
-          >
-            <span>Suggest a Neighborhood or Reach Our Team</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {STUVVY_CORPORATE.serviceAreas.map((area) => (
+            <Link
+              key={area}
+              href="/delivery-areas"
+              className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E2DDD2] text-xs font-extrabold text-[#183B2B] flex items-center justify-between gap-2 transition-colors group"
+            >
+              <span className="truncate">{area}</span>
+              <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
+            </Link>
+          ))}
         </div>
       </section>
 

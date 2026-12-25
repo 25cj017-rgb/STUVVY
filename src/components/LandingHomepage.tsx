@@ -1202,42 +1202,45 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             {/* Our Presence */}
-            <div className="lg:col-span-6 bg-white border border-[#E3DAC8] rounded-2xl p-6 space-y-5">
-              <div className="space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#183B2B]">
-                  Our Presence
-                </span>
-                <h2 className="text-2xl font-heading text-[#183B2B]">
-                  Serving Coimbatore • Future Expansion Ahead
-                </h2>
+            <div className="lg:col-span-6 bg-white border border-[#E3DAC8] rounded-2xl p-6 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#183B2B]">
+                    Our Presence
+                  </span>
+                  <h2 className="text-2xl font-heading text-[#183B2B]">
+                    Serving Across Coimbatore
+                  </h2>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-[#777B70]">
+                    Active Delivery Zones (Coimbatore, Tamil Nadu)
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-2 gap-2.5">
+                    {STUVVY_CORPORATE.serviceAreas.map((area) => (
+                      <Link
+                        key={area}
+                        href="/delivery-areas"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E3DAC8] text-xs font-bold text-[#183B2B] transition-colors inline-flex items-center justify-between gap-2 group"
+                      >
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-[#873F2B] group-hover:text-[#F8C25C] shrink-0" />
+                          <span className="truncate">{area}</span>
+                        </span>
+                        <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-wider text-[#777B70]">
-                  Active Delivery Zones (Coimbatore, Tamil Nadu)
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {STUVVY_CORPORATE.serviceAreas.map((area) => (
-                    <Link
-                      key={area}
-                      href="/delivery-areas"
-                      className="px-3 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E3DAC8] text-xs font-bold text-[#183B2B] transition-colors inline-flex items-center justify-between gap-1 group"
-                    >
-                      <span className="truncate">{area}</span>
-                      <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-[#EFE8D8]/70 border border-[#C69A45]/40 space-y-1.5">
-                <div className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] flex items-center gap-1.5">
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>Upcoming Expansion Roadmap (Not Yet Operational)</span>
-                </div>
-                <p className="text-xs text-[#252820] font-semibold">
-                  Planned future service expansion: Additional Coimbatore neighborhoods, Erode district, Chennai focus, and more working professionals &amp; families.
-                </p>
+              <div className="pt-2 border-t border-[#E3DAC8]/60 flex items-center justify-between text-xs font-extrabold text-[#183B2B]">
+                <span className="text-[#525B55] font-semibold">Mon–Sat: All 3 Meals • Sun: Lunch Only</span>
+                <Link href="/delivery-areas" className="inline-flex items-center gap-1 hover:text-[#873F2B] transition-colors shrink-0">
+                  <span>View Delivery Timings</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
           </div>
