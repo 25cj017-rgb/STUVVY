@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift
+  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift, Trash2
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
@@ -376,6 +376,31 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [issueReasonInput, setIssueReasonInput] = useState('');
   const [deliveryTimePromptLog, setDeliveryTimePromptLog] = useState<DeliveryLogItem | null>(null);
   const [deliveryTime24Input, setDeliveryTime24Input] = useState<string>('08:30');
+
+  // Manual Add Delivery (Single / Bulk Orders & Extended 1-2 Day Subscriber Deliveries)
+  const [showManualDeliveryModal, setShowManualDeliveryModal] = useState(false);
+  const [manualRecipientType, setManualRecipientType] = useState<'subscriber' | 'external'>('subscriber');
+  const [manualSubscriberSearch, setManualSubscriberSearch] = useState('');
+  const [manualSelectedSubscriberKey, setManualSelectedSubscriberKey] = useState('');
+  const [manualExtName, setManualExtName] = useState('');
+  const [manualExtMobile, setManualExtMobile] = useState('');
+  const [manualExtAddress, setManualExtAddress] = useState('');
+  const [manualExtLocality, setManualExtLocality] = useState('');
+  const [manualOrderKind, setManualOrderKind] = useState<'single' | 'bulk'>('single');
+  const [manualMealsSelected, setManualMealsSelected] = useState<Record<'Breakfast' | 'Lunch' | 'Dinner', boolean>>({
+    Breakfast: false,
+    Lunch: true,
+    Dinner: false,
+  });
+  const [manualMealQuantities, setManualMealQuantities] = useState<Record<'Breakfast' | 'Lunch' | 'Dinner', number>>({
+    Breakfast: 1,
+    Lunch: 1,
+    Dinner: 1,
+  });
+  const [manualStatus, setManualStatus] = useState<'delivered' | 'out_for_delivery' | 'pending'>('delivered');
+  const [manualAmount, setManualAmount] = useState('');
+  const [manualNote, setManualNote] = useState('');
+  const [savingManualDelivery, setSavingManualDelivery] = useState(false);
 
   // Feedback toast (green for confirmed writes, red for rejected/network errors)
   const [toastMessage, setToastMessage] = useState('');
@@ -938,6 +963,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         }
       }
 
+      // Preserve manually added single/bulk or post-subscription deliveries for selectedDate
+      for (const extLog of combinedExisting) {
+        if (extLog.isManualEntry && !mergedLogs.some((m) => m.id === extLog.id)) {
+          mergedLogs.push(extLog);
+        }
+      }
+
       setCustomerDetailsMap(new Map(customerMap));
       setRawSubmissions(allPlanSubmissions);
       setLogs(mergedLogs.length > 0 ? mergedLogs : combinedExisting);
@@ -1279,6 +1311,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       deliveryAddress: log.deliveryAddress,
       locality: log.locality,
       mealSession: log.mealSession,
+      mealQuantity: log.mealQuantity,
+      isManualEntry: log.isManualEntry,
+      manualRecipientType: log.manualRecipientType,
+      manualOrderAmount: log.manualOrderAmount,
+      recipientNote: log.recipientNote,
       status: targetStatus,
       deliveredAt: deliveredAtTime,
       issueReason: issueReasonText,
@@ -1325,9 +1362,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return `${l.customerName}_${mob}_${l.planName}`;
   };
 
-  // Categorize logs into active queue vs closed/cancelled plans
+  // Categorize logs into active queue vs closed/cancelled plans (manual entries always remain visible in active queue)
   const closedLogs = useMemo(() => {
     return logs.filter((l) => {
+      if (l.isManualEntry) return false;
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
       return det?.isClosed || det?.isCancelled;
@@ -1336,6 +1374,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   const activeLogs = useMemo(() => {
     return logs.filter((l) => {
+      if (l.isManualEntry) return l.status !== 'paused';
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
       // Exclude closed, cancelled, unpaid/pending, upcoming future-start, and paused meals from active dispatch queue
@@ -1346,6 +1385,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Keep reference to paused/canceled rows in non-closed, already-started plans so Admin can view them under Canceled filter
   const pausedActivePlanLogs = useMemo(() => {
     return logs.filter((l) => {
+      if (l.isManualEntry) return l.status === 'paused';
       const pKey = getLogPlanKey(l);
       const det = customerDetailsMap.get(pKey);
       return !det?.isClosed && !det?.isCancelled && !det?.isUpcoming && l.status === 'paused';
@@ -1361,16 +1401,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return new Set(closedLogs.map((l) => getLogPlanKey(l))).size;
   }, [closedLogs]);
 
-  // The base set of logs for calculating counts on the current view queue:
+  // The base set of logs for calculating counts on the current view queue (quantity-weighted for bulk orders):
+  const sumMealQty = (arr: DeliveryLogItem[]) =>
+    arr.reduce((sum, item) => sum + Math.max(1, Number(item.mealQuantity) || 1), 0);
+
   const targetQueueLogs = showClosedPlans ? closedLogs : [...activeLogs, ...pausedActivePlanLogs];
+  const totalScheduledMealsCount = sumMealQty(targetQueueLogs);
 
-  const deliveredCount = targetQueueLogs.filter(l => l.status === 'delivered').length;
-  const outForDeliveryCount = targetQueueLogs.filter(l => l.status === 'out_for_delivery').length;
-  const pendingCount = targetQueueLogs.filter(l => l.status === 'pending').length;
-  const canceledCount = targetQueueLogs.filter(l => l.status === 'paused').length;
-  const notReceivedCount = targetQueueLogs.filter(l => l.status === 'not_received').length;
+  const deliveredCount = sumMealQty(targetQueueLogs.filter(l => l.status === 'delivered'));
+  const outForDeliveryCount = sumMealQty(targetQueueLogs.filter(l => l.status === 'out_for_delivery'));
+  const pendingCount = sumMealQty(targetQueueLogs.filter(l => l.status === 'pending'));
+  const canceledCount = sumMealQty(targetQueueLogs.filter(l => l.status === 'paused'));
+  const notReceivedCount = sumMealQty(targetQueueLogs.filter(l => l.status === 'not_received'));
 
-  const deliveredPercent = targetQueueLogs.length > 0 ? Math.round((deliveredCount / targetQueueLogs.length) * 100) : 0;
+  const deliveredPercent = totalScheduledMealsCount > 0 ? Math.round((deliveredCount / totalScheduledMealsCount) * 100) : 0;
 
   // Summary helpers for plans marked Closed Plan on selectedDate or Paid & starting Tomorrow
   const selectedDateScheduleHighlights = useMemo(() => {
@@ -1402,14 +1446,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Filtered logs calculation (strictly honors active queue vs closed plans, plus prioritizes selectedDate closed plans at top)
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
-      const pKey = getLogPlanKey(log);
-      const planDetails = customerDetailsMap.get(pKey);
-      const isClosed = !!(planDetails?.isClosed || planDetails?.isCancelled);
-      const isUpcoming = !!planDetails?.isUpcoming;
+      if (!log.isManualEntry) {
+        const pKey = getLogPlanKey(log);
+        const planDetails = customerDetailsMap.get(pKey);
+        const isClosed = !!(planDetails?.isClosed || planDetails?.isCancelled);
+        const isUpcoming = !!planDetails?.isUpcoming;
 
-      // Exclude closed AND future-start (not started yet) plans when viewing active queue, and exclude active plans when viewing closed plans
-      if (!showClosedPlans && (isClosed || isUpcoming)) return false;
-      if (showClosedPlans && !isClosed) return false;
+        // Exclude closed AND future-start (not started yet) plans when viewing active queue, and exclude active plans when viewing closed plans
+        if (!showClosedPlans && (isClosed || isUpcoming)) return false;
+        if (showClosedPlans && !isClosed) return false;
+      } else if (showClosedPlans) {
+        return false;
+      }
 
       // Meal session filter
       if (selectedMealSession !== 'All' && log.mealSession !== selectedMealSession) {
@@ -2901,6 +2949,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center flex-wrap">
+                {/* MANUAL ADD DELIVERY BUTTON (SUBSCRIBERS + BULK / EXTERNAL ORDERS) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualSubscriberSearch('');
+                    setShowManualDeliveryModal(true);
+                  }}
+                  className="bg-[#183B2B] hover:bg-[#1F4E39] text-white font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  title="Manually add a delivery for an existing/ended subscriber or walk-in bulk order"
+                >
+                  <Plus className="w-4 h-4 text-[#C69A45]" />
+                  <span>Manual Add Delivery</span>
+                </button>
+
                 {/* EXCEL EXPORT DIRECT DOWNLOAD */}
                 <button
                   type="button"
@@ -2948,7 +3010,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   TOTAL SCHEDULED
                 </span>
                 <div className="text-2xl font-black font-heading text-zinc-950 mt-1">
-                  {showClosedPlans ? closedPlansCount : activePlansCount} <span className="text-xs text-zinc-400 font-normal">Plans ({targetQueueLogs.length} Meals)</span>
+                  {showClosedPlans ? closedPlansCount : activePlansCount} <span className="text-xs text-zinc-400 font-normal">Plans ({totalScheduledMealsCount} Meals)</span>
                 </div>
                 <div className="text-[10px] text-zinc-400 font-medium mt-0.5">
                   {showClosedPlans ? 'Closed Plans' : 'Active Queue'}
@@ -3297,6 +3359,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               <span className="text-[10px] font-black uppercase bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-md border border-zinc-200">
                                 {primary.planName} Plan
                               </span>
+                              {primary.isManualEntry && (
+                                <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md border border-amber-300">
+                                  {primary.manualRecipientType === 'external' ? 'Manual • External' : 'Manual • Subscriber'}
+                                </span>
+                              )}
                               {/* PAYMENT DISPLAY FROM GOOGLE SHEETS */}
                               {custDetails?.paymentAmount && (
                                 <span className="text-[10px] font-black uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-md">
@@ -3439,10 +3506,40 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           : 'bg-zinc-50/70 border-[#EAE6DF]'
                                       }`}
                                   >
-                                    <div className="lg:col-span-2">
+                                    <div className="lg:col-span-2 flex items-center gap-1.5 flex-wrap">
                                       <span className="text-[11px] font-black uppercase tracking-wider text-zinc-900">
                                         {log.mealSession}
                                       </span>
+                                      {(log.mealQuantity || 1) > 1 && (
+                                        <span className="text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                                          BULK ×{log.mealQuantity}
+                                        </span>
+                                      )}
+                                      {log.isManualEntry && (
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            try {
+                                              const res = await fetch('/api/admin/delivery-logs', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ action: 'delete_manual', id: log.id }),
+                                              });
+                                              const d = await res.json();
+                                              if (d?.success) {
+                                                setLogs((prev) => prev.filter((x) => x.id !== log.id));
+                                                showToast(`Removed manual ${log.mealSession} entry`);
+                                              }
+                                            } catch {
+                                              showToast('Failed to delete manual entry', true);
+                                            }
+                                          }}
+                                          title="Delete manual dispatch entry"
+                                          className="p-1 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
                                     </div>
 
                                     <div className="lg:col-span-4 space-y-0.5">
@@ -3784,6 +3881,421 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             </div>
           </div>
         )}
+
+        {/* ========================================================================= */}
+        {/* 5. VIEW PLAN DETAILS MODAL (REQUIREMENT 5)                                */}
+        {/* ========================================================================= */}
+        {/* 4B. MANUAL ADD DELIVERY MODAL (SUBSCRIBERS + BULK / EXTERNAL ORDERS)      */}
+        {/* ========================================================================= */}
+        {showManualDeliveryModal && (() => {
+          const selectedSessions = (['Breakfast', 'Lunch', 'Dinner'] as const).filter(
+            (m) => manualMealsSelected[m]
+          );
+          const totalBoxes = selectedSessions.reduce(
+            (sum, m) => sum + Math.max(1, Number(manualMealQuantities[m]) || 1),
+            0
+          );
+          const filteredSubs = allPlansDirectory.filter((s: any) => {
+            if (!manualSubscriberSearch.trim()) return true;
+            const q = manualSubscriberSearch.toLowerCase().trim();
+            return (
+              (s.name || '').toLowerCase().includes(q) ||
+              (s.mobile || '').includes(q) ||
+              (s.currentPlan?.name || '').toLowerCase().includes(q)
+            );
+          });
+          const chosenSub = allPlansDirectory.find(
+            (s: any) => s.customerKey === manualSelectedSubscriberKey
+          );
+
+          const submitManualEntry = async (e: React.FormEvent) => {
+            e.preventDefault();
+            if (selectedSessions.length === 0) {
+              showToast('Please select at least one meal (Breakfast, Lunch, or Dinner)', true);
+              return;
+            }
+            const targetName =
+              manualRecipientType === 'subscriber'
+                ? chosenSub?.name || ''
+                : manualExtName.trim();
+            const targetMobile =
+              manualRecipientType === 'subscriber'
+                ? (chosenSub?.mobile || '').replace(/\D/g, '').slice(-10)
+                : manualExtMobile.replace(/\D/g, '').slice(-10);
+            const targetAddress =
+              manualRecipientType === 'subscriber'
+                ? chosenSub?.address || 'Coimbatore'
+                : manualExtAddress.trim() || 'Coimbatore';
+            const targetLocality =
+              manualRecipientType === 'subscriber'
+                ? chosenSub?.locality || 'Coimbatore'
+                : manualExtLocality.trim() || 'Coimbatore';
+
+            if (!targetName) {
+              showToast(
+                manualRecipientType === 'subscriber'
+                  ? 'Please choose a subscriber from the dropdown'
+                  : 'Please enter the customer name',
+                true
+              );
+              return;
+            }
+            if (manualRecipientType === 'external' && targetMobile && !/^[6-9]\d{9}$/.test(targetMobile)) {
+              showToast('Enter a valid 10-digit Indian mobile number or leave blank', true);
+              return;
+            }
+
+            setSavingManualDelivery(true);
+            const nowSlug = Date.now().toString().slice(-6);
+            const nameSlug = targetName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14) || 'guest';
+            const uniquePlanKey = `MANUAL_${selectedDate}_${nameSlug}_${nowSlug}`;
+            const istNow = getCurrentIstTimeDisplay();
+            const totalAmt = Math.max(0, Number(manualAmount) || 0);
+            const perMealAmt =
+              totalAmt > 0 && selectedSessions.length > 0
+                ? Math.round(totalAmt / selectedSessions.length)
+                : 0;
+
+            const updates = selectedSessions.map((session) => {
+              const qty = Math.max(1, Number(manualMealQuantities[session]) || 1);
+              return {
+                id: `LOG-${selectedDate}-${nameSlug}-${targetMobile || '0000000000'}-${session.toLowerCase()}-manual-${nowSlug}`,
+                planKey: uniquePlanKey,
+                date: selectedDate,
+                customerName: targetName,
+                customerMobile: targetMobile || '0000000000',
+                planName:
+                  manualOrderKind === 'bulk' || qty > 1
+                    ? `Manual Bulk (${qty} Meals)`
+                    : manualRecipientType === 'subscriber'
+                    ? 'Manual Extra Day'
+                    : 'Manual Single Order',
+                deliveryAddress: targetAddress,
+                locality: targetLocality,
+                mealSession: session,
+                mealQuantity: qty,
+                isManualEntry: true,
+                manualRecipientType,
+                ...(perMealAmt > 0 ? { manualOrderAmount: perMealAmt } : {}),
+                status: manualStatus,
+                ...(manualStatus === 'delivered' ? { deliveredAt: istNow } : {}),
+                recipientNote:
+                  manualNote.trim() ||
+                  (qty > 1
+                    ? `Bulk order (${qty} ${session} meals)`
+                    : manualRecipientType === 'subscriber'
+                    ? 'Manual extra-day subscriber delivery'
+                    : 'Manual external delivery'),
+                markedBy: 'admin',
+              };
+            });
+
+            try {
+              const res = await fetch('/api/admin/delivery-logs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ updates }),
+              });
+              const data = await res.json();
+              if (!data?.success) {
+                showToast(data?.error || 'Could not save manual delivery', true);
+              } else {
+                setShowManualDeliveryModal(false);
+                setManualExtName('');
+                setManualExtMobile('');
+                setManualExtAddress('');
+                setManualExtLocality('');
+                setManualAmount('');
+                setManualNote('');
+                await fetchLogs();
+                showToast(
+                  `Added manual delivery for ${targetName} (+${totalBoxes} meal${totalBoxes > 1 ? 's' : ''})`
+                );
+              }
+            } catch {
+              showToast('Network error saving manual delivery', true);
+            } finally {
+              setSavingManualDelivery(false);
+            }
+          };
+
+          return (
+            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+              <div className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-[#EAE6DF] shadow-2xl space-y-4 text-left max-h-[92vh] overflow-y-auto">
+                <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
+                  <div>
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#155E34]">
+                      Dispatch Override • {formatDisplayDate(parseDateFlexible(selectedDate))}
+                    </div>
+                    <h3 className="text-lg font-black font-heading text-[#183B2B]">
+                      Manual Add Delivery
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowManualDeliveryModal(false)}
+                    className="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <form onSubmit={submitManualEntry} className="space-y-4 text-xs">
+                  {/* 1. RECIPIENT TYPE DROPDOWN */}
+                  <div className="space-y-1.5">
+                    <label className="block font-black text-[#183B2B]">
+                      1. Delivered To (Select Category)
+                    </label>
+                    <select
+                      value={manualRecipientType}
+                      onChange={(e) => setManualRecipientType(e.target.value as 'subscriber' | 'external')}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B] outline-none focus:border-[#183B2B]"
+                    >
+                      <option value="subscriber">Subscribed Customer (Active or Ended Plan • 1–2 Extra Days)</option>
+                      <option value="external">New Customer / Out of Subscriber (Single or Bulk Order)</option>
+                    </select>
+                  </div>
+
+                  {/* 2A. IF SUBSCRIBER: SEARCH + FULL SUBSCRIBER DROPDOWN */}
+                  {manualRecipientType === 'subscriber' ? (
+                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2.5">
+                      <label className="block font-black text-[#183B2B]">
+                        2. Choose Subscriber ({filteredSubs.length} available)
+                      </label>
+                      <input
+                        type="text"
+                        value={manualSubscriberSearch}
+                        onChange={(e) => setManualSubscriberSearch(e.target.value)}
+                        placeholder="Search subscriber by name or phone..."
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-semibold text-[#183B2B] outline-none"
+                      />
+                      <select
+                        value={manualSelectedSubscriberKey}
+                        onChange={(e) => setManualSelectedSubscriberKey(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none focus:border-[#183B2B]"
+                      >
+                        <option value="">-- Select Subscriber Name --</option>
+                        {filteredSubs.map((sub: any) => (
+                          <option key={sub.customerKey} value={sub.customerKey}>
+                            {sub.name} (+91 {sub.mobile}) • {sub.currentPlan?.name} [{sub.currentPlan?.status}]
+                          </option>
+                        ))}
+                      </select>
+                      {chosenSub && (
+                        <div className="text-[11px] font-semibold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl">
+                          Selected: <strong>{chosenSub.name}</strong> (+91 {chosenSub.mobile}) • {chosenSub.address}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* 2B. IF NEW / EXTERNAL CUSTOMER */
+                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2.5">
+                      <label className="block font-black text-[#183B2B]">
+                        2. New / Out-of-Subscriber Customer Details
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={manualExtName}
+                          onChange={(e) => setManualExtName(e.target.value)}
+                          placeholder="Customer / Group Name *"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none"
+                        />
+                        <input
+                          type="tel"
+                          value={manualExtMobile}
+                          onChange={(e) => setManualExtMobile(e.target.value)}
+                          placeholder="Mobile Number (10 digits)"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="text"
+                          value={manualExtAddress}
+                          onChange={(e) => setManualExtAddress(e.target.value)}
+                          placeholder="Delivery Address (optional)"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#183B2B] outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={manualExtLocality}
+                          onChange={(e) => setManualExtLocality(e.target.value)}
+                          placeholder="Area / Locality (e.g. Peelamedu)"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#183B2B] outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 3. SINGLE VS BULK ORDER & SEPARATE BF / LUNCH / DINNER QUANTITIES */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="font-black text-[#183B2B]">
+                        3. Select Meals Delivered &amp; Quantities
+                      </label>
+                      <div className="inline-flex rounded-xl bg-[#FAF8F4] border border-[#D4CEBF] p-0.5 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualOrderKind('single');
+                            setManualMealQuantities({ Breakfast: 1, Lunch: 1, Dinner: 1 });
+                          }}
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${
+                            manualOrderKind === 'single' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                          }`}
+                        >
+                          Single Delivery (1)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setManualOrderKind('bulk');
+                            setManualMealQuantities((prev) => ({
+                              Breakfast: prev.Breakfast < 2 ? 3 : prev.Breakfast,
+                              Lunch: prev.Lunch < 2 ? 4 : prev.Lunch,
+                              Dinner: prev.Dinner < 2 ? 3 : prev.Dinner,
+                            }));
+                          }}
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${
+                            manualOrderKind === 'bulk' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                          }`}
+                        >
+                          Bulk Order (3–5+ Meals)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                        const checked = manualMealsSelected[meal];
+                        const qty = manualMealQuantities[meal];
+                        return (
+                          <div
+                            key={meal}
+                            className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                              checked
+                                ? 'bg-[#ECFDF5]/70 border-[#BBF7D0]'
+                                : 'bg-zinc-50 border-[#EAE6DF]'
+                            }`}
+                          >
+                            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={(e) =>
+                                  setManualMealsSelected((prev) => ({ ...prev, [meal]: e.target.checked }))
+                                }
+                                className="w-4 h-4 accent-[#155E34] cursor-pointer"
+                              />
+                              <span className="font-black text-[#183B2B]">{meal}</span>
+                            </label>
+
+                            {checked && (
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[11px] font-bold text-[#525B55]">Qty:</span>
+                                {[1, 3, 4, 5].map((preset) => (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => {
+                                      setManualMealQuantities((prev) => ({ ...prev, [meal]: preset }));
+                                      if (preset > 1) setManualOrderKind('bulk');
+                                    }}
+                                    className={`px-2 py-1 rounded-lg text-[11px] font-black border cursor-pointer ${
+                                      qty === preset
+                                        ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                                        : 'bg-white text-[#183B2B] border-[#D4CEBF]'
+                                    }`}
+                                  >
+                                    {preset}
+                                  </button>
+                                ))}
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={999}
+                                  value={qty}
+                                  onChange={(e) => {
+                                    const val = Math.max(1, Number(e.target.value) || 1);
+                                    setManualMealQuantities((prev) => ({ ...prev, [meal]: val }));
+                                    if (val > 1) setManualOrderKind('bulk');
+                                  }}
+                                  className="w-16 px-2 py-1 rounded-lg border border-[#D4CEBF] bg-white font-mono font-black text-center text-[#183B2B]"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 4. STATUS, AMOUNT & NOTE */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block font-black text-[#525B55] mb-1">Delivery Status</label>
+                      <select
+                        value={manualStatus}
+                        onChange={(e) => setManualStatus(e.target.value as any)}
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                      >
+                        <option value="delivered">Delivered (Count Now)</option>
+                        <option value="out_for_delivery">Out for Delivery</option>
+                        <option value="pending">Pending</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block font-black text-[#525B55] mb-1">Total Amount ₹ (Opt)</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={manualAmount}
+                        onChange={(e) => setManualAmount(e.target.value)}
+                        placeholder="e.g. 600"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-black text-[#525B55] mb-1">Note (Optional)</label>
+                      <input
+                        type="text"
+                        value={manualNote}
+                        onChange={(e) => setManualNote(e.target.value)}
+                        placeholder="Bulk / Extra 2 days"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-medium text-[#183B2B]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-between text-xs font-bold text-[#183B2B]">
+                    <span>Total Meal Count Added to Home Dashboard &amp; Dispatches:</span>
+                    <span className="font-mono font-black text-sm text-[#155E34]">
+                      +{totalBoxes} Meal{totalBoxes !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+                    <button
+                      type="button"
+                      onClick={() => setShowManualDeliveryModal(false)}
+                      className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingManualDelivery || selectedSessions.length === 0}
+                      className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white font-black cursor-pointer shadow-sm"
+                    >
+                      {savingManualDelivery ? 'Saving...' : 'Submit Manual Delivery'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ========================================================================= */}
         {/* 5. VIEW PLAN DETAILS MODAL (REQUIREMENT 5)                                */}

@@ -14,6 +14,10 @@ export interface DeliveryLogItem {
   deliveryAddress: string;
   locality?: string;
   mealSession: 'Breakfast' | 'Lunch' | 'Dinner';
+  mealQuantity?: number;
+  isManualEntry?: boolean;
+  manualRecipientType?: 'subscriber' | 'external';
+  manualOrderAmount?: number;
   status: 'delivered' | 'out_for_delivery' | 'pending' | 'not_received' | 'paused';
   deliveredAt?: string; // e.g. "12:35 PM"
   recipientNote?: string;
@@ -183,12 +187,14 @@ export function findLatestDeliveryLogForCustomer(
     name?: string;
     mealSession: 'Breakfast' | 'Lunch' | 'Dinner' | string;
     deliveryId?: string;
+    planKey?: string;
   }
 ): DeliveryLogItem | undefined {
   const cleanMob = (query.mobile || '').replace(/\D/g, '').slice(-10);
   const candidates = logs.filter((l) => {
     if (l.date !== query.date) return false;
     if (query.deliveryId && l.id === query.deliveryId) return true;
+    if (query.planKey && l.planKey && l.planKey !== query.planKey) return false;
     const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
     if (!cleanMob || lMob !== cleanMob) return false;
     if (l.mealSession !== query.mealSession) return false;
@@ -206,6 +212,10 @@ export function upsertDeliveryLogRecord(
   const normMob = (record.customerMobile || '').replace(/\D/g, '').slice(-10);
   const filtered = logs.filter((l) => {
     if (l.id === record.id) return false;
+    if (Boolean(l.isManualEntry) !== Boolean(record.isManualEntry)) return true;
+    if (record.isManualEntry && l.isManualEntry && record.planKey && l.planKey && record.planKey !== l.planKey) {
+      return true;
+    }
     const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
     const samePlanKey = !record.planKey || !l.planKey || record.planKey === l.planKey;
     const sameCustMeal =
@@ -226,6 +236,10 @@ export function deduplicateDeliveryLogs(logs: DeliveryLogItem[]): DeliveryLogIte
     const normMob = (item.customerMobile || '').replace(/\D/g, '').slice(-10);
     const duplicate = kept.some((k) => {
       if (k.id === item.id) return true;
+      if (Boolean(k.isManualEntry) !== Boolean(item.isManualEntry)) return false;
+      if (item.isManualEntry && k.isManualEntry && item.planKey && k.planKey && item.planKey !== k.planKey) {
+        return false;
+      }
       if (k.date !== item.date || k.mealSession !== item.mealSession) return false;
       const kMob = (k.customerMobile || '').replace(/\D/g, '').slice(-10);
       if (!normMob || kMob !== normMob) return false;

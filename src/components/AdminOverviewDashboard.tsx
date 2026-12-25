@@ -214,12 +214,16 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   }));
   const [selectedPaymentDay, setSelectedPaymentDay] = useState<string | null>(null);
 
-  const delivered = activeLogs.filter((l) => l.status === 'delivered').length;
-  const outForDelivery = activeLogs.filter((l) => l.status === 'out_for_delivery').length;
-  const pending = activeLogs.filter((l) => l.status === 'pending').length;
-  const paused = activeLogs.filter((l) => l.status === 'paused').length;
-  const notReceived = activeLogs.filter((l) => l.status === 'not_received').length;
-  const total = activeLogs.length;
+  const sumMealQty = (items: DeliveryLogItem[]) =>
+    items.reduce((acc, l) => acc + Math.max(1, Number(l.mealQuantity) || 1), 0);
+
+  const delivered = sumMealQty(activeLogs.filter((l) => l.status === 'delivered'));
+  const outForDelivery = sumMealQty(activeLogs.filter((l) => l.status === 'out_for_delivery'));
+  const pending = sumMealQty(activeLogs.filter((l) => l.status === 'pending'));
+  const paused = sumMealQty(activeLogs.filter((l) => l.status === 'paused'));
+  const notReceived = sumMealQty(activeLogs.filter((l) => l.status === 'not_received'));
+  const total = sumMealQty(activeLogs);
+  const manualMealCount = sumMealQty(activeLogs.filter((l) => l.isManualEntry));
 
   const deliveredPct = total > 0 ? Math.round((delivered / total) * 100) : 0;
 
@@ -793,18 +797,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     }
   };
 
-  // Per-meal stats for live bar/curve chart
+  // Per-meal stats for live bar/curve chart (respects bulk & manual meal quantities)
   const mealStats = useMemo(() => {
     const sessions: Array<'Breakfast' | 'Lunch' | 'Dinner'> = ['Breakfast', 'Lunch', 'Dinner'];
     return sessions.map((session) => {
       const items = activeLogs.filter((l) => l.mealSession === session);
       return {
         session,
-        total: items.length,
-        delivered: items.filter((l) => l.status === 'delivered').length,
-        out: items.filter((l) => l.status === 'out_for_delivery').length,
-        pending: items.filter((l) => l.status === 'pending').length,
-        paused: items.filter((l) => l.status === 'paused').length,
+        total: sumMealQty(items),
+        delivered: sumMealQty(items.filter((l) => l.status === 'delivered')),
+        out: sumMealQty(items.filter((l) => l.status === 'out_for_delivery')),
+        pending: sumMealQty(items.filter((l) => l.status === 'pending')),
+        paused: sumMealQty(items.filter((l) => l.status === 'paused')),
       };
     });
   }, [activeLogs]);
@@ -2147,6 +2151,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </h3>
               <p className="text-xs text-[#6B726C]">
                 Live meal dispatch volume across Breakfast, Lunch, and Dinner ({formattedHeaderDate})
+                {manualMealCount > 0 && (
+                  <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">
+                    Includes {manualMealCount} Manual / Bulk Meals
+                  </span>
+                )}
               </p>
             </div>
             <button

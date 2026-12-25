@@ -75,6 +75,17 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    // Delete a manually added dispatch row
+    if (body?.action === 'delete_manual' && body?.id) {
+      const targetId = String(body.id).trim();
+      const removed = await mutateDeliveryLogs((currentLogs) => {
+        const nextLogs = currentLogs.filter((l) => l.id !== targetId);
+        return { nextLogs, result: currentLogs.length - nextLogs.length };
+      });
+      return NextResponse.json({ success: true, removedCount: removed });
+    }
+
     const rawUpdates: any[] = Array.isArray(body?.updates) ? body.updates : [body];
 
     if (rawUpdates.length === 0) {
@@ -85,9 +96,15 @@ export async function POST(request: Request) {
     }
 
     for (const item of rawUpdates) {
-      if (!item?.customerMobile || !item?.status) {
+      if ((!item?.customerMobile && !item?.isManualEntry) || !item?.status) {
         return NextResponse.json(
           { success: false, error: 'customerMobile and status are required' },
+          { status: 400 }
+        );
+      }
+      if (item?.isManualEntry && !String(item?.customerName || '').trim()) {
+        return NextResponse.json(
+          { success: false, error: 'customerName is required for manual delivery entries' },
           { status: 400 }
         );
       }
@@ -99,15 +116,17 @@ export async function POST(request: Request) {
     const rejectedCancelled: string[] = [];
     const eligibleUpdates: any[] = [];
     for (const item of rawUpdates) {
-      const normMobile = String(item.customerMobile).replace(/\D/g, '').slice(-10);
-      const activeCancellation = findActiveCancellationForCustomer(
-        cancellationStore.records,
-        item.customerName,
-        normMobile
-      );
-      if (activeCancellation) {
-        rejectedCancelled.push(item.customerName || normMobile);
-        continue;
+      const normMobile = String(item.customerMobile || '').replace(/\D/g, '').slice(-10) || '0000000000';
+      if (!item?.isManualEntry) {
+        const activeCancellation = findActiveCancellationForCustomer(
+          cancellationStore.records,
+          item.customerName,
+          normMobile
+        );
+        if (activeCancellation) {
+          rejectedCancelled.push(item.customerName || normMobile);
+          continue;
+        }
       }
       eligibleUpdates.push({ ...item, normMobile });
     }
@@ -147,6 +166,10 @@ export async function POST(request: Request) {
           deliveryAddress,
           locality,
           mealSession = 'Lunch',
+          mealQuantity,
+          isManualEntry,
+          manualRecipientType,
+          manualOrderAmount,
           status,
           deliveredAt,
           recipientNote,
@@ -164,7 +187,19 @@ export async function POST(request: Request) {
           name: customerName,
           mealSession,
           deliveryId: id,
+          planKey,
         });
+
+        const resolvedQty = Math.max(
+          1,
+          Math.min(999, Number(mealQuantity ?? existingRecord?.mealQuantity ?? 1) || 1)
+        );
+        const resolvedManual = Boolean(isManualEntry ?? existingRecord?.isManualEntry);
+        const resolvedRecType = manualRecipientType || existingRecord?.manualRecipientType;
+        const resolvedAmount =
+          manualOrderAmount !== undefined
+            ? Math.max(0, Number(manualOrderAmount) || 0)
+            : existingRecord?.manualOrderAmount;
 
         const resolvedDeliveredAt =
           status === 'delivered'
@@ -183,6 +218,10 @@ export async function POST(request: Request) {
           deliveryAddress: deliveryAddress || existingRecord?.deliveryAddress || '',
           locality: locality || existingRecord?.locality || '',
           mealSession,
+          ...(resolvedQty > 1 ? { mealQuantity: resolvedQty } : existingRecord?.mealQuantity ? { mealQuantity: resolvedQty } : {}),
+          ...(resolvedManual ? { isManualEntry: true } : {}),
+          ...(resolvedRecType ? { manualRecipientType: resolvedRecType } : {}),
+          ...(resolvedAmount !== undefined && resolvedAmount > 0 ? { manualOrderAmount: resolvedAmount } : {}),
           status,
           deliveredAt: resolvedDeliveredAt,
           recipientNote:
@@ -210,6 +249,7 @@ export async function POST(request: Request) {
     // so status button taps complete immediately without waiting on 3-4 extra Gist reads/writes.
     const customerNotifs: DispatchNotificationInput[] = [];
     for (const updatedRecord of updatedRecords) {
+      if (!updatedRecord.customerMobile || updatedRecord.customerMobile === '0000000000') continue;
       const notifInput = buildDeliveryStatusNotification({
         customerMobile: updatedRecord.customerMobile,
         customerName: updatedRecord.customerName,
