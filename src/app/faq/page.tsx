@@ -10,28 +10,28 @@ export const metadata: Metadata = {
 
 const FAQ_ITEMS = [
   {
-    q: 'What types of food does Stuvvy serve?',
-    a: 'Stuvvy prepares traditional South Indian home-style meals including native rice and millet varieties, kolambu, poriyal, steamed foods, healthy breakfast options, balanced meals, juices, and fruit combinations — focused on everyday home-kitchen taste rather than hotel or restaurant food.',
+    q: 'What types of food does STUVVY.IN serve?',
+    a: 'STUVVY.IN (Stuvvy Cloud Kitchen) prepares freshly cooked South Indian home-style meals including native rice and millet varieties, slow-simmered kolambu, seasonal poriyal, steamed tiffins, protein bowls, spiced buttermilk, and fresh fruit combinations — crafted with gentle homestyle seasoning rather than commercial restaurant gravies.',
   },
   {
     q: 'Which areas in Coimbatore do you currently deliver to?',
-    a: `We currently serve 6+ locations across Coimbatore including ${STUVVY_CORPORATE.serviceAreas.slice(0, 5).join(', ')}, and nearby service areas.`,
+    a: `We currently deliver across 8 active Coimbatore locations: ${STUVVY_CORPORATE.serviceAreas.slice(0, -1).join(', ')}, and ${STUVVY_CORPORATE.serviceAreas[STUVVY_CORPORATE.serviceAreas.length - 1]}.`,
   },
   {
-    q: 'What is Stuvvy’s Sunday meal schedule?',
-    a: 'Monday to Saturday, Breakfast, Lunch, and Dinner are scheduled. On Sundays, Stuvvy prepares and delivers Lunch Only.',
+    q: 'What is Stuvvy’s weekly meal delivery schedule?',
+    a: 'From Monday through Saturday, Breakfast, Lunch, and Dinner are scheduled. On Sundays, our kitchen prepares and delivers Lunch Only.',
   },
   {
     q: 'Can I pause only one meal (e.g., Lunch) on a particular date?',
-    a: 'Yes. Using the meal-wise pause feature in your My Account dashboard, you can pause Breakfast, Lunch, Dinner, or All Meals individually on any upcoming scheduled date. Full-day pauses automatically extend your plan end date.',
+    a: 'Yes. Using the meal-wise pause calendar in your Customer Account, you can pause Breakfast, Lunch, Dinner, or All Meals individually on any upcoming scheduled date. Monthly plans include up to 5 pause days per cycle, and full paused days automatically extend your subscription end date.',
   },
   {
     q: 'How is the refundable insulated tiffin box deposit handled if I cancel?',
-    a: 'If your subscription includes a one-time refundable deposit for an insulated refillable tiffin box, it is tracked separately from your meal subscription charges. Subscription fees are non-refundable once 5 days of delivery have crossed, while the insulated box deposit remains refundable upon returning the box in acceptable condition.',
+    a: 'When you opt for our reusable insulated tiffin box (₹699 refundable deposit), the deposit is tracked separately from your meal subscription charges. Meal charges are non-refundable once 5 delivery days are crossed, while the box deposit remains refundable upon returning the insulated box in clean condition.',
   },
   {
     q: 'Who do I contact for orders vs corporate meal enquiries?',
-    a: `For daily orders, pauses, or delivery assistance, call our Kitchen & Orders Team at ${STUVVY_CORPORATE.departments.kitchen.phoneDisplay} or email ${STUVVY_CORPORATE.departments.kitchen.email}. For corporate meal subscriptions or partnerships, call ${STUVVY_CORPORATE.departments.corporate.phoneDisplay} or email ${STUVVY_CORPORATE.departments.corporate.email}.`,
+    a: `For daily deliveries, meal pauses, or support, call our Kitchen Desk at ${STUVVY_CORPORATE.departments.kitchen.phoneDisplay} or email ${STUVVY_CORPORATE.departments.kitchen.email}. For corporate tie-ups or group plans, call ${STUVVY_CORPORATE.departments.corporate.phoneDisplay} or email ${STUVVY_CORPORATE.departments.corporate.email}.`,
   },
 ];
 

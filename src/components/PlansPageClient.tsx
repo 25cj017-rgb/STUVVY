@@ -62,16 +62,21 @@ export const PlansPageClient: React.FC = () => {
                 )}
                 <h2 className="text-xl font-extrabold">{plan.name}</h2>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-extrabold">
-                    Rs. {plan.id === 'monthly' ? '1,399' : plan.price.toLocaleString('en-IN')}
+                  <span className="text-3xl font-extrabold tabular-nums">
+                    ₹{plan.id === 'monthly' ? '1,399' : plan.id === '3plus1' ? '4,197' : plan.price.toLocaleString('en-IN')}
                   </span>
                   <span className={`text-xs ${plan.id === 'monthly' ? 'text-[#EFECE4]/80' : 'text-[#525B55]'}`}>
-                    {plan.id === 'monthly' ? '/ mo onwards' : plan.period}
+                    {plan.id === 'monthly' ? '/ mo onwards' : plan.id === '3plus1' ? '/ 4 mos onwards' : plan.period}
                   </span>
                 </div>
                 {plan.id === 'monthly' && (
                   <div className="text-[11px] font-bold text-[#FDE68A] bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/15">
-                    1 Meal: Rs. 1,399 • Any 2 Meals: Rs. 1,899 • All 3 Meals: Rs. 2,499
+                    1 Meal: ₹1,399 • Any 2 Meals: ₹1,899 • All 3 Meals: ₹2,499
+                  </div>
+                )}
+                {plan.id === '3plus1' && (
+                  <div className="text-[11px] font-bold text-[#183B2B] bg-[#EFE8D8] rounded-lg px-2.5 py-1.5 border border-[#C69A45]/40">
+                    1 Meal: ₹4,197 • Any 2 Meals: ₹5,697 • All 3 Meals: ₹7,999
                   </div>
                 )}
                 {plan.id === 'protein-bowl' && (

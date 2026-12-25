@@ -26,19 +26,19 @@ export const PLAN_3_PLUS_1: PlanOption = {
   name: 'Stuvvy 3+1 Meal Pass',
   price: 7999,
   period: '/ 4 months',
-  billingText: '3 Months Paid (₹7,999) • 4th Month FREE',
-  savingsBadge: 'EXCLUSIVE LAUNCH • 4TH MONTH FREE',
+  billingText: '3 Months Paid • 4th Month 100% FREE',
+  savingsBadge: 'BEST VALUE • 4TH MONTH FREE',
   isPopular: true,
-  description: 'Your Meals. Your Routine. Your Reward. Pay for 3 Months and Enjoy Your 4th Month FREE!',
+  description: 'Pay for 3 months upfront and unlock your 4th month 100% FREE — 120 active service days of homestyle meals.',
   defaultDays: 120,
   ratePerDay: 66.65,
   features: [
-    '3 Months Paid + 1 Full Month 100% FREE',
-    'Total 120 Days of Homely Chef Meals',
-    'Priority Morning & Evening Delivery Slot Lock',
-    'Free Dietary Customization (Mild Spice, Low-GI)',
-    'Full Flexibility to Pause & Resume Days Anytime',
-    'VIP Central Kitchen Priority Care'
+    '3 Months Paid + Full 4th Month 100% FREE',
+    '120 active service days of fresh home cooking',
+    '1 Meal ₹4,197 • Any 2 Meals ₹5,697 • All 3 Meals ₹7,999',
+    'Priority morning & evening Coimbatore doorstep delivery',
+    'Flexible pause & validity carryover before 6 AM IST',
+    'Dedicated Kitchen Care support desk'
   ]
 };
 
@@ -48,15 +48,15 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     name: 'Daily Plan',
     price: 149,
     period: '/ day',
-    billingText: 'Billed per day • Flexible duration',
-    description: 'Flexible day-to-day fresh meal delivery with zero long-term commitment.',
+    billingText: 'Single-day trial • Zero commitment',
+    description: 'Try fresh home-style South Indian cooking for a single day with zero long-term commitment.',
     defaultDays: 1,
     ratePerDay: 149,
     features: [
-      '1 Fresh Chef Meal per day',
-      'Choose South, North or Healthy menu',
-      'Free standard delivery slot',
-      'Pause or adjust days anytime'
+      'Breakfast, Lunch & Dinner home-style delivery',
+      '100% fresh daily South Indian preparation',
+      'Live GPS executive delivery tracking',
+      'Upgrade seamlessly to Weekly or Monthly anytime'
     ]
   },
   {
@@ -65,18 +65,17 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     price: 689,
     period: '/ week',
     billingText: 'Billed weekly • Save 34% vs Daily',
-    savingsBadge: 'MOST POPULAR • SAVE 34%',
+    savingsBadge: 'POPULAR • SAVE 34%',
     isPopular: true,
-    description: 'Our most popular plan for daily hassle-free home food.',
+    description: 'Seven active days of hassle-free homestyle Breakfast, Lunch & Dinner delivered to your door.',
     defaultDays: 7,
     ratePerDay: 98.43,
     features: [
-      '7 Fresh Chef Meals per week',
-      'Full access to all 3 cuisine categories',
-      'Temporal Day Selector (Mon-Sun planning)',
-      'Free priority morning/evening delivery',
-      'Optional insulated lunch box delivery (₹699 refundable deposit)',
-      'Subsidized meal fund contribution included'
+      '7 active service days (Mon–Sat & Sunday Lunch)',
+      'Rotating heritage rice, kolambu & millet tiffins',
+      'Priority morning & evening Coimbatore slots',
+      'Optional insulated steel tiffin box (₹699 refundable deposit)',
+      'Live GPS arrival tracking & meal alerts'
     ]
   },
   {
@@ -84,18 +83,18 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     name: 'Monthly Plan',
     price: 2499,
     period: '/ month',
-    billingText: 'Billed monthly • Save 44%',
-    savingsBadge: 'BEST VALUE • SAVE 44%',
-    description: 'Ultimate convenience & maximum savings for regular patrons.',
+    billingText: 'Billed monthly • Save 44% vs Daily',
+    savingsBadge: 'MOST CHOSEN • SAVE 44%',
+    description: 'Complete monthly convenience with up to 5 flexible meal pauses and maximum savings.',
     defaultDays: 30,
     ratePerDay: 83.30,
     features: [
-      '30 Fresh Chef Meals per month',
-      'Priority delivery slot lock',
-      'Free dietary customization (Keto / Low-GI)',
-      'Optional insulated lunch box delivery (₹699 refundable deposit)',
-      'Dedicated care support manager',
-      'Full flexibility to pause during vacations'
+      '30 active service days (full-day pauses extend end date)',
+      'Choose 1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 ₹2,499',
+      'Up to 5 flexible pause days per monthly cycle',
+      'Optional insulated box delivery (₹699 refundable deposit)',
+      'Earn 12-Star Loyalty toward a 4th Month FREE',
+      'Priority Kitchen Desk support'
     ]
   },
   {
@@ -103,16 +102,16 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     name: 'Protein Bowl Plan',
     price: 3499,
     period: '/ month',
-    billingText: '1 High-Protein Meal/Day • Breakfast or Dinner',
+    billingText: '1 High-Protein Bowl/Day • Breakfast or Dinner',
     savingsBadge: 'HIGH PROTEIN • 1 MEAL/DAY',
-    description: 'Hearty protein-rich bowl crafted daily (Mon–Sat). Choose Breakfast OR Dinner.',
+    description: 'High-protein balanced meal bowl crafted fresh Monday to Saturday for Breakfast OR Dinner.',
     defaultDays: 30,
     ratePerDay: 116.63,
     features: [
-      '1 Protein Bowl Meal per day (30 service days)',
+      '30 active service days (1 Protein Bowl per day)',
       'Choose Breakfast OR Dinner in checkout',
-      'High-protein portions crafted fresh Mon–Sat',
-      'Up to 5 pause days per monthly cycle (+auto extension)',
+      'High-protein home-style portions crafted Mon–Sat',
+      'Up to 5 pause days per monthly cycle (+ auto extension)',
       'Optional insulated box delivery (₹699 refundable deposit)',
       'Eligible for 12-Star Monthly Loyalty rewards'
     ]

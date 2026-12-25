@@ -213,7 +213,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 Corporate Growth Enquiries
               </span>
               <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                A. Corporate Enquiries
+                Corporate Enquiries
               </h2>
             </div>
           </div>
@@ -265,7 +265,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 {[
                   'Partnerships & collaborations',
                   'Community & hostel tie-ups',
-                  'Expansion & neighborhood requests',
+                  'Group orders & office meal plans',
                   'Brand & vendor enquiries',
                 ].map((topic) => (
                   <li
@@ -292,7 +292,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 Order Support Concierge
               </span>
               <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                B. Kitchen Support Team
+                Kitchen Support Team
               </h2>
             </div>
           </div>
@@ -382,7 +382,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                     Official Location
                   </span>
                   <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
-                    C. Business Address
+                    Registered Cloud Kitchen Address
                   </h2>
                 </div>
               </div>

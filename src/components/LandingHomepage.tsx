@@ -72,7 +72,7 @@ const TAMIL_NADU_HERITAGE = [
     id: 'chettinad-karaikudi',
     place: 'Karaikudi • Athangudi & Chettinad Spice',
     dishTitle: 'Slow-Simmered Kara Kolambu & Poriyal',
-    subtitle: 'Hand-roasted spices without heavy restaurant oil',
+    subtitle: 'Hand-roasted traditional spices without heavy commercial oil',
     image: '/dishes/traditional_kolambu.jpg',
     categoryId: 'kolambu',
     cta: 'Explore Kolambu & Sides',
@@ -82,8 +82,8 @@ const TAMIL_NADU_HERITAGE = [
   {
     id: 'kumbakonam-heritage',
     place: 'Kumbakonam • Brass Kitchen Craft',
-    dishTitle: 'Wholesome Tiffin, Veg Stews & Fresh Juices',
-    subtitle: 'Gentle, nourishing flavours crafted for daily wellness',
+    dishTitle: 'Steamed Idiyappam, Pittu & Soft Millets',
+    subtitle: 'Light, easy-to-digest morning craft for effortless wellness',
     image: '/dishes/steamed_idiyappam_pittu.jpg',
     categoryId: 'steamed',
     cta: 'Explore Steamed & Tiffin',
@@ -200,7 +200,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'rice',
     title: 'Traditional Rice Varieties',
-    desc: 'Wholesome native rice & millet meals rooted in South Indian tradition.',
+    desc: 'Karuppu Kavuni, Mapillai Samba, Seeraga Samba & comforting Kongu one-pot sadams.',
     image: '/dishes/ven_pongal.jpg',
     matchTerms: ['rice', 'sadham', 'pulao', 'kuska', 'biryani'],
     varieties: [
@@ -218,7 +218,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'breakfast',
     title: 'Healthy Breakfast',
-    desc: 'Warm, gentle, stone-ground morning staples prepared fresh daily.',
+    desc: 'Stone-ground idli batters, millet pongal, ragi sevai & warm morning tiffins.',
     image: '/dishes/steamed_idli.jpg',
     matchTerms: ['pongal', 'koozh', 'sevai', 'aval upma', 'kali', 'pittu', 'idiyappam', 'idli'],
     varieties: [
@@ -234,7 +234,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'kolambu',
     title: 'Traditional Kolambu',
-    desc: 'Slow-simmered sambar, vatha kolambu, mor kolambu & homely gravies.',
+    desc: 'Slow-simmered kara kolambu, mor kolambu, drumstick sambar & pepper rasam.',
     image: '/dishes/traditional_kolambu.jpg',
     matchTerms: ['kolambu', 'kuzhambu', 'sambar', 'rasam', 'gothsu'],
     varieties: [
@@ -251,7 +251,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'poriyal',
     title: 'Seasonal Poriyal Sides',
-    desc: 'Fresh daily seasonal vegetables lightly tempered with traditional spices.',
+    desc: 'Garden vegetables and native greens lightly tempered with freshly grated coconut.',
     image: '/dishes/seasonal_poriyal.jpg',
     matchTerms: ['poriyal', 'kootu', 'kadaisal', 'kadayal', 'masiyal'],
     varieties: [
@@ -266,7 +266,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'meals',
     title: 'Healthy Meals',
-    desc: 'Complete balanced thali lunches and comforting evening dinners.',
+    desc: 'Complete 7–8 item heritage lunch thalis, millet rotis & comforting dinners.',
     image: '/dishes/south_thali.jpg',
     matchTerms: ['chapathi', 'roti', 'kurma', 'kuruma', 'uthappam', 'dosa', 'adai', 'thali', 'biryani', 'kuska'],
     varieties: [
@@ -281,7 +281,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'steamed',
     title: 'Steamed Food',
-    desc: 'Soft idlis, idiyappam, paniyaram, and nutritious steamed selections.',
+    desc: 'Light, oil-free idiyappam, ragi pittu, kuzhi paniyaram & fluffy millet idlis.',
     image: '/dishes/steamed_idiyappam_pittu.jpg',
     matchTerms: ['idli', 'idiyappam', 'pittu', 'paniyaram', 'sevai', 'steamed'],
     varieties: [
@@ -295,7 +295,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'beverages',
     title: 'Fresh Beverages',
-    desc: 'Wholesome traditional accompaniments crafted without harsh additives.',
+    desc: 'Probiotic spiced buttermilk (Neer Mor), fresh coconut milk & traditional payasam.',
     image: '/dishes/fresh_healthy_beverages.jpg',
     matchTerms: ['buttermilk', 'thengai paal', 'koozh', 'rasam', 'payasam'],
     varieties: [
@@ -309,7 +309,7 @@ const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
     id: 'fruits',
     title: 'Fresh Fruit Bowls',
-    desc: 'Balanced homely accompaniments to support healthy everyday living.',
+    desc: 'Freshly cut pomegranate, Nendram banana, guava, papaya & crisp orchard slices.',
     image: '/dishes/fresh_fruit_bowls.jpg',
     matchTerms: ['fruit', 'banana', 'guava', 'papaya', 'apple', 'orange', 'pomegranate'],
     varieties: [
@@ -386,7 +386,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base text-[#525B55] leading-relaxed max-w-xl font-medium">
-                Thoughtfully prepared everyday meals inspired by traditional South Indian home cooking — Breakfast, Lunch &amp; Dinner subscriptions across Coimbatore.
+                Wholesome, home-cooked South Indian meals crafted fresh daily in our Coimbatore kitchen — delivered right to your home or office.
               </p>
 
               <p className="text-xs sm:text-sm font-bold text-[#873F2B] italic font-heading">
@@ -456,24 +456,24 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Our Philosophy
               </span>
               <h2 className="heading-section font-heading text-[#183B2B]">
-                More Than Food. A Feeling of Home.
+                Beyond Takeout. Everyday Warmth From Home.
               </h2>
               <p className="text-sm sm:text-base text-[#252820]/85 leading-relaxed">
-                Conventional hotel and restaurant food is crafted for occasional indulgence. Stuvvy was created for everyday nourishment — delivering the comfort, balanced nutrition, and authentic familiarity of home-cooked South Indian meals.
+                Commercial food is made for occasional indulgence. Stuvvy is crafted for everyday health — delivering the comforting aroma, light digestion, and honest nourishment of a family kitchen.
               </p>
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#183B2B]">Stuvvy Home Kitchen</h3>
+                <h3 className="text-sm font-extrabold text-[#183B2B]">Homestyle Preparation</h3>
                 <p className="text-xs text-[#252820] leading-relaxed font-medium">
-                  Traditional rice varieties, balanced kolambu and poriyal, native millets, steamed breakfast staples, and gentle homestyle seasoning suited for daily eating.
+                  Heirloom rice varieties, cold-pressed temperings, slow-simmered kolambu, and native millets cooked fresh without soda or commercial shortcuts.
                 </p>
               </div>
               <div className="bg-white/80 border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#525B55]">Everyday Healthy Habit</h3>
+                <h3 className="text-sm font-extrabold text-[#183B2B]">Built for Daily Wellness</h3>
                 <p className="text-xs text-[#525B55] leading-relaxed font-medium">
-                  Built for professionals, students, and families seeking a reliable everyday habit of healthy living instead of heavy commercial restaurant meals.
+                  Thoughtfully balanced Breakfast, Lunch, and Dinner routines trusted by working professionals, students, and families across Coimbatore.
                 </p>
               </div>
             </div>
@@ -490,7 +490,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Explore Our Food
               </span>
               <h2 className="heading-section font-heading text-[#183B2B]">
-                Wholesome Categories Crafted for Everyday Living
+                Explore Our Kitchen Menu Categories
               </h2>
             </div>
             <Link
@@ -765,24 +765,24 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               {[
                 {
                   step: '01',
-                  title: 'Explore the menu.',
-                  desc: 'Browse our rotating Monday–Saturday Breakfast, Lunch & Dinner schedule and Sunday Lunch specials.',
+                  title: 'Browse the Rotating Menu',
+                  desc: 'Preview our Monday–Saturday Breakfast, Lunch & Dinner schedule alongside Sunday Lunch feasts.',
                   href: '/menu',
                   cta: 'View Live Menu',
                   icon: Utensils,
                 },
                 {
                   step: '02',
-                  title: 'Choose your meal subscription.',
-                  desc: 'Select Daily, Weekly, or Monthly subscription plans with flexible meal-wise pause controls.',
+                  title: 'Choose Your Subscription',
+                  desc: 'Pick a Daily, Weekly, Monthly, or Protein Bowl plan with flexible single-meal pause controls.',
                   href: '/plans',
                   cta: 'Compare Plans',
                   icon: Calendar,
                 },
                 {
                   step: '03',
-                  title: 'Enjoy convenient meal deliveries.',
-                  desc: 'Our local Coimbatore delivery team brings freshly cooked meals right to your home or workplace.',
+                  title: 'Track Doorstep Delivery',
+                  desc: 'Follow your assigned executive live via GPS from our Coimbatore kitchen straight to your door.',
                   href: '/delivery-areas',
                   cta: 'Check Coimbatore Zones',
                   icon: Truck,
@@ -1183,12 +1183,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  'Traditional food inspiration',
-                  'Home-style meal experience',
-                  'Healthy everyday options',
-                  'Flexible subscription management',
-                  'Convenient local delivery',
-                  'Customer-focused support',
+                  'Authentic home-kitchen seasoning',
+                  'Native heritage rice & millets',
+                  'Flexible single-meal pause & carryover',
+                  'Live GPS delivery route tracking',
+                  'Optional insulated steel tiffin boxes',
+                  'Dedicated Coimbatore kitchen support',
                 ].map((reason) => (
                   <div
                     key={reason}
@@ -1257,10 +1257,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <span>Our Story</span>
               </span>
               <h2 className="heading-section font-heading text-[#183B2B]">
-                Two Friends, One Shared Belief in Healthy Home Food
+                Two Friends. One Kitchen. A Daily Habit of Healthy Eating.
               </h2>
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                Launched on {STUVVY_CORPORATE.foundedDate} in Coimbatore, Stuvvy brings traditional home-kitchen nourishment to everyday routines under FSSAI Registration No. {STUVVY_CORPORATE.fssai.registrationNumber}.
+                Founded on {STUVVY_CORPORATE.foundedDate} in Coimbatore, <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> brings honest home-kitchen nourishment into busy daily schedules under FSSAI Registration No. {STUVVY_CORPORATE.fssai.registrationNumber}.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
@@ -1317,10 +1317,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         <section className="bg-[#EFE8D8] border-t border-[#E3DAC8] py-12 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
             <h2 className="heading-hero font-heading text-[#183B2B]">
-              Bring the Taste of Home to Your Everyday.
+              Bring Home-Cooked Warmth to Your Daily Table.
             </h2>
             <p className="text-sm text-[#525B55] font-medium">
-              Sit back and relax, let Stuvvy serve you.
+              Sit back and relax, let Stuvvy serve you — across Breakfast, Lunch &amp; Dinner in Coimbatore.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
