@@ -378,7 +378,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           locality: user?.locality || '',
           email: email.trim(),
           planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
-          requestedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+          requestedMeals: isProteinBowl || isMonthlyStandard || is3Plus1 ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
           startDate: checkoutStartDate,
           paymentAmount: String(finalPayableTotal),
           hasInsulatedLunchBox: Boolean(isEligibleForDeposit && includeLunchBoxDeposit),
@@ -443,8 +443,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   };
 
   const buildAdminWhatsAppNotifyUrl = () => {
-    const mealSummary =
-      isProteinBowl || isMonthlyStandard
+    const mealSummary = is3Plus1
+      ? `${selectedMeals.join(', ')} (3+1 Meal Pass • 120 Days)`
+      : isProteinBowl || isMonthlyStandard
         ? `${selectedMeals.join(', ')} (${monthsMultiplier} Month${monthsMultiplier > 1 ? 's' : ''})`
         : `${activeFoodDays} Days`;
     const msg = [
@@ -920,6 +921,43 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           )}
                         </div>
                       </div>
+                    </div>
+                  )}
+
+                  {is3Plus1 && (
+                    <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#C69A45]/60 space-y-3">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-xs font-black text-[#183B2B] uppercase tracking-wider">
+                          3+1 Pass • Choose Your Meal Sessions
+                        </span>
+                        <span className="text-[11px] font-black text-[#134E26] bg-[#EAF7EE] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
+                          Flat ₹7,999 • No Extra Cost
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                          const checked = selectedMeals.includes(meal);
+                          return (
+                            <button
+                              key={meal}
+                              type="button"
+                              onClick={() => handleToggleMonthlyMeal(meal)}
+                              className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
+                                ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-xs'
+                                : 'bg-white text-[#525B55] border-[#E2DDD2] hover:border-[#183B2B]'
+                                }`}
+                            >
+                              <span>{checked ? '✓' : '+'}</span>
+                              <span>{meal}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <p className="text-[11px] text-[#525B55] leading-relaxed">
+                        Select <strong>Breakfast</strong>, <strong>Lunch</strong>, and/or <strong>Dinner</strong> for your 120-day 3+1 pass — total remains flat <strong>₹7,999</strong> with zero extra meal charges.
+                      </p>
                     </div>
                   )}
 
@@ -1696,6 +1734,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   <div className="flex justify-between text-zinc-300">
                     <span>Fourth Month Benefit (30 Days)</span>
                     <span className="text-emerald-400 font-black uppercase">100% FREE (₹0)</span>
+                  </div>
+
+                  <div className="flex justify-between text-zinc-300">
+                    <span>Selected Meals</span>
+                    <span className="text-emerald-300 font-bold text-right">
+                      {selectedMeals.join(' + ')} (Included ₹0 Extra)
+                    </span>
                   </div>
 
                   <div className="flex justify-between text-zinc-300">
