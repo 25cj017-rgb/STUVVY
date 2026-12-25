@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Utensils, Sparkles, ShieldCheck, MapPin, CheckCircle2,
-  ArrowRight, Truck, Heart, Quote, Phone,
-  Compass, Calendar, Landmark, PauseCircle, CreditCard, UserCheck, X
+  Utensils, Sparkles, MapPin, CheckCircle2,
+  ArrowRight, Truck, Heart, Quote,
+  Compass, Calendar, Landmark, X
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
@@ -363,164 +363,28 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
     <div className="min-h-dvh flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
       <SiteHeader activePath="/" />
 
-      {/* FRIENDLY QUICK-ACCESS HUB (UNIFIED ACROSS MOBILE, TABLET & DESKTOP) */}
-      <div className="bg-white border-b border-[#E2DDD2] shadow-2xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
-          {/* Mobile Compact 4-Tile Command Row */}
-          <div className="grid grid-cols-4 gap-2 md:hidden">
-            <Link
-              href="/menu"
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] active:scale-95 transition-transform"
-            >
-              <Utensils className="w-4 h-4 text-[#183B2B]" />
-              <span className="text-[10px] font-extrabold text-[#183B2B] leading-none">Menu</span>
-            </Link>
-            <Link
-              href="/plans"
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] active:scale-95 transition-transform"
-            >
-              <Sparkles className="w-4 h-4 text-[#155E34]" />
-              <span className="text-[10px] font-extrabold text-[#155E34] leading-none">Plans</span>
-            </Link>
-            <Link
-              href="/#meal-pause"
-              onClick={() => {
-                if (!isVerifiedUser) onOpenCustomerLogin();
-              }}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] active:scale-95 transition-transform"
-            >
-              <Calendar className="w-4 h-4 text-[#B45309]" />
-              <span className="text-[10px] font-extrabold text-[#B45309] leading-none">Pause</span>
-            </Link>
-            {isVerifiedUser ? (
-              <button
-                type="button"
-                onClick={onOpenAccount}
-                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[#C69A45]" />
-                <span className="text-[10px] font-extrabold leading-none truncate max-w-full px-1">Account</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenCustomerLogin}
-                className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-2xl bg-[#183B2B] text-white active:scale-95 transition-transform cursor-pointer"
-              >
-                <ArrowRight className="w-4 h-4 text-[#C69A45]" />
-                <span className="text-[10px] font-extrabold leading-none">Sign In</span>
-              </button>
-            )}
-          </div>
-
-          {/* Desktop & Tablet Easy-Access 5-Action Command Ribbon */}
-          <div className="hidden md:grid grid-cols-5 gap-2.5">
-            <Link
-              href="/menu"
-              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] transition-all group text-left"
-            >
-              <span className="w-8 h-8 rounded-xl bg-white border border-[#E2DDD2] flex items-center justify-center text-[#183B2B] shrink-0 group-hover:scale-105 transition-transform">
-                <Utensils className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold text-[#183B2B] truncate">Today&apos;s Menu</span>
-                <span className="block text-[10px] font-semibold text-[#525B55] truncate">3-day live schedule</span>
-              </span>
-            </Link>
-
-            <Link
-              href="/plans"
-              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#ECFDF5]/70 hover:bg-[#ECFDF5] border border-[#BBF7D0] transition-all group text-left"
-            >
-              <span className="w-8 h-8 rounded-xl bg-white border border-[#BBF7D0] flex items-center justify-center text-[#155E34] shrink-0 group-hover:scale-105 transition-transform">
-                <Sparkles className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold text-[#155E34] truncate">Meal Plans</span>
-                <span className="block text-[10px] font-semibold text-[#155E34]/80 truncate">From ₹1,399 / month</span>
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (isVerifiedUser && onOpenAccount) {
-                  window.location.hash = '#calendar-schedule';
-                  onOpenAccount();
-                } else {
-                  onOpenCustomerLogin();
-                }
-              }}
-              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#FFFBEB]/80 hover:bg-[#FFFBEB] border border-[#FDE68A] transition-all group text-left cursor-pointer"
-            >
-              <span className="w-8 h-8 rounded-xl bg-white border border-[#FDE68A] flex items-center justify-center text-[#B45309] shrink-0 group-hover:scale-105 transition-transform">
-                <PauseCircle className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold text-[#92400E] truncate">Pause Meals</span>
-                <span className="block text-[10px] font-semibold text-[#B45309] truncate">Extends validity auto</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (isVerifiedUser && onOpenAccount) {
-                  window.location.hash = '#delivery-logs';
-                  onOpenAccount();
-                } else {
-                  onOpenCustomerLogin();
-                }
-              }}
-              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] transition-all group text-left cursor-pointer"
-            >
-              <span className="w-8 h-8 rounded-xl bg-white border border-[#E2DDD2] flex items-center justify-center text-[#183B2B] shrink-0 group-hover:scale-105 transition-transform">
-                <Truck className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold text-[#183B2B] truncate">Track Delivery</span>
-                <span className="block text-[10px] font-semibold text-[#525B55] truncate">Live GPS &amp; logs</span>
-              </span>
-            </button>
-
-            <Link
-              href="/contact-us"
-              className="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] border border-[#183B2B] text-white transition-all group text-left"
-            >
-              <span className="w-8 h-8 rounded-xl bg-white/15 border border-[#C69A45]/40 flex items-center justify-center text-[#C69A45] shrink-0 group-hover:scale-105 transition-transform">
-                <Phone className="w-4 h-4" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-extrabold text-white truncate">Kitchen Support</span>
-                <span className="block text-[10px] font-semibold text-[#C69A45] truncate">+91 93447 95832</span>
-              </span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <main className="flex-1">
         {/* ================================================================= */}
-        {/* SECTION 1 – HERO (TRADITIONAL TAMIL NADU KOLAM & TEMPLE HORIZON)  */}
+        {/* SECTION 1 – HERO                                                  */}
         {/* ================================================================= */}
         <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E3DAC8]">
           <TamilNaduHorizonBackdrop variant="light" />
           <DailyThirukkuralBanner />
           <FestivalCelebrationModal />
-          <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-14 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-12 items-center text-left">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center text-left">
             <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 bg-[#EFE8D8] border border-[#C69A45]/40 text-[#183B2B] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold tracking-wide">
-                <MapPin className="w-3.5 h-3.5 text-[#873F2B]" />
-                <span>Coimbatore, Tamil Nadu • Est. {STUVVY_CORPORATE.foundedDate}</span>
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#873F2B] tracking-wide">
+                <MapPin className="w-4 h-4 text-[#873F2B]" />
+                <span>Coimbatore, Tamil Nadu</span>
               </div>
 
-              <h1 className="heading-hero font-heading text-[#183B2B] font-normal">
+              <h1 className="heading-hero font-heading text-[#183B2B]">
                 Healthy Eating. The Taste of Home.
               </h1>
 
-              <p className="text-sm sm:text-base text-[#777B70] leading-relaxed max-w-xl font-medium">
-                Discover thoughtfully prepared everyday meals inspired by traditional home cooking. Healthy food, familiar flavours and convenient meal subscriptions from Stuvvy.
+              <p className="text-sm sm:text-base text-[#525B55] leading-relaxed max-w-xl font-medium">
+                Thoughtfully prepared everyday meals inspired by traditional South Indian home cooking — Breakfast, Lunch &amp; Dinner subscriptions across Coimbatore.
               </p>
 
               <p className="text-xs sm:text-sm font-bold text-[#873F2B] italic font-heading">
@@ -545,27 +409,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <span>View Meal Plans</span>
                 </Link>
               </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#525B55]">
-                <Link
-                  href="/about-us"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] transition-colors"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#155E34]" />
-                  <span>FSSAI Reg: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
-                </Link>
-                <Link
-                  href="/menu"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] transition-colors"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#155E34]" />
-                  <span>Breakfast, Lunch &amp; Dinner (Sun: Lunch Only)</span>
-                </Link>
-              </div>
             </div>
 
-            {/* Hero Visual Bento (Framed in Heritage Gold & Banana Leaf Style) */}
-            <div className="lg:col-span-6 grid grid-cols-12 gap-2.5 sm:gap-4">
+            {/* Hero Visual Bento */}
+            <div className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4">
               <div className="col-span-7 relative group rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#C69A45]/55 bg-white shadow-lg aspect-[4/3.6] sm:aspect-[4/4.3]">
                 <img
                   src="/dishes/south_thali.jpg"
@@ -573,11 +420,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   fetchPriority="high"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#183B2B]/90 via-[#183B2B]/40 to-transparent">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold text-[#F8C25C]">
-                    <span>இலை விருந்து • Home Banana-Leaf Thali</span>
-                  </span>
-                </div>
               </div>
               <div className="col-span-5 grid grid-rows-2 gap-3 sm:gap-4">
                 <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
@@ -587,9 +429,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     fetchPriority="high"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-[#183B2B]/85 to-transparent">
-                    <span className="text-[10px] font-bold text-[#F7F3E9]">மல்லிகை இட்லி</span>
-                  </div>
                 </div>
                 <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
                   <img
@@ -598,9 +437,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     fetchPriority="high"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-[#183B2B]/85 to-transparent">
-                    <span className="text-[10px] font-bold text-[#F7F3E9]">நெய் வெண்பொங்கல்</span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -613,7 +449,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         <section className="bg-[#EFE8D8]/85 bg-tn-kolam-pattern border-y border-[#E3DAC8] py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-6 space-y-3">
               <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
                 Our Philosophy
               </span>
@@ -627,18 +463,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#183B2B] bg-[#EFE8D8] px-2.5 py-0.5 rounded-full inline-block">
-                  Stuvvy Home Kitchen
-                </span>
+                <h3 className="text-sm font-extrabold text-[#183B2B]">Stuvvy Home Kitchen</h3>
                 <p className="text-xs text-[#252820] leading-relaxed font-medium">
                   Traditional rice varieties, balanced kolambu and poriyal, native millets, steamed breakfast staples, and gentle homestyle seasoning suited for daily eating.
                 </p>
               </div>
-              <div className="bg-white/70 border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#777B70] bg-[#F7F3E9] px-2.5 py-0.5 rounded-full inline-block">
-                  Not Restaurant Food
-                </span>
-                <p className="text-xs text-[#777B70] leading-relaxed font-medium">
+              <div className="bg-white/80 border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
+                <h3 className="text-sm font-extrabold text-[#525B55]">Everyday Healthy Habit</h3>
+                <p className="text-xs text-[#525B55] leading-relaxed font-medium">
                   Built for professionals, students, and families seeking a reliable everyday habit of healthy living instead of heavy commercial restaurant meals.
                 </p>
               </div>
@@ -676,15 +508,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 onClick={() => setActiveCategoryId(cat.id)}
                 className="bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col text-left"
               >
-                <div className="h-40 w-full overflow-hidden bg-[#EFE8D8] relative">
+                <div className="h-40 w-full overflow-hidden bg-[#EFE8D8]">
                   <img
                     src={cat.image}
                     alt={cat.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#183B2B]/88 backdrop-blur-xs text-[#F8C25C] text-[10px] font-extrabold uppercase tracking-wider">
-                    {cat.varieties.length} Varieties
-                  </span>
                 </div>
                 <div className="p-4 space-y-2 flex-1 flex flex-col justify-between w-full">
                   <div className="space-y-1">
@@ -886,10 +715,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         alt={`${item.place} — ${item.dishTitle}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                      <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] truncate bg-[#183B2B]/90 backdrop-blur-xs text-[#FDE68A] border border-[#C69A45]/50 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                        {item.place.split('•')[0].trim()}
-                      </span>
                     </div>
 
                     <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
@@ -1157,85 +982,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
 
         {/* ================================================================= */}
-        {/* SECTION 7B – POSITIVE SOUTH INDIAN COURTYARD & MINDFUL VALUES     */}
-        {/* ================================================================= */}
-        <section className="bg-tn-kolam-pattern border-b border-[#E3DAC8] py-12 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
-            {/* Serene Heritage Courtyard Artwork Frame */}
-            <div className="lg:col-span-6 space-y-3">
-              <div className="rounded-3xl overflow-hidden border-2 border-[#C69A45]/60 bg-white shadow-lg relative group">
-                <img
-                  src="/images/south-indian-courtyard.jpg"
-                  alt="Traditional South Indian Agraharam and Chettinad Heritage Home Courtyard"
-                  className="w-full h-64 sm:h-80 object-cover group-hover:scale-[1.02] transition-transform duration-700"
-                />
-                <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
-                <div className="p-4 sm:p-5 bg-[#FAF6EB] flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[10px] font-black uppercase tracking-wider text-[#873F2B]">
-                      மங்கலமும் மனநலமும் • Timeless Heritage
-                    </div>
-                    <div className="text-sm font-extrabold text-[#183B2B] mt-0.5">
-                      Warmth of Morning Kolam, Brass Lamp &amp; Home Kitchen Care
-                    </div>
-                  </div>
-                  <Sparkles className="w-5 h-5 text-[#C69A45] shrink-0" />
-                </div>
-              </div>
-            </div>
-
-            {/* 4 Admirable Pillars of Positive Traditional Living */}
-            <div className="lg:col-span-6 space-y-4">
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
-                  இல்லற நலம் &amp; நேர்மறை சிந்தனை
-                </span>
-                <h2 className="heading-section font-heading text-[#183B2B]">
-                  A Calm Space for Positive Living &amp; Traditional Pride
-                </h2>
-                <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                  In South Indian tradition, food is never rushed or commercial — it is an offering of peace, gratitude, and wellbeing shared from our home kitchen to yours.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {[
-                  {
-                    ta: 'விருந்தோம்பல்',
-                    title: 'Athithi Devo Bhava',
-                    desc: 'Every subscriber meal is prepared and delivered with personal warmth and care.',
-                  },
-                  {
-                    ta: 'உணவே மருந்து',
-                    title: 'Nourishment That Heals',
-                    desc: 'Native rice, mild home spices, and greens crafted for calm daily digestion.',
-                  },
-                  {
-                    ta: 'மண் மணம்',
-                    title: 'Soil & Farmer Gratitude',
-                    desc: 'Proudly rooted in Coimbatore agricultural culture and fresh local produce.',
-                  },
-                  {
-                    ta: 'சுத்தம் & அமைதி',
-                    title: 'Clean Mindful Kitchen',
-                    desc: 'Hygienic morning cooking with reusable zero-plastic insulated steel tiffins.',
-                  },
-                ].map((pillar) => (
-                  <div
-                    key={pillar.title}
-                    className="bg-si-brass-card rounded-2xl p-4 space-y-1.5 hover:border-[#183B2B]/60 transition-all"
-                  >
-                    <div className="text-[11px] font-extrabold text-[#873F2B]">{pillar.ta}</div>
-                    <div className="text-sm font-black text-[#183B2B] font-heading">{pillar.title}</div>
-                    <p className="text-[11px] text-[#525B55] leading-relaxed">{pillar.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================= */}
         {/* SECTION 8 – OUR STORY & SECTION 9 – CUSTOMER TRUST                */}
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10 text-left">
@@ -1248,7 +994,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <h2 className="heading-section font-heading text-[#183B2B]">
                 Two Friends, One Shared Belief in Healthy Home Food
               </h2>
-              <p className="text-xs sm:text-sm text-[#777B70] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
                 Launched on {STUVVY_CORPORATE.foundedDate} in Coimbatore, Stuvvy brings traditional home-kitchen nourishment to everyday routines under FSSAI Registration No. {STUVVY_CORPORATE.fssai.registrationNumber}.
               </p>
             </div>
@@ -1301,14 +1047,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         </section>
 
         {/* ================================================================= */}
-        {/* SECTION 10 – FINAL CTA + ROLE ACCESS STRIP                        */}
+        {/* SECTION 10 – FINAL CTA                                            */}
         {/* ================================================================= */}
         <section className="bg-[#EFE8D8] border-t border-[#E3DAC8] py-12 sm:py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
             <h2 className="heading-hero font-heading text-[#183B2B]">
               Bring the Taste of Home to Your Everyday.
             </h2>
-            <p className="text-sm text-[#777B70] font-medium">
+            <p className="text-sm text-[#525B55] font-medium">
               Sit back and relax, let Stuvvy serve you.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -1324,53 +1070,6 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
               >
                 Get Started
-              </button>
-            </div>
-
-            <div className="pt-6 border-t border-[#D8CFC0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-3xl mx-auto">
-              <button
-                type="button"
-                onClick={onOpenCustomerLogin}
-                className="bg-white hover:bg-[#ECFDF5] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <CreditCard className="w-4 h-4 text-[#155E34] shrink-0" />
-                  <span>
-                    <span className="block text-xs font-extrabold text-[#183B2B]">Subscriber Login</span>
-                    <span className="block text-[10px] font-semibold text-[#525B55]">OTP sign-in &amp; pauses</span>
-                  </span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenExecutiveLogin}
-                className="bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Truck className="w-4 h-4 text-[#873F2B] shrink-0" />
-                  <span>
-                    <span className="block text-xs font-extrabold text-[#183B2B]">Delivery Executive</span>
-                    <span className="block text-[10px] font-semibold text-[#525B55]">STV access &amp; routes</span>
-                  </span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenAdminLogin}
-                className="bg-white hover:bg-[#FAF8F4] border border-[#E2DDD2] hover:border-[#183B2B] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition-all cursor-pointer group"
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <UserCheck className="w-4 h-4 text-[#183B2B] shrink-0" />
-                  <span>
-                    <span className="block text-xs font-extrabold text-[#183B2B]">Admin Portal</span>
-                    <span className="block text-[10px] font-semibold text-[#525B55]">Kitchen &amp; fleet control</span>
-                  </span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#183B2B] group-hover:translate-x-0.5 transition-transform shrink-0" />
               </button>
             </div>
           </div>

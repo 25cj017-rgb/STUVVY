@@ -1,4 +1,5 @@
-import CancellationAndRefundPolicyPage, { metadata } from '../cancellation-and-refund-policy/page';
+import { permanentRedirect } from 'next/navigation';
 
-export { metadata };
-export default CancellationAndRefundPolicyPage;
+export default function RefundPolicyRedirectPage() {
+  permanentRedirect('/cancellation-and-refund-policy');
+}

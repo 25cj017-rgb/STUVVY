@@ -4,6 +4,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: 'https://stuvvy.in', lastModified: now, changeFrequency: 'daily', priority: 1 },
+    { url: 'https://stuvvy.in/menu', lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: 'https://stuvvy.in/plans', lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: 'https://stuvvy.in/delivery-areas', lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: 'https://stuvvy.in/app', lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: 'https://stuvvy.in/about-us', lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
