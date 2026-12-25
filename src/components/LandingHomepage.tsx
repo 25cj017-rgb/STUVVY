@@ -5,9 +5,10 @@ import Link from 'next/link';
 import {
   Utensils, Sparkles, ShieldCheck, MapPin, CheckCircle2,
   ArrowRight, Truck, Heart, Quote, Phone,
-  Compass, Calendar, Landmark, PauseCircle, CreditCard, UserCheck
+  Compass, Calendar, Landmark, PauseCircle, CreditCard, UserCheck, X
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
+import { MOCK_MENU_ITEMS } from '../data/mockData';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
@@ -186,46 +187,137 @@ const TamilNaduHorizonBackdrop: React.FC<{ variant?: 'light' | 'dark' }> = ({ va
   );
 };
 
-const FOOD_CATEGORIES = [
+interface FoodCategoryEntry {
+  id: string;
+  title: string;
+  desc: string;
+  image: string;
+  varieties: Array<{ name: string; detail: string; isVeg?: boolean }>;
+  matchTerms: string[];
+}
+
+const FOOD_CATEGORIES: FoodCategoryEntry[] = [
   {
+    id: 'rice',
     title: 'Traditional Rice Varieties',
     desc: 'Wholesome native rice & millet meals rooted in South Indian tradition.',
     image: '/dishes/south_thali.jpg',
+    matchTerms: ['rice', 'sadham', 'pulao', 'kuska', 'biryani'],
+    varieties: [
+      { name: 'Karuppu Kavuni Rice', detail: 'Heritage antioxidant-rich black rice thali (Tue & Fri)' },
+      { name: 'Mapillai Samba Rice', detail: 'Strength-giving red heritage rice feast (Wed)' },
+      { name: 'Kichili Samba Rice', detail: 'Aromatic traditional samba rice lunch (Sat)' },
+      { name: 'Seeraga Samba Rice', detail: 'Fragrant heritage lunch rice & Sunday Biryani grain (Wed & Sat)' },
+      { name: 'Matta Brown Rice', detail: 'Fibre-rich unpolished brown rice thali (Wed & Fri)' },
+      { name: 'White Ponni Rice', detail: 'Classic home-style steamed Ponni rice (Mon, Thu, Fri, Sat)' },
+      { name: 'Arisi Paruppu Sadham', detail: 'Authentic Kongu-style rice & dal one-pot feast (Mon)' },
+      { name: 'Millet Rice & Lemon Millet Rice', detail: 'Wholesome foxtail/barnyard millet rice & tangy lemon bowl (Tue & Thu)' },
+      { name: 'Carrot Rice, Tomato Rice, Pudina Rice & Veg Pulao', detail: 'Lightly spiced fresh herb & vegetable rice varieties' },
+    ],
   },
   {
+    id: 'breakfast',
     title: 'Healthy Breakfast',
     desc: 'Warm, gentle, stone-ground morning staples prepared fresh daily.',
     image: '/dishes/steamed_idli.jpg',
+    matchTerms: ['pongal', 'koozh', 'sevai', 'aval upma', 'kali', 'pittu', 'idiyappam', 'idli'],
+    varieties: [
+      { name: 'Kuthiraivali, Samai & Millet Pongal', detail: 'Slow-cooked millet Ven Pongal with chutney & fruit' },
+      { name: 'Kambu Koozh', detail: 'Traditional pearl millet porridge with Nendram banana & sesame chutney' },
+      { name: 'Millet Idli, Ragi Idli & Classic Idli', detail: 'Soft stone-ground steamed idlis with drumstick sambar & chutney' },
+      { name: 'Ragi Sevai & Idiyappam', detail: 'Steamed string hoppers paired with vegetable kurma or coconut milk' },
+      { name: 'Ragi Kali & Ragi Pittu', detail: 'Nutritious finger millet morning staples with spicy chutney & guava' },
+      { name: 'Vegetable Aval Upma', detail: 'Light flattened-rice breakfast with peanut chutney & apple slices' },
+      { name: 'Ragi Dosa with Mint Chutney', detail: 'Crisp millet dosas (optional Friday Egg Salad pairing)' },
+    ],
   },
   {
+    id: 'kolambu',
     title: 'Traditional Kolambu',
     desc: 'Slow-simmered sambar, vatha kolambu, mor kolambu & homely gravies.',
     image: '/dishes/ven_pongal.jpg',
+    matchTerms: ['kolambu', 'kuzhambu', 'sambar', 'rasam', 'gothsu'],
+    varieties: [
+      { name: 'Kara Kolambu & Drumstick Kara Kolambu', detail: 'Tangy shallots-and-tamarind home gravy simmered with drumstick' },
+      { name: 'Puli Kolambu (Brinjal)', detail: 'Slow-roasted country brinjal in tamarind & sesame-spice kolambu' },
+      { name: 'Vathal Kolambu', detail: 'Authentic Tamil sun-dried turkey berry / shallots kolambu' },
+      { name: 'Mor Kolambu', detail: 'Cooling spiced curd & ash gourd / coconut kolambu' },
+      { name: 'Keerai Kuzhambu', detail: 'Nourishing country greens simmered in traditional lentil gravy' },
+      { name: 'Pachai Payir Kolambu', detail: 'Whole green gram Kongu-style healthy kuzhambu' },
+      { name: 'Traditional, Drumstick & Pumpkin Sambar', detail: 'Freshly ground sambar with garden vegetables' },
+      { name: 'Tomato, Paruppu, Poondu, Kollu & Lemon Rasam', detail: 'Digestive pepper-garlic and lentil rasam varieties' },
+    ],
   },
   {
+    id: 'poriyal',
     title: 'Seasonal Poriyal Sides',
     desc: 'Fresh daily seasonal vegetables lightly tempered with traditional spices.',
     image: '/dishes/rava_upma.jpg',
+    matchTerms: ['poriyal', 'kootu', 'kadaisal', 'kadayal', 'masiyal'],
+    varieties: [
+      { name: 'Avarakkai & Cluster Beans Poriyal', detail: 'Broad beans & kothavarangai tossed with freshly grated coconut' },
+      { name: 'Beetroot & Beetroot-Carrot Poriyal', detail: 'Lightly steamed earthy root vegetables with mustard tempering' },
+      { name: 'Cabbage, Cabbage-Peas & Beans-Carrot Poriyal', detail: 'Everyday fibre-rich crunchy vegetable stir-fries' },
+      { name: 'Kovakkai & Vazhaikkai Poriyal / Podi', detail: 'Ivy gourd and tender raw banana sides with roasted spice' },
+      { name: 'Keerai Kadaisal & Poriyal', detail: 'Murungai, Mulai, Siru, Thandu, Pasalai, Vallarai, Araikeerai & Mudakathan' },
+      { name: 'Sorakkai Kootu & Murungai Keerai Kootu', detail: 'Bottle gourd & drumstick leaves simmered with moong dal' },
+    ],
   },
   {
+    id: 'meals',
     title: 'Healthy Meals',
     desc: 'Complete balanced thali lunches and comforting evening dinners.',
     image: '/dishes/south_thali.jpg',
+    matchTerms: ['chapathi', 'roti', 'kurma', 'kuruma', 'uthappam', 'dosa', 'adai', 'thali', 'biryani', 'kuska'],
+    varieties: [
+      { name: 'Full 7–8 Item Heritage Lunch Thalis', detail: 'Rice + Kolambu/Sambar + Keerai + Poriyal + Rasam + Curd + Appalam + Sweet' },
+      { name: 'Ragi Roti & Kambu Roti Combos', detail: 'Millet flatbreads paired with vegetable kurma, grilled paneer or brinjal chutney' },
+      { name: 'Whole-Wheat Chapathi & Ragi Chapathi Meals', detail: 'Light evening dinners with peas/potato/veg kurma & buttermilk' },
+      { name: 'Kambu Dosa, Millet Dosa & Veg Uthappam', detail: 'Wholesome fermented tiffin dinners with fresh chutneys' },
+      { name: 'Adai & Avial Steamed Veggies', detail: 'Protein-rich multi-lentil adai served with coconut chutney' },
+      { name: 'Sunday Royal Non-Veg Feast (Lunch Only)', detail: 'Mutton Kuska or Chicken Biryani with Chicken Sukka, Fish & Egg sides', isVeg: false },
+    ],
   },
   {
+    id: 'steamed',
     title: 'Steamed Food',
     desc: 'Soft idlis, idiyappam, paniyaram, and nutritious steamed selections.',
     image: '/dishes/masala_dosa.jpg',
+    matchTerms: ['idli', 'idiyappam', 'pittu', 'paniyaram', 'sevai', 'steamed'],
+    varieties: [
+      { name: 'Classic, Ragi & Multi-Millet Idli', detail: 'Fluffy oil-free steamed idlis served with sambar & chutneys' },
+      { name: 'Kuzhi Paniyaram (Millet)', detail: 'Golden millet paniyarams served with fresh coconut chutney' },
+      { name: 'Traditional & Thinai Idiyappam', detail: 'Delicate steamed rice & foxtail millet string hoppers' },
+      { name: 'Ragi Pittu & Ragi Sevai', detail: 'Steamed finger millet layered with coconut or tossed gently' },
+      { name: 'Steamed Corn, Sweet Potato & Mixed Veggies', detail: 'Oil-free steamed sides for balanced digestion' },
+    ],
   },
   {
+    id: 'beverages',
     title: 'Fresh Beverages',
     desc: 'Wholesome traditional accompaniments crafted without harsh additives.',
     image: '/dishes/filter_coffee.jpg',
+    matchTerms: ['buttermilk', 'thengai paal', 'koozh', 'rasam', 'payasam'],
+    varieties: [
+      { name: 'Spiced Buttermilk (Mor)', detail: 'Cooling probiotic buttermilk tempered with curry leaves, ginger & asafoetida' },
+      { name: 'Thengai Paal (Fresh Coconut Milk)', detail: 'Naturally sweet cold-pressed coconut milk paired with Idiyappam' },
+      { name: 'Traditional Kambu Koozh Drink', detail: 'Cooling fermented pearl millet morning health drink' },
+      { name: 'Elaneer Payasam & Semiya Payasam', detail: 'Tender coconut and traditional festive dessert drinks' },
+      { name: 'Warm Pepper, Poondu & Kollu Rasam', detail: 'Traditional comforting digestive broths' },
+    ],
   },
   {
+    id: 'fruits',
     title: 'Fresh Fruit Bowls',
     desc: 'Balanced homely accompaniments to support healthy everyday living.',
     image: '/dishes/medu_vada.jpg',
+    matchTerms: ['fruit', 'banana', 'guava', 'papaya', 'apple', 'orange', 'pomegranate'],
+    varieties: [
+      { name: 'Pomegranate & Seasonal Mixed Fruit Bowls', detail: 'Freshly cut morning fruit portions alongside breakfast' },
+      { name: 'Nendram Banana & Fresh Banana Slices', detail: 'Traditional potassium-rich Kerala/Coimbatore banana servings' },
+      { name: 'Fresh Guava & Papaya Slices', detail: 'Fibre-rich sliced orchard fruits for morning nutrition' },
+      { name: 'Apple & Orange Slices', detail: 'Crisp vitamin-C morning accompaniments' },
+    ],
   },
 ];
 
@@ -241,6 +333,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   onOpenAccount,
 }) => {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+
+  const activeCategory = activeCategoryId
+    ? FOOD_CATEGORIES.find((c) => c.id === activeCategoryId) || null
+    : null;
+
+  useEffect(() => {
+    if (!activeCategoryId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveCategoryId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeCategoryId]);
 
   useEffect(() => {
     fetch('/api/testimonials', { cache: 'no-store' })
@@ -564,10 +670,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {FOOD_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.title}
-                href="/menu"
-                className="bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col"
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategoryId(cat.id)}
+                className="bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col text-left"
               >
                 <div className="h-40 w-full overflow-hidden bg-[#EFE8D8] relative">
                   <img
@@ -576,10 +683,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#183B2B]/88 backdrop-blur-xs text-[#F8C25C] text-[10px] font-extrabold uppercase tracking-wider">
-                    Fresh Home Kitchen
+                    {cat.varieties.length} Varieties
                   </span>
                 </div>
-                <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                <div className="p-4 space-y-2 flex-1 flex flex-col justify-between w-full">
                   <div className="space-y-1">
                     <h3 className="font-heading text-base font-extrabold text-[#183B2B] group-hover:text-[#873F2B] transition-colors">
                       {cat.title}
@@ -587,13 +694,151 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <p className="text-xs text-[#525B55] leading-relaxed">{cat.desc}</p>
                   </div>
                   <div className="pt-2 border-t border-[#F7F3E9] flex items-center justify-between text-[11px] font-extrabold text-[#183B2B]">
-                    <span>Explore Daily Menu</span>
+                    <span>View {cat.title.replace('Traditional ', '').replace('Seasonal ', '').replace('Fresh ', '')}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
+
+          {/* IN-PAGE CATEGORY VARIETIES POPUP (SHOWS ONLY THE CLICKED CATEGORY VARIETIES) */}
+          {activeCategory && (() => {
+            const matchedCombos = MOCK_MENU_ITEMS.filter((item) => {
+              const lower = item.name.toLowerCase();
+              return activeCategory.matchTerms.some((term) => lower.includes(term));
+            }).slice(0, 8);
+
+            return (
+              <div
+                className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${activeCategory.title} varieties`}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setActiveCategoryId(null);
+                }}
+              >
+                <div className="bg-white border border-[#C69A45]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[90vh] flex flex-col">
+                  {/* Modal Header */}
+                  <div className="bg-[#183B2B] text-white px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
+                    <div className="space-y-1 min-w-0">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#F8C25C]">
+                        Stuvvy Category Showcase • {activeCategory.varieties.length} Varieties
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-extrabold font-heading text-white leading-snug">
+                        {activeCategory.title}
+                      </h3>
+                      <p className="text-xs text-[#DCEEE1] leading-relaxed">
+                        {activeCategory.desc}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveCategoryId(null)}
+                      aria-label="Close category varieties"
+                      className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Category Switcher Tabs */}
+                  <div className="px-4 sm:px-6 py-2.5 bg-[#FAF8F4] border-b border-[#E2DDD2] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                    {FOOD_CATEGORIES.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setActiveCategoryId(c.id)}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
+                          c.id === activeCategory.id
+                            ? 'bg-[#183B2B] text-white'
+                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:text-[#183B2B]'
+                        }`}
+                      >
+                        {c.title}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Modal Body: Only Varieties of Selected Category */}
+                  <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {activeCategory.varieties.map((v) => (
+                        <div
+                          key={v.name}
+                          className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-xs sm:text-sm font-extrabold text-[#183B2B]">
+                              {v.name}
+                            </div>
+                            <span
+                              className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                                v.isVeg === false
+                                  ? 'bg-red-50 text-red-700 border border-red-200'
+                                  : 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                              }`}
+                            >
+                              {v.isVeg === false ? 'Non-Veg' : 'Pure Veg'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#525B55] leading-relaxed">{v.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {matchedCombos.length > 0 && (
+                      <div className="space-y-2.5 pt-2 border-t border-[#EFE8D8]">
+                        <div className="text-[11px] font-black uppercase tracking-wider text-[#873F2B]">
+                          Served In These Daily Stuvvy Meal Boxes
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {matchedCombos.map((combo) => (
+                            <div
+                              key={combo.id}
+                              className="p-3 rounded-xl bg-white border border-[#E2DDD2] flex items-start justify-between gap-2"
+                            >
+                              <div className="space-y-0.5 min-w-0">
+                                <div className="text-xs font-bold text-[#183B2B] leading-snug">
+                                  {combo.name}
+                                </div>
+                                <div className="text-[10px] font-semibold text-[#525B55] uppercase">
+                                  {combo.mealTimes.join(', ')} • {combo.days.join(', ')}
+                                </div>
+                              </div>
+                              <span className="font-mono text-xs font-black text-[#155E34] shrink-0">
+                                ₹{combo.standardPrice}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer Actions */}
+                  <div className="px-5 sm:px-6 py-3.5 bg-[#FAF8F4] border-t border-[#E2DDD2] flex items-center justify-between gap-3 flex-wrap shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setActiveCategoryId(null)}
+                      className="px-4 py-2 rounded-xl bg-white border border-[#D4CEBF] text-xs font-bold text-[#525B55] hover:text-[#183B2B] cursor-pointer"
+                    >
+                      Close &amp; Stay on Home
+                    </button>
+                    <Link
+                      href="/plans"
+                      onClick={() => setActiveCategoryId(null)}
+                      className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                    >
+                      <span>View Meal Subscription Plans</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </section>
 
         {/* ================================================================= */}
