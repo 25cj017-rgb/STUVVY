@@ -174,11 +174,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         isPast: dMidnight < todayMidnight,
         isToday: dMidnight === todayMidnight,
         isFuture: dMidnight > todayMidnight,
-        matchingLog: deliveryLogs.find(l => l.date === dateKey),
+        matchingLog: deliveryLogs.find(l => l.date === dateKey && !l.isManualEntry),
       });
     }
     return list;
   }, [currentUser.startDate, resolvedDefaultDays, deliveryLogs]);
+
+  const manualExtraDeliveries = React.useMemo(() => {
+    return deliveryLogs
+      .filter((l) => Boolean(l.isManualEntry))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+  }, [deliveryLogs]);
+
+  const manualExtraTotalMeals = React.useMemo(() => {
+    return manualExtraDeliveries.reduce((sum, l) => sum + Math.max(1, Number(l.mealQuantity) || 1), 0);
+  }, [manualExtraDeliveries]);
+
+  const manualExtraDeliveredMeals = React.useMemo(() => {
+    return manualExtraDeliveries
+      .filter((l) => l.status === 'delivered')
+      .reduce((sum, l) => sum + Math.max(1, Number(l.mealQuantity) || 1), 0);
+  }, [manualExtraDeliveries]);
 
   const fetchCustomerLoyalty = async (mobile?: string) => {
     const rawMobile = mobile || currentUser?.mobileNumber || user?.mobileNumber || '';
@@ -1298,16 +1314,28 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-left">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-[#E3DAC8]">
                 <div className="text-[10px] font-black uppercase text-zinc-400">Total Subscribed Meals</div>
-                <div className="text-lg font-black text-zinc-900 mt-0.5">{subscribedDaysList.length} Meals</div>
+                <div className="text-lg font-black text-zinc-900 mt-0.5">
+                  {subscribedDaysList.length} Meals
+                  {manualExtraTotalMeals > 0 && (
+                    <span className="ml-1.5 text-xs font-extrabold text-[#155E34]">
+                      + {manualExtraTotalMeals} Extra
+                    </span>
+                  )}
+                </div>
                 <div className="text-[10px] text-zinc-500 mt-0.5">{schedule.startDateStr} – {schedule.endDateStr}</div>
               </div>
 
               <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
                 <div className="text-[10px] font-black uppercase text-emerald-800">Delivered So Far</div>
                 <div className="text-lg font-black text-emerald-950 mt-0.5">
-                  {subscribedDaysList.filter(d => d.isPast).length} Delivered
+                  {subscribedDaysList.filter(d => d.isPast).length} Days
+                  {manualExtraDeliveredMeals > 0 && (
+                    <span className="ml-1.5 text-xs font-extrabold text-emerald-700">
+                      + {manualExtraDeliveredMeals} Extra Meals
+                    </span>
+                  )}
                 </div>
-                <div className="text-[10px] text-emerald-700 mt-0.5">Zero missed deliveries on record</div>
+                <div className="text-[10px] text-emerald-700 mt-0.5">Verified delivery log history</div>
               </div>
 
               <div className="p-4 rounded-2xl bg-[#EFE8D8] border border-[#D8C79D]">
@@ -1324,6 +1352,108 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               customerName={currentUser.fullName}
               customerMobile={currentUser.mobileNumber}
             />
+          )}
+
+          {/* MANUAL & EXTRA-DAY / BULK DELIVERIES */}
+          {manualExtraDeliveries.length > 0 && (
+            <div className="bg-white border border-[#C69A45]/60 rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3 text-left">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-base font-black font-heading text-[#183B2B]">
+                      Extra-Day &amp; Manual Deliveries
+                    </h3>
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                      {manualExtraTotalMeals} Extra Meal{manualExtraTotalMeals !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Additional 1–2 day deliveries or custom bulk orders arranged by Stuvvy Kitchen outside your regular plan schedule.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {manualExtraDeliveries.map((mLog) => {
+                  const qty = Math.max(1, Number(mLog.mealQuantity) || 1);
+                  const isDel = mLog.status === 'delivered';
+                  const isOut = mLog.status === 'out_for_delivery';
+                  const isNotRec = mLog.status === 'not_received';
+                  return (
+                    <div
+                      key={mLog.id}
+                      className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${
+                        isDel
+                          ? 'bg-emerald-50/70 border-emerald-200'
+                          : isOut
+                          ? 'bg-[#EAF7EE] border-[#C9E7D2]'
+                          : isNotRec
+                          ? 'bg-red-50/70 border-red-200'
+                          : 'bg-[#FAF8F4] border-[#E3DAC8]'
+                      }`}
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black text-[#183B2B]">
+                            {formatDisplayDate(parseDateFlexible(mLog.date))}
+                          </span>
+                          <span className="text-[10px] font-black uppercase bg-white text-[#183B2B] px-2 py-0.5 rounded-md border border-[#D4CEBF]">
+                            {mLog.mealSession}
+                          </span>
+                          {qty > 1 ? (
+                            <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                              BULK ×{qty} MEALS
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-black uppercase bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] px-2 py-0.5 rounded-full">
+                              EXTRA DAY
+                            </span>
+                          )}
+                          {mLog.manualOrderAmount && mLog.manualOrderAmount > 0 && (
+                            <span className="text-[10px] font-mono font-bold text-[#525B55]">
+                              • ₹{mLog.manualOrderAmount}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-zinc-600 flex items-center gap-1.5 font-medium">
+                          <Utensils className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                          <span className="truncate">{mLog.deliveryAddress || activeAddress || currentUser.address}</span>
+                        </div>
+                        {mLog.recipientNote && (
+                          <div className="text-[11px] font-semibold text-[#155E34]">
+                            Note: {mLog.recipientNote}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="shrink-0 self-start sm:self-center">
+                        {isDel ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-black">
+                            <Check className="w-3.5 h-3.5 stroke-[3]" />
+                            <span>Delivered{mLog.deliveredAt ? ` (${mLog.deliveredAt})` : ''}</span>
+                          </span>
+                        ) : isOut ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#134E26] text-white text-xs font-black">
+                            <Truck className="w-3.5 h-3.5" />
+                            <span>Out for Delivery</span>
+                          </span>
+                        ) : isNotRec ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-black">
+                            <AlertTriangle className="w-3.5 h-3.5" />
+                            <span>Not Delivered</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#D4CEBF] text-zinc-700 text-xs font-bold">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>Scheduled / Pending</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* SUBSCRIBED DATES LOGS LIST */}
@@ -1412,7 +1542,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           <div className="flex flex-col gap-1.5">
                             {getScheduledMealsForDate(item.dateStr, currentUser.requestedMeals).map((session) => {
                               const sLog = deliveryLogs.find(
-                                (l) => l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
+                                (l) => !l.isManualEntry && l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
                               );
                               const mealPausedBySchedule = isMealPausedOnDate(
                                 pauseState,
@@ -1563,7 +1693,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     <div className="flex flex-col gap-1.5 shrink-0 min-w-[140px] sm:min-w-[165px] self-start sm:self-center">
                       {getScheduledMealsForDate(item.dateStr, currentUser.requestedMeals).map((session) => {
                         const sLog = deliveryLogs.find(
-                          (l) => l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
+                          (l) => !l.isManualEntry && l.date === item.dateStr && (l.mealSession || '').toLowerCase() === session.toLowerCase()
                         );
                         const mealPausedBySchedule = isMealPausedOnDate(
                           pauseState,
