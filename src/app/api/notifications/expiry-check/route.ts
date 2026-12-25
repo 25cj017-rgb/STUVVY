@@ -60,9 +60,9 @@ export async function POST(request: NextRequest) {
       success: true,
       ...result,
       message:
-        result.customerNotificationsSent > 0
-          ? `Sent ${result.customerNotificationsSent} expiry reminder${result.customerNotificationsSent === 1 ? '' : 's'} to customers ending within 2 days.`
-          : 'All expiring customers (≤2 days / today) are already notified.',
+        result.customerNotificationsSent > 0 || result.adminNotificationsSent > 0
+          ? `Sent ${result.customerNotificationsSent} customer & ${result.adminNotificationsSent} admin expiry reminder(s) for today.`
+          : 'All expiring customers (≤2 days / today) have already been notified once today.',
     });
   } catch (err: any) {
     return NextResponse.json(

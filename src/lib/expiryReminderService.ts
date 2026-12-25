@@ -10,11 +10,16 @@ import { evaluateOperationalEligibility } from '@/utils/operationalEligibility';
 import { evaluateSubscriptionExpiryWindow } from '@/utils/expiryUtils';
 import {
   dispatchBulkCustomerNotifications,
+  getNotificationStore,
+  hasCustomerExpiryNotifForDate,
   DispatchNotificationInput,
 } from '@/lib/notificationStorage';
 import {
-  dispatchAdminNotification,
+  dispatchBulkAdminExpiryNotifications,
+  getAdminNotificationStore,
   getCurrentIstDateTimeStrings,
+  hasAdminExpiryNotifForDate,
+  type DispatchAdminNotificationInput,
 } from '@/lib/adminNotificationStorage';
 import { makeCustomerKey } from '@/utils/customerMatching';
 import { formatTitleCase } from '@/utils/subscriptionUtils';
@@ -56,7 +61,8 @@ export async function runPlanExpiryNotificationsCheck(options?: {
   force?: boolean;
   throttleMinutes?: number;
 }): Promise<ExpiryCheckRunResult> {
-  const todayIso = options?.referenceDateIso || getCurrentIstDateTimeStrings().dateIst;
+  const actualTodayIst = getCurrentIstDateTimeStrings().dateIst;
+  const todayIso = options?.referenceDateIso || actualTodayIst;
   const throttleMs = (options?.throttleMinutes ?? 60) * 60 * 1000;
 
   if (
@@ -64,6 +70,34 @@ export async function runPlanExpiryNotificationsCheck(options?: {
     globalThis.__stuvvyLastExpiryCheckAt &&
     Date.now() - globalThis.__stuvvyLastExpiryCheckAt < throttleMs
   ) {
+    return {
+      todayIso,
+      checkedCount: 0,
+      expiringCount: 0,
+      expiringSubscribers: [],
+      customerNotificationsSent: 0,
+      adminNotificationsSent: 0,
+      throttled: true,
+    };
+  }
+
+  // Load persistent notification stores upfront so cold-start serverless instances respect
+  // the shared lastExpiryCheckAt throttle AND per-day customer/admin ledgers.
+  const [adminNotifStore, custNotifStore] = await Promise.all([
+    getAdminNotificationStore(),
+    getNotificationStore(),
+  ]);
+
+  const sharedLastCheckMs = adminNotifStore.lastExpiryCheckAt
+    ? Date.parse(adminNotifStore.lastExpiryCheckAt)
+    : 0;
+  if (
+    !options?.force &&
+    sharedLastCheckMs &&
+    !Number.isNaN(sharedLastCheckMs) &&
+    Date.now() - sharedLastCheckMs < throttleMs
+  ) {
+    globalThis.__stuvvyLastExpiryCheckAt = sharedLastCheckMs;
     return {
       todayIso,
       checkedCount: 0,
@@ -92,7 +126,7 @@ export async function runPlanExpiryNotificationsCheck(options?: {
   const seenCustomers = new Set<string>();
   const expiringSubscribers: ExpiringSubscriberSummary[] = [];
   const custInputs: DispatchNotificationInput[] = [];
-  let adminNotifsSent = 0;
+  const adminInputs: DispatchAdminNotificationInput[] = [];
 
   // Iterate newest-first so active/latest submission for a customer takes precedence
   for (let i = rows.length - 1; i >= 0; i--) {
@@ -145,56 +179,64 @@ export async function runPlanExpiryNotificationsCheck(options?: {
 
     if (!expInfo.shouldNotifyCustomer) continue;
 
-    const dedupeKey = `cust-expiry-${cleanMob}-${expInfo.endIso}-d${expInfo.daysRemaining}`;
-    const title =
-      expInfo.daysRemaining === 0
-        ? `⏰ Final Day of Your ${planLabel}`
-        : expInfo.daysRemaining === 1
-        ? `⏰ ${planLabel} Ends Tomorrow`
-        : `⏰ ${planLabel} Ends in 2 Days`;
-    const message =
-      expInfo.daysRemaining === 0
-        ? `Hi ${displayName}, today (${expInfo.displayEnd}) is the last day of your ${planLabel}. Renew now to continue tomorrow's meals without interruption.`
-        : expInfo.daysRemaining === 1
-        ? `Hi ${displayName}, your Stuvvy ${planLabel} ends tomorrow (${expInfo.displayEnd}). Renew today to keep your meal deliveries going smoothly!`
-        : `Hi ${displayName}, your Stuvvy ${planLabel} is ending in 2 days (${expInfo.displayEnd}). Renew early to continue enjoying daily home-style meals!`;
-
-    custInputs.push({
-      customerMobile: cleanMob,
-      customerName: row.name,
-      category: 'announcement',
-      title,
-      message,
-      date: expInfo.endIso,
-      actionUrl: '/#subscription-logs',
-      createdBy: 'system',
-      dedupeKey,
-    });
-
-    const admRes = await dispatchAdminNotification({
-      category: 'subscription',
-      priority: expInfo.daysRemaining === 0 ? 'high' : 'normal',
-      createdBy: 'system',
-      title:
+    // Daily once-per-customer guard (Customer Page): never send >1 expiry reminder per IST calendar day
+    if (!hasCustomerExpiryNotifForDate(custNotifStore, actualTodayIst, cleanMob)) {
+      const custDedupeKey = `cust-expiry-daily-${actualTodayIst}-${cleanMob}`;
+      const title =
         expInfo.daysRemaining === 0
-          ? `Plan Ends Today — ${displayName}`
+          ? `⏰ Final Day of Your ${planLabel}`
           : expInfo.daysRemaining === 1
-          ? `Plan Ends Tomorrow — ${displayName}`
-          : `Plan Ending in 2 Days — ${displayName}`,
-      message: `${displayName} (+91 ${cleanMob}) on ${planLabel} ends ${expInfo.displayEnd} (${expInfo.badgeLabel}). Customer reminder dispatched.`,
-      dedupeKey: `admin-expiry-${todayIso}-${cleanMob}-${expInfo.endIso}-d${expInfo.daysRemaining}`,
-      metadata: {
-        customerName: row.name,
+          ? `⏰ ${planLabel} Ends Tomorrow`
+          : `⏰ ${planLabel} Ends in 2 Days`;
+      const message =
+        expInfo.daysRemaining === 0
+          ? `Hi ${displayName}, today (${expInfo.displayEnd}) is the last day of your ${planLabel}. Renew now to continue tomorrow's meals without interruption.`
+          : expInfo.daysRemaining === 1
+          ? `Hi ${displayName}, your Stuvvy ${planLabel} ends tomorrow (${expInfo.displayEnd}). Renew today to keep your meal deliveries going smoothly!`
+          : `Hi ${displayName}, your Stuvvy ${planLabel} is ending in 2 days (${expInfo.displayEnd}). Renew early to continue enjoying daily home-style meals!`;
+
+      custInputs.push({
         customerMobile: cleanMob,
-        planName: planLabel,
-        targetScreen: 'customer-plans',
-      },
-    }).catch(() => null);
-    if (admRes) adminNotifsSent++;
+        customerName: row.name,
+        category: 'announcement',
+        title,
+        message,
+        date: expInfo.endIso,
+        actionUrl: '/#subscription-logs',
+        createdBy: 'system',
+        dedupeKey: custDedupeKey,
+      });
+    }
+
+    // Daily once-per-customer guard (Admin Page): never notify Admin >1 time per subscriber per IST day
+    if (!hasAdminExpiryNotifForDate(adminNotifStore, actualTodayIst, cleanMob)) {
+      adminInputs.push({
+        category: 'subscription',
+        priority: expInfo.daysRemaining === 0 ? 'high' : 'normal',
+        createdBy: 'system',
+        title:
+          expInfo.daysRemaining === 0
+            ? `Plan Ends Today — ${displayName}`
+            : expInfo.daysRemaining === 1
+            ? `Plan Ends Tomorrow — ${displayName}`
+            : `Plan Ending in 2 Days — ${displayName}`,
+        message: `${displayName} (+91 ${cleanMob}) on ${planLabel} ends ${expInfo.displayEnd} (${expInfo.badgeLabel}). Daily reminder sent once for today.`,
+        dedupeKey: `admin-expiry-daily-${actualTodayIst}-${cleanMob}`,
+        metadata: {
+          customerName: row.name,
+          customerMobile: cleanMob,
+          planName: planLabel,
+          targetScreen: 'customer-plans',
+        },
+      });
+    }
   }
 
   expiringSubscribers.sort((a, b) => a.daysRemaining - b.daysRemaining);
-  const sentList = await dispatchBulkCustomerNotifications(custInputs);
+  const [sentList, createdAdminNotifs] = await Promise.all([
+    dispatchBulkCustomerNotifications(custInputs),
+    dispatchBulkAdminExpiryNotifications(adminInputs, { updateLastCheckAt: true }),
+  ]);
 
   return {
     todayIso,
@@ -202,6 +244,6 @@ export async function runPlanExpiryNotificationsCheck(options?: {
     expiringCount: expiringSubscribers.length,
     expiringSubscribers,
     customerNotificationsSent: sentList.length,
-    adminNotificationsSent: adminNotifsSent,
+    adminNotificationsSent: createdAdminNotifs.length,
   };
 }

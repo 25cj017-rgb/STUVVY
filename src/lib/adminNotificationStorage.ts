@@ -45,6 +45,10 @@ export interface AdminNotificationStoreData {
   adminPushSubscriptions: AdminPushSubscriptionRecord[];
   settings: AdminNotificationSettings;
   updatedAt: string;
+  /** Daily once-per-customer admin expiry alert ledger: IST YYYY-MM-DD -> 10-digit customer mobiles */
+  dailyExpirySent?: Record<string, string[]>;
+  /** Shared persistent timestamp of last scheduled expiry check across serverless instances */
+  lastExpiryCheckAt?: string;
 }
 
 const ADMIN_NOTIF_GIST_FILE = 'stuvvy_admin_notifications.json';
@@ -106,10 +110,64 @@ declare global {
   var __stuvvyAdminNotifStore: AdminNotificationStoreData | undefined;
 }
 
+function normalizeAdminDailyLedger(raw: any): Record<string, string[]> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const keys = Object.keys(raw).sort().slice(-14);
+  const out: Record<string, string[]> = {};
+  for (const k of keys) {
+    if (Array.isArray(raw[k])) {
+      out[k] = Array.from(
+        new Set(raw[k].map((m: any) => String(m || '').replace(/\D/g, '').slice(-10)).filter(Boolean))
+      );
+    }
+  }
+  return out;
+}
+
+export function isPlanExpiryAdminNotification(
+  n: Pick<AdminNotificationItem, 'dedupeKey' | 'title'>
+): boolean {
+  if (n.dedupeKey && n.dedupeKey.startsWith('admin-expiry-')) return true;
+  const title = n.title || '';
+  return /^Plan Ends Today|^Plan Ends Tomorrow|^Plan Ending in 2 Days/i.test(title);
+}
+
+export function hasAdminExpiryNotifForDate(
+  store: AdminNotificationStoreData,
+  dateIst: string,
+  customerMobile: string
+): boolean {
+  const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
+  if (!cleanMob) return false;
+  if (Array.isArray(store.dailyExpirySent?.[dateIst]) && store.dailyExpirySent[dateIst].includes(cleanMob)) {
+    return true;
+  }
+  return store.adminNotifications.some((n) => {
+    if (n.dateIst !== dateIst) return false;
+    if (!isPlanExpiryAdminNotification(n)) return false;
+    const itemMob = (n.metadata?.customerMobile || '').replace(/\D/g, '').slice(-10);
+    return itemMob === cleanMob;
+  });
+}
+
+function dedupeSameDayAdminExpiryList(items: AdminNotificationItem[]): AdminNotificationItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (!isPlanExpiryAdminNotification(item)) return true;
+    const mob = (item.metadata?.customerMobile || '').replace(/\D/g, '').slice(-10);
+    if (!mob || !item.dateIst) return true;
+    const key = `${item.dateIst}_${mob}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function normalizeAdminNotifStore(raw: any): AdminNotificationStoreData {
   const defaults = getDefaultAdminNotificationSettings();
+  const rawNotifs = Array.isArray(raw?.adminNotifications) ? raw.adminNotifications : [];
   return {
-    adminNotifications: Array.isArray(raw?.adminNotifications) ? raw.adminNotifications : [],
+    adminNotifications: dedupeSameDayAdminExpiryList(rawNotifs),
     executiveNotifications: Array.isArray(raw?.executiveNotifications) ? raw.executiveNotifications : [],
     adminPushSubscriptions: Array.isArray(raw?.adminPushSubscriptions) ? raw.adminPushSubscriptions : [],
     settings: {
@@ -132,6 +190,8 @@ function normalizeAdminNotifStore(raw: any): AdminNotificationStoreData {
       retentionDays: Number(raw?.settings?.retentionDays) || 90,
     },
     updatedAt: raw?.updatedAt || new Date().toISOString(),
+    dailyExpirySent: normalizeAdminDailyLedger(raw?.dailyExpirySent),
+    lastExpiryCheckAt: typeof raw?.lastExpiryCheckAt === 'string' ? raw.lastExpiryCheckAt : undefined,
   };
 }
 
@@ -243,12 +303,12 @@ export async function saveAdminNotificationStore(store: AdminNotificationStoreDa
 
   const trimmed: AdminNotificationStoreData = {
     ...store,
-    adminNotifications: store.adminNotifications
-      .filter((n) => {
+    adminNotifications: dedupeSameDayAdminExpiryList(
+      store.adminNotifications.filter((n) => {
         const ts = Date.parse(n.createdAt);
         return Number.isNaN(ts) || ts >= cutoff;
       })
-      .slice(0, MAX_ADMIN_NOTIFS),
+    ).slice(0, MAX_ADMIN_NOTIFS),
     executiveNotifications: store.executiveNotifications
       .filter((n) => {
         const ts = Date.parse(n.createdAt);
@@ -256,6 +316,8 @@ export async function saveAdminNotificationStore(store: AdminNotificationStoreDa
       })
       .slice(0, MAX_EXEC_NOTIFS),
     updatedAt: new Date().toISOString(),
+    dailyExpirySent: normalizeAdminDailyLedger(store.dailyExpirySent),
+    ...(store.lastExpiryCheckAt ? { lastExpiryCheckAt: store.lastExpiryCheckAt } : {}),
   };
 
   globalThis.__stuvvyAdminNotifStore = trimmed;
@@ -402,14 +464,38 @@ export async function dispatchAdminNotification(
   const now = new Date();
   const { dateIst, timeIstDisplay } = getCurrentIstDateTimeStrings(now);
   const dedupeKey = input.dedupeKey?.trim();
+  const isDailyExpiryAlert = Boolean(
+    (dedupeKey && dedupeKey.startsWith('admin-expiry-')) ||
+      /^Plan Ends Today|^Plan Ends Tomorrow|^Plan Ending in 2 Days/i.test(input.title || '')
+  );
+  const cleanCustMob = (input.metadata?.customerMobile || '').replace(/\D/g, '').slice(-10);
 
-  // Duplicate prevention window (5 minutes)
+  if (isDailyExpiryAlert && cleanCustMob) {
+    if (hasAdminExpiryNotifForDate(store, dateIst, cleanCustMob)) {
+      return null;
+    }
+  }
+
+  // Duplicate prevention window (whole day / exact match for daily expiry alerts; 5 minutes otherwise)
   if (dedupeKey) {
-    const fiveMinAgo = now.getTime() - 5 * 60 * 1000;
-    const duplicate = store.adminNotifications.find(
-      (n) => n.dedupeKey === dedupeKey && Date.parse(n.createdAt) >= fiveMinAgo
-    );
-    if (duplicate) return duplicate;
+    if (isDailyExpiryAlert) {
+      const exactDup = store.adminNotifications.find((n) => n.dedupeKey === dedupeKey);
+      if (exactDup) return null;
+    } else {
+      const fiveMinAgo = now.getTime() - 5 * 60 * 1000;
+      const duplicate = store.adminNotifications.find(
+        (n) => n.dedupeKey === dedupeKey && Date.parse(n.createdAt) >= fiveMinAgo
+      );
+      if (duplicate) return duplicate;
+    }
+  }
+
+  if (isDailyExpiryAlert && cleanCustMob) {
+    const ledger = normalizeAdminDailyLedger(store.dailyExpirySent);
+    const list = new Set(ledger[dateIst] || []);
+    list.add(cleanCustMob);
+    ledger[dateIst] = Array.from(list);
+    store.dailyExpirySent = ledger;
   }
 
   const item: AdminNotificationItem = {
@@ -456,6 +542,90 @@ export async function dispatchAdminNotification(
 
   await saveAdminNotificationStore(store);
   return item;
+}
+
+/**
+ * Batch-dispatches daily plan-expiry admin notifications atomically in a single load/save,
+ * strictly enforcing at most 1 notification per subscriber mobile per IST calendar day.
+ */
+export async function dispatchBulkAdminExpiryNotifications(
+  inputs: DispatchAdminNotificationInput[],
+  options?: { updateLastCheckAt?: boolean }
+): Promise<AdminNotificationItem[]> {
+  const store = await getAdminNotificationStore();
+  const now = new Date();
+  const { dateIst, timeIstDisplay } = getCurrentIstDateTimeStrings(now);
+  const createdItems: AdminNotificationItem[] = [];
+  const ledger = normalizeAdminDailyLedger(store.dailyExpirySent);
+  const sentTodaySet = new Set<string>(ledger[dateIst] || []);
+
+  if (store.settings.enabledCategories?.subscription !== false) {
+    for (const input of inputs) {
+      const cleanMob = (input.metadata?.customerMobile || '').replace(/\D/g, '').slice(-10);
+      if (cleanMob) {
+        if (sentTodaySet.has(cleanMob) || hasAdminExpiryNotifForDate(store, dateIst, cleanMob)) {
+          continue;
+        }
+        sentTodaySet.add(cleanMob);
+      }
+
+      const item: AdminNotificationItem = {
+        id: `ANOT-${Date.now()}-${createdItems.length}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        category: input.category,
+        priority: input.priority || 'normal',
+        title: input.title,
+        message: input.message,
+        read: false,
+        createdBy: input.createdBy || 'system',
+        createdAt: now.toISOString(),
+        dateIst,
+        dedupeKey: input.dedupeKey?.trim(),
+        metadata: {
+          ...(input.metadata || {}),
+          submittedAtIst: input.metadata?.submittedAtIst || timeIstDisplay,
+        },
+        deliveryStatus: {
+          inApp: 'delivered',
+          push: 'not_subscribed',
+          email: 'not_configured',
+          attempts: 1,
+          lastAttemptAt: now.toISOString(),
+        },
+      };
+
+      store.adminNotifications.unshift(item);
+      createdItems.push(item);
+
+      const [pushStatus, emailStatus] = await Promise.all([
+        sendAdminBrowserPush(item, store),
+        item.priority === 'high' || item.priority === 'urgent'
+          ? sendAdminEmailAlert(item, store.settings)
+          : Promise.resolve(store.settings.emailAlertsEnabled ? ('not_configured' as const) : ('disabled' as const)),
+      ]);
+      item.deliveryStatus = {
+        inApp: 'delivered',
+        push: pushStatus,
+        email: emailStatus,
+        attempts: 1,
+        lastAttemptAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  let changed = createdItems.length > 0;
+  if (createdItems.length > 0) {
+    ledger[dateIst] = Array.from(sentTodaySet);
+    store.dailyExpirySent = ledger;
+  }
+  if (options?.updateLastCheckAt) {
+    store.lastExpiryCheckAt = now.toISOString();
+    changed = true;
+  }
+
+  if (changed) {
+    await saveAdminNotificationStore(store);
+  }
+  return createdItems;
 }
 
 export async function dispatchExecutiveNotification(input: {

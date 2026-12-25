@@ -56,6 +56,48 @@ export interface NotificationStoreData {
     publicKey: string;
     privateKey: string;
   };
+  /** Daily once-per-customer expiry notification ledger: IST YYYY-MM-DD -> 10-digit mobiles notified */
+  dailyExpirySent?: Record<string, string[]>;
+}
+
+export function getNotificationIstDate(dateInput: string | Date = new Date()): string {
+  const dt = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(dt.getTime())) {
+    return getNotificationIstDate(new Date());
+  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dt);
+  const y = parts.find((p) => p.type === 'year')?.value || '2026';
+  const m = parts.find((p) => p.type === 'month')?.value || '01';
+  const d = parts.find((p) => p.type === 'day')?.value || '01';
+  return `${y}-${m}-${d}`;
+}
+
+export function isPlanExpiryCustomerNotification(n: Pick<CustomerNotificationItem, 'dedupeKey' | 'title'>): boolean {
+  if (n.dedupeKey && n.dedupeKey.startsWith('cust-expiry-')) return true;
+  const title = n.title || '';
+  return /Final Day of Your|Ends Tomorrow|Ends in 2 Days/i.test(title);
+}
+
+export function hasCustomerExpiryNotifForDate(
+  store: NotificationStoreData,
+  dateIst: string,
+  customerMobile: string
+): boolean {
+  const cleanMob = normalizeIndianMobile(customerMobile);
+  if (!cleanMob) return false;
+  if (Array.isArray(store.dailyExpirySent?.[dateIst]) && store.dailyExpirySent[dateIst].includes(cleanMob)) {
+    return true;
+  }
+  return store.notifications.some((n) => {
+    if (normalizeIndianMobile(n.customerMobile) !== cleanMob) return false;
+    if (!isPlanExpiryCustomerNotification(n)) return false;
+    return getNotificationIstDate(n.createdAt) === dateIst;
+  });
 }
 
 const NOTIF_GIST_FILE = 'stuvvy_notifications.json';
@@ -77,7 +119,20 @@ function emptyStore(): NotificationStoreData {
   return {
     notifications: [],
     subscriptions: [],
+    dailyExpirySent: {},
   };
+}
+
+function normalizeDailyExpiryLedger(raw: any): Record<string, string[]> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const keys = Object.keys(raw).sort().slice(-14);
+  const out: Record<string, string[]> = {};
+  for (const k of keys) {
+    if (Array.isArray(raw[k])) {
+      out[k] = Array.from(new Set(raw[k].map((m: any) => normalizeIndianMobile(String(m || ''))).filter(Boolean)));
+    }
+  }
+  return out;
 }
 
 async function fetchStoreFromUpstash(): Promise<NotificationStoreData | null> {
@@ -96,6 +151,7 @@ async function fetchStoreFromUpstash(): Promise<NotificationStoreData | null> {
         notifications: parsed.notifications || [],
         subscriptions: parsed.subscriptions || [],
         vapidKeys: parsed.vapidKeys,
+        dailyExpirySent: normalizeDailyExpiryLedger(parsed.dailyExpirySent),
       };
     }
   } catch {
@@ -131,6 +187,7 @@ async function fetchStoreFromGist(): Promise<NotificationStoreData | null> {
       notifications: parsed.notifications || [],
       subscriptions: parsed.subscriptions || [],
       vapidKeys: parsed.vapidKeys,
+      dailyExpirySent: normalizeDailyExpiryLedger(parsed.dailyExpirySent),
     };
   }
   return null;
@@ -190,6 +247,7 @@ export async function getNotificationStore(): Promise<NotificationStoreData> {
             notifications: parsed.notifications || [],
             subscriptions: parsed.subscriptions || [],
             vapidKeys: parsed.vapidKeys,
+            dailyExpirySent: normalizeDailyExpiryLedger(parsed.dailyExpirySent),
           };
           globalThis.__stuvvyNotificationStore = store;
           return store;
@@ -211,6 +269,7 @@ export async function saveNotificationStore(store: NotificationStoreData): Promi
     notifications: (store.notifications || []).slice(0, 400),
     subscriptions: (store.subscriptions || []).slice(0, 1000),
     vapidKeys: store.vapidKeys,
+    dailyExpirySent: normalizeDailyExpiryLedger(store.dailyExpirySent),
   };
 
   globalThis.__stuvvyNotificationStore = trimmed;
@@ -306,7 +365,19 @@ export async function getNotificationsForCustomer(mobile: string, name?: string)
   });
 
   matching.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  const sliced = matching.slice(0, 50);
+
+  // Guarantee at most 1 plan-expiry notification per IST day is surfaced to the customer
+  const seenExpiryDates = new Set<string>();
+  const dedupedMatching = matching.filter((n) => {
+    if (!isPlanExpiryCustomerNotification(n)) return true;
+    const istDay = getNotificationIstDate(n.createdAt);
+    const key = `${normalizeIndianMobile(n.customerMobile)}_${istDay}`;
+    if (seenExpiryDates.has(key)) return false;
+    seenExpiryDates.add(key);
+    return true;
+  });
+
+  const sliced = dedupedMatching.slice(0, 50);
   const unreadCount = sliced.filter((n) => !n.readByCustomer).length;
 
   return {
@@ -423,12 +494,23 @@ export async function dispatchBulkCustomerNotifications(
   if (!inputs || inputs.length === 0) return [];
   const store = await getNotificationStore();
   const nowIso = new Date().toISOString();
+  const todayIst = getNotificationIstDate(nowIso);
 
   const existingDedupeKeys = new Set(
     store.notifications.map((n) => n.dedupeKey).filter((k): k is string => Boolean(k))
   );
+  const nextDailyLedger: Record<string, string[]> = normalizeDailyExpiryLedger(store.dailyExpirySent);
+  const sentTodaySet = new Set<string>(nextDailyLedger[todayIst] || []);
 
   const filteredInputs = inputs.filter((inp) => {
+    const isExpiry = isPlanExpiryCustomerNotification(inp);
+    if (isExpiry && inp.customerMobile !== 'ALL') {
+      const cleanMob = normalizeIndianMobile(inp.customerMobile);
+      if (sentTodaySet.has(cleanMob) || hasCustomerExpiryNotifForDate(store, todayIst, cleanMob)) {
+        return false;
+      }
+      sentTodaySet.add(cleanMob);
+    }
     if (!inp.dedupeKey) return true;
     if (existingDedupeKeys.has(inp.dedupeKey)) return false;
     existingDedupeKeys.add(inp.dedupeKey);
@@ -436,6 +518,9 @@ export async function dispatchBulkCustomerNotifications(
   });
 
   if (filteredInputs.length === 0) return [];
+
+  nextDailyLedger[todayIst] = Array.from(sentTodaySet);
+  store.dailyExpirySent = nextDailyLedger;
 
   const createdItems: CustomerNotificationItem[] = filteredInputs.map((inp, idx) => {
     const mob = inp.customerMobile === 'ALL' ? 'ALL' : normalizeIndianMobile(inp.customerMobile);
