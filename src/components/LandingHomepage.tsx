@@ -15,6 +15,7 @@ import { SiteHeader } from './SiteHeader';
 import { DailyThirukkuralBanner } from './DailyThirukkuralBanner';
 import { FestivalCelebrationModal } from './FestivalCelebrationModal';
 import { SwiggyLogo } from './SwiggyLogo';
+import { LiveMilestoneTicker } from './LiveMilestoneTicker';
 
 interface ReviewItem {
   name: string;
@@ -446,6 +447,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           </div>
           </div>
         </section>
+
+        {/* ================================================================= */}
+        {/* LIVE KITCHEN & SUBSCRIBER MILESTONES TICKER (SLOW LEFT -> RIGHT)  */}
+        {/* ================================================================= */}
+        <LiveMilestoneTicker />
 
         {/* ================================================================= */}
         {/* SECTION 2 – OUR PHILOSOPHY                                        */}

@@ -434,6 +434,26 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation-delay: var(--gift-delay, 0ms);
 }
 
+@keyframes stuvvy-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: stuvvy-marquee-ltr 48s linear infinite;
+}
+
+.animate-marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
 @media print {
   body {
     background: #ffffff !important;

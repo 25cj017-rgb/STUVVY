@@ -23,6 +23,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { LiveMilestoneTicker } from './LiveMilestoneTicker';
 import {
   PARTNER_STATUS_LABELS,
   PARTNER_TRACK_LABELS,
@@ -387,6 +388,9 @@ export const PartnerWithUsSection: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* LIVE STUVVY TRACTION & SUBSCRIBER COUNTS FOR PROSPECTIVE PARTNERS */}
+      <LiveMilestoneTicker showSummaryGrid />
 
       {/* CONFIRMATION BANNER AFTER SUBMISSION */}
       {submittedApp && activeMode === 'apply' && (
