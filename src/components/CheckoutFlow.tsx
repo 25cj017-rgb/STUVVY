@@ -457,7 +457,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       `Hi Stuvvy Administrator, New Subscription Registration!`,
       `Ref ID: ${orderId}`,
       `Subscriber: ${fullName || 'Guest'} (+91 ${mobileNumber || ''})`,
-      `Plan: ${currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name} — ${mealSummary}`,
+      `Plan: ${currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name} (${mealSummary})`,
       `Start Date: ${checkoutStartDate}`,
       `Packaging: ${isEligibleForDeposit && includeLunchBoxDeposit ? 'Insulated Lunch Box (₹699 Deposit)' : 'Regular Packaging'}`,
       ...(verifiedReferrer ? [`Referred By: ${verifiedReferrer.referrerName} (${verifiedReferrer.stuvvyId})`] : []),
@@ -756,7 +756,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           Customize Your {currentPlan.name}
                         </h2>
                         <p className="text-[11px] text-[#525B55] font-medium">
-                          Pick your meals, duration &amp; start date — then tap Next.
+                          Pick your meals, duration &amp; start date, then tap Next.
                         </p>
                       </div>
                     </div>
@@ -1035,7 +1035,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <div className="font-black text-[#0F4F2B] flex items-center gap-1.5 flex-wrap">
                       <Gift className="w-4 h-4 shrink-0" />
                       <span>
-                        ₹{approvedReferralCreditsCount * 200} Refer &amp; Eat Credit in Your Profile — Deduct ₹200 (-₹200)
+                        ₹{approvedReferralCreditsCount * 200} Refer &amp; Eat Credit in Your Profile (Deduct ₹200 / -₹200)
                       </span>
                     </div>
                     <p className="text-[11px] text-[#525B55] font-medium">
@@ -1111,7 +1111,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     />
                     <div className="space-y-1 flex-1">
                       <div className="text-xs sm:text-sm font-black text-zinc-950 leading-snug group-hover:text-orange-600 transition-colors">
-                        I want my lunch delivered in an insulated lunch box – ₹699 refundable deposit.
+                        I want my lunch delivered in an insulated lunch box (₹699 refundable deposit).
                       </div>
                       <p className="text-[11px] text-zinc-600 font-medium leading-relaxed bg-zinc-50 p-2 rounded-xl border border-zinc-100">
                         Collected separately and refundable subject to returning the tiffin box in acceptable condition.
@@ -1494,7 +1494,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             <div className="text-[11px] font-bold text-[#0F4F2B] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl flex items-center gap-2">
                               <CheckCircle2 className="w-4 h-4 shrink-0" />
                               <span>
-                                Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId}) — saved for this registration!
+                                Referrer Linked: <strong>{verifiedReferrer.referrerName}</strong> ({verifiedReferrer.stuvvyId}) saved for this registration!
                               </span>
                             </div>
                           )}
@@ -1598,7 +1598,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
                       >
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Yes, I Submitted Registration — Unlock Pay Next →</span>
+                        <span>Yes, I Submitted Registration (Unlock Pay Next →)</span>
                       </button>
                     </div>
                   )}
@@ -1874,7 +1874,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>I Submitted Registration — Unlock Pay Next →</span>
+                  <span>I Submitted Registration (Unlock Pay Next →)</span>
                 </button>
               ) : (
                 <button

@@ -860,7 +860,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                   <div>
                     <strong className="text-[#0B261A]">{ord.customerName}</strong>
                     {ord.customerPhone ? ` • ${ord.customerPhone}` : ''}
-                    {ord.deliveryAddress ? ` — ${ord.deliveryAddress}` : ''}
+                    {ord.deliveryAddress ? ` • ${ord.deliveryAddress}` : ''}
                   </div>
                   <div className="text-[11px] font-bold text-[#0F4F2B] flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />

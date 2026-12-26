@@ -266,7 +266,7 @@ export async function POST(request: NextRequest) {
           category: 'subscription',
           priority: 'high',
           createdBy: transferredBy.toLowerCase().includes('admin') ? 'admin' : 'customer',
-          title: `Subscription Transferred — ${fromName} → ${toName}`,
+          title: `Subscription Transferred: ${fromName} → ${toName}`,
           message: `${fromName} (+91 ${fromMobile}) transferred ${fromPlan} to ${toName} (+91 ${toMobile}) for ${toPlan} (${toRequestedMeals.join(', ')}).`,
           dedupeKey: `trf-${record.id}`,
           metadata: {

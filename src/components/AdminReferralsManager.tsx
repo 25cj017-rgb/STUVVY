@@ -175,7 +175,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-black text-[#0B261A]">
-                  Refer &amp; Eat — ₹200 Monthly Approval Desk
+                  Refer &amp; Eat: ₹200 Monthly Approval Desk
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF7E6] text-[#8B6215] border border-[#F5E0A8]">
                   Monthly Plans Only
@@ -365,7 +365,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black transition-all cursor-pointer disabled:opacity-50"
                             title={
                               rec.completedServiceDays < rec.requiredServiceDays
-                                ? 'Friend has not completed 30 active days yet — click to approve manually if verified'
+                                ? 'Friend has not completed 30 active days yet; click to approve manually if verified'
                                 : 'Approve ₹200 discount for referrer'
                             }
                           >

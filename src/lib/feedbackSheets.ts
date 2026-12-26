@@ -184,7 +184,7 @@ export function parseFeedbackCsv(fileContent: string): FeedbackEntry[] {
     if (valReview && suggestions && valReview.toLowerCase() !== suggestions.toLowerCase()) {
       // If valReview is short and suggestions has substantive review text (like Yamuna/Shalini)
       if (valReview.length < 80 && suggestions.length > 25 && !suggestions.toLowerCase().startsWith('include')) {
-        reviewText = `${valReview} — ${suggestions}`;
+        reviewText = `${valReview}. ${suggestions}`;
       } else {
         reviewText = valReview;
       }

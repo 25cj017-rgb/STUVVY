@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Stuvvy — Home-Style Meal Subscriptions',
+    name: 'Stuvvy: Home-Style Meal Subscriptions',
     short_name: 'Stuvvy',
     description:
       'Authentic traditional South Indian home-style meal subscriptions delivered across Coimbatore.',

@@ -550,11 +550,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         <div className="p-4 sm:p-5 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-4 shrink-0">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
-                mode === 'admin'
-                  ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
-                  : 'bg-emerald-100 text-emerald-900 border-emerald-200'
-              }`}>
+              <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${mode === 'admin'
+                ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                : 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                }`}>
                 {mode === 'admin' ? 'Admin Meal Scheduler' : 'Meal Scheduler'}
               </span>
               <span className="text-xs font-mono font-bold text-zinc-500">
@@ -593,13 +592,12 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
 
           {/* PAUSE CYCLE ALLOWANCE BANNER */}
           <div
-            className={`p-3.5 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-              limitStatus.needsAdminReview
-                ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C62828]'
-                : limitStatus.isLimitReached
+            className={`p-3.5 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${limitStatus.needsAdminReview
+              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C62828]'
+              : limitStatus.isLimitReached
                 ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
                 : 'bg-[#ECFDF5] border-[#BBF7D0] text-[#0F4F2B]'
-            }`}
+              }`}
           >
             <div className="font-bold flex items-center gap-2">
               <PauseCircle className="w-4 h-4 shrink-0" />
@@ -646,7 +644,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
                   <PauseCircle className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Active Meal Pauses ({activePausedDates.length} Date{activePausedDates.length > 1 ? 's' : ''}) — Tap to Modify or Unpause:</span>
+                  <span>Active Meal Pauses ({activePausedDates.length} Date{activePausedDates.length > 1 ? 's' : ''}): Tap to Modify or Unpause</span>
                 </span>
                 <button
                   type="button"
@@ -678,18 +676,16 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                       key={dStr}
                       type="button"
                       onClick={() => openMealPickerForDate(dStr)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
-                        hasResuming
-                          ? 'bg-emerald-600 text-white border-emerald-800 shadow-xs'
-                          : isFull
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${hasResuming
+                        ? 'bg-emerald-600 text-white border-emerald-800 shadow-xs'
+                        : isFull
                           ? 'bg-white text-amber-950 border-amber-300 hover:border-emerald-500'
                           : 'bg-white text-zinc-900 border-amber-200 hover:border-[#82CAA0]'
-                      }`}
+                        }`}
                     >
                       <span>{formatDisplayDate(parseDateFlexible(dStr))}</span>
-                      <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
-                        hasResuming ? 'bg-emerald-800 text-white' : isFull ? 'bg-amber-200 text-amber-950' : 'bg-[#EAF7EE] text-[#134E26]'
-                      }`}>
+                      <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${hasResuming ? 'bg-emerald-800 text-white' : isFull ? 'bg-amber-200 text-amber-950' : 'bg-[#EAF7EE] text-[#134E26]'
+                        }`}>
                         {summary}
                       </span>
                     </button>
@@ -724,11 +720,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                         setViewMonth(base.getMonth());
                       }
                     }}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                      pauseViewPeriod === opt.id
-                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
-                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-                    }`}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${pauseViewPeriod === opt.id
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
+                      : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -1098,11 +1093,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5">
-                        <span className={`text-[9px] font-black uppercase px-2 py-0.2 rounded-full border ${
-                          evt.performedBy === 'admin'
-                            ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
-                            : 'bg-blue-100 text-blue-900 border-blue-200'
-                        }`}>
+                        <span className={`text-[9px] font-black uppercase px-2 py-0.2 rounded-full border ${evt.performedBy === 'admin'
+                          ? 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                          : 'bg-blue-100 text-blue-900 border-blue-200'
+                          }`}>
                           {evt.performedBy === 'admin' ? 'Admin' : 'Customer'}
                         </span>
                         <span className="font-black text-zinc-900">
@@ -1284,11 +1278,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                             const allChosen = pickerAvailableMeals.every((m) => pickerPauseMeals.includes(m));
                             setPickerPauseMeals(allChosen ? [] : [...pickerAvailableMeals]);
                           }}
-                          className={`text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer transition-all ${
-                            pickerAvailableMeals.every((m) => pickerPauseMeals.includes(m))
-                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
-                              : 'bg-[#FBF7EE] text-[#134E26] border-[#C9E7D2] hover:bg-[#EAF7EE]'
-                          }`}
+                          className={`text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer transition-all ${pickerAvailableMeals.every((m) => pickerPauseMeals.includes(m))
+                            ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
+                            : 'bg-[#FBF7EE] text-[#134E26] border-[#C9E7D2] hover:bg-[#EAF7EE]'
+                            }`}
                         >
                           All Meals
                         </button>
@@ -1301,11 +1294,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                         return (
                           <label
                             key={meal}
-                            className={`flex items-center justify-between p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                              checked
-                                ? 'bg-[#EAF7EE] border-[#82CAA0] text-[#102A18]'
-                                : 'bg-white border-[#EAE6DF] hover:border-zinc-300 text-zinc-800'
-                            }`}
+                            className={`flex items-center justify-between p-3 rounded-xl border-2 cursor-pointer transition-all ${checked
+                              ? 'bg-[#EAF7EE] border-[#82CAA0] text-[#102A18]'
+                              : 'bg-white border-[#EAE6DF] hover:border-zinc-300 text-zinc-800'
+                              }`}
                           >
                             <div className="flex items-center gap-2.5">
                               <input
@@ -1322,9 +1314,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                               />
                               <span className="text-xs font-black">{meal}</span>
                             </div>
-                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                              checked ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'bg-zinc-100 text-zinc-500'
-                            }`}>
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${checked ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'bg-zinc-100 text-zinc-500'
+                              }`}>
                               {checked ? 'Will Pause' : 'Active Delivery'}
                             </span>
                           </label>
@@ -1361,11 +1352,10 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                         return (
                           <label
                             key={`resume-${meal}`}
-                            className={`flex items-center justify-between p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                              resumeChecked
-                                ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
-                                : 'bg-amber-50/70 border-amber-200 text-amber-950'
-                            }`}
+                            className={`flex items-center justify-between p-3 rounded-xl border-2 cursor-pointer transition-all ${resumeChecked
+                              ? 'bg-emerald-50 border-emerald-600 text-emerald-950'
+                              : 'bg-amber-50/70 border-amber-200 text-amber-950'
+                              }`}
                           >
                             <div className="flex items-center gap-2.5">
                               <input
@@ -1382,9 +1372,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                               />
                               <span className="text-xs font-black">{meal}</span>
                             </div>
-                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                              resumeChecked ? 'bg-emerald-700 text-white' : 'bg-amber-200 text-amber-950'
-                            }`}>
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${resumeChecked ? 'bg-emerald-700 text-white' : 'bg-amber-200 text-amber-950'
+                              }`}>
                               {resumeChecked ? 'Will Resume' : 'Currently Paused'}
                             </span>
                           </label>

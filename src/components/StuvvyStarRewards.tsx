@@ -103,7 +103,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                     ? 'bg-[#F2E9D5] border-dashed border-[#D49B35] text-[#7A1F28]'
                     : 'bg-[#F2E9D5]/60 border-[#F2E9D5] text-[#777B70]'
                   }`}
-                title={`Star ${starNum}${isMilestone ? ' — Free Month Reward Milestone' : ''}`}
+                title={`Star ${starNum}${isMilestone ? ' (Free Month Reward Milestone)' : ''}`}
               >
                 {isMilestone && (
                   <span
@@ -139,7 +139,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                 ? 'Weekly & Daily plans do not earn monthly loyalty stars.'
                 : loyalty?.starsNeededForNextReward
                   ? `Complete ${loyalty.starsNeededForNextReward} more consecutive paid Monthly cycle(s) for Free Meal Pass.`
-                  : '3 consecutive paid Monthly subscriptions completed — 4th Month Free Meal Pass eligible!'}
+                  : '3 consecutive paid Monthly subscriptions completed: 4th Month Free Meal Pass eligible!'}
             </div>
           </div>
 
@@ -153,7 +153,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                   ? `Redeemed (${existingMilestoneClaim.claimId})`
                   : existingMilestoneClaim.verifiedByAdmin
                     ? `Claimed & Admin Verified (${existingMilestoneClaim.claimId})`
-                    : `Claimed — Awaiting Admin Verification`
+                    : `Claimed (Awaiting Admin Verification)`
                 : isEligible
                   ? `Unlocked! Eligible to Claim Milestone #${milestoneUnlocked}`
                   : 'Not Yet Eligible'}
@@ -186,7 +186,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-xs font-black text-[#8C5B12] uppercase tracking-wider">
                 <Gift className="w-4 h-4" />
-                <span>Reward Unlocked — Milestone #{milestoneUnlocked}</span>
+                <span>Reward Unlocked: Milestone #{milestoneUnlocked}</span>
               </div>
               <p className="text-xs text-[#3F5C4B]">
                 You completed 3 consecutive paid Monthly cycles. Claim your 4th-month Free Meal Pass now.

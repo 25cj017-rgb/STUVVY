@@ -396,7 +396,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
             <h3 className="text-base font-black font-heading text-zinc-950">
-              Verify Payment — {verifyItem.name}
+              Verify Payment: {verifyItem.name}
             </h3>
             <div className="space-y-3 text-xs">
               <div>

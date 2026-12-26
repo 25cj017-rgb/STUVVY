@@ -29,7 +29,7 @@ export const PlansPageClient: React.FC = () => {
           Meal Subscription Plans
         </h1>
         <p className="text-sm sm:text-base text-[#525B55] max-w-2xl">
-          You only pay for the <strong>days we deliver</strong>. Monthly plans include up to 5 pause days — every full day you pause automatically adds an extra day to your plan end date.
+          You only pay for the <strong>days we deliver</strong>. Monthly plans include up to 5 pause days, and every full day you pause automatically adds an extra day to your plan end date.
         </p>
       </section>
 

@@ -477,7 +477,7 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
 
             <p className="text-[11px] text-zinc-600 leading-relaxed">
               Every customer OTP login works securely without paid SMS bills using either a{' '}
-              <strong>100% Free Gmail Apps Script Mailer</strong> (from <code>stuvvy.in@gmail.com</code> — 100 free emails/day) or{' '}
+              <strong>100% Free Gmail Apps Script Mailer</strong> (from <code>stuvvy.in@gmail.com</code>, 100 free emails/day) or{' '}
               <strong>Resend / Brevo Free Tier</strong> (up to 300/day or 3,000/month), plus Android Chrome WebOTP auto-read when SMS is enabled.
             </p>
 

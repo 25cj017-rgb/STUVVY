@@ -1222,7 +1222,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               <option value="">Select Executive...</option>
               {activeExecs.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {e.name} (+91 {e.mobile}) — {e.assignedCustomersCount} cust
+                  {e.name} (+91 {e.mobile}) • {e.assignedCustomersCount} cust
                 </option>
               ))}
             </select>
@@ -1534,7 +1534,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 .filter((e) => e.id !== reassignFromExec.id)
                 .map((e) => (
                   <option key={e.id} value={e.id}>
-                    {e.name} (+91 {e.mobile}) — {e.assignedCustomersCount} cust
+                    {e.name} (+91 {e.mobile}) • {e.assignedCustomersCount} cust
                   </option>
                 ))}
             </select>

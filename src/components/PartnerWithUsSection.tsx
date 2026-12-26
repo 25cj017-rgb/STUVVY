@@ -188,7 +188,7 @@ export const PartnerWithUsSection: React.FC = () => {
     }
     if (fssaiStatus === 'have_fssai' && fssaiNumber.replace(/\D/g, '').length < 8) {
       setSubmitError(
-        'Please enter your FSSAI registration/license number, or choose "No FSSAI Yet — No Worries".'
+        'Please enter your FSSAI registration/license number, or choose "No FSSAI Yet (No Worries)".'
       );
       return;
     }
@@ -308,7 +308,7 @@ export const PartnerWithUsSection: React.FC = () => {
               Already running a cloud kitchen or planning to launch healthy home-style subscriptions in your neighborhood? Collaborate with{' '}
               <strong className="text-[#144D2E]">{STUVVY_CORPORATE.cloudKitchenName}</strong> through a{' '}
               <strong>Cloud Kitchen Franchise</strong> or a{' '}
-              <strong>Location-Based Delivery Partnership</strong>. No FSSAI yet? No worries — apply now and our team will guide you!
+              <strong>Location-Based Delivery Partnership</strong>. No FSSAI yet? No worries, apply now and our team will guide you!
             </p>
           </div>
 
@@ -803,9 +803,9 @@ export const PartnerWithUsSection: React.FC = () => {
                     onChange={(e) => setRiderAvailability(e.target.value as RiderAvailabilityStatus)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
                   >
-                    <option value="yes_own_fleet">Yes — We have own delivery riders</option>
-                    <option value="partial_fleet">Partially — Need extra Stuvvy riders</option>
-                    <option value="need_stuvvy_riders">No riders — Need Stuvvy delivery support</option>
+                    <option value="yes_own_fleet">Yes, we have own delivery riders</option>
+                    <option value="partial_fleet">Partially (Need extra Stuvvy riders)</option>
+                    <option value="need_stuvvy_riders">No riders yet (Need Stuvvy delivery support)</option>
                   </select>
                 </div>
 
@@ -866,7 +866,7 @@ export const PartnerWithUsSection: React.FC = () => {
                   },
                   {
                     id: 'not_yet' as const,
-                    title: 'No FSSAI Yet — No Worries',
+                    title: 'No FSSAI Yet (No Worries)',
                     desc: 'Stuvvy team will guide me during onboarding',
                   },
                 ].map((item) => {
@@ -927,7 +927,7 @@ export const PartnerWithUsSection: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    GST Number (Optional — Not Mandatory)
+                    GST Number (Optional, Not Mandatory)
                   </label>
                   <input
                     type="text"
@@ -1163,7 +1163,7 @@ export const PartnerWithUsSection: React.FC = () => {
                           <span className="font-bold text-[#144D2E]">
                             {PARTNER_STATUS_LABELS[ev.status] || ev.status}
                           </span>
-                          {ev.note && <span className="text-[#525B55]"> — {ev.note}</span>}
+                          {ev.note && <span className="text-[#525B55]">: {ev.note}</span>}
                         </div>
                         <span className="text-[11px] font-semibold text-[#525B55] shrink-0">
                           {ev.dateDisplay}

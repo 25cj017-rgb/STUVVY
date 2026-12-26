@@ -110,7 +110,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
       out.push({
         id: 'coimbatore-kitchen',
         label: 'Stuvvy Central Kitchen',
-        sublabel: 'Coimbatore Service Hub — Waiting for rider GPS pings',
+        sublabel: 'Coimbatore Service Hub: Waiting for rider GPS pings',
         lat: 11.0168,
         lng: 76.9558,
         kind: 'kitchen',

@@ -106,7 +106,7 @@ export const MenuPreviewClient: React.FC = () => {
             Fresh South Indian Breakfast, Lunch &amp; Dinner (Sundays: Special Lunch Only).{' '}
             {menuData?.isUnlocked
               ? `Your active plan (${menuData.activePlanName || 'Monthly'}) is unlocked through ${menuData.activeTillDisplay || 'cycle end'}.`
-              : 'Browse today and the next 2 days freely — sign in or subscribe to see your full monthly calendar.'}
+              : 'Browse today and the next 2 days freely. Sign in or subscribe to see your full monthly calendar.'}
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export const MenuPreviewClient: React.FC = () => {
           <div className="flex items-start gap-2.5 text-xs sm:text-sm font-semibold">
             <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>
-              Your previous subscription has ended or is paused/cancelled. Showing the 3-day preview — renew your plan to unlock the full menu again.
+              Your previous subscription has ended or is paused/cancelled. Showing the 3-day preview; renew your plan to unlock the full menu again.
             </span>
           </div>
           <Link

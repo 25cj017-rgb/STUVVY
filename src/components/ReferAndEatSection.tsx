@@ -75,7 +75,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
   };
 
   const whatsappInviteUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Hey! I enjoy healthy, homestyle South Indian meals from Stuvvy every day. Use my Stuvvy Referral ID *${myStuvvyId}* when subscribing to a Monthly Plan on https://www.stuvvy.in/plans — once you complete 30 active meal days, I earn a ₹200 discount (and Stuvvy's Admin verifies & unlocks it)!`
+    `Hey! I enjoy healthy, homestyle South Indian meals from Stuvvy every day. Use my Stuvvy Referral ID *${myStuvvyId}* when subscribing to a Monthly Plan on https://www.stuvvy.in/plans. Once you complete 30 active meal days, I earn a ₹200 discount after Admin verification.`
   )}`;
 
   const renderStatusPill = (status: ReferralRecord['status']) => {

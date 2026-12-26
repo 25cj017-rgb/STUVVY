@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
         totalAmount,
         paymentMode: 'PREPAID_AGGREGATOR',
         prepTimeMinutes: 15,
-        specialInstructions: `Simulated ${meta.label} webhook test ticket — less spicy`,
+        specialInstructions: `Simulated ${meta.label} webhook test ticket (less spicy)`,
         isTestOrder: true,
         initialStatus: 'new',
       });

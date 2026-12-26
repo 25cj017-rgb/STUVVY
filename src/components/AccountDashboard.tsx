@@ -1096,9 +1096,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
                 <p className="text-xs font-semibold text-red-900">
                   {cancellationRecord
-                    ? `Cancelled (${cancellationRecord.reason}). ${cancellationRecord.daysCompleted} delivery day(s) completed — ${
-                        cancellationRecord.hasCrossedFiveDays ? 'Non-Refundable (5+ days crossed).' : 'Within 5-day window.'
-                      }`
+                    ? `Cancelled (${cancellationRecord.reason}). ${cancellationRecord.daysCompleted} delivery day(s) completed (${
+                        cancellationRecord.hasCrossedFiveDays ? 'Non-Refundable: 5+ days crossed' : 'Within 5-day window'
+                      }).`
                     : 'Your subscription status is marked Cancelled. No upcoming meal deliveries are scheduled.'}
                 </p>
               </div>

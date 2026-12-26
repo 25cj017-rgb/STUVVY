@@ -288,7 +288,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 {overLimitRows
                   .map((r) => `${formatTitleCase(r.raw.name)} (${r.pauseDaysUsed}/${r.limit})`)
                   .join(', ')}{' '}
-                — existing pauses preserved and flagged without silent modification.
+                (existing pauses preserved and flagged without silent modification).
               </span>
             </div>
           </div>

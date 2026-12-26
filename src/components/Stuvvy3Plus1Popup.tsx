@@ -113,7 +113,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
               </div>
             </div>
             <p className="text-[11px] text-zinc-600 font-medium pt-1.5 border-t border-zinc-200 leading-relaxed">
-              Pay for 3 months upfront (₹7,999) and enjoy your 4th month completely FREE — zero extra charge! (Total 120 days of meals)
+              Pay for 3 months upfront (₹7,999) and enjoy your 4th month completely FREE at zero extra charge (Total 120 days of meals).
             </p>
           </div>
         </div>

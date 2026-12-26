@@ -455,7 +455,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           const notifKey = `stuvvy_petrol_notif_${executive.id}_${data.petrolCycle.effectiveNextDateIso}`;
           if (!localStorage.getItem(notifKey)) {
             try {
-              new Notification('Stuvvy — 15-Day Petrol Bill Due', {
+              new Notification('Stuvvy: 15-Day Petrol Bill Due', {
                 body: data.petrolCycle.reminderMessage,
                 icon: '/icon-192.png',
               });
@@ -623,7 +623,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         } else if (err.code === 2) {
           setGpsError('GPS signal unavailable right now. Move outdoors and retry.');
         } else {
-          setGpsError('GPS timeout — retrying automatically.');
+          setGpsError('GPS timeout. Retrying automatically.');
         }
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
@@ -2438,7 +2438,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
-                  Complete Delivery — {deliveredRemarkCard.customerName}
+                  Complete Delivery: {deliveredRemarkCard.customerName}
                 </h3>
                 <p className="text-[11px] font-bold text-zinc-500">{deliveredRemarkCard.mealSession} Session</p>
               </div>
@@ -2600,7 +2600,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black font-heading text-zinc-950">
-                Mark Failed — {notDeliveredCard.customerName}
+                Mark Failed: {notDeliveredCard.customerName}
               </h3>
               <button
                 type="button"

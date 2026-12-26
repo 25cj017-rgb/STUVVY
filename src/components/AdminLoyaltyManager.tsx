@@ -427,7 +427,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
             className="bg-white border border-[#E4D9C5] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
           >
             <h3 className="text-lg font-heading font-bold text-[#0B261A]">
-              Audited Star Adjustment — {adjustTarget.name}
+              Audited Star Adjustment: {adjustTarget.name}
             </h3>
             <p className="text-xs text-[#777B70]">
               Historical subscription and payment records remain untouched. Every manual star adjustment requires admin identity and reason.

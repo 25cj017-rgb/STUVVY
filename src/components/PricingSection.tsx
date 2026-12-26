@@ -29,7 +29,7 @@ export const PLAN_3_PLUS_1: PlanOption = {
   billingText: '3 Months Paid • 4th Month 100% FREE',
   savingsBadge: 'BEST VALUE • 4TH MONTH FREE',
   isPopular: true,
-  description: 'Pay for 3 months upfront and unlock your 4th month 100% FREE — 120 active service days of homestyle meals.',
+  description: 'Pay for 3 months upfront and unlock your 4th month 100% FREE with 120 active service days of homestyle meals.',
   defaultDays: 120,
   ratePerDay: 66.65,
   features: [

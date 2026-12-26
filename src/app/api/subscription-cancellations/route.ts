@@ -160,7 +160,7 @@ export async function POST(request: Request) {
           category: 'subscription',
           priority: 'urgent',
           createdBy: actor === 'admin' ? 'admin' : 'customer',
-          title: `Subscription Cancelled (${actor === 'admin' ? 'By Admin' : 'By Customer'}) — ${customerName}`,
+          title: `Subscription Cancelled (${actor === 'admin' ? 'By Admin' : 'By Customer'}): ${customerName}`,
           message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) cancelled ${planName}. Reason: ${reason || 'N/A'}. Eligible deposit refund: ₹${refundAmt.toLocaleString('en-IN')}.`,
           dedupeKey: `cancel-${normalizeMobile(customerMobile)}-${planName}`,
           metadata: {
@@ -177,7 +177,7 @@ export async function POST(request: Request) {
                 category: 'refund',
                 priority: 'high',
                 createdBy: actor === 'admin' ? 'admin' : 'customer',
-                title: `Tiffin Deposit Refund Requested — ${customerName}`,
+                title: `Tiffin Deposit Refund Requested: ${customerName}`,
                 message: `Insulated tiffin box deposit refund of ₹${refundAmt.toLocaleString('en-IN')} pending return verification for ${customerName} (+91 ${normalizeMobile(customerMobile)}).`,
                 dedupeKey: `refund-${normalizeMobile(customerMobile)}-${refundAmt}`,
                 metadata: {
@@ -193,7 +193,7 @@ export async function POST(request: Request) {
           customerName,
           customerMobile: normalizeMobile(customerMobile),
           category: 'cancellation',
-          title: `Delivery Cancelled — ${customerName}`,
+          title: `Delivery Cancelled: ${customerName}`,
           message: `${customerName}'s ${planName} subscription was cancelled and removed from upcoming dispatches.`,
         }),
       ]);
@@ -266,8 +266,8 @@ export async function DELETE(request: Request) {
           priority: isCustomerActor ? 'high' : 'normal',
           createdBy: isCustomerActor ? 'customer' : 'admin',
           title: isCustomerActor
-            ? `Subscription Retained by Customer — ${customerName}`
-            : `Subscription Reactivated by Admin — ${customerName}`,
+            ? `Subscription Retained by Customer: ${customerName}`
+            : `Subscription Reactivated by Admin: ${customerName}`,
           message: `${customerName} (+91 ${normalizeMobile(customerMobile)}) retained/reactivated their ${planName || 'Stuvvy'} plan. ${reason ? `Reason: ${reason}` : ''}`,
           dedupeKey: `reactivate-${normalizeMobile(customerMobile)}-${Date.now()}`,
           metadata: {

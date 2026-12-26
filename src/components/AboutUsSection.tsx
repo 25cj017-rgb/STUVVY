@@ -48,7 +48,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
 
             <p className="text-sm sm:text-base text-[#3C5647] leading-relaxed max-w-2xl">
-              Stuvvy — registered Cloud Kitchen name <strong className="text-[#144D2E]">{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.websiteUrl}) — is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
+              Stuvvy (registered Cloud Kitchen name <strong className="text-[#144D2E]">{STUVVY_CORPORATE.cloudKitchenName}</strong>, {STUVVY_CORPORATE.websiteUrl}) is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -190,7 +190,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 What started as a simple conversation about serving healthy, traditional, home-style food gradually became a business vision.
               </p>
               <p>
-                We wanted to create something different from conventional hotels and restaurants — bringing the taste, comfort, and warmth of traditional home cooking into busy modern routines.
+                We wanted to create something different from conventional hotels and restaurants by bringing the taste, comfort, and warmth of traditional home cooking into busy modern routines.
               </p>
             </div>
           </div>
@@ -219,7 +219,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
             <div className="space-y-3 text-sm text-[#252820] leading-relaxed">
               <p>
-                Stuvvy focuses on bringing back the traditional flavours of home kitchens — gentle seasoning suited for daily nourishment rather than heavy restaurant indulgence.
+                Stuvvy focuses on bringing back the traditional flavours of home kitchens with gentle seasoning suited for daily nourishment rather than heavy restaurant indulgence.
               </p>
               <p>
                 Our rotating menu celebrates native South Indian rice varieties, slow-simmered kolambu, fresh vegetable poriyal, steamed millet breakfasts, wholesome meals, juices, and fruit combinations.

@@ -15,7 +15,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What types of food does Stuvvy.in serve?',
-    a: 'Stuvvy.in (Stuvvy Cloud Kitchen) prepares freshly cooked South Indian home-style meals including native rice and millet varieties, slow-simmered kolambu, seasonal poriyal, steamed tiffins, protein bowls, spiced buttermilk, and fresh fruit combinations — crafted with gentle homestyle seasoning rather than commercial restaurant gravies.',
+    a: 'Stuvvy.in (Stuvvy Cloud Kitchen) prepares freshly cooked South Indian home-style meals including native rice and millet varieties, slow-simmered kolambu, seasonal poriyal, steamed tiffins, protein bowls, spiced buttermilk, and fresh fruit combinations crafted with gentle homestyle seasoning rather than heavy commercial gravies.',
   },
   {
     q: 'Which areas in Coimbatore do you currently deliver to?',

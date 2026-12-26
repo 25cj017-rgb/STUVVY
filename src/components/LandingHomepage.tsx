@@ -387,7 +387,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base text-[#525B55] leading-relaxed max-w-xl font-medium">
-                Freshly cooked South Indian home meals prepared daily in our Coimbatore kitchen — delivered warm to your home or office.
+                Freshly cooked South Indian home meals prepared daily in our Coimbatore kitchen and delivered warm to your home or office.
               </p>
 
               <p className="text-xs sm:text-sm font-bold text-[#7A1F28] italic font-heading">
@@ -460,7 +460,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Not Restaurant Food. Real Home Cooking, Every Day.
               </h2>
               <p className="text-sm sm:text-base text-[#252820]/85 leading-relaxed">
-                Hotel food is great once in a while, not every day. Stuvvy cooks just like a family kitchen — gentle on the stomach, lightly spiced, and honestly nourishing.
+                Hotel food is great once in a while, not every day. Stuvvy cooks just like a family kitchen: gentle on the stomach, lightly spiced, and honestly nourishing.
               </p>
             </div>
 
@@ -468,7 +468,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
                 <h3 className="text-sm font-extrabold text-[#0B261A]">Cooked Like Home</h3>
                 <p className="text-xs text-[#252820] leading-relaxed font-medium">
-                  Traditional Ponni, Karuppu Kavuni, Mapillai Samba rice, fresh kolambu, and daily poriyals — zero baking soda, artificial colours, or heavy oil.
+                  Traditional Ponni, Karuppu Kavuni, and Mapillai Samba rice, fresh kolambu, and daily poriyals with zero baking soda, artificial colours, or heavy oil.
                 </p>
               </div>
               <div className="bg-white/80 border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
@@ -691,7 +691,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   Inspired by South India’s Traditional Home Kitchens
                 </h2>
                 <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed">
-                  Fresh from our Coimbatore kitchen — every Stuvvy meal honours authentic South Indian home cooking from Kongu Nadu, Thanjavur, Madurai, and Chettinad to serene coastal banana-leaf meals.
+                  Prepared fresh in our Coimbatore kitchen, every Stuvvy meal honours authentic South Indian home cooking from Kongu Nadu, Thanjavur, Madurai, and Chettinad to coastal banana-leaf meals.
                 </p>
               </div>
               <Link
@@ -714,7 +714,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <div className="h-44 sm:h-48 w-full relative overflow-hidden bg-[#F2E9D5] shrink-0">
                     <img
                       src={item.image}
-                      alt={`${item.place} — ${item.dishTitle}`}
+                      alt={`${item.place}: ${item.dishTitle}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
@@ -770,7 +770,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 {
                   step: '02',
                   title: 'Pick Your Meal Plan',
-                  desc: 'Choose Daily, Weekly, Monthly, or Protein Bowl plans — and pause any meal before 6 AM when you are out of town.',
+                  desc: 'Choose Daily, Weekly, Monthly, or Protein Bowl plans, and pause any meal before 6 AM when you are out of town.',
                   href: '/plans',
                   cta: 'Compare Plans',
                   icon: Calendar,
@@ -1155,7 +1155,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   Why Stuvvy Is Affordable in Price &amp; Healthy in Serving
                 </h2>
                 <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                  Starting at ₹1,399/month doesn’t mean cheap ingredients — it means we cut out restaurant overheads, food waste, and middleman commissions, and invest directly into fresher grains and homestyle cooking.
+                  Starting at ₹1,399/month never compromises ingredient quality. By cutting out restaurant overheads, food waste, and middleman commissions, we invest directly into fresher grains and homestyle cooking.
                 </p>
               </div>
               <Link
@@ -1188,7 +1188,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   {[
                     {
                       title: 'One Cloud Kitchen, No Restaurant Overheads',
-                      desc: 'No expensive main-road AC halls, waiters, or delivery-app markups — every rupee goes into fresh ingredients and on-time delivery.',
+                      desc: 'Without expensive main-road dining halls, waiters, or delivery-app markups, every rupee goes into fresh ingredients and punctual delivery.',
                     },
                     {
                       title: 'Cooked for Confirmed Orders, Almost Zero Waste',
@@ -1441,7 +1441,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
 
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> is proudly partnered with Swiggy. Live orders open on the <strong>Swiggy app from 01 Jan 2027</strong> — enjoy our fresh home-style South Indian meals delivered straight to your doorstep in Coimbatore.
+                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> is proudly partnered with Swiggy. Live orders open on the <strong>Swiggy app from 01 Jan 2027</strong>, so everyone across Coimbatore can order our fresh home-style South Indian meals straight to their doorstep.
               </p>
             </div>
 
@@ -1479,7 +1479,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </h3>
 
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                Already operating a cloud kitchen or looking to start one? Collaborate with <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> to handle location-based meal deliveries or launch an official Stuvvy Franchise. Don&apos;t have FSSAI yet? No worries — our team guides your onboarding and lets you track your application live.
+                Already operating a cloud kitchen or looking to start one? Collaborate with <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> to handle location-based meal deliveries or launch an official Stuvvy Franchise. Don&apos;t have an FSSAI license yet? No worries: our team guides your onboarding, and you can track your application status live.
               </p>
             </div>
 
@@ -1510,7 +1510,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               Good Home Food, Every Single Day.
             </h2>
             <p className="text-sm text-[#525B55] font-medium">
-              Sit back and relax, let Stuvvy serve you — fresh Breakfast, Lunch &amp; Dinner across Coimbatore.
+              Sit back and relax, let Stuvvy serve you: fresh Breakfast, Lunch &amp; Dinner across Coimbatore.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link

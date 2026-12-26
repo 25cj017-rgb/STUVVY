@@ -384,7 +384,7 @@ export function calculateMonthlySalaryBreakdown(params: {
 
   let summaryText = '';
   if (isPreJoining) {
-    summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} — Not employed in ${formatMonthKeyLabel(monthKey)}`;
+    summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} (Not employed in ${formatMonthKeyLabel(monthKey)})`;
   } else if (loggedDaysCount > 0) {
     summaryText = `${presentDays}P • ${halfDays}H • ${absentDays}A (${checkInWorkedDays}/${daysInMonth} check-in days = ₹${checkInEarnedSalary.toLocaleString('en-IN')})`;
   } else if (isPartialJoiningMonth) {

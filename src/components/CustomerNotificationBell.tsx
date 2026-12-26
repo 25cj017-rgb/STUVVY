@@ -402,7 +402,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
               </div>
             ) : pushState === 'denied' ? (
               <div className="text-[11px] text-[#6B726C] font-medium">
-                Browser push blocked — check bell feed anytime or allow in site settings.
+                Browser push is blocked. Check the bell feed anytime or allow notifications in site settings.
               </div>
             ) : (
               <>

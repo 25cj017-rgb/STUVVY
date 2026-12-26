@@ -738,7 +738,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                 <div>
                   <h3 className="text-base font-black font-heading text-zinc-950">
-                    Salary Update — {salaryEditTarget.executiveName}
+                    Salary Update: {salaryEditTarget.executiveName}
                   </h3>
                   <p className="text-xs text-zinc-500">
                     {monthLabel} • Salary Day: <strong>{salaryDayDisplay}</strong>
@@ -791,7 +791,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       </div>
                       {bd.isPreJoining && (
                         <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] font-black text-red-800">
-                          Executive joined on {formatIsoToDisplayDate(bd.joiningDateIso || '')} — not active in {monthLabel} (Recommended ₹0).
+                          Executive joined on {formatIsoToDisplayDate(bd.joiningDateIso || '')} and was not active in {monthLabel} (Recommended ₹0).
                         </div>
                       )}
                       {exceedsCap && (
@@ -1249,7 +1249,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
-                  Verify Petrol Claim — {reviewClaim.executiveName}
+                  Verify Petrol Claim: {reviewClaim.executiveName}
                 </h3>
                 <p className="text-xs text-zinc-500">
                   Total Bill: ₹{reviewClaim.totalBillAmount} • Claimed: ₹{reviewClaim.claimAmount} •{' '}
@@ -1414,7 +1414,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
           <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h3 className="text-base font-black font-heading text-zinc-950">
-                Next Petrol Claim Status — {nextStatusExec.executiveName}
+                Next Petrol Claim Status: {nextStatusExec.executiveName}
               </h3>
               <button
                 type="button"

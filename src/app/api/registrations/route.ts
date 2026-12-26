@@ -263,7 +263,7 @@ export async function POST(request: NextRequest) {
             category: 'subscription',
             priority: 'high',
             createdBy: 'customer',
-            title: `New Registration Submitted — ${customerName}`,
+            title: `New Registration Submitted: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) submitted ${planName} (${requestedMeals.join(', ')}) starting ${startDate}. Payment status: ${paymentState.replace(/_/g, ' ')}.`,
             dedupeKey: `reg-${customerMobile}-${planName}-${startDate}`,
             metadata: {
@@ -283,7 +283,7 @@ export async function POST(request: NextRequest) {
             category: 'payment',
             priority: 'urgent',
             createdBy: 'customer',
-            title: `Payment Failed — ${customerName}`,
+            title: `Payment Failed: ${customerName}`,
             message: `Payment of ₹${amtNum} failed for ${customerName} (+91 ${customerMobile}) on ${planName}.${paymentReference ? ` Ref: ${paymentReference}.` : ''}`,
             dedupeKey: `payfail-${customerMobile}-${amtNum}`,
             metadata: {
@@ -301,7 +301,7 @@ export async function POST(request: NextRequest) {
             category: 'payment',
             priority: 'high',
             createdBy: 'customer',
-            title: `Manual Payment / Receipt Submitted — ${customerName}`,
+            title: `Manual Payment / Receipt Submitted: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) reported payment of ₹${amtNum} for ${planName}${paymentReference ? ` (Ref: ${paymentReference})` : ''}. Awaiting Admin verification.`,
             dedupeKey: `payver-${customerMobile}-${amtNum}-${paymentReference || ''}`,
             metadata: {
@@ -319,7 +319,7 @@ export async function POST(request: NextRequest) {
             category: 'payment',
             priority: 'normal',
             createdBy: 'customer',
-            title: `Subscription Payment Pending — ${customerName}`,
+            title: `Subscription Payment Pending: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) selected ${planName} (₹${amtNum}). Payment is still pending before kitchen activation.`,
             dedupeKey: `paypend-${customerMobile}-${planName}`,
             metadata: {
@@ -337,7 +337,7 @@ export async function POST(request: NextRequest) {
             category: 'payment',
             priority: 'high',
             createdBy: 'customer',
-            title: `Payment Received (${planName}) — ${customerName}`,
+            title: `Payment Received (${planName}): ${customerName}`,
             message: `₹${amtNum} received from ${customerName} (+91 ${customerMobile}) for ${planName}.`,
             dedupeKey: `paysucc-${customerMobile}-${amtNum}-${planName}`,
             metadata: {
@@ -357,7 +357,7 @@ export async function POST(request: NextRequest) {
             category: 'payment',
             priority: 'normal',
             createdBy: 'customer',
-            title: `Insulated Tiffin Deposit Selected — ${customerName}`,
+            title: `Insulated Tiffin Deposit Selected: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) opted for insulated tiffin box deposit (₹${body.lunchBoxDeposit}).`,
             dedupeKey: `dep-${customerMobile}-${body.lunchBoxDeposit}`,
             metadata: {
@@ -413,7 +413,7 @@ export async function POST(request: NextRequest) {
           category: 'payment',
           priority: 'high',
           createdBy: 'admin',
-          title: `Payment Verified — ${customerName}`,
+          title: `Payment Verified: ${customerName}`,
           message: `Admin verified payment (₹${record.paymentAmount || '0'}) for ${customerName} (+91 ${customerMobile}). Subscription ${activateNow ? 'Activated' : 'ready for activation'}.`,
           dedupeKey: `adm-ver-${customerMobile}-${activateNow}`,
           metadata: {
@@ -485,7 +485,7 @@ export async function POST(request: NextRequest) {
             category: 'subscription',
             priority: 'high',
             createdBy: 'admin',
-            title: `Subscription Activated — ${customerName}`,
+            title: `Subscription Activated: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) ${planName} activated starting ${record.startDate || 'today'}. Included in Kitchen Prep & Dispatch.`,
             dedupeKey: `adm-act-${customerMobile}`,
             metadata: {
@@ -531,7 +531,7 @@ export async function POST(request: NextRequest) {
           category: 'payment',
           priority: 'urgent',
           createdBy: 'admin',
-          title: `Payment Marked Failed — ${customerName}`,
+          title: `Payment Marked Failed: ${customerName}`,
           message: `${customerName} (+91 ${customerMobile}) ${planName} marked Payment Failed.`,
           dedupeKey: `adm-fail-${customerMobile}`,
           metadata: {
@@ -567,7 +567,7 @@ export async function POST(request: NextRequest) {
           category: 'subscription',
           priority: 'normal',
           createdBy: 'admin',
-          title: `Registration Rejected — ${customerName}`,
+          title: `Registration Rejected: ${customerName}`,
           message: `Rejected pending registration for ${customerName} (+91 ${customerMobile}).`,
           dedupeKey: `adm-rej-${customerMobile}`,
           metadata: {

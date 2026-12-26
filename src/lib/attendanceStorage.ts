@@ -411,6 +411,6 @@ export async function recordExecutiveAttendance(params: {
     record: updatedRecord,
     event,
     store,
-    message: `${executive.name} — ${actionLabel}`,
+    message: `${executive.name}: ${actionLabel}`,
   };
 }

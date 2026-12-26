@@ -469,7 +469,7 @@ export async function POST(request: Request) {
             category: 'delivery',
             priority: 'normal',
             createdBy: 'driver',
-            title: `Attendance Regularised — ${auth.exec.name} (${dateStr})`,
+            title: `Attendance Regularised: ${auth.exec.name} (${dateStr})`,
             message: `${auth.exec.name} regularised attendance for ${dateStr} (${result.record.status === 'half_day' ? 'Half Day' : 'Present'} • In ${result.record.checkInTime || '-'}${result.record.checkOutTime ? ` • Out ${result.record.checkOutTime}` : ''}). ${result.record.note || ''}`,
             dedupeKey: `exec-att-reg-${auth.exec.id}-${dateStr}-${result.record.updatedAt}`,
             metadata: {
@@ -748,8 +748,8 @@ export async function POST(request: Request) {
               createdBy: 'driver',
               title:
                 status === 'not_received'
-                  ? `Delivery Failed by ${auth.exec.name} — ${assignedCard.customerName}`
-                  : `Delivered by ${auth.exec.name} — ${assignedCard.customerName}`,
+                  ? `Delivery Failed by ${auth.exec.name}: ${assignedCard.customerName}`
+                  : `Delivered by ${auth.exec.name}: ${assignedCard.customerName}`,
               message:
                 status === 'not_received'
                   ? `${auth.exec.name} marked ${assignedCard.customerName} (${mealSession}) NOT DELIVERED on ${dateStr}. Reason: ${issueReason || 'Customer unavailable'}.`

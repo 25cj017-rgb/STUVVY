@@ -230,7 +230,7 @@ export async function POST(req: NextRequest) {
           category: 'customer_activity',
           priority: 'high',
           createdBy: 'customer',
-          title: `Free Meal Pass Claimed — ${cust.name}`,
+          title: `Free Meal Pass Claimed: ${cust.name}`,
           message: `${cust.name} (+91 ${mobile}) claimed 4th-Month Free Meal Pass (${claim.claimId}, Milestone #${milestone}) valid till ${claim.validUntil}.`,
           dedupeKey: `loyalty-${claim.claimId}`,
           metadata: {

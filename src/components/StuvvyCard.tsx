@@ -75,7 +75,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
       ? `Claimed & Verified (${latestClaim.claimId})`
       : `Claimed (${latestClaim.claimId})`
     : isEligiblePass
-    ? 'Eligible — Claim Available'
+    ? 'Eligible (Claim Available)'
     : isMonthly
     ? `${Math.min(consecutiveMonthly, 3)}/3 Months Completed`
     : 'Monthly Plans Only';
@@ -204,7 +204,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                       Validity Dates
                     </div>
                     <div className="text-[11px] font-mono font-bold text-[#1A3B2A]">
-                      {startDateStr} — {endDateStr}
+                      {startDateStr} – {endDateStr}
                     </div>
                   </div>
                 </div>

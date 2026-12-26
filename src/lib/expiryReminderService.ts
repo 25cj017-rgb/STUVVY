@@ -216,10 +216,10 @@ export async function runPlanExpiryNotificationsCheck(options?: {
         createdBy: 'system',
         title:
           expInfo.daysRemaining === 0
-            ? `Plan Ends Today — ${displayName}`
+            ? `Plan Ends Today: ${displayName}`
             : expInfo.daysRemaining === 1
-            ? `Plan Ends Tomorrow — ${displayName}`
-            : `Plan Ending in 2 Days — ${displayName}`,
+            ? `Plan Ends Tomorrow: ${displayName}`
+            : `Plan Ending in 2 Days: ${displayName}`,
         message: `${displayName} (+91 ${cleanMob}) on ${planLabel} ends ${expInfo.displayEnd} (${expInfo.badgeLabel}). Daily reminder sent once for today.`,
         dedupeKey: `admin-expiry-daily-${actualTodayIst}-${cleanMob}`,
         metadata: {

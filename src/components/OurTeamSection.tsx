@@ -54,7 +54,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
             Our Founding Team
           </h1>
           <p className="text-sm sm:text-base text-[#3F5C4B] leading-relaxed font-medium">
-            Meet the leadership behind Stuvvy — connecting traditional South Indian home-style kitchen values with reliable daily meal delivery and seamless digital subscription care.
+            Meet the leadership behind Stuvvy, connecting traditional South Indian home-style kitchen values with reliable daily meal delivery and digital subscription care.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
               <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden ring-4 ring-[#D49B35]/30 border border-[#D49B35]/60 bg-white shadow-md shrink-0">
                 <img
                   src={member.photoUrl}
-                  alt={`${member.name} — ${member.designation}`}
+                  alt={`${member.name}, ${member.designation}`}
                   loading="eager"
                   decoding="sync"
                   fetchPriority="high"

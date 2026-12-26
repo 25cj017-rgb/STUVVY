@@ -750,7 +750,7 @@ export function buildMealPauseAdminNotificationPayload(params: {
     category: 'meal_pause',
     priority: 'high',
     createdBy: params.performedBy === 'admin' ? 'admin' : 'customer',
-    title: `${params.action === 'resumed' || params.action === 'cancelled' ? 'Meals Resumed' : 'Meal Pause Request'} — ${params.customerName}`,
+    title: `${params.action === 'resumed' || params.action === 'cancelled' ? 'Meals Resumed' : 'Meal Pause Request'}: ${params.customerName}`,
     message: `${params.customerName} (+91 ${params.customerMobile}) ${actionVerb} ${mealText} from ${startDate || 'N/A'} to ${endDate || 'N/A'} (${params.totalPausedDays} total paused day${params.totalPausedDays === 1 ? '' : 's'}). Status: ${pauseStatusLabel} • Submitted: ${submittedAtIst}.`,
     dedupeKey: `mp-${params.action}-${params.customerMobile}-${startDate}-${endDate}-${selectedMeals.join(',')}`,
     metadata: {

@@ -286,7 +286,7 @@ export async function POST(request: Request) {
                     executiveId: resolved.executive.id,
                     category: 'instruction',
                     priority: updatedRecord.status === 'not_received' ? 'high' : 'normal',
-                    title: `Admin Updated ${updatedRecord.mealSession} — ${updatedRecord.customerName}`,
+                    title: `Admin Updated ${updatedRecord.mealSession}: ${updatedRecord.customerName}`,
                     message: `Admin marked ${updatedRecord.customerName} (${updatedRecord.mealSession} on ${updatedRecord.date}) as ${updatedRecord.status.replace(/_/g, ' ').toUpperCase()}${updatedRecord.deliveredAt ? ` at ${updatedRecord.deliveredAt}` : ''}.`,
                     date: updatedRecord.date,
                     mealSession: updatedRecord.mealSession,
@@ -312,8 +312,8 @@ export async function POST(request: Request) {
                 createdBy: updatedRecord.markedBy === 'driver' ? 'driver' : 'admin',
                 title:
                   updatedRecord.status === 'not_received'
-                    ? `Delivery Failed — ${updatedRecord.customerName} (${updatedRecord.mealSession})`
-                    : `Delivery Completed — ${updatedRecord.customerName} (${updatedRecord.mealSession})`,
+                    ? `Delivery Failed: ${updatedRecord.customerName} (${updatedRecord.mealSession})`
+                    : `Delivery Completed: ${updatedRecord.customerName} (${updatedRecord.mealSession})`,
                 message:
                   updatedRecord.status === 'not_received'
                     ? `${updatedRecord.customerName} (${updatedRecord.mealSession} on ${updatedRecord.date}) marked NOT DELIVERED. Reason: ${updatedRecord.issueReason || 'Reported failed'}.`

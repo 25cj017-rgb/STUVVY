@@ -289,7 +289,7 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
                     type="button"
                     onClick={() => setSelectedStationId(isSelected ? null : cluster.id)}
                     onMouseEnter={() => setSelectedStationId(cluster.id)}
-                    title={`${cluster.label} (${cluster.mealsSummary}) — Click to inspect`}
+                    title={`${cluster.label} (${cluster.mealsSummary}) • Click to inspect`}
                     className={`h-7 px-2.5 rounded-full border-2 font-bold text-[10px] inline-flex items-center gap-1 shadow-xs transition-transform cursor-pointer whitespace-nowrap ${
                       isSelected
                         ? 'bg-[#C62828] text-white border-white scale-105'
@@ -373,7 +373,7 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
               <TrainFront className="w-3 h-3" />
             </span>
             <div className="text-xs font-extrabold text-[#0B261A]">
-              Today ({formatDisplayDate(todayMid)}) — Service Active
+              Today ({formatDisplayDate(todayMid)}) • Service Active
             </div>
           </div>
         )}

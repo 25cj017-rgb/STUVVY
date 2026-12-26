@@ -214,7 +214,7 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
               Preparation quantities for <strong>{formatStandardDate(prepDateIso)}</strong>
-              {isSunday ? ' (Sunday — Lunch Only)' : ''}. Includes only payment-verified, activated, unpaused subscribers.
+              {isSunday ? ' (Sunday: Lunch Only)' : ''}. Includes only payment-verified, activated, unpaused subscribers.
             </p>
           </div>
 

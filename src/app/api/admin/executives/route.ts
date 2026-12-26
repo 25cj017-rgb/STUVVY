@@ -453,7 +453,7 @@ export async function POST(request: Request) {
           executiveId: exec.id,
           category: 'assignment',
           priority: 'high',
-          title: `New Customer Assigned — ${String(customerName || '').trim().toUpperCase()}`,
+          title: `New Customer Assigned: ${String(customerName || '').trim().toUpperCase()}`,
           message: `You have been assigned deliveries for ${String(customerName || '').trim().toUpperCase()} (+91 ${cleanMob}) in ${area || 'Coimbatore'}.`,
           customerName: String(customerName || '').trim().toUpperCase(),
           dedupeKey: `assign-${exec.id}-${cleanMob}`,
@@ -462,7 +462,7 @@ export async function POST(request: Request) {
           category: 'delivery',
           priority: 'normal',
           createdBy: 'admin',
-          title: `Executive Assigned — ${exec.name}`,
+          title: `Executive Assigned: ${exec.name}`,
           message: `Assigned ${customerName} (+91 ${cleanMob}) to delivery executive ${exec.name}.`,
           dedupeKey: `adm-assign-${exec.id}-${cleanMob}`,
           metadata: {

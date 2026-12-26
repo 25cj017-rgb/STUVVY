@@ -572,7 +572,7 @@ export function buildDeliveryStatusNotification(params: {
       customerMobile,
       customerName,
       category: 'out_for_delivery',
-      title: `🚚 Out for Delivery — ${mealSession}`,
+      title: `🚚 Out for Delivery: ${mealSession}`,
       message: dispatchedByAdmin
         ? `${actorName} has marked your ${mealSession} meal Out for Delivery! Open Delivery Logs for live tracking.`
         : `${actorName} has picked up your ${mealSession} meal and is on the way! Open Delivery Logs for live GPS & ETA.`,
@@ -600,7 +600,7 @@ export function buildDeliveryStatusNotification(params: {
       customerMobile,
       customerName,
       category: 'not_delivered',
-      title: `⚠️ Delivery Update — ${mealSession}`,
+      title: `⚠️ Delivery Update: ${mealSession}`,
       message: `${actorName} could not complete ${mealSession} delivery${issueReason ? ` (${issueReason})` : ''}. Contact Kitchen Support at +91 9344795832 if needed.`,
       mealSession,
       date,
