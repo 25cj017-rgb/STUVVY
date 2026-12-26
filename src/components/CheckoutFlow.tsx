@@ -265,7 +265,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [mobileNumber, user?.mobileNumber, isMonthlyReferralPlan]);
 
   const depositAmount = (isEligibleForDeposit && includeLunchBoxDeposit) ? INSULATED_LUNCH_BOX_DEPOSIT : 0;
@@ -625,22 +625,20 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   }
                   setCheckoutStep(s.num);
                 }}
-                className={`min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  isCurrent
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
-                    : isCompleted
+                className={`min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${isCurrent
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
+                  : isCompleted
                     ? 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
                     : 'bg-[#FBF7EE] text-[#525B55] hover:bg-[#F2E9D5]'
-                }`}
+                  }`}
               >
                 <span
-                  className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${
-                    isCurrent
-                      ? 'bg-[#D49B35] text-[#0B261A]'
-                      : isCompleted
+                  className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${isCurrent
+                    ? 'bg-[#D49B35] text-[#0B261A]'
+                    : isCompleted
                       ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                       : 'bg-white border border-[#D4CEBF] text-[#525B55]'
-                  }`}
+                    }`}
                 >
                   {isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : s.num}
                 </span>
@@ -841,8 +839,6 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           )}
                         </div>
                       </div>
-
-                      <ProteinBowlCalculator compact />
                     </div>
                   )}
 
@@ -1148,22 +1144,20 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             setVerifiedReferrer(null);
                             setReferralVerifyError('');
                           }}
-                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
-                            hasReferralChoice === 'no' && !verifiedReferrer
-                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
-                          }`}
+                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${hasReferralChoice === 'no' && !verifiedReferrer
+                            ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                            : 'text-[#4D6155] hover:text-[#1A3B2A]'
+                            }`}
                         >
                           No
                         </button>
                         <button
                           type="button"
                           onClick={() => setHasReferralChoice('yes')}
-                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
-                            hasReferralChoice === 'yes' || !!verifiedReferrer
-                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
-                          }`}
+                          className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${hasReferralChoice === 'yes' || !!verifiedReferrer
+                            ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                            : 'text-[#4D6155] hover:text-[#1A3B2A]'
+                            }`}
                         >
                           Yes, Paste ID
                         </button>
@@ -1437,22 +1431,20 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               setVerifiedReferrer(null);
                               setReferralVerifyError('');
                             }}
-                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
-                              hasReferralChoice === 'no' && !verifiedReferrer
-                                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                                : 'text-[#4D6155] hover:text-[#1A3B2A]'
-                            }`}
+                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${hasReferralChoice === 'no' && !verifiedReferrer
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
+                              }`}
                           >
                             No Referral
                           </button>
                           <button
                             type="button"
                             onClick={() => setHasReferralChoice('yes')}
-                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
-                              hasReferralChoice === 'yes' || !!verifiedReferrer
-                                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                                : 'text-[#4D6155] hover:text-[#1A3B2A]'
-                            }`}
+                            className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${hasReferralChoice === 'yes' || !!verifiedReferrer
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
+                              }`}
                           >
                             Yes, Paste ID
                           </button>
@@ -1902,6 +1894,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
 
       </div>
+
+      {/* FULL-WIDTH PROTEIN BOWL PLANNER BELOW SUMMARY GRID (ZERO RIGHT-SIDE BLANK SPACE) */}
+      {checkoutStep === 1 && isProteinBowl && (
+        <div className="w-full">
+          <ProteinBowlCalculator compact />
+        </div>
+      )}
 
       {/* NOTIFY TO CONTACT ADMINISTRATOR FOR PAYMENT MODAL */}
       {showAdminPaymentNotify && (
