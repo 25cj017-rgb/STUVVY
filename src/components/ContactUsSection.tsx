@@ -185,14 +185,14 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateTeam}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#C6E1CF] text-[#1A3B2A] text-xs font-bold cursor-pointer"
             >
               Our Team
             </button>
           ) : (
             <Link
               href="/our-team"
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold inline-flex items-center"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#C6E1CF] text-[#1A3B2A] text-xs font-bold inline-flex items-center"
             >
               Our Team
             </Link>

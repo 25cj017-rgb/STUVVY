@@ -360,19 +360,19 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 {STUVVY_CORPORATE.cloudKitchenName}
               </div>
             </div>
-            <div className="bg-white/10 border border-[#D49B35]/40 rounded-2xl px-4 py-3">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
+            <div className="bg-white border border-[#D49B35]/50 rounded-2xl px-4 py-3 shadow-2xs">
+              <div className="text-[10px] uppercase tracking-wider font-bold text-[#4D6155]">
                 FSSAI Registration Number
               </div>
-              <div className="text-lg sm:text-xl font-mono font-black text-white tracking-wider mt-0.5">
+              <div className="text-lg sm:text-xl font-mono font-black text-[#144D2E] tracking-wider mt-0.5">
                 {STUVVY_CORPORATE.fssai.registrationNumber}
               </div>
             </div>
-            <div className="bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
+            <div className="bg-white border border-[#C6E1CF] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4 shadow-2xs">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-[#4D6155]">
                 Registration Year
               </span>
-              <span className="text-sm font-black text-[#F5C451]">
+              <span className="text-sm font-black text-[#8C5B12]">
                 {STUVVY_CORPORATE.fssai.registrationYear}
               </span>
             </div>
