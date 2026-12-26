@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { buildPageMetadata } from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Terms of Service • STUVVY',
-  description: 'Terms and Conditions governing Stuvvy food orders and meal subscriptions in Coimbatore.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Terms of Service',
+  description: 'Terms and Conditions governing Stuvvy.in cloud kitchen meal orders and monthly subscriptions in Coimbatore.',
+  path: '/terms-and-conditions',
+});
 
 export default function TermsPage() {
   return (

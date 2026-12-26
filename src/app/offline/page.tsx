@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WifiOff, Home, Phone } from 'lucide-react';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+
+export const metadata: Metadata = {
+  title: 'Offline',
+  robots: { index: false, follow: false },
+};
 
 export default function OfflinePage() {
   return (

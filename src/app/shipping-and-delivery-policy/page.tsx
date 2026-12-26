@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { buildPageMetadata } from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Delivery Policy • STUVVY',
-  description: 'Coimbatore service zones, daily meal schedule, and local tiffin delivery terms for Stuvvy.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Shipping & Delivery Policy (Coimbatore Timings)',
+  description: 'Coimbatore service zones, daily Breakfast/Lunch/Dinner timings, Sunday Lunch schedule, and tiffin delivery terms for Stuvvy.in.',
+  path: '/shipping-and-delivery-policy',
+});
 
 export default function ShippingDeliveryPolicyPage() {
   return (

@@ -2,11 +2,25 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { JsonLd } from '@/components/JsonLd';
+import {
+  buildPageMetadata,
+  buildBreadcrumbSchema,
+  STUVVY_KEYWORD_CLUSTERS,
+} from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'FAQs • STUVVY',
-  description: 'Frequently asked questions about Stuvvy home-style meal subscriptions, Coimbatore delivery, pausing meals, and support.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Frequently Asked Questions (Meal Pause, Delivery, Pricing & Refund)',
+  description:
+    'Answers to common questions about Stuvvy affordable home-style meal plans (₹1,399+), Coimbatore delivery zones, single-meal pause rules, insulated tiffin box deposit, and support.',
+  path: '/faq',
+  keywords: [
+    ...STUVVY_KEYWORD_CLUSTERS.coreCommercial,
+    'Stuvvy meal pause rules',
+    'Stuvvy refundable tiffin box deposit',
+    'why Stuvvy is affordable',
+  ],
+});
 
 const FAQ_ITEMS = [
   {
@@ -40,8 +54,28 @@ const FAQ_ITEMS = [
 ];
 
 export default function FaqPage() {
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <CorporatePageShell activePath="/faq">
+      <JsonLd data={faqSchema} />
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'FAQs', path: '/faq' },
+        ])}
+      />
       <div className="max-w-4xl mx-auto space-y-6 text-left">
         <div className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
           <span className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">Customer Support</span>

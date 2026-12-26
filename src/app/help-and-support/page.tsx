@@ -3,15 +3,26 @@ import Link from 'next/link';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { Phone, Mail, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildPageMetadata, buildBreadcrumbSchema } from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Customer Care • STUVVY',
-  description: 'Customer support channels for Stuvvy orders, meal pauses, deliveries, and corporate enquiries.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Customer Care & Subscriber Support',
+  description:
+    'Get quick support for Stuvvy daily meal deliveries, meal-wise pause calendar, plan transfers, and corporate bulk food enquiries in Coimbatore.',
+  path: '/help-and-support',
+  keywords: ['Stuvvy customer support', 'Coimbatore meal delivery help', 'Stuvvy orders support'],
+});
 
 export default function HelpAndSupportPage() {
   return (
     <CorporatePageShell activePath="/help-and-support">
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Customer Care', path: '/help-and-support' },
+        ])}
+      />
       <div className="max-w-4xl mx-auto space-y-6 text-left">
         <div className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
           <div className="inline-flex items-center gap-2 bg-[#EAF7EE] border border-[#C9E7D2] text-[#134E26] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">

@@ -2,12 +2,25 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MapPin, Truck, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
+import { JsonLd } from '@/components/JsonLd';
+import {
+  buildPageMetadata,
+  buildBreadcrumbSchema,
+  SEO_BASE_URL,
+  STUVVY_KEYWORD_CLUSTERS,
+} from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Delivery Areas in Coimbatore • STUVVY',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Coimbatore Home Food Delivery Areas (8 Active Neighborhoods)',
   description:
-    'Check active Coimbatore meal subscription delivery zones including Saravanampatti, Peelamedu, Thudiyalur, Kuniyamuthur, R.S. Puram, Saibaba Colony, Gandhipuram, and Ganapathy.',
-};
+    'Check Stuvvy home-style tiffin & meal subscription delivery timings in Saravanampatti, Peelamedu, Thudiyalur, Kuniyamuthur, R.S. Puram, Saibaba Colony, Gandhipuram & Ganapathy.',
+  path: '/delivery-areas',
+  keywords: [
+    ...STUVVY_KEYWORD_CLUSTERS.hyperLocalCoimbatore,
+    'Coimbatore tiffin delivery timings',
+    'IT park lunch delivery Coimbatore',
+  ],
+});
 
 const ACTIVE_ZONES = [
   {
@@ -61,8 +74,28 @@ const ACTIVE_ZONES = [
 ];
 
 export default function DeliveryAreasPage() {
+  const deliveryServiceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    serviceType: 'Daily Home-Style Meal & Tiffin Delivery',
+    name: 'Stuvvy Coimbatore Doorstep Meal Delivery',
+    url: `${SEO_BASE_URL}/delivery-areas`,
+    provider: { '@id': `${SEO_BASE_URL}/#organization` },
+    areaServed: ACTIVE_ZONES.map((z) => ({
+      '@type': 'Place',
+      name: `${z.name}, Coimbatore, Tamil Nadu, India`,
+    })),
+  };
+
   return (
     <CorporatePageShell activePath="/delivery-areas">
+      <JsonLd data={deliveryServiceSchema} />
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Delivery Areas', path: '/delivery-areas' },
+        ])}
+      />
       <div className="max-w-5xl mx-auto space-y-8 text-left">
         <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold">

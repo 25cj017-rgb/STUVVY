@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { buildPageMetadata } from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy • STUVVY',
-  description: 'Privacy Policy detailing how Stuvvy collects, uses, and protects customer and subscriber information.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Privacy Policy',
+  description: 'Privacy Policy detailing how Stuvvy.in collects, uses, and protects customer and subscriber data in Coimbatore.',
+  path: '/privacy-policy',
+});
 
 export default function PrivacyPolicyPage() {
   return (

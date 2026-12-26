@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { buildPageMetadata } from '@/config/seoConfig';
 
-export const metadata: Metadata = {
-  title: 'Refund Policy • STUVVY',
-  description: 'Clear subscription cancellation rules, 5-day delivery window, and separate refundable tiffin box deposit terms for Stuvvy.',
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Refund & Cancellation Policy',
+  description: 'Transparent 5-day cancellation window and refundable ₹699 insulated tiffin box deposit terms for Stuvvy.in Coimbatore.',
+  path: '/cancellation-and-refund-policy',
+});
 
 export default function CancellationRefundPolicyPage() {
   return (
