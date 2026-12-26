@@ -77,9 +77,9 @@ export const GetAppClient: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10 text-left">
       {/* HERO */}
-      <section className="bg-[#183B2B] text-[#F7F3E9] rounded-3xl p-6 sm:p-10 border border-[#C69A45]/35 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <section className="bg-[#0B261A] text-[#F2E9D5] rounded-3xl p-6 sm:p-10 border border-[#D49B35]/35 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
         <div className="md:col-span-8 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#C69A45]/40 text-[#F8C25C] text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#D49B35]/40 text-[#F5C451] text-[11px] font-black uppercase tracking-wider">
             <Smartphone className="w-3.5 h-3.5" />
             <span>Stuvvy Mobile App • Android &amp; iPhone</span>
           </div>
@@ -87,7 +87,7 @@ export const GetAppClient: React.FC = () => {
           <h1 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight">
             Get the Stuvvy App on Your Phone
           </h1>
-          <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed max-w-2xl">
             Manage daily meal pauses, track your delivery executive live on OpenStreetMap, receive Out for Delivery alerts, and access your 12-Star Digital Stuvvy Card in one tap.
           </p>
 
@@ -101,7 +101,7 @@ export const GetAppClient: React.FC = () => {
               <button
                 type="button"
                 onClick={handleInstallNow}
-                className="px-5 py-3 rounded-2xl bg-[#C69A45] hover:bg-[#D5AA54] text-[#183B2B] font-black text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md transition-colors"
+                className="px-5 py-3 rounded-2xl bg-[#D49B35] hover:bg-[#D5AA54] text-[#0B261A] font-black text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>
@@ -119,21 +119,21 @@ export const GetAppClient: React.FC = () => {
                 href={DIRECT_APK_URL}
                 className="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-black inline-flex items-center gap-2"
               >
-                <Download className="w-4 h-4 text-[#F8C25C]" />
+                <Download className="w-4 h-4 text-[#F5C451]" />
                 <span>Download Android APK</span>
               </a>
             )}
           </div>
 
           {installFeedback && (
-            <div className="p-3 rounded-xl bg-white/10 border border-[#C69A45]/40 text-xs font-bold text-[#F7F3E9]">
+            <div className="p-3 rounded-xl bg-white/10 border border-[#D49B35]/40 text-xs font-bold text-[#F2E9D5]">
               {installFeedback}
             </div>
           )}
         </div>
 
         <div className="md:col-span-4 flex justify-center">
-          <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-white p-3 shadow-2xl border-2 border-[#C69A45]/60 flex items-center justify-center">
+          <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-white p-3 shadow-2xl border-2 border-[#D49B35]/60 flex items-center justify-center">
             <img
               src="/icons/icon-512.png"
               alt="Stuvvy Mobile App Icon"
@@ -148,7 +148,7 @@ export const GetAppClient: React.FC = () => {
         {/* Android */}
         <div
           className={`bg-white rounded-3xl p-6 sm:p-7 border shadow-xs space-y-4 ${
-            platform === 'android' ? 'border-[#183B2B] ring-2 ring-[#183B2B]/10' : 'border-[#E3DAC8]'
+            platform === 'android' ? 'border-[#0B261A] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -157,7 +157,7 @@ export const GetAppClient: React.FC = () => {
                 <Play className="w-5 h-5 fill-current" />
               </div>
               <div>
-                <h2 className="font-heading text-lg font-black text-[#183B2B]">Android App</h2>
+                <h2 className="font-heading text-lg font-black text-[#0B261A]">Android App</h2>
                 <p className="text-xs text-[#6B726C] font-medium">
                   Works on all Android phones (Chrome &amp; Edge)
                 </p>
@@ -182,7 +182,7 @@ export const GetAppClient: React.FC = () => {
 
           <ol className="space-y-2.5 text-xs text-[#252820] pt-1">
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <span>
@@ -190,17 +190,17 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <span>
                 Tap <strong>Install Stuvvy App</strong> at the bottom, or tap Chrome&apos;s{' '}
-                <MoreVertical className="w-3.5 h-3.5 inline text-[#183B2B]" /> menu and select{' '}
+                <MoreVertical className="w-3.5 h-3.5 inline text-[#0B261A]" /> menu and select{' '}
                 <strong>Install app / Add to Home screen</strong>.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <span>
@@ -213,16 +213,16 @@ export const GetAppClient: React.FC = () => {
         {/* Apple iOS */}
         <div
           className={`bg-white rounded-3xl p-6 sm:p-7 border shadow-xs space-y-4 ${
-            platform === 'ios' ? 'border-[#183B2B] ring-2 ring-[#183B2B]/10' : 'border-[#E3DAC8]'
+            platform === 'ios' ? 'border-[#0B261A] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#F7F3E9] text-[#183B2B] border border-[#E3DAC8] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#F2E9D5] text-[#0B261A] border border-[#E4D9C5] flex items-center justify-center shrink-0">
                 <Apple className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-heading text-lg font-black text-[#183B2B]">Apple iOS App</h2>
+                <h2 className="font-heading text-lg font-black text-[#0B261A]">Apple iOS App</h2>
                 <p className="text-xs text-[#6B726C] font-medium">
                   Works on iOS 16.4+ Safari with full push alerts
                 </p>
@@ -233,7 +233,7 @@ export const GetAppClient: React.FC = () => {
                 href={APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-[#183B2B] text-white text-[11px] font-black inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-[#0B261A] text-white text-[11px] font-black inline-flex items-center gap-1"
               >
                 <span>App Store</span>
                 <ExternalLink className="w-3 h-3" />
@@ -247,7 +247,7 @@ export const GetAppClient: React.FC = () => {
 
           <ol className="space-y-2.5 text-xs text-[#252820] pt-1">
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <span>
@@ -255,16 +255,16 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <span>
-                Tap the <Share className="w-3.5 h-3.5 inline text-[#183B2B]" /> <strong>Share</strong> icon in Safari&apos;s toolbar and tap{' '}
-                <PlusSquare className="w-3.5 h-3.5 inline text-[#183B2B]" /> <strong>Add to Home Screen</strong>.
+                Tap the <Share className="w-3.5 h-3.5 inline text-[#0B261A]" /> <strong>Share</strong> icon in Safari&apos;s toolbar and tap{' '}
+                <PlusSquare className="w-3.5 h-3.5 inline text-[#0B261A]" /> <strong>Add to Home Screen</strong>.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#183B2B] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <span>
@@ -284,39 +284,39 @@ export const GetAppClient: React.FC = () => {
             desc: 'Watch your assigned delivery executive route and ETA live in Delivery Logs.',
           },
           {
-            icon: <BellRing className="w-5 h-5 text-[#C69A45]" />,
+            icon: <BellRing className="w-5 h-5 text-[#D49B35]" />,
             title: 'Instant Meal Alerts',
             desc: 'Free push alerts for Out for Delivery, Delivered, Meal Pauses & Rewards.',
           },
           {
-            icon: <PauseCircle className="w-5 h-5 text-[#873F2B]" />,
+            icon: <PauseCircle className="w-5 h-5 text-[#7A1F28]" />,
             title: 'Meal-Wise Pause',
             desc: 'Pause Breakfast, Lunch, or Dinner individually with instant validity extension.',
           },
           {
-            icon: <CreditCard className="w-5 h-5 text-[#183B2B]" />,
+            icon: <CreditCard className="w-5 h-5 text-[#0B261A]" />,
             title: '12-Star Stuvvy Card',
             desc: 'Track consecutive Monthly plans and claim your 4th-Month Free Meal Pass.',
           },
         ].map((f) => (
-          <div key={f.title} className="bg-white rounded-2xl border border-[#E3DAC8] p-5 space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-[#FAF8F4] border border-[#E3DAC8] flex items-center justify-center">
+          <div key={f.title} className="bg-white rounded-2xl border border-[#E4D9C5] p-5 space-y-2">
+            <div className="w-9 h-9 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-center">
               {f.icon}
             </div>
-            <h3 className="font-heading text-sm font-black text-[#183B2B]">{f.title}</h3>
+            <h3 className="font-heading text-sm font-black text-[#0B261A]">{f.title}</h3>
             <p className="text-xs text-[#525B55] leading-relaxed">{f.desc}</p>
           </div>
         ))}
       </section>
 
-      <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-[#E3DAC8] text-xs">
+      <div className="flex items-center justify-between gap-3 flex-wrap pt-2 border-t border-[#E4D9C5] text-xs">
         <span className="text-[#525B55]">
           Need help installing? Call Kitchen &amp; Customer Support at{' '}
-          <a href="tel:+919344795832" className="font-black text-[#183B2B] underline">
+          <a href="tel:+919344795832" className="font-black text-[#0B261A] underline">
             +91 9344795832
           </a>
         </span>
-        <Link href="/menu" className="font-black text-[#183B2B] hover:underline">
+        <Link href="/menu" className="font-black text-[#0B261A] hover:underline">
           Browse 3-Day Menu →
         </Link>
       </div>

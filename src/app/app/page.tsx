@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function GetAppPage() {
   return (
-    <div className="min-h-screen bg-[#F7F3E9] text-[#252820] flex flex-col">
+    <div className="min-h-screen bg-[#F2E9D5] text-[#252820] flex flex-col">
       <SiteHeader activePath="/app" />
       <main className="flex-1 pb-20 lg:pb-0">
         <GetAppClient />

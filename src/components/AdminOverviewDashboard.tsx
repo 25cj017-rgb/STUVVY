@@ -640,11 +640,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     }
 
     const palette: Record<string, string> = {
-      'Referred by Friends': '#183B2B',
-      Instagram: '#C69A45',
+      'Referred by Friends': '#0B261A',
+      Instagram: '#D49B35',
       WhatsApp: '#1E8E3E',
       'Google / Search': '#2B6CB0',
-      'Direct / Other': '#873F2B',
+      'Direct / Other': '#7A1F28',
     };
 
     const list = Array.from(counts.entries())
@@ -984,11 +984,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
       <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 sm:px-5 py-3.5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#183B2B] text-[#C69A45] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#0B261A] text-[#D49B35] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] sm:text-xs font-black text-[#183B2B] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+            <div className="text-[11px] sm:text-xs font-black text-[#0B261A] uppercase tracking-wider flex items-center gap-2 flex-wrap">
               <span>Operations &amp; Revenue Analytics</span>
               <span className="px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] text-[10px]">
                 {paidPeriodRecords.length} Paid Orders
@@ -996,7 +996,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
             <div className="text-[11px] font-medium text-[#6B726C] leading-snug mt-0.5">
               {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
-              <span className="font-black text-[#183B2B]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected
+              <span className="font-black text-[#0B261A]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected
             </div>
           </div>
         </div>
@@ -1015,8 +1015,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 onClick={() => setPeriodPreset(opt.id)}
                 className={`min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
                   periodPreset === opt.id
-                    ? 'bg-[#183B2B] text-white shadow-xs'
-                    : 'bg-[#FAF8F4] text-[#525B55] border border-[#E2DDD2] hover:bg-[#EFECE6]'
+                    ? 'bg-[#0B261A] text-white shadow-xs'
+                    : 'bg-[#FBF7EE] text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
                 }`}
               >
                 {opt.label}
@@ -1031,7 +1031,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
                 aria-label="Custom range start date"
-                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold text-[#181A18]"
               />
               <span className="text-xs text-[#6B726C] font-bold">to</span>
               <input
@@ -1039,7 +1039,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
                 aria-label="Custom range end date"
-                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E2DDD2] bg-[#FAF8F4] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold text-[#181A18]"
               />
             </div>
           )}
@@ -1148,7 +1148,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#183B2B] text-[#C69A45] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#0B261A] text-[#D49B35] flex items-center justify-center shrink-0">
               <ChefHat className="w-4 h-4" />
             </div>
             <div>
@@ -1156,7 +1156,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 <h3 className="text-sm sm:text-base font-black font-heading text-[#181A18]">
                   Tomorrow&apos;s Kitchen Prep Forecast
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FAF8F4] border border-[#E2DDD2] text-[10px] font-black text-[#183B2B]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[10px] font-black text-[#0B261A]">
                   {tomorrowPrep.weekday}, {tomorrowPrep.displayDate}
                 </span>
                 {tomorrowPrep.isSunday && (
@@ -1178,7 +1178,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowTomorrowRoster((v) => !v)}
-              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE6] text-[#183B2B] border border-[#E2DDD2] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#FBF7EE] hover:bg-[#EFECE6] text-[#0B261A] border border-[#E4D9C5] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <span>{showTomorrowRoster ? 'Hide Breakdown' : `Eligible Roster (${tomorrowPrep.eligibleRoster.length})`}</span>
             </button>
@@ -1191,7 +1191,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onNavigate('dispatches');
                 }
               }}
-              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
             >
               <span>Show Tomorrow&apos;s Lists</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1206,21 +1206,21 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               deliver: tomorrowPrep.breakfastDeliver,
               paused: tomorrowPrep.breakfastPaused,
               disabled: tomorrowPrep.isSunday,
-              tone: 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#183B2B]',
+              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#0B261A]',
             },
             {
               session: 'Lunch' as const,
               deliver: tomorrowPrep.lunchDeliver,
               paused: tomorrowPrep.lunchPaused,
               disabled: false,
-              tone: 'bg-[#EAF7EE]/70 border-[#C9E7D2] hover:border-[#183B2B]',
+              tone: 'bg-[#EAF7EE]/70 border-[#C9E7D2] hover:border-[#0B261A]',
             },
             {
               session: 'Dinner' as const,
               deliver: tomorrowPrep.dinnerDeliver,
               paused: tomorrowPrep.dinnerPaused,
               disabled: tomorrowPrep.isSunday,
-              tone: 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#183B2B]',
+              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#0B261A]',
             },
           ]).map((slot) => (
             <button
@@ -1245,7 +1245,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   {slot.session}
                 </div>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="text-2xl font-black font-heading text-[#183B2B] tabular-nums">
+                  <span className="text-2xl font-black font-heading text-[#0B261A] tabular-nums">
                     {slot.disabled ? '—' : slot.deliver}
                   </span>
                   <span className="text-[11px] font-semibold text-[#525B55]">
@@ -1258,7 +1258,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 </div>
               </div>
               {!slot.disabled && (
-                <span className="text-[11px] font-extrabold text-[#183B2B] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform shrink-0">
+                <span className="text-[11px] font-extrabold text-[#0B261A] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform shrink-0">
                   <span>Show</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
@@ -1270,7 +1270,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         {showTomorrowRoster && (
           <div className="pt-2 border-t border-[#EAE6DF] space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-[11px] font-black uppercase tracking-wider text-[#183B2B]">
+              <div className="text-[11px] font-black uppercase tracking-wider text-[#0B261A]">
                 Paid &amp; Started Subscribers for {tomorrowPrep.weekday}, {tomorrowPrep.displayDate} ({tomorrowPrep.eligibleRoster.length})
               </div>
               <span className="text-[10px] font-semibold text-[#6B726C]">
@@ -1278,14 +1278,14 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </span>
             </div>
             {tomorrowPrep.eligibleRoster.length === 0 ? (
-              <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#6B726C] text-center">
+              <div className="p-4 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-semibold text-[#6B726C] text-center">
                 No paid &amp; started deliveries scheduled for {tomorrowPrep.displayDate}.
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
+                    <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
                       <th className="py-2 px-3">Subscriber</th>
                       <th className="py-2 px-3">Plan &amp; Started</th>
                       <th className="py-2 px-3">Tomorrow&apos;s Meals</th>
@@ -1294,13 +1294,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[#F2EFE9]">
                     {tomorrowPrep.eligibleRoster.map((item) => (
-                      <tr key={item.key} className="hover:bg-[#FAF8F4]/70">
+                      <tr key={item.key} className="hover:bg-[#FBF7EE]/70">
                         <td className="py-2 px-3 font-bold text-[#181A18]">
                           <div>{item.name}</div>
                           <div className="text-[10px] text-[#6B726C] font-semibold">+91 {item.mobile}</div>
                         </td>
                         <td className="py-2 px-3">
-                          <span className="font-bold text-[#183B2B]">{item.plan}</span>
+                          <span className="font-bold text-[#0B261A]">{item.plan}</span>
                           <div className="text-[10px] text-[#6B726C]">Started {item.startDisplay}</div>
                         </td>
                         <td className="py-2 px-3">
@@ -1361,7 +1361,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center bg-[#FAF8F4] p-1 rounded-xl border border-[#E2DDD2] text-[11px] font-bold">
+            <div className="flex items-center bg-[#FBF7EE] p-1 rounded-xl border border-[#E4D9C5] text-[11px] font-bold">
               {([
                 { id: 'all', label: `All ≤7d (${upcomingRenewals.length})` },
                 {
@@ -1379,7 +1379,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setExpiryFilter(tab.id)}
                   className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                     expiryFilter === tab.id
-                      ? 'bg-[#183B2B] text-white'
+                      ? 'bg-[#0B261A] text-white'
                       : 'text-[#525B55] hover:text-[#181A18]'
                   }`}
                 >
@@ -1401,7 +1401,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
 
         {filteredExpiringList.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#6B726C] text-center">
+          <div className="p-4 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-semibold text-[#6B726C] text-center">
             No active paid subscriptions expiring in this window.
           </div>
         ) : (
@@ -1414,7 +1414,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     ? 'bg-red-100 text-red-800 border-red-300'
                     : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
                     ? 'bg-amber-100 text-amber-900 border-amber-300'
-                    : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
+                    : 'bg-[#FBF7EE] text-[#525B55] border-[#E4D9C5]';
                 return (
                   <div
                     key={entry.customerKey}
@@ -1423,11 +1423,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         ? onOpenSubscriberDetails(entry)
                         : onNavigate('customer-plans')
                     }
-                    className="rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 p-3.5 space-y-2.5 text-xs cursor-pointer hover:border-[#183B2B]"
+                    className="rounded-xl border border-[#EAE6DF] bg-[#FBF7EE]/70 p-3.5 space-y-2.5 text-xs cursor-pointer hover:border-[#0B261A]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-black text-[#183B2B] text-sm">
+                        <div className="font-black text-[#0B261A] text-sm">
                           {formatTitleCase(entry.name)}
                         </div>
                         <div className="text-[11px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
@@ -1459,7 +1459,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         <span className="text-[9px] font-black uppercase text-[#6B726C] block">
                           {entry.isExtendedByPauses ? 'Extended End Date' : 'Final End Date'}
                         </span>
-                        <span className="font-black text-[#183B2B]">{entry.expiry.displayEnd}</span>
+                        <span className="font-black text-[#0B261A]">{entry.expiry.displayEnd}</span>
                         {entry.pausedDaysCount > 0 && (
                           <span className="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
                             +{entry.pausedDaysCount}d
@@ -1484,7 +1484,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                           ))
                         )}
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0B261A] shrink-0">
                         <span>Details</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
@@ -1498,7 +1498,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             <div className="hidden md:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
               <table className="w-full text-left border-collapse text-xs min-w-[920px]">
                 <thead>
-                  <tr className="bg-[#FAF8F4] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
+                  <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
                     <th className="py-2.5 px-3">Subscriber</th>
                     <th className="py-2.5 px-3">Plan &amp; Paid</th>
                     <th className="py-2.5 px-3 whitespace-nowrap">Start Date</th>
@@ -1516,7 +1516,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         ? 'bg-red-100 text-red-800 border-red-300'
                         : entry.expiry.urgency === '1day' || entry.expiry.urgency === '2days'
                         ? 'bg-amber-100 text-amber-900 border-amber-300'
-                        : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]';
+                        : 'bg-[#FBF7EE] text-[#525B55] border-[#E4D9C5]';
                     return (
                       <tr
                         key={entry.customerKey}
@@ -1525,7 +1525,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                             ? onOpenSubscriberDetails(entry)
                             : onNavigate('customer-plans')
                         }
-                        className="hover:bg-[#FAF8F4] cursor-pointer transition-colors group"
+                        className="hover:bg-[#FBF7EE] cursor-pointer transition-colors group"
                       >
                         <td className="py-2.5 px-3">
                           <button
@@ -1535,7 +1535,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                               if (onOpenSubscriberDetails) onOpenSubscriberDetails(entry);
                               else onNavigate('customer-plans');
                             }}
-                            className="text-left font-black text-[#183B2B] group-hover:underline cursor-pointer block"
+                            className="text-left font-black text-[#0B261A] group-hover:underline cursor-pointer block"
                           >
                             {formatTitleCase(entry.name)}
                           </button>
@@ -1578,7 +1578,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-black text-[#183B2B]">{entry.expiry.displayEnd}</span>
+                            <span className="font-black text-[#0B261A]">{entry.expiry.displayEnd}</span>
                             {entry.pausedDaysCount > 0 && (
                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
                                 +{entry.pausedDaysCount}d ext
@@ -1597,7 +1597,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#183B2B] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0B261A] group-hover:translate-x-0.5 transition-transform whitespace-nowrap">
                             <span>Plan Details</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -1619,7 +1619,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#183B2B]" />
+                <Layers className="w-4 h-4 text-[#0B261A]" />
                 <span>Active vs Inactive Subscribers by Plan</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
@@ -1627,7 +1627,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-bold">
-              <span className="inline-flex items-center gap-1.5 text-[#183B2B]">
+              <span className="inline-flex items-center gap-1.5 text-[#0B261A]">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1E8E3E]" /> Active
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#6B726C]">
@@ -1652,8 +1652,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   }}
                   className={`w-full text-left p-2 rounded-xl border transition-all cursor-pointer ${
                     isDrillActive
-                      ? 'bg-[#EAF7EE]/60 border-[#183B2B]'
-                      : 'bg-transparent border-transparent hover:bg-[#FAF8F4]'
+                      ? 'bg-[#EAF7EE]/60 border-[#0B261A]'
+                      : 'bg-transparent border-transparent hover:bg-[#FBF7EE]'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs mb-1">
@@ -1678,9 +1678,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           {/* Clickable Monthly Meal-Combination Pricing Breakdown */}
-          <div className="pt-3 border-t border-[#EFECE4]">
+          <div className="pt-3 border-t border-[#F2E9D5]">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#6B726C] mb-2.5 flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#C69A45]" />
+              <Package className="w-3.5 h-3.5 text-[#D49B35]" />
               <span>Monthly Meal-Tier Pricing Split (Click to Filter Subscribers)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1700,11 +1700,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     }}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
-                        : 'bg-[#FAF8F4] border-[#E2DDD2] hover:border-[#C69A45]'
+                        ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
+                        : 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#D49B35]'
                     }`}
                   >
-                    <div className={`text-xs font-black ${isSelected ? 'text-[#FDE68A]' : 'text-[#183B2B]'}`}>
+                    <div className={`text-xs font-black ${isSelected ? 'text-[#FDE68A]' : 'text-[#0B261A]'}`}>
                       {tier.label}
                     </div>
                     <div className={`text-[10px] font-semibold mt-0.5 ${isSelected ? 'text-white/80' : 'text-[#6B726C]'}`}>
@@ -1714,7 +1714,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                       <span className={`text-lg font-black font-heading tabular-nums ${isSelected ? 'text-white' : 'text-[#181A18]'}`}>
                         {tier.count}
                       </span>
-                      <span className={`text-[10px] font-bold ${isSelected ? 'text-[#FDE68A]' : 'text-[#873F2B]'}`}>
+                      <span className={`text-[10px] font-bold ${isSelected ? 'text-[#FDE68A]' : 'text-[#7A1F28]'}`}>
                         {tier.boxCount} w/ Box
                       </span>
                     </div>
@@ -1726,8 +1726,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
           {/* Inline Drill-Down Roster Drawer */}
           {(selectedPlanDrill || selectedTierDrill) && (
-            <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2">
-              <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
+            <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2">
+              <div className="flex items-center justify-between text-xs font-black text-[#0B261A]">
                 <span>
                   {selectedTierDrill
                     ? `${planAnalytics.mealTiers[selectedTierDrill].label} Subscribers (${drilldownRows.length})`
@@ -1739,7 +1739,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     setSelectedPlanDrill(null);
                     setSelectedTierDrill(null);
                   }}
-                  className="w-6 h-6 rounded-lg bg-white border border-[#E2DDD2] flex items-center justify-center text-[#525B55] hover:text-[#181A18] cursor-pointer"
+                  className="w-6 h-6 rounded-lg bg-white border border-[#E4D9C5] flex items-center justify-center text-[#525B55] hover:text-[#181A18] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1752,7 +1752,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     <div
                       key={sub.customerKey}
                       onClick={() => onNavigate('customer-plans')}
-                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EAE6DF] hover:border-[#183B2B] cursor-pointer text-[11px]"
+                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EAE6DF] hover:border-[#0B261A] cursor-pointer text-[11px]"
                     >
                       <div className="min-w-0">
                         <div className="font-bold text-[#181A18] truncate">
@@ -1767,7 +1767,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                           {sub.paidNum > 0 ? `₹${sub.paidNum.toLocaleString('en-IN')}` : 'Pending'}
                         </div>
                         {sub.depositAmt > 0 && (
-                          <div className="text-[9px] font-bold text-[#873F2B]">Incl. Box ₹{sub.depositAmt}</div>
+                          <div className="text-[9px] font-bold text-[#7A1F28]">Incl. Box ₹{sub.depositAmt}</div>
                         )}
                       </div>
                     </div>
@@ -1783,14 +1783,14 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-[#C69A45]" />
+                <Share2 className="w-4 h-4 text-[#D49B35]" />
                 <span>Acquisition Channels</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
                 Acquisition &amp; revenue attribution from customer onboarding
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-black text-[#183B2B] shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-black text-[#0B261A] shrink-0">
               {referralStats.friendsPct}% Friends
             </span>
           </div>
@@ -1822,7 +1822,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-black font-heading text-[#183B2B] leading-none">
+                <span className="text-xl font-black font-heading text-[#0B261A] leading-none">
                   {referralStats.totalRef}
                 </span>
                 <span className="text-[9px] font-bold text-[#6B726C] mt-0.5 uppercase tracking-wider">
@@ -1844,7 +1844,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         />
                         <span className="truncate">{item.channel}</span>
                       </span>
-                      <span className="font-mono text-[11px] font-black text-[#183B2B] shrink-0">
+                      <span className="font-mono text-[11px] font-black text-[#0B261A] shrink-0">
                         {item.count} ({pct}%)
                       </span>
                     </div>
@@ -1865,9 +1865,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[11px] text-[#525B55] flex items-center justify-between">
+          <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] text-[11px] text-[#525B55] flex items-center justify-between">
             <span>Word-of-mouth friend referrals in window:</span>
-            <span className="font-black text-[#183B2B]">{referralStats.friendsCount} subscribers</span>
+            <span className="font-black text-[#0B261A]">{referralStats.friendsCount} subscribers</span>
           </div>
         </div>
       </div>
@@ -1879,14 +1879,14 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#183B2B]" />
+                <BarChart3 className="w-4 h-4 text-[#0B261A]" />
                 <span>Payment Received Analytics</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
                 Click any month bar to focus the Payment Calendar below
               </p>
             </div>
-            <div className="flex items-center gap-1 bg-[#FAF8F4] p-1 rounded-xl border border-[#E2DDD2]">
+            <div className="flex items-center gap-1 bg-[#FBF7EE] p-1 rounded-xl border border-[#E4D9C5]">
               {([
                 { id: 'monthly', label: 'Monthly' },
                 { id: 'weekly', label: 'Weekly' },
@@ -1898,7 +1898,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setCollectionGranularity(g.id)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     collectionGranularity === g.id
-                      ? 'bg-[#183B2B] text-white'
+                      ? 'bg-[#0B261A] text-white'
                       : 'text-[#525B55] hover:text-[#181A18]'
                   }`}
                 >
@@ -1917,12 +1917,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   <span className="text-[9px] font-mono font-bold text-[#777B70] w-10 text-right shrink-0">
                     {formatCompactRupee(tick)}
                   </span>
-                  <div className="flex-1 border-t border-dashed border-[#E2DDD2]" />
+                  <div className="flex-1 border-t border-dashed border-[#E4D9C5]" />
                 </div>
               ))}
             </div>
 
-            <div className="pl-12 flex items-end gap-2 sm:gap-3 border-b border-[#E2DDD2] pb-2 overflow-x-auto relative z-10">
+            <div className="pl-12 flex items-end gap-2 sm:gap-3 border-b border-[#E4D9C5] pb-2 overflow-x-auto relative z-10">
               {paymentSeries.list.length === 0 ? (
                 <div className="w-full h-full flex items-center justify-center text-xs text-[#6B726C]">
                   No payment receipts recorded in this period.
@@ -1944,22 +1944,22 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                       className="flex-1 min-w-[44px] flex flex-col items-center justify-end gap-1 group cursor-pointer"
                       title={`${m.label}: ₹${m.subRevenue.toLocaleString('en-IN')} Plan Fees + ₹${m.boxDeposit.toLocaleString('en-IN')} Box Deposits (${m.count} paid)`}
                     >
-                      <div className="text-[10px] font-mono font-black text-[#183B2B] whitespace-nowrap">
+                      <div className="text-[10px] font-mono font-black text-[#0B261A] whitespace-nowrap">
                         {m.total > 0 ? formatCompactRupee(m.total) : '₹0'}
                       </div>
                       <div
-                        className="w-full max-w-[40px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F7F3E9]/60 border border-[#E2DDD2]/60 group-hover:border-[#183B2B] transition-colors"
+                        className="w-full max-w-[40px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F2E9D5]/60 border border-[#E4D9C5]/60 group-hover:border-[#0B261A] transition-colors"
                         style={{ height: '126px' }}
                       >
                         {boxH > 0 && (
                           <div
-                            className="w-full bg-[#C69A45] transition-all duration-500"
+                            className="w-full bg-[#D49B35] transition-all duration-500"
                             style={{ height: `${Math.max(4, boxH)}px` }}
                           />
                         )}
                         {subH > 0 && (
                           <div
-                            className="w-full bg-[#183B2B] transition-all duration-500"
+                            className="w-full bg-[#0B261A] transition-all duration-500"
                             style={{ height: `${Math.max(4, subH)}px` }}
                           />
                         )}
@@ -1978,19 +1978,19 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF]">
+            <div className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF]">
               <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
-                <span className="w-2 h-2 rounded-xs bg-[#183B2B]" /> Plan Fees
+                <span className="w-2 h-2 rounded-xs bg-[#0B261A]" /> Plan Fees
               </div>
-              <div className="text-sm font-black font-heading text-[#183B2B] mt-0.5">
+              <div className="text-sm font-black font-heading text-[#0B261A] mt-0.5">
                 ₹{totalPlanFees.toLocaleString('en-IN')}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF]">
+            <div className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF]">
               <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
-                <span className="w-2 h-2 rounded-xs bg-[#C69A45]" /> Box Deposits
+                <span className="w-2 h-2 rounded-xs bg-[#D49B35]" /> Box Deposits
               </div>
-              <div className="text-sm font-black font-heading text-[#873F2B] mt-0.5">
+              <div className="text-sm font-black font-heading text-[#7A1F28] mt-0.5">
                 ₹{totalBoxDeposits.toLocaleString('en-IN')}
               </div>
             </div>
@@ -2008,12 +2008,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
-                <IndianRupee className="w-4 h-4 text-[#183B2B]" />
+                <IndianRupee className="w-4 h-4 text-[#0B261A]" />
                 <span>Payment Received Calendar</span>
               </h3>
               <p className="text-xs text-[#6B726C]">
                 {paymentCalendarData.monthTitle}:{' '}
-                <span className="font-black text-[#183B2B]">
+                <span className="font-black text-[#0B261A]">
                   ₹{paymentCalendarData.monthTotal.toLocaleString('en-IN')}
                 </span>{' '}
                 ({paymentCalendarData.payingCount} receipts • avg ₹{paymentCalendarData.avgReceipt.toLocaleString('en-IN')})
@@ -2040,11 +2040,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     return { year: d.getFullYear(), month: d.getMonth() };
                   });
                 }}
-                className="w-8 h-8 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-center hover:bg-[#EFECE6] cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-center hover:bg-[#EFECE6] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-black text-[#183B2B] min-w-[96px] text-center">
+              <span className="text-xs font-black text-[#0B261A] min-w-[96px] text-center">
                 {paymentCalendarData.monthTitle}
               </span>
               <button
@@ -2057,7 +2057,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     return { year: d.getFullYear(), month: d.getMonth() };
                   });
                 }}
-                className="w-8 h-8 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-center hover:bg-[#EFECE6] cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-center hover:bg-[#EFECE6] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -2084,10 +2084,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setSelectedPaymentDay(cell.iso)}
                   className={`h-11 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
+                      ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
                       : hasPayments
-                      ? 'bg-[#EAF7EE] border-[#C9E7D2] hover:border-[#183B2B] text-[#102A18]'
-                      : 'bg-[#FAF8F4]/70 border-[#EAE6DF]/70 text-[#777B70]'
+                      ? 'bg-[#EAF7EE] border-[#C9E7D2] hover:border-[#0B261A] text-[#102A18]'
+                      : 'bg-[#FBF7EE]/70 border-[#EAE6DF]/70 text-[#777B70]'
                   }`}
                 >
                   <span className="text-[11px] font-black leading-none">{cell.day}</span>
@@ -2106,8 +2106,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           {effectiveSelectedDay && (
-            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2 max-h-64 overflow-y-auto">
-              <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
+            <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2 max-h-64 overflow-y-auto">
+              <div className="flex items-center justify-between text-xs font-black text-[#0B261A]">
                 <span>Receipts • {formatDisplayDate(parseDateFlexible(effectiveSelectedDay))}</span>
                 <span>{selectedDayDetails.length} payment(s)</span>
               </div>
@@ -2292,7 +2292,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           {upcomingRenewals.length > 0 && (
-            <div className="pt-2.5 border-t border-[#EFECE4] space-y-1.5">
+            <div className="pt-2.5 border-t border-[#F2E9D5] space-y-1.5">
               <div className="text-[10px] font-black uppercase tracking-wider text-[#B45309] flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 <span>Renewing Within 7 Days ({upcomingRenewals.length})</span>
@@ -2332,7 +2332,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-black capitalize transition-all cursor-pointer ${
                     previewMeal === meal
                       ? 'bg-[#134E26] text-white'
-                      : 'bg-[#FAF8F4] text-[#6B726C] hover:text-[#181A18] border border-[#EAE6DF]'
+                      : 'bg-[#FBF7EE] text-[#6B726C] hover:text-[#181A18] border border-[#EAE6DF]'
                   }`}
                 >
                   {meal}
@@ -2353,7 +2353,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             {previewDishes.map((dish) => (
               <div
                 key={dish.id}
-                className="rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 overflow-hidden"
+                className="rounded-xl border border-[#EAE6DF] bg-[#FBF7EE]/70 overflow-hidden"
               >
                 <div className="aspect-[4/3] bg-zinc-100 overflow-hidden">
                   <img
@@ -2415,7 +2415,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                       ? onOpenSubscriberDetails(sub)
                       : onNavigate('customer-plans')
                   }
-                  className="w-full text-left p-3 rounded-xl border border-[#EAE6DF] bg-[#FAF8F4]/70 space-y-1.5 cursor-pointer"
+                  className="w-full text-left p-3 rounded-xl border border-[#EAE6DF] bg-[#FBF7EE]/70 space-y-1.5 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#181A18] truncate">
@@ -2427,7 +2427,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   </div>
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[#525B55]">
                     <span>{sub.currentPlan.name} • {startFormatted}</span>
-                    <span className="font-bold text-[#183B2B] truncate">
+                    <span className="font-bold text-[#0B261A] truncate">
                       {execName ? formatTitleCase(execName) : 'Unassigned'}
                     </span>
                   </div>
@@ -2438,7 +2438,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
           <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
             <table className="w-full text-xs text-left table-fixed border-collapse">
-              <thead className="bg-[#FAF8F4]">
+              <thead className="bg-[#FBF7EE]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
                   <th className="py-2.5 pl-3 pr-2 font-black w-[22%]">Customer</th>
                   <th className="py-2.5 px-2 font-black w-[18%]">Plan</th>
@@ -2468,7 +2468,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                           ? onOpenSubscriberDetails(sub)
                           : onNavigate('customer-plans')
                       }
-                      className="hover:bg-[#FAF8F4] cursor-pointer transition-colors"
+                      className="hover:bg-[#FBF7EE] cursor-pointer transition-colors"
                     >
                       <td className="py-2.5 pl-3 pr-2 font-bold text-[#181A18] truncate">
                         {formatTitleCase(sub.name)}

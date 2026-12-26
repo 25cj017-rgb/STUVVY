@@ -81,16 +81,16 @@ export const MenuPreviewClient: React.FC = () => {
     >
       {/* Pull-to-refresh subtle feedback */}
       {(pullOffset > 15 || refreshing) && (
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#155E34] py-2">
+        <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#0F4F2B] py-2">
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           <span>{refreshing ? 'Refreshing live menu...' : 'Release to refresh menu'}</span>
         </div>
       )}
 
       {/* Top Banner */}
-      <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2 text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold">
             <Utensils className="w-3.5 h-3.5" />
             <span>
               {menuData?.isUnlocked
@@ -99,7 +99,7 @@ export const MenuPreviewClient: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#183B2B] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0B261A] tracking-tight">
             Weekly Homely Menu Calendar
           </h1>
           <p className="text-sm text-[#525B55] max-w-2xl">
@@ -114,7 +114,7 @@ export const MenuPreviewClient: React.FC = () => {
           <button
             type="button"
             onClick={() => loadMenu(true)}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -124,9 +124,9 @@ export const MenuPreviewClient: React.FC = () => {
             <button
               type="button"
               onClick={handleLockedTap}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <Sparkles className="w-4 h-4 text-[#C69A45]" />
+              <Sparkles className="w-4 h-4 text-[#D49B35]" />
               <span>Unlock Full Menu</span>
             </button>
           )}
@@ -157,12 +157,12 @@ export const MenuPreviewClient: React.FC = () => {
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="bg-white border border-[#E2DDD2] rounded-2xl p-5 space-y-4 animate-pulse"
+              className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-4 animate-pulse"
             >
-              <div className="h-5 w-32 bg-[#EFECE4] rounded-lg" />
-              <div className="h-24 bg-[#F7F5F0] rounded-xl" />
-              <div className="h-24 bg-[#F7F5F0] rounded-xl" />
-              <div className="h-24 bg-[#F7F5F0] rounded-xl" />
+              <div className="h-5 w-32 bg-[#F2E9D5] rounded-lg" />
+              <div className="h-24 bg-[#FBF7EE] rounded-xl" />
+              <div className="h-24 bg-[#FBF7EE] rounded-xl" />
+              <div className="h-24 bg-[#FBF7EE] rounded-xl" />
             </div>
           ))}
         </div>
@@ -186,8 +186,8 @@ export const MenuPreviewClient: React.FC = () => {
                   onClick={() => setMealFilter(tab.id)}
                   className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all ${
                     mealFilter === tab.id
-                      ? 'bg-[#183B2B] text-white shadow-2xs'
-                      : 'bg-white border border-[#E2DDD2] text-[#1A1F1C] hover:border-[#183B2B]'
+                      ? 'bg-[#0B261A] text-white shadow-2xs'
+                      : 'bg-white border border-[#E4D9C5] text-[#1A1F1C] hover:border-[#0B261A]'
                   }`}
                 >
                   {tab.label}
@@ -203,7 +203,7 @@ export const MenuPreviewClient: React.FC = () => {
                 type="button"
                 aria-label="Previous days"
                 onClick={() => railRef.current?.scrollBy({ left: -396, behavior: 'smooth' })}
-                className="w-9 h-9 rounded-xl bg-white border border-[#E2DDD2] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center cursor-pointer shadow-2xs"
+                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -211,7 +211,7 @@ export const MenuPreviewClient: React.FC = () => {
                 type="button"
                 aria-label="Next days"
                 onClick={() => railRef.current?.scrollBy({ left: 396, behavior: 'smooth' })}
-                className="w-9 h-9 rounded-xl bg-white border border-[#E2DDD2] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center cursor-pointer shadow-2xs"
+                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -231,18 +231,18 @@ export const MenuPreviewClient: React.FC = () => {
                     ? 'border-[#FECACA] bg-[#FEF2F2]/40'
                     : day.isExtendedDay
                     ? 'border-[#BFDBFE] bg-[#EFF6FF]/35'
-                    : 'border-[#E2DDD2]'
+                    : 'border-[#E4D9C5]'
                 }`}
               >
                 {/* Day Header */}
-                <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#EFECE4]">
+                <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#F2E9D5]">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-base font-extrabold text-[#183B2B]">
+                      <span className="text-base font-extrabold text-[#0B261A]">
                         {day.displayDate}
                       </span>
                       {day.isToday && (
-                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#155E34] text-white">
+                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#0F4F2B] text-white">
                           Today
                         </span>
                       )}
@@ -282,7 +282,7 @@ export const MenuPreviewClient: React.FC = () => {
                       className={`p-3 rounded-xl border flex gap-3 items-start ${
                         meal.isPaused
                           ? 'bg-[#FEF2F2] border-[#FECACA] opacity-85'
-                          : 'bg-[#F7F5F0] border-[#E2DDD2]'
+                          : 'bg-[#FBF7EE] border-[#E4D9C5]'
                       }`}
                     >
                       <img
@@ -290,18 +290,18 @@ export const MenuPreviewClient: React.FC = () => {
                         alt={meal.name}
                         loading="eager"
                         decoding="sync"
-                        className="w-16 h-16 rounded-xl object-cover border border-[#E2DDD2] shrink-0 bg-[#EFECE4]"
+                        className="w-16 h-16 rounded-xl object-cover border border-[#E4D9C5] shrink-0 bg-[#F2E9D5]"
                       />
                       <div className="min-w-0 flex-1 space-y-1 text-left">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#183B2B]">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0B261A]">
                             {meal.mealTime}
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span
                               className={`text-[10px] font-bold px-1.5 py-0.5 rounded border inline-flex items-center gap-0.5 ${
                                 meal.isVeg
-                                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#0F4F2B]'
                                   : 'bg-[#FEF2F2] border-[#FECACA] text-[#C62828]'
                               }`}
                             >
@@ -310,7 +310,7 @@ export const MenuPreviewClient: React.FC = () => {
                             </span>
                             {meal.calories > 0 && (
                               <span className="text-[10px] font-semibold text-[#525B55] inline-flex items-center gap-0.5">
-                                <Flame className="w-2.5 h-2.5 text-[#873F2B]" />
+                                <Flame className="w-2.5 h-2.5 text-[#7A1F28]" />
                                 <span>{meal.calories} kcal</span>
                               </span>
                             )}
@@ -350,31 +350,31 @@ export const MenuPreviewClient: React.FC = () => {
                     handleLockedTap();
                   }
                 }}
-                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#C69A45]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#183B2B] transition-all group"
+                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#D49B35]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#0B261A] transition-all group"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-[#EFECE4]">
+                <div className="flex items-center justify-between pb-3 border-b border-[#F2E9D5]">
                   <div>
-                    <div className="text-base font-extrabold text-[#183B2B]">
+                    <div className="text-base font-extrabold text-[#0B261A]">
                       {locked.displayDate}
                     </div>
                     <div className="text-xs font-semibold text-[#525B55]">
                       {locked.dayLabel} {locked.isSunday ? '• Lunch Only' : '• 3 Meals'}
                     </div>
                   </div>
-                  <span className="w-9 h-9 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] flex items-center justify-center shrink-0 group-hover:bg-[#183B2B] group-hover:text-white transition-colors">
+                  <span className="w-9 h-9 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center shrink-0 group-hover:bg-[#0B261A] group-hover:text-white transition-colors">
                     <Lock className="w-4 h-4" />
                   </span>
                 </div>
 
                 {/* Blurred Structural Shimmer Placeholder (zero dish text leaked) */}
                 <div className="space-y-2.5 select-none pointer-events-none filter blur-[3px] opacity-55">
-                  <div className="h-14 rounded-xl bg-[#EFECE4]" />
-                  <div className="h-14 rounded-xl bg-[#F7F5F0]" />
-                  <div className="h-14 rounded-xl bg-[#EFECE4]" />
+                  <div className="h-14 rounded-xl bg-[#F2E9D5]" />
+                  <div className="h-14 rounded-xl bg-[#FBF7EE]" />
+                  <div className="h-14 rounded-xl bg-[#F2E9D5]" />
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-center space-y-1">
-                  <div className="text-xs font-extrabold text-[#183B2B]">
+                <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-center space-y-1">
+                  <div className="text-xs font-extrabold text-[#0B261A]">
                     Subscribe to unlock the full menu
                   </div>
                   <div className="text-[11px] text-[#525B55]">
@@ -387,19 +387,19 @@ export const MenuPreviewClient: React.FC = () => {
 
           {/* Non-Overlapping Unlock CTA Bar (Inline on Mobile, Sticky Footer Bar on Desktop) */}
           {!menuData?.isUnlocked && (
-            <div className="md:sticky md:bottom-4 z-20 bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="md:sticky md:bottom-4 z-20 bg-[#0B261A] text-white border border-[#D49B35]/50 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 text-left">
                 <div className="text-xs sm:text-sm font-extrabold leading-snug">
                   Unlock Full Monthly Menu from Rs. 1,399/month
                 </div>
-                <div className="text-[11px] sm:text-xs text-[#EFECE4]/85 mt-0.5">
+                <div className="text-[11px] sm:text-xs text-[#F2E9D5]/85 mt-0.5">
                   1 Meal (Rs. 1,399) • Any 2 Meals (Rs. 1,899) • All 3 Meals (Rs. 2,499) with pause flexibility.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLockedTap}
-                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 py-2 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Unlock Full Menu</span>

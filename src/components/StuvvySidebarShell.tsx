@@ -41,7 +41,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full justify-between bg-[#183B2B] text-white relative overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div className="flex flex-col h-full justify-between bg-[#0B261A] text-white relative overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       {/* Subtle botanical leaf accent pattern at bottom */}
       <svg
         viewBox="0 0 220 180"
@@ -182,7 +182,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
         <div className="pt-0.5 text-left">
           <p className="font-heading italic text-xs leading-snug text-[#EAF7EE]">
             Sit back and relax, let{' '}
-            <span className="text-[#F8C25C] font-semibold">Stuvvy</span> serve you.
+            <span className="text-[#F5C451] font-semibold">Stuvvy</span> serve you.
           </p>
         </div>
       </div>
@@ -190,7 +190,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   );
 
   return (
-    <div className="min-h-dvh w-full bg-[#F7F3E9] text-[#252820]">
+    <div className="min-h-dvh w-full bg-[#F2E9D5] text-[#252820]">
       {/* DESKTOP FIXED FULL-HEIGHT FOREST-GREEN SIDEBAR */}
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-60 xl:w-64 h-dvh shadow-md z-40">
         {renderSidebarContent(false)}
@@ -210,10 +210,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       )}
 
       {/* RIGHT CONTENT CANVAS OFFSET BY FIXED SIDEBAR WIDTH */}
-      <div className="min-h-dvh w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F7F3E9]">
+      <div className="min-h-dvh w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#F2E9D5]">
         {/* CLEAN TOP BAR (MOBILE-SAFE 2-ROW STACK SO TITLE NEVER OVERLAPS ACTIONS) */}
         {(headerTitle || topRightActions) && (
-          <header className="sticky top-0 z-20 bg-[#F7F3E9]/95 backdrop-blur-md border-b border-[#E3DAC8] px-3 sm:px-6 lg:px-8 pt-[calc(10px+env(safe-area-inset-top))] pb-3 lg:py-3 pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]">
+          <header className="sticky top-0 z-20 bg-[#F2E9D5]/95 backdrop-blur-md border-b border-[#E4D9C5] px-3 sm:px-6 lg:px-8 pt-[calc(10px+env(safe-area-inset-top))] pb-3 lg:py-3 pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]">
             <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0 w-full lg:w-auto">
                 <button
@@ -241,10 +241,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:justify-end">
                 <Link
                   href="/"
-                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#EFE8D8] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   title="Open Public Stuvvy Website"
                 >
-                  <Home className="w-3.5 h-3.5 text-[#155E34]" />
+                  <Home className="w-3.5 h-3.5 text-[#0F4F2B]" />
                   <span className="hidden sm:inline">Home</span>
                 </Link>
                 {topRightActions}

@@ -44,7 +44,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/ven_pongal.jpg',
     categoryId: 'rice',
     cta: 'Explore Kongu Rice & Sadam',
-    accentBg: 'from-[#183B2B] via-[#1E4735] to-[#275440]',
+    accentBg: 'from-[#0B261A] via-[#1E4735] to-[#275440]',
     motif: 'hills',
   },
   {
@@ -55,7 +55,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/south_thali.jpg',
     categoryId: 'rice',
     cta: 'Explore Rice Varieties',
-    accentBg: 'from-[#6B3122] via-[#873F2B] to-[#9E4F38]',
+    accentBg: 'from-[#6B3122] via-[#7A1F28] to-[#9E4F38]',
     motif: 'gopuram',
   },
   {
@@ -66,7 +66,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/steamed_idli.jpg',
     categoryId: 'breakfast',
     cta: 'Explore Breakfast Varieties',
-    accentBg: 'from-[#233D2E] via-[#2C4B38] to-[#183B2B]',
+    accentBg: 'from-[#233D2E] via-[#2C4B38] to-[#0B261A]',
     motif: 'temple',
   },
   {
@@ -88,7 +88,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/steamed_idiyappam_pittu.jpg',
     categoryId: 'steamed',
     cta: 'Explore Steamed & Tiffin',
-    accentBg: 'from-[#252820] via-[#34392D] to-[#183B2B]',
+    accentBg: 'from-[#252820] via-[#34392D] to-[#0B261A]',
     motif: 'kolam',
   },
   {
@@ -99,7 +99,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/seasonal_poriyal.jpg',
     categoryId: 'poriyal',
     cta: 'Explore Poriyal & Sattvic Sides',
-    accentBg: 'from-[#183B2B] via-[#2C4B38] to-[#5A4218]',
+    accentBg: 'from-[#0B261A] via-[#2C4B38] to-[#5A4218]',
     motif: 'temple',
   },
 ];
@@ -107,7 +107,7 @@ const TAMIL_NADU_HERITAGE = [
 const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
   if (motif === 'gopuram') {
     return (
-      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/75 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#D49B35]/75 shrink-0" fill="none" aria-hidden="true">
         <path d="M22 66V54H98V66" stroke="currentColor" strokeWidth="1.6" />
         <path d="M30 54L36 42H84L90 54" stroke="currentColor" strokeWidth="1.5" />
         <path d="M38 42L44 30H76L82 42" stroke="currentColor" strokeWidth="1.5" />
@@ -120,7 +120,7 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
   }
   if (motif === 'hills') {
     return (
-      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/75 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#D49B35]/75 shrink-0" fill="none" aria-hidden="true">
         <path d="M6 62C22 36 38 22 56 42C72 18 92 22 114 62" stroke="currentColor" strokeWidth="1.6" />
         <path d="M46 36L52 24H68L74 36" stroke="currentColor" strokeWidth="1.5" />
         <path d="M54 24L60 12L66 24" stroke="currentColor" strokeWidth="1.5" />
@@ -130,7 +130,7 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
   }
   if (motif === 'athangudi') {
     return (
-      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#D49B35]/80 shrink-0" fill="none" aria-hidden="true">
         <rect x="28" y="10" width="52" height="52" rx="4" stroke="currentColor" strokeWidth="1.5" />
         <path d="M54 10L80 36L54 62L28 36Z" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="54" cy="36" r="10" stroke="currentColor" strokeWidth="1.5" />
@@ -140,7 +140,7 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
   }
   if (motif === 'kolam') {
     return (
-      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#D49B35]/80 shrink-0" fill="none" aria-hidden="true">
         <circle cx="60" cy="36" r="22" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2" />
         <path d="M60 12C68 24 68 48 60 60C52 48 52 24 60 12Z" stroke="currentColor" strokeWidth="1.5" />
         <path d="M36 36C48 28 72 28 84 36C72 44 48 44 36 36Z" stroke="currentColor" strokeWidth="1.5" />
@@ -149,7 +149,7 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
     );
   }
   return (
-    <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#C69A45]/80 shrink-0" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 120 72" className="w-24 h-14 text-[#D49B35]/80 shrink-0" fill="none" aria-hidden="true">
       <path d="M24 62V36L40 20L56 36V62" stroke="currentColor" strokeWidth="1.5" />
       <path d="M64 62V36L80 20L96 36V62" stroke="currentColor" strokeWidth="1.5" />
       <path d="M40 20V11M80 20V11" stroke="currentColor" strokeWidth="1.6" />
@@ -160,7 +160,7 @@ const HeritageMotifSvg: React.FC<{ motif: string }> = ({ motif }) => {
 
 /* Architectural Tamil Nadu Temple Gopuram & Kongu Hills Horizon Silhouette Backdrop */
 const TamilNaduHorizonBackdrop: React.FC<{ variant?: 'light' | 'dark' }> = ({ variant = 'light' }) => {
-  const strokeColor = variant === 'dark' ? '#C69A45' : '#183B2B';
+  const strokeColor = variant === 'dark' ? '#D49B35' : '#0B261A';
   const accentOpacity = variant === 'dark' ? 0.14 : 0.065;
   return (
     <svg
@@ -363,26 +363,26 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   }, []);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-dvh flex flex-col bg-[#FBF7EE] text-[#1A1F1C] pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
       <SiteHeader activePath="/" />
 
       <main className="flex-1">
         {/* ================================================================= */}
         {/* SECTION 1 – HERO                                                  */}
         {/* ================================================================= */}
-        <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E3DAC8]">
+        <section id="hero" className="relative overflow-hidden bg-tn-kolam-pattern border-b border-[#E4D9C5]">
           <TamilNaduHorizonBackdrop variant="light" />
           <DailyThirukkuralBanner />
           <FestivalCelebrationModal />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center text-left">
             <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#873F2B] tracking-wide">
-                <MapPin className="w-4 h-4 text-[#873F2B]" />
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7A1F28] tracking-wide">
+                <MapPin className="w-4 h-4 text-[#7A1F28]" />
                 <span>Coimbatore, Tamil Nadu</span>
               </div>
 
-              <h1 className="heading-hero font-heading text-[#183B2B]">
+              <h1 className="heading-hero font-heading text-[#0B261A]">
                 Healthy Eating. The Taste of Home.
               </h1>
 
@@ -390,25 +390,25 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Wholesome, home-cooked South Indian meals crafted fresh daily in our Coimbatore kitchen — delivered right to your home or office.
               </p>
 
-              <p className="text-xs sm:text-sm font-bold text-[#873F2B] italic font-heading">
+              <p className="text-xs sm:text-sm font-bold text-[#7A1F28] italic font-heading">
                 “Sit back and relax, let Stuvvy serve you.”
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/menu"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
                 >
-                  <Utensils className="w-4 h-4 text-[#C69A45]" />
+                  <Utensils className="w-4 h-4 text-[#D49B35]" />
                   <span>Explore Daily Menu</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
                   href="/plans"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D49B35] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
                 >
-                  <Sparkles className="w-4 h-4 text-[#C69A45]" />
+                  <Sparkles className="w-4 h-4 text-[#D49B35]" />
                   <span>View Meal Plans</span>
                 </Link>
               </div>
@@ -416,7 +416,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             {/* Hero Visual Bento */}
             <div className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-4">
-              <div className="col-span-7 relative group rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#C69A45]/55 bg-white shadow-lg aspect-[4/3.6] sm:aspect-[4/4.3]">
+              <div className="col-span-7 relative group rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#D49B35]/55 bg-white shadow-lg aspect-[4/3.6] sm:aspect-[4/4.3]">
                 <img
                   src="/dishes/south_thali.jpg"
                   alt="Authentic South Indian home-style meal thali"
@@ -425,7 +425,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 />
               </div>
               <div className="col-span-5 grid grid-rows-2 gap-3 sm:gap-4">
-                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
+                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#D49B35]/45 bg-white shadow-md">
                   <img
                     src="/dishes/steamed_idli.jpg"
                     alt="Steamed home-style South Indian idli breakfast"
@@ -433,7 +433,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
-                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#C69A45]/45 bg-white shadow-md">
+                <div className="relative group rounded-2xl overflow-hidden border-2 border-[#D49B35]/45 bg-white shadow-md">
                   <img
                     src="/dishes/ven_pongal.jpg"
                     alt="Freshly prepared traditional pongal"
@@ -450,13 +450,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 2 – OUR PHILOSOPHY                                        */}
         {/* ================================================================= */}
-        <section className="bg-[#EFE8D8]/85 bg-tn-kolam-pattern border-y border-[#E3DAC8] py-12 sm:py-16">
+        <section className="bg-[#F2E9D5]/85 bg-tn-kolam-pattern border-y border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
             <div className="lg:col-span-6 space-y-3">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                 Our Philosophy
               </span>
-              <h2 className="heading-section font-heading text-[#183B2B]">
+              <h2 className="heading-section font-heading text-[#0B261A]">
                 Beyond Takeout. Everyday Warmth From Home.
               </h2>
               <p className="text-sm sm:text-base text-[#252820]/85 leading-relaxed">
@@ -465,14 +465,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#183B2B]">Homestyle Preparation</h3>
+              <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
+                <h3 className="text-sm font-extrabold text-[#0B261A]">Homestyle Preparation</h3>
                 <p className="text-xs text-[#252820] leading-relaxed font-medium">
                   Heirloom rice varieties, cold-pressed temperings, slow-simmered kolambu, and native millets cooked fresh without soda or commercial shortcuts.
                 </p>
               </div>
-              <div className="bg-white/80 border border-[#E3DAC8] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#183B2B]">Built for Daily Wellness</h3>
+              <div className="bg-white/80 border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
+                <h3 className="text-sm font-extrabold text-[#0B261A]">Built for Daily Wellness</h3>
                 <p className="text-xs text-[#525B55] leading-relaxed font-medium">
                   Thoughtfully balanced Breakfast, Lunch, and Dinner routines trusted by working professionals, students, and families across Coimbatore.
                 </p>
@@ -487,16 +487,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8 text-left">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                 Explore Our Food
               </span>
-              <h2 className="heading-section font-heading text-[#183B2B]">
+              <h2 className="heading-section font-heading text-[#0B261A]">
                 Explore Our Kitchen Menu Categories
               </h2>
             </div>
             <Link
               href="/menu"
-              className="text-xs font-extrabold text-[#183B2B] hover:text-[#873F2B] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="text-xs font-extrabold text-[#0B261A] hover:text-[#7A1F28] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <span>View Weekly Menu Schedule</span>
               <ArrowRight className="w-4 h-4" />
@@ -509,9 +509,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategoryId(cat.id)}
-                className="bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col text-left"
+                className="bg-white border border-[#E4D9C5] hover:border-[#D49B35] rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all cursor-pointer group flex flex-col text-left"
               >
-                <div className="h-40 w-full overflow-hidden bg-[#EFE8D8]">
+                <div className="h-40 w-full overflow-hidden bg-[#F2E9D5]">
                   <img
                     src={cat.image}
                     alt={cat.title}
@@ -520,12 +520,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </div>
                 <div className="p-4 space-y-2 flex-1 flex flex-col justify-between w-full">
                   <div className="space-y-1">
-                    <h3 className="font-heading text-base font-extrabold text-[#183B2B] group-hover:text-[#873F2B] transition-colors">
+                    <h3 className="font-heading text-base font-extrabold text-[#0B261A] group-hover:text-[#7A1F28] transition-colors">
                       {cat.title}
                     </h3>
                     <p className="text-xs text-[#525B55] leading-relaxed">{cat.desc}</p>
                   </div>
-                  <div className="pt-2 border-t border-[#F7F3E9] flex items-center justify-between text-[11px] font-extrabold text-[#183B2B]">
+                  <div className="pt-2 border-t border-[#F2E9D5] flex items-center justify-between text-[11px] font-extrabold text-[#0B261A]">
                     <span>View {cat.title.replace('Traditional ', '').replace('Seasonal ', '').replace('Fresh ', '')}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -551,11 +551,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   if (e.target === e.currentTarget) setActiveCategoryId(null);
                 }}
               >
-                <div className="bg-white border border-[#C69A45]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[90vh] flex flex-col">
+                <div className="bg-white border border-[#D49B35]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[90vh] flex flex-col">
                   {/* Modal Header */}
-                  <div className="bg-[#183B2B] text-white px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
+                  <div className="bg-[#0B261A] text-white px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
                     <div className="space-y-1 min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#F8C25C]">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#F5C451]">
                         Stuvvy Category Showcase • {activeCategory.varieties.length} Varieties
                       </span>
                       <h3 className="text-lg sm:text-xl font-extrabold font-heading text-white leading-snug">
@@ -576,7 +576,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   </div>
 
                   {/* Category Switcher Tabs */}
-                  <div className="px-4 sm:px-6 py-2.5 bg-[#FAF8F4] border-b border-[#E2DDD2] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                  <div className="px-4 sm:px-6 py-2.5 bg-[#FBF7EE] border-b border-[#E4D9C5] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                     {FOOD_CATEGORIES.map((c) => (
                       <button
                         key={c.id}
@@ -584,8 +584,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         onClick={() => setActiveCategoryId(c.id)}
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
                           c.id === activeCategory.id
-                            ? 'bg-[#183B2B] text-white'
-                            : 'bg-white text-[#525B55] border border-[#E2DDD2] hover:text-[#183B2B]'
+                            ? 'bg-[#0B261A] text-white'
+                            : 'bg-white text-[#525B55] border border-[#E4D9C5] hover:text-[#0B261A]'
                         }`}
                       >
                         {c.title}
@@ -599,17 +599,17 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       {activeCategory.varieties.map((v) => (
                         <div
                           key={v.name}
-                          className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1"
+                          className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-xs sm:text-sm font-extrabold text-[#183B2B]">
+                            <div className="text-xs sm:text-sm font-extrabold text-[#0B261A]">
                               {v.name}
                             </div>
                             <span
                               className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${
                                 v.isVeg === false
                                   ? 'bg-red-50 text-red-700 border border-red-200'
-                                  : 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                                  : 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
                               }`}
                             >
                               {v.isVeg === false ? 'Non-Veg' : 'Pure Veg'}
@@ -621,25 +621,25 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     </div>
 
                     {matchedCombos.length > 0 && (
-                      <div className="space-y-2.5 pt-2 border-t border-[#EFE8D8]">
-                        <div className="text-[11px] font-black uppercase tracking-wider text-[#873F2B]">
+                      <div className="space-y-2.5 pt-2 border-t border-[#F2E9D5]">
+                        <div className="text-[11px] font-black uppercase tracking-wider text-[#7A1F28]">
                           Served In These Daily Stuvvy Meal Boxes
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {matchedCombos.map((combo) => (
                             <div
                               key={combo.id}
-                              className="p-3 rounded-xl bg-white border border-[#E2DDD2] flex items-start justify-between gap-2"
+                              className="p-3 rounded-xl bg-white border border-[#E4D9C5] flex items-start justify-between gap-2"
                             >
                               <div className="space-y-0.5 min-w-0">
-                                <div className="text-xs font-bold text-[#183B2B] leading-snug">
+                                <div className="text-xs font-bold text-[#0B261A] leading-snug">
                                   {combo.name}
                                 </div>
                                 <div className="text-[10px] font-semibold text-[#525B55] uppercase">
                                   {combo.mealTimes.join(', ')} • {combo.days.join(', ')}
                                 </div>
                               </div>
-                              <span className="font-mono text-xs font-black text-[#155E34] shrink-0">
+                              <span className="font-mono text-xs font-black text-[#0F4F2B] shrink-0">
                                 ₹{combo.standardPrice}
                               </span>
                             </div>
@@ -650,18 +650,18 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   </div>
 
                   {/* Footer Actions */}
-                  <div className="px-5 sm:px-6 py-3.5 bg-[#FAF8F4] border-t border-[#E2DDD2] flex items-center justify-between gap-3 flex-wrap shrink-0">
+                  <div className="px-5 sm:px-6 py-3.5 bg-[#FBF7EE] border-t border-[#E4D9C5] flex items-center justify-between gap-3 flex-wrap shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId(null)}
-                      className="px-4 py-2 rounded-xl bg-white border border-[#D4CEBF] text-xs font-bold text-[#525B55] hover:text-[#183B2B] cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-white border border-[#D4CEBF] text-xs font-bold text-[#525B55] hover:text-[#0B261A] cursor-pointer"
                     >
                       Close &amp; Stay on Home
                     </button>
                     <Link
                       href="/plans"
                       onClick={() => setActiveCategoryId(null)}
-                      className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
                     >
                       <span>View Meal Subscription Plans</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -683,20 +683,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left relative z-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/15 pb-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#C69A45]">
+                <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#D49B35]">
                   <Landmark className="w-4 h-4" />
                   <span>தென்னிந்தியப் பாரம்பரியம் • South Indian Culinary Heritage</span>
                 </span>
                 <h2 className="heading-section font-heading text-white">
                   Inspired by Sacred South Indian Homes &amp; Heritage Kitchens
                 </h2>
-                <p className="text-xs sm:text-sm text-[#EFE8D8]/85 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#F2E9D5]/85 leading-relaxed">
                   Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours timeless South Indian culinary culture from Kongu hills, Kaveri delta, Madurai, and Chettinad to serene coastal banana-leaf kitchens.
                 </p>
               </div>
               <Link
                 href="/about-us"
-                className="px-4 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
               >
                 <span>Read Our Food Culture</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -709,7 +709,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveCategoryId(item.categoryId)}
-                  className={`rounded-2xl border border-[#C69A45]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#C69A45] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
+                  className={`rounded-2xl border border-[#D49B35]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#D49B35] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-12 h-full w-full">
                     <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-black/20">
@@ -731,12 +731,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         <h3 className="font-heading text-lg sm:text-xl text-white leading-snug">
                           {item.dishTitle}
                         </h3>
-                        <p className="text-xs text-[#EFE8D8]/85 leading-relaxed">
+                        <p className="text-xs text-[#F2E9D5]/85 leading-relaxed">
                           {item.subtitle}
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#C69A45] group-hover:text-white transition-colors">
+                      <div className="pt-2 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D49B35] group-hover:text-white transition-colors">
                         <span>{item.cta}</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                       </div>
@@ -751,13 +751,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 4 – HOW STUVVY WORKS                                      */}
         {/* ================================================================= */}
-        <section id="how-it-works" className="bg-white border-y border-[#E3DAC8] py-12 sm:py-16">
+        <section id="how-it-works" className="bg-white border-y border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                 How Stuvvy Works
               </span>
-              <h2 className="heading-section font-heading text-[#183B2B]">
+              <h2 className="heading-section font-heading text-[#0B261A]">
                 Three Simple Steps to Home-Style Meals
               </h2>
             </div>
@@ -794,19 +794,19 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <Link
                     key={s.step}
                     href={s.href}
-                    className="bg-[#F7F3E9] hover:bg-white border border-[#E3DAC8] hover:border-[#C69A45] rounded-2xl p-6 space-y-3 transition-all shadow-2xs hover:shadow-md flex flex-col justify-between group"
+                    className="bg-[#F2E9D5] hover:bg-white border border-[#E4D9C5] hover:border-[#D49B35] rounded-2xl p-6 space-y-3 transition-all shadow-2xs hover:shadow-md flex flex-col justify-between group"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-black text-[#C69A45] bg-[#183B2B] px-2.5 py-1 rounded-lg">
+                        <span className="font-mono text-xs font-black text-[#D49B35] bg-[#0B261A] px-2.5 py-1 rounded-lg">
                           STEP {s.step}
                         </span>
-                        <Icon className="w-5 h-5 text-[#183B2B] group-hover:scale-110 transition-transform" />
+                        <Icon className="w-5 h-5 text-[#0B261A] group-hover:scale-110 transition-transform" />
                       </div>
-                      <h3 className="font-heading text-xl font-extrabold text-[#183B2B]">{s.title}</h3>
+                      <h3 className="font-heading text-xl font-extrabold text-[#0B261A]">{s.title}</h3>
                       <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">{s.desc}</p>
                     </div>
-                    <div className="pt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#183B2B] group-hover:text-[#873F2B]">
+                    <div className="pt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B261A] group-hover:text-[#7A1F28]">
                       <span>{s.cta}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -823,10 +823,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         <section id="meal-plans" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8 text-left">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                 Subscription Plans
               </span>
-              <h2 className="heading-section font-heading text-[#183B2B]">
+              <h2 className="heading-section font-heading text-[#0B261A]">
                 Flexible Daily, Weekly &amp; Monthly Meal Plans
               </h2>
               <p className="text-xs sm:text-sm text-[#777B70] max-w-2xl">
@@ -835,7 +835,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
             <Link
               href="/plans"
-              className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#e5dcc6] text-[#0B261A] text-xs font-extrabold cursor-pointer shrink-0 inline-flex items-center gap-1.5"
             >
               <span>Compare Full Plans</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -886,11 +886,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                           onClick={() => setActivePlanIdx(idx)}
                           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer border ${
                             isActive
-                              ? 'bg-[#183B2B] text-white border-[#183B2B] shadow-sm'
-                              : 'bg-white text-[#575B51] border-[#E3DAC8] hover:border-[#C69A45] hover:text-[#183B2B]'
+                              ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
+                              : 'bg-white text-[#575B51] border-[#E4D9C5] hover:border-[#D49B35] hover:text-[#0B261A]'
                           }`}
                         >
-                          <span className={`text-[10px] font-black tabular-nums ${isActive ? 'text-[#F8C25C]' : 'text-[#873F2B]'}`}>
+                          <span className={`text-[10px] font-black tabular-nums ${isActive ? 'text-[#F5C451]' : 'text-[#7A1F28]'}`}>
                             0{idx + 1}
                           </span>
                           <span>{plan.name}</span>
@@ -907,7 +907,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       type="button"
                       aria-label="Previous plan slide"
                       onClick={() => setActivePlanIdx(prevIdx)}
-                      className="w-9 h-9 rounded-full bg-white border border-[#E3DAC8] hover:border-[#183B2B] text-[#183B2B] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
@@ -915,7 +915,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       type="button"
                       aria-label="Next plan slide"
                       onClick={() => setActivePlanIdx(nextIdx)}
-                      className="w-9 h-9 rounded-full bg-[#183B2B] hover:bg-[#214F3A] text-white flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-[#0B261A] hover:bg-[#133B29] text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ArrowRight className="w-4 h-4" />
                     </button>
@@ -929,8 +929,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     key={currentPlan.id}
                     className={`lg:col-span-8 rounded-3xl p-6 sm:p-8 border transition-all flex flex-col justify-between gap-6 ${
                       isHeroDark
-                        ? 'bg-[#183B2B] text-white border-[#C69A45] shadow-md'
-                        : 'bg-white text-[#252820] border-[#E3DAC8] shadow-sm'
+                        ? 'bg-[#0B261A] text-white border-[#D49B35] shadow-md'
+                        : 'bg-white text-[#252820] border-[#E4D9C5] shadow-sm'
                     }`}
                   >
                     <div className="space-y-5">
@@ -938,7 +938,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
-                              isHeroDark ? 'bg-[#C69A45] text-[#183B2B]' : 'bg-[#EFE8D8] text-[#183B2B]'
+                              isHeroDark ? 'bg-[#D49B35] text-[#0B261A]' : 'bg-[#F2E9D5] text-[#0B261A]'
                             }`}
                           >
                             {formatDuration(currentPlan.defaultDays)}
@@ -947,25 +947,25 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                             <span
                               className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
                                 isHeroDark
-                                  ? 'bg-[#F8C25C]/20 text-[#F8C25C] border border-[#F8C25C]/35'
-                                  : 'bg-[#FFF5EC] text-[#873F2B] border border-[#C69A45]/35'
+                                  ? 'bg-[#F5C451]/20 text-[#F5C451] border border-[#F5C451]/35'
+                                  : 'bg-[#FFF5EC] text-[#7A1F28] border border-[#D49B35]/35'
                               }`}
                             >
                               {currentPlan.savingsBadge}
                             </span>
                           )}
                         </div>
-                        <span className={`text-[11px] font-bold uppercase tracking-wider ${isHeroDark ? 'text-[#EFE8D8]/75' : 'text-[#777B70]'}`}>
+                        <span className={`text-[11px] font-bold uppercase tracking-wider ${isHeroDark ? 'text-[#F2E9D5]/75' : 'text-[#777B70]'}`}>
                           {currentPlan.billingText}
                         </span>
                       </div>
 
                       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-current/10">
                         <div className="space-y-1.5">
-                          <h3 className={`font-heading text-2xl sm:text-3xl leading-tight ${isHeroDark ? 'text-white' : 'text-[#183B2B]'}`}>
+                          <h3 className={`font-heading text-2xl sm:text-3xl leading-tight ${isHeroDark ? 'text-white' : 'text-[#0B261A]'}`}>
                             {currentPlan.name}
                           </h3>
-                          <p className={`text-sm leading-relaxed max-w-xl ${isHeroDark ? 'text-[#EFE8D8]/85' : 'text-[#575B51]'}`}>
+                          <p className={`text-sm leading-relaxed max-w-xl ${isHeroDark ? 'text-[#F2E9D5]/85' : 'text-[#575B51]'}`}>
                             {currentPlan.description}
                           </p>
                         </div>
@@ -976,7 +976,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                               ₹{formatPlanPrice(currentPlan)}
                             </span>
                           </div>
-                          <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#777B70]'}`}>
+                          <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#F5C451]' : 'text-[#777B70]'}`}>
                             {formatPlanPeriod(currentPlan)}
                           </span>
                         </div>
@@ -984,7 +984,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
                       {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
                         <div className="space-y-2">
-                          <span className={`text-[11px] font-extrabold uppercase tracking-wider ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#873F2B]'}`}>
+                          <span className={`text-[11px] font-extrabold uppercase tracking-wider ${isHeroDark ? 'text-[#F5C451]' : 'text-[#7A1F28]'}`}>
                             Preview Meal Tier Price
                           </span>
                           <div className="grid grid-cols-3 gap-2">
@@ -1002,11 +1002,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                                   className={`px-3 py-2 rounded-xl text-left transition-all cursor-pointer border ${
                                     activeTier
                                       ? isHeroDark
-                                        ? 'bg-[#F8C25C] text-[#183B2B] border-[#F8C25C]'
-                                        : 'bg-[#183B2B] text-white border-[#183B2B]'
+                                        ? 'bg-[#F5C451] text-[#0B261A] border-[#F5C451]'
+                                        : 'bg-[#0B261A] text-white border-[#0B261A]'
                                       : isHeroDark
                                         ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
-                                        : 'bg-[#F7F5F0] text-[#183B2B] border-[#E3DAC8] hover:border-[#C69A45]'
+                                        : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5] hover:border-[#D49B35]'
                                   }`}
                                 >
                                   <div className="text-[10px] font-bold uppercase opacity-80">{opt.label}</div>
@@ -1019,7 +1019,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       )}
 
                       {currentPlan.id === 'protein-bowl' && (
-                        <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#873F2B] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#C69A45]/45">
+                        <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#D49B35]/45">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
                           <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
                         </div>
@@ -1029,10 +1029,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         {currentPlan.features.slice(0, 4).map((feat, fIdx) => (
                           <div
                             key={fIdx}
-                            className={`flex items-start gap-2 text-xs leading-snug ${isHeroDark ? 'text-[#EFE8D8]/90' : 'text-[#4B5146]'}`}
+                            className={`flex items-start gap-2 text-xs leading-snug ${isHeroDark ? 'text-[#F2E9D5]/90' : 'text-[#4B5146]'}`}
                           >
                             <CheckCircle2
-                              className={`w-4 h-4 shrink-0 mt-0.5 ${isHeroDark ? 'text-[#F8C25C]' : 'text-[#183B2B]'}`}
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${isHeroDark ? 'text-[#F5C451]' : 'text-[#0B261A]'}`}
                             />
                             <span>{feat}</span>
                           </div>
@@ -1046,8 +1046,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         onClick={() => onSelectPlan(currentPlan)}
                         className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl text-sm font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
                           isHeroDark
-                            ? 'bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B]'
-                            : 'bg-[#183B2B] hover:bg-[#214F3A] text-white'
+                            ? 'bg-[#D49B35] hover:bg-[#BA8628] text-[#0B261A]'
+                            : 'bg-[#0B261A] hover:bg-[#133B29] text-white'
                         }`}
                       >
                         <span>Choose {currentPlan.name}</span>
@@ -1060,7 +1060,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         className={`w-full sm:w-auto py-3.5 px-5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border ${
                           isHeroDark
                             ? 'border-white/25 text-white hover:bg-white/10'
-                            : 'border-[#E3DAC8] bg-[#F7F5F0] text-[#183B2B] hover:border-[#C69A45]'
+                            : 'border-[#E4D9C5] bg-[#FBF7EE] text-[#0B261A] hover:border-[#D49B35]'
                         }`}
                       >
                         <span>Next: {nextPlan.name}</span>
@@ -1082,22 +1082,22 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     }}
                     className={`lg:col-span-4 rounded-3xl p-6 border cursor-pointer transition-all flex flex-col justify-between gap-5 group ${
                       nextPlan.id === '3plus1'
-                        ? 'bg-[#183B2B]/95 text-white border-[#C69A45]/70 hover:border-[#C69A45]'
-                        : 'bg-[#EFE8D8]/65 hover:bg-white text-[#252820] border-[#E3DAC8] hover:border-[#183B2B]'
+                        ? 'bg-[#0B261A]/95 text-white border-[#D49B35]/70 hover:border-[#D49B35]'
+                        : 'bg-[#F2E9D5]/65 hover:bg-white text-[#252820] border-[#E4D9C5] hover:border-[#0B261A]'
                     }`}
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`text-[10px] font-black uppercase tracking-widest ${
-                            nextPlan.id === '3plus1' ? 'text-[#F8C25C]' : 'text-[#873F2B]'
+                            nextPlan.id === '3plus1' ? 'text-[#F5C451]' : 'text-[#7A1F28]'
                           }`}
                         >
                           Up Next • 0{nextIdx + 1}
                         </span>
                         <span
                           className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 ${
-                            nextPlan.id === '3plus1' ? 'bg-[#C69A45] text-[#183B2B]' : 'bg-white text-[#183B2B] border border-[#E3DAC8]'
+                            nextPlan.id === '3plus1' ? 'bg-[#D49B35] text-[#0B261A]' : 'bg-white text-[#0B261A] border border-[#E4D9C5]'
                           }`}
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1107,14 +1107,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       <div className="space-y-1.5">
                         <span
                           className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                            nextPlan.id === '3plus1' ? 'bg-white/15 text-white' : 'bg-white text-[#183B2B]'
+                            nextPlan.id === '3plus1' ? 'bg-white/15 text-white' : 'bg-white text-[#0B261A]'
                           }`}
                         >
                           {formatDuration(nextPlan.defaultDays)}
                         </span>
                         <h4
                           className={`font-heading text-xl pt-1 ${
-                            nextPlan.id === '3plus1' ? 'text-white' : 'text-[#183B2B]'
+                            nextPlan.id === '3plus1' ? 'text-white' : 'text-[#0B261A]'
                           }`}
                         >
                           {nextPlan.name}
@@ -1123,20 +1123,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                           <span className="text-2xl font-black font-heading tabular-nums">
                             ₹{nextPlan.id === 'monthly' ? '1,399' : nextPlan.id === '3plus1' ? '4,197' : nextPlan.price.toLocaleString('en-IN')}
                           </span>
-                          <span className={`text-xs ${nextPlan.id === '3plus1' ? 'text-[#EFE8D8]/80' : 'text-[#777B70]'}`}>
+                          <span className={`text-xs ${nextPlan.id === '3plus1' ? 'text-[#F2E9D5]/80' : 'text-[#777B70]'}`}>
                             {nextPlan.id === 'monthly' ? '/ mo onwards' : nextPlan.id === '3plus1' ? '/ 4 mos onwards' : nextPlan.period}
                           </span>
                         </div>
                       </div>
 
-                      <p className={`text-xs leading-relaxed ${nextPlan.id === '3plus1' ? 'text-[#EFE8D8]/85' : 'text-[#575B51]'}`}>
+                      <p className={`text-xs leading-relaxed ${nextPlan.id === '3plus1' ? 'text-[#F2E9D5]/85' : 'text-[#575B51]'}`}>
                         {nextPlan.description}
                       </p>
                     </div>
 
                     <div className="space-y-3 pt-2 border-t border-current/10">
                       <div className="flex items-center justify-between text-xs font-extrabold">
-                        <span className={nextPlan.id === '3plus1' ? 'text-[#F8C25C]' : 'text-[#183B2B]'}>
+                        <span className={nextPlan.id === '3plus1' ? 'text-[#F5C451]' : 'text-[#0B261A]'}>
                           Slide to view plan
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -1149,11 +1149,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                             className={`h-1.5 rounded-full transition-all ${
                               dotIdx === activePlanIdx
                                 ? nextPlan.id === '3plus1'
-                                  ? 'w-6 bg-[#F8C25C]'
-                                  : 'w-6 bg-[#183B2B]'
+                                  ? 'w-6 bg-[#F5C451]'
+                                  : 'w-6 bg-[#0B261A]'
                                 : nextPlan.id === '3plus1'
                                   ? 'w-1.5 bg-white/30'
-                                  : 'w-1.5 bg-[#183B2B]/20'
+                                  : 'w-1.5 bg-[#0B261A]/20'
                             }`}
                           />
                         ))}
@@ -1170,13 +1170,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* SECTION 5B – AFFORDABLE IN PRICE & HEALTHY IN SERVING             */}
         {/* ================================================================= */}
         <section id="affordable-and-healthy" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 text-left">
-          <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#EFE8D8] pb-5">
+          <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#F2E9D5] pb-5">
               <div className="space-y-1.5 max-w-2xl">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                   Transparent Kitchen Economics
                 </span>
-                <h2 className="heading-section font-heading text-[#183B2B]">
+                <h2 className="heading-section font-heading text-[#0B261A]">
                   Why Stuvvy Is Affordable in Price &amp; Healthy in Serving
                 </h2>
                 <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
@@ -1185,7 +1185,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
               <Link
                 href="/plans"
-                className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end"
+                className="px-4 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#e5dcc6] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end"
               >
                 <span>See All Monthly Plans</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1194,16 +1194,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
               {/* Column 1: Why Affordable */}
-              <div className="bg-[#FAF6EB] border border-[#E3DAC8] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[#183B2B] text-[#F8C25C] font-mono text-xs font-black flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#0B261A] text-[#F5C451] font-mono text-xs font-black flex items-center justify-center shrink-0">
                     ₹
                   </span>
                   <div>
-                    <h3 className="font-heading text-lg font-extrabold text-[#183B2B]">
+                    <h3 className="font-heading text-lg font-extrabold text-[#0B261A]">
                       How We Keep Prices Honest &amp; Low
                     </h3>
-                    <p className="text-[11px] font-semibold text-[#873F2B]">
+                    <p className="text-[11px] font-semibold text-[#7A1F28]">
                       Zero dine-in overheads • Savings passed straight to subscribers
                     </p>
                   </div>
@@ -1230,11 +1230,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   ].map((item) => (
                     <div
                       key={item.title}
-                      className="bg-white border border-[#E3DAC8] rounded-xl p-3.5 flex items-start gap-2.5"
+                      className="bg-white border border-[#E4D9C5] rounded-xl p-3.5 flex items-start gap-2.5"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#183B2B] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#0B261A] shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
-                        <div className="text-xs font-extrabold text-[#183B2B]">{item.title}</div>
+                        <div className="text-xs font-extrabold text-[#0B261A]">{item.title}</div>
                         <p className="text-[11px] text-[#525B55] leading-relaxed">{item.desc}</p>
                       </div>
                     </div>
@@ -1243,16 +1243,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
 
               {/* Column 2: How Healthy */}
-              <div className="bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="bg-[#0B261A] text-white border border-[#D49B35]/50 rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[#C69A45] text-[#183B2B] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#D49B35] text-[#0B261A] flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-4 h-4" />
                   </span>
                   <div>
                     <h3 className="font-heading text-lg font-extrabold text-white">
                       How Every Meal Stays Healthy &amp; Homely
                     </h3>
-                    <p className="text-[11px] font-semibold text-[#F8C25C]">
+                    <p className="text-[11px] font-semibold text-[#F5C451]">
                       FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber} • Fresh daily preparation
                     </p>
                   </div>
@@ -1281,7 +1281,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       key={item.title}
                       className="bg-white/10 border border-white/15 rounded-xl p-3.5 flex items-start gap-2.5"
                     >
-                      <Heart className="w-4 h-4 text-[#F8C25C] shrink-0 mt-0.5" />
+                      <Heart className="w-4 h-4 text-[#F5C451] shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
                         <div className="text-xs font-extrabold text-white">{item.title}</div>
                         <p className="text-[11px] text-[#DCEEE1]/90 leading-relaxed">{item.desc}</p>
@@ -1297,15 +1297,15 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 6 – WHY STUVVY & SECTION 7 – OUR PRESENCE                 */}
         {/* ================================================================= */}
-        <section className="bg-[#EFE8D8]/60 border-y border-[#E3DAC8] py-12 sm:py-16">
+        <section className="bg-[#F2E9D5]/60 border-y border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 text-left">
             {/* Why Stuvvy */}
             <div className="lg:col-span-6 space-y-5">
               <div className="space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                   Why Stuvvy
                 </span>
-                <h2 className="heading-section font-heading text-[#183B2B]">
+                <h2 className="heading-section font-heading text-[#0B261A]">
                   Designed for Daily Health, Comfort &amp; Reliability
                 </h2>
               </div>
@@ -1321,9 +1321,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 ].map((reason) => (
                   <div
                     key={reason}
-                    className="bg-white border border-[#E3DAC8] rounded-xl p-3.5 flex items-center gap-2.5 text-xs font-extrabold text-[#252820]"
+                    className="bg-white border border-[#E4D9C5] rounded-xl p-3.5 flex items-center gap-2.5 text-xs font-extrabold text-[#252820]"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#183B2B] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#0B261A] shrink-0" />
                     <span>{reason}</span>
                   </div>
                 ))}
@@ -1331,13 +1331,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             {/* Our Presence */}
-            <div className="lg:col-span-6 bg-white border border-[#E3DAC8] rounded-2xl p-6 flex flex-col justify-between space-y-5">
+            <div className="lg:col-span-6 bg-white border border-[#E4D9C5] rounded-2xl p-6 flex flex-col justify-between space-y-5">
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-widest text-[#183B2B]">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#0B261A]">
                     Our Presence
                   </span>
-                  <h2 className="text-2xl font-heading text-[#183B2B]">
+                  <h2 className="text-2xl font-heading text-[#0B261A]">
                     Serving Across Coimbatore
                   </h2>
                 </div>
@@ -1351,10 +1351,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       <Link
                         key={area}
                         href="/delivery-areas"
-                        className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E3DAC8] text-xs font-bold text-[#183B2B] transition-colors inline-flex items-center justify-between gap-2 group"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#0B261A] hover:text-white border border-[#E4D9C5] text-xs font-bold text-[#0B261A] transition-colors inline-flex items-center justify-between gap-2 group"
                       >
                         <span className="inline-flex items-center gap-1.5 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-[#873F2B] group-hover:text-[#F8C25C] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#7A1F28] group-hover:text-[#F5C451] shrink-0" />
                           <span className="truncate">{area}</span>
                         </span>
                         <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0" />
@@ -1364,9 +1364,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E3DAC8]/60 flex items-center justify-between text-xs font-extrabold text-[#183B2B]">
+              <div className="pt-2 border-t border-[#E4D9C5]/60 flex items-center justify-between text-xs font-extrabold text-[#0B261A]">
                 <span className="text-[#525B55] font-semibold">Mon–Sat: All 3 Meals • Sun: Lunch Only</span>
-                <Link href="/delivery-areas" className="inline-flex items-center gap-1 hover:text-[#873F2B] transition-colors shrink-0">
+                <Link href="/delivery-areas" className="inline-flex items-center gap-1 hover:text-[#7A1F28] transition-colors shrink-0">
                   <span>View Delivery Timings</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
@@ -1379,13 +1379,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* SECTION 8 – OUR STORY & SECTION 9 – CUSTOMER TRUST                */}
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10 text-left">
-          <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B] inline-flex items-center gap-1.5">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28] inline-flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5" />
                 <span>Our Story</span>
               </span>
-              <h2 className="heading-section font-heading text-[#183B2B]">
+              <h2 className="heading-section font-heading text-[#0B261A]">
                 Two Friends. One Kitchen. A Daily Habit of Healthy Eating.
               </h2>
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
@@ -1395,14 +1395,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/about-us"
-                className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
               >
                 <span>Read About Us</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/our-team"
-                className="px-5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-[#183B2B] text-xs font-extrabold"
+                className="px-5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-extrabold"
               >
                 Meet Our Founders
               </Link>
@@ -1413,23 +1413,23 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           {reviews.length > 0 && (
             <div className="space-y-5">
               <div className="space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                   Customer Trust
                 </span>
-                <h2 className="heading-section font-heading text-[#183B2B]">
+                <h2 className="heading-section font-heading text-[#0B261A]">
                   Words from Verified Stuvvy Subscribers
                 </h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {reviews.slice(0, 3).map((r, i) => (
-                  <div key={i} className="bg-white border border-[#E3DAC8] rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+                  <div key={i} className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-3 flex flex-col justify-between">
                     <div className="space-y-2">
-                      <Quote className="w-5 h-5 text-[#C69A45]" />
+                      <Quote className="w-5 h-5 text-[#D49B35]" />
                       <p className="text-xs text-[#252820] leading-relaxed line-clamp-5">
                         “{r.review}”
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-[#EFE8D8] flex items-center justify-between text-xs font-extrabold text-[#183B2B]">
+                    <div className="pt-2 border-t border-[#F2E9D5] flex items-center justify-between text-xs font-extrabold text-[#0B261A]">
                       <span>{r.name}</span>
                       {r.plan && <span className="text-[10px] text-[#777B70] uppercase">{r.plan}</span>}
                     </div>
@@ -1440,13 +1440,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           )}
 
           {/* OUR OFFICIAL ORDERING PARTNER – SWIGGY */}
-          <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
                   Our Partners
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[10px] font-black uppercase">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[10px] font-black uppercase">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>Onboarding Completed</span>
                 </span>
@@ -1460,7 +1460,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <div className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35">
                   <SwiggyLogo />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
+                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
                   Officially Onboarded on Swiggy
                 </h2>
               </div>
@@ -1470,8 +1470,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </p>
             </div>
 
-            <div className="bg-[#FAF6EB] border border-[#C69A45]/45 rounded-2xl p-5 space-y-2.5 lg:max-w-xs shrink-0">
-              <div className="text-[10px] font-black uppercase tracking-wider text-[#873F2B]">
+            <div className="bg-[#FBF7EE] border border-[#D49B35]/45 rounded-2xl p-5 space-y-2.5 lg:max-w-xs shrink-0">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28]">
                 Active Now Direct on Stuvvy
               </div>
               <p className="text-xs text-[#252820] font-semibold leading-relaxed">
@@ -1479,10 +1479,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </p>
               <Link
                 href="/plans"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Order via Stuvvy Plans</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C69A45]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#D49B35]" />
               </Link>
             </div>
           </div>
@@ -1491,9 +1491,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 10 – FINAL CTA                                            */}
         {/* ================================================================= */}
-        <section className="bg-[#EFE8D8] border-t border-[#E3DAC8] py-12 sm:py-16">
+        <section className="bg-[#F2E9D5] border-t border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
-            <h2 className="heading-hero font-heading text-[#183B2B]">
+            <h2 className="heading-hero font-heading text-[#0B261A]">
               Bring Home-Cooked Warmth to Your Daily Table.
             </h2>
             <p className="text-sm text-[#525B55] font-medium">
@@ -1502,14 +1502,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/menu"
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-sm"
               >
                 Explore Daily Menu
               </Link>
               <button
                 type="button"
                 onClick={onOpenCustomerLogin}
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#C69A45] hover:bg-[#b58a38] text-[#183B2B] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#D49B35] hover:bg-[#BA8628] text-[#0B261A] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
               >
                 Get Started
               </button>

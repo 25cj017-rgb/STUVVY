@@ -83,11 +83,11 @@ export const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
         const isExec = pin.kind === 'executive';
         const bg = isExec
           ? pin.isLive
-            ? '#155E34'
+            ? '#0F4F2B'
             : '#525B55'
           : pin.kind === 'customer'
           ? '#EA7317'
-          : '#183B2B';
+          : '#0B261A';
         const ring = isExec && pin.isLive ? 'box-shadow:0 0 0 6px rgba(30,142,62,0.28);' : '';
         const emoji = isExec ? '🛵' : pin.kind === 'customer' ? '📍' : '🏠';
 
@@ -118,7 +118,7 @@ export const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
             [custPin.lat, custPin.lng],
           ],
           {
-            color: '#183B2B',
+            color: '#0B261A',
             weight: 3,
             dashArray: '6, 8',
             opacity: 0.75,
@@ -169,11 +169,11 @@ export const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
       const isExec = pin.kind === 'executive';
       const bg = isExec
         ? pin.isLive
-          ? '#155E34'
+          ? '#0F4F2B'
           : '#525B55'
         : pin.kind === 'customer'
         ? '#EA7317'
-        : '#183B2B';
+        : '#0B261A';
       const ring = isExec && pin.isLive ? 'box-shadow:0 0 0 6px rgba(30,142,62,0.28);' : '';
       const emoji = isExec ? '🛵' : pin.kind === 'customer' ? '📍' : '🏠';
 
@@ -204,7 +204,7 @@ export const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
           [custPin.lat, custPin.lng],
         ],
         {
-          color: '#183B2B',
+          color: '#0B261A',
           weight: 3,
           dashArray: '6, 8',
           opacity: 0.75,
@@ -239,7 +239,7 @@ export const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`w-full ${heightClassName} rounded-2xl overflow-hidden border border-[#E2DDD2] bg-[#FAF8F4] z-0 relative`}
+      className={`w-full ${heightClassName} rounded-2xl overflow-hidden border border-[#E4D9C5] bg-[#FBF7EE] z-0 relative`}
     />
   );
 };

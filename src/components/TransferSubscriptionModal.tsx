@@ -183,11 +183,11 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
 
   return (
     <div className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm flex items-center justify-center pt-[max(8px,env(safe-area-inset-top))] pb-[max(8px,env(safe-area-inset-bottom))] px-2.5 sm:p-4">
-      <div className="bg-white rounded-2xl border border-[#E2DDD2] shadow-2xl w-full max-w-xl overflow-hidden text-left flex flex-col max-h-[calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]">
+      <div className="bg-white rounded-2xl border border-[#E4D9C5] shadow-2xl w-full max-w-xl overflow-hidden text-left flex flex-col max-h-[calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]">
         {/* Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#183B2B] text-white flex items-start justify-between gap-3 shrink-0">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-[#0B261A] text-white flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-[#F8C25C] mb-1">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-[#F5C451] mb-1">
               <ArrowLeftRight className="w-3 h-3" />
               <span>Subscription Transfer</span>
             </div>
@@ -222,16 +222,16 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
           )}
 
           {/* Current Subscriber Card */}
-          <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs space-y-1.5">
+          <div className="p-3.5 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs space-y-1.5">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
               Transferring From
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="font-black text-[#183B2B] text-sm">{formatTitleCase(customer.name)}</span>
+                <span className="font-black text-[#0B261A] text-sm">{formatTitleCase(customer.name)}</span>
                 <span className="ml-2 font-mono text-[11px] text-[#525B55]">+91 {customer.mobile}</span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E2DDD2] text-[#183B2B] font-extrabold text-[11px]">
+              <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E4D9C5] text-[#0B261A] font-extrabold text-[11px]">
                 {customer.planName}
               </span>
             </div>
@@ -260,7 +260,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                   value={toName}
                   onChange={(e) => setToName(e.target.value)}
                   placeholder="Recipient full name"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-bold text-[#181A18] outline-none focus:border-[#183B2B]"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold text-[#181A18] outline-none focus:border-[#0B261A]"
                 />
               </div>
             </div>
@@ -278,7 +278,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                   value={toMobile}
                   onChange={(e) => setToMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   placeholder="10-digit mobile"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-mono font-bold text-[#181A18] outline-none focus:border-[#183B2B]"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-mono font-bold text-[#181A18] outline-none focus:border-[#0B261A]"
                 />
               </div>
             </div>
@@ -291,11 +291,11 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                 Plan Type (Weekly / Monthly / Daily)
               </label>
               <div className="relative">
-                <Sparkles className="w-4 h-4 text-[#C69A45] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Sparkles className="w-4 h-4 text-[#D49B35] absolute left-3 top-1/2 -translate-y-1/2" />
                 <select
                   value={toPlan}
                   onChange={(e) => setToPlan(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-bold text-[#181A18] outline-none focus:border-[#183B2B]"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold text-[#181A18] outline-none focus:border-[#0B261A]"
                 >
                   {PLAN_OPTIONS.map((p) => (
                     <option key={p} value={p}>
@@ -315,7 +315,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                 value={toLocality}
                 onChange={(e) => setToLocality(e.target.value)}
                 placeholder="e.g. Saravanampatti"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-bold text-[#181A18] outline-none focus:border-[#183B2B]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold text-[#181A18] outline-none focus:border-[#0B261A]"
               />
             </div>
           </div>
@@ -323,7 +323,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
           {/* Meals Included Checkboxes */}
           <div>
             <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1.5 flex items-center gap-1.5">
-              <Utensils className="w-3.5 h-3.5 text-[#183B2B]" />
+              <Utensils className="w-3.5 h-3.5 text-[#0B261A]" />
               <span>Meal Details (Select Meals to Deliver)</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -336,11 +336,11 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                     onClick={() => toggleMeal(meal)}
                     className={`py-2 px-3 rounded-xl border text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       selected
-                        ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                        : 'bg-[#FAF8F4] text-[#525B55] border-[#E2DDD2]'
+                        ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                        : 'bg-[#FBF7EE] text-[#525B55] border-[#E4D9C5]'
                     }`}
                   >
-                    <CheckCircle2 className={`w-3.5 h-3.5 ${selected ? 'text-[#C69A45]' : 'text-zinc-300'}`} />
+                    <CheckCircle2 className={`w-3.5 h-3.5 ${selected ? 'text-[#D49B35]' : 'text-zinc-300'}`} />
                     <span>{meal}</span>
                   </button>
                 );
@@ -351,7 +351,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
           {/* Delivery Address */}
           <div>
             <label className="block text-[11px] font-black uppercase tracking-wider text-[#525B55] mb-1 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#183B2B]" />
+              <MapPin className="w-3.5 h-3.5 text-[#0B261A]" />
               <span>Delivery Address *</span>
             </label>
             <textarea
@@ -360,13 +360,13 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
               value={toAddress}
               onChange={(e) => setToAddress(e.target.value)}
               placeholder="Recipient complete delivery address..."
-              className="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#181A18] outline-none focus:border-[#183B2B]"
+              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-semibold text-[#181A18] outline-none focus:border-[#0B261A]"
             />
           </div>
 
           {/* Validity Mode & Schedule Options */}
-          <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-3 text-xs">
-            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#183B2B]">
+          <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-3 text-xs">
+            <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#0B261A]">
               <Calendar className="w-3.5 h-3.5" />
               <span>Validity &amp; Continuity Options</span>
             </div>
@@ -377,8 +377,8 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                 onClick={() => setStartMode('remaining')}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                   startMode === 'remaining'
-                    ? 'bg-[#ECFDF5] border-[#155E34] text-[#183B2B]'
-                    : 'bg-white border-[#E2DDD2] text-[#525B55]'
+                    ? 'bg-[#ECFDF5] border-[#0F4F2B] text-[#0B261A]'
+                    : 'bg-white border-[#E4D9C5] text-[#525B55]'
                 }`}
               >
                 <div className="font-black text-xs">Continue Remaining Days</div>
@@ -395,8 +395,8 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                 }}
                 className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                   startMode === 'fresh'
-                    ? 'bg-[#ECFDF5] border-[#155E34] text-[#183B2B]'
-                    : 'bg-white border-[#E2DDD2] text-[#525B55]'
+                    ? 'bg-[#ECFDF5] border-[#0F4F2B] text-[#0B261A]'
+                    : 'bg-white border-[#E4D9C5] text-[#525B55]'
                 }`}
               >
                 <div className="font-black text-xs">Set Custom Start Date</div>
@@ -415,7 +415,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#181A18]"
+                  className="px-3 py-2 rounded-xl bg-white border border-[#E4D9C5] text-xs font-bold text-[#181A18]"
                 />
               </div>
             )}
@@ -427,7 +427,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                     type="checkbox"
                     checked={preservePauses}
                     onChange={(e) => setPreservePauses(e.target.checked)}
-                    className="w-4 h-4 accent-[#183B2B]"
+                    className="w-4 h-4 accent-[#0B261A]"
                   />
                   <span>Carry over paused dates &amp; extension days</span>
                 </label>
@@ -437,7 +437,7 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
                   type="checkbox"
                   checked={keepAssignedExec}
                   onChange={(e) => setKeepAssignedExec(e.target.checked)}
-                  className="w-4 h-4 accent-[#183B2B]"
+                  className="w-4 h-4 accent-[#0B261A]"
                 />
                 <span>Keep assigned delivery executive ({customer.assignedExecName || 'if assigned'})</span>
               </label>
@@ -454,25 +454,25 @@ export const TransferSubscriptionModal: React.FC<TransferSubscriptionModalProps>
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Transferred remaining meals to friend/colleague"
-              className="w-full px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs font-semibold text-[#181A18] outline-none focus:border-[#183B2B]"
+              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-semibold text-[#181A18] outline-none focus:border-[#0B261A]"
             />
           </div>
 
           {/* Footer Buttons inside Form */}
-          <div className="pt-2 border-t border-[#EFECE4] flex items-center justify-end gap-2">
+          <div className="pt-2 border-t border-[#F2E9D5] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#181A18] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#181A18] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[#C69A45]" />
+              <ArrowLeftRight className="w-3.5 h-3.5 text-[#D49B35]" />
               <span>{submitting ? 'Transferring...' : 'Confirm Transfer'}</span>
             </button>
           </div>

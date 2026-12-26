@@ -303,7 +303,7 @@ export const LoginOverlay: React.FC = () => {
           setDragY(0);
           dragStartY.current = null;
         }}
-        className="w-full sm:w-[420px] sm:max-w-[420px] max-h-[88dvh] sm:max-h-screen sm:h-full bg-white rounded-t-3xl sm:rounded-none shadow-2xl border-t sm:border-l border-[#E2DDD2] flex flex-col overflow-hidden transition-transform duration-200 pb-[env(safe-area-inset-bottom)]"
+        className="w-full sm:w-[420px] sm:max-w-[420px] max-h-[88dvh] sm:max-h-screen sm:h-full bg-white rounded-t-3xl sm:rounded-none shadow-2xl border-t sm:border-l border-[#E4D9C5] flex flex-col overflow-hidden transition-transform duration-200 pb-[env(safe-area-inset-bottom)]"
       >
         {/* Mobile Draggable Handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
@@ -311,15 +311,15 @@ export const LoginOverlay: React.FC = () => {
         </div>
 
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#EFECE4] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-4 border-b border-[#F2E9D5] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/STUVVY-LOGO.jpeg"
               alt="Stuvvy"
-              className="w-9 h-9 rounded-xl object-cover border border-[#C69A45]/50 shrink-0"
+              className="w-9 h-9 rounded-xl object-cover border border-[#D49B35]/50 shrink-0"
             />
             <div className="min-w-0">
-              <div className="text-base font-extrabold text-[#183B2B] leading-tight">
+              <div className="text-base font-extrabold text-[#0B261A] leading-tight">
                 {actionBannerText}
               </div>
               <div className="text-xs text-[#525B55] truncate">
@@ -332,7 +332,7 @@ export const LoginOverlay: React.FC = () => {
             type="button"
             onClick={closeLogin}
             aria-label="Close login overlay"
-            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#1A1F1C] flex items-center justify-center cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] text-[#1A1F1C] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -348,7 +348,7 @@ export const LoginOverlay: React.FC = () => {
           )}
 
           {successMsg && (
-            <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -363,8 +363,8 @@ export const LoginOverlay: React.FC = () => {
                   >
                     Mobile Number
                   </label>
-                  <div className="flex items-stretch rounded-xl border border-[#E2DDD2] focus-within:border-[#183B2B] focus-within:ring-2 focus-within:ring-[#183B2B]/15 bg-[#F7F5F0] overflow-hidden">
-                    <span className="px-3.5 flex items-center font-bold text-sm text-[#183B2B] bg-[#EFECE4] border-r border-[#E2DDD2] select-none">
+                  <div className="flex items-stretch rounded-xl border border-[#E4D9C5] focus-within:border-[#0B261A] focus-within:ring-2 focus-within:ring-[#0B261A]/15 bg-[#FBF7EE] overflow-hidden">
+                    <span className="px-3.5 flex items-center font-bold text-sm text-[#0B261A] bg-[#F2E9D5] border-r border-[#E4D9C5] select-none">
                       +91
                     </span>
                     <input
@@ -404,13 +404,13 @@ export const LoginOverlay: React.FC = () => {
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl border border-[#E2DDD2] focus:border-[#183B2B] focus:ring-2 focus:ring-[#183B2B]/15 bg-[#F7F5F0] text-sm font-semibold text-[#1A1F1C] outline-none"
+                      className="w-full min-h-[46px] pl-10 pr-3.5 rounded-xl border border-[#E4D9C5] focus:border-[#0B261A] focus:ring-2 focus:ring-[#0B261A]/15 bg-[#FBF7EE] text-sm font-semibold text-[#1A1F1C] outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#155E34] shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs text-[#525B55] flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#0F4F2B] shrink-0 mt-0.5" />
                   <span>
                     {otpCapabilities.smsConfigured
                       ? 'SMS OTP enabled: your 6-digit verification code will be sent directly to your mobile.'
@@ -432,19 +432,19 @@ export const LoginOverlay: React.FC = () => {
                       setStep('phone');
                       setErrorMsg('');
                     }}
-                    className="text-[#155E34] font-bold hover:underline cursor-pointer"
+                    className="text-[#0F4F2B] font-bold hover:underline cursor-pointer"
                   >
                     Change number
                   </button>
                 </div>
 
                 {!previewOtp ? (
-                  <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-semibold text-[#155E34] flex items-start gap-2">
+                  <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-semibold text-[#0F4F2B] flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>
                       6-digit verification code sent via{' '}
                       <strong>{deliveryProvider || (deliveryChannel === 'email' ? 'Free Email OTP' : 'SMS')}</strong> to{' '}
-                      <strong className="text-[#183B2B]">{maskedTarget}</strong>.{' '}
+                      <strong className="text-[#0B261A]">{maskedTarget}</strong>.{' '}
                       {deliveryChannel === 'email' ? 'Please check your Inbox or Spam folder.' : 'Check your messages.'}
                     </span>
                   </div>
@@ -458,7 +458,7 @@ export const LoginOverlay: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setOtpDigits(previewOtp.split('').slice(0, 6))}
-                        className="px-2.5 py-1 rounded-lg bg-[#183B2B] hover:bg-[#1F4E39] text-white font-mono text-xs font-bold tracking-wider cursor-pointer transition-colors shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-[#0B261A] hover:bg-[#133B29] text-white font-mono text-xs font-bold tracking-wider cursor-pointer transition-colors shrink-0"
                         title="Tap to fill your 6-digit code automatically"
                       >
                         Fill {previewOtp}
@@ -486,7 +486,7 @@ export const LoginOverlay: React.FC = () => {
                         onChange={(e) => handleOtpDigitChange(i, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(i, e)}
                         aria-label={`OTP digit ${i + 1}`}
-                        className="w-full min-h-[48px] text-center text-lg font-extrabold rounded-xl border border-[#E2DDD2] focus:border-[#183B2B] focus:ring-2 focus:ring-[#183B2B]/20 bg-[#F7F5F0] outline-none"
+                        className="w-full min-h-[48px] text-center text-lg font-extrabold rounded-xl border border-[#E4D9C5] focus:border-[#0B261A] focus:ring-2 focus:ring-[#0B261A]/20 bg-[#FBF7EE] outline-none"
                       />
                     ))}
                   </div>
@@ -500,7 +500,7 @@ export const LoginOverlay: React.FC = () => {
                       type="button"
                       disabled={resendSeconds > 0 || submitting}
                       onClick={() => handleRequestOtp()}
-                      className="font-bold text-[#155E34] disabled:text-[#9CA3AF] inline-flex items-center gap-1 cursor-pointer"
+                      className="font-bold text-[#0F4F2B] disabled:text-[#9CA3AF] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Resend</span>
@@ -509,8 +509,8 @@ export const LoginOverlay: React.FC = () => {
                 </div>
 
                 {isNewUser && (
-                  <div className="space-y-3 pt-2 border-t border-[#EFECE4]">
-                    <div className="text-xs font-bold text-[#183B2B]">
+                  <div className="space-y-3 pt-2 border-t border-[#F2E9D5]">
+                    <div className="text-xs font-bold text-[#0B261A]">
                       New to Stuvvy? Tell us your name:
                     </div>
                     <div>
@@ -525,7 +525,7 @@ export const LoginOverlay: React.FC = () => {
                           onChange={(e) => setFullNameInput(e.target.value)}
                           placeholder="Your full name"
                           required
-                          className="w-full min-h-[48px] pl-10 pr-3.5 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-sm font-semibold outline-none focus:border-[#183B2B]"
+                          className="w-full min-h-[48px] pl-10 pr-3.5 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-sm font-semibold outline-none focus:border-[#0B261A]"
                         />
                       </div>
                     </div>
@@ -540,7 +540,7 @@ export const LoginOverlay: React.FC = () => {
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="name@example.com"
-                          className="w-full min-h-[48px] pl-10 pr-3.5 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-sm font-semibold outline-none focus:border-[#183B2B]"
+                          className="w-full min-h-[48px] pl-10 pr-3.5 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-sm font-semibold outline-none focus:border-[#0B261A]"
                         />
                       </div>
                     </div>
@@ -551,13 +551,13 @@ export const LoginOverlay: React.FC = () => {
         </div>
 
         {/* Sticky Primary CTA Footer above keyboard */}
-        <div className="p-5 bg-white border-t border-[#EFECE4] space-y-3 shrink-0">
+        <div className="p-5 bg-white border-t border-[#F2E9D5] space-y-3 shrink-0">
           {step === 'phone' ? (
             <button
               type="submit"
               form="otp-phone-form"
               disabled={submitting}
-              className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+              className="w-full min-h-[48px] rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span>{submitting ? 'Sending OTP...' : 'Continue with OTP'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -567,7 +567,7 @@ export const LoginOverlay: React.FC = () => {
               type="submit"
               form="otp-verify-form"
               disabled={submitting}
-              className="w-full min-h-[48px] rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+              className="w-full min-h-[48px] rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span>{submitting ? 'Verifying...' : 'Verify & Continue'}</span>
               <CheckCircle2 className="w-4 h-4" />
@@ -580,33 +580,33 @@ export const LoginOverlay: React.FC = () => {
               onClick={() => {
                 setErrorMsg('Google Sign-In requires Google Client ID configuration; please sign in instantly with Mobile OTP above.');
               }}
-              className="w-full min-h-[44px] rounded-xl bg-white hover:bg-[#F7F5F0] text-[#1A1F1C] border border-[#E2DDD2] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-[44px] rounded-xl bg-white hover:bg-[#FBF7EE] text-[#1A1F1C] border border-[#E4D9C5] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <span className="font-extrabold text-[#183B2B]">G</span>
+              <span className="font-extrabold text-[#0B261A]">G</span>
               <span>Continue with Google</span>
             </button>
           )}
 
           <p className="text-[11px] text-center text-[#525B55]">
             By continuing, you agree to our{' '}
-            <Link href="/terms-and-conditions" onClick={closeLogin} className="underline font-semibold text-[#183B2B]">
+            <Link href="/terms-and-conditions" onClick={closeLogin} className="underline font-semibold text-[#0B261A]">
               Terms &amp; Conditions
             </Link>{' '}
             and{' '}
-            <Link href="/privacy-policy" onClick={closeLogin} className="underline font-semibold text-[#183B2B]">
+            <Link href="/privacy-policy" onClick={closeLogin} className="underline font-semibold text-[#0B261A]">
               Privacy Policy
             </Link>
             .
           </p>
 
-          <div className="flex items-center justify-center gap-4 pt-1 border-t border-[#F7F5F0] text-[11px] font-semibold text-[#525B55]">
+          <div className="flex items-center justify-center gap-4 pt-1 border-t border-[#FBF7EE] text-[11px] font-semibold text-[#525B55]">
             <Link
               href="/#admin"
               onClick={() => {
                 closeLogin();
                 setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
               }}
-              className="hover:text-[#183B2B] hover:underline"
+              className="hover:text-[#0B261A] hover:underline"
             >
               Admin Portal
             </Link>
@@ -617,7 +617,7 @@ export const LoginOverlay: React.FC = () => {
                 closeLogin();
                 setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
               }}
-              className="hover:text-[#183B2B] hover:underline"
+              className="hover:text-[#0B261A] hover:underline"
             >
               Delivery Executive
             </Link>

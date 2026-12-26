@@ -25,9 +25,9 @@ export default function AppError({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#183B2B] flex items-center justify-center p-6 text-center">
-      <div className="max-w-md w-full bg-white border border-[#E2DDD2] rounded-3xl p-8 shadow-sm space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#FFF4E6] border border-[#C69A45]/40 text-[#873F2B] mx-auto flex items-center justify-center font-black text-xl">
+    <div className="min-h-screen bg-[#FBF7EE] text-[#0B261A] flex items-center justify-center p-6 text-center">
+      <div className="max-w-md w-full bg-white border border-[#E4D9C5] rounded-3xl p-8 shadow-sm space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#FFF4E6] border border-[#D49B35]/40 text-[#7A1F28] mx-auto flex items-center justify-center font-black text-xl">
           !
         </div>
         <h1 className="text-xl font-extrabold font-heading">Session Refresh Needed</h1>
@@ -38,14 +38,14 @@ export default function AppError({
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold cursor-pointer"
           >
             Reload Workspace
           </button>
           <button
             type="button"
             onClick={() => reset()}
-            className="px-5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E2DDD2] text-[#183B2B] text-xs font-extrabold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-extrabold cursor-pointer"
           >
             Try Again
           </button>

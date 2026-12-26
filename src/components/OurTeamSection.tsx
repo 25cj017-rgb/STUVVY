@@ -43,8 +43,8 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
   return (
     <div className="space-y-8 text-left">
       {/* LUXURY EDITORIAL HEADER */}
-      <section className="bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
-        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/50 text-[#F8C25C] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+      <section className="bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
+        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#D49B35]/50 text-[#F5C451] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
           <Users className="w-3.5 h-3.5" />
           <span>Founding Leadership • Coimbatore</span>
         </div>
@@ -53,7 +53,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
           <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-white tracking-tight">
             Our Founding Team
           </h1>
-          <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed font-medium">
+          <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed font-medium">
             Meet the leadership behind Stuvvy — connecting traditional South Indian home-style kitchen values with reliable daily meal delivery and seamless digital subscription care.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
               onClick={onNavigateAbout}
               className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-extrabold transition-colors cursor-pointer"
             >
-              <Building2 className="w-4 h-4 text-[#F8C25C]" />
+              <Building2 className="w-4 h-4 text-[#F5C451]" />
               <span>Read Our Story (About Us)</span>
             </button>
           ) : (
@@ -73,7 +73,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
               href="/about-us"
               className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-extrabold transition-colors"
             >
-              <Building2 className="w-4 h-4 text-[#F8C25C]" />
+              <Building2 className="w-4 h-4 text-[#F5C451]" />
               <span>Read Our Story (About Us)</span>
             </Link>
           )}
@@ -82,7 +82,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateContact}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
             >
               <Phone className="w-4 h-4" />
               <span>Connect With Our Team</span>
@@ -91,7 +91,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
           ) : (
             <Link
               href="/contact-us"
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold transition-colors shadow-sm"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold transition-colors shadow-sm"
             >
               <Phone className="w-4 h-4" />
               <span>Connect With Our Team</span>
@@ -106,11 +106,11 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
         {members.map((member, index) => (
           <article
             key={member.id}
-            className="bg-white border border-[#E2DDD2] rounded-3xl overflow-hidden shadow-sm flex flex-col h-full"
+            className="bg-white border border-[#E4D9C5] rounded-3xl overflow-hidden shadow-sm flex flex-col h-full"
           >
             {/* PROFILE BAND WITH FRAMED PORTRAIT */}
-            <div className="p-6 sm:p-8 bg-gradient-to-br from-[#F7F3E9] to-white border-b border-[#EFECE4] flex flex-col sm:flex-row sm:items-center gap-5">
-              <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden ring-4 ring-[#C69A45]/30 border border-[#C69A45]/60 bg-white shadow-md shrink-0">
+            <div className="p-6 sm:p-8 bg-gradient-to-br from-[#F2E9D5] to-white border-b border-[#F2E9D5] flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden ring-4 ring-[#D49B35]/30 border border-[#D49B35]/60 bg-white shadow-md shrink-0">
                 <img
                   src={member.photoUrl}
                   alt={`${member.name} — ${member.designation}`}
@@ -122,11 +122,11 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
               </div>
 
               <div className="space-y-2.5 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#183B2B] text-[#F8C25C] px-3 py-1 rounded-full">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#0B261A] text-[#F5C451] px-3 py-1 rounded-full">
                   <Sparkles className="w-3 h-3" />
                   <span>{member.designation}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#183B2B] tracking-tight break-words">
+                <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#0B261A] tracking-tight break-words">
                   {member.name}
                 </h2>
                 <div className="text-xs font-semibold text-[#525B55]">
@@ -147,17 +147,17 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
                 </div>
 
                 {member.highlights && member.highlights.length > 0 && (
-                  <div className="space-y-3 pt-2 border-t border-[#EFECE4]">
-                    <h3 className="text-[11px] font-black uppercase tracking-wider text-[#873F2B]">
+                  <div className="space-y-3 pt-2 border-t border-[#F2E9D5]">
+                    <h3 className="text-[11px] font-black uppercase tracking-wider text-[#7A1F28]">
                       {member.highlightsTitle}
                     </h3>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {member.highlights.map((item) => (
                         <li
                           key={item}
-                          className="p-3 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] flex items-start gap-2"
+                          className="p-3 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] flex items-start gap-2"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-[#155E34] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#0F4F2B] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -168,12 +168,12 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
 
               {member.quote && (
                 <div className="pt-4">
-                  <div className="bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-2xl p-5 space-y-2">
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#F8C25C]">
+                  <div className="bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-2xl p-5 space-y-2">
+                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#F5C451]">
                       <Quote className="w-3.5 h-3.5" />
                       <span>{member.quoteTitle || 'Message'}</span>
                     </div>
-                    <p className="text-xs sm:text-sm italic text-[#EFE8D8] leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm italic text-[#F2E9D5] leading-relaxed font-medium">
                       “{member.quote}”
                     </p>
                   </div>
@@ -185,9 +185,9 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
       </section>
 
       {/* BOTTOM DISCOVERY STRIP */}
-      <section className="bg-[#EFE8D8] border border-[#C69A45]/40 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#F2E9D5] border border-[#D49B35]/40 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-lg sm:text-xl font-extrabold font-heading text-[#183B2B]">
+          <div className="text-lg sm:text-xl font-extrabold font-heading text-[#0B261A]">
             Ready to experience Stuvvy&apos;s home-style meals?
           </div>
           <p className="text-xs sm:text-sm text-[#525B55]">
@@ -197,14 +197,14 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
             href="/menu"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
           >
-            <Utensils className="w-4 h-4 text-[#C69A45]" />
+            <Utensils className="w-4 h-4 text-[#D49B35]" />
             <span>Explore Menu</span>
           </Link>
           <Link
             href="/plans"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-[#F7F3E9] border border-[#E2DDD2] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
           >
             <span>View Meal Plans</span>
             <ArrowRight className="w-3.5 h-3.5" />

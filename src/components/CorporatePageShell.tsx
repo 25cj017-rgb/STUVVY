@@ -25,7 +25,7 @@ interface CorporatePageShellProps {
 
 export const CorporatePageShell: React.FC<CorporatePageShellProps> = ({ activePath, children }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1F1C] pb-16 md:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#FBF7EE] text-[#1A1F1C] pb-16 md:pb-0">
       <SiteHeader activePath={activePath} />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">

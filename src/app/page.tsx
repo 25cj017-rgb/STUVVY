@@ -16,7 +16,7 @@ import { CartDrawer } from '../components/CartDrawer';
 import type { AuthenticatedExecutive } from '../components/ExecutiveDashboard';
 
 const PortalLoadingFallback = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-[#FAF8F4] text-[#183B2B] text-xs font-extrabold">
+  <div className="min-h-[60vh] flex items-center justify-center bg-[#FBF7EE] text-[#0B261A] text-xs font-extrabold">
     Loading Stuvvy Workspace…
   </div>
 );
@@ -583,7 +583,7 @@ export default function Home() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
+    <div className="min-h-screen bg-[#FBF7EE] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
 
       {/* NAVBAR PRESENT IN EXECUTIVE VIEW */}
       {activeTab === 'executive' && (
@@ -626,7 +626,7 @@ export default function Home() {
         {/* VIEW 1: LANDING PAGE WITH MOBILE-FIRST HERO + LOGIN CARD  */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div className="w-full min-h-screen bg-[#F7F3E9] relative flex flex-col select-none">
+          <div className="w-full min-h-screen bg-[#F2E9D5] relative flex flex-col select-none">
             <LandingHomepage
               onSelectPlan={(plan) => {
                 handleSelectPlan(plan);
@@ -663,7 +663,7 @@ export default function Home() {
 
                   <div className="flex items-center justify-between">
                     <div className="text-left">
-                      <h2 className="text-2xl font-extrabold text-[#183B2B] tracking-tight">
+                      <h2 className="text-2xl font-extrabold text-[#0B261A] tracking-tight">
                         Stuvvy Operations
                       </h2>
                       <p className="text-[11px] text-zinc-500 font-medium mt-0.5">
@@ -778,7 +778,7 @@ export default function Home() {
                         setStaffModalMode(null);
                         auth.openLogin({ type: 'none' });
                       }}
-                      className="text-[#183B2B] underline font-black hover:opacity-80 flex items-center gap-1.5 cursor-pointer"
+                      className="text-[#0B261A] underline font-black hover:opacity-80 flex items-center gap-1.5 cursor-pointer"
                     >
                       <LogIn className="w-3.5 h-3.5" />
                       <span>Are you a customer? Sign in with OTP</span>
@@ -857,7 +857,7 @@ export default function Home() {
                 ) : (
                   <div className="flex items-center gap-2">
                     {(auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay) && (
-                      <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[11px] font-bold whitespace-nowrap">
+                      <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
                         Active till {auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay}
                       </span>
                     )}
@@ -932,7 +932,7 @@ export default function Home() {
                 {isGuestUser && (
                   <div className="bg-[#134E26] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-[#F8C25C]" />
+                      <Eye className="w-4 h-4 text-[#F5C451]" />
                       <span>Viewing as <strong>Guest Explorer</strong> • Preview available for Today &amp; Next 3 Days</span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -1077,8 +1077,8 @@ export default function Home() {
                     onClick={() => setActiveTab('about-us')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'about-us'
-                        ? 'bg-[#183B2B] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                        ? 'bg-[#0B261A] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5 shrink-0" />
@@ -1089,8 +1089,8 @@ export default function Home() {
                     onClick={() => setActiveTab('our-team')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'our-team'
-                        ? 'bg-[#183B2B] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                        ? 'bg-[#0B261A] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                     }`}
                   >
                     <Users className="w-3.5 h-3.5 shrink-0" />
@@ -1101,8 +1101,8 @@ export default function Home() {
                     onClick={() => setActiveTab('contact-us')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'contact-us'
-                        ? 'bg-[#183B2B] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                        ? 'bg-[#0B261A] text-white shadow-sm'
+                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                     }`}
                   >
                     <Phone className="w-3.5 h-3.5 shrink-0" />
@@ -1135,7 +1135,7 @@ export default function Home() {
 
         {/* 6. ADMIN DELIVERY LOGS & DISPATCH PORTAL */}
         {activeTab === 'admin' && (
-          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto">
+          <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto">
             <AdminDeliveryPortal
               onBackToApp={() => setActiveTab('dashboard')}
               onSwitchToCustomerLogin={() => {
@@ -1148,7 +1148,7 @@ export default function Home() {
 
         {/* 7. DELIVERY EXECUTIVE DASHBOARD (ISOLATED BY PERMANENT ACCESS CODE) */}
         {activeTab === 'executive' && (
-          <div className="w-full flex-1 bg-[#FAF8F4] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
+          <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
             <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
               {authenticatedExecutive ? (
                 <ExecutiveDashboard

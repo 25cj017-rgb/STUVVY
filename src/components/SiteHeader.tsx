@@ -75,12 +75,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   );
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2DDD2] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <header className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E4D9C5] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="bg-si-kanjeevaram-border w-full opacity-90" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0">
-          <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#C69A45]/60 bg-white shrink-0">
+          <div className="w-9 h-9 rounded-xl overflow-hidden border border-[#D49B35]/60 bg-white shrink-0">
             <img
               src="/STUVVY-LOGO.jpeg"
               alt="Stuvvy Logo"
@@ -88,7 +88,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             />
           </div>
           <div className="text-left min-w-0">
-            <div className="text-lg font-extrabold tracking-tight text-[#183B2B] leading-none">
+            <div className="text-lg font-extrabold tracking-tight text-[#0B261A] leading-none">
               STUVVY
             </div>
             <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden 2xl:block truncate">
@@ -107,8 +107,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 href={item.href}
                 className={`px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#183B2B] text-white font-bold shadow-2xs'
-                    : 'text-[#1A1F1C] hover:bg-[#F7F5F0] hover:text-[#183B2B]'
+                    ? 'bg-[#0B261A] text-white font-bold shadow-2xs'
+                    : 'text-[#1A1F1C] hover:bg-[#FBF7EE] hover:text-[#0B261A]'
                 }`}
               >
                 {item.label}
@@ -126,9 +126,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
               onClick={() => setPortalsOpen((o) => !o)}
               aria-expanded={portalsOpen}
               aria-haspopup="menu"
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[13px] font-semibold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[13px] font-semibold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <ShieldCheck className="w-4 h-4 text-[#C69A45]" />
+              <ShieldCheck className="w-4 h-4 text-[#D49B35]" />
               <span>Portals</span>
               <ChevronDown className="w-3.5 h-3.5 text-[#525B55]" />
             </button>
@@ -136,9 +136,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             {portalsOpen && (
               <div
                 role="menu"
-                className="absolute right-0 mt-2 w-60 bg-white border border-[#E2DDD2] rounded-2xl shadow-xl py-2 z-50 text-left"
+                className="absolute right-0 mt-2 w-60 bg-white border border-[#E4D9C5] rounded-2xl shadow-xl py-2 z-50 text-left"
               >
-                <div className="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#525B55] border-b border-[#EFECE4]">
+                <div className="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#525B55] border-b border-[#F2E9D5]">
                   Quick Access Portals
                 </div>
                 {user?.isVerified ? (
@@ -149,9 +149,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                       setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                     }}
                     role="menuitem"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#0B261A] hover:bg-[#FBF7EE]"
                   >
-                    <User className="w-4 h-4 text-[#155E34]" />
+                    <User className="w-4 h-4 text-[#0F4F2B]" />
                     <span>Customer Dashboard</span>
                   </Link>
                 ) : (
@@ -162,9 +162,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                       openLogin({ type: 'account' });
                     }}
                     role="menuitem"
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0] cursor-pointer text-left"
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#0B261A] hover:bg-[#FBF7EE] cursor-pointer text-left"
                   >
-                    <User className="w-4 h-4 text-[#155E34]" />
+                    <User className="w-4 h-4 text-[#0F4F2B]" />
                     <span>Customer Account Login</span>
                   </button>
                 )}
@@ -176,9 +176,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                     setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                   }}
                   role="menuitem"
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#0B261A] hover:bg-[#FBF7EE]"
                 >
-                  <Truck className="w-4 h-4 text-[#C69A45]" />
+                  <Truck className="w-4 h-4 text-[#D49B35]" />
                   <span>Delivery Executive Portal</span>
                 </Link>
 
@@ -186,18 +186,18 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   href="/admin"
                   onClick={() => setPortalsOpen(false)}
                   role="menuitem"
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#183B2B] hover:bg-[#F7F5F0]"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#0B261A] hover:bg-[#FBF7EE]"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#183B2B]" />
+                  <ShieldCheck className="w-4 h-4 text-[#0B261A]" />
                   <span>Admin Operations &amp; POS</span>
                 </Link>
 
-                <div className="border-t border-[#EFECE4] mt-1 pt-1">
+                <div className="border-t border-[#F2E9D5] mt-1 pt-1">
                   <Link
                     href="/app"
                     onClick={() => setPortalsOpen(false)}
                     role="menuitem"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#155E34] hover:bg-[#ECFDF5]"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-semibold text-[#0F4F2B] hover:bg-[#ECFDF5]"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>Get Mobile App</span>
@@ -209,7 +209,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
           {user?.isVerified ? (
             <div className="flex items-center gap-1.5 sm:gap-2" ref={dropdownRef}>
               {isSubscriberActive && user.activeTillDisplay && (
-                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[11px] font-bold whitespace-nowrap">
+                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
                   <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Active till {user.activeTillDisplay}</span>
                 </span>
@@ -227,9 +227,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   onClick={() => setDropdownOpen((o) => !o)}
                   aria-expanded={dropdownOpen}
                   aria-haspopup="menu"
-                  className="min-h-[40px] sm:min-h-[42px] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#183B2B] cursor-pointer shrink-0"
+                  className="min-h-[40px] sm:min-h-[42px] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#0B261A] cursor-pointer shrink-0"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#183B2B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
                     {initial}
                   </span>
                   <span className="max-w-[90px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
@@ -239,14 +239,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 {dropdownOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 bg-white border border-[#E2DDD2] rounded-2xl shadow-xl py-2 z-50 text-left"
+                    className="absolute right-0 mt-2 w-60 bg-white border border-[#E4D9C5] rounded-2xl shadow-xl py-2 z-50 text-left"
                   >
-                    <div className="px-4 py-2 border-b border-[#EFECE4]">
-                      <div className="text-xs font-extrabold text-[#183B2B] truncate">
+                    <div className="px-4 py-2 border-b border-[#F2E9D5]">
+                      <div className="text-xs font-extrabold text-[#0B261A] truncate">
                         {formatTitleCase(user.fullName)}
                       </div>
                       {user.activeTillDisplay && (
-                        <div className="text-[11px] font-semibold text-[#155E34] mt-0.5">
+                        <div className="text-[11px] font-semibold text-[#0F4F2B] mt-0.5">
                           Active till {user.activeTillDisplay}
                         </div>
                       )}
@@ -259,9 +259,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                         setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                       }}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
-                      <User className="w-4 h-4 text-[#183B2B]" />
+                      <User className="w-4 h-4 text-[#0B261A]" />
                       <span>My Subscription</span>
                     </Link>
 
@@ -269,9 +269,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                       href="/menu"
                       onClick={() => setDropdownOpen(false)}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
-                      <Package className="w-4 h-4 text-[#183B2B]" />
+                      <Package className="w-4 h-4 text-[#0B261A]" />
                       <span>Full Menu</span>
                     </Link>
 
@@ -282,9 +282,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                         setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                       }}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
-                      <CreditCard className="w-4 h-4 text-[#C69A45]" />
+                      <CreditCard className="w-4 h-4 text-[#D49B35]" />
                       <span>Digital Stuvvy Card</span>
                     </Link>
 
@@ -295,9 +295,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                         setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                       }}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
-                      <Truck className="w-4 h-4 text-[#155E34]" />
+                      <Truck className="w-4 h-4 text-[#0F4F2B]" />
                       <span>Track My Delivery</span>
                     </Link>
 
@@ -308,7 +308,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                         setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                       }}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
                       <PauseCircle className="w-4 h-4 text-[#C62828]" />
                       <span>Meal Pauses</span>
@@ -318,13 +318,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                       href="/help-and-support"
                       onClick={() => setDropdownOpen(false)}
                       role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#F7F5F0]"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#1A1F1C] hover:bg-[#FBF7EE]"
                     >
-                      <Headphones className="w-4 h-4 text-[#183B2B]" />
+                      <Headphones className="w-4 h-4 text-[#0B261A]" />
                       <span>Support</span>
                     </Link>
 
-                    <div className="border-t border-[#EFECE4] mt-1 pt-1">
+                    <div className="border-t border-[#F2E9D5] mt-1 pt-1">
                       <button
                         type="button"
                         role="menuitem"
@@ -347,7 +347,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             <button
               type="button"
               onClick={() => openLogin({ type: 'none' })}
-              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
             >
               <LogIn className="w-4 h-4" />
               <span>Login</span>
@@ -359,7 +359,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle site navigation"
-            className="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] flex items-center justify-center cursor-pointer shrink-0"
+            className="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -368,7 +368,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
       {/* Mobile Dropdown Links */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E2DDD2] bg-white px-4 py-3 space-y-1.5 max-h-[calc(100dvh-60px-env(safe-area-inset-top))] overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom))]">
+        <div className="lg:hidden border-t border-[#E4D9C5] bg-white px-4 py-3 space-y-1.5 max-h-[calc(100dvh-60px-env(safe-area-inset-top))] overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom))]">
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (
@@ -378,8 +378,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3.5 py-3 rounded-xl text-sm font-bold ${
                   active
-                    ? 'bg-[#183B2B] text-white'
-                    : 'text-[#1A1F1C] bg-[#F7F5F0]'
+                    ? 'bg-[#0B261A] text-white'
+                    : 'text-[#1A1F1C] bg-[#FBF7EE]'
                 }`}
               >
                 {item.label}
@@ -387,18 +387,18 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             );
           })}
 
-          <div className="pt-2 mt-2 border-t border-[#E2DDD2] grid grid-cols-2 gap-2">
+          <div className="pt-2 mt-2 border-t border-[#E4D9C5] grid grid-cols-2 gap-2">
             <Link
               href="/our-team"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-xl bg-[#F7F5F0] text-xs font-bold text-[#183B2B] text-center"
+              className="px-3 py-2.5 rounded-xl bg-[#FBF7EE] text-xs font-bold text-[#0B261A] text-center"
             >
               Our Team
             </Link>
             <Link
               href="/app"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-bold text-[#155E34] text-center inline-flex items-center justify-center gap-1"
+              className="px-3 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] text-xs font-bold text-[#0F4F2B] text-center inline-flex items-center justify-center gap-1"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Get Mobile App</span>
@@ -412,14 +412,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 setMobileMenuOpen(false);
                 setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
               }}
-              className="flex-1 py-3 px-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-center text-[#183B2B]"
+              className="flex-1 py-3 px-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-center text-[#0B261A]"
             >
               Executive Portal
             </Link>
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 py-3 px-3 rounded-xl bg-[#183B2B] text-center text-white"
+              className="flex-1 py-3 px-3 rounded-xl bg-[#0B261A] text-center text-white"
             >
               Admin Portal
             </Link>

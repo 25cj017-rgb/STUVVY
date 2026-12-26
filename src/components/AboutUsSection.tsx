@@ -30,10 +30,10 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
   return (
     <div className="space-y-8 text-left">
       {/* 1. LUXURY DEEP-FOREST HERO WITH AUTHENTIC FOOD BENTO */}
-      <section className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-lg border border-[#C69A45]/40 relative overflow-hidden">
+      <section className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-lg border border-[#D49B35]/40 relative overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/50 text-[#F8C25C] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-[#D49B35]/50 text-[#F5C451] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
               <Calendar className="w-3.5 h-3.5" />
               <span>Est. {STUVVY_CORPORATE.foundedDate} • {STUVVY_CORPORATE.headquarters}</span>
             </div>
@@ -42,12 +42,12 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <h1 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-white leading-tight">
                 About {STUVVY_CORPORATE.brandName}
               </h1>
-              <p className="text-lg sm:text-xl font-bold text-[#F8C25C] italic font-heading">
+              <p className="text-lg sm:text-xl font-bold text-[#F5C451] italic font-heading">
                 “Sit back and relax, let Stuvvy serve you.”
               </p>
             </div>
 
-            <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed max-w-2xl">
               Stuvvy — registered Cloud Kitchen name <strong className="text-white">{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.websiteUrl}) — is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
             </p>
 
@@ -56,7 +56,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateTeam}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs sm:text-sm font-extrabold transition-all cursor-pointer shadow-sm"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs sm:text-sm font-extrabold transition-all cursor-pointer shadow-sm"
                 >
                   <Users className="w-4 h-4" />
                   <span>Meet Our Founding Team</span>
@@ -65,7 +65,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               ) : (
                 <Link
                   href="/our-team"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs sm:text-sm font-extrabold transition-all shadow-sm"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs sm:text-sm font-extrabold transition-all shadow-sm"
                 >
                   <Users className="w-4 h-4" />
                   <span>Meet Our Founding Team</span>
@@ -77,7 +77,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 href="/menu"
                 className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-bold transition-all"
               >
-                <Utensils className="w-4 h-4 text-[#F8C25C]" />
+                <Utensils className="w-4 h-4 text-[#F5C451]" />
                 <span>Explore Daily Menu</span>
               </Link>
 
@@ -87,7 +87,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                   onClick={onNavigateContact}
                   className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all cursor-pointer"
                 >
-                  <Phone className="w-4 h-4 text-[#F8C25C]" />
+                  <Phone className="w-4 h-4 text-[#F5C451]" />
                   <span>Contact Us</span>
                 </button>
               ) : (
@@ -95,7 +95,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                   href="/contact-us"
                   className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all"
                 >
-                  <Phone className="w-4 h-4 text-[#F8C25C]" />
+                  <Phone className="w-4 h-4 text-[#F5C451]" />
                   <span>Contact Us</span>
                 </Link>
               )}
@@ -104,7 +104,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           {/* RIGHT PHOTO COLLAGE */}
           <div className="lg:col-span-5 grid grid-cols-12 gap-3">
-            <div className="col-span-7 rounded-2xl overflow-hidden border border-[#C69A45]/40 shadow-lg aspect-[4/4.4] bg-[#214F3A]">
+            <div className="col-span-7 rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-lg aspect-[4/4.4] bg-[#133B29]">
               <img
                 src="/dishes/south_thali.jpg"
                 alt="Traditional South Indian home-style meal thali"
@@ -112,14 +112,14 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               />
             </div>
             <div className="col-span-5 grid grid-rows-2 gap-3">
-              <div className="rounded-2xl overflow-hidden border border-[#C69A45]/40 shadow-md bg-[#214F3A]">
+              <div className="rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-md bg-[#133B29]">
                 <img
                   src="/dishes/steamed_idli.jpg"
                   alt="Freshly steamed South Indian idlis"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="rounded-2xl overflow-hidden border border-[#C69A45]/40 shadow-md bg-[#214F3A]">
+              <div className="rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-md bg-[#133B29]">
                 <img
                   src="/dishes/ven_pongal.jpg"
                   alt="Warm homestyle pongal"
@@ -143,16 +143,16 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           return (
             <div
               key={stat.label}
-              className="bg-white border border-[#E2DDD2] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-2"
+              className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#525B55]">
                   {stat.label}
                 </span>
-                <Icon className="w-4 h-4 text-[#C69A45] shrink-0" />
+                <Icon className="w-4 h-4 text-[#D49B35] shrink-0" />
               </div>
               <div>
-                <div className="text-base sm:text-lg font-extrabold text-[#183B2B] leading-snug">
+                <div className="text-base sm:text-lg font-extrabold text-[#0B261A] leading-snug">
                   {stat.value}
                 </div>
                 <div className="text-[11px] font-medium text-[#525B55] mt-0.5 truncate">
@@ -166,17 +166,17 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
       {/* 3. OUR BEGINNING & OUR FOOD CULTURE */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
+        <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
           <div className="space-y-4">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#EFECE4]">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#873F2B] border border-[#FADCB9] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#F2E9D5]">
+              <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#7A1F28] border border-[#FADCB9] flex items-center justify-center shrink-0">
                 <Heart className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block">
                   How It Started
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
+                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
                   Our Beginning
                 </h2>
               </div>
@@ -195,23 +195,23 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#C69A45]/40 text-xs font-extrabold text-[#183B2B] flex items-center justify-between gap-2">
+          <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#D49B35]/40 text-xs font-extrabold text-[#0B261A] flex items-center justify-between gap-2">
             <span>Officially launched on {STUVVY_CORPORATE.foundedDate} in Coimbatore.</span>
-            <Sparkles className="w-4 h-4 text-[#C69A45] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#D49B35] shrink-0" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
+        <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
           <div className="space-y-4">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#EFECE4]">
-              <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#F2E9D5]">
+              <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] flex items-center justify-center shrink-0">
                 <Utensils className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#155E34] block">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#0F4F2B] block">
                   Authentic Home Kitchens
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
+                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
                   Our Food Culture
                 </h2>
               </div>
@@ -229,22 +229,22 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <Link
             href="/menu"
-            className="p-4 rounded-2xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
+            className="p-4 rounded-2xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
           >
             <span>Explore This Week&apos;s Fresh Kitchen Menu</span>
-            <ArrowRight className="w-4 h-4 text-[#C69A45]" />
+            <ArrowRight className="w-4 h-4 text-[#D49B35]" />
           </Link>
         </div>
       </section>
 
       {/* 4. OUR PHILOSOPHY */}
-      <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#EFECE4] pb-4">
+      <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#F2E9D5] pb-4">
           <div className="space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#873F2B] block">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#7A1F28] block">
               Healthy Everyday Eating
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#183B2B]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#0B261A]">
               Our Philosophy
             </h2>
             <p className="text-sm text-[#525B55] font-medium max-w-2xl">
@@ -253,7 +253,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           </div>
           <Link
             href="/plans"
-            className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#e5dcc6] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
           >
             <span>View Subscription Plans</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -273,32 +273,32 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           ].map((item, idx) => (
             <div
               key={item}
-              className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] space-y-2"
+              className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-black text-[#C69A45] bg-[#183B2B] px-2 py-0.5 rounded-md">
+                <span className="text-[10px] font-mono font-black text-[#D49B35] bg-[#0B261A] px-2 py-0.5 rounded-md">
                   0{idx + 1}
                 </span>
-                <CheckCircle2 className="w-4 h-4 text-[#155E34]" />
+                <CheckCircle2 className="w-4 h-4 text-[#0F4F2B]" />
               </div>
-              <div className="text-xs font-extrabold text-[#183B2B] leading-snug">{item}</div>
+              <div className="text-xs font-extrabold text-[#0B261A] leading-snug">{item}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* 5. OUR PRESENCE */}
-      <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
+      <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] flex items-center justify-center shrink-0">
               <MapPin className="w-5 h-5" />
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-[#525B55] block">
                 Current Operations
               </span>
-              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+              <h2 className="text-xl font-extrabold font-heading text-[#0B261A]">
                 Our Presence in Coimbatore
               </h2>
             </div>
@@ -306,7 +306,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <Link
             href="/delivery-areas"
-            className="text-xs font-extrabold text-[#155E34] hover:underline inline-flex items-center gap-1 shrink-0"
+            className="text-xs font-extrabold text-[#0F4F2B] hover:underline inline-flex items-center gap-1 shrink-0"
           >
             <span>View Full Zone Schedule &amp; Timings</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -322,7 +322,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             <Link
               key={area}
               href="/delivery-areas"
-              className="px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#183B2B] hover:text-white border border-[#E2DDD2] text-xs font-extrabold text-[#183B2B] flex items-center justify-between gap-2 transition-colors group"
+              className="px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#0B261A] hover:text-white border border-[#E4D9C5] text-xs font-extrabold text-[#0B261A] flex items-center justify-between gap-2 transition-colors group"
             >
               <span className="truncate">{area}</span>
               <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
@@ -332,14 +332,14 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       </section>
 
       {/* 6. DEDICATED FOOD SAFETY REGISTRATION */}
-      <section className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#C69A45]/40">
+      <section className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#D49B35]/40">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-[#C69A45]/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-6 h-6 text-[#F8C25C]" />
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-[#D49B35]/40 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-[#F5C451]" />
             </div>
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#F8C25C] block">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#F5C451] block">
                 Official Food Safety Compliance
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold font-heading">
@@ -352,15 +352,15 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-3 shrink-0">
-            <div className="bg-white/10 border border-[#C69A45]/40 rounded-2xl px-4 py-3">
+            <div className="bg-white/10 border border-[#D49B35]/40 rounded-2xl px-4 py-3">
               <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
                 Registered Cloud Kitchen Name
               </div>
-              <div className="text-base sm:text-lg font-mono font-black text-[#F8C25C] tracking-wider mt-0.5">
+              <div className="text-base sm:text-lg font-mono font-black text-[#F5C451] tracking-wider mt-0.5">
                 {STUVVY_CORPORATE.cloudKitchenName}
               </div>
             </div>
-            <div className="bg-white/10 border border-[#C69A45]/40 rounded-2xl px-4 py-3">
+            <div className="bg-white/10 border border-[#D49B35]/40 rounded-2xl px-4 py-3">
               <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
                 FSSAI Registration Number
               </div>
@@ -372,7 +372,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <span className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
                 Registration Year
               </span>
-              <span className="text-sm font-black text-[#F8C25C]">
+              <span className="text-sm font-black text-[#F5C451]">
                 {STUVVY_CORPORATE.fssai.registrationYear}
               </span>
             </div>

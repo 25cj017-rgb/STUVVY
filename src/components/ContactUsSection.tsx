@@ -133,8 +133,8 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
   return (
     <div className="space-y-8 text-left">
       {/* 1. LUXURY FOREST GREEN & GOLD HERO */}
-      <section className="bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
-        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#C69A45]/50 text-[#F8C25C] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+      <section className="bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
+        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#D49B35]/50 text-[#F5C451] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
           <Phone className="w-3.5 h-3.5" />
           <span>Coimbatore Support &amp; Kitchen Desk</span>
         </div>
@@ -143,7 +143,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
           <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-white tracking-tight">
             Contact Stuvvy
           </h1>
-          <p className="text-sm sm:text-base text-[#EFE8D8]/90 leading-relaxed font-medium">
+          <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed font-medium">
             Reach our kitchen or management desk directly for meal subscriptions, menu questions, meal pause help, delivery coordination, and partnership enquiries.
           </p>
         </div>
@@ -151,7 +151,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <a
             href={kitchen.phoneHref}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-2 shadow-sm transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-2 shadow-sm transition-colors"
           >
             <Phone className="w-4 h-4" />
             <span>Call Kitchen ({kitchen.phoneDisplay})</span>
@@ -160,7 +160,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             href={kitchen.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#155E34] hover:bg-[#1E8E3E] text-white border border-[#BBF7D0]/30 text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0F4F2B] hover:bg-[#1E8E3E] text-white border border-[#BBF7D0]/30 text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
           >
             <MessageSquare className="w-4 h-4" />
             <span>WhatsApp Orders Desk</span>
@@ -203,16 +203,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       {/* 2. EQUAL-HEIGHT DEPARTMENT CARDS */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* A. CORPORATE / MANAGEMENT TEAM */}
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
-          <div className="p-6 bg-gradient-to-r from-[#FFF8EB] to-white border-b border-[#EFECE4] flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#183B2B] text-[#F8C25C] flex items-center justify-center shrink-0 shadow-2xs">
+        <div className="bg-white border border-[#E4D9C5] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
+          <div className="p-6 bg-gradient-to-r from-[#FFF8EB] to-white border-b border-[#F2E9D5] flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#0B261A] text-[#F5C451] flex items-center justify-center shrink-0 shadow-2xs">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block">
                 Corporate Growth Enquiries
               </span>
-              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+              <h2 className="text-xl font-extrabold font-heading text-[#0B261A]">
                 Corporate Enquiries
               </h2>
             </div>
@@ -220,30 +220,30 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
 
           <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
                     Phone
                   </span>
-                  <a href={corp.phoneHref} className="text-sm font-black text-[#183B2B] hover:underline">
+                  <a href={corp.phoneHref} className="text-sm font-black text-[#0B261A] hover:underline">
                     {corp.phoneDisplay}
                   </a>
                 </div>
                 <a
                   href={corp.phoneHref}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call</span>
                 </a>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
                     Official Email
                   </span>
-                  <a href={corp.emailHref} className="text-sm font-black text-[#183B2B] break-all hover:underline">
+                  <a href={corp.emailHref} className="text-sm font-black text-[#0B261A] break-all hover:underline">
                     {corp.email}
                   </a>
                 </div>
@@ -257,7 +257,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-[#EFECE4]">
+            <div className="space-y-2.5 pt-2 border-t border-[#F2E9D5]">
               <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                 Best Contacted For
               </div>
@@ -270,9 +270,9 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 ].map((topic) => (
                   <li
                     key={topic}
-                    className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EFECE4] flex items-start gap-2"
+                    className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#F2E9D5] flex items-start gap-2"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#C69A45] shrink-0 mt-1.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#D49B35] shrink-0 mt-1.5" />
                     <span>{topic}</span>
                   </li>
                 ))}
@@ -282,16 +282,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         </div>
 
         {/* B. KITCHEN & ORDERS TEAM */}
-        <div className="bg-white border border-[#E2DDD2] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
-          <div className="p-6 bg-gradient-to-r from-[#ECFDF5] to-white border-b border-[#EFECE4] flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#155E34] text-white flex items-center justify-center shrink-0 shadow-2xs">
+        <div className="bg-white border border-[#E4D9C5] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
+          <div className="p-6 bg-gradient-to-r from-[#ECFDF5] to-white border-b border-[#F2E9D5] flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#0F4F2B] text-white flex items-center justify-center shrink-0 shadow-2xs">
               <Utensils className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#155E34] block">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#0F4F2B] block">
                 Order Support Concierge
               </span>
-              <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+              <h2 className="text-xl font-extrabold font-heading text-[#0B261A]">
                 Kitchen Support Team
               </h2>
             </div>
@@ -299,19 +299,19 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
 
           <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
                     Hotline
                   </span>
-                  <a href={kitchen.phoneHref} className="text-sm font-black text-[#183B2B] hover:underline">
+                  <a href={kitchen.phoneHref} className="text-sm font-black text-[#0B261A] hover:underline">
                     {kitchen.phoneDisplay}
                   </a>
                 </div>
                 <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                   <a
                     href={kitchen.phoneHref}
-                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Call</span>
@@ -328,12 +328,12 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#525B55] block">
                     Orders Email
                   </span>
-                  <a href={kitchen.emailHref} className="text-sm font-black text-[#183B2B] break-all hover:underline">
+                  <a href={kitchen.emailHref} className="text-sm font-black text-[#0B261A] break-all hover:underline">
                     {kitchen.email}
                   </a>
                 </div>
@@ -347,7 +347,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-[#EFECE4]">
+            <div className="space-y-2.5 pt-2 border-t border-[#F2E9D5]">
               <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                 Best Contacted For
               </div>
@@ -355,9 +355,9 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 {kitchen.topics.slice(0, 6).map((topic) => (
                   <li
                     key={topic}
-                    className="p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EFECE4] flex items-start gap-2"
+                    className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#F2E9D5] flex items-start gap-2"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#155E34] shrink-0 mt-1.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0F4F2B] shrink-0 mt-1.5" />
                     <span>{topic}</span>
                   </li>
                 ))}
@@ -370,18 +370,18 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       {/* 3. EQUAL-HEIGHT ADDRESS + DIRECT ENQUIRY FORM */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* LEFT: ADDRESS & FSSAI SEAL */}
-        <div className="lg:col-span-5 bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
+        <div className="lg:col-span-5 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
           <div className="space-y-5">
-            <div className="flex items-start justify-between gap-3 border-b border-[#EFECE4] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#F2E9D5] pb-4">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#873F2B] border border-[#FADCB9] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#7A1F28] border border-[#FADCB9] flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-[#525B55] block">
                     Official Location
                   </span>
-                  <h2 className="text-xl font-extrabold font-heading text-[#183B2B]">
+                  <h2 className="text-xl font-extrabold font-heading text-[#0B261A]">
                     Registered Cloud Kitchen Address
                   </h2>
                 </div>
@@ -390,15 +390,15 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
               <button
                 type="button"
                 onClick={handleCopyAddress}
-                className="px-3 py-1.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-bold text-[#183B2B] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[11px] font-bold text-[#0B261A] inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
-                {copiedAddr ? <Check className="w-3.5 h-3.5 text-[#155E34]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedAddr ? <Check className="w-3.5 h-3.5 text-[#0F4F2B]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedAddr ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
 
-            <address className="not-italic p-5 rounded-2xl bg-[#F7F3E9] border border-[#E2DDD2] text-sm font-bold text-[#1A1F1C] leading-relaxed space-y-0.5">
-              <div className="font-black text-[#183B2B] text-base mb-1">{STUVVY_CORPORATE.address.entity}</div>
+            <address className="not-italic p-5 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] text-sm font-bold text-[#1A1F1C] leading-relaxed space-y-0.5">
+              <div className="font-black text-[#0B261A] text-base mb-1">{STUVVY_CORPORATE.address.entity}</div>
               <div>{STUVVY_CORPORATE.address.line1}</div>
               <div>{STUVVY_CORPORATE.address.line2}</div>
               <div>{STUVVY_CORPORATE.address.line3}</div>
@@ -406,10 +406,10 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
               <div>{STUVVY_CORPORATE.address.stateCountry}</div>
             </address>
 
-            <div className="p-4 rounded-2xl bg-[#183B2B] text-white border border-[#C69A45]/40 flex items-start gap-3 text-xs">
-              <ShieldCheck className="w-5 h-5 text-[#F8C25C] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#0B261A] text-white border border-[#D49B35]/40 flex items-start gap-3 text-xs">
+              <ShieldCheck className="w-5 h-5 text-[#F5C451] shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <div className="font-black uppercase text-[10px] tracking-wider text-[#F8C25C]">
+                <div className="font-black uppercase text-[10px] tracking-wider text-[#F5C451]">
                   FSSAI Food Safety Registration
                 </div>
                 <div className="font-bold">
@@ -425,12 +425,12 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-[#183B2B] font-bold">
-              <Clock className="w-4 h-4 text-[#C69A45] shrink-0" />
+          <div className="p-4 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#0B261A] font-bold">
+              <Clock className="w-4 h-4 text-[#D49B35] shrink-0" />
               <span>Daily Support: 7:00 AM – 9:30 PM IST</span>
             </div>
-            <Link href="/faq" className="font-extrabold text-[#155E34] hover:underline inline-flex items-center gap-1 shrink-0">
+            <Link href="/faq" className="font-extrabold text-[#0F4F2B] hover:underline inline-flex items-center gap-1 shrink-0">
               <span>FAQs</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
@@ -438,12 +438,12 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         </div>
 
         {/* RIGHT: CUSTOMER ENQUIRY FORM */}
-        <div className="lg:col-span-7 bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5 h-full">
-          <div className="border-b border-[#EFECE4] pb-4">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#873F2B] block">
+        <div className="lg:col-span-7 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5 h-full">
+          <div className="border-b border-[#F2E9D5] pb-4">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block">
               Direct Enquiry Desk
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
+            <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
               Customer Enquiry Form
             </h2>
             <p className="text-xs text-[#525B55] font-medium mt-0.5">
@@ -452,8 +452,8 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
           </div>
 
           {submittedEnquiry && (
-            <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] flex items-start gap-3 text-xs">
-              <CheckCircle2 className="w-5 h-5 text-[#155E34] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] flex items-start gap-3 text-xs">
+              <CheckCircle2 className="w-5 h-5 text-[#0F4F2B] shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-black text-sm">Enquiry Recorded Successfully</div>
                 <p className="font-medium leading-relaxed">
@@ -483,7 +483,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A]"
                 />
               </div>
 
@@ -497,7 +497,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={mobileNumber}
                   onChange={(e) => setMobileNumber(e.target.value.replace(/[^\d+\s-]/g, '').slice(0, 15))}
                   placeholder="10-digit mobile number"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A]"
                 />
               </div>
             </div>
@@ -513,7 +513,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A]"
                 />
               </div>
 
@@ -524,7 +524,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 <select
                   value={department}
                   onChange={(e) => setDepartment(e.target.value as EnquiryDepartment)}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A]"
                 >
                   {ENQUIRY_DEPARTMENTS.map((dept) => (
                     <option key={dept} value={dept}>
@@ -545,7 +545,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Brief subject of your enquiry"
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A]"
               />
             </div>
 
@@ -559,16 +559,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell us about your meal plan question, delivery area, or feedback..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F3E9] border border-[#E2DDD2] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#183B2B] resize-y"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#1A1F1C] focus:outline-none focus:border-[#0B261A] resize-y"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:bg-zinc-400 text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+              className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:bg-zinc-400 text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
             >
-              <Send className="w-4 h-4 text-[#C69A45]" />
+              <Send className="w-4 h-4 text-[#D49B35]" />
               <span>{submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}</span>
             </button>
           </form>

@@ -98,7 +98,7 @@ export default function HelpAndSupportPage() {
             Submit a written enquiry with department routing on our Contact Us page.
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <Link href="/faq" className="px-4 py-2 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-xs font-black text-zinc-900">
+            <Link href="/faq" className="px-4 py-2 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] text-xs font-black text-zinc-900">
               Read FAQs
             </Link>
             <Link href="/contact-us" className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5">

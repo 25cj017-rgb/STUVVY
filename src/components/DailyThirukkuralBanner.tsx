@@ -60,9 +60,9 @@ export const DailyThirukkuralBanner: React.FC = () => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="relative w-full max-w-xl sm:max-w-2xl rounded-3xl overflow-hidden border-2 border-[#C69A45]/75 bg-[#FAF6EB] shadow-2xl animate-in zoom-in-95 duration-150 text-left">
+      <div className="relative w-full max-w-xl sm:max-w-2xl rounded-3xl overflow-hidden border-2 border-[#D49B35]/75 bg-[#FBF7EE] shadow-2xl animate-in zoom-in-95 duration-150 text-left">
         {/* Top Thiruvalluvar Heritage Header Image with X Close Button */}
-        <div className="relative h-32 sm:h-40 w-full overflow-hidden bg-[#EFE8D8] border-b border-[#C69A45]/45">
+        <div className="relative h-32 sm:h-40 w-full overflow-hidden bg-[#F2E9D5] border-b border-[#D49B35]/45">
           <img
             src="/images/thiruvalluvar-heritage.jpg"
             alt="Thiruvalluvar & Tamil Cultural Heritage"
@@ -70,7 +70,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#FAF6EB]/96 via-[#FAF6EB]/60 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#FBF7EE]/96 via-[#FBF7EE]/60 to-transparent"
           />
 
           {/* Close X Mark Top-Right */}
@@ -78,22 +78,22 @@ export const DailyThirukkuralBanner: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label="Close welcome greeting"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-[#183B2B] text-[#183B2B] hover:text-white border border-[#C69A45]/60 shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-[#0B261A] text-[#0B261A] hover:text-white border border-[#D49B35]/60 shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
 
           {/* Warm Tamil Greeting Overlay Left */}
           <div className="absolute inset-y-0 left-0 p-4 sm:p-5 flex flex-col justify-center max-w-[66%] space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#183B2B] text-[#F8C25C] text-[10px] font-black tracking-wide self-start">
-              <BookOpen className="w-3 h-3 text-[#C69A45]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0B261A] text-[#F5C451] text-[10px] font-black tracking-wide self-start">
+              <BookOpen className="w-3 h-3 text-[#D49B35]" />
               <span>இன்றைய திருக்குறள் • #{entry.number}</span>
             </span>
-            <div className="text-[11px] font-extrabold text-[#873F2B]">
+            <div className="text-[11px] font-extrabold text-[#7A1F28]">
               {entry.athikaram} • {formattedDate}
             </div>
-            <div className="flex items-start gap-1.5 text-xs font-bold text-[#183B2B] leading-snug">
-              <Sun className="w-3.5 h-3.5 text-[#C69A45] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-1.5 text-xs font-bold text-[#0B261A] leading-snug">
+              <Sun className="w-3.5 h-3.5 text-[#D49B35] shrink-0 mt-0.5" />
               <span>{entry.welcomeNote}</span>
             </div>
           </div>
@@ -105,13 +105,13 @@ export const DailyThirukkuralBanner: React.FC = () => {
         {/* Modal Body: Strict 2-Line Tamil Thirukkural + Tamil Meaning Only */}
         <div className="p-4 sm:p-6 space-y-4">
           <div className="space-y-3">
-            <blockquote className="px-3 py-3 rounded-2xl bg-white/90 border border-[#C69A45]/35 font-extrabold text-[#183B2B] leading-relaxed tracking-tight text-[clamp(0.7rem,2.7vw,1.06rem)] overflow-x-auto no-scrollbar">
+            <blockquote className="px-3 py-3 rounded-2xl bg-white/90 border border-[#D49B35]/35 font-extrabold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.7rem,2.7vw,1.06rem)] overflow-x-auto no-scrollbar">
               <div className="whitespace-nowrap">“{entry.line1}</div>
               <div className="pl-2 whitespace-nowrap">{entry.line2}”</div>
             </blockquote>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs sm:text-[13px] text-[#252820] leading-relaxed font-medium">
-              <strong className="text-[#873F2B] font-extrabold block mb-0.5">
+            <div className="p-3.5 rounded-2xl bg-white border border-[#E4D9C5] text-xs sm:text-[13px] text-[#252820] leading-relaxed font-medium">
+              <strong className="text-[#7A1F28] font-extrabold block mb-0.5">
                 திருக்குறள் விளக்கம்:
               </strong>
               {entry.tamilMeaning}
@@ -121,9 +121,9 @@ export const DailyThirukkuralBanner: React.FC = () => {
             <div className="px-3.5 py-2.5 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35 flex items-center gap-3">
               <SwiggyLogo compact />
               <div className="min-w-0 flex-1 text-[11px] leading-snug text-[#252820]">
-                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#183B2B]">
+                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#0B261A]">
                   <span>Official Partner: Swiggy Onboarded</span>
-                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]">
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]">
                     <CheckCircle2 className="w-2.5 h-2.5" />
                     Verified
                   </span>
@@ -138,10 +138,10 @@ export const DailyThirukkuralBanner: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
           >
             <span>வணக்கம் • Continue to Stuvvy</span>
-            <ArrowRight className="w-4 h-4 text-[#C69A45]" />
+            <ArrowRight className="w-4 h-4 text-[#D49B35]" />
           </button>
         </div>
       </div>

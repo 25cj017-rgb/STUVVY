@@ -456,7 +456,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
                 ) : (
                   <div className={`mt-5 p-3.5 rounded-2xl space-y-2 border ${
-                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36]' : 'bg-[#FAF8F4] border-[#EAE6DF]'
+                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36]' : 'bg-[#FBF7EE] border-[#EAE6DF]'
                   }`}>
                     <div className={`flex items-center justify-between text-xs font-extrabold ${isSpotlight ? 'text-white' : 'text-zinc-900'}`}>
                       <span className={`text-[11px] font-bold ${isSpotlight ? 'text-[#D5F2DD]' : 'text-zinc-600'}`}>Subscription Days:</span>
@@ -469,7 +469,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           className={`w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer ${
                             isSpotlight
                               ? 'bg-[#1C6333] hover:bg-[#EA7317] text-white'
-                              : 'bg-[#FAF8F4] hover:bg-[#134E26] hover:text-white text-[#181A18]'
+                              : 'bg-[#FBF7EE] hover:bg-[#134E26] hover:text-white text-[#181A18]'
                           }`}
                           title="Decrease Day"
                         >
@@ -486,7 +486,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           className={`w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer ${
                             isSpotlight
                               ? 'bg-[#1C6333] hover:bg-[#EA7317] text-white'
-                              : 'bg-[#FAF8F4] hover:bg-[#134E26] hover:text-white text-[#181A18]'
+                              : 'bg-[#FBF7EE] hover:bg-[#134E26] hover:text-white text-[#181A18]'
                           }`}
                           title="Increase Day"
                         >
@@ -533,7 +533,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
                 ) : plan.id !== 'weekly' ? (
                   <div className={`mb-5 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2 border ${
-                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36] text-[#D5F2DD]' : 'bg-[#FAF8F4] border-[#EAE6DF] text-zinc-700'
+                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36] text-[#D5F2DD]' : 'bg-[#FBF7EE] border-[#EAE6DF] text-zinc-700'
                   }`}>
                     <span className="font-medium text-[10px]">
                       💡 Tip: Weekly plan (7 days) saves 34%!
@@ -579,7 +579,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   className={`w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all border flex items-center justify-center gap-2 cursor-pointer ${
                     isSpotlight
                       ? 'bg-[#0E3A1C] hover:bg-[#196331] text-white border-[#25733D]'
-                      : 'bg-[#FAF8F4] hover:bg-[#EFECE4] text-[#181A18] border-[#EAE6DF]'
+                      : 'bg-[#FBF7EE] hover:bg-[#F2E9D5] text-[#181A18] border-[#EAE6DF]'
                   }`}
                 >
                   <Eye className={`w-4 h-4 ${isSpotlight ? 'text-[#D5F2DD]' : 'text-[#134E26]'}`} />

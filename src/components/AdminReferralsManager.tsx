@@ -57,7 +57,7 @@ const STATUS_BADGE: Record<ReferralStatus, { label: string; cls: string }> = {
   },
   redeemed: {
     label: 'Redeemed (₹200)',
-    cls: 'bg-[#E6F2EB] text-[#183B2B] border-[#BBDAC9]',
+    cls: 'bg-[#E6F2EB] text-[#0B261A] border-[#BBDAC9]',
   },
   rejected: {
     label: 'Rejected',
@@ -169,12 +169,12 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
       <div className="bg-white rounded-3xl border border-[#EAE4D7] shadow-sm p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#183B2B] text-[#E6B852] flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-11 h-11 rounded-2xl bg-[#0B261A] text-[#E6B852] flex items-center justify-center shrink-0 shadow-sm">
               <Gift className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-black text-[#183B2B]">
+                <h2 className="text-lg sm:text-xl font-black text-[#0B261A]">
                   Refer &amp; Eat — ₹200 Monthly Approval Desk
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FFF7E6] text-[#8B6215] border border-[#F5E0A8]">
@@ -191,7 +191,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
             type="button"
             onClick={fetchReferrals}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFE8D8] border border-[#EAE4D7] text-[#183B2B] text-xs font-black transition-all cursor-pointer shrink-0 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#EAE4D7] text-[#0B261A] text-xs font-black transition-all cursor-pointer shrink-0 disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -200,9 +200,9 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
 
         {/* KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
-          <div className="rounded-2xl bg-[#FAF8F4] border border-[#EAE4D7] p-3.5">
+          <div className="rounded-2xl bg-[#FBF7EE] border border-[#EAE4D7] p-3.5">
             <div className="text-[11px] font-bold text-[#777B70] uppercase tracking-wider">Total Referrals</div>
-            <div className="text-2xl font-black text-[#183B2B] mt-1">{stats.total}</div>
+            <div className="text-2xl font-black text-[#0B261A] mt-1">{stats.total}</div>
           </div>
           <div className="rounded-2xl bg-[#EEF2FF]/60 border border-[#C7D2FE] p-3.5">
             <div className="text-[11px] font-bold text-[#3730A3] uppercase tracking-wider">Tracking (&lt;30d)</div>
@@ -216,7 +216,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
             <div className="text-[11px] font-bold text-[#065F46] uppercase tracking-wider">Approved Ready</div>
             <div className="text-2xl font-black text-[#065F46] mt-1">{stats.approved}</div>
           </div>
-          <div className="rounded-2xl bg-[#183B2B] text-white p-3.5 col-span-2 sm:col-span-1">
+          <div className="rounded-2xl bg-[#0B261A] text-white p-3.5 col-span-2 sm:col-span-1">
             <div className="text-[11px] font-bold text-[#E6B852] uppercase tracking-wider">Redeemed</div>
             <div className="text-2xl font-black mt-1">
               {stats.redeemed}{' '}
@@ -235,7 +235,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Stuvvy ID, referrer name, mobile or friend..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE4D7] text-sm font-medium text-[#183B2B] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#183B2B]/20"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#EAE4D7] text-sm font-medium text-[#0B261A] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0B261A]/20"
           />
         </div>
 
@@ -256,8 +256,8 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === tab.id
-                  ? 'bg-[#183B2B] text-white'
-                  : 'bg-[#FAF8F4] text-[#5C5E58] hover:bg-[#EFE8D8]'
+                  ? 'bg-[#0B261A] text-white'
+                  : 'bg-[#FBF7EE] text-[#5C5E58] hover:bg-[#F2E9D5]'
               }`}
             >
               {tab.label}
@@ -274,8 +274,8 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
           </div>
         ) : filteredRecords.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <Users className="w-8 h-8 text-[#C69A45] mx-auto" />
-            <div className="text-base font-black text-[#183B2B]">No Refer &amp; Eat records match this view</div>
+            <Users className="w-8 h-8 text-[#D49B35] mx-auto" />
+            <div className="text-base font-black text-[#0B261A]">No Refer &amp; Eat records match this view</div>
             <p className="text-xs text-[#777B70] max-w-md mx-auto">
               When a customer checks out on a Monthly plan using a friend&apos;s Stuvvy ID (e.g. STV-2026-1234), it appears here automatically.
             </p>
@@ -292,7 +292,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
               const paidOk = isPaymentVerifiedForReferral(rec.paymentStatus);
 
               return (
-                <div key={rec.id} className="p-4 sm:p-5 hover:bg-[#FAF8F4]/70 transition-colors">
+                <div key={rec.id} className="p-4 sm:p-5 hover:bg-[#FBF7EE]/70 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     {/* Left: Referrer + Friend */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
@@ -301,22 +301,22 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
                           <span className="text-[10px] font-black uppercase tracking-wider text-[#8B6215] bg-[#FFF7E6] px-2 py-0.5 rounded-md border border-[#F5E0A8]">
                             Referrer
                           </span>
-                          <span className="text-xs font-black text-[#183B2B] font-mono">
+                          <span className="text-xs font-black text-[#0B261A] font-mono">
                             {rec.referrerStuvvyId}
                           </span>
                         </div>
-                        <div className="text-sm font-black text-[#183B2B]">{rec.referrerName}</div>
+                        <div className="text-sm font-black text-[#0B261A]">{rec.referrerName}</div>
                         <div className="text-xs text-[#5C5E58]">+91 {rec.referrerMobile}</div>
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-[#183B2B] bg-[#E6F2EB] px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-[#0B261A] bg-[#E6F2EB] px-2 py-0.5 rounded-md">
                             Referred Friend
                           </span>
                           <span className="text-[11px] font-bold text-[#5C5E58]">{rec.friendPlanName}</span>
                         </div>
-                        <div className="text-sm font-black text-[#183B2B]">{rec.friendName}</div>
+                        <div className="text-sm font-black text-[#0B261A]">{rec.friendName}</div>
                         <div className="text-xs text-[#5C5E58]">
                           +91 {rec.friendMobile} •{' '}
                           <span className={paidOk ? 'text-[#065F46] font-bold' : 'text-[#B45309] font-bold'}>
@@ -328,18 +328,18 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
 
                     {/* Middle: 30-Day Progress */}
                     <div className="w-full lg:w-64 space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-black text-[#183B2B]">
+                      <div className="flex items-center justify-between text-xs font-black text-[#0B261A]">
                         <span>Service Days Completed</span>
                         <span>
                           {rec.completedServiceDays} / {rec.requiredServiceDays} days
                         </span>
                       </div>
-                      <div className="h-2.5 w-full rounded-full bg-[#EFE8D8] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[#F2E9D5] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
                             rec.completedServiceDays >= rec.requiredServiceDays
                               ? 'bg-[#059669]'
-                              : 'bg-[#C69A45]'
+                              : 'bg-[#D49B35]'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -362,7 +362,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDecision(rec, 'approve')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#183B2B] hover:bg-[#10291E] text-white text-xs font-black transition-all cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B261A] hover:bg-[#10291E] text-white text-xs font-black transition-all cursor-pointer disabled:opacity-50"
                             title={
                               rec.completedServiceDays < rec.requiredServiceDays
                                 ? 'Friend has not completed 30 active days yet — click to approve manually if verified'
@@ -399,8 +399,8 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
                         </div>
                       )}
                       {rec.redeemedAt && (
-                        <div className="text-[11px] text-[#183B2B] font-semibold flex items-center gap-1">
-                          <Sparkles className="w-3.5 h-3.5 text-[#C69A45]" />
+                        <div className="text-[11px] text-[#0B261A] font-semibold flex items-center gap-1">
+                          <Sparkles className="w-3.5 h-3.5 text-[#D49B35]" />
                           <span>Redeemed {formatDisplayDate(rec.redeemedAt)}</span>
                         </div>
                       )}
@@ -425,27 +425,27 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
           <div className="bg-white rounded-3xl border border-[#EAE4D7] shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <Clock className="w-5 h-5 text-[#991B1B]" />
-              <h3 className="text-lg font-black text-[#183B2B]">Reject Referral Credit</h3>
+              <h3 className="text-lg font-black text-[#0B261A]">Reject Referral Credit</h3>
             </div>
             <p className="text-xs text-[#5C5E58]">
               Rejecting referral between <strong>{rejectModalRecord.referrerName}</strong> ({rejectModalRecord.referrerStuvvyId}) and{' '}
               <strong>{rejectModalRecord.friendName}</strong> will block the ₹200 discount.
             </p>
             <div>
-              <label className="block text-xs font-bold text-[#183B2B] mb-1">Reason for rejection</label>
+              <label className="block text-xs font-bold text-[#0B261A] mb-1">Reason for rejection</label>
               <input
                 type="text"
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="e.g., Duplicate household / Cancelled before 30 days"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4D7] bg-[#FAF8F4] text-sm text-[#183B2B]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE4D7] bg-[#FBF7EE] text-sm text-[#0B261A]"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setRejectModalRecord(null)}
-                className="px-4 py-2 rounded-xl bg-[#FAF8F4] text-[#5C5E58] text-xs font-black cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#FBF7EE] text-[#5C5E58] text-xs font-black cursor-pointer"
               >
                 Cancel
               </button>

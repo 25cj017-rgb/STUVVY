@@ -53,7 +53,7 @@ export const AdminNotificationBell: React.FC<AdminNotificationBellProps> = ({
         title="Admin Notification Centre"
       >
         <Bell className={`w-4 h-4 ${unreadCount > 0 ? 'text-[#EA7317]' : 'text-[#134E26]'}`} />
-        <span className="hidden md:inline text-xs font-black text-[#183B2B]">Alerts</span>
+        <span className="hidden md:inline text-xs font-black text-[#0B261A]">Alerts</span>
         {unreadCount > 0 && (
           <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#EA7317] text-white text-[10px] font-black flex items-center justify-center">
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -447,17 +447,17 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
           </div>
 
           {/* FREE CUSTOMER OTP DELIVERY STATUS & 1-MINUTE SETUP GUIDE */}
-          <div className="p-4 rounded-2xl bg-[#F7F5F0] border border-[#E2DDD2] space-y-2.5 text-left">
+          <div className="p-4 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5 text-left">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-black text-[#183B2B]">
-                <ShieldCheck className="w-4 h-4 text-[#155E34]" />
+              <div className="flex items-center gap-2 text-xs font-black text-[#0B261A]">
+                <ShieldCheck className="w-4 h-4 text-[#0F4F2B]" />
                 <span>Customer Login OTP Delivery (₹0 Free Setup Supported)</span>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
                     otpCaps?.emailConfigured
-                      ? 'bg-[#ECFDF5] text-[#155E34] border-[#BBF7D0]'
+                      ? 'bg-[#ECFDF5] text-[#0F4F2B] border-[#BBF7D0]'
                       : 'bg-amber-50 text-amber-800 border-amber-200'
                   }`}
                 >
@@ -466,7 +466,7 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
                     otpCaps?.smsConfigured
-                      ? 'bg-[#ECFDF5] text-[#155E34] border-[#BBF7D0]'
+                      ? 'bg-[#ECFDF5] text-[#0F4F2B] border-[#BBF7D0]'
                       : 'bg-zinc-100 text-zinc-600 border-zinc-200'
                   }`}
                 >
@@ -494,7 +494,7 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
                       onShowToast('Could not copy script automatically.');
                     }
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-[11px] font-black cursor-pointer transition-colors"
+                  className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-[11px] font-black cursor-pointer transition-colors"
                 >
                   Copy Free Gmail OTP Apps Script
                 </button>

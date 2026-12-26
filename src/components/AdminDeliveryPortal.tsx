@@ -2180,7 +2180,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           <>
             <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs min-w-0">
               <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-              <span className="text-[11px] sm:text-xs font-extrabold text-[#183B2B] whitespace-nowrap">
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#0B261A] whitespace-nowrap">
                 <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate))}</span>
                 <span className="hidden sm:inline">{formattedDateDisplay}</span>
               </span>
@@ -2366,8 +2366,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('customer-plans')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Package className="w-3.5 h-3.5 shrink-0" />
@@ -2386,8 +2386,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('pending-registrations')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'pending-registrations'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
@@ -2395,7 +2395,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 {pendingRegCount > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'pending-registrations'
-                      ? 'bg-[#C69A45] text-white'
+                      ? 'bg-[#D49B35] text-white'
                       : 'bg-amber-100 text-amber-800'
                       }`}
                   >
@@ -2408,8 +2408,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('loyalty')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'loyalty'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -2419,8 +2419,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('referrals')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'referrals'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Gift className="w-3.5 h-3.5 shrink-0" />
@@ -2491,7 +2491,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                   {/* 6-METRIC UNIFIED SUMMARY CARDS */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-left">
-                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF]">
+                    <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#EAE6DF]">
                       <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Total Plans</div>
                       <div className="text-xl font-black font-heading text-zinc-950 mt-0.5">{allPlansDirectory.length}</div>
                       <div className="text-[10px] text-zinc-400">Directory total</div>
@@ -2523,7 +2523,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <div className="text-[10px] text-emerald-600">End dates shifted</div>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF]">
+                    <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#EAE6DF]">
                       <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">Two-Way Actions</div>
                       <div className="text-[11px] font-bold text-zinc-900 mt-1 flex items-center justify-between">
                         <span>Cust:</span>
@@ -2856,8 +2856,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('delivery-management')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'delivery-management'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Users className="w-3.5 h-3.5 shrink-0" />
@@ -2878,8 +2878,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('attendance')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'attendance'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <UserCheck className="w-3.5 h-3.5 shrink-0" />
@@ -2925,8 +2925,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('notifications')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'notifications'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Bell className="w-3.5 h-3.5 shrink-0" />
@@ -2934,7 +2934,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 {adminUnreadCount > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'notifications'
-                      ? 'bg-[#C69A45] text-white'
+                      ? 'bg-[#D49B35] text-white'
                       : 'bg-amber-100 text-amber-800'
                       }`}
                   >
@@ -2947,8 +2947,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('website-profile')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'website-profile'
-                  ? 'bg-[#183B2B] text-white shadow-sm'
-                  : 'text-[#5C5E58] hover:bg-[#FAF8F4]'
+                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" />
@@ -3011,10 +3011,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setManualSubscriberSearch('');
                     setShowManualDeliveryModal(true);
                   }}
-                  className="bg-[#183B2B] hover:bg-[#1F4E39] text-white font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  className="bg-[#0B261A] hover:bg-[#133B29] text-white font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   title="Manually add a delivery for an existing/ended subscriber or walk-in bulk order"
                 >
-                  <Plus className="w-4 h-4 text-[#C69A45]" />
+                  <Plus className="w-4 h-4 text-[#D49B35]" />
                   <span>Manual Add Delivery</span>
                 </button>
 
@@ -3323,7 +3323,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           setSelectedDate(selectedDateScheduleHighlights.tmrwIso);
                           setShowClosedPlans(false);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-[#183B2B] text-white font-black text-[11px] hover:bg-[#10291E] cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#0B261A] text-white font-black text-[11px] hover:bg-[#10291E] cursor-pointer"
                       >
                         Open {formatDisplayDate(parseDateFlexible(selectedDateScheduleHighlights.tmrwIso))} Dispatches →
                       </button>
@@ -3797,7 +3797,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         type="button"
                         onClick={() => p24 && setDeliveryTime24Input(p24)}
                         className={`text-[11px] px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer transition-colors ${isSelected
-                          ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                          ? 'bg-[#0B261A] text-white border-[#0B261A]'
                           : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:bg-zinc-100'
                           }`}
                       >
@@ -3827,7 +3827,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   type="time"
                   value={deliveryTime24Input}
                   onChange={(e) => setDeliveryTime24Input(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#183B2B]"
+                  className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#0B261A]"
                 />
                 <div className="text-[11px] font-semibold text-emerald-700">
                   Will be saved as: <strong>{formatTime24ToDisplay12(deliveryTime24Input) || getCurrentIstTimeDisplay()}</strong>
@@ -3851,7 +3851,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setDeliveryTimePromptLog(null);
                     handleUpdateStatus(target, 'delivered', undefined, formattedTime, true);
                   }}
-                  className="flex-1 py-2.5 bg-[#183B2B] hover:bg-[#1F4E39] text-white rounded-xl font-black text-xs cursor-pointer shadow-md"
+                  className="flex-1 py-2.5 bg-[#0B261A] hover:bg-[#133B29] text-white rounded-xl font-black text-xs cursor-pointer shadow-md"
                 >
                   Save Delivered Time
                 </button>
@@ -4085,10 +4085,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <div className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-[#EAE6DF] shadow-2xl space-y-4 text-left max-h-[92vh] overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                   <div>
-                    <div className="text-[10px] font-black uppercase tracking-wider text-[#155E34]">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#0F4F2B]">
                       Dispatch Override • {formatDisplayDate(parseDateFlexible(selectedDate))}
                     </div>
-                    <h3 className="text-lg font-black font-heading text-[#183B2B]">
+                    <h3 className="text-lg font-black font-heading text-[#0B261A]">
                       Manual Add Delivery
                     </h3>
                   </div>
@@ -4104,13 +4104,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <form onSubmit={submitManualEntry} className="space-y-4 text-xs">
                   {/* 1. RECIPIENT TYPE DROPDOWN */}
                   <div className="space-y-1.5">
-                    <label className="block font-black text-[#183B2B]">
+                    <label className="block font-black text-[#0B261A]">
                       1. Delivered To (Select Category)
                     </label>
                     <select
                       value={manualRecipientType}
                       onChange={(e) => setManualRecipientType(e.target.value as 'subscriber' | 'external')}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B] outline-none focus:border-[#183B2B]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A] outline-none focus:border-[#0B261A]"
                     >
                       <option value="subscriber">Subscribed Customer (Active or Ended Plan • 1–2 Extra Days)</option>
                       <option value="external">New Customer / Out of Subscriber (Single or Bulk Order)</option>
@@ -4119,8 +4119,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                   {/* 2A. IF SUBSCRIBER: SEARCH + FULL SUBSCRIBER DROPDOWN */}
                   {manualRecipientType === 'subscriber' ? (
-                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2.5">
-                      <label className="block font-black text-[#183B2B]">
+                    <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5">
+                      <label className="block font-black text-[#0B261A]">
                         2. Choose Subscriber ({filteredSubs.length} available)
                       </label>
                       <input
@@ -4128,12 +4128,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         value={manualSubscriberSearch}
                         onChange={(e) => setManualSubscriberSearch(e.target.value)}
                         placeholder="Search subscriber by name or phone..."
-                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-semibold text-[#183B2B] outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-semibold text-[#0B261A] outline-none"
                       />
                       <select
                         value={manualSelectedSubscriberKey}
                         onChange={(e) => setManualSelectedSubscriberKey(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none focus:border-[#183B2B]"
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none focus:border-[#0B261A]"
                       >
                         <option value="">-- Select Subscriber Name --</option>
                         {filteredSubs.map((sub: any) => (
@@ -4143,15 +4143,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         ))}
                       </select>
                       {chosenSub && (
-                        <div className="text-[11px] font-semibold text-[#155E34] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl">
+                        <div className="text-[11px] font-semibold text-[#0F4F2B] bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-2 rounded-xl">
                           Selected: <strong>{chosenSub.name}</strong> (+91 {chosenSub.mobile}) • {chosenSub.address}
                         </div>
                       )}
                     </div>
                   ) : (
                     /* 2B. IF NEW / EXTERNAL CUSTOMER */
-                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-2.5">
-                      <label className="block font-black text-[#183B2B]">
+                    <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5">
+                      <label className="block font-black text-[#0B261A]">
                         2. New / Out-of-Subscriber Customer Details
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4160,14 +4160,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           value={manualExtName}
                           onChange={(e) => setManualExtName(e.target.value)}
                           placeholder="Customer / Group Name *"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none"
                         />
                         <input
                           type="tel"
                           value={manualExtMobile}
                           onChange={(e) => setManualExtMobile(e.target.value)}
                           placeholder="Mobile Number (10 digits)"
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#183B2B] outline-none"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none"
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4176,14 +4176,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           value={manualExtAddress}
                           onChange={(e) => setManualExtAddress(e.target.value)}
                           placeholder="Delivery Address (optional)"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#183B2B] outline-none"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#0B261A] outline-none"
                         />
                         <input
                           type="text"
                           value={manualExtLocality}
                           onChange={(e) => setManualExtLocality(e.target.value)}
                           placeholder="Area / Locality (e.g. Peelamedu)"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#183B2B] outline-none"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-white font-medium text-[#0B261A] outline-none"
                         />
                       </div>
                     </div>
@@ -4192,17 +4192,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   {/* 3. SINGLE VS BULK ORDER & SEPARATE BF / LUNCH / DINNER QUANTITIES */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <label className="font-black text-[#183B2B]">
+                      <label className="font-black text-[#0B261A]">
                         3. Select Meals Delivered &amp; Quantities
                       </label>
-                      <div className="inline-flex rounded-xl bg-[#FAF8F4] border border-[#D4CEBF] p-0.5 text-[11px] font-bold">
+                      <div className="inline-flex rounded-xl bg-[#FBF7EE] border border-[#D4CEBF] p-0.5 text-[11px] font-bold">
                         <button
                           type="button"
                           onClick={() => {
                             setManualOrderKind('single');
                             setManualMealQuantities({ Breakfast: 1, Lunch: 1, Dinner: 1 });
                           }}
-                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'single' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'single' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
                             }`}
                         >
                           Single Delivery (1)
@@ -4217,7 +4217,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               Dinner: prev.Dinner < 2 ? 3 : prev.Dinner,
                             }));
                           }}
-                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'bulk' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'bulk' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
                             }`}
                         >
                           Bulk Order (3–5+ Meals)
@@ -4244,9 +4244,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 onChange={(e) =>
                                   setManualMealsSelected((prev) => ({ ...prev, [meal]: e.target.checked }))
                                 }
-                                className="w-4 h-4 accent-[#155E34] cursor-pointer"
+                                className="w-4 h-4 accent-[#0F4F2B] cursor-pointer"
                               />
-                              <span className="font-black text-[#183B2B]">{meal}</span>
+                              <span className="font-black text-[#0B261A]">{meal}</span>
                             </label>
 
                             {checked && (
@@ -4261,8 +4261,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       if (preset > 1) setManualOrderKind('bulk');
                                     }}
                                     className={`px-2 py-1 rounded-lg text-[11px] font-black border cursor-pointer ${qty === preset
-                                      ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                                      : 'bg-white text-[#183B2B] border-[#D4CEBF]'
+                                      ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                                      : 'bg-white text-[#0B261A] border-[#D4CEBF]'
                                       }`}
                                   >
                                     {preset}
@@ -4278,7 +4278,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                     setManualMealQuantities((prev) => ({ ...prev, [meal]: val }));
                                     if (val > 1) setManualOrderKind('bulk');
                                   }}
-                                  className="w-16 px-2 py-1 rounded-lg border border-[#D4CEBF] bg-white font-mono font-black text-center text-[#183B2B]"
+                                  className="w-16 px-2 py-1 rounded-lg border border-[#D4CEBF] bg-white font-mono font-black text-center text-[#0B261A]"
                                 />
                               </div>
                             )}
@@ -4295,7 +4295,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <select
                         value={manualStatus}
                         onChange={(e) => setManualStatus(e.target.value as any)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                       >
                         <option value="delivered">Delivered (Count Now)</option>
                         <option value="out_for_delivery">Out for Delivery</option>
@@ -4310,7 +4310,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         value={manualAmount}
                         onChange={(e) => setManualAmount(e.target.value)}
                         placeholder="e.g. 600"
-                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                       />
                     </div>
                     <div>
@@ -4320,14 +4320,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         value={manualNote}
                         onChange={(e) => setManualNote(e.target.value)}
                         placeholder="Bulk / Extra 2 days"
-                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-medium text-[#183B2B]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-medium text-[#0B261A]"
                       />
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-between text-xs font-bold text-[#183B2B]">
+                  <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-between text-xs font-bold text-[#0B261A]">
                     <span>Total Meal Count Added to Home Dashboard &amp; Dispatches:</span>
-                    <span className="font-mono font-black text-sm text-[#155E34]">
+                    <span className="font-mono font-black text-sm text-[#0F4F2B]">
                       +{totalBoxes} Meal{totalBoxes !== 1 ? 's' : ''}
                     </span>
                   </div>
@@ -4343,7 +4343,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <button
                       type="submit"
                       disabled={savingManualDelivery || selectedSessions.length === 0}
-                      className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white font-black cursor-pointer shadow-sm"
+                      className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white font-black cursor-pointer shadow-sm"
                     >
                       {savingManualDelivery ? 'Saving...' : 'Submit Manual Delivery'}
                     </button>

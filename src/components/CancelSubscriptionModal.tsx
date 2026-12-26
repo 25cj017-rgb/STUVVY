@@ -131,7 +131,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
     <div className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm flex items-center justify-center pt-[max(8px,env(safe-area-inset-top))] pb-[max(8px,env(safe-area-inset-bottom))] px-2.5 sm:p-4">
       <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-lg overflow-hidden text-left flex flex-col max-h-[calc(100dvh-16px-env(safe-area-inset-top)-env(safe-area-inset-bottom))]">
         {/* TOP HEADER */}
-        <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#EAE6DF] bg-[#FAF8F4] flex items-start justify-between gap-3 shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#EAE6DF] bg-[#FBF7EE] flex items-start justify-between gap-3 shrink-0">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border bg-red-50 text-red-700 border-red-200">
@@ -165,7 +165,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
           <div className="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1">
           {/* SUBSCRIPTION SNAPSHOT */}
-          <div className="grid grid-cols-3 gap-2.5 text-xs bg-[#FAF8F4] border border-[#EAE6DF] rounded-xl p-3">
+          <div className="grid grid-cols-3 gap-2.5 text-xs bg-[#FBF7EE] border border-[#EAE6DF] rounded-xl p-3">
             <div>
               <span className="text-[9.5px] font-black uppercase text-[#6B726C] block">Plan</span>
               <span className="font-black text-[#181A18] break-words">{customer.planName}</span>
@@ -304,7 +304,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                   className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer ${
                     selectedReason === r
                       ? 'bg-[#134E26] text-white border-[#134E26]'
-                      : 'bg-[#FAF8F4] text-[#181A18] border-[#EAE6DF] hover:bg-[#EAF7EE]'
+                      : 'bg-[#FBF7EE] text-[#181A18] border-[#EAE6DF] hover:bg-[#EAF7EE]'
                   }`}
                 >
                   {r}
@@ -317,7 +317,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Specify cancellation reason..."
-                className="w-full px-3 py-2 bg-[#FAF8F4] border border-[#EAE6DF] rounded-xl text-xs font-medium text-[#181A18] outline-none focus:border-[#134E26]"
+                className="w-full px-3 py-2 bg-[#FBF7EE] border border-[#EAE6DF] rounded-xl text-xs font-medium text-[#181A18] outline-none focus:border-[#134E26]"
               />
             )}
           </div>
@@ -337,16 +337,16 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
               <button
                 type="button"
                 onClick={onSwitchToTransfer}
-                className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
+                className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-2xs"
               >
-                <ArrowLeftRight className="w-3.5 h-3.5 text-[#C69A45]" />
+                <ArrowLeftRight className="w-3.5 h-3.5 text-[#D49B35]" />
                 <span>Transfer Subscription</span>
               </button>
             </div>
           )}
 
           {/* MANDATORY ACKNOWLEDGEMENT CHECKBOX */}
-          <label className="flex items-start gap-3 p-3.5 rounded-xl border-2 border-[#EAE6DF] hover:border-[#134E26] bg-[#FAF8F4] cursor-pointer transition-colors">
+          <label className="flex items-start gap-3 p-3.5 rounded-xl border-2 border-[#EAE6DF] hover:border-[#134E26] bg-[#FBF7EE] cursor-pointer transition-colors">
             <input
               type="checkbox"
               checked={acknowledgedNonRefundable}
@@ -370,7 +370,7 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
           </div>
 
           {/* PINNED ACTION BUTTONS */}
-          <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-[#EAE6DF] bg-[#FAF8F4] shrink-0">
+          <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-[#EAE6DF] bg-[#FBF7EE] shrink-0">
             <button
               type="button"
               onClick={onClose}

@@ -138,7 +138,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
 
   if (loading && !data) {
     return (
-      <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 text-xs font-bold text-[#6B726C]">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 text-xs font-bold text-[#6B726C]">
         Checking live delivery status...
       </div>
     );
@@ -161,14 +161,14 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
     : statusRaw === 'out_for_delivery'
     ? 'bg-[#134E26] text-white border-[#134E26] animate-pulse'
-    : 'bg-[#FAF8F4] text-[#183B2B] border-[#E2DDD2]';
+    : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5]';
 
   return (
-    <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE4] pb-3.5">
+    <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 text-left">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E9D5] pb-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#183B2B] text-[#C69A45]">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0B261A] text-[#D49B35]">
               <Truck className="w-3 h-3" />
               <span>Live Tracking of Food</span>
             </span>
@@ -176,7 +176,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
               {data.mealSession} • {statusLabel}
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-black font-heading text-[#183B2B]">
+          <h3 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
             {data.executive
               ? `Executive: ${data.executive.name}`
               : 'Delivery Route Assignment'}
@@ -197,7 +197,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
             type="button"
             onClick={() => fetchTracking(false)}
             disabled={refreshing}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -216,18 +216,18 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                 Updated {formatUpdatedAgo(data.riderLocation.updatedAt)}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2]">
+            <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5]">
               <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center gap-1">
-                <Navigation className="w-3 h-3 text-[#183B2B]" /> Distance to Zone
+                <Navigation className="w-3 h-3 text-[#0B261A]" /> Distance to Zone
               </span>
-              <span className="font-black text-[#183B2B] mt-0.5 block">
+              <span className="font-black text-[#0B261A] mt-0.5 block">
                 {data.distanceKm !== null && data.distanceKm !== undefined ? `~${data.distanceKm} km away` : 'On Route'}
               </span>
             </div>
             <div className={`p-3 rounded-xl border col-span-2 sm:col-span-1 ${
               statusRaw === 'out_for_delivery'
                 ? 'bg-[#EAF7EE] border-[#134E26]/40'
-                : 'bg-[#FAF8F4] border-[#E2DDD2]'
+                : 'bg-[#FBF7EE] border-[#E4D9C5]'
             }`}>
               <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center justify-between gap-1">
                 <span className="inline-flex items-center gap-1">
@@ -239,7 +239,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                   </span>
                 )}
               </span>
-              <span className="font-black text-[#183B2B] mt-0.5 block">
+              <span className="font-black text-[#0B261A] mt-0.5 block">
                 {data.etaMinutes
                   ? `~${data.etaMinutes} mins${statusRaw === 'out_for_delivery' ? ' • On the way' : ''}`
                   : statusRaw === 'out_for_delivery'
@@ -264,7 +264,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
               href={`https://www.google.com/maps?q=${data.riderLocation.lat},${data.riderLocation.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-[#183B2B] hover:underline inline-flex items-center gap-1"
+              className="font-bold text-[#0B261A] hover:underline inline-flex items-center gap-1"
             >
               <MapPin className="w-3 h-3 text-[#EA7317]" />
               <span>View Pin in Google Maps</span>
@@ -288,10 +288,10 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
             </div>
           )}
 
-          <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] text-xs text-[#525B55] flex items-start gap-2.5">
-            <MapPin className="w-4 h-4 text-[#C69A45] shrink-0 mt-0.5" />
+          <div className="p-4 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs text-[#525B55] flex items-start gap-2.5">
+            <MapPin className="w-4 h-4 text-[#D49B35] shrink-0 mt-0.5" />
             <div className="space-y-1 flex-1 min-w-0">
-              <div className="font-extrabold text-[#183B2B]">
+              <div className="font-extrabold text-[#0B261A]">
                 {data.executive
                   ? `${data.executive.name} is assigned to your ${data.destinationZone?.label || 'Coimbatore'} route`
                   : 'Awaiting Executive Assignment'}

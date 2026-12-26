@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Stuvvy Design System: Inter Font · 8px Grid · WCAG AA Tokens */
-  --brand-forest: #183B2B;
-  --brand-forest-hover: #1F4E39;
-  --brand-primary: #155E34;
-  --brand-gold: #C69A45;
-  --bg-main: #F7F5F0;
-  --bg-secondary: #EFECE4;
+  /* Stuvvy Design System: Royal Chola Emerald & Temple Brass Palette */
+  --brand-forest: #0B261A;
+  --brand-forest-hover: #133B29;
+  --brand-primary: #0F4F2B;
+  --brand-gold: #D49B35;
+  --bg-main: #FBF7EE;
+  --bg-secondary: #F2E9D5;
   --bg-card: #FFFFFF;
-  --bg-sidebar: #183B2B;
-  --bg-sidebar-hover: #214F3A;
-  --brand-terracotta: #873F2B;
+  --bg-sidebar: #0B261A;
+  --bg-sidebar-hover: #133B29;
+  --brand-terracotta: #7A1F28;
 
   /* Semantic Status Tokens */
-  --status-green: #155E34;
+  --status-green: #0F4F2B;
   --status-green-bg: #ECFDF5;
   --status-red: #C62828;
   --status-red-bg: #FEF2F2;
@@ -24,9 +24,9 @@
   --status-amber-bg: #FFFBEB;
 
   /* Typography & Neutral Ink Tokens (WCAG AA) */
-  --text-primary: #1A1F1C;
-  --text-secondary: #525B55;
-  --border-hairline: #E2DDD2;
+  --text-primary: #161B17;
+  --text-secondary: #4A554E;
+  --border-hairline: #E4D9C5;
 
   /* Cross-device Safe Area Insets (iOS Notch/Dynamic Island & Android Cutouts/Nav) */
   --sat: env(safe-area-inset-top, 0px);
@@ -163,13 +163,13 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 .glass-card:hover,
 .stuvvy-card:hover {
-  box-shadow: 0 8px 24px rgba(24, 59, 43, 0.09);
+  box-shadow: 0 8px 24px rgba(11, 38, 26, 0.1);
 }
 
 .glass-card-dark {
   background: var(--brand-forest);
-  border: 1px solid rgba(198, 154, 69, 0.28);
-  box-shadow: 0 12px 30px rgba(24, 59, 43, 0.18);
+  border: 1px solid rgba(212, 155, 53, 0.34);
+  box-shadow: 0 12px 30px rgba(11, 38, 26, 0.22);
 }
 
 .ambient-glow {
@@ -191,18 +191,18 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 /* Traditional Tamil Nadu Cultural Surface Patterns */
 .bg-tn-kolam-pattern {
-  background-color: #F7F5F0;
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C69A45' stroke-width='0.9' stroke-opacity='0.14'%3E%3Ccircle cx='36' cy='36' r='16'/%3E%3Cpath d='M36 8C44 20 44 52 36 64C28 52 28 20 36 8Z'/%3E%3Cpath d='M8 36C20 28 52 28 64 36C52 44 20 44 8 36Z'/%3E%3Ccircle cx='36' cy='36' r='2.5' fill='%23873F2B' fill-opacity='0.12'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23C69A45' fill-opacity='0.18'/%3E%3Ccircle cx='60' cy='12' r='1.8' fill='%23C69A45' fill-opacity='0.18'/%3E%3Ccircle cx='12' cy='60' r='1.8' fill='%23C69A45' fill-opacity='0.18'/%3E%3Ccircle cx='60' cy='60' r='1.8' fill='%23C69A45' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #FBF7EE;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='0.95' stroke-opacity='0.16'%3E%3Ccircle cx='36' cy='36' r='16'/%3E%3Cpath d='M36 8C44 20 44 52 36 64C28 52 28 20 36 8Z'/%3E%3Cpath d='M8 36C20 28 52 28 64 36C52 44 20 44 8 36Z'/%3E%3Ccircle cx='36' cy='36' r='2.5' fill='%237A1F28' fill-opacity='0.14'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='60' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='12' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='60' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .bg-tn-athangudi-tile {
-  background-color: #183B2B;
-  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C69A45' stroke-width='1' stroke-opacity='0.1'%3E%3Crect x='8' y='8' width='64' height='64' rx='6'/%3E%3Cpath d='M40 8L72 40L40 72L8 40Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23C69A45' fill-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #0B261A;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='1' stroke-opacity='0.12'%3E%3Crect x='8' y='8' width='64' height='64' rx='6'/%3E%3Cpath d='M40 8L72 40L40 72L8 40Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23D49B35' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .bg-tn-temple-frieze {
   height: 10px;
-  background-image: url("data:image/svg+xml,%3Csvg width='40' height='10' viewBox='0 0 40 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 L10 2 L20 10 L30 2 L40 10' fill='none' stroke='%23C69A45' stroke-opacity='0.45' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='10' viewBox='0 0 40 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 L10 2 L20 10 L30 2 L40 10' fill='none' stroke='%23D49B35' stroke-opacity='0.5' stroke-width='1.3'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
 }
 
@@ -211,21 +211,21 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   height: 4px;
   background: repeating-linear-gradient(
     90deg,
-    #183B2B 0px,
-    #183B2B 14px,
-    #C69A45 14px,
-    #C69A45 22px,
-    #873F2B 22px,
-    #873F2B 30px,
-    #C69A45 30px,
-    #C69A45 38px
+    #0B261A 0px,
+    #0B261A 14px,
+    #D49B35 14px,
+    #D49B35 22px,
+    #7A1F28 22px,
+    #7A1F28 30px,
+    #D49B35 30px,
+    #D49B35 38px
   );
 }
 
 .bg-si-brass-card {
-  background: linear-gradient(145deg, #FFFDF7 0%, #FAF5E8 55%, #F4EBDA 100%);
-  border: 1px solid rgba(198, 154, 69, 0.45);
-  box-shadow: 0 8px 26px rgba(24, 59, 43, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: linear-gradient(145deg, #FFFDF7 0%, #FBF7EE 55%, #F2E9D5 100%);
+  border: 1px solid rgba(212, 155, 53, 0.48);
+  box-shadow: 0 8px 26px rgba(11, 38, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 @keyframes floatBalloonUp {

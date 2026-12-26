@@ -136,7 +136,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
           <button
             type="button"
             onClick={fetchAll}
-            className="px-3 py-2 rounded-xl bg-[#FAF8F4] hover:bg-zinc-100 border border-[#EAE6DF] text-xs font-black text-zinc-800 inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
+            className="px-3 py-2 rounded-xl bg-[#FBF7EE] hover:bg-zinc-100 border border-[#EAE6DF] text-xs font-black text-zinc-800 inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
@@ -158,7 +158,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
             {enquiries.map((enq) => (
               <div
                 key={enq.id}
-                className="p-4 rounded-2xl border border-[#EAE6DF] bg-[#FAF8F4]/70 space-y-3"
+                className="p-4 rounded-2xl border border-[#EAE6DF] bg-[#FBF7EE]/70 space-y-3"
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -246,7 +246,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {members.map((member, idx) => (
-              <div key={member.id || idx} className="p-5 rounded-2xl border border-[#EAE6DF] bg-[#FAF8F4]/70 space-y-4">
+              <div key={member.id || idx} className="p-5 rounded-2xl border border-[#EAE6DF] bg-[#FBF7EE]/70 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-[#C9E7D2] bg-white shrink-0">
                     <img

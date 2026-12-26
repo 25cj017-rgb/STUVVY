@@ -564,7 +564,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         )}
 
         {/* GUEST PROFILE HEADER */}
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E3DAC8] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E4D9C5] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-zinc-100 text-zinc-900 font-black text-2xl flex items-center justify-center border-2 border-zinc-200 shadow-inner shrink-0">
               <Eye className="w-8 h-8 text-zinc-500" />
@@ -589,7 +589,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             {onOpenLoginModal && (
               <button
                 onClick={onOpenLoginModal}
-                className="bg-[#183B2B] hover:bg-[#122D21] text-white font-black text-xs px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                className="bg-[#0B261A] hover:bg-[#122D21] text-white font-black text-xs px-5 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5 text-orange-400" />
                 <span>Log In</span>
@@ -600,7 +600,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
         {/* 2 CALL-TO-ACTION CARDS FOR GUESTS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
                 <UserCheck className="w-6 h-6" />
@@ -616,7 +616,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             {onOpenLoginModal && (
               <button
                 onClick={onOpenLoginModal}
-                className="w-full bg-[#183B2B] hover:bg-[#122D21] text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#0B261A] hover:bg-[#122D21] text-white font-extrabold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <LogIn className="w-4 h-4 text-orange-400" />
                 <span>Subscriber Log In</span>
@@ -624,7 +624,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             )}
           </div>
 
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                 <Sparkles className="w-6 h-6" />
@@ -648,7 +648,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         </div>
 
         {/* ADMIN HOTLINE SUPPORT CARD */}
-        <div className="bg-zinc-50 border border-[#E3DAC8] rounded-2xl p-5 text-center space-y-2">
+        <div className="bg-zinc-50 border border-[#E4D9C5] rounded-2xl p-5 text-center space-y-2">
           <div className="flex items-center justify-center gap-2 text-xs font-black text-zinc-900">
             <Phone className="w-4 h-4 text-orange-500" />
             <span>Need Help or Custom Group Meals?</span>
@@ -816,12 +816,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* ========================================================================= */}
       {/* 1. TOP PROFILE CARD (CLEAN VERTICAL HIERARCHY, MOBILE RESPONSIVE)         */}
       {/* ========================================================================= */}
-      <div className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-2xl border border-[#E3DAC8] shadow-sm relative overflow-hidden">
+      <div className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-2xl border border-[#E4D9C5] shadow-sm relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1 w-full">
             {/* PROFILE PHOTO / AVATAR WITH INITIALS */}
             <div className="relative shrink-0">
-              <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl sm:rounded-2xl bg-[#183B2B] text-white font-black text-xl sm:text-2xl flex items-center justify-center border-2 sm:border-3 border-orange-500 shadow-xl overflow-hidden">
+              <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl sm:rounded-2xl bg-[#0B261A] text-white font-black text-xl sm:text-2xl flex items-center justify-center border-2 sm:border-3 border-orange-500 shadow-xl overflow-hidden">
                 <img
                   src="/user-avatar.jpg"
                   alt={currentUser.fullName}
@@ -830,7 +830,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   }}
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute inset-0 flex items-center justify-center font-black text-xl sm:text-2xl bg-[#183B2B] text-white">
+                <span className="absolute inset-0 flex items-center justify-center font-black text-xl sm:text-2xl bg-[#0B261A] text-white">
                   {initials}
                 </span>
               </div>
@@ -852,7 +852,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-200 shadow-2xs inline-block">
                       ✓ {schedule.status} Subscriber
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EFE8D8] text-[#183B2B] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[#D8C79D]">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#F2E9D5] text-[#0B261A] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[#D8C79D]">
                       {optedPlanName}
                     </span>
                     {currentUser.paymentAmount && (
@@ -905,7 +905,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               {(optedPlanName.toLowerCase().includes('3+1') || optedPlanName.toLowerCase().includes('3plus1') || optedPlanName.toLowerCase().includes('meal pass')) && (() => {
                 const freeMonthInfo = getFreeMonthStatus(currentUser.startDate);
                 return (
-                  <div className="mt-3 p-3.5 bg-[#183B2B] text-white rounded-2xl border border-zinc-800 space-y-2 select-none shadow-md">
+                  <div className="mt-3 p-3.5 bg-[#0B261A] text-white rounded-2xl border border-zinc-800 space-y-2 select-none shadow-md">
                     <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-zinc-800">
                       <span className="font-mono text-[11px] font-black tracking-widest text-white uppercase">
                         STUVVY 3+1 MEAL PASS
@@ -1066,8 +1066,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               onClick={() => setActiveScreen(tab.id)}
               className={`min-h-[42px] px-3.5 py-2 rounded-xl text-[13px] flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 isSelected
-                  ? 'bg-[#183B2B] text-white font-bold shadow-sm'
-                  : 'text-[#525B55] font-semibold hover:bg-[#FAF8F4] hover:text-[#183B2B]'
+                  ? 'bg-[#0B261A] text-white font-bold shadow-sm'
+                  : 'text-[#525B55] font-semibold hover:bg-[#FBF7EE] hover:text-[#0B261A]'
               }`}
             >
               {tab.icon}
@@ -1114,7 +1114,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateToPlans}
-                  className="px-4 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white font-black text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#122D21] text-white font-black text-xs cursor-pointer"
                 >
                   Renew / New Plan
                 </button>
@@ -1125,14 +1125,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           {approvedReferralBalance > 0 && (
             <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left shadow-xs">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#155E34] text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F4F2B] text-white flex items-center justify-center shrink-0">
                   <Gift className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-black text-[#155E34]">
+                  <div className="text-xs sm:text-sm font-black text-[#0F4F2B]">
                     ₹{approvedReferralBalance.toLocaleString('en-IN')} Refer &amp; Eat Credit in Your Profile ({approvedReferralCount} Approved)
                   </div>
-                  <p className="text-[11px] font-medium text-[#183B2B]">
+                  <p className="text-[11px] font-medium text-[#0B261A]">
                     {myStuvvyIdSummary ? `Stuvvy ID: ${myStuvvyIdSummary} • ` : ''}
                     Automatically deducted (-₹200) when you upgrade or pay for your next Monthly Plan.
                   </p>
@@ -1142,14 +1142,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveScreen('referrals')}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF8F4] text-[#155E34] border border-[#BBF7D0] font-bold text-xs cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FBF7EE] text-[#0F4F2B] border border-[#BBF7D0] font-bold text-xs cursor-pointer"
                 >
                   View Wallet
                 </button>
                 <button
                   type="button"
                   onClick={onNavigateToPlans}
-                  className="px-4 py-2 rounded-xl bg-[#155E34] hover:bg-[#124C2A] text-white font-black text-xs cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-[#0F4F2B] hover:bg-[#124C2A] text-white font-black text-xs cursor-pointer shadow-xs"
                 >
                   Upgrade / Pay Next (-₹200) →
                 </button>
@@ -1161,11 +1161,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveScreen('stuvvy-cards')}
-              className="bg-white border border-[#E3DAC8] hover:border-[#183B2B] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+              className="bg-white border border-[#E4D9C5] hover:border-[#0B261A] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#183B2B] text-white flex items-center justify-center shrink-0">
-                  <CreditCard className="w-5 h-5 text-[#C69A45]" />
+                <div className="w-10 h-10 rounded-xl bg-[#0B261A] text-white flex items-center justify-center shrink-0">
+                  <CreditCard className="w-5 h-5 text-[#D49B35]" />
                 </div>
                 <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Stuvvy Card</div>
@@ -1174,7 +1174,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   </div>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
             </button>
 
             <button
@@ -1183,7 +1183,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 setActiveScreen('calendar-schedule');
                 setShowMealPauseModal(true);
               }}
-              className="bg-white border border-[#E3DAC8] hover:border-[#EA7317] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+              className="bg-white border border-[#E4D9C5] hover:border-[#EA7317] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#FFF4E6] text-[#EA7317] border border-[#FADCB9] flex items-center justify-center shrink-0">
@@ -1202,10 +1202,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveScreen('delivery-logs')}
-              className="bg-white border border-[#E3DAC8] hover:border-[#183B2B] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+              className="bg-white border border-[#E4D9C5] hover:border-[#0B261A] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#EFE8D8] text-[#183B2B] border border-[#D8C79D] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] flex items-center justify-center shrink-0">
                   <Package className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -1213,34 +1213,34 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <div className="text-[11px] text-[#6B726C] truncate">Live Food Tracking • {deliveryLogs.length} Records</div>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveScreen('referrals')}
-              className="bg-white border border-[#C69A45]/60 hover:border-[#183B2B] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+              className="bg-white border border-[#D49B35]/60 hover:border-[#0B261A] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] flex items-center justify-center shrink-0">
                   <Gift className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Refer Your Friend</div>
-                  <div className="text-[11px] text-[#155E34] font-bold truncate">
+                  <div className="text-[11px] text-[#0F4F2B] font-bold truncate">
                     {approvedReferralBalance > 0
                       ? `₹${approvedReferralBalance} Credit Ready (-₹200)`
                       : 'Earn ₹200 Monthly Discount'}
                   </div>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => setActiveScreen('support')}
-              className="bg-white border border-[#E3DAC8] hover:border-[#183B2B] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+              className="bg-white border border-[#E4D9C5] hover:border-[#0B261A] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#EEF5FF] text-[#1E56A0] border border-[#D4E4FC] flex items-center justify-center shrink-0">
@@ -1251,7 +1251,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <div className="text-[11px] text-[#6B726C] truncate">Support Concierge</div>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#183B2B] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
             </button>
           </div>
 
@@ -1269,11 +1269,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* ========================================================================= */}
       {activeScreen === 'stuvvy-cards' && (
         <div id="stuvvy-card-section" className="space-y-6">
-          <div className="bg-white border border-[#EFE8D8] rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8D8] pb-4">
+          <div className="bg-white border border-[#F2E9D5] rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E9D5] pb-4">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#183B2B] flex items-center gap-2">
-                  <CreditCard className="w-6 h-6 text-[#183B2B]" />
+                <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#0B261A] flex items-center gap-2">
+                  <CreditCard className="w-6 h-6 text-[#0B261A]" />
                   <span>Digital Stuvvy Subscriber Card</span>
                 </h2>
                 <p className="text-xs text-[#777B70] font-medium">
@@ -1281,7 +1281,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </p>
               </div>
 
-              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EFE8D8] text-[#183B2B] px-3 py-1 rounded-full border border-[#C69A45]/50 self-start sm:self-center">
+              <span className="text-[10px] font-black uppercase tracking-wider bg-[#F2E9D5] text-[#0B261A] px-3 py-1 rounded-full border border-[#D49B35]/50 self-start sm:self-center">
                 Member ID Verified
               </span>
             </div>
@@ -1318,7 +1318,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {activeScreen === 'delivery-logs' && (
         <div className="space-y-6">
           {/* TOP SUMMARY CARD */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4 text-left">
               <div>
                 <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
@@ -1339,12 +1339,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* 3 METRIC TILES */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-left">
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-[#E3DAC8]">
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-[#E4D9C5]">
                 <div className="text-[10px] font-black uppercase text-zinc-400">Total Subscribed Meals</div>
                 <div className="text-lg font-black text-zinc-900 mt-0.5">
                   {subscribedDaysList.length} Meals
                   {manualExtraTotalMeals > 0 && (
-                    <span className="ml-1.5 text-xs font-extrabold text-[#155E34]">
+                    <span className="ml-1.5 text-xs font-extrabold text-[#0F4F2B]">
                       + {manualExtraTotalMeals} Extra
                     </span>
                   )}
@@ -1365,10 +1365,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="text-[10px] text-emerald-700 mt-0.5">Verified delivery log history</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#EFE8D8] border border-[#D8C79D]">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#D8C79D]">
                 <div className="text-[10px] font-black uppercase text-[#1A5D30]">Upcoming Remaining</div>
                 <div className="text-lg font-black text-[#102A18] mt-0.5">{schedule.remainingDays} Days</div>
-                <div className="text-[10px] text-[#183B2B] mt-0.5">Scheduled daily in Coimbatore</div>
+                <div className="text-[10px] text-[#0B261A] mt-0.5">Scheduled daily in Coimbatore</div>
               </div>
             </div>
           </div>
@@ -1383,11 +1383,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
           {/* MANUAL & EXTRA-DAY / BULK DELIVERIES */}
           {manualExtraDeliveries.length > 0 && (
-            <div className="bg-white border border-[#C69A45]/60 rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
+            <div className="bg-white border border-[#D49B35]/60 rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3 text-left">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-black font-heading text-[#183B2B]">
+                    <h3 className="text-base font-black font-heading text-[#0B261A]">
                       Extra-Day &amp; Manual Deliveries
                     </h3>
                     <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
@@ -1416,15 +1416,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           ? 'bg-[#EAF7EE] border-[#C9E7D2]'
                           : isNotRec
                           ? 'bg-red-50/70 border-red-200'
-                          : 'bg-[#FAF8F4] border-[#E3DAC8]'
+                          : 'bg-[#FBF7EE] border-[#E4D9C5]'
                       }`}
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-black text-[#183B2B]">
+                          <span className="text-xs font-black text-[#0B261A]">
                             {formatDisplayDate(parseDateFlexible(mLog.date))}
                           </span>
-                          <span className="text-[10px] font-black uppercase bg-white text-[#183B2B] px-2 py-0.5 rounded-md border border-[#D4CEBF]">
+                          <span className="text-[10px] font-black uppercase bg-white text-[#0B261A] px-2 py-0.5 rounded-md border border-[#D4CEBF]">
                             {mLog.mealSession}
                           </span>
                           {qty > 1 ? (
@@ -1432,7 +1432,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               BULK ×{qty} MEALS
                             </span>
                           ) : (
-                            <span className="text-[10px] font-black uppercase bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-black uppercase bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] px-2 py-0.5 rounded-full">
                               EXTRA DAY
                             </span>
                           )}
@@ -1447,7 +1447,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           <span className="truncate">{mLog.deliveryAddress || activeAddress || currentUser.address}</span>
                         </div>
                         {mLog.recipientNote && (
-                          <div className="text-[11px] font-semibold text-[#155E34]">
+                          <div className="text-[11px] font-semibold text-[#0F4F2B]">
                             Note: {mLog.recipientNote}
                           </div>
                         )}
@@ -1484,7 +1484,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           )}
 
           {/* SUBSCRIBED DATES LOGS LIST */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3 text-left">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
@@ -1500,16 +1500,16 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
 
             {/* DESKTOP ALIGNED TABLE */}
-            <div className="hidden md:block overflow-x-auto border border-[#E3DAC8] rounded-2xl bg-white">
+            <div className="hidden md:block overflow-x-auto border border-[#E4D9C5] rounded-2xl bg-white">
               <table className="w-full border-collapse text-left table-fixed min-w-[740px]">
                 <thead>
-                  <tr className="bg-[#F7F3E9] border-b border-[#E3DAC8] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr className="bg-[#F2E9D5] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <th className="py-3 px-4 w-[180px]">Schedule Date</th>
                     <th className="py-3 px-4">Delivery Destination</th>
                     <th className="py-3 px-4 w-[240px]">Meal Delivery Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE4]">
+                <tbody className="divide-y divide-[#F2E9D5]">
                   {subscribedDaysList.map((item) => {
                     const log = item.matchingLog;
                     const isDelivered = log?.status === 'delivered' || (item.isPast && !log);
@@ -1522,10 +1522,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           isNotDelivered
                             ? 'bg-red-50/40'
                             : item.isToday
-                            ? 'bg-[#EFE8D8]/45'
+                            ? 'bg-[#F2E9D5]/45'
                             : isDelivered
                             ? 'bg-zinc-50/50'
-                            : 'bg-white hover:bg-[#FAF8F4]'
+                            : 'bg-white hover:bg-[#FBF7EE]'
                         }`}
                       >
                         <td className="py-3.5 px-4">
@@ -1540,7 +1540,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               </span>
                             )}
                             {item.isToday && (
-                              <span className="text-[9px] font-black uppercase bg-[#183B2B] text-white px-2 py-0.5 rounded-full animate-pulse">
+                              <span className="text-[9px] font-black uppercase bg-[#0B261A] text-white px-2 py-0.5 rounded-full animate-pulse">
                                 Today
                               </span>
                             )}
@@ -1670,10 +1670,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     className={`p-4 rounded-2xl border transition-all text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isNotDelivered
                         ? 'bg-red-50/70 border-red-200'
                         : item.isToday
-                          ? 'bg-[#EFE8D8] border-[#D8C79D] shadow-xs'
+                          ? 'bg-[#F2E9D5] border-[#D8C79D] shadow-xs'
                           : isDelivered
-                            ? 'bg-zinc-50/90 border-[#E3DAC8] hover:bg-zinc-100/70'
-                            : 'bg-white border-[#E3DAC8]'
+                            ? 'bg-zinc-50/90 border-[#E4D9C5] hover:bg-zinc-100/70'
+                            : 'bg-white border-[#E4D9C5]'
                       }`}
                   >
                     {/* LEFT: DAY NUMBER, DATE, DISH INFO */}
@@ -1691,7 +1691,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           </span>
                         )}
                         {item.isToday && (
-                          <span className="text-[9px] font-black uppercase bg-[#183B2B] text-white px-2 py-0.5 rounded-full animate-pulse">
+                          <span className="text-[9px] font-black uppercase bg-[#0B261A] text-white px-2 py-0.5 rounded-full animate-pulse">
                             Today
                           </span>
                         )}
@@ -1768,7 +1768,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                                 : isCanceled
                                   ? 'bg-red-50 border-red-200 text-red-950 font-bold'
                                   : isOut
-                                    ? 'bg-[#EFE8D8] border-[#D8C79D] text-[#102A18] font-bold'
+                                    ? 'bg-[#F2E9D5] border-[#D8C79D] text-[#102A18] font-bold'
                                     : 'bg-zinc-50 border-zinc-200 text-zinc-500 font-medium'
                               }`}
                           >
@@ -1839,12 +1839,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {activeScreen === 'calendar-schedule' && (
         <div className="space-y-6">
           {/* TOP CARD: SUBSCRIPTION SCHEDULE & MEAL PAUSE */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                   <span
-                    className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-[#D8C79D] bg-[#EFE8D8] text-[#183B2B]"
+                    className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-[#D8C79D] bg-[#F2E9D5] text-[#0B261A]"
                   >
                     {pauseState && pauseState.activePausedDates.length > 0
                       ? `MEAL PAUSES ACTIVE (${pauseState.activePausedDates.length} DATE${pauseState.activePausedDates.length > 1 ? 'S' : ''})`
@@ -1876,13 +1876,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowMealPauseModal(true)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-2xs cursor-pointer border border-[#D8C79D] bg-[#EFE8D8] hover:bg-[#DCF1E3] text-[#102A18]"
+                    className="px-4 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 shadow-2xs cursor-pointer border border-[#D8C79D] bg-[#F2E9D5] hover:bg-[#DCF1E3] text-[#102A18]"
                     title="Select dates on calendar to pause or unpause meals and manage subscription validity"
                   >
-                    <PauseCircle className="w-4 h-4 text-[#183B2B]" />
+                    <PauseCircle className="w-4 h-4 text-[#0B261A]" />
                     <span>{pauseState?.totalPausedDays ? 'Pause / Unpause Meals' : 'Pause Meals & Extend Plan'}</span>
                     {pauseState?.totalPausedDays ? (
-                      <span className="text-[10px] bg-[#183B2B] text-white px-2 py-0.5 rounded-full font-mono">
+                      <span className="text-[10px] bg-[#0B261A] text-white px-2 py-0.5 rounded-full font-mono">
                         +{pauseState.totalPausedDays}d
                       </span>
                     ) : null}
@@ -2028,7 +2028,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* 4-METRIC GRID: PURCHASE DATE, START DATE, END DATE, REMAINING DAYS */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-zinc-100 text-xs">
-              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E3DAC8]">
+              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E4D9C5]">
                 <div className="text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 text-zinc-500">
                   <Calendar className="w-3.5 h-3.5 text-[#1D6D36]" />
                   <span>Purchase Date</span>
@@ -2037,16 +2037,16 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="text-[10px] text-zinc-400 mt-0.5">Payment Verified</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#EFE8D8] border border-[#D8C79D]">
+              <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#D8C79D]">
                 <div className="text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 text-[#1A5D30]">
-                  <CalendarRange className="w-3.5 h-3.5 text-[#183B2B]" />
+                  <CalendarRange className="w-3.5 h-3.5 text-[#0B261A]" />
                   <span>Delivery Start Date</span>
                 </div>
                 <div className="font-black text-[#102A18] text-base mt-1">{schedule.startDateStr}</div>
                 <div className="text-[10px] text-[#1D6D36] mt-0.5">Selected First Meal</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E3DAC8]">
+              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E4D9C5]">
                 <div className="text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 text-zinc-500">
                   <Calendar className="w-3.5 h-3.5 text-[#1D6D36]" />
                   <span>Subscription End Date</span>
@@ -2068,7 +2068,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E3DAC8]">
+              <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#E4D9C5]">
                 <div className="text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 text-zinc-500">
                   <Timer className="w-3.5 h-3.5 text-[#1D6D36]" />
                   <span>Remaining Days</span>
@@ -2159,12 +2159,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <div className="bg-white border border-[#D8C79D] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D8C79D] pb-3">
                   <div className="flex items-center gap-2">
-                    <PauseCircle className="w-5 h-5 text-[#183B2B]" />
+                    <PauseCircle className="w-5 h-5 text-[#0B261A]" />
                     <h3 className="text-base font-black font-heading text-zinc-950">
                       Date-Wise Paused Meals ({pauseState.activePausedDates.length} Date{pauseState.activePausedDates.length > 1 ? 's' : ''})
                     </h3>
                   </div>
-                  <span className="text-[10px] uppercase font-black tracking-wider bg-[#EFE8D8] text-[#183B2B] px-3 py-1 rounded-full self-start sm:self-center">
+                  <span className="text-[10px] uppercase font-black tracking-wider bg-[#F2E9D5] text-[#0B261A] px-3 py-1 rounded-full self-start sm:self-center">
                     Non-Paused Meals Stay Active • End Date Extended Only on Full Day Pause
                   </span>
                 </div>
@@ -2179,7 +2179,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     return (
                       <div
                         key={dateStr}
-                        className="p-3.5 rounded-2xl border border-[#D8C79D] bg-[#EFE8D8]/50 flex flex-col justify-between gap-2.5 text-left"
+                        className="p-3.5 rounded-2xl border border-[#D8C79D] bg-[#F2E9D5]/50 flex flex-col justify-between gap-2.5 text-left"
                       >
                         <div className="space-y-1.5">
                           <div className="text-xs font-black font-heading text-[#102A18] flex items-center justify-between gap-2">
@@ -2226,11 +2226,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           )}
 
           {/* TWO-WAY AUDIT LOG & EXTENSION HISTORY TABLE (REQUIREMENT 4 & 6) */}
-          <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950 flex items-center gap-2">
-                  <History className="w-4 h-4 text-[#183B2B]" />
+                  <History className="w-4 h-4 text-[#0B261A]" />
                   <span>Schedule Extension Ledger</span>
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">
@@ -2255,11 +2255,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   return (
                     <div
                       key={evt.id || eIdx}
-                      className="p-3.5 sm:p-4 rounded-2xl border border-[#E3DAC8] bg-white hover:bg-zinc-50/60 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+                      className="p-3.5 sm:p-4 rounded-2xl border border-[#E4D9C5] bg-white hover:bg-zinc-50/60 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1 min-w-0 md:min-w-[200px]">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EFE8D8] text-[#183B2B]'
+                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E9D5] text-[#0B261A]'
                             }`}>
                             {evt.actionType.replace(/_/g, ' ')}
                           </span>
@@ -2287,7 +2287,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           Action Performed By
                         </div>
                         <div className="font-bold text-zinc-800 flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#183B2B]'}`} />
+                          <span className={`w-2 h-2 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#0B261A]'}`} />
                           <span>{evt.performerName || (isByCustomer ? 'Customer (You)' : 'Stuvvy Admin')}</span>
                         </div>
                       </div>
@@ -2298,7 +2298,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </div>
                         <div className="font-mono text-zinc-700 font-bold">
                           {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
-                          <span className="text-[#183B2B]">
+                          <span className="text-[#0B261A]">
                             {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
                           </span>
                         </div>
@@ -2322,11 +2322,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 6. SUB-SCREEN: SUBSCRIPTION LOGS (CURRENT & PAST SUBSCRIPTIONS)           */}
       {/* ========================================================================= */}
       {activeScreen === 'subscription-logs' && (
-        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <FileText className="w-5 h-5 text-[#183B2B]" />
+                <FileText className="w-5 h-5 text-[#0B261A]" />
                 <h3 className="text-lg sm:text-xl font-black font-heading text-zinc-950">
                   Subscription Ledger
                 </h3>
@@ -2339,7 +2339,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             <button
               type="button"
               onClick={onNavigateToPlans}
-              className="bg-[#183B2B] hover:bg-[#122D21] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer self-start sm:self-center shrink-0"
+              className="bg-[#0B261A] hover:bg-[#122D21] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer self-start sm:self-center shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>Upgrade / Renew Plan</span>
@@ -2348,7 +2348,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
           {loadingSubscriptions ? (
             <div className="p-10 text-center space-y-2">
-              <RefreshCw className="w-6 h-6 text-[#183B2B] animate-spin mx-auto" />
+              <RefreshCw className="w-6 h-6 text-[#0B261A] animate-spin mx-auto" />
               <p className="text-xs text-zinc-500 font-bold">Loading your subscription history...</p>
             </div>
           ) : subscriptionLogs.length === 0 ? (
@@ -2402,9 +2402,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     className={`rounded-2xl p-5 sm:p-6 border transition-all ${isEntryCancelled
                         ? 'bg-rose-50/40 border-rose-200'
                         : isCurrent
-                          ? 'bg-[#EFE8D8]/40 border-[#D8C79D] shadow-xs'
+                          ? 'bg-[#F2E9D5]/40 border-[#D8C79D] shadow-xs'
                           : entry.isClosed
-                            ? 'bg-zinc-50 border-[#E3DAC8]'
+                            ? 'bg-zinc-50 border-[#E4D9C5]'
                             : 'bg-white border-zinc-200'
                       }`}
                   >
@@ -2467,7 +2467,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs">
-                      <div className="p-3 bg-white rounded-2xl border border-[#E3DAC8] shadow-2xs">
+                      <div className="p-3 bg-white rounded-2xl border border-[#E4D9C5] shadow-2xs">
                         <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
                           Delivery Start Date
                         </span>
@@ -2476,7 +2476,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </span>
                       </div>
 
-                      <div className="p-3 bg-white rounded-2xl border border-[#E3DAC8] shadow-2xs">
+                      <div className="p-3 bg-white rounded-2xl border border-[#E4D9C5] shadow-2xs">
                         <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
                           Delivery End Date
                         </span>
@@ -2485,7 +2485,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </span>
                       </div>
 
-                      <div className="p-3 bg-white rounded-2xl border border-[#E3DAC8] shadow-2xs">
+                      <div className="p-3 bg-white rounded-2xl border border-[#E4D9C5] shadow-2xs">
                         <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
                           Total Duration
                         </span>
@@ -2494,7 +2494,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         </span>
                       </div>
 
-                      <div className="p-3 bg-white rounded-2xl border border-[#E3DAC8] shadow-2xs">
+                      <div className="p-3 bg-white rounded-2xl border border-[#E4D9C5] shadow-2xs">
                         <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block">
                           Meals Included
                         </span>
@@ -2538,7 +2538,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 10. SUB-SCREEN: KITCHEN ADMIN & HOTLINE SUPPORT                           */}
       {/* ========================================================================= */}
       {activeScreen === 'support' && (
-        <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-7 shadow-sm space-y-5">
           <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
             <div className="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center">
               <Phone className="w-5 h-5" />
@@ -2568,7 +2568,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                 <a
                   href="tel:+919344795832"
-                  className="px-3 py-2 sm:py-1.5 bg-[#183B2B] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
+                  className="px-3 py-2 sm:py-1.5 bg-[#0B261A] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
                 >
                   Call
                 </a>
@@ -2598,7 +2598,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                 <a
                   href="tel:+918438714796"
-                  className="px-3 py-2 sm:py-1.5 bg-[#183B2B] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
+                  className="px-3 py-2 sm:py-1.5 bg-[#0B261A] text-white font-bold rounded-xl text-xs hover:bg-zinc-800 transition-colors text-center"
                 >
                   Call
                 </a>
@@ -2617,7 +2617,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             {/* ORDERS EMAIL */}
             <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#EFE8D8] text-[#183B2B] flex items-center justify-center font-bold shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#F2E9D5] text-[#0B261A] flex items-center justify-center font-bold shrink-0">
                   <Mail className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -2676,7 +2676,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               value={adminNote}
               onChange={(e) => setAdminNote(e.target.value)}
               placeholder="e.g. Please add extra sambar tomorrow, or pause delivery on Friday..."
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-[#183B2B] resize-none"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-[#0B261A] resize-none"
             />
 
             {requestSent ? (
@@ -2687,7 +2687,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             ) : (
               <button
                 type="submit"
-                className="w-full sm:w-auto px-6 bg-[#183B2B] hover:bg-[#122D21] text-white font-extrabold py-3 rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-6 bg-[#0B261A] hover:bg-[#122D21] text-white font-extrabold py-3 rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Send Note to Kitchen Admin</span>

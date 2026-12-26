@@ -151,11 +151,11 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
   return (
     <div className="space-y-6 text-left">
       {/* KPI OVERVIEW */}
-      <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8D8] pb-4">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E9D5] pb-4">
           <div>
-            <h2 className="text-xl font-bold font-heading text-[#183B2B] flex items-center gap-2">
-              <Star className="w-5 h-5 text-[#C69A45] fill-[#C69A45]" />
+            <h2 className="text-xl font-bold font-heading text-[#0B261A] flex items-center gap-2">
+              <Star className="w-5 h-5 text-[#D49B35] fill-[#D49B35]" />
               <span>Loyalty Rewards Ledger</span>
             </h2>
             <p className="text-xs text-[#777B70]">
@@ -165,7 +165,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
           <button
             type="button"
             onClick={fetchDirectory}
-            className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-xs font-extrabold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
+            className="px-3.5 py-2 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-extrabold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-center"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Ledger</span>
@@ -173,15 +173,15 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-[#F7F3E9] border border-[#E3DAC8]">
+          <div className="p-3.5 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5]">
             <div className="text-[10px] font-black uppercase text-[#777B70]">Monthly Star Holders</div>
-            <div className="text-xl font-black font-heading text-[#183B2B] mt-0.5">
+            <div className="text-xl font-black font-heading text-[#0B261A] mt-0.5">
               {directory.filter((d) => d.loyalty.totalStarsEarned > 0).length}
             </div>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#EFE8D8] border border-[#C69A45]/40">
-            <div className="text-[10px] font-black uppercase text-[#873F2B]">Reward Eligible (3+ Mo)</div>
-            <div className="text-xl font-black font-heading text-[#183B2B] mt-0.5">
+          <div className="p-3.5 rounded-2xl bg-[#F2E9D5] border border-[#D49B35]/40">
+            <div className="text-[10px] font-black uppercase text-[#7A1F28]">Reward Eligible (3+ Mo)</div>
+            <div className="text-xl font-black font-heading text-[#0B261A] mt-0.5">
               {directory.filter((d) => d.loyalty.isEligibleForFourthMonthReward).length}
             </div>
           </div>
@@ -208,7 +208,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer name or mobile number..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold text-[#252820] focus:outline-none focus:border-[#183B2B]"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#252820] focus:outline-none focus:border-[#0B261A]"
             />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -225,8 +225,8 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                 onClick={() => setFilterMode(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer transition-colors ${
                   filterMode === tab.id
-                    ? 'bg-[#183B2B] text-white'
-                    : 'bg-[#F7F3E9] text-[#252820] border border-[#E3DAC8]'
+                    ? 'bg-[#0B261A] text-white'
+                    : 'bg-[#F2E9D5] text-[#252820] border border-[#E4D9C5]'
                 }`}
               >
                 {tab.label}
@@ -237,7 +237,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
       </div>
 
       {/* CUSTOMER LOYALTY DIRECTORY */}
-      <div className="bg-white border border-[#E3DAC8] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
         {loading ? (
           <div className="py-10 text-center text-xs font-bold text-[#777B70]">Loading customer loyalty progress...</div>
         ) : filtered.length === 0 ? (
@@ -246,17 +246,17 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
           filtered.map((row) => (
             <div
               key={`${row.name}-${row.mobile}`}
-              className="p-4 rounded-2xl border border-[#E3DAC8] bg-[#F7F3E9]/50 space-y-3"
+              className="p-4 rounded-2xl border border-[#E4D9C5] bg-[#F2E9D5]/50 space-y-3"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* 1. Customer */}
                 <div className="lg:col-span-3 space-y-1 min-w-0">
-                  <div className="font-heading text-base font-bold text-[#183B2B] truncate">{row.name}</div>
+                  <div className="font-heading text-base font-bold text-[#0B261A] truncate">{row.name}</div>
                   <div className="text-xs font-mono text-[#777B70]">+91 {row.mobile}</div>
                   <span
                     className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
                       row.loyalty.currentPlanIsMonthly
-                        ? 'bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45]/40'
+                        ? 'bg-[#F2E9D5] text-[#0B261A] border border-[#D49B35]/40'
                         : 'bg-zinc-200 text-zinc-700'
                     }`}
                   >
@@ -268,8 +268,8 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                 <div className="lg:col-span-3 space-y-1 min-w-0">
                   <div className="text-[10px] font-black uppercase text-[#777B70]">Loyalty Progress</div>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#183B2B] text-white text-xs font-black">
-                      <Star className="w-3.5 h-3.5 fill-[#C69A45] text-[#C69A45]" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B261A] text-white text-xs font-black">
+                      <Star className="w-3.5 h-3.5 fill-[#D49B35] text-[#D49B35]" />
                       <span>{row.loyalty.totalStarsEarned} / 12</span>
                     </span>
                     <span className="text-xs font-bold text-[#252820]">
@@ -287,7 +287,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                     </span>
                   ) : null}
                   {row.loyalty.lostEligibilityReason && (
-                    <div className="text-[11px] font-semibold text-[#873F2B] flex items-start gap-1">
+                    <div className="text-[11px] font-semibold text-[#7A1F28] flex items-start gap-1">
                       <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
                       <span>{row.loyalty.lostEligibilityReason}</span>
                     </div>
@@ -304,14 +304,14 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                       row.loyalty.evaluatedPeriods.map((p, idx) => (
                         <div
                           key={idx}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#E3DAC8] flex items-center justify-between gap-2"
+                          className="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#E4D9C5] flex items-center justify-between gap-2"
                         >
                           <span className="font-bold text-[#252820] truncate">
                             {p.planName} ({p.startDateStr}–{p.endDateStr})
                           </span>
                           <span
                             className={`text-[10px] font-black shrink-0 ${
-                              p.qualifiesForStar ? 'text-emerald-700' : 'text-[#873F2B]'
+                              p.qualifiesForStar ? 'text-emerald-700' : 'text-[#7A1F28]'
                             }`}
                           >
                             {p.qualifiesForStar ? `+${p.starsAwarded}★` : '0★'}
@@ -331,7 +331,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                       setAdjustDelta(1);
                       setAdjustReason('');
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EFE8D8] border border-[#E3DAC8] text-[11px] font-extrabold text-[#183B2B] inline-flex items-center justify-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[11px] font-extrabold text-[#0B261A] inline-flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3 h-3" />
                     <span>Audit Adjust</span>
@@ -341,14 +341,14 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
 
               {/* CLAIMED / REDEEMED PASSES FOR THIS CUSTOMER */}
               {row.claims.length > 0 && (
-                <div className="pt-2 border-t border-[#E3DAC8] space-y-1.5">
+                <div className="pt-2 border-t border-[#E4D9C5] space-y-1.5">
                   {row.claims.map((cl) => (
                     <div
                       key={cl.claimId}
-                      className="p-2.5 rounded-xl bg-white border border-[#C69A45]/40 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      className="p-2.5 rounded-xl bg-white border border-[#D49B35]/40 flex flex-wrap items-center justify-between gap-2 text-xs"
                     >
                       <div className="space-y-0.5">
-                        <span className="font-mono font-black text-[#183B2B]">
+                        <span className="font-mono font-black text-[#0B261A]">
                           {cl.claimId} • Milestone #{cl.milestoneNumber} • Status: {cl.status.toUpperCase()}
                         </span>
                         <span className="text-[11px] text-[#777B70] block">
@@ -361,7 +361,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                           <button
                             type="button"
                             onClick={() => handleVerifyOrRedeem(row, cl.claimId, 'verify_claim')}
-                            className="px-2.5 py-1 rounded-lg bg-[#183B2B] text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-[#0B261A] text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                           >
                             <ShieldCheck className="w-3 h-3" />
                             <span>Verify Claim</span>
@@ -388,9 +388,9 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
       </div>
 
       {/* IMMUTABLE LOYALTY AUDIT TRAIL */}
-      <div className="bg-white border border-[#E3DAC8] rounded-2xl p-6 shadow-sm space-y-3">
-        <h3 className="text-base font-bold font-heading text-[#183B2B] flex items-center gap-2">
-          <History className="w-4 h-4 text-[#C69A45]" />
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 shadow-sm space-y-3">
+        <h3 className="text-base font-bold font-heading text-[#0B261A] flex items-center gap-2">
+          <History className="w-4 h-4 text-[#D49B35]" />
           <span>Loyalty Audit Ledger</span>
         </h3>
         {auditLog.length === 0 ? (
@@ -400,12 +400,12 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
             {auditLog.slice(0, 25).map((entry) => (
               <div
                 key={entry.id}
-                className="p-3 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] grid grid-cols-1 md:grid-cols-4 gap-2 text-xs"
+                className="p-3 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] grid grid-cols-1 md:grid-cols-4 gap-2 text-xs"
               >
-                <div className="font-bold text-[#183B2B]">
+                <div className="font-bold text-[#0B261A]">
                   {entry.customerName} <span className="text-[#777B70] font-mono text-[10px]">({entry.customerMobile})</span>
                 </div>
-                <div className="font-mono text-[11px] text-[#873F2B] uppercase font-bold">
+                <div className="font-mono text-[11px] text-[#7A1F28] uppercase font-bold">
                   {entry.action.replace(/_/g, ' ')}
                   {entry.adminName ? ` • ${entry.adminName}` : ''}
                 </div>
@@ -424,9 +424,9 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
         <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitManualAdjustment}
-            className="bg-white border border-[#E3DAC8] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
+            className="bg-white border border-[#E4D9C5] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-left"
           >
-            <h3 className="text-lg font-heading font-bold text-[#183B2B]">
+            <h3 className="text-lg font-heading font-bold text-[#0B261A]">
               Audited Star Adjustment — {adjustTarget.name}
             </h3>
             <p className="text-xs text-[#777B70]">
@@ -440,7 +440,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                   required
                   value={adjustAdminName}
                   onChange={(e) => setAdjustAdminName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold"
                 />
               </div>
               <div>
@@ -452,7 +452,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                   required
                   value={adjustDelta}
                   onChange={(e) => setAdjustDelta(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold"
                 />
               </div>
             </div>
@@ -464,21 +464,21 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value)}
                 placeholder="Explicit reason for loyalty star adjustment..."
-                className="w-full px-3 py-2 rounded-xl bg-[#F7F3E9] border border-[#E3DAC8] text-xs font-medium"
+                className="w-full px-3 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-medium"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setAdjustTarget(null)}
-                className="px-4 py-2 rounded-xl bg-[#F7F3E9] text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#F2E9D5] text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl bg-[#183B2B] text-white text-xs font-extrabold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-extrabold cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Save Audited Adjustment'}
               </button>

@@ -229,7 +229,7 @@ export const InlineLandingReviewCard: React.FC = () => {
         </div>
 
         {totalReviews > 1 && (
-          <div className="flex items-center gap-0.5 bg-[#FAF8F4] rounded-full p-0.5 border border-[#EAE6DF] shrink-0">
+          <div className="flex items-center gap-0.5 bg-[#FBF7EE] rounded-full p-0.5 border border-[#EAE6DF] shrink-0">
             <button
               type="button"
               onClick={handlePrev}

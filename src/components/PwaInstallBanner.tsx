@@ -35,7 +35,7 @@ export const PwaInstallBanner: React.FC = () => {
   if (dismissed || !deferredPrompt) return null;
 
   return (
-    <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-[#183B2B] text-white border border-[#C69A45]/40 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
+    <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
           src="/STUVVY-LOGO.jpeg"
@@ -44,7 +44,7 @@ export const PwaInstallBanner: React.FC = () => {
         />
         <div className="min-w-0">
           <div className="text-xs font-extrabold leading-tight">Install Stuvvy App</div>
-          <div className="text-[11px] text-[#EFECE4]/80 truncate">
+          <div className="text-[11px] text-[#F2E9D5]/80 truncate">
             Quick access to menus &amp; meal pauses
           </div>
         </div>
@@ -61,7 +61,7 @@ export const PwaInstallBanner: React.FC = () => {
             setDismissed(true);
             setDeferredPrompt(null);
           }}
-          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#C69A45] text-[#183B2B] font-extrabold text-xs inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#D49B35] text-[#0B261A] font-extrabold text-xs inline-flex items-center gap-1 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Add</span>

@@ -598,7 +598,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 ? 'bg-[#FEF2F2] border-[#FECACA] text-[#C62828]'
                 : limitStatus.isLimitReached
                 ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                : 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                : 'bg-[#ECFDF5] border-[#BBF7D0] text-[#0F4F2B]'
             }`}
           >
             <div className="font-bold flex items-center gap-2">
@@ -726,7 +726,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                     }}
                     className={`px-2 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
                       pauseViewPeriod === opt.id
-                        ? 'bg-[#183B2B] text-white'
+                        ? 'bg-[#0B261A] text-white'
                         : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                     }`}
                   >
@@ -788,15 +788,15 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 const hasPendingPause = cell.pendingPauseMeals.length > 0;
                 const hasPendingResume = cell.pendingResumeMeals.length > 0;
 
-                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-[#EAE6DF] hover:border-[#183B2B] cursor-pointer';
+                let bgClasses = 'bg-zinc-50 text-zinc-900 border border-[#EAE6DF] hover:border-[#0B261A] cursor-pointer';
                 if (hasPendingResume) {
-                  bgClasses = 'bg-[#155E34] text-white border-2 border-[#183B2B] font-black shadow-sm cursor-pointer';
+                  bgClasses = 'bg-[#0F4F2B] text-white border-2 border-[#0B261A] font-black shadow-sm cursor-pointer';
                 } else if (hasPendingPause) {
-                  bgClasses = 'bg-[#183B2B] text-white border-2 border-[#183B2B] font-black shadow-sm cursor-pointer';
+                  bgClasses = 'bg-[#0B261A] text-white border-2 border-[#0B261A] font-black shadow-sm cursor-pointer';
                 } else if (cell.isFullDayPaused) {
-                  bgClasses = 'bg-[#FEF2F2] text-[#C62828] border-2 border-[#C62828] hover:border-[#155E34] font-black cursor-pointer';
+                  bgClasses = 'bg-[#FEF2F2] text-[#C62828] border-2 border-[#C62828] hover:border-[#0F4F2B] font-black cursor-pointer';
                 } else if (cell.isPartiallyPaused) {
-                  bgClasses = 'bg-[#FFFBEB] text-[#B45309] border-2 border-[#FDE68A] hover:border-[#183B2B] font-bold cursor-pointer';
+                  bgClasses = 'bg-[#FFFBEB] text-[#B45309] border-2 border-[#FDE68A] hover:border-[#0B261A] font-bold cursor-pointer';
                 } else if (!cell.isSelectable) {
                   bgClasses = 'bg-zinc-100/50 text-zinc-300 border border-zinc-200/40 cursor-not-allowed opacity-50';
                 }
@@ -1236,7 +1236,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
         {pickerDate && (
           <div className="absolute inset-0 z-[95] bg-black/55 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
             <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-md max-h-[85dvh] overflow-hidden flex flex-col">
-              <div className="px-5 py-4 border-b border-[#EAE6DF] bg-[#FAF8F4] flex items-start justify-between gap-3">
+              <div className="px-5 py-4 border-b border-[#EAE6DF] bg-[#FBF7EE] flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-[10px] font-black uppercase bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2.5 py-0.5 rounded-full">
@@ -1287,7 +1287,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                           className={`text-[11px] font-black px-2.5 py-1 rounded-lg border cursor-pointer transition-all ${
                             pickerAvailableMeals.every((m) => pickerPauseMeals.includes(m))
                               ? 'bg-[#134E26] text-white border-[#134E26]'
-                              : 'bg-[#FAF8F4] text-[#134E26] border-[#C9E7D2] hover:bg-[#EAF7EE]'
+                              : 'bg-[#FBF7EE] text-[#134E26] border-[#C9E7D2] hover:bg-[#EAF7EE]'
                           }`}
                         >
                           All Meals
@@ -1395,7 +1395,7 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 )}
               </div>
 
-              <div className="px-5 py-3.5 border-t border-[#EAE6DF] bg-[#FAF8F4] flex items-center justify-end gap-2">
+              <div className="px-5 py-3.5 border-t border-[#EAE6DF] bg-[#FBF7EE] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setPickerDate(null)}

@@ -150,16 +150,16 @@ function buildOtpEmailContent(otpCode: string, mobile: string, customerName?: st
   const subject = `${otpCode} is your Stuvvy verification OTP`;
   const text = `${greetingName}\n\nYour 6-digit Stuvvy login OTP for +91 ${mobile} is:\n\n${otpCode}\n\nThis code is valid for 5 minutes. Do not share it with anyone.\n\nWarm regards,\nStuvvy Home Kitchen\nCoimbatore | www.stuvvy.in`;
   const html = `
-    <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #F7F5F0; padding: 24px; border-radius: 16px; border: 1px solid #E2DDD2;">
-      <div style="background: #183B2B; color: #FFFFFF; padding: 18px 20px; border-radius: 12px 12px 0 0;">
+    <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #FBF7EE; padding: 24px; border-radius: 16px; border: 1px solid #E4D9C5;">
+      <div style="background: #0B261A; color: #FFFFFF; padding: 18px 20px; border-radius: 12px 12px 0 0;">
         <div style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">STUVVY</div>
-        <div style="font-size: 12px; color: #C69A45; margin-top: 2px;">Sit back and relax, let Stuvvy serve you.</div>
+        <div style="font-size: 12px; color: #D49B35; margin-top: 2px;">Sit back and relax, let Stuvvy serve you.</div>
       </div>
       <div style="background: #FFFFFF; padding: 24px 20px; border-radius: 0 0 12px 12px; color: #1A1F1C;">
         <p style="font-size: 14px; margin: 0 0 12px 0;">${greetingName}</p>
         <p style="font-size: 13px; color: #525B55; margin: 0 0 18px 0;">Use the 6-digit code below to sign in securely with <strong>+91 ${mobile}</strong>:</p>
         <div style="background: #ECFDF5; border: 1px solid #BBF7D0; border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 18px;">
-          <span style="font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #183B2B;">${otpCode}</span>
+          <span style="font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #0B261A;">${otpCode}</span>
         </div>
         <p style="font-size: 12px; color: #525B55; margin: 0;">This code expires in <strong>5 minutes</strong>. If you did not request this, you can safely ignore this email.</p>
       </div>

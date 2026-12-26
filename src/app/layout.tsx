@@ -30,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#183B2B",
+  themeColor: "#0B261A",
   viewportFit: "cover",
 };
 
@@ -86,7 +86,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable} min-h-full antialiased`}>
-      <body className="min-h-dvh w-full max-w-full flex flex-col font-sans bg-[#F7F5F0] text-[#1A1F1C]">
+      <body className="min-h-dvh w-full max-w-full flex flex-col font-sans bg-[#FBF7EE] text-[#1A1F1C]">
         <CapacitorNativeBridge />
         <AuthProvider>
           {children}

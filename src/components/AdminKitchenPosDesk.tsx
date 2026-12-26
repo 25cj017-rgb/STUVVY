@@ -47,7 +47,7 @@ const STATUS_BADGE: Record<PosOrderStatus, { label: string; className: string }>
   accepted: { label: 'ACCEPTED', className: 'bg-amber-100 text-amber-800 border border-amber-300' },
   preparing: { label: 'PREPARING', className: 'bg-blue-100 text-blue-800 border border-blue-300' },
   ready: { label: 'READY FOR RIDER', className: 'bg-emerald-100 text-emerald-800 border border-emerald-300' },
-  dispatched: { label: 'DISPATCHED', className: 'bg-[#183B2B] text-white' },
+  dispatched: { label: 'DISPATCHED', className: 'bg-[#0B261A] text-white' },
   rejected: { label: 'REJECTED', className: 'bg-zinc-200 text-zinc-700' },
   cancelled: { label: 'CANCELLED', className: 'bg-zinc-200 text-zinc-700' },
 };
@@ -388,17 +388,17 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
     <div className="space-y-5 text-left">
       {/* 1. ONBOARDING GUIDANCE FOR ZOMATO / SWIGGY / ZEPTO */}
       {showOnboardingGuide && (
-        <div className="bg-white border border-[#C69A45]/50 rounded-2xl p-5 shadow-xs space-y-3">
+        <div className="bg-white border border-[#D49B35]/50 rounded-2xl p-5 shadow-xs space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] text-[#183B2B] flex items-center justify-center shrink-0">
-                <Store className="w-5 h-5 text-[#C69A45]" />
+              <div className="w-10 h-10 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] text-[#0B261A] flex items-center justify-center shrink-0">
+                <Store className="w-5 h-5 text-[#D49B35]" />
               </div>
               <div className="space-y-1">
-                <div className="text-xs font-black uppercase tracking-wider text-[#155E34]">
+                <div className="text-xs font-black uppercase tracking-wider text-[#0F4F2B]">
                   Zomato • Swiggy • Zepto Cafe Onboarding Ready
                 </div>
-                <h3 className="text-sm sm:text-base font-black text-[#183B2B]">
+                <h3 className="text-sm sm:text-base font-black text-[#0B261A]">
                   How to Answer the &ldquo;POS System&rdquo; Question During Aggregator Onboarding
                 </h3>
               </div>
@@ -415,19 +415,19 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl bg-[#ECFDF5]/80 border border-[#BBF7D0] space-y-1">
-              <div className="font-black text-[#155E34]">
+              <div className="font-black text-[#0F4F2B]">
                 Option 1 (Fastest &amp; ₹0 Cost): Merchant Partner App / Tablet
               </div>
               <p className="text-[11px] text-[#252820] leading-relaxed">
                 During Zomato / Swiggy / Zepto onboarding, you do <strong>not</strong> need to buy Petpooja or UrbanPiper right away. Select <strong>&ldquo;No Third-Party POS / Use Partner App&rdquo;</strong> to go live on their Merchant App immediately, and log/print unified KOT tickets right here in Stuvvy Kitchen POS.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
-              <div className="font-black text-[#183B2B]">
+            <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
+              <div className="font-black text-[#0B261A]">
                 Option 2 (Auto-Sync Webhook): Custom POS Endpoint Ready
               </div>
               <p className="text-[11px] text-[#525B55] leading-relaxed">
-                Zomato, Swiggy &amp; Zepto only auto-push orders to a POS after they verify your partner account or via an approved bridge (Petpooja / UrbanPiper / Rista). Use Stuvvy&apos;s live Webhook URLs below (with <code className="font-mono text-[#183B2B]">x-stuvvy-pos-secret</code>) whenever setting up direct API webhooks or middleware forwarding.
+                Zomato, Swiggy &amp; Zepto only auto-push orders to a POS after they verify your partner account or via an approved bridge (Petpooja / UrbanPiper / Rista). Use Stuvvy&apos;s live Webhook URLs below (with <code className="font-mono text-[#0B261A]">x-stuvvy-pos-secret</code>) whenever setting up direct API webhooks or middleware forwarding.
               </p>
             </div>
           </div>
@@ -452,14 +452,14 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowOnboardingGuide(true)}
-                  className="text-[11px] font-bold text-[#155E34] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#0F4F2B] hover:underline cursor-pointer"
                 >
                   Show Zomato / Swiggy Onboarding Help
                 </button>
               )}
             </div>
-            <h2 className="text-lg sm:text-xl font-black font-heading text-[#183B2B] flex items-center gap-2">
-              <ChefHat className="w-5 h-5 text-[#155E34]" />
+            <h2 className="text-lg sm:text-xl font-black font-heading text-[#0B261A] flex items-center gap-2">
+              <ChefHat className="w-5 h-5 text-[#0F4F2B]" />
               <span>Kitchen POS &amp; Aggregator Order Desk</span>
             </h2>
             <p className="text-xs text-[#525B55]">
@@ -473,7 +473,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
               onClick={() => setSoundEnabled((s) => !s)}
               className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
                 soundEnabled
-                  ? 'bg-[#EAF7EE] text-[#155E34] border-[#C9E7D2]'
+                  ? 'bg-[#EAF7EE] text-[#0F4F2B] border-[#C9E7D2]'
                   : 'bg-zinc-100 text-zinc-600 border-zinc-200'
               }`}
             >
@@ -502,8 +502,8 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
               onClick={() => setShowIntegrationSettings((s) => !s)}
               className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
                 showIntegrationSettings
-                  ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                  : 'bg-[#FAF8F4] text-[#183B2B] border-[#D4CEBF] hover:bg-[#EFE8D8]'
+                  ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                  : 'bg-[#FBF7EE] text-[#0B261A] border-[#D4CEBF] hover:bg-[#F2E9D5]'
               }`}
             >
               <Webhook className="w-3.5 h-3.5" />
@@ -513,9 +513,9 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             <button
               type="button"
               onClick={() => setShowManualModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <Plus className="w-3.5 h-3.5 text-[#C69A45]" />
+              <Plus className="w-3.5 h-3.5 text-[#D49B35]" />
               <span>New POS Order</span>
             </button>
           </div>
@@ -523,11 +523,11 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
 
         {/* WEBHOOK URLS & INTEGRATION SETTINGS DRAWER */}
         {showIntegrationSettings && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F4] border border-[#D4CEBF] space-y-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF7EE] border border-[#D4CEBF] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-black text-[#183B2B] flex items-center gap-2">
-                  <Settings className="w-4 h-4 text-[#C69A45]" />
+                <h3 className="text-sm font-black text-[#0B261A] flex items-center gap-2">
+                  <Settings className="w-4 h-4 text-[#D49B35]" />
                   <span>Aggregator Webhook URLs &amp; Secret Credential</span>
                 </h3>
                 <p className="text-[11px] text-[#525B55]">
@@ -565,7 +565,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 const isOn = config ? config[enabledKey] : true;
                 const url = webhookUrls[plat] || `https://www.stuvvy.in/api/pos/webhook/${plat}`;
                 return (
-                  <div key={plat} className="bg-white border border-[#E2DDD2] rounded-xl p-3 space-y-2">
+                  <div key={plat} className="bg-white border border-[#E4D9C5] rounded-xl p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${POS_PLATFORM_META[plat].badgeBg} ${POS_PLATFORM_META[plat].badgeText} ${POS_PLATFORM_META[plat].border}`}
@@ -587,12 +587,12 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                         type="text"
                         readOnly
                         value={url}
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#FAF8F4] border border-[#E2DDD2] font-mono text-[10px] text-[#183B2B]"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#FBF7EE] border border-[#E4D9C5] font-mono text-[10px] text-[#0B261A]"
                       />
                       <button
                         type="button"
                         onClick={() => handleCopy(`${POS_PLATFORM_META[plat].label} Webhook URL`, url)}
-                        className="p-1.5 rounded-lg bg-[#183B2B] text-white cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-[#0B261A] text-white cursor-pointer shrink-0"
                         title="Copy URL"
                       >
                         {copiedKey === `${POS_PLATFORM_META[plat].label} Webhook URL` ? (
@@ -608,14 +608,14 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             </div>
 
             {config?.webhookSecret && (
-              <div className="bg-white border border-[#E2DDD2] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="bg-white border border-[#E4D9C5] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <KeyRound className="w-4 h-4 text-[#C69A45] shrink-0" />
+                  <KeyRound className="w-4 h-4 text-[#D49B35] shrink-0" />
                   <div className="min-w-0">
                     <div className="text-[10px] font-black uppercase text-[#525B55]">
                       Header: x-stuvvy-pos-secret
                     </div>
-                    <div className="font-mono text-xs font-bold text-[#183B2B] truncate">
+                    <div className="font-mono text-xs font-bold text-[#0B261A] truncate">
                       {config.webhookSecret}
                     </div>
                   </div>
@@ -624,7 +624,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('Webhook Secret', config.webhookSecret)}
-                    className="px-3 py-1.5 rounded-lg bg-[#FAF8F4] border border-[#D4CEBF] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#FBF7EE] border border-[#D4CEBF] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copy Secret</span>
@@ -656,12 +656,12 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             <div className="text-[10px] font-black uppercase text-emerald-700">Ready for Rider</div>
             <div className="text-xl font-black text-emerald-900 mt-0.5">{summary?.readyCount ?? 0}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2]">
+          <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5]">
             <div className="text-[10px] font-black uppercase text-[#525B55]">Dispatched Today</div>
-            <div className="text-xl font-black text-[#183B2B] mt-0.5">{summary?.dispatchedCount ?? 0}</div>
+            <div className="text-xl font-black text-[#0B261A] mt-0.5">{summary?.dispatchedCount ?? 0}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#183B2B] text-white col-span-2 sm:col-span-1">
-            <div className="text-[10px] font-black uppercase text-[#C69A45]">POS Sales Today</div>
+          <div className="p-3.5 rounded-xl bg-[#0B261A] text-white col-span-2 sm:col-span-1">
+            <div className="text-[10px] font-black uppercase text-[#D49B35]">POS Sales Today</div>
             <div className="text-xl font-black mt-0.5">
               ₹{(summary?.grossRevenue ?? 0).toLocaleString('en-IN')}
             </div>
@@ -678,8 +678,8 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 onClick={() => setPlatformFilter(plat)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   platformFilter === plat
-                    ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                    : 'bg-[#FAF8F4] text-[#525B55] border-[#EAE6DF] hover:text-[#183B2B]'
+                    ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                    : 'bg-[#FBF7EE] text-[#525B55] border-[#EAE6DF] hover:text-[#0B261A]'
                 }`}
               >
                 {plat === 'all' ? 'All Channels' : POS_PLATFORM_META[plat].label}
@@ -688,12 +688,12 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="inline-flex rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] p-0.5 text-xs font-bold">
+            <div className="inline-flex rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] p-0.5 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setQueueFilter('active')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'active' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                  queueFilter === 'active' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
                 }`}
               >
                 Active Queue ({activeCount})
@@ -702,7 +702,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 type="button"
                 onClick={() => setQueueFilter('completed')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'completed' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                  queueFilter === 'completed' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
                 }`}
               >
                 Dispatched ({completedCount})
@@ -711,7 +711,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 type="button"
                 onClick={() => setQueueFilter('cancelled')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'cancelled' ? 'bg-[#183B2B] text-white' : 'text-[#525B55]'
+                  queueFilter === 'cancelled' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
                 }`}
               >
                 Rejected ({cancelledCount})
@@ -721,7 +721,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             <button
               type="button"
               onClick={() => fetchPosData(false)}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1 cursor-pointer hover:bg-[#FAF8F4]"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1 cursor-pointer hover:bg-[#FBF7EE]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Sync</span>
@@ -732,7 +732,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
               onClick={() => setAutoRefresh((a) => !a)}
               className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer ${
                 autoRefresh
-                  ? 'bg-[#EAF7EE] text-[#155E34] border-[#C9E7D2]'
+                  ? 'bg-[#EAF7EE] text-[#0F4F2B] border-[#C9E7D2]'
                   : 'bg-zinc-100 text-zinc-600 border-zinc-200'
               }`}
             >
@@ -749,11 +749,11 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white border border-[#EAE6DF] rounded-2xl p-10 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF8F4] border border-[#EAE6DF] mx-auto flex items-center justify-center text-[#C69A45]">
+          <div className="w-12 h-12 rounded-2xl bg-[#FBF7EE] border border-[#EAE6DF] mx-auto flex items-center justify-center text-[#D49B35]">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-black text-[#183B2B]">
+            <h3 className="text-sm font-black text-[#0B261A]">
               No {queueFilter} Kitchen POS orders yet
             </h3>
             <p className="text-xs text-[#525B55] max-w-md mx-auto">
@@ -803,7 +803,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-black text-[#183B2B] font-mono">{ord.kotNumber}</span>
+                      <span className="text-sm font-black text-[#0B261A] font-mono">{ord.kotNumber}</span>
                       <span
                         className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${pMeta.badgeBg} ${pMeta.badgeText} ${pMeta.border}`}
                       >
@@ -823,7 +823,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-base font-black text-[#183B2B]">
+                    <div className="text-base font-black text-[#0B261A]">
                       ₹{ord.totalAmount.toLocaleString('en-IN')}
                     </div>
                     <div className="text-[10px] font-bold text-[#525B55] uppercase">
@@ -833,11 +833,11 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 </div>
 
                 {/* Items */}
-                <div className="rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] p-3 space-y-1.5">
+                <div className="rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] p-3 space-y-1.5">
                   {ord.items.map((item, idx) => (
                     <div key={idx} className="flex items-start justify-between gap-2 text-xs">
-                      <div className="font-bold text-[#183B2B]">
-                        <span className="inline-block min-w-[24px] font-black text-[#155E34]">{item.quantity}x</span>{' '}
+                      <div className="font-bold text-[#0B261A]">
+                        <span className="inline-block min-w-[24px] font-black text-[#0F4F2B]">{item.quantity}x</span>{' '}
                         {item.name}
                         {item.notes && (
                           <div className="text-[11px] font-medium text-[#525B55] ml-6">{item.notes}</div>
@@ -849,7 +849,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     </div>
                   ))}
                   {ord.specialInstructions && (
-                    <div className="pt-1.5 mt-1.5 border-t border-[#E2DDD2] text-[11px] font-semibold text-[#873F2B]">
+                    <div className="pt-1.5 mt-1.5 border-t border-[#E4D9C5] text-[11px] font-semibold text-[#7A1F28]">
                       Kitchen Note: {ord.specialInstructions}
                     </div>
                   )}
@@ -858,11 +858,11 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 {/* Customer Info */}
                 <div className="text-xs text-[#525B55] flex items-center justify-between gap-2 flex-wrap">
                   <div>
-                    <strong className="text-[#183B2B]">{ord.customerName}</strong>
+                    <strong className="text-[#0B261A]">{ord.customerName}</strong>
                     {ord.customerPhone ? ` • ${ord.customerPhone}` : ''}
                     {ord.deliveryAddress ? ` — ${ord.deliveryAddress}` : ''}
                   </div>
-                  <div className="text-[11px] font-bold text-[#155E34] flex items-center gap-1">
+                  <div className="text-[11px] font-bold text-[#0F4F2B] flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{ord.prepTimeMinutes}m Prep</span>
                   </div>
@@ -924,9 +924,9 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(ord.id, 'dispatched')}
-                        className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Truck className="w-3.5 h-3.5 text-[#C69A45]" />
+                        <Truck className="w-3.5 h-3.5 text-[#D49B35]" />
                         <span>Handed to Rider / Dispatched</span>
                       </button>
                     )}
@@ -936,7 +936,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePrintKot(ord)}
-                      className="px-3 py-2 rounded-xl bg-[#FAF8F4] hover:bg-[#EFE8D8] border border-[#D4CEBF] text-[#183B2B] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D4CEBF] text-[#0B261A] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Print KOT</span>
@@ -965,7 +965,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-[#EAE6DF] max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-              <h3 className="text-base font-black text-[#183B2B]">New Kitchen POS Order / KOT</h3>
+              <h3 className="text-base font-black text-[#0B261A]">New Kitchen POS Order / KOT</h3>
               <button
                 type="button"
                 onClick={() => setShowManualModal(false)}
@@ -982,7 +982,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                   <select
                     value={mPlatform}
                     onChange={(e) => setMPlatform(e.target.value as PosPlatform)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                   >
                     <option value="direct">Direct / Walk-in / Phone</option>
                     <option value="zomato">Zomato Partner App</option>
@@ -998,7 +998,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     value={mExternalId}
                     onChange={(e) => setMExternalId(e.target.value)}
                     placeholder="e.g. ZMT-6482910"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-mono font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-mono font-bold text-[#0B261A]"
                   />
                 </div>
               </div>
@@ -1011,7 +1011,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     value={mCustomerName}
                     onChange={(e) => setMCustomerName(e.target.value)}
                     placeholder="Customer or Rider Name"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                   />
                 </div>
                 <div>
@@ -1021,7 +1021,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     value={mCustomerPhone}
                     onChange={(e) => setMCustomerPhone(e.target.value)}
                     placeholder="10-digit mobile"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                   />
                 </div>
               </div>
@@ -1034,7 +1034,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     onClick={() =>
                       setMItems((prev) => [...prev, { name: '', quantity: 1, unitPrice: 120 }])
                     }
-                    className="text-[11px] font-black text-[#155E34] hover:underline cursor-pointer"
+                    className="text-[11px] font-black text-[#0F4F2B] hover:underline cursor-pointer"
                   >
                     + Add Item Row
                   </button>
@@ -1050,7 +1050,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                         )
                       }
                       placeholder="Dish / Meal Name"
-                      className="col-span-6 px-2.5 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                      className="col-span-6 px-2.5 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                     />
                     <input
                       type="number"
@@ -1063,7 +1063,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                           )
                         )
                       }
-                      className="col-span-2 px-2 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-center"
+                      className="col-span-2 px-2 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-center"
                     />
                     <input
                       type="number"
@@ -1076,7 +1076,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                           )
                         )
                       }
-                      className="col-span-3 px-2 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-right"
+                      className="col-span-3 px-2 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-right"
                     />
                     {mItems.length > 1 && (
                       <button
@@ -1097,7 +1097,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                   <select
                     value={mPaymentMode}
                     onChange={(e) => setMPaymentMode(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                   >
                     <option value="UPI">UPI</option>
                     <option value="CASH">Cash</option>
@@ -1112,7 +1112,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                     value={mInstructions}
                     onChange={(e) => setMInstructions(e.target.value)}
                     placeholder="Less spicy, extra sambar..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FAF8F4] font-bold text-[#183B2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A]"
                   />
                 </div>
               </div>
@@ -1128,7 +1128,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 <button
                   type="submit"
                   disabled={creatingManual}
-                  className="px-5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] disabled:opacity-50 text-white font-black cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white font-black cursor-pointer"
                 >
                   {creatingManual ? 'Creating KOT...' : 'Create & Send to Kitchen'}
                 </button>

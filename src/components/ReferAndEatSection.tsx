@@ -96,7 +96,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         );
       case 'redeemed':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]">
             <Gift className="w-3 h-3" />
             <span>Redeemed ₹200</span>
           </span>
@@ -111,8 +111,8 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#FAF8F4] text-[#183B2B] border border-[#E2DDD2]">
-            <Clock className="w-3 h-3 text-[#C69A45]" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#FBF7EE] text-[#0B261A] border border-[#E4D9C5]">
+            <Clock className="w-3 h-3 text-[#D49B35]" />
             <span>Tracking 30 Days</span>
           </span>
         );
@@ -121,11 +121,11 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
 
   if (isGuestUser) {
     return (
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#155E34] mx-auto flex items-center justify-center">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#0F4F2B] mx-auto flex items-center justify-center">
           <Gift className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-black font-heading text-[#183B2B]">
+        <h3 className="text-lg font-black font-heading text-[#0B261A]">
           Sign In to Unlock Your Refer &amp; Eat Stuvvy ID
         </h3>
         <p className="text-xs text-[#525B55] max-w-md mx-auto">
@@ -135,7 +135,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
           <button
             type="button"
             onClick={onOpenLogin}
-            className="px-5 py-2.5 rounded-xl bg-[#183B2B] text-white text-xs font-black cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#0B261A] text-white text-xs font-black cursor-pointer"
           >
             Sign In with OTP
           </button>
@@ -147,25 +147,25 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
   return (
     <div className="space-y-5 text-left">
       {/* HERO REFERRAL CODE CARD */}
-      <div className="bg-[#183B2B] text-white rounded-3xl p-6 sm:p-8 border border-[#C69A45]/50 shadow-lg space-y-5 relative overflow-hidden">
+      <div className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-8 border border-[#D49B35]/50 shadow-lg space-y-5 relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C69A45] text-[#183B2B] text-[10px] font-black uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D49B35] text-[#0B261A] text-[10px] font-black uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5" />
               <span>Refer &amp; Eat • Monthly Plan Reward</span>
             </span>
             <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
               Refer a Friend &amp; Earn ₹200 Off Your Next Monthly Order
             </h2>
-            <p className="text-xs text-[#EFE8D8]/85 leading-relaxed">
+            <p className="text-xs text-[#F2E9D5]/85 leading-relaxed">
               Share your unique Stuvvy ID ({myStuvvyId}) with friends. When your friend joins a{' '}
               <strong>Monthly Plan</strong> using your Stuvvy ID and completes{' '}
               <strong>30 active service days</strong>, Admin approves your <strong>₹200 discount</strong>!
             </p>
           </div>
 
-          <div className="bg-white/10 border border-[#C69A45]/55 rounded-2xl p-4 sm:min-w-[240px] space-y-2.5 shrink-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#F8C25C]">
+          <div className="bg-white/10 border border-[#D49B35]/55 rounded-2xl p-4 sm:min-w-[240px] space-y-2.5 shrink-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#F5C451]">
               Your Unique Referral ID
             </div>
             <div className="font-mono text-xl sm:text-2xl font-black text-white tracking-wider">
@@ -175,7 +175,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#C69A45] hover:bg-[#d8ab54] text-[#183B2B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied!' : 'Copy ID'}</span>
@@ -197,7 +197,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/15">
           <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
             <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Approved Discount Ready</div>
-            <div className="text-lg font-black text-[#F8C25C] mt-0.5">
+            <div className="text-lg font-black text-[#F5C451] mt-0.5">
               ₹{availableDiscount.toLocaleString('en-IN')}{' '}
               <span className="text-xs font-semibold text-white/80">
                 ({approvedCredits} credit{approvedCredits === 1 ? '' : 's'})
@@ -215,9 +215,9 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         </div>
 
         {approvedCredits > 0 && onNavigateToPlans && (
-          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] text-[#183B2B] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] text-[#0B261A] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="text-xs font-extrabold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#155E34] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#0F4F2B] shrink-0" />
               <span>
                 You have an Admin-approved ₹200 discount! Apply it on your next Monthly Plan checkout.
               </span>
@@ -225,7 +225,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateToPlans}
-              className="px-4 py-2 rounded-xl bg-[#183B2B] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+              className="px-4 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
             >
               <span>Redeem on Monthly Plan</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -235,26 +235,26 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
       </div>
 
       {/* HOW REFER & EAT WORKS (RULES SUMMARY) */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#183B2B]">
-          <ShieldCheck className="w-4 h-4 text-[#155E34]" />
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#0B261A]">
+          <ShieldCheck className="w-4 h-4 text-[#0F4F2B]" />
           <span>Refer &amp; Eat Rules (Monthly Plan Exclusivity)</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
-            <div className="font-black text-[#183B2B]">1. Friend Uses Your Stuvvy ID</div>
+          <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
+            <div className="font-black text-[#0B261A]">1. Friend Uses Your Stuvvy ID</div>
             <p className="text-[#525B55] leading-relaxed">
               Your friend enters <strong>{myStuvvyId}</strong> while checking out a <strong>Monthly Plan</strong> (Daily &amp; Weekly plans are excluded).
             </p>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
-            <div className="font-black text-[#183B2B]">2. Completes 30 Service Days</div>
+          <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
+            <div className="font-black text-[#0B261A]">2. Completes 30 Service Days</div>
             <p className="text-[#525B55] leading-relaxed">
               Your friend completes <strong>30 delivered meal days</strong> without cancelling (paused days extend until 30 active days finish).
             </p>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] space-y-1">
-            <div className="font-black text-[#183B2B]">3. Admin Approval → ₹200 Off</div>
+          <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
+            <div className="font-black text-[#0B261A]">3. Admin Approval → ₹200 Off</div>
             <p className="text-[#525B55] leading-relaxed">
               Once Admin verifies and approves the milestone, <strong>₹200 discount</strong> unlocks automatically for your next Monthly order.
             </p>
@@ -263,11 +263,11 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
       </div>
 
       {/* TRACK REFERRED FRIENDS */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#183B2B]" />
-            <h3 className="text-base font-black font-heading text-[#183B2B]">
+            <Users className="w-5 h-5 text-[#0B261A]" />
+            <h3 className="text-base font-black font-heading text-[#0B261A]">
               Your Referral Tracker ({referrals.length})
             </h3>
           </div>
@@ -275,7 +275,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
             type="button"
             onClick={loadReferrals}
             disabled={loading}
-            className="px-3 py-1.5 rounded-xl bg-[#FAF8F4] hover:bg-[#EFECE4] border border-[#E2DDD2] text-xs font-bold text-[#183B2B] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -283,9 +283,9 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         </div>
 
         {referrals.length === 0 ? (
-          <div className="py-8 text-center space-y-2 border border-dashed border-[#E2DDD2] rounded-2xl bg-[#FAF8F4]/60">
-            <Gift className="w-7 h-7 text-[#C69A45] mx-auto" />
-            <div className="text-sm font-black text-[#183B2B]">No friends linked yet</div>
+          <div className="py-8 text-center space-y-2 border border-dashed border-[#E4D9C5] rounded-2xl bg-[#FBF7EE]/60">
+            <Gift className="w-7 h-7 text-[#D49B35] mx-auto" />
+            <div className="text-sm font-black text-[#0B261A]">No friends linked yet</div>
             <p className="text-xs text-[#525B55] max-w-md mx-auto">
               Share your Stuvvy ID <strong>{myStuvvyId}</strong> with a friend on WhatsApp. As soon as they subscribe to a Monthly Plan, their 30-day progress appears right here!
             </p>
@@ -300,11 +300,11 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
               return (
                 <div
                   key={ref.id}
-                  className="p-4 rounded-2xl border border-[#E2DDD2] bg-[#FAF8F4] space-y-2.5"
+                  className="p-4 rounded-2xl border border-[#E4D9C5] bg-[#FBF7EE] space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-sm font-black text-[#183B2B]">
+                      <div className="text-sm font-black text-[#0B261A]">
                         {ref.friendName}{' '}
                         <span className="text-xs font-semibold text-[#525B55]">
                           (+91 {ref.friendMobile})
@@ -319,13 +319,13 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
 
                   {/* 30-Day Service Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#183B2B]">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#0B261A]">
                       <span>Active Service Days Progress</span>
                       <span>
                         {Math.min(ref.completedServiceDays, ref.requiredServiceDays)} / {ref.requiredServiceDays} days ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-white border border-[#E2DDD2] overflow-hidden">
+                    <div className="h-2 rounded-full bg-white border border-[#E4D9C5] overflow-hidden">
                       <div
                         style={{ width: `${pct}%` }}
                         className={`h-full rounded-full transition-all ${
@@ -333,7 +333,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
                             ? 'bg-emerald-600'
                             : ref.status === 'cancelled' || ref.status === 'rejected'
                             ? 'bg-red-400'
-                            : 'bg-[#C69A45]'
+                            : 'bg-[#D49B35]'
                         }`}
                       />
                     </div>

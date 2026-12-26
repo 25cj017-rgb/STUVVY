@@ -85,7 +85,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             onClick={() => setTargetMode('ALL')}
             className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
               targetMode === 'ALL'
-                ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                ? 'bg-[#0B261A] text-white border-[#0B261A]'
                 : 'bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
           >
@@ -97,7 +97,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             onClick={() => setTargetMode('SINGLE')}
             className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
               targetMode === 'SINGLE'
-                ? 'bg-[#183B2B] text-white border-[#183B2B]'
+                ? 'bg-[#0B261A] text-white border-[#0B261A]'
                 : 'bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
           >
@@ -128,7 +128,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title (e.g. Sunday Lunch Reminder)"
-            className="px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold text-zinc-900 outline-none focus:border-[#183B2B]"
+            className="px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold text-zinc-900 outline-none focus:border-[#0B261A]"
           />
           <input
             type="text"
@@ -136,7 +136,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Message for customers..."
-            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 outline-none focus:border-[#183B2B]"
+            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 outline-none focus:border-[#0B261A]"
           />
         </div>
 

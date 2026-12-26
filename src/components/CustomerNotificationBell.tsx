@@ -68,9 +68,9 @@ function getCategoryIcon(category: CustomerNotificationItem['category']) {
     case 'cancellation':
       return <Ban className="w-4 h-4 text-red-600" />;
     case 'loyalty':
-      return <Sparkles className="w-4 h-4 text-[#C69A45]" />;
+      return <Sparkles className="w-4 h-4 text-[#D49B35]" />;
     default:
-      return <Megaphone className="w-4 h-4 text-[#183B2B]" />;
+      return <Megaphone className="w-4 h-4 text-[#0B261A]" />;
   }
 }
 
@@ -340,15 +340,15 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
         aria-label="Open notifications"
         className={`relative rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
           compact
-            ? 'min-h-[40px] min-w-[40px] p-2 bg-[#F7F5F0] hover:bg-[#EFECE4] border-[#E2DDD2] text-[#183B2B]'
-            : 'min-h-[40px] px-3 py-2 bg-[#FAF8F4] hover:bg-[#EFE8D8] border-[#E3DAC8] text-[#183B2B] text-xs font-black'
+            ? 'min-h-[40px] min-w-[40px] p-2 bg-[#FBF7EE] hover:bg-[#F2E9D5] border-[#E4D9C5] text-[#0B261A]'
+            : 'min-h-[40px] px-3 py-2 bg-[#FBF7EE] hover:bg-[#F2E9D5] border-[#E4D9C5] text-[#0B261A] text-xs font-black'
         }`}
         title="Notifications: Tap to view deliveries, meal schedule, and rewards"
       >
         {unreadCount > 0 ? (
           <BellRing className="w-4 h-4 text-[#134E26] animate-pulse shrink-0" />
         ) : (
-          <Bell className="w-4 h-4 text-[#183B2B] shrink-0" />
+          <Bell className="w-4 h-4 text-[#0B261A] shrink-0" />
         )}
         {!compact && <span className="hidden sm:inline">Alerts</span>}
         {unreadCount > 0 && (
@@ -359,11 +359,11 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
       </button>
 
       {open && (
-        <div className="fixed sm:absolute right-2.5 sm:right-0 left-2.5 sm:left-auto top-[calc(60px+env(safe-area-inset-top))] sm:top-full sm:mt-2 sm:w-[400px] bg-white border border-[#E3DAC8] rounded-2xl shadow-2xl z-50 overflow-hidden text-left flex flex-col max-h-[calc(100dvh-144px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[540px]">
+        <div className="fixed sm:absolute right-2.5 sm:right-0 left-2.5 sm:left-auto top-[calc(60px+env(safe-area-inset-top))] sm:top-full sm:mt-2 sm:w-[400px] bg-white border border-[#E4D9C5] rounded-2xl shadow-2xl z-50 overflow-hidden text-left flex flex-col max-h-[calc(100dvh-144px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[540px]">
           {/* Header */}
-          <div className="p-3.5 bg-[#183B2B] text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="p-3.5 bg-[#0B261A] text-white flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <BellRing className="w-4 h-4 text-[#C69A45] shrink-0" />
+              <BellRing className="w-4 h-4 text-[#D49B35] shrink-0" />
               <div className="min-w-0">
                 <div className="text-xs font-black tracking-wide">Stuvvy Notification Center</div>
                 <div className="text-[10px] text-white/75 truncate">
@@ -394,7 +394,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           </div>
 
           {/* Free Push Opt-In Banner */}
-          <div className="px-3.5 py-2.5 bg-[#FAF8F4] border-b border-[#EFECE4] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-3.5 py-2.5 bg-[#FBF7EE] border-b border-[#F2E9D5] flex items-center justify-between gap-2 shrink-0">
             {pushState === 'granted' ? (
               <div className="text-[11px] font-bold text-[#134E26] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -406,7 +406,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
               </div>
             ) : (
               <>
-                <span className="text-[11px] font-bold text-[#183B2B]">
+                <span className="text-[11px] font-bold text-[#0B261A]">
                   Get instant phone alerts for deliveries
                 </span>
                 <button
@@ -428,7 +428,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           )}
 
           {/* Friendly Category Filter Pills */}
-          <div className="px-3 py-2 bg-white border-b border-[#EFECE4] flex items-center gap-1.5 overflow-x-auto shrink-0">
+          <div className="px-3 py-2 bg-white border-b border-[#F2E9D5] flex items-center gap-1.5 overflow-x-auto shrink-0">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -443,8 +443,8 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                 onClick={() => setActiveFilter(tab.id)}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-black whitespace-nowrap cursor-pointer transition-colors ${
                   activeFilter === tab.id
-                    ? 'bg-[#183B2B] text-white'
-                    : 'bg-[#F7F5F0] text-[#525B55] hover:bg-[#EFECE4]'
+                    ? 'bg-[#0B261A] text-white'
+                    : 'bg-[#FBF7EE] text-[#525B55] hover:bg-[#F2E9D5]'
                 }`}
               >
                 {tab.label}
@@ -453,7 +453,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           </div>
 
           {/* Notifications List */}
-          <div className="overflow-y-auto divide-y divide-[#EFECE4] flex-1 min-h-0">
+          <div className="overflow-y-auto divide-y divide-[#F2E9D5] flex-1 min-h-0">
             {filteredNotifications.length === 0 ? (
               <div className="p-6 text-center space-y-1.5">
                 <Bell className="w-6 h-6 text-zinc-300 mx-auto" />
@@ -476,16 +476,16 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                     key={item.id}
                     type="button"
                     onClick={() => handleNotificationClick(item)}
-                    className={`w-full p-3.5 text-left hover:bg-[#FAF8F4] active:bg-[#EFE8D8]/60 transition-colors flex items-start gap-2.5 cursor-pointer group ${
+                    className={`w-full p-3.5 text-left hover:bg-[#FBF7EE] active:bg-[#F2E9D5]/60 transition-colors flex items-start gap-2.5 cursor-pointer group ${
                       isRead ? 'bg-white' : 'bg-[#EAF7EE]/45'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-xl bg-[#FAF8F4] border border-[#EAE6DF] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] flex items-center justify-center shrink-0 mt-0.5">
                       {getCategoryIcon(item.category)}
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B]">
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A]">
                           {categoryLabel}
                         </span>
                         <span className="text-[10px] font-semibold text-[#777B70] shrink-0">
@@ -498,7 +498,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                       <p className="text-[11px] text-[#525B55] leading-relaxed break-words">
                         {item.message}
                       </p>
-                      <div className="pt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#155E34] group-hover:underline">
+                      <div className="pt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0F4F2B] group-hover:underline">
                         <span>{actionLabel}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </div>
@@ -513,11 +513,11 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
           </div>
 
           {/* Footer CTA to Full Notification Center */}
-          <div className="p-2.5 bg-[#FAF8F4] border-t border-[#EFECE4] shrink-0">
+          <div className="p-2.5 bg-[#FBF7EE] border-t border-[#F2E9D5] shrink-0">
             <button
               type="button"
               onClick={() => navigateToDestination('/#notifications')}
-              className="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#EFE8D8] border border-[#E2DDD2] text-[#183B2B] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <span>Open Notification Center</span>
               <ChevronRight className="w-3.5 h-3.5" />

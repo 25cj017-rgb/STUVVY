@@ -15,7 +15,7 @@ export default function PlansPage() {
       <PlansPageClient />
       <div className="mt-8 text-center text-xs text-[#525B55]">
         Need help choosing a meal plan?{' '}
-        <Link href="/contact-us" className="font-bold text-[#183B2B] underline">
+        <Link href="/contact-us" className="font-bold text-[#0B261A] underline">
           Contact our Kitchen Desk (+91 9344795832)
         </Link>
       </div>

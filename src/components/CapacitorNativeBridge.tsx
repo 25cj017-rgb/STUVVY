@@ -53,7 +53,7 @@ export const CapacitorNativeBridge: React.FC = () => {
     if (statusBar) {
       statusBar.setOverlaysWebView?.({ overlay: platform === 'ios' }).catch(() => {});
       if (platform === 'android') {
-        statusBar.setBackgroundColor?.({ color: '#183B2B' }).catch(() => {});
+        statusBar.setBackgroundColor?.({ color: '#0B261A' }).catch(() => {});
         statusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
       } else if (platform === 'ios') {
         // Light webpage headers use dark text on iOS status bar

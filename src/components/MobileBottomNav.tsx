@@ -28,7 +28,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#E2DDD2] shadow-[0_-6px_24px_rgba(0,0,0,0.06)] px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] select-none"
+      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#E4D9C5] shadow-[0_-6px_24px_rgba(0,0,0,0.06)] px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] select-none"
     >
       <div className="max-w-md mx-auto grid grid-cols-4 items-center gap-1">
         <Link
@@ -38,10 +38,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
-            isHome ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
+            isHome ? 'text-[#0B261A] font-extrabold' : 'text-[#525B55] font-semibold'
           }`}
         >
-          <span className={`p-1 rounded-lg ${isHome ? 'bg-[#ECFDF5] text-[#155E34]' : ''}`}>
+          <span className={`p-1 rounded-lg ${isHome ? 'bg-[#ECFDF5] text-[#0F4F2B]' : ''}`}>
             <Home className="w-5 h-5" />
           </span>
           <span className="text-[11px] leading-tight mt-0.5">Home</span>
@@ -50,10 +50,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <Link
           href="/menu"
           className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
-            isMenu ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
+            isMenu ? 'text-[#0B261A] font-extrabold' : 'text-[#525B55] font-semibold'
           }`}
         >
-          <span className={`p-1 rounded-lg ${isMenu ? 'bg-[#ECFDF5] text-[#155E34]' : ''}`}>
+          <span className={`p-1 rounded-lg ${isMenu ? 'bg-[#ECFDF5] text-[#0F4F2B]' : ''}`}>
             <Utensils className="w-5 h-5" />
           </span>
           <span className="text-[11px] leading-tight mt-0.5">Menu</span>
@@ -62,10 +62,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         <Link
           href="/plans"
           className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
-            isPlans ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
+            isPlans ? 'text-[#0B261A] font-extrabold' : 'text-[#525B55] font-semibold'
           }`}
         >
-          <span className={`p-1 rounded-lg ${isPlans ? 'bg-[#ECFDF5] text-[#155E34]' : ''}`}>
+          <span className={`p-1 rounded-lg ${isPlans ? 'bg-[#ECFDF5] text-[#0F4F2B]' : ''}`}>
             <Sparkles className="w-5 h-5" />
           </span>
           <span className="text-[11px] leading-tight mt-0.5">Subscription</span>
@@ -82,10 +82,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               }
             }}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl transition-colors ${
-              isAccount ? 'text-[#183B2B] font-extrabold' : 'text-[#525B55] font-semibold'
+              isAccount ? 'text-[#0B261A] font-extrabold' : 'text-[#525B55] font-semibold'
             }`}
           >
-            <span className={`p-1 rounded-lg ${isAccount ? 'bg-[#ECFDF5] text-[#155E34]' : ''}`}>
+            <span className={`p-1 rounded-lg ${isAccount ? 'bg-[#ECFDF5] text-[#0F4F2B]' : ''}`}>
               <User className="w-5 h-5" />
             </span>
             <span className="text-[11px] leading-tight mt-0.5">Account</span>

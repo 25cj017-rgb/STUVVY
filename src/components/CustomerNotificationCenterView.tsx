@@ -53,9 +53,9 @@ function getIcon(category: CustomerNotificationItem['category']) {
     case 'cancellation':
       return <Ban className="w-5 h-5 text-red-600" />;
     case 'loyalty':
-      return <Sparkles className="w-5 h-5 text-[#C69A45]" />;
+      return <Sparkles className="w-5 h-5 text-[#D49B35]" />;
     default:
-      return <Megaphone className="w-5 h-5 text-[#183B2B]" />;
+      return <Megaphone className="w-5 h-5 text-[#0B261A]" />;
   }
 }
 
@@ -178,7 +178,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
   };
 
   return (
-    <div className="bg-white border border-[#E3DAC8] rounded-2xl p-4 sm:p-8 shadow-sm space-y-5 text-left">
+    <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-8 shadow-sm space-y-5 text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] mb-1">
@@ -198,7 +198,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#122D21] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#122D21] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>Mark All Read ({unreadCount})</span>
@@ -207,7 +207,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
           <button
             type="button"
             onClick={fetchNotifications}
-            className="px-3.5 py-2 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E3DAC8] text-[#183B2B] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -232,8 +232,8 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
             onClick={() => setFilter(tab.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-black cursor-pointer transition-colors border ${
               filter === tab.id
-                ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                : 'bg-[#F7F5F0] text-[#525B55] border-[#E2DDD2] hover:bg-[#EFECE4]'
+                ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                : 'bg-[#FBF7EE] text-[#525B55] border-[#E4D9C5] hover:bg-[#F2E9D5]'
             }`}
           >
             {tab.label}
@@ -244,11 +244,11 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
       {/* Cards List */}
       {loading && notifications.length === 0 ? (
         <div className="py-12 text-center space-y-2 text-xs text-zinc-500 font-bold">
-          <RefreshCw className="w-6 h-6 animate-spin text-[#183B2B] mx-auto" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#0B261A] mx-auto" />
           <div>Loading your notifications...</div>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="py-12 text-center space-y-2 bg-[#FAF8F4] rounded-2xl border border-[#EFE8D8]">
+        <div className="py-12 text-center space-y-2 bg-[#FBF7EE] rounded-2xl border border-[#F2E9D5]">
           <Bell className="w-8 h-8 text-zinc-300 mx-auto" />
           <div className="text-sm font-black text-zinc-800">No Notifications Here</div>
           <p className="text-xs text-zinc-500 max-w-md mx-auto">
@@ -277,17 +277,17 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
                 }}
                 className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   isRead
-                    ? 'bg-white border-[#EAE6DF] hover:border-[#183B2B]/50'
-                    : 'bg-[#EAF7EE]/55 border-[#BBF7D0] hover:border-[#155E34] shadow-2xs'
+                    ? 'bg-white border-[#EAE6DF] hover:border-[#0B261A]/50'
+                    : 'bg-[#EAF7EE]/55 border-[#BBF7D0] hover:border-[#0F4F2B] shadow-2xs'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F4] border border-[#E2DDD2] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] flex items-center justify-center shrink-0">
                     {getIcon(item.category)}
                   </div>
                   <div className="min-w-0 space-y-1 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#E2DDD2] text-[#183B2B]">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#E4D9C5] text-[#0B261A]">
                         {categoryLabel}
                       </span>
                       {!isRead && (
@@ -310,7 +310,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
                   </div>
                 </div>
 
-                <span className="px-3.5 py-2 rounded-xl bg-[#183B2B] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-center">
+                <span className="px-3.5 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-center">
                   <span>{actionLabel}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>

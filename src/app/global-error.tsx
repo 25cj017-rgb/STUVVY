@@ -10,7 +10,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: '#FAF8F4', color: '#183B2B', fontFamily: 'sans-serif' }}>
+      <body style={{ margin: 0, background: '#FBF7EE', color: '#0B261A', fontFamily: 'sans-serif' }}>
         <div
           style={{
             minHeight: '100vh',
@@ -26,7 +26,7 @@ export default function GlobalError({
               maxWidth: 420,
               width: '100%',
               background: '#fff',
-              border: '1px solid #E2DDD2',
+              border: '1px solid #E4D9C5',
               borderRadius: 24,
               padding: 32,
             }}
@@ -42,7 +42,7 @@ export default function GlobalError({
                 type="button"
                 onClick={() => window.location.reload()}
                 style={{
-                  background: '#183B2B',
+                  background: '#0B261A',
                   color: '#fff',
                   border: 0,
                   borderRadius: 12,
@@ -58,9 +58,9 @@ export default function GlobalError({
                 type="button"
                 onClick={() => reset()}
                 style={{
-                  background: '#F7F3E9',
-                  color: '#183B2B',
-                  border: '1px solid #E2DDD2',
+                  background: '#F2E9D5',
+                  color: '#0B261A',
+                  border: '1px solid #E4D9C5',
                   borderRadius: 12,
                   padding: '10px 20px',
                   fontSize: 13,

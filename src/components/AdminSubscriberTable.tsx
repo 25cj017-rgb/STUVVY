@@ -298,7 +298,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               setStatusFilter(statusFilter === 'over_limit' ? 'all' : 'over_limit');
               setPage(1);
             }}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#183B2B] text-white font-bold text-xs shrink-0 cursor-pointer"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0B261A] text-white font-bold text-xs shrink-0 cursor-pointer"
           >
             {statusFilter === 'over_limit' ? 'Show All Records' : 'Review Flagged'}
           </button>
@@ -306,7 +306,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       )}
 
       {/* Search & Multi-Filter Toolbar */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#525B55] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -318,7 +318,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setPage(1);
               }}
               placeholder="Search subscriber name, +91 number, locality, or plan..."
-              className="w-full min-h-[42px] pl-10 pr-8 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-semibold outline-none focus:border-[#183B2B] focus:bg-white"
+              className="w-full min-h-[42px] pl-10 pr-8 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold outline-none focus:border-[#0B261A] focus:bg-white"
             />
             {searchQuery && (
               <button
@@ -339,7 +339,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setPlanFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+              className="min-h-[40px] px-3 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Plans</option>
               <option value="monthly">Monthly / 3+1</option>
@@ -354,7 +354,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setPaymentFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+              className="min-h-[40px] px-3 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Payments</option>
               <option value="paid">Paid</option>
@@ -368,7 +368,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setExecFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+              className="min-h-[40px] px-3 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Executives</option>
               <option value="assigned">Assigned Exec</option>
@@ -382,7 +382,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setStatusFilter(e.target.value as any);
                 setPage(1);
               }}
-              className="min-h-[40px] px-3 rounded-xl border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold text-[#1A1F1C]"
+              className="min-h-[40px] px-3 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-bold text-[#1A1F1C]"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active (Running)</option>
@@ -397,7 +397,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="min-h-[40px] px-3.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -410,11 +410,11 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <span>
               Showing <strong>{pageRows.length}</strong> of <strong>{filteredRows.length}</strong> subscribers
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] font-extrabold text-[11px]">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] font-extrabold text-[11px]">
               Current Paid ({paymentSummary.currentPaidCount}): ₹{paymentSummary.currentPaidTotal.toLocaleString('en-IN')}
             </span>
             {paymentSummary.allSubsPaidTotal > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-extrabold text-[11px]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] font-extrabold text-[11px]">
                 All Payments ({paymentSummary.allSubsPaidCount}): ₹{paymentSummary.allSubsPaidTotal.toLocaleString('en-IN')}
               </span>
             )}
@@ -439,7 +439,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="px-2 py-1 rounded-lg border border-[#E2DDD2] bg-[#F7F5F0] text-xs font-bold"
+              className="px-2 py-1 rounded-lg border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-bold"
             >
               <option value={10}>10</option>
               <option value={15}>15</option>
@@ -451,23 +451,23 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
       </div>
 
       {/* Fixed Column Grid Table */}
-      <div className="bg-white border border-[#E2DDD2] rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3 animate-pulse">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-14 rounded-xl bg-[#F7F5F0]" />
+              <div key={i} className="h-14 rounded-xl bg-[#FBF7EE]" />
             ))}
           </div>
         ) : pageRows.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <FileText className="w-8 h-8 text-[#9CA3AF] mx-auto" />
-            <div className="text-sm font-extrabold text-[#183B2B]">No Matching Subscribers</div>
+            <div className="text-sm font-extrabold text-[#0B261A]">No Matching Subscribers</div>
             <p className="text-xs text-[#525B55]">Try clearing search or filter dropdowns.</p>
           </div>
         ) : (
           <>
           {/* MOBILE CARD VIEW (FITS 100% WIDTH ON ANDROID & IOS) */}
-          <div className="md:hidden divide-y divide-[#EFECE4]">
+          <div className="md:hidden divide-y divide-[#F2E9D5]">
             {pageRows.map((row) => {
               const isExpanded = expandedJourneyKey === row.rowKey;
               const cancelRec: SubscriptionCancellationRecord | null = row.raw.cancellationRecord || null;
@@ -492,7 +492,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenDetails(row.raw)}
-                          className="font-extrabold text-sm text-[#183B2B] hover:underline text-left cursor-pointer"
+                          className="font-extrabold text-sm text-[#0B261A] hover:underline text-left cursor-pointer"
                         >
                           {formatTitleCase(row.raw.name)}
                         </button>
@@ -525,7 +525,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             onClick={() => onAssignExec(row.raw)}
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer ${
                               row.assignedExec
-                                ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                                ? 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
                                 : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
                             }`}
                           >
@@ -539,7 +539,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 whitespace-nowrap ${
                         row.isPaid
-                          ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                          ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#0F4F2B]'
                           : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
                       }`}
                     >
@@ -551,7 +551,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] font-bold">
                       {row.planName}
                     </span>
                     {row.transitionType !== 'New' && (
@@ -601,7 +601,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenPauseModal(row.raw)}
-                        className="min-h-[36px] px-3 py-1 rounded-xl bg-[#183B2B] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-[#0B261A] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <PauseCircle className="w-3.5 h-3.5" />
                         <span>{row.pauseDaysUsed > 0 ? `Pause (${row.pauseDaysUsed})` : 'Pause'}</span>
@@ -614,8 +614,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         onClick={() => setExpandedJourneyKey(isExpanded ? null : row.rowKey)}
                         className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
                           isExpanded
-                            ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                            : 'bg-[#F7F5F0] text-[#183B2B] border-[#E2DDD2]'
+                            ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                            : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5]'
                         }`}
                       >
                         <TrainFront className="w-3.5 h-3.5" />
@@ -626,7 +626,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenDetails(row.raw)}
-                      className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Details</span>
@@ -668,7 +668,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         type="button"
                         onClick={() => setConfirmDeleteItem(row.raw)}
                         aria-label={`Delete ${row.raw.name}`}
-                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-white border border-[#E2DDD2] text-red-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ml-auto"
+                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-white border border-[#E4D9C5] text-red-700 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ml-auto"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -703,7 +703,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
           <div className="hidden md:block w-full overflow-x-auto pb-10">
             <table className="w-full border-collapse text-left table-fixed min-w-[820px]">
-              <thead className="sticky top-0 z-10 bg-[#F7F5F0] border-b border-[#E2DDD2] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
+              <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
                   <th className="py-3.5 px-4 w-[25%]">Subscriber</th>
                   <th className="py-3.5 px-3 w-[17%]">Subscription</th>
@@ -712,7 +712,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                   <th className="py-3.5 px-4 w-[18%] text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4] text-xs">
+              <tbody className="divide-y divide-[#F2E9D5] text-xs">
                 {pageRows.map((row, rowIdx) => {
                   const isExpanded = expandedJourneyKey === row.rowKey;
                   const isMenuOpen = openKebabKey === row.rowKey;
@@ -731,7 +731,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             ? 'bg-sky-50/45 hover:bg-sky-50/80 border-l-4 border-l-sky-500'
                             : row.needsLimitReview
                             ? 'bg-[#FFFBEB]/60 border-l-4 border-l-amber-500'
-                            : 'hover:bg-[#F7F5F0]/60'
+                            : 'hover:bg-[#FBF7EE]/60'
                         }`}
                       >
                         {/* 1. Subscriber */}
@@ -741,7 +741,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenDetails(row.raw)}
-                                className="font-extrabold text-[#183B2B] hover:underline truncate max-w-[155px] cursor-pointer text-left"
+                                className="font-extrabold text-[#0B261A] hover:underline truncate max-w-[155px] cursor-pointer text-left"
                               >
                                 {formatTitleCase(row.raw.name)}
                               </button>
@@ -778,7 +778,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                   title="Click to assign or change delivery executive"
                                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer hover:opacity-85 transition-opacity ${
                                     row.assignedExec
-                                      ? 'bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]'
+                                      ? 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
                                       : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
                                   }`}
                                 >
@@ -795,7 +795,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         {/* 2. Plan & Payment */}
                         <td className="py-3 px-3 align-middle">
                           <div className="flex flex-col items-start gap-1">
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] font-bold text-[11px] whitespace-nowrap">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] font-bold text-[11px] whitespace-nowrap">
                               {row.planName}
                             </span>
                             {row.transitionType !== 'New' && (
@@ -828,7 +828,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${
                                 row.isPaid
-                                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#155E34]'
+                                  ? 'bg-[#ECFDF5] border-[#BBF7D0] text-[#0F4F2B]'
                                   : 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
                               }`}
                             >
@@ -906,8 +906,8 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               }
                               className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                                 isExpanded
-                                  ? 'bg-[#183B2B] text-white border-[#183B2B]'
-                                  : 'bg-[#F7F5F0] hover:bg-[#EFECE4] text-[#183B2B] border-[#E2DDD2]'
+                                  ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                                  : 'bg-[#FBF7EE] hover:bg-[#F2E9D5] text-[#0B261A] border-[#E4D9C5]'
                               }`}
                             >
                               <TrainFront className="w-3.5 h-3.5" />
@@ -926,7 +926,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenPauseModal(row.raw)}
-                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <PauseCircle className="w-3.5 h-3.5" />
                                 <span>{row.pauseDaysUsed > 0 ? 'Manage' : 'Pause'}</span>
@@ -946,7 +946,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onOpenDetails(row.raw)}
-                                  className="min-h-[34px] px-3 py-1 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-[#183B2B] text-[11px] font-bold cursor-pointer"
+                                  className="min-h-[34px] px-3 py-1 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] text-[11px] font-bold cursor-pointer"
                                 >
                                   Details
                                 </button>
@@ -960,14 +960,14 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                   setOpenKebabKey(isMenuOpen ? null : row.rowKey)
                                 }
                                 aria-label={`Actions for ${row.raw.name}`}
-                                className="min-h-[34px] w-8 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[#1A1F1C] inline-flex items-center justify-center cursor-pointer"
+                                className="min-h-[34px] w-8 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#1A1F1C] inline-flex items-center justify-center cursor-pointer"
                               >
                                 <MoreVertical className="w-4 h-4" />
                               </button>
 
                               {isMenuOpen && (
                                 <div
-                                  className={`absolute right-0 w-44 bg-white border border-[#E2DDD2] rounded-xl shadow-xl py-1.5 z-30 text-left text-xs font-semibold ${
+                                  className={`absolute right-0 w-44 bg-white border border-[#E4D9C5] rounded-xl shadow-xl py-1.5 z-30 text-left text-xs font-semibold ${
                                     openMenuUpwards ? 'bottom-full mb-1.5' : 'mt-1.5'
                                   }`}
                                 >
@@ -977,9 +977,9 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                       setOpenKebabKey(null);
                                       setExpandedJourneyKey(isExpanded ? null : row.rowKey);
                                     }}
-                                    className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                    className="w-full px-3.5 py-2 hover:bg-[#FBF7EE] flex items-center gap-2 cursor-pointer"
                                   >
-                                    <TrainFront className="w-3.5 h-3.5 text-[#183B2B]" />
+                                    <TrainFront className="w-3.5 h-3.5 text-[#0B261A]" />
                                     <span>{isExpanded ? 'Hide Journey' : 'View Journey'}</span>
                                   </button>
 
@@ -989,9 +989,9 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                       setOpenKebabKey(null);
                                       onOpenDetails(row.raw);
                                     }}
-                                    className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                    className="w-full px-3.5 py-2 hover:bg-[#FBF7EE] flex items-center gap-2 cursor-pointer"
                                   >
-                                    <Eye className="w-3.5 h-3.5 text-[#183B2B]" />
+                                    <Eye className="w-3.5 h-3.5 text-[#0B261A]" />
                                     <span>Subscriber Details</span>
                                   </button>
 
@@ -1003,9 +1003,9 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                           setOpenKebabKey(null);
                                           onAssignExec(row.raw);
                                         }}
-                                        className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3.5 py-2 hover:bg-[#FBF7EE] flex items-center gap-2 cursor-pointer"
                                       >
-                                        <Truck className="w-3.5 h-3.5 text-[#155E34]" />
+                                        <Truck className="w-3.5 h-3.5 text-[#0F4F2B]" />
                                         <span>Assign Executive</span>
                                       </button>
 
@@ -1015,7 +1015,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                           setOpenKebabKey(null);
                                           onOpenPauseModal(row.raw);
                                         }}
-                                        className="w-full px-3.5 py-2 hover:bg-[#F7F5F0] flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3.5 py-2 hover:bg-[#FBF7EE] flex items-center gap-2 cursor-pointer"
                                       >
                                         <PauseCircle className="w-3.5 h-3.5 text-[#C62828]" />
                                         <span>Pause Meals</span>
@@ -1028,7 +1028,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                             setOpenKebabKey(null);
                                             onQuickUnpause(row.cleanMob, row.pausedDates);
                                           }}
-                                          className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#155E34] flex items-center gap-2 cursor-pointer"
+                                          className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#0F4F2B] flex items-center gap-2 cursor-pointer"
                                         >
                                           <PlayCircle className="w-3.5 h-3.5" />
                                           <span>Unpause All ({row.pausedDates.length})</span>
@@ -1049,7 +1049,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                         </button>
                                       )}
 
-                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <div className="border-t border-[#F2E9D5] my-1" />
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -1066,14 +1066,14 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
                                   {row.isCancelled && onRetainSubscription && (
                                     <>
-                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <div className="border-t border-[#F2E9D5] my-1" />
                                       <button
                                         type="button"
                                         onClick={() => {
                                           setOpenKebabKey(null);
                                           setConfirmRetainItem(row.raw);
                                         }}
-                                        className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#155E34] font-bold flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3.5 py-2 hover:bg-[#ECFDF5] text-[#0F4F2B] font-bold flex items-center gap-2 cursor-pointer"
                                       >
                                         <RotateCcw className="w-3.5 h-3.5" />
                                         <span>Retain Subscription</span>
@@ -1083,7 +1083,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
                                   {onDeleteSubscriber && (
                                     <>
-                                      <div className="border-t border-[#EFECE4] my-1" />
+                                      <div className="border-t border-[#F2E9D5] my-1" />
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -1106,7 +1106,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
                       {/* Expandable Train-Route Journey Row */}
                       {isExpanded && (
-                        <tr className="bg-[#F7F5F0]/70">
+                        <tr className="bg-[#FBF7EE]/70">
                           <td colSpan={5} className="p-4">
                             <TrainRouteTimeline
                               compact
@@ -1139,7 +1139,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="px-4 py-3 border-t border-[#E2DDD2] bg-[#F7F5F0] flex items-center justify-between text-xs font-bold text-[#1A1F1C]">
+          <div className="px-4 py-3 border-t border-[#E4D9C5] bg-[#FBF7EE] flex items-center justify-between text-xs font-bold text-[#1A1F1C]">
             <span>
               Page {safePage} of {totalPages}
             </span>
@@ -1148,7 +1148,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E2DDD2] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E4D9C5] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Prev</span>
@@ -1157,7 +1157,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E2DDD2] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#E4D9C5] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1174,10 +1174,10 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-[#E2DDD2] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center gap-2.5 text-[#C62828]">
               <Ban className="w-5 h-5" />
-              <h3 className="text-lg font-extrabold text-[#183B2B]">
+              <h3 className="text-lg font-extrabold text-[#0B261A]">
                 Cancel Subscription for {formatTitleCase(confirmCancelItem.name)}?
               </h3>
             </div>
@@ -1188,7 +1188,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmCancelItem(null)}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold cursor-pointer"
               >
                 Keep Active
               </button>
@@ -1244,7 +1244,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 type="button"
                 disabled={deletingSubscriber}
                 onClick={() => setConfirmDeleteItem(null)}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold cursor-pointer"
               >
                 Keep Subscriber
               </button>
@@ -1292,7 +1292,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 type="button"
                 disabled={retainingSubscriber}
                 onClick={() => setConfirmRetainItem(null)}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#F7F5F0] border border-[#E2DDD2] text-xs font-bold cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs font-bold cursor-pointer"
               >
                 Keep Cancelled
               </button>

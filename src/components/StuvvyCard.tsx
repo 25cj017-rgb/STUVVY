@@ -118,11 +118,11 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               pointerEvents: isFlipped ? 'none' : 'auto',
             }}
           >
-            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#183B2B] text-white border border-[#C69A45]/60 shadow-xl p-4 sm:p-5 flex flex-col justify-between">
+            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#0B261A] text-white border border-[#D49B35]/60 shadow-xl p-4 sm:p-5 flex flex-col justify-between">
               {/* TOP BRAND ROW */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-0.5 shrink-0 border border-[#C69A45]/70 overflow-hidden">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white p-0.5 shrink-0 border border-[#D49B35]/70 overflow-hidden">
                     <img
                       src="/STUVVY-LOGO.jpeg"
                       alt="Stuvvy"
@@ -134,11 +134,11 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                       <span className="font-heading text-base sm:text-lg font-bold tracking-tight text-white leading-none">
                         STUVVY
                       </span>
-                      <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C69A45] text-[#183B2B] whitespace-nowrap shrink-0">
+                      <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#D49B35] text-[#0B261A] whitespace-nowrap shrink-0">
                         Kitchen Pass
                       </span>
                     </div>
-                    <p className="text-[9px] sm:text-[10px] text-[#EFE8D8]/90 mt-0.5 leading-tight sm:whitespace-nowrap">
+                    <p className="text-[9px] sm:text-[10px] text-[#F2E9D5]/90 mt-0.5 leading-tight sm:whitespace-nowrap">
                       Sit back and relax, let Stuvvy serve you.
                     </p>
                   </div>
@@ -150,8 +150,8 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                       status === 'Cancelled'
                         ? 'bg-red-600 text-white'
                         : status === 'Active'
-                        ? 'bg-[#C69A45] text-[#183B2B]'
-                        : 'bg-white/15 text-[#F7F3E9]'
+                        ? 'bg-[#D49B35] text-[#0B261A]'
+                        : 'bg-white/15 text-[#F2E9D5]'
                     }`}
                   >
                     {status === 'Cancelled' ? (
@@ -161,7 +161,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                     )}
                     <span>{status.toUpperCase()}</span>
                   </span>
-                  <span className="text-[9px] text-[#C69A45] font-bold inline-flex items-center gap-1">
+                  <span className="text-[9px] text-[#D49B35] font-bold inline-flex items-center gap-1">
                     <ShieldCheck className="w-2.5 h-2.5" />
                     <span>Member Verified</span>
                   </span>
@@ -171,7 +171,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               {/* MIDDLE PLAN & PASS ROW */}
               <div className="grid grid-cols-2 gap-3 bg-white/10 border border-white/15 rounded-2xl p-3 text-left">
                 <div className="min-w-0">
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#F2E9D5]/70">
                     Subscription Plan
                   </div>
                   <div className="text-sm font-black text-white truncate mt-0.5">
@@ -179,10 +179,10 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                   </div>
                 </div>
                 <div className="min-w-0 text-right">
-                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-[#F2E9D5]/70">
                     Kitchen Pass ID
                   </div>
-                  <div className="text-sm font-mono font-black text-[#C69A45] mt-0.5">
+                  <div className="text-sm font-mono font-black text-[#D49B35] mt-0.5">
                     {kitchenPassId}
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               <div className="space-y-2 border-t border-white/15 pt-2.5">
                 <div className="flex items-end justify-between gap-3">
                   <div className="min-w-0 text-left">
-                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#F2E9D5]/70">
                       Customer Name
                     </div>
                     <div className="text-sm sm:text-base font-black text-white truncate">
@@ -200,21 +200,21 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#EFE8D8]/70">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-[#F2E9D5]/70">
                       Validity Dates
                     </div>
-                    <div className="text-[11px] font-mono font-bold text-[#F7F3E9]">
+                    <div className="text-[11px] font-mono font-bold text-[#F2E9D5]">
                       {startDateStr} — {endDateStr}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#EFE8D8]/80">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#F2E9D5]/80">
                   <span>MEMBERSHIP ID</span>
                   <button
                     type="button"
                     onClick={handleCopyId}
-                    className="inline-flex items-center gap-1 font-bold text-[#C69A45] hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 font-bold text-[#D49B35] hover:text-white transition-colors cursor-pointer"
                   >
                     <span>{displayId}</span>
                     {copied ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
@@ -237,16 +237,16 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               pointerEvents: isFlipped ? 'auto' : 'none',
             }}
           >
-            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#F7F3E9] text-[#252820] border-2 border-[#C69A45]/70 shadow-xl p-4 sm:p-5 flex flex-col justify-between text-left">
+            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#F2E9D5] text-[#252820] border-2 border-[#D49B35]/70 shadow-xl p-4 sm:p-5 flex flex-col justify-between text-left">
               {/* BACK HEADER */}
-              <div className="flex items-center justify-between gap-2 border-b border-[#EFE8D8] pb-2">
+              <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D5] pb-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Sparkles className="w-4 h-4 text-[#C69A45] shrink-0" />
-                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#183B2B] truncate">
+                  <Sparkles className="w-4 h-4 text-[#D49B35] shrink-0" />
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-[#0B261A] truncate">
                     12-Star Loyalty Tracker
                   </h3>
                 </div>
-                <span className="text-[10px] font-extrabold bg-[#183B2B] text-white px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                <span className="text-[10px] font-extrabold bg-[#0B261A] text-white px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                   {earnedStars} / 12 Stars
                 </span>
               </div>
@@ -263,18 +263,18 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                       key={starNum}
                       className={`flex flex-col items-center justify-center rounded-xl py-1 px-0.5 border text-center ${
                         isFilled
-                          ? 'bg-[#EFE8D8] border-[#183B2B] text-[#183B2B]'
+                          ? 'bg-[#F2E9D5] border-[#0B261A] text-[#0B261A]'
                           : isMilestone
-                          ? 'bg-white border-dashed border-[#C69A45] text-[#873F2B]'
-                          : 'bg-white/80 border-[#EFE8D8] text-[#777B70]'
+                          ? 'bg-white border-dashed border-[#D49B35] text-[#7A1F28]'
+                          : 'bg-white/80 border-[#F2E9D5] text-[#777B70]'
                       }`}
                     >
                       <Star
                         className={`w-3.5 h-3.5 ${
                           isFilled
-                            ? 'fill-[#183B2B] text-[#183B2B]'
+                            ? 'fill-[#0B261A] text-[#0B261A]'
                             : isMilestone
-                            ? 'text-[#C69A45]'
+                            ? 'text-[#D49B35]'
                             : 'text-[#777B70]/50'
                         }`}
                       />
@@ -287,12 +287,12 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               </div>
 
               {/* LOYALTY STATUS & FREE MEAL PASS ROW */}
-              <div className="grid grid-cols-2 gap-2 bg-white border border-[#EFE8D8] rounded-xl p-2 text-[10px]">
+              <div className="grid grid-cols-2 gap-2 bg-white border border-[#F2E9D5] rounded-xl p-2 text-[10px]">
                 <div className="min-w-0">
                   <div className="text-[8px] font-bold uppercase tracking-wider text-[#777B70]">
                     Monthly Streak
                   </div>
-                  <div className="font-extrabold text-[#183B2B] truncate">
+                  <div className="font-extrabold text-[#0B261A] truncate">
                     {isMonthly ? `${consecutiveMonthly} Consecutive Mo` : 'Monthly Plans Only'}
                   </div>
                 </div>
@@ -300,18 +300,18 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                   <div className="text-[8px] font-bold uppercase tracking-wider text-[#777B70]">
                     Free Meal Pass
                   </div>
-                  <div className="font-extrabold text-[#873F2B] truncate">
+                  <div className="font-extrabold text-[#7A1F28] truncate">
                     {passStatusText}
                   </div>
                 </div>
               </div>
 
               {/* TERMS & HOTLINE FOOTER */}
-              <div className="flex items-center justify-between gap-2 text-[8.5px] text-[#777B70] border-t border-[#EFE8D8] pt-1.5">
+              <div className="flex items-center justify-between gap-2 text-[8.5px] text-[#777B70] border-t border-[#F2E9D5] pt-1.5">
                 <span className="truncate font-semibold">
                   T&amp;C: 3 consecutive paid Monthly plans unlock 4th Month Free.
                 </span>
-                <span className="font-bold text-[#183B2B] inline-flex items-center gap-0.5 shrink-0">
+                <span className="font-bold text-[#0B261A] inline-flex items-center gap-0.5 shrink-0">
                   <Phone className="w-2.5 h-2.5" />
                   <span>9344795832</span>
                 </span>
@@ -326,9 +326,9 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
         <button
           type="button"
           onClick={handleFlip}
-          className="bg-white hover:bg-[#EFE8D8] text-[#183B2B] border border-[#C69A45] px-4 py-1.5 rounded-full text-xs font-extrabold shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+          className="bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D49B35] px-4 py-1.5 rounded-full text-xs font-extrabold shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#183B2B]" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#0B261A]" />
           <span>{isFlipped ? 'Flip to Front' : 'Flip to Back (12 Stars)'}</span>
         </button>
       </div>

@@ -154,7 +154,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
             </span>
           </div>
           <h3 className="text-base sm:text-lg font-black font-heading text-[#181A18] flex items-center gap-2">
-            <Navigation className="w-4 h-4 sm:w-5 sm:h-5 text-[#183B2B]" />
+            <Navigation className="w-4 h-4 sm:w-5 sm:h-5 text-[#0B261A]" />
             <span>Live Delivery Executive GPS Map</span>
           </h3>
           <p className="text-xs text-[#6B726C]">
@@ -170,7 +170,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
             type="button"
             onClick={() => fetchFleet(false)}
             disabled={refreshing}
-            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -204,8 +204,8 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
                     exec.location ? 'cursor-pointer' : ''
                   } ${
                     isFocused
-                      ? 'border-[#183B2B] ring-2 ring-[#183B2B]/15 shadow-md'
-                      : 'border-[#EAE6DF] hover:border-[#C69A45]'
+                      ? 'border-[#0B261A] ring-2 ring-[#0B261A]/15 shadow-md'
+                      : 'border-[#EAE6DF] hover:border-[#D49B35]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -268,18 +268,18 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#FAF8F4] rounded-xl p-2.5 border border-[#EAE6DF]">
+                  <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#FBF7EE] rounded-xl p-2.5 border border-[#EAE6DF]">
                     <div>
                       <span className="text-[9px] font-bold uppercase text-[#777B70] block">Last Signal</span>
                       <span className="font-bold text-[#181A18] flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-[#183B2B]" />
+                        <Clock className="w-3 h-3 text-[#0B261A]" />
                         <span>{formatTimeAgo(exec.location?.updatedAt)}</span>
                       </span>
                     </div>
                     <div>
                       <span className="text-[9px] font-bold uppercase text-[#777B70] block">Assigned</span>
                       <span className="font-bold text-[#181A18] flex items-center gap-1">
-                        <Users className="w-3 h-3 text-[#183B2B]" />
+                        <Users className="w-3 h-3 text-[#0B261A]" />
                         <span>{exec.assignedCustomersCount} cust</span>
                       </span>
                     </div>
@@ -299,7 +299,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-bold text-[#183B2B] hover:underline"
+                        className="inline-flex items-center gap-1 font-bold text-[#0B261A] hover:underline"
                       >
                         <MapPin className="w-3 h-3 text-[#EA7317]" />
                         <span>Open Pin ({exec.location.lat.toFixed(4)}, {exec.location.lng.toFixed(4)})</span>
@@ -342,7 +342,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
         {/* Right: Interactive OpenStreetMap Canvas */}
         <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-3 sm:p-4 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap px-1">
-            <span className="text-xs font-extrabold text-[#183B2B]">
+            <span className="text-xs font-extrabold text-[#0B261A]">
               Coimbatore Fleet Live View
             </span>
             {focusExecId && (

@@ -64,12 +64,12 @@ export default function DeliveryAreasPage() {
   return (
     <CorporatePageShell activePath="/delivery-areas">
       <div className="max-w-5xl mx-auto space-y-8 text-left">
-        <section className="bg-white border border-[#E2DDD2] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-xs font-bold">
+        <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold">
             <MapPin className="w-4 h-4" />
             <span>Coimbatore Service Locations</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#183B2B]">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B261A]">
             Stuvvy Delivery Areas
           </h1>
           <p className="text-sm sm:text-base text-[#525B55] max-w-2xl leading-relaxed">
@@ -82,36 +82,36 @@ export default function DeliveryAreasPage() {
             <Link
               key={zone.name}
               href="/plans"
-              className="bg-white border border-[#E2DDD2] hover:border-[#C69A45] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md transition-all group"
+              className="bg-white border border-[#E4D9C5] hover:border-[#D49B35] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-md transition-all group"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-[#155E34] shrink-0 mt-0.5" />
-                  <h2 className="text-base font-extrabold text-[#183B2B] group-hover:text-[#873F2B] transition-colors">
+                  <CheckCircle2 className="w-5 h-5 text-[#0F4F2B] shrink-0 mt-0.5" />
+                  <h2 className="text-base font-extrabold text-[#0B261A] group-hover:text-[#7A1F28] transition-colors">
                     {zone.name}
                   </h2>
                 </div>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0] shrink-0">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] shrink-0">
                   Active
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#F7F5F0] border border-[#E2DDD2] rounded-xl p-2.5">
+              <div className="grid grid-cols-3 gap-2 text-[11px] bg-[#FBF7EE] border border-[#E4D9C5] rounded-xl p-2.5">
                 <div>
-                  <div className="font-extrabold text-[#183B2B]">Breakfast</div>
+                  <div className="font-extrabold text-[#0B261A]">Breakfast</div>
                   <div className="text-[#525B55] font-medium mt-0.5">{zone.breakfast}</div>
                 </div>
                 <div>
-                  <div className="font-extrabold text-[#183B2B]">Lunch</div>
+                  <div className="font-extrabold text-[#0B261A]">Lunch</div>
                   <div className="text-[#525B55] font-medium mt-0.5">{zone.lunch}</div>
                 </div>
                 <div>
-                  <div className="font-extrabold text-[#183B2B]">Dinner</div>
+                  <div className="font-extrabold text-[#0B261A]">Dinner</div>
                   <div className="text-[#525B55] font-medium mt-0.5">{zone.dinner}</div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs font-extrabold text-[#183B2B] pt-1 border-t border-[#F7F5F0]">
+              <div className="flex items-center justify-between text-xs font-extrabold text-[#0B261A] pt-1 border-t border-[#FBF7EE]">
                 <span className="inline-flex items-center gap-1.5 text-[#525B55] font-semibold text-[11px]">
                   <Clock className="w-3.5 h-3.5" />
                   <span>Sun: Lunch Only</span>
@@ -125,22 +125,22 @@ export default function DeliveryAreasPage() {
           ))}
         </section>
 
-        <section className="bg-white border border-[#E2DDD2] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
+        <section className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
           <div className="space-y-1">
-            <h2 className="text-base font-extrabold text-[#183B2B]">Ready to start your Coimbatore meal subscription?</h2>
+            <h2 className="text-base font-extrabold text-[#0B261A]">Ready to start your Coimbatore meal subscription?</h2>
             <p className="text-xs text-[#525B55]">Check your pin code or pick your Daily, Weekly, Monthly, or Protein Bowl plan.</p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               href="/plans"
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"
             >
               <Truck className="w-4 h-4" />
               <span>Subscribe in Coimbatore</span>
             </Link>
             <Link
               href="/contact-us"
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F7F5F0] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[#183B2B] font-bold text-xs inline-flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] font-bold text-xs inline-flex items-center gap-2 transition-colors"
             >
               <span>Check Pin Code Availability</span>
             </Link>

@@ -386,7 +386,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
         </div>
 
         {/* PERIOD JUMP SELECTOR (1M | 3M | 6M | CUSTOM) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F4] border border-[#EAE6DF] rounded-2xl px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FBF7EE] border border-[#EAE6DF] rounded-2xl px-3 py-2">
           <span className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
             Schedule Horizon
           </span>
@@ -787,7 +787,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               onClick={() => handleSelectPeriodPreset(opt.id)}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
                 periodPreset === opt.id
-                  ? 'bg-[#183B2B] text-white'
+                  ? 'bg-[#0B261A] text-white'
                   : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
               }`}
             >
