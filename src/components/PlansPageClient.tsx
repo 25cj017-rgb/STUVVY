@@ -23,13 +23,13 @@ export const PlansPageClient: React.FC = () => {
       <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold">
           <Sparkles className="w-4 h-4" />
-          <span>Transparent Subscription Pricing</span>
+          <span>Honest Home-Kitchen Pricing</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B261A]">
-          Subscription Plans
+          Meal Subscription Plans
         </h1>
         <p className="text-sm sm:text-base text-[#525B55] max-w-2xl">
-          Every subscription measures validity in <strong>active service days</strong>, not calendar windows. Monthly plans include up to 5 pause days per cycle—every paused full day automatically extends your valid end date.
+          You only pay for the <strong>days we deliver</strong>. Monthly plans include up to 5 pause days — every full day you pause automatically adds an extra day to your plan end date.
         </p>
       </section>
 

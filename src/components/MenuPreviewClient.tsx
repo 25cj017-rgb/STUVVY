@@ -100,13 +100,13 @@ export const MenuPreviewClient: React.FC = () => {
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0B261A] tracking-tight">
-            Weekly Homely Menu Calendar
+            This Week’s Homely Menu
           </h1>
           <p className="text-sm text-[#525B55] max-w-2xl">
-            Fresh traditional South Indian Breakfast, Lunch &amp; Dinner (Sundays: Lunch Only).{' '}
+            Fresh South Indian Breakfast, Lunch &amp; Dinner (Sundays: Special Lunch Only).{' '}
             {menuData?.isUnlocked
-              ? `Active plan (${menuData.activePlanName || 'Monthly'}) valid till ${menuData.activeTillDisplay || 'cycle end'}.`
-              : 'Visitors can browse today and the next 2 days freely. Subscribe or sign in to unlock the full month menu.'}
+              ? `Your active plan (${menuData.activePlanName || 'Monthly'}) is unlocked through ${menuData.activeTillDisplay || 'cycle end'}.`
+              : 'Browse today and the next 2 days freely — sign in or subscribe to see your full monthly calendar.'}
           </p>
         </div>
 

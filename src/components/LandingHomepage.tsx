@@ -387,7 +387,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </h1>
 
               <p className="text-sm sm:text-base text-[#525B55] leading-relaxed max-w-xl font-medium">
-                Wholesome, home-cooked South Indian meals crafted fresh daily in our Coimbatore kitchen — delivered right to your home or office.
+                Freshly cooked South Indian home meals prepared daily in our Coimbatore kitchen — delivered warm to your home or office.
               </p>
 
               <p className="text-xs sm:text-sm font-bold text-[#7A1F28] italic font-heading">
@@ -457,24 +457,24 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Our Philosophy
               </span>
               <h2 className="heading-section font-heading text-[#0B261A]">
-                Beyond Takeout. Everyday Warmth From Home.
+                Not Restaurant Food. Real Home Cooking, Every Day.
               </h2>
               <p className="text-sm sm:text-base text-[#252820]/85 leading-relaxed">
-                Commercial food is made for occasional indulgence. Stuvvy is crafted for everyday health — delivering the comforting aroma, light digestion, and honest nourishment of a family kitchen.
+                Hotel food is great once in a while, not every day. Stuvvy cooks just like a family kitchen — gentle on the stomach, lightly spiced, and honestly nourishing.
               </p>
             </div>
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#0B261A]">Homestyle Preparation</h3>
+                <h3 className="text-sm font-extrabold text-[#0B261A]">Cooked Like Home</h3>
                 <p className="text-xs text-[#252820] leading-relaxed font-medium">
-                  Heirloom rice varieties, cold-pressed temperings, slow-simmered kolambu, and native millets cooked fresh without soda or commercial shortcuts.
+                  Traditional Ponni, Karuppu Kavuni, Mapillai Samba rice, fresh kolambu, and daily poriyals — zero baking soda, artificial colours, or heavy oil.
                 </p>
               </div>
               <div className="bg-white/80 border border-[#E4D9C5] rounded-2xl p-5 space-y-2">
-                <h3 className="text-sm font-extrabold text-[#0B261A]">Built for Daily Wellness</h3>
+                <h3 className="text-sm font-extrabold text-[#0B261A]">Made for Everyday Life</h3>
                 <p className="text-xs text-[#525B55] leading-relaxed font-medium">
-                  Thoughtfully balanced Breakfast, Lunch, and Dinner routines trusted by working professionals, students, and families across Coimbatore.
+                  Dependable Breakfast, Lunch, and Dinner plans loved by working professionals, students, elders, and families across Coimbatore.
                 </p>
               </div>
             </div>
@@ -491,7 +491,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 Explore Our Food
               </span>
               <h2 className="heading-section font-heading text-[#0B261A]">
-                Explore Our Kitchen Menu Categories
+                Our Daily Kitchen Specials
               </h2>
             </div>
             <Link
@@ -688,10 +688,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <span>தென்னிந்தியப் பாரம்பரியம் • South Indian Culinary Heritage</span>
                 </span>
                 <h2 className="heading-section font-heading text-[#144D2E]">
-                  Inspired by Sacred South Indian Homes &amp; Heritage Kitchens
+                  Inspired by South India’s Traditional Home Kitchens
                 </h2>
                 <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed">
-                  Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours timeless South Indian culinary culture from Kongu hills, Kaveri delta, Madurai, and Chettinad to serene coastal banana-leaf kitchens.
+                  Fresh from our Coimbatore kitchen — every Stuvvy meal honours authentic South Indian home cooking from Kongu Nadu, Thanjavur, Madurai, and Chettinad to serene coastal banana-leaf meals.
                 </p>
               </div>
               <Link
@@ -761,24 +761,24 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               {[
                 {
                   step: '01',
-                  title: 'Browse the Rotating Menu',
-                  desc: 'Preview our Monday–Saturday Breakfast, Lunch & Dinner schedule alongside Sunday Lunch feasts.',
+                  title: 'Check This Week’s Menu',
+                  desc: 'Browse our Monday–Saturday Breakfast, Lunch & Dinner schedule along with Sunday Special Lunch feasts.',
                   href: '/menu',
                   cta: 'View Live Menu',
                   icon: Utensils,
                 },
                 {
                   step: '02',
-                  title: 'Choose Your Subscription',
-                  desc: 'Pick a Daily, Weekly, Monthly, or Protein Bowl plan with flexible single-meal pause controls.',
+                  title: 'Pick Your Meal Plan',
+                  desc: 'Choose Daily, Weekly, Monthly, or Protein Bowl plans — and pause any meal before 6 AM when you are out of town.',
                   href: '/plans',
                   cta: 'Compare Plans',
                   icon: Calendar,
                 },
                 {
                   step: '03',
-                  title: 'Track Doorstep Delivery',
-                  desc: 'Follow your assigned executive live via GPS from our Coimbatore kitchen straight to your door.',
+                  title: 'Fresh Doorstep Delivery',
+                  desc: 'Track your delivery partner live on the map from our Coimbatore kitchen straight to your doorstep.',
                   href: '/delivery-areas',
                   cta: 'Check Coimbatore Zones',
                   icon: Truck,
@@ -1176,10 +1176,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   </span>
                   <div>
                     <h3 className="font-heading text-lg font-extrabold text-[#0B261A]">
-                      How We Keep Prices Honest &amp; Low
+                      Why Our Plans Are Pocket-Friendly
                     </h3>
                     <p className="text-[11px] font-semibold text-[#7A1F28]">
-                      Zero dine-in overheads • Savings passed straight to subscribers
+                      Home-kitchen pricing • Zero hotel or app commission markups
                     </p>
                   </div>
                 </div>
@@ -1187,20 +1187,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <div className="space-y-3">
                   {[
                     {
-                      title: 'Single Cloud Kitchen, Zero Restaurant Rent',
-                      desc: 'No expensive main-road AC dining halls, waiters, or aggregator markups — every rupee goes into food quality and reliable doorstep routes.',
+                      title: 'One Cloud Kitchen, No Restaurant Overheads',
+                      desc: 'No expensive main-road AC halls, waiters, or delivery-app markups — every rupee goes into fresh ingredients and on-time delivery.',
                     },
                     {
-                      title: 'Planned Daily Batches = Near-Zero Food Waste',
-                      desc: 'Cooking strictly for confirmed subscribers from tomorrow’s kitchen forecast eliminates leftover spoilage and bloated menu inventory costs.',
+                      title: 'Cooked for Confirmed Orders, Almost Zero Waste',
+                      desc: 'Preparing fresh meals strictly for confirmed daily subscribers cuts spoilage and keeps our monthly plans genuinely affordable.',
                     },
                     {
-                      title: 'Direct Farm & Heritage Mill Sourcing',
-                      desc: 'We procure native Ponni, Mapillai Samba, Karuppu Kavuni, and millets in planned regional batches instead of paying daily retail markups.',
+                      title: 'Direct Farm & Mill Grain Sourcing',
+                      desc: 'We procure native Ponni, Mapillai Samba, Karuppu Kavuni, and local millets in planned batches instead of paying daily retail markups.',
                     },
                     {
-                      title: 'Zone-Grouped Coimbatore Routes',
-                      desc: 'Morning, lunch, and evening deliveries are batched across 8 dedicated city zones so you never pay ₹50–₹80 per-order delivery fees.',
+                      title: 'Dedicated Coimbatore Neighbourhood Routes',
+                      desc: 'Morning, lunch, and dinner deliveries are grouped across 8 city zones so you never pay ₹50–₹80 per-order delivery charges.',
                     },
                   ].map((item) => (
                     <div
@@ -1225,10 +1225,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   </span>
                   <div>
                     <h3 className="font-heading text-lg font-extrabold text-[#144D2E]">
-                      How Every Meal Stays Healthy &amp; Homely
+                      How Every Meal Stays Fresh &amp; Healthy
                     </h3>
                     <p className="text-[11px] font-semibold text-[#8C5B12]">
-                      FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber} • Fresh daily preparation
+                      FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber} • Cooked fresh every single slot
                     </p>
                   </div>
                 </div>
@@ -1236,20 +1236,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <div className="space-y-3">
                   {[
                     {
-                      title: 'Zero Baking Soda, Artificial Colours & Reheated Gravies',
-                      desc: 'Every sambar, kara kolambu, rasam, and poriyal is freshly simmered for that single meal slot with clean oils and whole home spices.',
+                      title: 'No Baking Soda, Artificial Colours or Leftover Gravies',
+                      desc: 'Every sambar, kara kolambu, rasam, and poriyal is freshly made for that meal using clean oils and whole kitchen spices.',
                     },
                     {
-                      title: 'Nutrient-Dense Native Rice & Millets',
-                      desc: 'Rotating Karuppu Kavuni, Mapillai Samba, Seeraga Samba, Matta rice, Ragi, and Kambu gives sustained energy and fibre instead of heavy starch.',
+                      title: 'Wholesome Traditional Rice & Millets',
+                      desc: 'Rotating Karuppu Kavuni, Mapillai Samba, Seeraga Samba, Matta rice, Ragi, and Kambu gives steady energy all day without heaviness.',
                     },
                     {
-                      title: 'Gentle Seasoning Suited for Everyday Digestion',
-                      desc: 'Lightly spiced, oil-balanced dishes crafted so working professionals, elders, and students can eat 3 meals a day without acidity.',
+                      title: 'Light Seasoning for Easy Digestion',
+                      desc: 'Balanced spice and low oil make our meals comfortable enough for students, office-goers, and elders three times a day.',
                     },
                     {
-                      title: 'Optional Zero-Plastic Insulated Steel Tiffin Boxes',
-                      desc: 'Hot food is packed cleanly in refundable stainless-steel boxes on request, keeping meals piping hot without plastic contact.',
+                      title: 'Optional Zero-Plastic Steel Tiffin Boxes',
+                      desc: 'Choose our refundable stainless-steel box to keep meals piping hot without food touching disposable plastic.',
                     },
                   ].map((item) => (
                     <div
@@ -1281,18 +1281,18 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   Why Stuvvy
                 </span>
                 <h2 className="heading-section font-heading text-[#0B261A]">
-                  Designed for Daily Health, Comfort &amp; Reliability
+                  Comfort, Health &amp; Care in Every Tiffin
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  'Authentic home-kitchen seasoning',
-                  'Native heritage rice & millets',
-                  'Flexible single-meal pause & carryover',
-                  'Live GPS delivery route tracking',
-                  'Optional insulated steel tiffin boxes',
-                  'Dedicated Coimbatore kitchen support',
+                  'Gentle home-kitchen taste & aroma',
+                  'Traditional native rice & millets',
+                  'Easy meal pause & auto date extension',
+                  'Live GPS delivery tracking',
+                  'Optional steel hot-pack tiffin boxes',
+                  'Friendly Coimbatore kitchen support',
                 ].map((reason) => (
                   <div
                     key={reason}
@@ -1469,10 +1469,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         <section className="bg-[#F2E9D5] border-t border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
             <h2 className="heading-hero font-heading text-[#0B261A]">
-              Bring Home-Cooked Warmth to Your Daily Table.
+              Good Home Food, Every Single Day.
             </h2>
             <p className="text-sm text-[#525B55] font-medium">
-              Sit back and relax, let Stuvvy serve you — across Breakfast, Lunch &amp; Dinner in Coimbatore.
+              Sit back and relax, let Stuvvy serve you — fresh Breakfast, Lunch &amp; Dinner across Coimbatore.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
