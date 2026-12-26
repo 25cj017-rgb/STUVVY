@@ -36,7 +36,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
             </Link>
 
             <p className="text-xs text-[#3C5849] leading-relaxed max-w-sm">
-              Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu. Operated by Cloud Kitchen <strong className="text-[#144D2E]">{STUVVY_CORPORATE.cloudKitchenName}</strong>.
+              Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu.
             </p>
 
             <div className="flex flex-wrap gap-2">
