@@ -14,6 +14,7 @@ import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { DailyThirukkuralBanner } from './DailyThirukkuralBanner';
 import { FestivalCelebrationModal } from './FestivalCelebrationModal';
+import { SwiggyLogo } from './SwiggyLogo';
 
 interface ReviewItem {
   name: string;
@@ -1309,6 +1310,54 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
             </div>
           )}
+
+          {/* OUR OFFICIAL ORDERING PARTNER – SWIGGY */}
+          <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                  Our Partners
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#155E34] text-[10px] font-black uppercase">
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>Onboarding Completed</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF6EE] border border-[#FC8019]/40 text-[#C2410C] text-[10px] font-black uppercase">
+                  <Calendar className="w-3 h-3" />
+                  <span>Opens New Year • 01 Jan 2027</span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3.5">
+                <div className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35">
+                  <SwiggyLogo />
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#183B2B]">
+                  Officially Onboarded on Swiggy
+                </h2>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
+                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> has completed official Swiggy partner onboarding. Our Swiggy storefront is currently offline only while we update our daily menu catalog — starting <strong>New Year 2027 (01 Jan 2027)</strong>, everyone in Coimbatore can order our homestyle meals directly on Swiggy.
+              </p>
+            </div>
+
+            <div className="bg-[#FAF6EB] border border-[#C69A45]/45 rounded-2xl p-5 space-y-2.5 lg:max-w-xs shrink-0">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#873F2B]">
+                Active Now Direct on Stuvvy
+              </div>
+              <p className="text-xs text-[#252820] font-semibold leading-relaxed">
+                Subscriptions for Daily, Weekly &amp; Monthly home deliveries are already live directly on Stuvvy.in.
+              </p>
+              <Link
+                href="/plans"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#214F3A] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Order via Stuvvy Plans</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C69A45]" />
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* ================================================================= */}

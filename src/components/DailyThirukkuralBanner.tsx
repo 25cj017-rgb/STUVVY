@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Sun, BookOpen, X, ArrowRight } from 'lucide-react';
+import { Sun, BookOpen, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { getDailyThirukkural } from '@/data/dailyTamilWisdom';
+import { SwiggyLogo } from './SwiggyLogo';
 
 const WELCOME_MODAL_SEEN_KEY = 'stuvvy_daily_kural_dismissed';
 
@@ -114,6 +115,23 @@ export const DailyThirukkuralBanner: React.FC = () => {
                 திருக்குறள் விளக்கம்:
               </strong>
               {entry.tamilMeaning}
+            </div>
+
+            {/* Compact Swiggy Official Partner Notice */}
+            <div className="px-3.5 py-2.5 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35 flex items-center gap-3">
+              <SwiggyLogo compact />
+              <div className="min-w-0 flex-1 text-[11px] leading-snug text-[#252820]">
+                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#183B2B]">
+                  <span>Official Partner: Swiggy Onboarded</span>
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#155E34] border border-[#BBF7D0]">
+                    <CheckCircle2 className="w-2.5 h-2.5" />
+                    Verified
+                  </span>
+                </div>
+                <div className="text-[#525B55] font-medium mt-0.5">
+                  Menu updating in progress — Public ordering opens <strong className="text-[#C2410C]">01 Jan 2027</strong>.
+                </div>
+              </div>
             </div>
           </div>
 
