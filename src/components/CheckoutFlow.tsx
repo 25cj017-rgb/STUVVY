@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PlanOption, SUBSCRIPTION_PLANS } from './PricingSection';
+import { ProteinBowlCalculator } from './ProteinBowlCalculator';
 import { SubscriptionCalendar, CalendarDay, generateUpcomingDays } from './SubscriptionCalendar';
 import { UserProfile, CartItem } from '../types';
 import {
@@ -840,6 +841,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           )}
                         </div>
                       </div>
+
+                      <ProteinBowlCalculator compact />
                     </div>
                   )}
 

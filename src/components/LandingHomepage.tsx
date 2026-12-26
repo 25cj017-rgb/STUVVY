@@ -15,6 +15,7 @@ import { SiteHeader } from './SiteHeader';
 import { DailyThirukkuralBanner } from './DailyThirukkuralBanner';
 import { FestivalCelebrationModal } from './FestivalCelebrationModal';
 import { SwiggyLogo } from './SwiggyLogo';
+import { ProteinBowlCalculator } from './ProteinBowlCalculator';
 
 interface ReviewItem {
   name: string;
@@ -337,6 +338,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [activePlanIdx, setActivePlanIdx] = useState<number>(0);
   const [slideMealTier, setSlideMealTier] = useState<1 | 2 | 3>(1);
+  const [showProteinCalcOnSlide, setShowProteinCalcOnSlide] = useState<boolean>(false);
 
   const activeCategory = activeCategoryId
     ? FOOD_CATEGORIES.find((c) => c.id === activeCategoryId) || null
@@ -1019,9 +1021,25 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       )}
 
                       {currentPlan.id === 'protein-bowl' && (
-                        <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#D49B35]/45">
-                          <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                          <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#D49B35]/45">
+                              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                              <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setShowProteinCalcOnSlide((v) => !v)}
+                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B261A] bg-[#F2E9D5] hover:bg-[#D49B35]/30 px-3.5 py-2 rounded-xl border border-[#D49B35]/55 cursor-pointer transition-colors"
+                            >
+                              <span>
+                                {showProteinCalcOnSlide
+                                  ? 'Hide Protein Calculator'
+                                  : 'Calculate Protein (Weight & Height) + Home Salads'}
+                              </span>
+                            </button>
+                          </div>
+                          {showProteinCalcOnSlide && <ProteinBowlCalculator compact />}
                         </div>
                       )}
 
