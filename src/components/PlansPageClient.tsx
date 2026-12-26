@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, Sparkles, ArrowRight, ShieldCheck, PauseCircle } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { useAuth } from '@/context/AuthContext';
-import { ProteinBowlCalculator } from './ProteinBowlCalculator';
 
 export const PlansPageClient: React.FC = () => {
   const { user, openLogin } = useAuth();
@@ -118,11 +117,6 @@ export const PlansPageClient: React.FC = () => {
             </button>
           </div>
         ))}
-      </section>
-
-      {/* Personalized Daily Protein & Home Salad Planner for Protein Bowl Seekers */}
-      <section className="space-y-3">
-        <ProteinBowlCalculator compact={false} />
       </section>
 
       {/* Structured Plan Comparison Matrix */}
