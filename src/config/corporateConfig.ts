@@ -1,7 +1,7 @@
 export const STUVVY_CORPORATE = {
   brandName: 'STUVVY',
   displayName: 'Stuvvy',
-  cloudKitchenName: 'STUVVY.IN',
+  cloudKitchenName: 'Stuvvy.in',
   websiteUrl: 'https://www.stuvvy.in',
   tagline: 'A Taste of Home, A Habit of Healthy Living.',
   foundedDate: '25 October 2026',
@@ -65,7 +65,7 @@ export const STUVVY_CORPORATE = {
     },
   },
   address: {
-    entity: 'STUVVY.IN (Cloud Kitchen)',
+    entity: 'Stuvvy.in (Cloud Kitchen)',
     line1: '6/1041, Mookanur,',
     line2: 'Annur Via,',
     line3: 'Vadakallur Post,',
@@ -73,7 +73,7 @@ export const STUVVY_CORPORATE = {
     stateCountry: 'Tamil Nadu, India.',
     singleLine: '6/1041, Mookanur, Annur Via, Vadakallur Post, Coimbatore – 641653, Tamil Nadu, India.',
   },
-  copyright: '© 2026 STUVVY.IN (Stuvvy Cloud Kitchen). All Rights Reserved.',
+  copyright: '© 2026 Stuvvy.in (Stuvvy Cloud Kitchen). All Rights Reserved.',
 } as const;
 
 export const ENQUIRY_DEPARTMENTS = [

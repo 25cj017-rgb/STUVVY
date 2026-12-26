@@ -97,28 +97,25 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
             return (
               <div
                 key={starNum}
-                className={`relative flex flex-col items-center justify-center p-1.5 rounded-xl border ${
-                  isFilled
-                    ? 'bg-[#F2E9D5] border-[#82CAA0] text-[#0B261A]'
-                    : isMilestone
+                className={`relative flex flex-col items-center justify-center p-1.5 rounded-xl border ${isFilled
+                  ? 'bg-[#F2E9D5] border-[#82CAA0] text-[#0B261A]'
+                  : isMilestone
                     ? 'bg-[#F2E9D5] border-dashed border-[#D49B35] text-[#7A1F28]'
                     : 'bg-[#F2E9D5]/60 border-[#F2E9D5] text-[#777B70]'
-                }`}
+                  }`}
                 title={`Star ${starNum}${isMilestone ? ' — Free Month Reward Milestone' : ''}`}
               >
                 {isMilestone && (
                   <span
-                    className={`text-[6.5px] font-black uppercase px-1 rounded mb-0.5 whitespace-nowrap ${
-                      isFilled ? 'bg-[#DCF2E3] text-[#144D2E]' : 'bg-[#D49B35]/20 text-[#7A1F28]'
-                    }`}
+                    className={`text-[6.5px] font-black uppercase px-1 rounded mb-0.5 whitespace-nowrap ${isFilled ? 'bg-[#DCF2E3] text-[#144D2E]' : 'bg-[#D49B35]/20 text-[#7A1F28]'
+                      }`}
                   >
                     {starNum === 4 ? '4 FREE' : starNum === 8 ? '8 FREE' : '12 FREE'}
                   </span>
                 )}
                 <Star
-                  className={`w-4 h-4 ${
-                    isFilled ? 'fill-[#0B261A] text-[#0B261A]' : 'text-[#777B70]/50'
-                  }`}
+                  className={`w-4 h-4 ${isFilled ? 'fill-[#0B261A] text-[#0B261A]' : 'text-[#777B70]/50'
+                    }`}
                 />
                 <span className="text-[8.5px] font-bold mt-0.5 font-mono">#{starNum}</span>
               </div>
@@ -141,8 +138,8 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
               {!isMonthly
                 ? 'Weekly & Daily plans do not earn monthly loyalty stars.'
                 : loyalty?.starsNeededForNextReward
-                ? `Complete ${loyalty.starsNeededForNextReward} more consecutive paid Monthly cycle(s) for Free Meal Pass.`
-                : '3 consecutive paid Monthly subscriptions completed — 4th Month Free Meal Pass eligible!'}
+                  ? `Complete ${loyalty.starsNeededForNextReward} more consecutive paid Monthly cycle(s) for Free Meal Pass.`
+                  : '3 consecutive paid Monthly subscriptions completed — 4th Month Free Meal Pass eligible!'}
             </div>
           </div>
 
@@ -155,11 +152,11 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                 ? existingMilestoneClaim.status === 'redeemed'
                   ? `Redeemed (${existingMilestoneClaim.claimId})`
                   : existingMilestoneClaim.verifiedByAdmin
-                  ? `Claimed & Admin Verified (${existingMilestoneClaim.claimId})`
-                  : `Claimed — Awaiting Admin Verification`
+                    ? `Claimed & Admin Verified (${existingMilestoneClaim.claimId})`
+                    : `Claimed — Awaiting Admin Verification`
                 : isEligible
-                ? `Unlocked! Eligible to Claim Milestone #${milestoneUnlocked}`
-                : 'Not Yet Eligible'}
+                  ? `Unlocked! Eligible to Claim Milestone #${milestoneUnlocked}`
+                  : 'Not Yet Eligible'}
             </div>
             {loyalty?.lostEligibilityReason && (
               <div className="text-[11px] text-[#7A1F28] font-semibold">
@@ -233,13 +230,12 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                        cl.status === 'redeemed'
-                          ? 'bg-emerald-100 text-emerald-900'
-                          : cl.status === 'expired'
+                      className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${cl.status === 'redeemed'
+                        ? 'bg-emerald-100 text-emerald-900'
+                        : cl.status === 'expired'
                           ? 'bg-zinc-200 text-zinc-700'
                           : 'bg-[#D49B35]/25 text-[#0B261A]'
-                      }`}
+                        }`}
                     >
                       {cl.status}
                     </span>

@@ -97,7 +97,7 @@ export const LoginSidebar: React.FC<LoginSidebarProps> = ({
                 />
               </div>
               <span className="font-extrabold text-xl font-heading tracking-tight text-zinc-900">
-                STUVVY.IN
+                Stuvvy.in
               </span>
             </div>
             

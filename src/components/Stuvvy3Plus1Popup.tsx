@@ -31,13 +31,13 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
   const pricing = calculate3Plus1Pricing(user);
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 md:p-6 animate-in fade-in duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
-      <div 
+      <div
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-white text-zinc-950 border border-zinc-200/90 rounded-3xl sm:rounded-[32px] p-5 sm:p-7 md:p-8 shadow-2xl relative overflow-hidden space-y-5 sm:space-y-6 max-h-[92vh] overflow-y-auto"
         style={{

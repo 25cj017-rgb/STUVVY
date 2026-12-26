@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Calendar as CalendarIcon, Lock, ShieldAlert, Phone, Mail, 
-  X, MessageSquare, CheckCircle2, ChevronLeft, ChevronRight, 
-  Clock, AlertCircle, Info, Sparkles 
+import {
+  Calendar as CalendarIcon, Lock, ShieldAlert, Phone, Mail,
+  X, MessageSquare, CheckCircle2, ChevronLeft, ChevronRight,
+  Clock, AlertCircle, Info, Sparkles
 } from 'lucide-react';
 import { parseDateFlexible, formatDisplayDate } from '../utils/subscriptionUtils';
 
@@ -45,7 +45,7 @@ export const generateUpcomingDays = (count: number = 7, customStartDate?: string
   for (let i = 0; i < count; i++) {
     const d = new Date(baseStart);
     d.setDate(baseStart.getDate() + i);
-    
+
     const dayName = dayNames[d.getDay()];
     const monthName = monthNames[d.getMonth()];
     const dayNumber = d.getDate();
@@ -323,7 +323,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   if (isPaid) {
     return (
       <div className="bg-white rounded-[28px] p-5 sm:p-7 border border-zinc-200/90 shadow-sm max-w-2xl mx-auto space-y-5 select-none font-sans">
-        
+
         {/* CALENDAR HEADER & MONTH DROPDOWN */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100">
           <div>
@@ -401,11 +401,10 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => handleSelectPeriodPreset(opt.id)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
-                  periodPreset === opt.id
-                    ? 'bg-purple-900 text-white'
-                    : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
-                }`}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${periodPreset === opt.id
+                  ? 'bg-purple-900 text-white'
+                  : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
+                  }`}
               >
                 {opt.label}
               </button>
@@ -453,7 +452,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
 
         {/* CALENDAR GRID (ALL DATES OF THE MONTH FROM 1st TO LAST DAY) */}
         <div className="bg-zinc-50/70 p-3 sm:p-4 rounded-3xl border border-zinc-200/80 space-y-2">
-          
+
           {/* WEEKDAYS HEADER: SUN MON TUE WED THU FRI SAT */}
           <div className="grid grid-cols-7 text-center pb-1">
             {WEEKDAYS.map((wk) => (
@@ -467,10 +466,10 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2 pt-1">
             {monthDaysData.map((dayItem) => {
               const isSelected = inspectedDay === dayItem.dayNumber;
-              
+
               // Handle first day offset
-              const colStartStyle = dayItem.dayNumber === 1 
-                ? { gridColumnStart: firstDayWeekday + 1 } 
+              const colStartStyle = dayItem.dayNumber === 1
+                ? { gridColumnStart: firstDayWeekday + 1 }
                 : undefined;
 
               return (
@@ -479,35 +478,31 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                   type="button"
                   style={colStartStyle}
                   onClick={() => setInspectedDay(dayItem.dayNumber)}
-                  className={`w-full max-w-[44px] h-10 sm:h-12 mx-auto rounded-xl sm:rounded-2xl flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
-                    isSelected ? 'ring-2 ring-purple-600 scale-105 z-10' : ''
-                  } ${
-                    dayItem.isDelivered
+                  className={`w-full max-w-[44px] h-10 sm:h-12 mx-auto rounded-xl sm:rounded-2xl flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${isSelected ? 'ring-2 ring-purple-600 scale-105 z-10' : ''
+                    } ${dayItem.isDelivered
                       ? 'bg-emerald-50 text-emerald-950 border border-emerald-200/90 shadow-2xs hover:bg-emerald-100'
                       : dayItem.isUpcoming
-                      ? 'bg-purple-900 text-white font-black shadow-xs hover:bg-purple-800'
+                        ? 'bg-purple-900 text-white font-black shadow-xs hover:bg-purple-800'
+                        : dayItem.isBeforeStart
+                          ? 'bg-white/60 text-zinc-400 border border-dashed border-zinc-200 hover:bg-zinc-100'
+                          : 'bg-zinc-100/60 text-zinc-300 border border-transparent'
+                    }`}
+                  title={`${dayItem.fullDateStr} - ${dayItem.isDelivered
+                    ? 'Food Delivered'
+                    : dayItem.isUpcoming
+                      ? 'Upcoming Active Delivery'
                       : dayItem.isBeforeStart
-                      ? 'bg-white/60 text-zinc-400 border border-dashed border-zinc-200 hover:bg-zinc-100'
-                      : 'bg-zinc-100/60 text-zinc-300 border border-transparent'
-                  }`}
-                  title={`${dayItem.fullDateStr} - ${
-                    dayItem.isDelivered 
-                      ? 'Food Delivered' 
-                      : dayItem.isUpcoming 
-                      ? 'Upcoming Active Delivery' 
-                      : dayItem.isBeforeStart 
-                      ? 'Before Subscription Started' 
-                      : 'Outside Plan'
-                  }`}
+                        ? 'Before Subscription Started'
+                        : 'Outside Plan'
+                    }`}
                 >
                   {/* DATE NUMBER WITH STRIKE-THROUGH ON DELIVERED DAYS */}
-                  <span className={`text-xs sm:text-sm ${
-                    dayItem.isDelivered 
-                      ? 'line-through decoration-zinc-400 font-bold text-zinc-400' 
-                      : dayItem.isUpcoming
+                  <span className={`text-xs sm:text-sm ${dayItem.isDelivered
+                    ? 'line-through decoration-zinc-400 font-bold text-zinc-400'
+                    : dayItem.isUpcoming
                       ? 'font-black text-white'
                       : 'font-medium'
-                  }`}>
+                    }`}>
                     {dayItem.dayNumber}
                   </span>
 
@@ -785,11 +780,10 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               key={opt.id}
               type="button"
               onClick={() => handleSelectPeriodPreset(opt.id)}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
-                periodPreset === opt.id
-                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                  : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
-              }`}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${periodPreset === opt.id
+                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
+                }`}
             >
               {opt.label}
             </button>
@@ -829,16 +823,14 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               key={day.id}
               type="button"
               onClick={() => handleToggleInteractiveDay(day.id)}
-              className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
-                day.isDelivery
-                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
-                  : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
-              }`}
+              className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${day.isDelivery
+                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
+                : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
+                }`}
             >
               <span>{day.dayNumber}</span>
-              <span className={`w-1 h-1 rounded-full absolute bottom-1 ${
-                day.isDelivery ? 'bg-[#227347]' : 'bg-zinc-300'
-              }`} />
+              <span className={`w-1 h-1 rounded-full absolute bottom-1 ${day.isDelivery ? 'bg-[#227347]' : 'bg-zinc-300'
+                }`} />
             </button>
           ))}
         </div>

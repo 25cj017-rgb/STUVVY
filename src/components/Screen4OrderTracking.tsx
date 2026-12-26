@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Truck, Heart, Phone, MapPin, CheckCircle2, Clock, 
+import {
+  Truck, Heart, Phone, MapPin, CheckCircle2, Clock,
   ShieldCheck, AlertCircle, RefreshCw, UserCheck, MessageSquare, ChevronRight
 } from 'lucide-react';
 import { UserProfile, CartItem } from '../types';
@@ -27,7 +27,7 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
   useEffect(() => {
     const calculateTimes = () => {
       const now = new Date();
-      
+
       // Order placed 12 minutes ago
       const placed = new Date(now.getTime() - 12 * 60000);
       setOrderPlacedTime(placed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -66,7 +66,7 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
 
   return (
     <div className="bg-slate-50 min-h-screen pb-24 text-gray-800">
-      
+
       {/* Warm Orange Header Banner */}
       <div className="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white pt-6 pb-12 px-4 relative overflow-hidden shadow-md">
         <div className="max-w-3xl mx-auto flex items-center justify-between relative z-10">
@@ -91,7 +91,7 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
       </div>
 
       <main className="max-w-3xl mx-auto px-4 -mt-8 relative z-20">
-        
+
         {/* Live ETA Card */}
         <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-lg text-center mb-5">
           <div className="inline-flex items-center gap-1.5 bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-xs font-extrabold mb-2">
@@ -124,14 +124,13 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
           <div className="grid grid-cols-4 gap-2 relative">
             {steps.map((step, idx) => (
               <div key={idx} className="flex flex-col items-center text-center relative z-10">
-                <div 
-                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shadow-sm transition-all ${
-                    step.active
-                      ? 'bg-orange-500 text-white ring-4 ring-orange-200 scale-110'
-                      : step.completed
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shadow-sm transition-all ${step.active
+                    ? 'bg-orange-500 text-white ring-4 ring-orange-200 scale-110'
+                    : step.completed
                       ? 'bg-emerald-500 text-white'
                       : 'bg-gray-100 text-gray-400 border border-gray-200'
-                  }`}
+                    }`}
                 >
                   {step.completed ? (
                     <CheckCircle2 className="w-5 h-5 text-white" />

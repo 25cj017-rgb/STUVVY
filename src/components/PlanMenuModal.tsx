@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
+import {
   X, ChevronRight, ChevronLeft, ArrowRight, Plus, Minus, Eye, Sparkles, Utensils, Calendar
 } from 'lucide-react';
 import { MenuItem, DayOfWeek, UserProfile, CartItem } from '../types';
@@ -89,7 +89,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
     } else {
       if (item.weekNumber && item.weekNumber > 1) return false;
     }
-    
+
     if (activeCategory !== 'all') {
       return item.mealTimes.includes(activeCategory as any);
     }
@@ -122,9 +122,9 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
-      
+
       <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
-        
+
         {/* MODAL HEADER (100% Light Pastel) */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] flex items-center justify-between gap-4 border-b border-[#CBE2D3] shrink-0">
           <div>
@@ -153,7 +153,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
 
         {/* CONTROLS BAR BASED ON PLAN TYPE */}
         <div className="p-4 bg-zinc-50 border-b border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
-          
+
           {/* DAILY PLAN: SHOW CURRENT DAY BADGE ONLY */}
           {planType === 'daily' && (
             <div className="flex items-center gap-2 bg-zinc-100 px-3.5 py-1.5 rounded-xl border border-zinc-300 text-xs font-black text-zinc-900 shadow-2xs">
@@ -172,11 +172,10 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
                   <button
                     key={day}
                     onClick={() => setSelectedDay(day)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                      isSelected
-                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
-                        : 'bg-white text-zinc-600 hover:bg-zinc-100 hover:text-[#144D2E] border border-zinc-200'
-                    }`}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${isSelected
+                      ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                      : 'bg-white text-zinc-600 hover:bg-zinc-100 hover:text-[#144D2E] border border-zinc-200'
+                      }`}
                   >
                     <span>{item.label}</span>
                   </button>
@@ -230,97 +229,97 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
             </div>
           ) : (
             <div className="space-y-4">
-            {filteredItems.map((item) => {
-              const targetDay = planType === 'daily' ? currentTodayDay : selectedDay;
-              const qtyInCart = getItemQtyInCart(item.id);
-              const dishComponents = item.name.split('+').map(d => d.trim());
+              {filteredItems.map((item) => {
+                const targetDay = planType === 'daily' ? currentTodayDay : selectedDay;
+                const qtyInCart = getItemQtyInCart(item.id);
+                const dishComponents = item.name.split('+').map(d => d.trim());
 
-              return (
-                <div
-                  key={item.id}
-                  className="bg-white border border-zinc-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-zinc-400 transition-all flex flex-col sm:flex-row gap-4 items-stretch group"
-                >
-                  <div className="relative w-full sm:w-48 h-40 sm:h-auto min-h-[140px] rounded-xl overflow-hidden bg-white border border-zinc-200 shrink-0">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover grayscale contrast-110 group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-
-                  <div className="flex-1 flex flex-col justify-between space-y-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-[9px] font-black uppercase text-zinc-700 bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200">
-                          Fresh Daily Meal
-                        </span>
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold">
-                          <span className="bg-zinc-100 text-zinc-900 px-2 py-0.5 rounded-full border border-zinc-200">
-                            🔥 {item.nutritionalInfo.calories} kcal
-                          </span>
-                          <span className="bg-zinc-100 text-zinc-900 px-2 py-0.5 rounded-full border border-zinc-200">
-                            💪 {item.nutritionalInfo.protein} Protein
-                          </span>
-                        </div>
-                      </div>
-
-                      <h3 className="font-extrabold text-base text-zinc-950 leading-snug">
-                        {item.name}
-                      </h3>
-
-                      <div className="mt-2 bg-zinc-50 border border-zinc-200/80 rounded-xl p-2.5 space-y-1">
-                        <span className="text-[9px] font-black uppercase text-zinc-800 tracking-wider block">
-                          🍱 Included Dishes ({dishComponents.length}):
-                        </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] font-bold text-zinc-800">
-                          {dishComponents.map((dish, i) => (
-                            <div key={i} className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-zinc-200/60">
-                              <span className="w-1.5 h-1.5 rounded-full bg-zinc-800 shrink-0" />
-                              <span className="truncate">{dish}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                return (
+                  <div
+                    key={item.id}
+                    className="bg-white border border-zinc-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-zinc-400 transition-all flex flex-col sm:flex-row gap-4 items-stretch group"
+                  >
+                    <div className="relative w-full sm:w-48 h-40 sm:h-auto min-h-[140px] rounded-xl overflow-hidden bg-white border border-zinc-200 shrink-0">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover grayscale contrast-110 group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
 
-                    <div className="pt-2 flex items-center justify-between border-t border-zinc-100">
-                      <span className="text-xs font-semibold text-zinc-400">
-                        {targetDay} Meal Option
-                      </span>
+                    <div className="flex-1 flex flex-col justify-between space-y-2">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="text-[9px] font-black uppercase text-zinc-700 bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200">
+                            Fresh Daily Meal
+                          </span>
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                            <span className="bg-zinc-100 text-zinc-900 px-2 py-0.5 rounded-full border border-zinc-200">
+                              🔥 {item.nutritionalInfo.calories} kcal
+                            </span>
+                            <span className="bg-zinc-100 text-zinc-900 px-2 py-0.5 rounded-full border border-zinc-200">
+                              💪 {item.nutritionalInfo.protein} Protein
+                            </span>
+                          </div>
+                        </div>
 
-                      <div className="w-40">
-                        {qtyInCart === 0 ? (
-                          <button
-                            onClick={() => onAddToCart(item, targetDay)}
-                            className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold text-xs py-2 rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Add for {targetDay}</span>
-                          </button>
-                        ) : (
-                          <div className="w-full flex items-center justify-between bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] rounded-xl py-1 px-3 text-xs font-black">
-                            <button
-                              onClick={() => onRemoveFromCart(item.id, targetDay)}
-                              className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
-                            >
-                              <Minus className="w-3.5 h-3.5" />
-                            </button>
-                            <span>{qtyInCart} in plan</span>
+                        <h3 className="font-extrabold text-base text-zinc-950 leading-snug">
+                          {item.name}
+                        </h3>
+
+                        <div className="mt-2 bg-zinc-50 border border-zinc-200/80 rounded-xl p-2.5 space-y-1">
+                          <span className="text-[9px] font-black uppercase text-zinc-800 tracking-wider block">
+                            🍱 Included Dishes ({dishComponents.length}):
+                          </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] font-bold text-zinc-800">
+                            {dishComponents.map((dish, i) => (
+                              <div key={i} className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-zinc-200/60">
+                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-800 shrink-0" />
+                                <span className="truncate">{dish}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 flex items-center justify-between border-t border-zinc-100">
+                        <span className="text-xs font-semibold text-zinc-400">
+                          {targetDay} Meal Option
+                        </span>
+
+                        <div className="w-40">
+                          {qtyInCart === 0 ? (
                             <button
                               onClick={() => onAddToCart(item, targetDay)}
-                              className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
+                              className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold text-xs py-2 rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
+                              <span>Add for {targetDay}</span>
                             </button>
-                          </div>
-                        )}
+                          ) : (
+                            <div className="w-full flex items-center justify-between bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] rounded-xl py-1 px-3 text-xs font-black">
+                              <button
+                                onClick={() => onRemoveFromCart(item.id, targetDay)}
+                                className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
+                              >
+                                <Minus className="w-3.5 h-3.5" />
+                              </button>
+                              <span>{qtyInCart} in plan</span>
+                              <button
+                                onClick={() => onAddToCart(item, targetDay)}
+                                className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -337,7 +336,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
             >
               Close
             </button>
-            
+
             <button
               onClick={() => {
                 onSelectPlan(planType);

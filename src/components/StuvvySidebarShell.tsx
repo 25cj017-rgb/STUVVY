@@ -82,7 +82,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
             </div>
             <div className="min-w-0 text-left">
               <div className="font-heading text-xl font-black tracking-tight text-[#1A3B2A] leading-none">
-                STUVVY.IN
+                Stuvvy.in
               </div>
               <div className="text-[10px] font-semibold text-[#547360] tracking-wide mt-0.5 truncate">
                 {subtitle}
