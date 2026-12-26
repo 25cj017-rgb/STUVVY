@@ -19,6 +19,7 @@ import {
   Sparkles,
   Phone,
   ArrowRight,
+  ArrowLeft,
   Building2,
 } from 'lucide-react';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
@@ -80,6 +81,7 @@ export const PartnerWithUsSection: React.FC = () => {
     searchParams?.get('type') === 'location_partner' ? 'location_partner' : 'franchise';
 
   const [activeMode, setActiveMode] = useState<'apply' | 'track'>(initialMode);
+  const [formStep, setFormStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Application Form State
   const [applicationType, setApplicationType] = useState<PartnerApplicationType>(initialTrackType);
@@ -147,6 +149,49 @@ export const PartnerWithUsSection: React.FC = () => {
       }
       return [...prev, session];
     });
+  };
+
+  const validateStep = (step: 1 | 2 | 3 | 4): boolean => {
+    setSubmitError('');
+    if (step === 1) {
+      const cleanMob = mobileNumber.replace(/\D/g, '').slice(-10);
+      if (applicantName.trim().length < 2) {
+        setSubmitError('Please enter your full name.');
+        return false;
+      }
+      if (cleanMob.length !== 10) {
+        setSubmitError('Please enter a valid 10-digit mobile number.');
+        return false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setSubmitError('Please enter a valid email address.');
+        return false;
+      }
+    } else if (step === 2) {
+      if (city.trim().length < 2 || primaryArea.trim().length < 2) {
+        setSubmitError('Please enter your city and primary locality/area.');
+        return false;
+      }
+      if (pincode.replace(/\D/g, '').length !== 6) {
+        setSubmitError('Please enter a valid 6-digit pincode.');
+        return false;
+      }
+      if (fullAddress.trim().length < 8) {
+        setSubmitError('Please enter the full kitchen or proposed site address.');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (!validateStep(formStep)) return;
+    setFormStep((prev) => (prev < 4 ? ((prev + 1) as 1 | 2 | 3 | 4) : prev));
+  };
+
+  const handlePrevStep = () => {
+    setSubmitError('');
+    setFormStep((prev) => (prev > 1 ? ((prev - 1) as 1 | 2 | 3 | 4) : prev));
   };
 
   const handleCopyId = (id: string) => {
@@ -239,6 +284,7 @@ export const PartnerWithUsSection: React.FC = () => {
       }
 
       setSubmittedApp(data.application);
+      setFormStep(1);
       setTrackIdInput(data.application.id);
       setTrackMobileInput(cleanMob);
       setTrackedApp(data.application);
@@ -419,62 +465,67 @@ export const PartnerWithUsSection: React.FC = () => {
       {/* MODE 1: APPLY FOR FRANCHISE OR LOCATION-BASED PARTNERSHIP        */}
       {/* ================================================================= */}
       {activeMode === 'apply' && !submittedApp && (
-        <div className="space-y-6">
-          {/* TRACK CARDS */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {TRACK_OPTIONS.map((opt) => {
-              const selected = applicationType === opt.id;
+        <div className="space-y-5">
+          {/* WIZARD PROGRESS BAR (1 -> 2 -> 3 -> 4) */}
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-2.5 shadow-2xs grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { step: 1 as const, label: 'Model & Owner', icon: Store },
+              { step: 2 as const, label: 'Location & Zones', icon: MapPin },
+              { step: 3 as const, label: 'Kitchen & Riders', icon: ChefHat },
+              { step: 4 as const, label: 'FSSAI & Submit', icon: ShieldCheck },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isCurrent = formStep === item.step;
+              const isCompleted = formStep > item.step;
               return (
                 <button
-                  key={opt.id}
+                  key={item.step}
                   type="button"
-                  onClick={() => setApplicationType(opt.id)}
-                  className={`text-left rounded-3xl p-6 border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 ${
-                    selected
-                      ? 'bg-[#ECFDF5] border-[#227347] shadow-sm'
-                      : 'bg-white border-[#E4D9C5] hover:border-[#D49B35]'
+                  onClick={() => {
+                    if (item.step < formStep) {
+                      setSubmitError('');
+                      setFormStep(item.step);
+                    } else if (item.step > formStep && validateStep(formStep)) {
+                      if (item.step <= formStep + 1) setFormStep(item.step);
+                    }
+                  }}
+                  className={`px-3 py-2.5 rounded-xl text-left flex items-center gap-2.5 transition-all cursor-pointer border ${
+                    isCurrent
+                      ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E] shadow-2xs'
+                      : isCompleted
+                      ? 'bg-[#ECFDF5] border-[#C9E7D2] text-[#144D2E]'
+                      : 'bg-[#FBF7EE] border-transparent text-[#525B55] hover:border-[#E4D9C5]'
                   }`}
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                          selected
-                            ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
-                            : 'bg-[#FBF7EE] text-[#8C5B12] border-[#E4D9C5]'
-                        }`}
-                      >
-                        {opt.badge}
-                      </span>
-                      <span
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                          selected ? 'border-[#144D2E] bg-[#144D2E] text-white' : 'border-[#CBD5E1]'
-                        }`}
-                      >
-                        {selected && <Check className="w-3 h-3" />}
-                      </span>
+                  <span
+                    className={`w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center shrink-0 ${
+                      isCurrent
+                        ? 'bg-[#144D2E] text-white'
+                        : isCompleted
+                        ? 'bg-[#227347] text-white'
+                        : 'bg-white border border-[#E4D9C5] text-[#525B55]'
+                    }`}
+                  >
+                    {isCompleted ? <Check className="w-3.5 h-3.5" /> : item.step}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-wider opacity-75">
+                      Step {item.step} of 4
                     </div>
-                    <h2 className="text-lg font-extrabold text-[#0B261A]">{opt.title}</h2>
-                    <p className="text-xs text-[#525B55] leading-relaxed">{opt.subtitle}</p>
+                    <div className="text-xs font-extrabold truncate flex items-center gap-1">
+                      <Icon className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </div>
                   </div>
-
-                  <ul className="space-y-1.5 pt-2 border-t border-[#E4D9C5]/70">
-                    {opt.highlights.map((h) => (
-                      <li key={h} className="text-xs font-semibold text-[#1E3B2B] flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#227347] shrink-0" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </button>
               );
             })}
           </div>
 
-          {/* COMPREHENSIVE APPLICATION FORM */}
+          {/* STEP-BY-STEP APPLICATION WIZARD */}
           <form
             onSubmit={handleSubmit}
-            className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-xs space-y-8"
+            className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-xs space-y-6"
           >
             {submitError && (
               <div className="p-4 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold flex items-start gap-2.5">
@@ -483,502 +534,647 @@ export const PartnerWithUsSection: React.FC = () => {
               </div>
             )}
 
-            {/* PART 1: BASIC & APPLICANT DETAILS */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#F2E9D5] pb-3">
-                <span className="w-7 h-7 rounded-xl bg-[#DCF2E3] text-[#144D2E] text-xs font-black flex items-center justify-center">
-                  1
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0B261A]">Basic &amp; Kitchen Owner Details</h3>
-                  <p className="text-xs text-[#525B55]">
-                    Share your contact information and current kitchen background.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={applicantName}
-                    onChange={(e) => setApplicantName(e.target.value)}
-                    placeholder="e.g. Karthik Sundaram"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Existing Cloud Kitchen / Business Name (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={businessOrKitchenName}
-                    onChange={(e) => setBusinessOrKitchenName(e.target.value)}
-                    placeholder="e.g. Kongu Spice Cloud Kitchen"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Experience / Background *
-                  </label>
-                  <select
-                    value={experienceBackground}
-                    onChange={(e) => setExperienceBackground(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
-                  >
-                    <option value="Currently running a Cloud Kitchen">Currently running a Cloud Kitchen</option>
-                    <option value="Tiffin Center / Catering / Mess Operator">Tiffin Center / Catering / Mess Operator</option>
-                    <option value="Restaurant / Cafe Owner">Restaurant / Cafe Owner</option>
-                    <option value="New Food Entrepreneur / Investor">New Food Entrepreneur / Investor</option>
-                    <option value="Hyperlocal Delivery Hub / Fleet Partner">Hyperlocal Delivery Hub / Fleet Partner</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Mobile Number (10 digits) *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder="e.g. 9876543210"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold text-[#1E3B2B]">WhatsApp Number</label>
-                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#144D2E] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={sameAsWhatsapp}
-                        onChange={(e) => setSameAsWhatsapp(e.target.checked)}
-                        className="accent-[#144D2E]"
-                      />
-                      <span>Same as mobile</span>
-                    </label>
+            {/* =============================================================== */}
+            {/* STEP 1: COLLABORATION MODEL & BASIC DETAILS                     */}
+            {/* =============================================================== */}
+            {formStep === 1 && (
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
+                        1. Choose Your Collaboration Model &amp; Contact Details
+                      </h3>
+                      <p className="text-xs text-[#525B55]">
+                        Pick Cloud Kitchen Franchise or Location-Based Partner, then fill your owner details.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
+                      Step 1 / 4
+                    </span>
                   </div>
-                  <input
-                    type="tel"
-                    disabled={sameAsWhatsapp}
-                    value={sameAsWhatsapp ? mobileNumber : whatsappNumber}
-                    onChange={(e) => setWhatsappNumber(e.target.value)}
-                    placeholder="WhatsApp contact number"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium disabled:opacity-60 focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@domain.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* PART 2: LOCATION & DELIVERY COVERAGE */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#F2E9D5] pb-3">
-                <span className="w-7 h-7 rounded-xl bg-[#DCF2E3] text-[#144D2E] text-xs font-black flex items-center justify-center">
-                  2
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0B261A]">Location &amp; Delivery Coverage Details</h3>
-                  <p className="text-xs text-[#525B55]">
-                    Specify your kitchen location, pincode, and all surrounding areas you can serve.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">City / Town *</label>
-                  <input
-                    type="text"
-                    required
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Coimbatore, Erode, Chennai"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">State *</label>
-                  <input
-                    type="text"
-                    required
-                    value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    placeholder="Tamil Nadu"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Primary Area / Locality *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={primaryArea}
-                    onChange={(e) => setPrimaryArea(e.target.value)}
-                    placeholder="e.g. Peelamedu, Perundurai Rd, Adyar"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">Pincode *</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={6}
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                    placeholder="641004"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono font-bold focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Full Kitchen / Proposed Site Address *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={fullAddress}
-                    onChange={(e) => setFullAddress(e.target.value)}
-                    placeholder="Door No, Street Name, Landmark, Area"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Serviceable Delivery Radius
-                  </label>
-                  <select
-                    value={deliveryRadiusKm}
-                    onChange={(e) => setDeliveryRadiusKm(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
-                  >
-                    <option value="Up to 3 km">Up to 3 km (Hyperlocal)</option>
-                    <option value="3–5 km">3–5 km</option>
-                    <option value="5–8 km">5–8 km</option>
-                    <option value="8–12 km+">8–12 km+ (Multi-zone)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                  Nearby Localities / Neighborhoods You Can Cover (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={serviceableAreasText}
-                  onChange={(e) => setServiceableAreasText(e.target.value)}
-                  placeholder="e.g. Peelamedu, Hopes College, Singanallur, Fun Mall Belt, IT Parks"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                />
-              </div>
-            </div>
-
-            {/* PART 3: KITCHEN READINESS & OPERATIONS */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#F2E9D5] pb-3">
-                <span className="w-7 h-7 rounded-xl bg-[#DCF2E3] text-[#144D2E] text-xs font-black flex items-center justify-center">
-                  3
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0B261A]">Kitchen Infrastructure &amp; Delivery Capacity</h3>
-                  <p className="text-xs text-[#525B55]">
-                    Help us understand your kitchen readiness, meal capacity, and delivery team availability.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Current Kitchen Status
-                  </label>
-                  <select
-                    value={kitchenReadiness}
-                    onChange={(e) => setKitchenReadiness(e.target.value as KitchenReadinessStatus)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
-                  >
-                    <option value="active_kitchen">{KITCHEN_READINESS_LABELS.active_kitchen}</option>
-                    <option value="setting_up">{KITCHEN_READINESS_LABELS.setting_up}</option>
-                    <option value="new_location">{KITCHEN_READINESS_LABELS.new_location}</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Daily Meal Preparation Capacity
-                  </label>
-                  <select
-                    value={dailyMealCapacity}
-                    onChange={(e) => setDailyMealCapacity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
-                  >
-                    <option value="Up to 50 meals/day">Up to 50 meals/day</option>
-                    <option value="50–150 meals/day">50–150 meals/day</option>
-                    <option value="150–300 meals/day">150–300 meals/day</option>
-                    <option value="300+ meals/day">300+ meals/day</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Kitchen Area (Sq. Ft., Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={kitchenAreaSqFt}
-                    onChange={(e) => setKitchenAreaSqFt(e.target.value)}
-                    placeholder="e.g. 450 sq ft"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Meal Sessions You Can Handle
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {(['Breakfast', 'Lunch', 'Dinner'] as const).map((s) => {
-                      const active = mealSessions.includes(s);
+                  {/* TRACK CARDS */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {TRACK_OPTIONS.map((opt) => {
+                      const selected = applicationType === opt.id;
                       return (
                         <button
-                          key={s}
+                          key={opt.id}
                           type="button"
-                          onClick={() => toggleMealSession(s)}
-                          className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
-                              : 'bg-[#FBF7EE] border-[#E4D9C5] text-[#525B55]'
+                          onClick={() => setApplicationType(opt.id)}
+                          className={`text-left rounded-2xl p-4 sm:p-5 border-2 transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+                            selected
+                              ? 'bg-[#ECFDF5] border-[#227347] shadow-xs'
+                              : 'bg-[#FBF7EE]/60 border-[#E4D9C5] hover:border-[#D49B35]'
                           }`}
                         >
-                          {s}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                                  selected
+                                    ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
+                                    : 'bg-white text-[#8C5B12] border-[#E4D9C5]'
+                                }`}
+                              >
+                                {opt.badge}
+                              </span>
+                              <span
+                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                                  selected ? 'border-[#144D2E] bg-[#144D2E] text-white' : 'border-[#CBD5E1]'
+                                }`}
+                              >
+                                {selected && <Check className="w-3 h-3" />}
+                              </span>
+                            </div>
+                            <h4 className="text-base font-extrabold text-[#0B261A]">{opt.title}</h4>
+                            <p className="text-xs text-[#525B55] leading-relaxed">{opt.subtitle}</p>
+                          </div>
+
+                          <ul className="space-y-1 pt-2 border-t border-[#E4D9C5]/70">
+                            {opt.highlights.map((h) => (
+                              <li key={h} className="text-[11px] font-semibold text-[#1E3B2B] flex items-center gap-1.5">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#227347] shrink-0" />
+                                <span>{h}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    Delivery Riders Available?
-                  </label>
-                  <select
-                    value={riderAvailability}
-                    onChange={(e) => setRiderAvailability(e.target.value as RiderAvailabilityStatus)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
-                  >
-                    <option value="yes_own_fleet">Yes, we have own delivery riders</option>
-                    <option value="partial_fleet">Partially (Need extra Stuvvy riders)</option>
-                    <option value="need_stuvvy_riders">No riders yet (Need Stuvvy delivery support)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    {applicationType === 'franchise'
-                      ? 'Investment Readiness / Setup Budget (Optional)'
-                      : 'Number of Riders Available (Optional)'}
-                  </label>
-                  {applicationType === 'franchise' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Full Name *
+                    </label>
                     <input
                       type="text"
-                      value={investmentCapacity}
-                      onChange={(e) => setInvestmentCapacity(e.target.value)}
-                      placeholder="e.g. ₹3–5 Lakhs / Existing Kitchen Ready"
+                      required
+                      value={applicantName}
+                      onChange={(e) => setApplicantName(e.target.value)}
+                      placeholder="e.g. Karthik Sundaram"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
                     />
-                  ) : (
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Existing Cloud Kitchen / Business Name (Optional)
+                    </label>
                     <input
                       type="text"
-                      value={riderCount}
-                      onChange={(e) => setRiderCount(e.target.value)}
-                      placeholder="e.g. 2 riders, 0 if need support"
+                      value={businessOrKitchenName}
+                      onChange={(e) => setBusinessOrKitchenName(e.target.value)}
+                      placeholder="e.g. Kongu Spice Cloud Kitchen"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
                     />
-                  )}
-                </div>
-              </div>
-            </div>
+                  </div>
 
-            {/* PART 4: FSSAI & COMPLIANCE (NO WORRIES IF NOT YET REGISTERED) */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#F2E9D5] pb-3">
-                <span className="w-7 h-7 rounded-xl bg-[#DCF2E3] text-[#144D2E] text-xs font-black flex items-center justify-center">
-                  4
-                </span>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0B261A]">
-                    FSSAI &amp; Registration Details (No FSSAI Yet? No Worries!)
-                  </h3>
-                  <p className="text-xs text-[#525B55]">
-                    If you already have an FSSAI certificate, enter it below. If not, select &ldquo;No FSSAI Yet&rdquo; and our team will help you get registered.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {[
-                  {
-                    id: 'have_fssai' as const,
-                    title: 'Yes, I have FSSAI',
-                    desc: 'Active FSSAI certificate ready',
-                  },
-                  {
-                    id: 'applied' as const,
-                    title: 'Applied / In Progress',
-                    desc: 'Registration application submitted',
-                  },
-                  {
-                    id: 'not_yet' as const,
-                    title: 'No FSSAI Yet (No Worries)',
-                    desc: 'Stuvvy team will guide me during onboarding',
-                  },
-                ].map((item) => {
-                  const active = fssaiStatus === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setFssaiStatus(item.id)}
-                      className={`p-4 rounded-2xl border text-left cursor-pointer transition-all ${
-                        active
-                          ? 'bg-[#ECFDF5] border-[#227347]'
-                          : 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#D49B35]'
-                      }`}
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Experience / Background *
+                    </label>
+                    <select
+                      value={experienceBackground}
+                      onChange={(e) => setExperienceBackground(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
                     >
-                      <div className="text-xs font-extrabold text-[#0B261A] flex items-center justify-between">
-                        <span>{item.title}</span>
-                        {active && <CheckCircle2 className="w-4 h-4 text-[#227347]" />}
-                      </div>
-                      <div className="text-[11px] text-[#525B55] mt-1">{item.desc}</div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {fssaiStatus !== 'not_yet' && (
-                  <div>
-                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                      {fssaiStatus === 'have_fssai'
-                        ? 'FSSAI Registration / License Number *'
-                        : 'FSSAI Application Reference (Optional)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={fssaiNumber}
-                      onChange={(e) => setFssaiNumber(e.target.value)}
-                      placeholder="14-digit FSSAI No."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono font-semibold focus:outline-none focus:border-[#227347]"
-                    />
+                      <option value="Currently running a Cloud Kitchen">Currently running a Cloud Kitchen</option>
+                      <option value="Tiffin Center / Catering / Mess Operator">Tiffin Center / Catering / Mess Operator</option>
+                      <option value="Restaurant / Cafe Owner">Restaurant / Cafe Owner</option>
+                      <option value="New Food Entrepreneur / Investor">New Food Entrepreneur / Investor</option>
+                      <option value="Hyperlocal Delivery Hub / Fleet Partner">Hyperlocal Delivery Hub / Fleet Partner</option>
+                    </select>
                   </div>
-                )}
 
-                {fssaiStatus === 'have_fssai' && (
                   <div>
                     <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                      FSSAI Valid Till (Optional)
+                      Mobile Number (10 digits) *
                     </label>
                     <input
-                      type="text"
-                      value={fssaiExpiryDate}
-                      onChange={(e) => setFssaiExpiryDate(e.target.value)}
-                      placeholder="e.g. Oct 2028"
+                      type="tel"
+                      required
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      placeholder="e.g. 9876543210"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
                     />
                   </div>
-                )}
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-bold text-[#1E3B2B]">WhatsApp Number</label>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#144D2E] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={sameAsWhatsapp}
+                          onChange={(e) => setSameAsWhatsapp(e.target.checked)}
+                          className="accent-[#144D2E]"
+                        />
+                        <span>Same as mobile</span>
+                      </label>
+                    </div>
+                    <input
+                      type="tel"
+                      disabled={sameAsWhatsapp}
+                      value={sameAsWhatsapp ? mobileNumber : whatsappNumber}
+                      onChange={(e) => setWhatsappNumber(e.target.value)}
+                      placeholder="WhatsApp contact number"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium disabled:opacity-60 focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@domain.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end pt-3 border-t border-[#F2E9D5]">
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  >
+                    <span>Next: Location &amp; Delivery Coverage</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* STEP 2: LOCATION & DELIVERY COVERAGE                            */}
+            {/* =============================================================== */}
+            {formStep === 2 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
+                      2. Location &amp; Delivery Coverage Details
+                    </h3>
+                    <p className="text-xs text-[#525B55]">
+                      Specify your kitchen location, pincode, and all surrounding areas you can serve.
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
+                    Step 2 / 4
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">City / Town *</label>
+                    <input
+                      type="text"
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="e.g. Coimbatore, Erode, Chennai"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">State *</label>
+                    <input
+                      type="text"
+                      required
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      placeholder="Tamil Nadu"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Primary Area / Locality *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={primaryArea}
+                      onChange={(e) => setPrimaryArea(e.target.value)}
+                      placeholder="e.g. Peelamedu, Perundurai Rd, Adyar"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">Pincode *</label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="641004"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono font-bold focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <div className="lg:col-span-2">
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Full Kitchen / Proposed Site Address *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullAddress}
+                      onChange={(e) => setFullAddress(e.target.value)}
+                      placeholder="Door No, Street Name, Landmark, Area"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Serviceable Delivery Radius
+                    </label>
+                    <select
+                      value={deliveryRadiusKm}
+                      onChange={(e) => setDeliveryRadiusKm(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
+                    >
+                      <option value="Up to 3 km">Up to 3 km (Hyperlocal)</option>
+                      <option value="3–5 km">3–5 km</option>
+                      <option value="5–8 km">5–8 km</option>
+                      <option value="8–12 km+">8–12 km+ (Multi-zone)</option>
+                    </select>
+                  </div>
+                </div>
 
                 <div>
                   <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                    GST Number (Optional, Not Mandatory)
+                    Nearby Localities / Neighborhoods You Can Cover (comma separated)
                   </label>
                   <input
                     type="text"
-                    value={gstNumber}
-                    onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
-                    placeholder="Optional GSTIN"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono uppercase focus:outline-none focus:border-[#227347]"
+                    value={serviceableAreasText}
+                    onChange={(e) => setServiceableAreasText(e.target.value)}
+                    placeholder="e.g. Peelamedu, Hopes College, Singanallur, Fun Mall Belt, IT Parks"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
                   />
                 </div>
-              </div>
-            </div>
 
-            {/* PART 5: NOTES & SUBMIT */}
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
-                  Tell Us About Your Kitchen, Menu Experience &amp; Collaboration Goals (Optional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Share your kitchen strengths, cooking team size, preferred launch timeline, or any questions for our founder team..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
-                />
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#F2E9D5]">
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#1E3B2B] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  >
+                    <span>Next: Kitchen Capacity &amp; Riders</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
+            )}
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#F2E9D5]">
-                <div className="text-xs text-[#525B55] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#227347] shrink-0" />
-                  <span>
-                    Instant notification goes directly to Stuvvy Admin Desk. You will receive a Tracking ID immediately.
+            {/* =============================================================== */}
+            {/* STEP 3: KITCHEN INFRASTRUCTURE & DELIVERY CAPACITY              */}
+            {/* =============================================================== */}
+            {formStep === 3 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
+                      3. Kitchen Infrastructure &amp; Delivery Capacity
+                    </h3>
+                    <p className="text-xs text-[#525B55]">
+                      Help us understand your kitchen readiness, meal capacity, and delivery team availability.
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
+                    Step 3 / 4
                   </span>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="min-h-[46px] px-7 py-3 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] disabled:bg-zinc-400 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer shrink-0"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>
-                    {submitting
-                      ? 'Submitting Application...'
-                      : applicationType === 'franchise'
-                      ? 'Submit Franchise Application'
-                      : 'Submit Partner Application'}
-                  </span>
-                </button>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Current Kitchen Status
+                    </label>
+                    <select
+                      value={kitchenReadiness}
+                      onChange={(e) => setKitchenReadiness(e.target.value as KitchenReadinessStatus)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
+                    >
+                      <option value="active_kitchen">{KITCHEN_READINESS_LABELS.active_kitchen}</option>
+                      <option value="setting_up">{KITCHEN_READINESS_LABELS.setting_up}</option>
+                      <option value="new_location">{KITCHEN_READINESS_LABELS.new_location}</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Daily Meal Preparation Capacity
+                    </label>
+                    <select
+                      value={dailyMealCapacity}
+                      onChange={(e) => setDailyMealCapacity(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
+                    >
+                      <option value="Up to 50 meals/day">Up to 50 meals/day</option>
+                      <option value="50–150 meals/day">50–150 meals/day</option>
+                      <option value="150–300 meals/day">150–300 meals/day</option>
+                      <option value="300+ meals/day">300+ meals/day</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Kitchen Area (Sq. Ft., Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={kitchenAreaSqFt}
+                      onChange={(e) => setKitchenAreaSqFt(e.target.value)}
+                      placeholder="e.g. 450 sq ft"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Meal Sessions You Can Handle
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {(['Breakfast', 'Lunch', 'Dinner'] as const).map((s) => {
+                        const active = mealSessions.includes(s);
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => toggleMealSession(s)}
+                            className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                : 'bg-[#FBF7EE] border-[#E4D9C5] text-[#525B55]'
+                            }`}
+                          >
+                            {s}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      Delivery Riders Available?
+                    </label>
+                    <select
+                      value={riderAvailability}
+                      onChange={(e) => setRiderAvailability(e.target.value as RiderAvailabilityStatus)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-semibold focus:outline-none focus:border-[#227347]"
+                    >
+                      <option value="yes_own_fleet">Yes, we have own delivery riders</option>
+                      <option value="partial_fleet">Partially (Need extra Stuvvy riders)</option>
+                      <option value="need_stuvvy_riders">No riders yet (Need Stuvvy delivery support)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      {applicationType === 'franchise'
+                        ? 'Investment Readiness / Setup Budget (Optional)'
+                        : 'Number of Riders Available (Optional)'}
+                    </label>
+                    {applicationType === 'franchise' ? (
+                      <input
+                        type="text"
+                        value={investmentCapacity}
+                        onChange={(e) => setInvestmentCapacity(e.target.value)}
+                        placeholder="e.g. ₹3–5 Lakhs / Existing Kitchen Ready"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={riderCount}
+                        onChange={(e) => setRiderCount(e.target.value)}
+                        placeholder="e.g. 2 riders, 0 if need support"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#F2E9D5]">
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#1E3B2B] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  >
+                    <span>Next: FSSAI &amp; Submit</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* STEP 4: FSSAI COMPLIANCE, REVIEW SUMMARY & SUBMIT               */}
+            {/* =============================================================== */}
+            {formStep === 4 && (
+              <div className="space-y-5">
+                <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
+                  <div>
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
+                      4. FSSAI Details &amp; Final Submission (No FSSAI Yet? No Worries!)
+                    </h3>
+                    <p className="text-xs text-[#525B55]">
+                      If you already have an FSSAI certificate, enter it below. If not, select &ldquo;No FSSAI Yet&rdquo; and our team will guide you.
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
+                    Step 4 / 4
+                  </span>
+                </div>
+
+                {/* QUICK SUMMARY STRIP */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-3.5 text-xs">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase text-[#8C5B12]">Model &amp; Applicant</div>
+                    <div className="font-extrabold text-[#0B261A] truncate">
+                      {PARTNER_TRACK_LABELS[applicationType]} • {applicantName}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase text-[#8C5B12]">Target Location</div>
+                    <div className="font-extrabold text-[#0B261A] truncate">
+                      {primaryArea}, {city} ({pincode})
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase text-[#8C5B12]">Kitchen Capacity</div>
+                    <div className="font-extrabold text-[#0B261A] truncate">
+                      {dailyMealCapacity} • {mealSessions.join(', ')}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {[
+                    {
+                      id: 'have_fssai' as const,
+                      title: 'Yes, I have FSSAI',
+                      desc: 'Active FSSAI certificate ready',
+                    },
+                    {
+                      id: 'applied' as const,
+                      title: 'Applied / In Progress',
+                      desc: 'Registration application submitted',
+                    },
+                    {
+                      id: 'not_yet' as const,
+                      title: 'No FSSAI Yet (No Worries)',
+                      desc: 'Stuvvy team will guide me during onboarding',
+                    },
+                  ].map((item) => {
+                    const active = fssaiStatus === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setFssaiStatus(item.id)}
+                        className={`p-4 rounded-2xl border text-left cursor-pointer transition-all ${
+                          active
+                            ? 'bg-[#ECFDF5] border-[#227347]'
+                            : 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#D49B35]'
+                        }`}
+                      >
+                        <div className="text-xs font-extrabold text-[#0B261A] flex items-center justify-between">
+                          <span>{item.title}</span>
+                          {active && <CheckCircle2 className="w-4 h-4 text-[#227347]" />}
+                        </div>
+                        <div className="text-[11px] text-[#525B55] mt-1">{item.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {fssaiStatus !== 'not_yet' && (
+                    <div>
+                      <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                        {fssaiStatus === 'have_fssai'
+                          ? 'FSSAI Registration / License Number *'
+                          : 'FSSAI Application Reference (Optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={fssaiNumber}
+                        onChange={(e) => setFssaiNumber(e.target.value)}
+                        placeholder="14-digit FSSAI No."
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono font-semibold focus:outline-none focus:border-[#227347]"
+                      />
+                    </div>
+                  )}
+
+                  {fssaiStatus === 'have_fssai' && (
+                    <div>
+                      <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                        FSSAI Valid Till (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={fssaiExpiryDate}
+                        onChange={(e) => setFssaiExpiryDate(e.target.value)}
+                        placeholder="e.g. Oct 2028"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                      GST Number (Optional, Not Mandatory)
+                    </label>
+                    <input
+                      type="text"
+                      value={gstNumber}
+                      onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
+                      placeholder="Optional GSTIN"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-mono uppercase focus:outline-none focus:border-[#227347]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#1E3B2B] mb-1.5">
+                    Tell Us About Your Kitchen, Menu Experience &amp; Collaboration Goals (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Share your kitchen strengths, cooking team size, preferred launch timeline, or any questions for our founder team..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-sm font-medium focus:outline-none focus:border-[#227347]"
+                  />
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#F2E9D5]">
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#1E3B2B] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="min-h-[46px] px-7 py-3 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] disabled:bg-zinc-400 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>
+                      {submitting
+                        ? 'Submitting Application...'
+                        : applicationType === 'franchise'
+                        ? 'Submit Franchise Application'
+                        : 'Submit Partner Application'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
         </div>
       )}
