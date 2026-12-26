@@ -31,11 +31,11 @@ interface SiteHeaderProps {
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/menu', label: 'Menu' },
-  { href: '/plans', label: 'Meal Plans' },
-  { href: '/delivery-areas', label: 'Delivery Areas' },
-  { href: '/partner-with-us', label: 'Partner / Franchise' },
-  { href: '/about-us', label: 'About Us' },
-  { href: '/contact-us', label: 'Contact Us' },
+  { href: '/plans', label: 'Plans' },
+  { href: '/delivery-areas', label: 'Areas' },
+  { href: '/partner-with-us', label: 'Partner' },
+  { href: '/about-us', label: 'About' },
+  { href: '/contact-us', label: 'Contact' },
 ];
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
@@ -99,14 +99,17 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 min-w-0">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-1 overflow-x-auto no-scrollbar px-2"
+        >
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap ${
+                className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#96D4AE] font-bold shadow-2xs'
                     : 'text-[#1E3B2B] hover:bg-[#EFF7F1] hover:text-[#144D2E]'
@@ -210,7 +213,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
           {user?.isVerified ? (
             <div className="flex items-center gap-1.5 sm:gap-2" ref={dropdownRef}>
               {isSubscriberActive && user.activeTillDisplay && (
-                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
+                <span className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
                   <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Active till {user.activeTillDisplay}</span>
                 </span>
