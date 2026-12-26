@@ -1414,7 +1414,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
           )}
 
-          {/* OUR OFFICIAL ORDERING PARTNER – SWIGGY */}
+          {/* OUR OFFICIAL DELIVERY PARTNER – SWIGGY */}
           <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -1423,11 +1423,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[10px] font-black uppercase">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>Onboarding Completed</span>
+                  <span>Official Partner</span>
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF6EE] border border-[#FC8019]/40 text-[#C2410C] text-[10px] font-black uppercase">
                   <Calendar className="w-3 h-3" />
-                  <span>Opens New Year • 01 Jan 2027</span>
+                  <span>Live Orders From • 01 Jan 2027</span>
                 </span>
               </div>
 
@@ -1436,12 +1436,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   <SwiggyLogo />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
-                  Officially Onboarded on Swiggy
+                  Partnered with Swiggy
                 </h2>
               </div>
 
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> has completed official Swiggy partner onboarding. Our Swiggy storefront is currently offline only while we update our daily menu catalog — starting <strong>New Year 2027 (01 Jan 2027)</strong>, everyone in Coimbatore can order our homestyle meals directly on Swiggy.
+                <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> is proudly partnered with Swiggy. Live orders open on the <strong>Swiggy app from 01 Jan 2027</strong> — enjoy our fresh home-style South Indian meals delivered straight to your doorstep in Coimbatore.
               </p>
             </div>
 

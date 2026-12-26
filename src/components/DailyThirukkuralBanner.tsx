@@ -122,14 +122,14 @@ export const DailyThirukkuralBanner: React.FC = () => {
               <SwiggyLogo compact />
               <div className="min-w-0 flex-1 text-[11px] leading-snug text-[#252820]">
                 <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#0B261A]">
-                  <span>Official Partner: Swiggy Onboarded</span>
+                  <span>Partnered with Swiggy</span>
                   <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]">
                     <CheckCircle2 className="w-2.5 h-2.5" />
-                    Verified
+                    Official Partner
                   </span>
                 </div>
                 <div className="text-[#525B55] font-medium mt-0.5">
-                  Menu updating in progress — Public ordering opens <strong className="text-[#C2410C]">01 Jan 2027</strong>.
+                  Live orders open on the Swiggy app from <strong className="text-[#C2410C]">01 Jan 2027</strong>.
                 </div>
               </div>
             </div>
