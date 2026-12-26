@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { attachSubscriptionHistories, fetchCustomersFromSource } from '@/lib/customerSheets';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import { computePublicMilestones } from '@/utils/publicStats';
 
@@ -13,12 +13,10 @@ export async function GET() {
       getDeletedCustomersStore(),
     ]);
 
-    const visibleCustomers = customers.filter(
-      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
-    );
     const visibleSubmissions = (allSubmissions || customers).filter(
-      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo) && !c.transferredFromName
     );
+    const visibleCustomers = attachSubscriptionHistories(visibleSubmissions);
 
     const stats = computePublicMilestones({
       customers: visibleCustomers,

@@ -9,8 +9,10 @@ export interface StuvvyPublicMilestones {
   daysCookingSinceLaunch: number;
   totalSubscribers: number;
   totalSubscriptionsBooked: number;
-  subscriptionsLast30Days: number;
   repeatCustomersCount: number;
+  repeatBookingsCount: number;
+  singleCycleCustomersCount: number;
+  subscriptionsLast30Days: number;
   repeatRatePercent: number;
   monthlyPlansCount: number;
   weeklyPlansCount: number;
@@ -78,10 +80,12 @@ export function computePublicMilestones(params: {
 }): StuvvyPublicMilestones {
   const now = params.now || new Date();
   const customers = Array.isArray(params.customers) ? params.customers : [];
-  const submissions =
+  const rawSubmissions =
     Array.isArray(params.allSubmissions) && params.allSubmissions.length > 0
       ? params.allSubmissions
       : customers;
+  // Exclude synthetic transfer-recipient duplicates so sheet total matches real plan purchases (69)
+  const submissions = rawSubmissions.filter((r) => !r.transferredFromName);
 
   let monthlyPlansCount = 0;
   let weeklyPlansCount = 0;
@@ -117,6 +121,9 @@ export function computePublicMilestones(params: {
   }).length;
 
   const totalSubscribers = customers.length;
+  const totalSubscriptionsBooked = submissions.length;
+  const repeatBookingsCount = Math.max(0, totalSubscriptionsBooked - totalSubscribers);
+  const singleCycleCustomersCount = Math.max(0, totalSubscribers - repeatCustomersCount);
   const repeatRatePercent =
     totalSubscribers > 0 ? Math.round((repeatCustomersCount / totalSubscribers) * 100) : 0;
 
@@ -124,9 +131,11 @@ export function computePublicMilestones(params: {
     kitchenStartDisplay: formatStandardDate(KITCHEN_COOKING_START_ISO),
     daysCookingSinceLaunch: computeDaysSinceKitchenLaunch(now),
     totalSubscribers,
-    totalSubscriptionsBooked: submissions.length,
-    subscriptionsLast30Days,
+    totalSubscriptionsBooked,
     repeatCustomersCount,
+    repeatBookingsCount,
+    singleCycleCustomersCount,
+    subscriptionsLast30Days,
     repeatRatePercent,
     monthlyPlansCount,
     weeklyPlansCount,

@@ -31,7 +31,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
   useEffect(() => {
     let active = true;
     try {
-      const cached = sessionStorage.getItem('stuvvy_public_milestones_v1');
+      const cached = sessionStorage.getItem('stuvvy_public_milestones_v2');
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed && typeof parsed.daysCookingSinceLaunch === 'number') {
@@ -46,7 +46,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
         if (!active || !data?.success || !data?.stats) return;
         setStats(data.stats);
         try {
-          sessionStorage.setItem('stuvvy_public_milestones_v1', JSON.stringify(data.stats));
+          sessionStorage.setItem('stuvvy_public_milestones_v2', JSON.stringify(data.stats));
         } catch {}
       })
       .catch(() => {});
@@ -69,19 +69,25 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
         {
           icon: Users,
           label: `${stats.totalSubscriptionsBooked} Total Subscriptions`,
-          sub: `${stats.totalSubscribers} Unique Patrons`,
+          sub: 'All Plans Since Launch',
           tone: 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]',
+        },
+        {
+          icon: Users,
+          label: `${stats.totalSubscribers} Unique Customers`,
+          sub: `${stats.singleCycleCustomersCount} First-Cycle + ${stats.repeatCustomersCount} Repeat`,
+          tone: 'bg-[#ECFDF5] border-[#96D4AE] text-[#144D2E]',
         },
         {
           icon: TrendingUp,
           label: `${stats.subscriptionsLast30Days} Plans in Last 30 Days`,
-          sub: 'Live Kitchen Momentum',
-          tone: 'bg-[#ECFDF5] border-[#96D4AE] text-[#144D2E]',
+          sub: 'Active Kitchen Growth',
+          tone: 'bg-[#FBF7EE] border-[#E4D9C5] text-[#1A3B2A]',
         },
         {
           icon: Repeat,
           label: `${stats.repeatCustomersCount} Repeated Customers`,
-          sub: `${stats.repeatRatePercent}% Repeat Trust`,
+          sub: `+${stats.repeatBookingsCount} Repeat Orders (${stats.repeatRatePercent}%)`,
           tone: 'bg-[#FFF5EE] border-[#F0B48A] text-[#8C4112]',
         },
         {
@@ -176,7 +182,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
 
       {/* OPTIONAL RICH PARTNER / FRANCHISE TRACTION SNAPSHOT */}
       {showSummaryGrid && stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-left">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 text-left">
           <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 shadow-2xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
               Kitchen Journey
@@ -189,39 +195,51 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
             </div>
           </div>
 
-          <div className="bg-[#ECFDF5] border border-[#96D4AE] rounded-2xl p-4 shadow-2xs">
+          <div className="bg-[#DCF2E3] border border-[#82CAA0] rounded-2xl p-4 shadow-2xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
               Total Subscriptions
             </div>
             <div className="text-2xl font-black text-[#144D2E] mt-1 tabular-nums">
               {stats.totalSubscriptionsBooked} Plans
             </div>
-            <div className="text-[11px] text-[#314E3D] font-semibold mt-0.5">
-              {stats.totalSubscribers} unique patrons • {stats.subscriptionsLast30Days} in last 30 days
+            <div className="text-[11px] text-[#1E4D31] font-semibold mt-0.5">
+              {stats.subscriptionsLast30Days} orders started in last 30 days
             </div>
           </div>
 
-          <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-4 shadow-2xs">
-            <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
-              Repeated Customers
+          <div className="bg-[#ECFDF5] border border-[#96D4AE] rounded-2xl p-4 shadow-2xs">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+              Unique Customers
             </div>
             <div className="text-2xl font-black text-[#0B261A] mt-1 tabular-nums">
-              {stats.repeatCustomersCount} Repeat ({stats.repeatRatePercent}%)
+              {stats.totalSubscribers} Patrons
             </div>
-            <div className="text-[11px] text-[#525B55] font-semibold mt-0.5">
-              Strong multi-cycle renewals &amp; upgrades
+            <div className="text-[11px] text-[#314E3D] font-semibold mt-0.5">
+              {stats.singleCycleCustomersCount} first-cycle + {stats.repeatCustomersCount} repeat patrons
             </div>
           </div>
 
-          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 shadow-2xs">
+          <div className="bg-[#FFF8F2] border border-[#F0C8A8] rounded-2xl p-4 shadow-2xs">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#8C4112]">
+              Repeated Customers
+            </div>
+            <div className="text-2xl font-black text-[#8C4112] mt-1 tabular-nums">
+              {stats.repeatCustomersCount} Repeat ({stats.repeatRatePercent}%)
+            </div>
+            <div className="text-[11px] text-[#6E470A] font-semibold mt-0.5">
+              +{stats.repeatBookingsCount} repeat renewals &amp; upgrades
+            </div>
+          </div>
+
+          <div className="col-span-2 md:col-span-1 bg-white border border-[#E4D9C5] rounded-2xl p-4 shadow-2xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
-              Plan Mix Breakdown
+              Plan Breakdown
             </div>
             <div className="text-base sm:text-lg font-black text-[#144D2E] mt-1 tabular-nums">
               {stats.monthlyPlansCount}M • {stats.weeklyPlansCount}W • {stats.dailyPlansCount}D
             </div>
             <div className="text-[11px] text-[#525B55] font-semibold mt-0.5">
-              {stats.monthlyPlansCount} Monthly, {stats.weeklyPlansCount} Weekly, {stats.dailyPlansCount} Daily plans
+              {stats.monthlyPlansCount} Monthly, {stats.weeklyPlansCount} Weekly, {stats.dailyPlansCount} Daily
             </div>
           </div>
         </div>
