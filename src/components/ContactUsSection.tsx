@@ -278,6 +278,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                 ))}
               </ul>
             </div>
+
+            <div className="pt-2">
+              <Link
+                href="/partner-with-us"
+                className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Apply for Cloud Kitchen Franchise or Location Partner</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -362,6 +372,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div className="pt-2">
+              <Link
+                href="/partner-with-us"
+                className="w-full min-h-[42px] px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Apply for Cloud Kitchen Franchise or Location Partner</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

@@ -14,6 +14,7 @@ interface CorporatePageShellProps {
     | '/about-us'
     | '/our-team'
     | '/contact-us'
+    | '/partner-with-us'
     | '/privacy-policy'
     | '/terms-and-conditions'
     | '/cancellation-and-refund-policy'

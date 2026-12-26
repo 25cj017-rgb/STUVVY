@@ -69,6 +69,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </Link>
               </li>
               <li>
+                <Link href="/partner-with-us" className="hover:text-[#144D2E] hover:underline transition-colors">
+                  Partner / Franchise
+                </Link>
+              </li>
+              <li>
                 <Link href="/about-us" className="hover:text-[#144D2E] hover:underline transition-colors">
                   About Us
                 </Link>

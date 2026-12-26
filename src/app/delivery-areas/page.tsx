@@ -139,10 +139,10 @@ export default function DeliveryAreasPage() {
               <span>Subscribe in Coimbatore</span>
             </Link>
             <Link
-              href="/contact-us"
+              href="/partner-with-us"
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] font-bold text-xs inline-flex items-center gap-2 transition-colors"
             >
-              <span>Check Pin Code Availability</span>
+              <span>Partner / Launch Kitchen in Your Area</span>
             </Link>
           </div>
         </section>

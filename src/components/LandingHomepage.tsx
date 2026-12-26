@@ -1461,6 +1461,44 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </Link>
             </div>
           </div>
+
+          {/* EXPAND WITH STUVVY – CLOUD KITCHEN FRANCHISE & LOCATION DELIVERY PARTNER */}
+          <div className="mt-6 bg-white border border-[#96D4AE] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#144D2E]">
+                  Expand with Stuvvy
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] text-[10px] font-black uppercase">
+                  Cloud Kitchen Franchise &amp; Delivery Partners
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
+                Run a Cloud Kitchen or Want a Stuvvy Franchise in Your Area?
+              </h3>
+
+              <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
+                Already operating a cloud kitchen or looking to start one? Collaborate with <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> to handle location-based meal deliveries or launch an official Stuvvy Franchise. Don&apos;t have FSSAI yet? No worries — our team guides your onboarding and lets you track your application live.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+              <Link
+                href="/partner-with-us"
+                className="px-5 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+              >
+                <span>Apply for Franchise / Partner</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/partner-with-us?tab=track"
+                className="px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#144D2E] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Track Application Status</span>
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* ================================================================= */}

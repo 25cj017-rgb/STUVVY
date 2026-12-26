@@ -23,6 +23,7 @@ export type AdminTargetScreen =
   | 'loyalty'
   | 'referrals'
   | 'website-profile'
+  | 'partner-applications'
   | 'notifications';
 
 export interface AdminNotificationMetadata {

@@ -8,7 +8,7 @@ import {
   FileText, Sparkles, X, Check, FileSpreadsheet, Ban, RotateCcw,
   BookOpen, ArrowRight, TrendingUp, Layers, Package, Eye,
   PauseCircle, PlayCircle, History, Info, CalendarRange, Timer, UserCheck, Users,
-  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift, Trash2
+  LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift, Trash2, Store
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
 import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
@@ -18,6 +18,7 @@ import { TransferSubscriptionModal } from './TransferSubscriptionModal';
 import { AdminAttendanceTracker } from './AdminAttendanceTracker';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
 import { AdminWebsiteSettings } from './AdminWebsiteSettings';
+import { AdminPartnerApplications } from './AdminPartnerApplications';
 import { AdminLoyaltyManager } from './AdminLoyaltyManager';
 import { AdminReferralsManager } from './AdminReferralsManager';
 import { AdminKitchenPosDesk } from './AdminKitchenPosDesk';
@@ -113,9 +114,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       } catch { }
     }
   };
-  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'>('overview');
+  const [partnerPendingCount, setPartnerPendingCount] = useState<number>(0);
+  const [adminNavScreen, _setAdminNavScreen] = useState<'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile' | 'partner-applications'>('overview');
   const setAdminNavScreen = (
-    screen: 'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile'
+    screen: 'overview' | 'dispatches' | 'kitchen-pos' | 'pending-registrations' | 'customer-plans' | 'meal-pauses' | 'delivery-management' | 'attendance' | 'loyalty' | 'referrals' | 'notifications' | 'website-profile' | 'partner-applications'
   ) => {
     _setAdminNavScreen(screen);
     if (typeof window !== 'undefined') {
@@ -134,7 +136,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (typeof window === 'undefined') return;
     const validScreens = [
       'overview', 'dispatches', 'kitchen-pos', 'pending-registrations', 'customer-plans',
-      'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'referrals', 'notifications', 'website-profile',
+      'meal-pauses', 'delivery-management', 'attendance', 'loyalty', 'referrals', 'notifications', 'website-profile', 'partner-applications',
     ];
     try {
       const sp = new URLSearchParams(window.location.search);
@@ -1140,6 +1142,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       fetchExecutivesData();
       fetchAdminNotifications(false);
       fetchPendingRegistrationsSummary();
+      fetch('/api/partners', { cache: 'no-store', headers: { 'x-admin-pin': '8825' } })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.success && Array.isArray(d.applications)) {
+            const pending = d.applications.filter(
+              (a: any) =>
+                a.status === 'submitted' ||
+                a.status === 'under_review' ||
+                a.status === 'site_verification'
+            ).length;
+            setPartnerPendingCount(pending);
+          }
+        })
+        .catch(() => { });
       fetch(`/api/admin/attendance?date=${selectedDate}`, { cache: 'no-store' })
         .then((r) => r.json())
         .then((d) => {
@@ -2092,7 +2108,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     if (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') {
       return 'delivery-management';
     }
-    if (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile') {
+    if (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile' || adminNavScreen === 'partner-applications') {
       return 'notifications';
     }
     return adminNavScreen;
@@ -2146,6 +2162,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     'website-profile': {
       title: 'Brand Management',
       subtitle: 'Update Our Team profiles and reply to Contact Us enquiries.',
+    },
+    'partner-applications': {
+      title: 'Franchise & Cloud Kitchen Partners',
+      subtitle: 'Review collaboration requests, location coverage & FSSAI readiness, and update live applicant status.',
     },
   };
 
@@ -2917,7 +2937,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               />
             )}
           </div>
-        ) : (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile') ? (
+        ) : (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile' || adminNavScreen === 'partner-applications') ? (
           <div className="space-y-4">
             {/* INBOX & BRAND WORKSPACE SUB-TABS */}
             <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
@@ -2939,6 +2959,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       }`}
                   >
                     {adminUnreadCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdminNavScreen('partner-applications')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'partner-applications'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
+                  : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
+                  }`}
+              >
+                <Store className="w-3.5 h-3.5 shrink-0" />
+                <span>Partners &amp; Franchise</span>
+                {partnerPendingCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">
+                    {partnerPendingCount}
                   </span>
                 )}
               </button>
@@ -2974,6 +3011,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   setAdminNavScreen(screen as any);
                 }}
                 onShowToast={showToast}
+              />
+            ) : adminNavScreen === 'partner-applications' ? (
+              <AdminPartnerApplications
+                onShowToast={showToast}
+                onPendingCountChange={setPartnerPendingCount}
               />
             ) : (
               <AdminWebsiteSettings onShowToast={showToast} />

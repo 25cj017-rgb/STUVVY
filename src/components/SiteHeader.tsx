@@ -33,6 +33,7 @@ const NAV_ITEMS = [
   { href: '/menu', label: 'Menu' },
   { href: '/plans', label: 'Meal Plans' },
   { href: '/delivery-areas', label: 'Delivery Areas' },
+  { href: '/partner-with-us', label: 'Partner / Franchise' },
   { href: '/about-us', label: 'About Us' },
   { href: '/contact-us', label: 'Contact Us' },
 ];
