@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Utensils, Sparkles, MapPin, CheckCircle2,
   ArrowLeft, ArrowRight, Truck, Heart, Quote,
-  Compass, Calendar, Landmark, X
+  Compass, Calendar, Landmark, X, ShieldCheck
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
@@ -1164,6 +1164,134 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
             );
           })()}
+        </section>
+
+        {/* ================================================================= */}
+        {/* SECTION 5B – AFFORDABLE IN PRICE & HEALTHY IN SERVING             */}
+        {/* ================================================================= */}
+        <section id="affordable-and-healthy" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 text-left">
+          <div className="bg-white border border-[#E3DAC8] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#EFE8D8] pb-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#873F2B]">
+                  Transparent Kitchen Economics
+                </span>
+                <h2 className="heading-section font-heading text-[#183B2B]">
+                  Why Stuvvy Is Affordable in Price &amp; Healthy in Serving
+                </h2>
+                <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
+                  Starting at ₹1,399/month doesn’t mean cheap ingredients — it means we cut out restaurant overheads, food waste, and middleman commissions, and invest directly into fresher grains and homestyle cooking.
+                </p>
+              </div>
+              <Link
+                href="/plans"
+                className="px-4 py-2.5 rounded-xl bg-[#EFE8D8] hover:bg-[#e5dcc6] text-[#183B2B] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end"
+              >
+                <span>See All Monthly Plans</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {/* Column 1: Why Affordable */}
+              <div className="bg-[#FAF6EB] border border-[#E3DAC8] rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#183B2B] text-[#F8C25C] font-mono text-xs font-black flex items-center justify-center shrink-0">
+                    ₹
+                  </span>
+                  <div>
+                    <h3 className="font-heading text-lg font-extrabold text-[#183B2B]">
+                      How We Keep Prices Honest &amp; Low
+                    </h3>
+                    <p className="text-[11px] font-semibold text-[#873F2B]">
+                      Zero dine-in overheads • Savings passed straight to subscribers
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      title: 'Single Cloud Kitchen, Zero Restaurant Rent',
+                      desc: 'No expensive main-road AC dining halls, waiters, or aggregator markups — every rupee goes into food quality and reliable doorstep routes.',
+                    },
+                    {
+                      title: 'Planned Daily Batches = Near-Zero Food Waste',
+                      desc: 'Cooking strictly for confirmed subscribers from tomorrow’s kitchen forecast eliminates leftover spoilage and bloated menu inventory costs.',
+                    },
+                    {
+                      title: 'Direct Farm & Heritage Mill Sourcing',
+                      desc: 'We procure native Ponni, Mapillai Samba, Karuppu Kavuni, and millets in planned regional batches instead of paying daily retail markups.',
+                    },
+                    {
+                      title: 'Zone-Grouped Coimbatore Routes',
+                      desc: 'Morning, lunch, and evening deliveries are batched across 8 dedicated city zones so you never pay ₹50–₹80 per-order delivery fees.',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="bg-white border border-[#E3DAC8] rounded-xl p-3.5 flex items-start gap-2.5"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#183B2B] shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-extrabold text-[#183B2B]">{item.title}</div>
+                        <p className="text-[11px] text-[#525B55] leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column 2: How Healthy */}
+              <div className="bg-[#183B2B] text-white border border-[#C69A45]/50 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#C69A45] text-[#183B2B] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h3 className="font-heading text-lg font-extrabold text-white">
+                      How Every Meal Stays Healthy &amp; Homely
+                    </h3>
+                    <p className="text-[11px] font-semibold text-[#F8C25C]">
+                      FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber} • Fresh daily preparation
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {[
+                    {
+                      title: 'Zero Baking Soda, Artificial Colours & Reheated Gravies',
+                      desc: 'Every sambar, kara kolambu, rasam, and poriyal is freshly simmered for that single meal slot with clean oils and whole home spices.',
+                    },
+                    {
+                      title: 'Nutrient-Dense Native Rice & Millets',
+                      desc: 'Rotating Karuppu Kavuni, Mapillai Samba, Seeraga Samba, Matta rice, Ragi, and Kambu gives sustained energy and fibre instead of heavy starch.',
+                    },
+                    {
+                      title: 'Gentle Seasoning Suited for Everyday Digestion',
+                      desc: 'Lightly spiced, oil-balanced dishes crafted so working professionals, elders, and students can eat 3 meals a day without acidity.',
+                    },
+                    {
+                      title: 'Optional Zero-Plastic Insulated Steel Tiffin Boxes',
+                      desc: 'Hot food is packed cleanly in refundable stainless-steel boxes on request, keeping meals piping hot without plastic contact.',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="bg-white/10 border border-white/15 rounded-xl p-3.5 flex items-start gap-2.5"
+                    >
+                      <Heart className="w-4 h-4 text-[#F8C25C] shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-extrabold text-white">{item.title}</div>
+                        <p className="text-[11px] text-[#DCEEE1]/90 leading-relaxed">{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* ================================================================= */}

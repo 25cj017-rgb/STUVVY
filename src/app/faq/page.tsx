@@ -10,6 +10,10 @@ export const metadata: Metadata = {
 
 const FAQ_ITEMS = [
   {
+    q: 'Why is Stuvvy so affordable (starting at ₹1,399/month) while still serving healthy food?',
+    a: 'As a dedicated Cloud Kitchen (STUVVY.IN), we have zero expensive AC dining-hall rent, no middleman markups on direct subscriptions, and near-zero food waste because we cook strictly to confirmed subscriber quantities. Those savings go straight into freshly milled heritage rice, millets, seasonal vegetables, and zero-soda homestyle cooking.',
+  },
+  {
     q: 'What types of food does STUVVY.IN serve?',
     a: 'STUVVY.IN (Stuvvy Cloud Kitchen) prepares freshly cooked South Indian home-style meals including native rice and millet varieties, slow-simmered kolambu, seasonal poriyal, steamed tiffins, protein bowls, spiced buttermilk, and fresh fruit combinations — crafted with gentle homestyle seasoning rather than commercial restaurant gravies.',
   },
