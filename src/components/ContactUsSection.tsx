@@ -18,6 +18,7 @@ import {
   Clock,
   ArrowRight,
 } from 'lucide-react';
+import { InstagramIcon } from './InstagramIcon';
 import {
   ENQUIRY_DEPARTMENTS,
   EnquiryDepartment,
@@ -163,7 +164,16 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#82CAA0] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
           >
             <MessageSquare className="w-4 h-4" />
-            <span>WhatsApp Orders Desk</span>
+            <span>WhatsApp ({STUVVY_CORPORATE.social.whatsappDisplay})</span>
+          </a>
+          <a
+            href={STUVVY_CORPORATE.social.instagramHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-[#FDF2F8] text-[#9D174D] border border-[#E6C9D8] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+          >
+            <InstagramIcon className="w-4 h-4" />
+            <span>Instagram ({STUVVY_CORPORATE.social.instagramHandle})</span>
           </a>
           {onNavigateAbout ? (
             <button

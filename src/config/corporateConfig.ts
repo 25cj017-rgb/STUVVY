@@ -74,6 +74,12 @@ export const STUVVY_CORPORATE = {
     singleLine: '6/1041, Mookanur, Annur Via, Vadakallur Post, Coimbatore – 641653, Tamil Nadu, India.',
   },
   copyright: '© 2026 Stuvvy.in (Stuvvy Cloud Kitchen). All Rights Reserved.',
+  social: {
+    instagramHandle: '@stuvvy.in',
+    instagramHref: 'https://www.instagram.com/stuvvy.in',
+    whatsappDisplay: '+91 9344795832',
+    whatsappHref: 'https://wa.me/919344795832',
+  },
 } as const;
 
 export const ENQUIRY_DEPARTMENTS = [

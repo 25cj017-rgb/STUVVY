@@ -5,8 +5,9 @@ import Link from 'next/link';
 import {
   Utensils, Sparkles, MapPin, CheckCircle2,
   ArrowLeft, ArrowRight, Truck, Heart, Quote,
-  Compass, Calendar, Landmark, X, ShieldCheck
+  Compass, Calendar, Landmark, X, ShieldCheck, MessageCircle
 } from 'lucide-react';
+import { InstagramIcon } from './InstagramIcon';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
@@ -1532,6 +1533,27 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               >
                 Get Started
               </button>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+              <a
+                href={STUVVY_CORPORATE.social.instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-full bg-white hover:bg-[#FDF2F8] border border-[#E6C9D8] text-[#9D174D] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram: {STUVVY_CORPORATE.social.instagramHandle}</span>
+              </a>
+              <a
+                href={STUVVY_CORPORATE.social.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp: {STUVVY_CORPORATE.social.whatsappDisplay}</span>
+              </a>
             </div>
           </div>
         </section>
