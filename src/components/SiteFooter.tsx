@@ -27,7 +27,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
               </div>
               <div>
                 <div className="font-heading text-xl font-bold text-[#144D2E] leading-none">
-                  {STUVVY_CORPORATE.displayName}
+                  {STUVVY_CORPORATE.cloudKitchenName}
                 </div>
                 <div className="text-[11px] font-semibold text-[#8C5B12] mt-1">
                   Sit back and relax, let Stuvvy serve you.

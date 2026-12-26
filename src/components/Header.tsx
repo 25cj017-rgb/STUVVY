@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </div>
             <span className="font-extrabold text-lg sm:text-2xl tracking-tight text-white font-heading">
-              Stuvvy
+              STUVVY.IN
             </span>
           </div>
 

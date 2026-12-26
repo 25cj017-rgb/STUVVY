@@ -89,7 +89,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
           </div>
           <div className="text-left min-w-0">
             <div className="text-lg font-extrabold tracking-tight text-[#0B261A] leading-none">
-              STUVVY
+              STUVVY.IN
             </div>
             <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden 2xl:block truncate">
               Sit back and relax, let Stuvvy serve you.
