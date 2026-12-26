@@ -814,14 +814,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     <div className="w-full space-y-6 select-none font-sans">
 
       {/* ========================================================================= */}
-      {/* 1. TOP PROFILE CARD (CLEAN VERTICAL HIERARCHY, MOBILE RESPONSIVE)         */}
+      {/* 1. TOP PROFILE CARD (2-TIER ROYAL ALIGNED HEADER + FULL-WIDTH ADDRESS)   */}
       {/* ========================================================================= */}
-      <div className="bg-white p-4 sm:p-8 rounded-2xl sm:rounded-2xl border border-[#E4D9C5] shadow-sm relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1 w-full">
+      <div className="bg-gradient-to-br from-white via-[#FFFCF6] to-[#F7FBF8] p-4 sm:p-6 rounded-2xl border border-[#E4D9C5] shadow-sm relative overflow-hidden space-y-4">
+        {/* TIER 1: Identity Strip + Action Toolbar */}
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5 sm:gap-5 min-w-0 flex-1">
             {/* PROFILE PHOTO / AVATAR WITH INITIALS */}
             <div className="relative shrink-0">
-              <div className="w-16 h-16 sm:w-22 sm:h-22 rounded-2xl sm:rounded-2xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-xl sm:text-2xl flex items-center justify-center border-2 sm:border-3 border-orange-500 shadow-xl overflow-hidden">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#DCF2E3] border-2 border-[#82CAA0] text-[#144D2E] font-black text-xl sm:text-2xl flex items-center justify-center shadow-sm overflow-hidden">
                 <img
                   src="/user-avatar.jpg"
                   alt={currentUser.fullName}
@@ -830,17 +831,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   }}
                   className="w-full h-full object-cover"
                 />
-                <span className="absolute inset-0 flex items-center justify-center font-black text-xl sm:text-2xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
+                <span className="absolute inset-0 flex items-center justify-center font-black text-xl sm:text-2xl bg-[#DCF2E3] text-[#144D2E]">
                   {initials}
                 </span>
               </div>
-              <div className="absolute -bottom-1 -right-1 bg-emerald-500 text-white rounded-full p-0.5 sm:p-1 border-2 border-white shadow-xs">
+              <div className="absolute -bottom-1 -right-1 bg-[#1F7A47] text-white rounded-full p-0.5 sm:p-1 border-2 border-white shadow-xs">
                 <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </div>
             </div>
 
-            {/* SUBSCRIBER ESSENTIAL DETAILS (STACKED HIERARCHY) */}
-            <div className="space-y-1.5 text-left min-w-0 flex-1 w-full">
+            {/* SUBSCRIBER ESSENTIAL DETAILS */}
+            <div className="space-y-2 text-left min-w-0 flex-1">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 {isSubscriptionCancelled ? (
                   <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-3 py-1 rounded-full border border-red-700 shadow-2xs inline-flex items-center gap-1">
@@ -849,14 +850,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   </span>
                 ) : (
                   <>
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border border-emerald-200 shadow-2xs inline-block">
-                      ✓ {schedule.status} Subscriber
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EBF7EF] text-[#144D2E] px-2.5 sm:px-3 py-1 rounded-full border border-[#B8DEC5] shadow-2xs inline-flex items-center gap-1">
+                      <span>✓ {schedule.status} Subscriber</span>
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#F2E9D5] text-[#0B261A] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-[#D8C79D]">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#F7EEDB] text-[#6E470A] px-2.5 py-1 rounded-full border border-[#DEC99A]">
                       {optedPlanName}
                     </span>
                     {currentUser.paymentAmount && (
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-[#1F7A47] text-white px-2.5 py-1 rounded-full shadow-2xs">
                         Paid: ₹{currentUser.paymentAmount} ({currentUser.paymentStatus || 'PAID'})
                       </span>
                     )}
@@ -871,121 +872,45 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         badge.kind === 'Upgrade'
                           ? 'bg-amber-50 text-amber-900 border-amber-200'
                           : badge.kind === 'Renewal / Re-activation'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            ? 'bg-[#EBF7EF] text-[#144D2E] border-[#B8DEC5]'
                             : badge.kind === 'Downgraded'
                               ? 'bg-orange-50 text-orange-800 border-orange-200'
                               : 'bg-sky-50 text-sky-800 border-sky-200';
                       return (
-                        <span className={`text-[10px] font-black uppercase tracking-wider border px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs ${badgeColors}`}>
+                        <span className={`text-[10px] font-black uppercase tracking-wider border px-2.5 py-1 rounded-full shadow-2xs ${badgeColors}`}>
                           {badge.label}
                         </span>
                       );
                     })()}
                     {currentUser.hasInsulatedLunchBox && (
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-orange-50 text-orange-950 border border-orange-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-2xs flex items-center gap-1">
-                        <Package className="w-3 h-3 text-orange-600" />
-                        <span>Insulated Lunch Box (₹{currentUser.lunchBoxDeposit || 699} Deposit Paid)</span>
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-full shadow-2xs inline-flex items-center gap-1">
+                        <Package className="w-3 h-3 text-amber-700" />
+                        <span>Insulated Box (₹{currentUser.lunchBoxDeposit || 699} Deposit Paid)</span>
                       </span>
                     )}
                   </>
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-3xl font-black text-zinc-950 font-heading tracking-tight break-words">
+              <h1 className="text-xl sm:text-[26px] leading-tight font-black text-[#0B261A] font-heading tracking-tight break-words">
                 {currentUser.fullName}
               </h1>
 
-              <div className="flex items-center gap-2 text-xs text-zinc-500 font-semibold flex-wrap pt-0.5">
-                <span>Pass ID: <strong className="text-zinc-900 font-mono font-black">STV-2026-{currentUser.mobileNumber?.slice(-4) || '6064'}</strong></span>
-                <span>•</span>
-                <span>📞 +91 {currentUser.mobileNumber}</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#5A6D61] whitespace-nowrap">
+                  <span>Pass ID:</span>
+                  <strong className="text-[#0B261A] font-mono font-black">STV-2026-{currentUser.mobileNumber?.slice(-4) || '6064'}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0B261A] whitespace-nowrap">
+                  <Phone className="w-3 h-3 text-[#1F7A47]" />
+                  <span>+91 {currentUser.mobileNumber}</span>
+                </span>
               </div>
-
-              {/* STUVVY 3+1 MEAL PASS EXCLUSIVE STATUS BANNER */}
-              {(optedPlanName.toLowerCase().includes('3+1') || optedPlanName.toLowerCase().includes('3plus1') || optedPlanName.toLowerCase().includes('meal pass')) && (() => {
-                const freeMonthInfo = getFreeMonthStatus(currentUser.startDate);
-                return (
-                  <div className="mt-3 p-3.5 bg-gradient-to-br from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] rounded-2xl border border-[#C6E1CF] space-y-2 select-none shadow-sm">
-                    <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#D2E4D8]">
-                      <span className="font-mono text-[11px] font-black tracking-widest text-[#144D2E] uppercase">
-                        STUVVY 3+1 MEAL PASS
-                      </span>
-                      <span className="text-[9px] font-mono font-bold bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] px-2 py-0.5 rounded uppercase">
-                        4 Months Total Benefit
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                      <div className="p-2 bg-white rounded-xl border border-[#D4E6DA]">
-                        <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Paid Months</span>
-                        <span className="font-black text-[#144D2E] text-xs sm:text-sm">3 MONTHS – PAID</span>
-                      </div>
-
-                      <div className="p-2 bg-white rounded-xl border border-[#D4E6DA]">
-                        <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Reward Month</span>
-                        <span className="font-black text-[#1F7A47] text-xs sm:text-sm">4TH MONTH – FREE</span>
-                      </div>
-
-                      <div className="p-2 bg-white rounded-xl border border-[#D4E6DA] col-span-2 sm:col-span-1">
-                        <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Free Meal Pass Status</span>
-                        <span className="font-black text-[#144D2E] text-xs sm:text-sm flex items-center gap-1 font-mono">
-                          <span className={`w-2 h-2 rounded-full ${freeMonthInfo.status === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
-                          <span>{freeMonthInfo.status}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-[10px] text-[#456352] font-mono flex items-center justify-between pt-1">
-                      <span>{freeMonthInfo.label}</span>
-                      {freeMonthInfo.status === 'UPCOMING' && (
-                        <span className="text-[#8C5B12] font-bold">{freeMonthInfo.daysUntilFree} days until 4th month unlocks</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Delivery Address Selector if user has multiple locations */}
-              {currentUser.addresses && currentUser.addresses.length > 1 ? (
-                <div className="pt-2 space-y-1.5 w-full">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-orange-600 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-orange-600 shrink-0" />
-                    <span>Active Delivery Location:</span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full">
-                    {currentUser.addresses.map((locAddr, idx) => {
-                      const isSelected = activeAddress.trim() === locAddr.trim();
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => {
-                            setActiveAddress(locAddr);
-                            setStatusMessage(`Delivery location switched to Location ${idx + 1}`);
-                            setTimeout(() => setStatusMessage(''), 3000);
-                          }}
-                          className={`text-xs p-2.5 sm:px-3 sm:py-1.5 rounded-xl border font-bold transition-all cursor-pointer flex items-start sm:items-center gap-2 text-left w-full sm:w-auto ${isSelected
-                              ? 'bg-orange-500 text-white border-orange-500 shadow-xs'
-                              : 'bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200'
-                            }`}
-                        >
-                          <span className="text-[10px] font-black uppercase shrink-0 mt-0.5 sm:mt-0">Loc {idx + 1}:</span>
-                          <span className="break-words line-clamp-2 text-xs flex-1">{locAddr}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-zinc-600 font-medium flex items-center gap-1.5 pt-0.5">
-                  <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span className="break-words max-w-md">{activeAddress || currentUser.address}</span>
-                </p>
-              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center shrink-0 w-full sm:w-auto justify-start sm:justify-end pt-1 sm:pt-0 flex-wrap">
+          {/* RIGHT ACTION TOOLBAR */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap xl:justify-end pt-1 xl:pt-0">
             {!isGuestUser && (
               <CustomerNotificationBell
                 customerMobile={currentUser.mobileNumber}
@@ -996,7 +921,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             <button
               onClick={onNavigateToPlans}
-              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs"
+              className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs whitespace-nowrap"
             >
               Change Plan
             </button>
@@ -1006,7 +931,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTransferModal(true)}
-                  className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center gap-1.5 whitespace-nowrap"
                   title="Transfer your active subscription to someone else"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -1015,7 +940,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCancelModal(true)}
-                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black px-3.5 py-2.5 rounded-xl transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center gap-1.5 whitespace-nowrap"
                   title="Cancel your active subscription"
                 >
                   <Ban className="w-3.5 h-3.5" />
@@ -1027,13 +952,115 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="p-2.5 rounded-xl text-zinc-400 hover:text-red-600 hover:bg-red-50 border border-zinc-200 transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-[#5A6D61] hover:text-red-600 hover:bg-red-50 border border-[#E4D9C5] bg-white transition-colors cursor-pointer shrink-0"
                 title="Log Out / Switch Account"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             )}
           </div>
+        </div>
+
+        {/* TIER 2: Full-Width 3+1 Pass Benefit & Active Delivery Location */}
+        <div className="pt-3.5 border-t border-[#EFE7D8] space-y-3">
+          {/* STUVVY 3+1 MEAL PASS EXCLUSIVE STATUS BANNER */}
+          {(optedPlanName.toLowerCase().includes('3+1') || optedPlanName.toLowerCase().includes('3plus1') || optedPlanName.toLowerCase().includes('meal pass')) && (() => {
+            const freeMonthInfo = getFreeMonthStatus(currentUser.startDate);
+            return (
+              <div className="p-3.5 bg-gradient-to-br from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] rounded-2xl border border-[#C6E1CF] space-y-2 select-none shadow-2xs">
+                <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#D2E4D8]">
+                  <span className="font-mono text-[11px] font-black tracking-widest text-[#144D2E] uppercase">
+                    STUVVY 3+1 MEAL PASS
+                  </span>
+                  <span className="text-[9px] font-mono font-bold bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] px-2 py-0.5 rounded uppercase">
+                    4 Months Total Benefit
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="p-2 bg-white rounded-xl border border-[#D4E6DA]">
+                    <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Paid Months</span>
+                    <span className="font-black text-[#144D2E] text-xs sm:text-sm">3 MONTHS – PAID</span>
+                  </div>
+
+                  <div className="p-2 bg-white rounded-xl border border-[#D4E6DA]">
+                    <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Reward Month</span>
+                    <span className="font-black text-[#1F7A47] text-xs sm:text-sm">4TH MONTH – FREE</span>
+                  </div>
+
+                  <div className="p-2 bg-white rounded-xl border border-[#D4E6DA] col-span-2 sm:col-span-1">
+                    <span className="text-[9px] font-mono uppercase text-[#5A6D61] block font-bold">Free Meal Pass Status</span>
+                    <span className="font-black text-[#144D2E] text-xs sm:text-sm flex items-center gap-1 font-mono">
+                      <span className={`w-2 h-2 rounded-full ${freeMonthInfo.status === 'ACTIVE' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
+                      <span>{freeMonthInfo.status}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-[10px] text-[#456352] font-mono flex items-center justify-between pt-1">
+                  <span>{freeMonthInfo.label}</span>
+                  {freeMonthInfo.status === 'UPCOMING' && (
+                    <span className="text-[#8C5B12] font-bold">{freeMonthInfo.daysUntilFree} days until 4th month unlocks</span>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Delivery Address Selector if user has multiple locations */}
+          {currentUser.addresses && currentUser.addresses.length > 1 ? (
+            <div className="space-y-2 w-full">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="text-[11px] font-black uppercase tracking-wider text-[#144D2E] flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#1F7A47] shrink-0" />
+                  <span>Active Delivery Location</span>
+                </div>
+                <span className="text-[11px] font-medium text-[#6B7280]">Tap a location to switch delivery drop point</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 w-full">
+                {currentUser.addresses.map((locAddr, idx) => {
+                  const isSelected = activeAddress.trim() === locAddr.trim();
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setActiveAddress(locAddr);
+                        setStatusMessage(`Delivery location switched to Location ${idx + 1}`);
+                        setTimeout(() => setStatusMessage(''), 3000);
+                      }}
+                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 text-left w-full ${isSelected
+                        ? 'bg-[#DCF2E3] border-2 border-[#227347] text-[#0B261A] shadow-2xs'
+                        : 'bg-[#FAF8F2] border-[#E4D9C5] text-[#374151] hover:border-[#82CAA0] hover:bg-white'
+                        }`}
+                    >
+                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 mt-0.5 ${isSelected
+                        ? 'bg-[#144D2E] text-white'
+                        : 'bg-white border border-[#D8C79D] text-[#8C5B12]'
+                        }`}>
+                        Loc {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold leading-snug break-words">{locAddr}</p>
+                      </div>
+                      {isSelected && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#144D2E] shrink-0 mt-0.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1F7A47]" />
+                          <span className="hidden sm:inline">Active</span>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-start sm:items-center gap-2 bg-[#FAF8F2] border border-[#EAE1CF] rounded-xl px-3.5 py-2.5 text-xs text-[#2B3E33] font-medium">
+              <MapPin className="w-3.5 h-3.5 text-[#1F7A47] shrink-0 mt-0.5 sm:mt-0" />
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12] shrink-0">Delivery Address:</span>
+              <span className="break-words">{activeAddress || currentUser.address}</span>
+            </div>
+          )}
         </div>
       </div>
 
