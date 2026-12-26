@@ -171,6 +171,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [registrationOverrides, setRegistrationOverrides] = useState<Record<string, RegistrationStatusOverride>>({});
   const lastUnreadSeenRef = React.useRef<number>(0);
   const lastExpiryBgCheckRef = React.useRef<number>(0);
+  const isFetchingLogsRef = React.useRef<boolean>(false);
+  const lastLogsFetchAtRef = React.useRef<number>(0);
+  const notifSignatureRef = React.useRef<string>('');
 
   // Delivery Executive login gate & management state
   const [gateLoginMode, setGateLoginMode] = useState<'admin' | 'executive'>('admin');
@@ -604,12 +607,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   // Fetch delivery logs + active customers so all 3 meals (Breakfast, Lunch, Dinner) are tracked per customer
   const fetchLogs = async (silent = false) => {
+    if (silent && isFetchingLogsRef.current) return;
+    isFetchingLogsRef.current = true;
+    lastLogsFetchAtRef.current = Date.now();
     if (!silent) setLoading(true);
     try {
       const cacheBust = Date.now();
+      const freshQuery = silent ? '' : '&fresh=1';
       const [logsRes, custRes, pauseRes, cancelRes] = await Promise.all([
         fetch(`/api/admin/delivery-logs?date=${selectedDate}&t=${cacheBust}`, { cache: 'no-store' }),
-        fetch(`/api/customers?includeDeleted=true&fresh=1&t=${cacheBust}`, { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
+        fetch(`/api/customers?includeDeleted=true${freshQuery}&t=${cacheBust}`, { cache: 'no-store', headers: { 'x-admin-pin': '8825' } }).catch(() => null),
         fetch(`/api/meal-pauses?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
         fetch(`/api/subscription-cancellations?admin=true&t=${cacheBust}`, { cache: 'no-store' }).catch(() => null),
       ]);
@@ -977,6 +984,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     } catch (err) {
       console.error('Failed to load logs:', err);
     } finally {
+      isFetchingLogsRef.current = false;
       setLoading(false);
       setRefreshing(false);
     }
@@ -1070,12 +1078,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           // Initialize baseline without spurious toast on initial mount
         }
         lastUnreadSeenRef.current = nextUnread;
-        setAdminNotifications(d.notifications || []);
-        setAdminUnreadCount(nextUnread);
-        setAdminNotifSettings(d.settings || null);
-        setAdminPushPublicKey(d.pushPublicKey || null);
-        setAdminPushSubCount(Number(d.pushSubscribersCount || 0));
-        setAdminEmailConfigured(Boolean(d.emailConfigured));
+        const list = d.notifications || [];
+        const sig = `${list.length}:${nextUnread}:${list[0]?.id || ''}:${Number(d.pushSubscribersCount || 0)}`;
+        if (notifSignatureRef.current !== sig || !silent) {
+          notifSignatureRef.current = sig;
+          setAdminNotifications(list);
+          setAdminUnreadCount(nextUnread);
+          setAdminNotifSettings(d.settings || null);
+          setAdminPushPublicKey(d.pushPublicKey || null);
+          setAdminPushSubCount(Number(d.pushSubscribersCount || 0));
+          setAdminEmailConfigured(Boolean(d.emailConfigured));
+        }
       }
     } catch { }
   };
@@ -1127,16 +1140,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       if (typeof document === 'undefined' || !document.hidden) {
         fetchAdminNotifications(true);
       }
-    }, 12000);
+    }, 30000);
     return () => clearInterval(notifTimer);
   }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     if (adminNavScreen !== 'dispatches' && adminNavScreen !== 'overview') return;
+    const pollIntervalMs = adminNavScreen === 'dispatches' ? 25000 : 60000;
     const pollIfIdle = () => {
+      if (Date.now() - lastLogsFetchAtRef.current < 8000) return;
       if (
         (typeof document === 'undefined' || !document.hidden) &&
+        !isFetchingLogsRef.current &&
         !queueFlushingRef.current &&
         queuedPayloadsRef.current.size === 0 &&
         inFlightIdsRef.current.size === 0
@@ -1144,7 +1160,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         fetchLogs(true);
       }
     };
-    const timer = setInterval(pollIfIdle, 12000);
+    const timer = setInterval(pollIfIdle, pollIntervalMs);
     window.addEventListener('focus', pollIfIdle);
     document.addEventListener('visibilitychange', pollIfIdle);
     return () => {

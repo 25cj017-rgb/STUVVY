@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Navbar } from '../components/Navbar';
 import { PricingSection, SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from '../components/PricingSection';
-import { CheckoutFlow } from '../components/CheckoutFlow';
-import { AccountDashboard, AccountSubScreen } from '../components/AccountDashboard';
+import type { AccountSubScreen } from '../components/AccountDashboard';
 import { CenteredFrameMenu } from '../components/CenteredFrameMenu';
 import { PlanMenuModal } from '../components/PlanMenuModal';
 import { AdminContactModal } from '../components/AdminContactModal';
@@ -13,8 +13,34 @@ import { CustomerTestimonialPopup } from '../components/CustomerTestimonialPopup
 import { LandingReviewPopup, InlineLandingReviewCard } from '../components/LandingReviewPopup';
 import { Stuvvy3Plus1Popup } from '../components/Stuvvy3Plus1Popup';
 import { CartDrawer } from '../components/CartDrawer';
-import { AdminDeliveryPortal } from '../components/AdminDeliveryPortal';
-import { ExecutiveDashboard, ExecutiveLoginForm, AuthenticatedExecutive } from '../components/ExecutiveDashboard';
+import type { AuthenticatedExecutive } from '../components/ExecutiveDashboard';
+
+const PortalLoadingFallback = () => (
+  <div className="min-h-[60vh] flex items-center justify-center bg-[#FAF8F4] text-[#183B2B] text-xs font-extrabold">
+    Loading Stuvvy Workspace…
+  </div>
+);
+
+const CheckoutFlow = dynamic(
+  () => import('../components/CheckoutFlow').then((m) => m.CheckoutFlow),
+  { ssr: false, loading: PortalLoadingFallback }
+);
+const AccountDashboard = dynamic(
+  () => import('../components/AccountDashboard').then((m) => m.AccountDashboard),
+  { ssr: false, loading: PortalLoadingFallback }
+);
+const AdminDeliveryPortal = dynamic(
+  () => import('../components/AdminDeliveryPortal').then((m) => m.AdminDeliveryPortal),
+  { ssr: false, loading: PortalLoadingFallback }
+);
+const ExecutiveDashboard = dynamic(
+  () => import('../components/ExecutiveDashboard').then((m) => m.ExecutiveDashboard),
+  { ssr: false, loading: PortalLoadingFallback }
+);
+const ExecutiveLoginForm = dynamic(
+  () => import('../components/ExecutiveDashboard').then((m) => m.ExecutiveLoginForm),
+  { ssr: false }
+);
 import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { AboutUsSection } from '../components/AboutUsSection';

@@ -34,12 +34,15 @@ export async function GET(request: NextRequest) {
       getNotificationStore(),
     ]);
 
-    const filtered = filterAdminNotifications(store.adminNotifications, {
+    const filteredAll = filterAdminNotifications(store.adminNotifications, {
       category,
       dateIst,
       query,
       unreadOnly,
     });
+    const limitParam = Number(searchParams.get('limit') || 0);
+    const maxItems = limitParam > 0 ? Math.min(limitParam, 350) : query ? 200 : 100;
+    const filtered = filteredAll.slice(0, maxItems);
 
     const unreadCount = store.adminNotifications.filter((n) => !n.read).length;
 
@@ -47,7 +50,7 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         notifications: filtered,
-        totalCount: store.adminNotifications.length,
+        totalCount: filteredAll.length,
         unreadCount,
         settings: store.settings,
         categories: ALL_ADMIN_NOTIFICATION_CATEGORIES.map((c) => ({

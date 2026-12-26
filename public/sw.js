@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stuvvy-shell-v2';
+const CACHE_NAME = 'stuvvy-shell-v3';
 const STATIC_ASSETS = [
   '/offline',
   '/STUVVY-LOGO.jpeg',
@@ -35,11 +35,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(async () => {
-        if (!self.navigator.onLine) {
-          const offlineFallback = await caches.match('/offline');
-          if (offlineFallback) return offlineFallback;
-        }
-        return Response.error();
+        const offlineFallback = await caches.match('/offline');
+        if (offlineFallback) return offlineFallback;
+        return new Response(
+          '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stuvvy</title></head><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#FAF8F4;color:#183B2B;margin:0;padding:24px;text-align:center"><div><h2 style="margin:0 0 8px">Connection Interrupted</h2><p style="margin:0 0 16px;color:#525B55;font-size:14px">Tap below to reload Stuvvy.</p><button onclick="location.reload()" style="background:#183B2B;color:#fff;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer">Reload</button></div></body></html>',
+          { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+        );
       })
     );
     return;

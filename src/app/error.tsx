@@ -1,0 +1,56 @@
+'use client';
+
+import React, { useEffect } from 'react';
+
+export default function AppError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    const msg = String(error?.message || '');
+    const isChunkError =
+      msg.includes('ChunkLoadError') ||
+      msg.includes('Loading chunk') ||
+      msg.includes('Failed to fetch dynamically imported module');
+    if (isChunkError && typeof window !== 'undefined') {
+      const key = 'stuvvy_chunk_reload_once';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+    }
+  }, [error]);
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F4] text-[#183B2B] flex items-center justify-center p-6 text-center">
+      <div className="max-w-md w-full bg-white border border-[#E2DDD2] rounded-3xl p-8 shadow-sm space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#FFF4E6] border border-[#C69A45]/40 text-[#873F2B] mx-auto flex items-center justify-center font-black text-xl">
+          !
+        </div>
+        <h1 className="text-xl font-extrabold font-heading">Session Refresh Needed</h1>
+        <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
+          Your workspace paused after a background update. Reload cleanly to resume right where you left off.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-5 py-2.5 rounded-xl bg-[#183B2B] hover:bg-[#1F4E39] text-white text-xs font-extrabold cursor-pointer"
+          >
+            Reload Workspace
+          </button>
+          <button
+            type="button"
+            onClick={() => reset()}
+            className="px-5 py-2.5 rounded-xl bg-[#F7F3E9] hover:bg-[#EFE8D8] border border-[#E2DDD2] text-[#183B2B] text-xs font-extrabold cursor-pointer"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
