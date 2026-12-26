@@ -237,7 +237,9 @@ async function buildDeliveriesForExecutive(
           area,
           planName: c.plan || 'Monthly Plan',
           subscribedMeals,
-          subscriptionStatus: `Active • Verified (till ${elig.effectiveEndDisplay})`,
+          subscriptionStatus: elig.isExtendedPauseDelivery
+            ? `Extended (+${elig.pauseExtensionDays}d Paused • till ${elig.effectiveEndDisplay})`
+            : `Active • Verified (till ${elig.effectiveEndDisplay})`,
           validTill: elig.effectiveEndDisplay,
         });
       }

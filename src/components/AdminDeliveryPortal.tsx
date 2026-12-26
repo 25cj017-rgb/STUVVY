@@ -26,7 +26,12 @@ import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
-import { derivePaymentStateFromRaw, RegistrationStatusOverride } from '../utils/operationalEligibility';
+import {
+  computeCyclePauseExtension,
+  derivePaymentStateFromRaw,
+  isSubscriptionTransitionClosedStatus,
+  RegistrationStatusOverride,
+} from '../utils/operationalEligibility';
 import type { AdminNotificationItem, AdminNotificationSettings } from '../lib/adminNotificationStorage';
 import {
   AdminDeliveryManagement,
@@ -723,6 +728,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           isUpcoming?: boolean;
           upcomingReason?: string;
           requestedMeals?: string[];
+          isExtendedDelivery?: boolean;
+          pauseExtensionDays?: number;
+          nominalEndDate?: string;
         }
       >();
 
@@ -743,47 +751,57 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           );
         const isCustCancelled = activeCancel?.status === 'cancelled' || (!activeCancel && isCancelledOrderStatus(c.orderStatus));
 
-        const isExplicitlyClosed =
-          rawOrderStatus.includes('closed') ||
-          rawOrderStatus === 'delivered' ||
-          rawOrderStatus === 'completed' ||
-          rawOrderStatus === 'expired' ||
-          rawOrderStatus === 'inactive' ||
-          rawOrderStatus.includes('reject') ||
-          !isPaymentVerified ||
-          isCustCancelled;
-
-        // Automatic Plan Date Check:
-        // Daily = 1 day, Weekly = 7 days, Monthly = 30 days (+ pause extensions)
+        // Automatic Plan Date & Cycle-Accurate Pause Extension Check:
+        // Daily = 1 day, Weekly = 7 days, Monthly = 30 days (+ cycle full-day pause extensions)
         const duration = getPlanDurationDays(c.plan);
         const hasStart = Boolean((c.startDate || '').trim());
         const startDateObj = parseDateFlexible(c.startDate);
         startDateObj.setHours(0, 0, 0, 0);
 
-        const nominalLastActive = new Date(
-          startDateObj.getFullYear(),
-          startDateObj.getMonth(),
-          startDateObj.getDate() + duration - 1
-        );
         const pStateForCustomer = latestPauseStates[mob] || customerPauseStates[mob];
-        const extendedEndObj = pStateForCustomer?.currentEndDate ? parseDateFlexible(pStateForCustomer.currentEndDate) : null;
-        const lastActiveDate = new Date(
-          Math.max(
-            nominalLastActive.getTime(),
-            extendedEndObj && !Number.isNaN(extendedEndObj.getTime()) && extendedEndObj.getTime() >= startDateObj.getTime()
-              ? extendedEndObj.getTime()
-              : 0
-          )
-        );
-        lastActiveDate.setHours(23, 59, 59, 999);
+        const cycleExt = computeCyclePauseExtension({
+          startDateObj,
+          durationDays: duration,
+          pauseState: pStateForCustomer,
+          requestedMeals: c.requestedMeals,
+        });
+        const nominalLastActive = cycleExt.nominalEndObj;
+        const lastActiveDate = cycleExt.effectiveEndObj;
+        const pauseExtensionDays = cycleExt.extensionDays;
 
         const selDateObj = parseDateFlexible(selectedDate);
         selDateObj.setHours(0, 0, 0, 0);
 
-        // If the selected dispatch date is strictly after the plan's end date, the plan has ended!
+        const isTransitionClosed = isSubscriptionTransitionClosedStatus(c.orderStatus);
+        const isSheetAutoClosedAfterDuration =
+          rawOrderStatus.includes('closed') ||
+          rawOrderStatus === 'delivered' ||
+          rawOrderStatus === 'completed' ||
+          rawOrderStatus === 'expired';
+        const hasActiveExtendedPauseDays =
+          hasStart &&
+          pauseExtensionDays > 0 &&
+          selDateObj.getTime() <= lastActiveDate.getTime() &&
+          !isTransitionClosed;
+
+        const isExplicitlyClosed =
+          (isSheetAutoClosedAfterDuration && !hasActiveExtendedPauseDays) ||
+          rawOrderStatus === 'inactive' ||
+          rawOrderStatus.includes('reject') ||
+          !isPaymentVerified ||
+          isCustCancelled;
+
+        // If the selected dispatch date is strictly after the pause-extended end date, the plan has ended!
         const isDateExpired = hasStart && selDateObj.getTime() > lastActiveDate.getTime();
         const isUpcoming = !hasStart || selDateObj.getTime() < startDateObj.getTime();
         const isClosed = isExplicitlyClosed || isDateExpired;
+        const isExtendedDelivery =
+          !isClosed &&
+          !isUpcoming &&
+          hasStart &&
+          pauseExtensionDays > 0 &&
+          selDateObj.getTime() > nominalLastActive.getTime() &&
+          selDateObj.getTime() <= lastActiveDate.getTime();
 
         let closeReason = 'This plan is closed & fully delivered. No kitchen dispatch required.';
         let closeReasonTag = 'Plan Closed';
@@ -849,6 +867,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           isUpcoming,
           upcomingReason,
           requestedMeals: c.requestedMeals,
+          isExtendedDelivery,
+          pauseExtensionDays,
+          nominalEndDate: cycleExt.nominalEndDisplay,
         });
       }
 
@@ -1631,7 +1652,24 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
       const isSubClosedOrInactive = (s: any) => {
         const st = (s.orderStatus || '').toLowerCase();
-        return st.includes('closed') || st.includes('inactive') || isCancelledOrderStatus(s.orderStatus);
+        if (st.includes('inactive') || isCancelledOrderStatus(s.orderStatus) || st.includes('reject')) {
+          return true;
+        }
+        if (st.includes('closed') || st.includes('completed') || st.includes('expired')) {
+          if (isSubscriptionTransitionClosedStatus(s.orderStatus) || !s.startDate) return true;
+          const sStart = parseDateFlexible(s.startDate);
+          sStart.setHours(0, 0, 0, 0);
+          const cleanMobSub = (s.mobileNo || '').replace(/\D/g, '').slice(-10);
+          const pSt = customerPauseStates[cleanMobSub];
+          const dirExt = computeCyclePauseExtension({
+            startDateObj: sStart,
+            durationDays: getPlanDurationDays(s.plan),
+            pauseState: pSt,
+            requestedMeals: s.requestedMeals,
+          });
+          return !(dirExt.extensionDays > 0 && today.getTime() <= dirExt.effectiveEndObj.getTime());
+        }
+        return false;
       };
 
       const isSubRunningToday = (s: any) => {
@@ -1641,12 +1679,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         const sStart = parseDateFlexible(s.startDate);
         sStart.setHours(0, 0, 0, 0);
         const sDur = getPlanDurationDays(s.plan);
-        const sEnd = new Date(sStart.getFullYear(), sStart.getMonth(), sStart.getDate() + Math.max(0, sDur - 1));
         const cleanMobSub = (s.mobileNo || '').replace(/\D/g, '').slice(-10);
         const pSt = customerPauseStates[cleanMobSub];
-        const sExt = pSt?.currentEndDate ? parseDateFlexible(pSt.currentEndDate) : sEnd;
-        sExt.setHours(23, 59, 59, 999);
-        return today.getTime() >= sStart.getTime() && today.getTime() <= sExt.getTime();
+        const dirExt = computeCyclePauseExtension({
+          startDateObj: sStart,
+          durationDays: sDur,
+          pauseState: pSt,
+          requestedMeals: s.requestedMeals,
+        });
+        return today.getTime() >= sStart.getTime() && today.getTime() <= dirExt.effectiveEndObj.getTime();
       };
 
       // Priority 1: Active plan running TODAY; Priority 2: Latest non-closed plan; Priority 3: Latest overall
@@ -1661,7 +1702,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const duration = getPlanDurationDays(planName);
       const startObj = parseDateFlexible(currentSub.startDate);
       startObj.setHours(0, 0, 0, 0);
-      const endObj = new Date(startObj.getFullYear(), startObj.getMonth(), startObj.getDate() + duration - 1);
 
       const cleanCustMob = (currentSub.mobileNo || '').replace(/\D/g, '').slice(-10);
       const cKey = makeCustomerKey(currentSub.name || 'Subscriber', cleanCustMob);
@@ -1677,20 +1717,28 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         (!activeCancel && isCancelledOrderStatus(currentSub.orderStatus));
 
       const custPState = customerPauseStates[cleanCustMob];
-      const effectiveEndObj = custPState?.currentEndDate
-        ? parseDateFlexible(custPState.currentEndDate)
-        : endObj;
-      const effectiveEndDate = formatDisplayDate(effectiveEndObj);
+      const currentCycleExt = computeCyclePauseExtension({
+        startDateObj: startObj,
+        durationDays: duration,
+        pauseState: custPState,
+        requestedMeals: currentSub.requestedMeals,
+      });
+      const effectiveEndObj = currentCycleExt.effectiveEndObj;
+      const effectiveEndDate = currentCycleExt.effectiveEndDisplay;
 
       const rawOrderStatus = (currentSub.orderStatus || '').toLowerCase();
       const dirPayState = derivePaymentStateFromRaw(currentSub.paymentStatus, currentSub.paymentAmount, currentSub.orderStatus);
       const isDirPaymentVerified = dirPayState === 'payment_verified';
+      const dirHasExtDays =
+        currentCycleExt.extensionDays > 0 &&
+        today.getTime() <= effectiveEndObj.getTime() &&
+        !isSubscriptionTransitionClosedStatus(currentSub.orderStatus);
       let currentStatus: 'Active' | 'Closed' | 'Upcoming' | 'Cancelled' | 'Pending Payment' = 'Active';
       if (isCustCancelled) {
         currentStatus = 'Cancelled';
       } else if (!isDirPaymentVerified || rawOrderStatus.includes('reject')) {
         currentStatus = 'Pending Payment';
-      } else if (rawOrderStatus.includes('closed') || rawOrderStatus.includes('inactive') || today.getTime() > effectiveEndObj.getTime()) {
+      } else if ((rawOrderStatus.includes('closed') && !dirHasExtDays) || rawOrderStatus.includes('inactive') || today.getTime() > effectiveEndObj.getTime()) {
         currentStatus = 'Closed';
       } else if (!currentSub.startDate || today.getTime() < startObj.getTime()) {
         currentStatus = 'Upcoming';
@@ -3422,6 +3470,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                 ) : custDetails?.isClosed ? (
                                   <span className="text-[10px] font-black uppercase bg-zinc-200 text-zinc-700 border border-zinc-300 px-2.5 py-0.5 rounded-md">
                                     ✓ Plan Closed ({custDetails.closeReasonTag || 'Completed'})
+                                  </span>
+                                ) : custDetails?.isExtendedDelivery ? (
+                                  <span
+                                    className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-md"
+                                    title={`Original cycle ended ${custDetails.nominalEndDate}; extended +${custDetails.pauseExtensionDays} paused day(s) till ${custDetails.endDate}`}
+                                  >
+                                    🔄 Extended (+{custDetails.pauseExtensionDays}d Paused • till {custDetails.endDate})
                                   </span>
                                 ) : null}
                                 {custDetails?.isUpcoming && (

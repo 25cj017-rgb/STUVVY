@@ -1,6 +1,6 @@
 import { getPlanDurationDays, parseDateFlexible, formatDisplayDate } from '@/utils/subscriptionUtils';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
-import { getScheduledMealsForDate, isMealPausedOnDate, MealSession } from '@/utils/mealScheduleUtils';
+import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused, MealSession } from '@/utils/mealScheduleUtils';
 import type { CustomerPauseState } from '@/lib/pauseStorage';
 
 export type PaymentVerificationState =
@@ -74,6 +74,10 @@ export interface OperationalEligibilityResult {
   isWithinDateWindow: boolean;
   isOperationallyEligible: boolean;
   isPendingQueueItem: boolean;
+  isExtendedPauseDelivery: boolean;
+  pauseExtensionDays: number;
+  nominalEndIso: string;
+  nominalEndDisplay: string;
   exclusionReason: string;
   startIso: string;
   effectiveEndIso: string;
@@ -86,6 +90,127 @@ export interface OperationalEligibilityResult {
 
 function toIsoDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Returns true only when orderStatus explicitly indicates the row was superseded
+ * by another subscription (Upgrade / Downgrade / Renewal / Transfer / Merge),
+ * rather than simply reaching the 30-day calendar cutoff ("Closed"/"Completed"/"Expired").
+ */
+export function isSubscriptionTransitionClosedStatus(orderStatus?: string): boolean {
+  const s = String(orderStatus || '').trim().toLowerCase();
+  return (
+    s.includes('upgrad') ||
+    s.includes('downgrad') ||
+    s.includes('renew') ||
+    s.includes('transfer') ||
+    s.includes('merge')
+  );
+}
+
+/**
+ * Computes cycle-accurate pause-extended end date for a subscription starting at `startDateObj`.
+ * Iteratively extends the nominal end date by +1 day for every full-day pause falling inside the
+ * cycle window `[startIso, runningEndIso]`, and preserves `pauseState.currentEndDate` when it belongs
+ * to the same cycle — preventing prior renewal cycles' `originalEndDate` from erasing new extensions.
+ */
+export function computeCyclePauseExtension(params: {
+  startDateObj: Date;
+  durationDays: number;
+  pauseState?: CustomerPauseState | null;
+  requestedMeals?: string[];
+}): {
+  startIso: string;
+  nominalEndIso: string;
+  effectiveEndIso: string;
+  nominalEndObj: Date;
+  effectiveEndObj: Date;
+  extensionDays: number;
+  nominalEndDisplay: string;
+  effectiveEndDisplay: string;
+} {
+  const startMidnight = new Date(
+    params.startDateObj.getFullYear(),
+    params.startDateObj.getMonth(),
+    params.startDateObj.getDate()
+  );
+  const startIso = toIsoDate(startMidnight);
+  const dur = Math.max(1, params.durationDays || 1);
+  const nominalEndObj = new Date(
+    startMidnight.getFullYear(),
+    startMidnight.getMonth(),
+    startMidnight.getDate() + dur - 1
+  );
+  nominalEndObj.setHours(0, 0, 0, 0);
+  const nominalEndIso = toIsoDate(nominalEndObj);
+
+  let effectiveEndMidnight = new Date(nominalEndObj.getTime());
+  const pState = params.pauseState;
+
+  if (pState) {
+    const candidateDates = new Set<string>([
+      ...Object.keys(pState.pausedMealsByDate || {}),
+      ...(pState.activePausedDates || []),
+    ]);
+    const sorted = Array.from(candidateDates)
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= startIso)
+      .sort();
+
+    let runningIso = nominalEndIso;
+    let cycleFullPauses = 0;
+
+    for (const dateStr of sorted) {
+      if (dateStr > runningIso) break;
+      if (isWholeDatePaused(pState, dateStr, params.requestedMeals || pState.requestedMeals)) {
+        cycleFullPauses++;
+        const nextExt = new Date(
+          nominalEndObj.getFullYear(),
+          nominalEndObj.getMonth(),
+          nominalEndObj.getDate() + cycleFullPauses
+        );
+        runningIso = toIsoDate(nextExt);
+      }
+    }
+
+    if (cycleFullPauses > 0) {
+      effectiveEndMidnight = new Date(
+        nominalEndObj.getFullYear(),
+        nominalEndObj.getMonth(),
+        nominalEndObj.getDate() + cycleFullPauses
+      );
+    }
+
+    const pauseOrigStart = (pState.originalStartDate || '').trim();
+    const matchesSameCycleStart = !pauseOrigStart || pauseOrigStart === startIso;
+    if (matchesSameCycleStart && pState.currentEndDate) {
+      const parsedPauseEnd = parseDateFlexible(pState.currentEndDate);
+      if (!Number.isNaN(parsedPauseEnd.getTime())) {
+        parsedPauseEnd.setHours(0, 0, 0, 0);
+        if (parsedPauseEnd.getTime() > effectiveEndMidnight.getTime()) {
+          effectiveEndMidnight = parsedPauseEnd;
+        }
+      }
+    }
+  }
+
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const extensionDays = Math.max(
+    0,
+    Math.round((effectiveEndMidnight.getTime() - nominalEndObj.getTime()) / msPerDay)
+  );
+  const effectiveEndObj = new Date(effectiveEndMidnight.getTime());
+  effectiveEndObj.setHours(23, 59, 59, 999);
+
+  return {
+    startIso,
+    nominalEndIso,
+    effectiveEndIso: toIsoDate(effectiveEndMidnight),
+    nominalEndObj,
+    effectiveEndObj,
+    extensionDays,
+    nominalEndDisplay: formatDisplayDate(nominalEndObj),
+    effectiveEndDisplay: formatDisplayDate(effectiveEndMidnight),
+  };
 }
 
 export function derivePaymentStateFromRaw(
@@ -164,32 +289,36 @@ export function evaluateOperationalEligibility(params: {
 
   const planName = effectiveOverride?.planName || row.plan || 'Monthly Plan';
   const dur = row.durationDays || getPlanDurationDays(planName);
-  const nominalEndObj = new Date(
-    validStart.getFullYear(),
-    validStart.getMonth(),
-    validStart.getDate() + Math.max(0, dur - 1)
-  );
-  const pauseEndObj = pauseState?.currentEndDate ? parseDateFlexible(pauseState.currentEndDate) : null;
-  const effectiveEndObj = new Date(
-    Math.max(
-      nominalEndObj.getTime(),
-      pauseEndObj && !Number.isNaN(pauseEndObj.getTime()) && pauseEndObj.getTime() >= validStart.getTime()
-        ? pauseEndObj.getTime()
-        : 0
-    )
-  );
-  effectiveEndObj.setHours(23, 59, 59, 999);
+  const meals = override?.requestedMeals || row.requestedMeals;
+  const extInfo = computeCyclePauseExtension({
+    startDateObj: validStart,
+    durationDays: dur,
+    pauseState,
+    requestedMeals: meals,
+  });
 
-  const startIso = toIsoDate(validStart);
-  const effectiveEndIso = toIsoDate(effectiveEndObj);
+  const startIso = extInfo.startIso;
+  const nominalEndIso = extInfo.nominalEndIso;
+  const effectiveEndIso = extInfo.effectiveEndIso;
   const startDisplay = formatDisplayDate(validStart);
-  const effectiveEndDisplay = formatDisplayDate(effectiveEndObj);
+  const nominalEndDisplay = extInfo.nominalEndDisplay;
+  const effectiveEndDisplay = extInfo.effectiveEndDisplay;
+  const pauseExtensionDays = extInfo.extensionDays;
 
-  const isExplicitlyClosedOrExpired =
+  const isTransitionClosed = isSubscriptionTransitionClosedStatus(row.orderStatus);
+  const isSheetAutoClosedAfterDuration =
     rawOrderStatus.includes('closed') ||
     rawOrderStatus === 'delivered' ||
     rawOrderStatus === 'completed' ||
-    rawOrderStatus === 'expired' ||
+    rawOrderStatus === 'expired';
+  const hasActiveExtendedPauseDays =
+    pauseExtensionDays > 0 &&
+    isValidStartParsed &&
+    targetDateIso <= effectiveEndIso &&
+    !isTransitionClosed;
+
+  const isExplicitlyClosedOrExpired =
+    (isSheetAutoClosedAfterDuration && !hasActiveExtendedPauseDays) ||
     effectiveOverride?.subscriptionState === 'expired';
 
   const isRejected = effectiveOverride?.subscriptionState === 'rejected' || rawOrderStatus.includes('reject');
@@ -224,6 +353,9 @@ export function evaluateOperationalEligibility(params: {
   const isOperationallyEligible =
     isPaymentVerified && isSubscriptionActivated && isWithinDateWindow && !isCancelled;
 
+  const isExtendedPauseDelivery =
+    isOperationallyEligible && targetDateIso > nominalEndIso && pauseExtensionDays > 0;
+
   let exclusionReason = '';
   if (isCancelled) exclusionReason = 'Subscription cancelled';
   else if (isRejected) exclusionReason = 'Registration rejected';
@@ -236,7 +368,6 @@ export function evaluateOperationalEligibility(params: {
   else if (isFutureStart) exclusionReason = `Subscription starts on ${startDisplay}`;
   else if (isExpired) exclusionReason = `Subscription ended on ${effectiveEndDisplay}`;
 
-  const meals = override?.requestedMeals || row.requestedMeals;
   const scheduledMealsOnDate = getScheduledMealsForDate(targetDateIso, meals);
   const activeMealsOnDate: MealSession[] = [];
   const pausedMealsOnDate: MealSession[] = [];
@@ -263,6 +394,10 @@ export function evaluateOperationalEligibility(params: {
     isWithinDateWindow,
     isOperationallyEligible,
     isPendingQueueItem,
+    isExtendedPauseDelivery,
+    pauseExtensionDays,
+    nominalEndIso,
+    nominalEndDisplay,
     exclusionReason,
     startIso,
     effectiveEndIso,

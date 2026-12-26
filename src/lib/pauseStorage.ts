@@ -470,6 +470,18 @@ export async function recordMealPause(params: {
     updatedAt: new Date().toISOString(),
   };
 
+  // Sync cycle anchors if customer started a newer subscription cycle in Sheets/Registrations
+  if (
+    originalStartDate &&
+    baseRaw.originalStartDate &&
+    originalStartDate > baseRaw.originalStartDate
+  ) {
+    baseRaw.originalStartDate = originalStartDate;
+    if (originalEndDate) baseRaw.originalEndDate = originalEndDate;
+    if (planName) baseRaw.planName = planName;
+    if (originalDurationDays) baseRaw.originalDurationDays = originalDurationDays;
+  }
+
   const existingState = normalizeCustomerPauseState(baseRaw, resolvedRequestedMeals);
 
   // Build normalized date -> requested meals map from whichever input format was passed

@@ -30,6 +30,10 @@ import {
   classifyPlanTransition,
   formatPlanTransitionBadge,
 } from '../utils/subscriptionUtils';
+import {
+  computeCyclePauseExtension,
+  isSubscriptionTransitionClosedStatus,
+} from '../utils/operationalEligibility';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
   getScheduledMealsForDate,
@@ -148,17 +152,26 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       isPast: boolean;
       isToday: boolean;
       isFuture: boolean;
+      isExtendedDay: boolean;
       matchingLog?: any;
     }> = [];
 
     const start = parseDateFlexible(currentUser.startDate || new Date());
+    start.setHours(0, 0, 0, 0);
     const duration = resolvedDefaultDays || 30;
+    const extInfo = computeCyclePauseExtension({
+      startDateObj: start,
+      durationDays: duration,
+      pauseState,
+      requestedMeals: currentUser.requestedMeals,
+    });
+    const totalTimelineDays = duration + extInfo.extensionDays;
     const now = new Date();
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-    for (let i = 0; i < duration; i++) {
+    for (let i = 0; i < totalTimelineDays; i++) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const dMidnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
       const yyyy = d.getFullYear();
@@ -174,11 +187,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         isPast: dMidnight < todayMidnight,
         isToday: dMidnight === todayMidnight,
         isFuture: dMidnight > todayMidnight,
+        isExtendedDay: i >= duration,
         matchingLog: deliveryLogs.find(l => l.date === dateKey && !l.isManualEntry),
       });
     }
     return list;
-  }, [currentUser.startDate, resolvedDefaultDays, deliveryLogs]);
+  }, [currentUser.startDate, currentUser.requestedMeals, resolvedDefaultDays, deliveryLogs, pauseState]);
 
   const manualExtraDeliveries = React.useMemo(() => {
     return deliveryLogs
@@ -325,16 +339,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               const built: SubscriptionHistoryEntry[] = subs.map((sub: any, idx: number) => {
                 const duration = getPlanDurationDays(sub.plan);
                 const start = parseDateFlexible(sub.startDate);
-                const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + duration - 1);
+                start.setHours(0, 0, 0, 0);
+                const cycleExt = computeCyclePauseExtension({
+                  startDateObj: start,
+                  durationDays: duration,
+                  pauseState: idx === subs.length - 1 ? pauseState : null,
+                  requestedMeals: sub.requestedMeals,
+                });
+                const end = cycleExt.effectiveEndObj;
                 const orderStatus = (sub.orderStatus || '').trim().toLowerCase();
+                const isTransition = isSubscriptionTransitionClosedStatus(sub.orderStatus);
+                const now = new Date();
+                const hasExtDaysActive =
+                  cycleExt.extensionDays > 0 && now.getTime() <= end.getTime() && !isTransition;
                 const isExplicitlyClosed =
-                  orderStatus.includes('closed') ||
-                  orderStatus === 'delivered' ||
-                  orderStatus === 'completed' ||
-                  orderStatus === 'expired' ||
+                  ((orderStatus.includes('closed') ||
+                    orderStatus === 'delivered' ||
+                    orderStatus === 'completed' ||
+                    orderStatus === 'expired') &&
+                    !hasExtDaysActive) ||
                   orderStatus === 'inactive' ||
                   isCancelledOrderStatus(sub.orderStatus);
-                const now = new Date();
                 const isDateExpired = now.getTime() > end.getTime();
                 const isClosed = isExplicitlyClosed || isDateExpired;
 
@@ -342,14 +367,16 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   plan: sub.plan || 'Monthly',
                   startDate: formatDisplayDate(start),
                   purchaseDate: sub.purchaseDate,
-                  endDate: formatDisplayDate(end),
+                  endDate: cycleExt.effectiveEndDisplay,
                   durationDays: duration,
                   subscriberType: classifyPlanTransition(
                     sub.plan,
                     sub.previousPlan,
                     sub.subscriberType || (idx === 0 ? 'New' : 'Renewal / Re-activation')
                   ),
-                  orderStatus: sub.orderStatus || (isClosed ? 'Closed plan' : 'Active'),
+                  orderStatus: hasExtDaysActive
+                    ? `Extended (+${cycleExt.extensionDays}d Paused)`
+                    : sub.orderStatus || (isClosed ? 'Closed plan' : 'Active'),
                   paymentAmount: sub.paymentAmount,
                   paymentStatus: sub.paymentStatus || 'PAID',
                   requestedMeals: sub.requestedMeals,
@@ -1507,6 +1534,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               Meal #{item.dayIndex}
                             </span>
                             <span className="text-[11px] font-bold text-zinc-500">{item.dayOfWeek}</span>
+                            {item.isExtendedDay && (
+                              <span className="text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                                Extended (Paused Carryover)
+                              </span>
+                            )}
                             {item.isToday && (
                               <span className="text-[9px] font-black uppercase bg-[#183B2B] text-white px-2 py-0.5 rounded-full animate-pulse">
                                 Today
@@ -1653,6 +1685,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         <span className="text-xs font-bold text-zinc-400">
                           {item.dayOfWeek}
                         </span>
+                        {item.isExtendedDay && (
+                          <span className="text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
+                            Extended
+                          </span>
+                        )}
                         {item.isToday && (
                           <span className="text-[9px] font-black uppercase bg-[#183B2B] text-white px-2 py-0.5 rounded-full animate-pulse">
                             Today

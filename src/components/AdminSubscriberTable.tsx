@@ -30,7 +30,11 @@ import {
 } from '@/utils/subscriptionUtils';
 import type { CustomerPauseState } from '@/lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '@/lib/cancellationStorage';
-import { derivePaymentStateFromRaw } from '@/utils/operationalEligibility';
+import {
+  computeCyclePauseExtension,
+  derivePaymentStateFromRaw,
+  isSubscriptionTransitionClosedStatus,
+} from '@/utils/operationalEligibility';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 
 export interface AdminSubscriberTableProps {
@@ -100,23 +104,25 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
 
       const startObj = parseDateFlexible(item.currentPlan?.startDate);
       const durDays = getPlanDurationDays(planName);
-      const origEndObj = new Date(
-        startObj.getFullYear(),
-        startObj.getMonth(),
-        startObj.getDate() + Math.max(0, durDays - 1)
-      );
-      const extEndObj = new Date(
-        origEndObj.getFullYear(),
-        origEndObj.getMonth(),
-        origEndObj.getDate() + Math.max(0, fullPausedDays)
-      );
+      const extInfo = computeCyclePauseExtension({
+        startDateObj: startObj,
+        durationDays: durDays,
+        pauseState: pState,
+        requestedMeals: item.currentPlan?.requestedMeals,
+      });
+      const origEndObj = extInfo.nominalEndObj;
+      const extEndObj = extInfo.effectiveEndObj;
+      const effectiveFullPausedDays = extInfo.extensionDays;
 
       const nowMid = new Date();
       nowMid.setHours(0, 0, 0, 0);
       const isCancelled = Boolean(item.isCancelled);
       const rawPlanStatus = String(item.currentPlan?.status || '').toLowerCase();
       const isExpired = !isCancelled && extEndObj.getTime() < nowMid.getTime();
-      const isClosedPlan = !isCancelled && (rawPlanStatus === 'closed' || isExpired);
+      const isTransitionClosed = isSubscriptionTransitionClosedStatus(rawPlanStatus);
+      const hasExtendedDaysActive = effectiveFullPausedDays > 0 && !isExpired && !isTransitionClosed;
+      const isClosedPlan =
+        !isCancelled && ((rawPlanStatus === 'closed' && !hasExtendedDaysActive) || isExpired);
       const isUpcomingPlan = !isCancelled && !isClosedPlan && rawPlanStatus === 'upcoming';
       const payState = derivePaymentStateFromRaw(
         item.currentPlan?.paymentStatus,
@@ -135,11 +141,11 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
         limit,
         pausedDates,
         pauseDaysUsed,
-        fullPausedDays,
+        fullPausedDays: effectiveFullPausedDays,
         needsLimitReview,
         startDisplay: formatDisplayDate(startObj),
         origEndDisplay: formatDisplayDate(origEndObj),
-        endDisplay: formatDisplayDate(extEndObj),
+        endDisplay: extInfo.effectiveEndDisplay,
         isCancelled,
         isExpired,
         isClosedPlan,
