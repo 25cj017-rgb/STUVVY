@@ -9,6 +9,7 @@ export interface ProteinFoodSuggestion {
   serving: string;
   category: 'salad' | 'home_meal' | 'snack';
   isVeg: boolean;
+  imageUrl: string;
   homeRecipeTip: string;
 }
 
@@ -41,6 +42,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '1 generous bowl (160g)',
     category: 'salad',
     isVeg: true,
+    imageUrl: '/bowls/sprouted-moong-kosambari.jpg',
     homeRecipeTip: 'Toss steamed green moong sprouts with grated carrot, cucumber, pomegranate, lemon & mustard tadka.',
   },
   {
@@ -50,6 +52,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '1 bowl (150g)',
     category: 'salad',
     isVeg: true,
+    imageUrl: '/bowls/kala-chana-crunch.jpg',
     homeRecipeTip: 'Boil black chickpeas with turmeric, toss warm with onion, tomato, coriander & 1 tbsp roasted peanuts.',
   },
   {
@@ -59,6 +62,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '100g low-fat paneer + veggies',
     category: 'salad',
     isVeg: true,
+    imageUrl: '/bowls/paneer-bell-pepper.jpg',
     homeRecipeTip: 'Pan-sear 100g paneer cubes with pepper and jeera; serve over fresh cabbage, tomato & mint dressing.',
   },
   {
@@ -68,6 +72,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '2 medium crepes + mint chutney',
     category: 'home_meal',
     isVeg: true,
+    imageUrl: '/bowls/soya-chilla-protein.jpg',
     homeRecipeTip: 'Blend soaked green moong & ginger into a quick batter; crisp on a tawa with minimal cold-pressed oil.',
   },
   {
@@ -77,6 +82,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '150g thick curd + 25g seeds/nuts',
     category: 'snack',
     isVeg: true,
+    imageUrl: '/dishes/fresh_fruit_bowls.jpg',
     homeRecipeTip: 'Mix thick strained curd with roasted pumpkin seeds, flax, black pepper & cucumber slices.',
   },
   {
@@ -86,6 +92,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '1 medium bowl (160g)',
     category: 'salad',
     isVeg: true,
+    imageUrl: '/bowls/kala-chana-crunch.jpg',
     homeRecipeTip: 'Combine boiled red kidney beans, steamed corn, finely diced onion & roasted cumin lime dressing.',
   },
   {
@@ -95,6 +102,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '50g dry soya chunks cooked + veggies',
     category: 'home_meal',
     isVeg: true,
+    imageUrl: '/bowls/soya-chilla-protein.jpg',
     homeRecipeTip: 'Boil, squeeze & toss soya chunks with garlic, pepper, bell peppers & curd-mint dip.',
   },
   {
@@ -104,6 +112,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '4 eggs (1 whole + 3 whites)',
     category: 'salad',
     isVeg: false,
+    imageUrl: '/bowls/sprouted-moong-kosambari.jpg',
     homeRecipeTip: 'Slice boiled eggs over chopped cucumber, onion, black pepper, rock salt & lemon juice.',
   },
   {
@@ -113,6 +122,7 @@ export const PROTEIN_HOME_FOODS: ProteinFoodSuggestion[] = [
     serving: '120g chicken breast + crisp veggies',
     category: 'salad',
     isVeg: false,
+    imageUrl: '/bowls/paneer-bell-pepper.jpg',
     homeRecipeTip: 'Marinate chicken breast in curd, turmeric & pepper; pan-grill and toss with fresh greens.',
   },
 ];

@@ -1,7 +1,16 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Sparkles, CheckCircle2, Salad, Scale, Ruler, Utensils, ChefHat } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Sparkles,
+  Salad,
+  Scale,
+  Ruler,
+  Utensils,
+  ChefHat,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import {
   calculateDailyProteinPlan,
   type ProteinDietPreference,
@@ -18,6 +27,7 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
   const [goal, setGoal] = useState<ProteinGoal>('wellness');
   const [diet, setDiet] = useState<ProteinDietPreference>('all');
   const [showAllHomeFoods, setShowAllHomeFoods] = useState<boolean>(!compact);
+  const stripRef = useRef<HTMLDivElement | null>(null);
 
   const parsedWeight = Number(weightKg) || 68;
   const parsedHeight = Number(heightCm) || 170;
@@ -37,6 +47,16 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
     100,
     Math.round((plan.stuvvyBowlProteinGrams / Math.max(1, plan.dailyProteinGrams)) * 100)
   );
+
+  const scrollStrip = (dir: 'left' | 'right') => {
+    if (!stripRef.current) return;
+    stripRef.current.scrollBy({
+      left: dir === 'left' ? -280 : 280,
+      behavior: 'smooth',
+    });
+  };
+
+  const displayedFoods = showAllHomeFoods ? plan.recommendedFoods : plan.sampleHomeCombo.items;
 
   return (
     <div className="rounded-2xl bg-white border border-[#D49B35]/55 p-4 sm:p-5 space-y-4 text-left shadow-xs">
@@ -75,41 +95,39 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
         </div>
       </div>
 
-      {/* Inputs: Weight, Height & Goal (Clean stacked layout, never squeezes) */}
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
-              <Scale className="w-3 h-3 text-[#7A1F28]" />
-              <span>Weight (kg)</span>
-            </label>
-            <input
-              type="number"
-              min={30}
-              max={200}
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
-              <Ruler className="w-3 h-3 text-[#7A1F28]" />
-              <span>Height (cm)</span>
-            </label>
-            <input
-              type="number"
-              min={120}
-              max={230}
-              value={heightCm}
-              onChange={(e) => setHeightCm(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
-            />
-          </div>
+      {/* Horizontal Inputs Bar: Weight, Height & Goal side-by-side */}
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div className="lg:col-span-3 space-y-1">
+          <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
+            <Scale className="w-3 h-3 text-[#7A1F28]" />
+            <span>Weight (kg)</span>
+          </label>
+          <input
+            type="number"
+            min={30}
+            max={200}
+            value={weightKg}
+            onChange={(e) => setWeightKg(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+          />
         </div>
 
-        <div className="space-y-1.5">
+        <div className="lg:col-span-3 space-y-1">
+          <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
+            <Ruler className="w-3 h-3 text-[#7A1F28]" />
+            <span>Height (cm)</span>
+          </label>
+          <input
+            type="number"
+            min={120}
+            max={230}
+            value={heightCm}
+            onChange={(e) => setHeightCm(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+          />
+        </div>
+
+        <div className="col-span-2 lg:col-span-6 space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] block">
             Daily Activity &amp; Protein Goal
           </span>
@@ -125,15 +143,15 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
                 key={g.id}
                 type="button"
                 onClick={() => setGoal(g.id)}
-                className={`px-2.5 py-2 rounded-xl border text-center cursor-pointer transition-all ${
+                className={`px-2 py-1.5 rounded-xl border text-center cursor-pointer transition-all ${
                   goal === g.id
                     ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
                     : 'bg-[#FAF8F2] text-[#1A2B21] border-[#E4DCCB] hover:border-[#D49B35]'
                 }`}
               >
-                <div className="text-[11px] font-extrabold leading-tight">{g.label}</div>
+                <div className="text-[11px] font-extrabold leading-tight truncate">{g.label}</div>
                 <div
-                  className={`text-[10px] font-bold mt-0.5 ${
+                  className={`text-[10px] font-bold ${
                     goal === g.id ? 'text-[#227347]' : 'text-[#8C3B2B]'
                   }`}
                 >
@@ -145,9 +163,9 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
         </div>
       </div>
 
-      {/* Live Target Result Summary (100% Light Botanical Card) */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] p-4 space-y-3 border border-[#BCE0CA] shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Live Target Result Summary */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] p-4 space-y-2.5 border border-[#BCE0CA] shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5A0D]">
               Your Estimated Daily Protein Requirement
@@ -172,8 +190,7 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
           </div>
         </div>
 
-        {/* Visual Split: Stuvvy Bowl + Home Foods (Clean non-colliding pills) */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
             <span className="px-2.5 py-1 rounded-lg bg-white border border-[#C6E1CF] text-[#144D2E]">
               1 Stuvvy Bowl: ~{plan.stuvvyBowlProteinGrams}g ({stuvvyPct}%)
@@ -191,51 +208,87 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
         </div>
       </div>
 
-      {/* Recommended Day Combo to Reach Daily Goal */}
+      {/* Horizontal Homemade Bowl Cards Strip with Bowl Images */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="text-xs font-extrabold text-[#0B261A] flex items-center gap-1.5">
-            <ChefHat className="w-4 h-4 text-[#7A1F28]" />
+            <ChefHat className="w-4 h-4 text-[#7A1F28] shrink-0" />
             <span>
-              Easy Salads &amp; Foods You Can Try at Home to Hit {plan.dailyProteinGrams}g/day
+              Easy Salads &amp; Bowls You Can Try at Home to Hit {plan.dailyProteinGrams}g/day
             </span>
           </div>
-          <span className="text-[10px] font-black text-[#0F4F2B] bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full">
-            Bowl (35g) + Home Items = {plan.sampleHomeCombo.totalGrams}g/day
-          </span>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-black text-[#0F4F2B] bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-0.5 rounded-full">
+              Bowl (35g) + Home = {plan.sampleHomeCombo.totalGrams}g/day
+            </span>
+            <div className="hidden sm:inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => scrollStrip('left')}
+                aria-label="Scroll salad bowls left"
+                className="w-7 h-7 rounded-full bg-[#FBF7EE] hover:bg-[#DCF2E3] border border-[#E4D9C5] text-[#144D2E] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollStrip('right')}
+                aria-label="Scroll salad bowls right"
+                className="w-7 h-7 rounded-full bg-[#FBF7EE] hover:bg-[#DCF2E3] border border-[#E4D9C5] text-[#144D2E] flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {(showAllHomeFoods ? plan.recommendedFoods : plan.sampleHomeCombo.items).map((food) => {
+        {/* HORIZONTAL SCROLLABLE STRIP OF BOWLS */}
+        <div
+          ref={stripRef}
+          className="flex items-stretch gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth no-scrollbar"
+        >
+          {displayedFoods.map((food) => {
             const isInSample = plan.sampleHomeCombo.items.some((s) => s.id === food.id);
             return (
               <div
                 key={food.id}
-                className={`p-3 rounded-xl border space-y-1.5 transition-colors ${
+                className={`w-[265px] sm:w-[290px] shrink-0 snap-start p-3 rounded-2xl border flex flex-col justify-between gap-2 transition-colors ${
                   isInSample
-                    ? 'bg-[#FBF7EE] border-[#D49B35]/60'
+                    ? 'bg-[#FBF7EE] border-[#D49B35]/65 shadow-2xs'
                     : 'bg-white border-[#E4D9C5]'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <div className="text-xs font-extrabold text-[#0B261A] leading-snug">
-                      {food.name}
+                <div className="flex items-start gap-2.5">
+                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-[#E4D9C5] bg-white shrink-0 shadow-2xs">
+                    <img
+                      src={food.imageUrl}
+                      alt={food.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="text-xs font-extrabold text-[#0B261A] leading-snug line-clamp-2">
+                        {food.name}
+                      </div>
+                      <span className="px-2 py-0.5 rounded-lg bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] font-mono text-[11px] font-black shrink-0">
+                        +{food.proteinGrams}g
+                      </span>
                     </div>
-                    <div className="text-[10px] font-semibold text-[#4A554E] flex items-center gap-1.5 flex-wrap">
-                      <Utensils className="w-3 h-3 text-[#D49B35]" />
-                      <span>{food.serving}</span>
+                    <div className="text-[10px] font-semibold text-[#4A554E] flex items-center gap-1 flex-wrap">
+                      <Utensils className="w-3 h-3 text-[#D49B35] shrink-0" />
+                      <span className="truncate">{food.serving}</span>
                       <span>•</span>
                       <span className={food.isVeg ? 'text-[#0F4F2B]' : 'text-[#7A1F28]'}>
                         {food.isVeg ? 'Pure Veg' : 'Egg / Non-Veg'}
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-lg bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] font-mono text-[11px] font-black shrink-0">
-                    +{food.proteinGrams}g
-                  </span>
                 </div>
-                <p className="text-[11px] text-[#4A554E] leading-relaxed">
+
+                <p className="text-[11px] text-[#4A554E] leading-relaxed line-clamp-2 border-t border-[#E4D9C5]/60 pt-1.5">
                   <strong className="text-[#7A1F28]">At Home:</strong> {food.homeRecipeTip}
                 </p>
               </div>
@@ -251,8 +304,8 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
           <Sparkles className="w-3.5 h-3.5 text-[#D49B35]" />
           <span>
             {showAllHomeFoods
-              ? `Show Recommended ${plan.sampleHomeCombo.items.length}-Item Daily Combo Only`
-              : `View All ${plan.recommendedFoods.length} Homemade Protein Salads & Meals →`}
+              ? `Show Recommended ${plan.sampleHomeCombo.items.length}-Bowl Daily Combo Only`
+              : `Scroll or View All ${plan.recommendedFoods.length} Homemade Bowls →`}
           </span>
         </button>
       </div>

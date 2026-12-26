@@ -565,7 +565,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   };
 
   return (
-    <div className="py-6 sm:py-8 max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+    <div className="py-2 sm:py-4 w-full max-w-full space-y-5">
 
       {/* Top Header Row + Interactive 3-Slide Stepper */}
       <div className="space-y-3">
@@ -652,10 +652,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
 
         {/* LEFT COLUMN: SLIDE WIZARD CARDS (ONE STEP AT A TIME, ZERO SQUEEZE) */}
-        <div className="xl:col-span-7 space-y-5">
+        <div className="lg:col-span-7 xl:col-span-8 space-y-5 min-w-0">
 
           {/* ===================================================================== */}
           {/* SLIDE 1: MEAL SELECTION, PERIOD & START DATE                          */}
@@ -1716,7 +1716,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
 
         {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS — 100% LIGHT CARD) */}
-        <div className="xl:col-span-5 xl:sticky xl:top-24 space-y-4">
+        <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-4">
           <div className="bg-gradient-to-br from-[#F2FAF5] via-[#FAFBF8] to-[#FEF8EA] text-[#1A3B2A] rounded-2xl p-6 sm:p-8 shadow-md border border-[#C6E1CF] space-y-6">
 
             <div className="border-b border-[#D7E8DD] pb-4">
