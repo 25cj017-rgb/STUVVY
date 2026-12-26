@@ -1045,9 +1045,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 2. ACCOUNT WORKSPACE PILL BAR (ALL ACCOUNT TOOLS IN ONE CLEAN HORIZONTAL BAR) */}
+      {/* 2. ACCOUNT WORKSPACE PILL BAR (CLEAN WRAPPING SO NOTHING IS HIDDEN OFF-SCREEN) */}
       {/* ========================================================================= */}
-      <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-x-auto no-scrollbar">
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-[#EAE6DF] shadow-2xs">
         {[
           { id: 'menu' as AccountSubScreen, label: 'Overview', icon: <User className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'stuvvy-cards' as AccountSubScreen, label: 'Stuvvy Card', icon: <CreditCard className="w-3.5 h-3.5 shrink-0" /> },

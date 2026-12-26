@@ -385,9 +385,9 @@ export const MenuPreviewClient: React.FC = () => {
             ))}
           </div>
 
-          {/* Non-Overlapping Unlock CTA Bar (Light Pastels on Desktop & Mobile) */}
+          {/* Non-Overlapping Inline Unlock CTA Bar (Never floats over meal cards) */}
           {!menuData?.isUnlocked && (
-            <div className="md:sticky md:bottom-4 z-20 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border border-[#BCE0CA] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border border-[#BCE0CA] rounded-2xl px-4 py-4 sm:px-6 sm:py-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 text-left">
                 <div className="text-xs sm:text-sm font-extrabold leading-snug text-[#144D2E]">
                   Unlock Full Monthly Menu from Rs. 1,399/month

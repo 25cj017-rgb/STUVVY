@@ -1713,8 +1713,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* VIEW 2: UNIFIED DELIVERIES (All Today | Breakfast | Lunch | Dinner | Pending | Completed | Failed | History) */}
         {isDeliveryListNav && (
           <div className="space-y-4">
-            {/* Compact Horizontal Sub-Tabs inside Deliveries */}
-            <div className="bg-white rounded-2xl border border-[#EAE6DF] p-2 shadow-2xs flex items-center gap-1.5 overflow-x-auto">
+            {/* Clean Wrapping Delivery Sub-Tabs */}
+            <div className="bg-white rounded-2xl border border-[#EAE6DF] p-2 shadow-2xs flex flex-wrap items-center gap-1.5">
               {(
                 [
                   { id: 'all', label: `All (${metrics.totalAssigned})` },

@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Download, X } from 'lucide-react';
 
 export const PwaInstallBanner: React.FC = () => {
+  const pathname = usePathname() || '/';
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [dismissed, setDismissed] = useState(true);
+  const [isLandingHash, setIsLandingHash] = useState(true);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -18,8 +21,17 @@ export const PwaInstallBanner: React.FC = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
+    const syncHash = () => {
+      const h = (window.location.hash || '').toLowerCase();
+      setIsLandingHash(!h || h === '#hero');
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+
     try {
-      if (sessionStorage.getItem('stuvvy_pwa_dismissed') === 'true') return;
+      if (sessionStorage.getItem('stuvvy_pwa_dismissed') === 'true') {
+        return () => window.removeEventListener('hashchange', syncHash);
+      }
     } catch {}
 
     const onBeforeInstall = (e: Event) => {
@@ -29,10 +41,15 @@ export const PwaInstallBanner: React.FC = () => {
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('hashchange', syncHash);
+    };
   }, []);
 
-  if (dismissed || !deferredPrompt) return null;
+  // Only show gently on the public landing page & /app — never float over Checkout, Plans, Menu, Account, Executive, or Admin UI
+  const allowPromptOnRoute = (pathname === '/' && isLandingHash) || pathname === '/app';
+  if (dismissed || !deferredPrompt || !allowPromptOnRoute) return null;
 
   return (
     <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-white/95 backdrop-blur-md text-[#1A3B2A] border border-[#BFE0CA] rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">

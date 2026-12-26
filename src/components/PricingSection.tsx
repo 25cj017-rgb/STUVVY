@@ -388,8 +388,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
       )}
 
-      {/* Pricing Cards Grid (100% Light Colors) */}
-      <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-4' : plansToDisplay.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4 gap-5' : 'md:grid-cols-3 gap-6'} items-stretch`}>
+      {/* Pricing Cards Grid (Clean roomy 3-col layout, zero cramped overlap) */}
+      <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-5' : 'md:grid-cols-2 lg:grid-cols-3 gap-6'} items-stretch`}>
         {plansToDisplay.map((plan) => {
           const isSelected = selectedPlan?.id === plan.id;
           const currentDays = daysState[plan.id] || plan.defaultDays;
@@ -402,34 +402,37 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               key={plan.id}
               className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${
                 isSpotlight
-                  ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-2 border-[#82CAA0] shadow-md'
+                  ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-2 border-[#82CAA0] shadow-sm'
                   : plan.isPopular
                     ? 'bg-white border-2 border-[#96D4AE] shadow-sm'
                     : 'bg-white border border-[#EAE6DF] shadow-xs hover:border-[#C9E7D2]'
               }`}
             >
-              {/* Savings / Popular / Assigned Badge */}
-              {isAssigned ? (
-                isPlanExpired ? (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-xs whitespace-nowrap border border-red-200 flex items-center gap-1.5">
-                    <AlertCircle className="w-3 h-3 text-red-600" />
-                    <span>Plan Expired • Ended {schedule?.endDateStr || 'Recently'}</span>
-                  </div>
-                ) : (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-xs whitespace-nowrap border border-[#82CAA0] flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-[#227347]" />
-                    <span>Your Active Plan • Paid ₹{userPaidAmount || calculatedPrice}</span>
-                  </div>
-                )
-              ) : plan.savingsBadge ? (
-                <div className={`absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-xs whitespace-nowrap ${
-                  isSpotlight ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                }`}>
-                  {plan.savingsBadge}
-                </div>
-              ) : null}
-
               <div>
+                {/* Clean Inline Top Badge Row (Never clips or overlaps above card border) */}
+                {(isAssigned || plan.savingsBadge) && (
+                  <div className="mb-3">
+                    {isAssigned ? (
+                      isPlanExpired ? (
+                        <span className="bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-red-200 inline-flex items-center gap-1.5">
+                          <AlertCircle className="w-3 h-3 text-red-600" />
+                          <span>Plan Expired • Ended {schedule?.endDateStr || 'Recently'}</span>
+                        </span>
+                      ) : (
+                        <span className="bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-[#82CAA0] inline-flex items-center gap-1.5">
+                          <Sparkles className="w-3 h-3 text-[#227347]" />
+                          <span>Active Plan • Paid ₹{userPaidAmount || calculatedPrice}</span>
+                        </span>
+                      )
+                    ) : plan.savingsBadge ? (
+                      <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block ${
+                        isSpotlight ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                      }`}>
+                        {plan.savingsBadge}
+                      </span>
+                    ) : null}
+                  </div>
+                )}
                 {/* Plan Header */}
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-lg font-extrabold font-heading text-[#144D2E]">

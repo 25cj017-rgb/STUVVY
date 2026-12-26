@@ -703,43 +703,38 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {TAMIL_NADU_HERITAGE.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveCategoryId(item.categoryId)}
-                  className={`rounded-2xl border bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-sm hover:shadow-md hover:border-[#D49B35] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
+                  className={`rounded-2xl border bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-xs hover:shadow-md hover:border-[#D49B35] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 h-full w-full">
-                    <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-[#F2E9D5]">
-                      <img
-                        src={item.image}
-                        alt={`${item.place} — ${item.dishTitle}`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                  <div className="h-44 sm:h-48 w-full relative overflow-hidden bg-[#F2E9D5] shrink-0">
+                    <img
+                      src={item.image}
+                      alt={`${item.place} — ${item.dishTitle}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3 w-full">
+                    <div className="space-y-2">
+                      <span className="inline-block text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
+                        {item.place}
+                      </span>
+                      <h3 className="font-heading text-lg font-extrabold text-[#144D2E] leading-snug">
+                        {item.dishTitle}
+                      </h3>
+                      <p className="text-xs text-[#456352] leading-relaxed">
+                        {item.subtitle}
+                      </p>
                     </div>
 
-                    <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
-                      <div className="space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
-                            {item.place}
-                          </span>
-                          <HeritageMotifSvg motif={item.motif} />
-                        </div>
-                        <h3 className="font-heading text-lg sm:text-xl text-[#144D2E] leading-snug">
-                          {item.dishTitle}
-                        </h3>
-                        <p className="text-xs text-[#456352] leading-relaxed">
-                          {item.subtitle}
-                        </p>
-                      </div>
-
-                      <div className="pt-2 border-t border-[#E4DCCB] inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E6D41] group-hover:text-[#8C5B12] transition-colors">
-                        <span>{item.cta}</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </div>
+                    <div className="pt-2.5 border-t border-[#E4DCCB] flex items-center justify-between text-xs font-extrabold text-[#1E6D41] group-hover:text-[#8C5B12] transition-colors">
+                      <span>{item.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
                     </div>
                   </div>
                 </button>
@@ -874,9 +869,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             return (
               <div className="space-y-5">
-                {/* Trendy Slide Stepper & Arrow Controls */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                {/* Clean Wrap Stepper & Arrow Controls */}
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     {SUBSCRIPTION_PLANS.map((plan, idx) => {
                       const isActive = idx === activePlanIdx;
                       return (

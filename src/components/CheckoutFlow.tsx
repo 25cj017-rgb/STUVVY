@@ -652,10 +652,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
 
-        {/* LEFT COLUMN: SLIDE WIZARD CARDS (ONE STEP AT A TIME, ZERO LONG SCROLL) */}
-        <div className="lg:col-span-7 space-y-5">
+        {/* LEFT COLUMN: SLIDE WIZARD CARDS (ONE STEP AT A TIME, ZERO SQUEEZE) */}
+        <div className="xl:col-span-7 space-y-5">
 
           {/* ===================================================================== */}
           {/* SLIDE 1: MEAL SELECTION, PERIOD & START DATE                          */}
@@ -815,7 +815,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               type="button"
                               onClick={() => handleApplySubscriptionPeriod(opt.id)}
                               className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
-                                ? 'bg-[#D49B35] text-[#0B261A] shadow-xs'
+                                ? 'bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] shadow-2xs'
                                 : 'bg-white text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
                                 }`}
                             >
@@ -902,7 +902,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               type="button"
                               onClick={() => handleApplySubscriptionPeriod(opt.id)}
                               className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
-                                ? 'bg-[#D49B35] text-[#0B261A] shadow-xs'
+                                ? 'bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] shadow-2xs'
                                 : 'bg-white text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
                                 }`}
                             >
@@ -955,7 +955,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               type="button"
                               onClick={() => handleToggleMonthlyMeal(meal)}
                               className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
-                                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-xs'
+                                ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
                                 : 'bg-white text-[#525B55] border-[#E4D9C5] hover:border-[#82CAA0]'
                                 }`}
                             >
@@ -1716,7 +1716,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
 
         {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS — 100% LIGHT CARD) */}
-        <div className="lg:col-span-5 sticky top-24 space-y-4">
+        <div className="xl:col-span-5 xl:sticky xl:top-24 space-y-4">
           <div className="bg-gradient-to-br from-[#F2FAF5] via-[#FAFBF8] to-[#FEF8EA] text-[#1A3B2A] rounded-2xl p-6 sm:p-8 shadow-md border border-[#C6E1CF] space-y-6">
 
             <div className="border-b border-[#D7E8DD] pb-4">

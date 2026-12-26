@@ -75,43 +75,45 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
         </div>
       </div>
 
-      {/* Inputs: Weight, Height & Goal */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-        <div className="sm:col-span-3 space-y-1">
-          <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
-            <Scale className="w-3 h-3 text-[#7A1F28]" />
-            <span>Weight (kg)</span>
-          </label>
-          <input
-            type="number"
-            min={30}
-            max={200}
-            value={weightKg}
-            onChange={(e) => setWeightKg(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
-          />
+      {/* Inputs: Weight, Height & Goal (Clean stacked layout, never squeezes) */}
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
+              <Scale className="w-3 h-3 text-[#7A1F28]" />
+              <span>Weight (kg)</span>
+            </label>
+            <input
+              type="number"
+              min={30}
+              max={200}
+              value={weightKg}
+              onChange={(e) => setWeightKg(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
+              <Ruler className="w-3 h-3 text-[#7A1F28]" />
+              <span>Height (cm)</span>
+            </label>
+            <input
+              type="number"
+              min={120}
+              max={230}
+              value={heightCm}
+              onChange={(e) => setHeightCm(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+            />
+          </div>
         </div>
 
-        <div className="sm:col-span-3 space-y-1">
-          <label className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] flex items-center gap-1">
-            <Ruler className="w-3 h-3 text-[#7A1F28]" />
-            <span>Height (cm)</span>
-          </label>
-          <input
-            type="number"
-            min={120}
-            max={230}
-            value={heightCm}
-            onChange={(e) => setHeightCm(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
-          />
-        </div>
-
-        <div className="sm:col-span-6 space-y-1">
+        <div className="space-y-1.5">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4A554E] block">
             Daily Activity &amp; Protein Goal
           </span>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-2">
             {(
               [
                 { id: 'wellness', label: 'Daily Health', sub: '1.0g/kg' },
@@ -123,15 +125,15 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
                 key={g.id}
                 type="button"
                 onClick={() => setGoal(g.id)}
-                className={`px-2 py-1.5 rounded-xl border text-center cursor-pointer transition-all ${
+                className={`px-2.5 py-2 rounded-xl border text-center cursor-pointer transition-all ${
                   goal === g.id
                     ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
                     : 'bg-[#FAF8F2] text-[#1A2B21] border-[#E4DCCB] hover:border-[#D49B35]'
                 }`}
               >
-                <div className="text-[10px] font-extrabold leading-tight">{g.label}</div>
+                <div className="text-[11px] font-extrabold leading-tight">{g.label}</div>
                 <div
-                  className={`text-[9px] font-bold ${
+                  className={`text-[10px] font-bold mt-0.5 ${
                     goal === g.id ? 'text-[#227347]' : 'text-[#8C3B2B]'
                   }`}
                 >
@@ -170,11 +172,15 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
           </div>
         </div>
 
-        {/* Visual Split: Stuvvy Bowl + Home Foods */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#2F4E3D] flex-wrap gap-1">
-            <span>1 Stuvvy Protein Bowl (~{plan.stuvvyBowlProteinGrams}g • {stuvvyPct}%)</span>
-            <span>+ Remaining from Home Salads/Meals (~{plan.remainingForHomeGrams}g)</span>
+        {/* Visual Split: Stuvvy Bowl + Home Foods (Clean non-colliding pills) */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#C6E1CF] text-[#144D2E]">
+              1 Stuvvy Bowl: ~{plan.stuvvyBowlProteinGrams}g ({stuvvyPct}%)
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white border border-[#E6C26B]/60 text-[#6E470A]">
+              From Home Salads/Meals: ~{plan.remainingForHomeGrams}g
+            </span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-[#D8EADF] overflow-hidden flex">
             <div
