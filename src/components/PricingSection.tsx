@@ -5,6 +5,7 @@ import { Check, Sparkles, Plus, Minus, Lightbulb, Zap, ArrowRight, ShieldCheck, 
 
 import { UserProfile } from '../types';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
+import { MealPlansSlideStage } from './MealPlansSlideStage';
 import { calculateSubscriptionSchedule, parseDateFlexible } from '../utils/subscriptionUtils';
 
 export interface PlanOption {
@@ -388,8 +389,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
       )}
 
-      {/* Pricing Cards Grid (Clean roomy 3-col layout, zero cramped overlap) */}
-      <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-5' : 'md:grid-cols-2 lg:grid-cols-3 gap-6'} items-stretch`}>
+      {/* Pricing Cards: Use identical Home Next-to-Next Slide Stage when browsing all plans; single card when locked to assigned plan */}
+      {plansToDisplay.length > 1 ? (
+        <MealPlansSlideStage
+          plans={plansToDisplay}
+          onSelectPlan={(plan) => onSelectPlan(plan, daysState[plan.id] || plan.defaultDays, getCalculatedPrice(plan))}
+          onViewMenu={onViewMenu}
+          initialPlanId={selectedPlan?.id}
+        />
+      ) : (
+      <div className={`grid grid-cols-1 max-w-lg mx-auto items-stretch`}>
         {plansToDisplay.map((plan) => {
           const isSelected = selectedPlan?.id === plan.id;
           const currentDays = daysState[plan.id] || plan.defaultDays;
@@ -601,6 +610,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* UPGRADE PLAN OPTIONS MODAL */}
       {isUpgradeModalOpen && (

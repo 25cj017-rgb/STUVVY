@@ -4,6 +4,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Sparkles, ArrowRight, ShieldCheck, PauseCircle } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
+import { MealPlansSlideStage } from './MealPlansSlideStage';
 import { useAuth } from '@/context/AuthContext';
 
 export const PlansPageClient: React.FC = () => {
@@ -33,90 +34,8 @@ export const PlansPageClient: React.FC = () => {
         </p>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-        {SUBSCRIPTION_PLANS.map((plan) => (
-          <div
-            key={plan.id}
-            className={`rounded-3xl p-5 border flex flex-col justify-between transition-all ${
-              plan.id === 'monthly'
-                ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-[#96D4AE] shadow-md'
-                : plan.id === 'protein-bowl'
-                ? 'bg-gradient-to-b from-[#FAF7EE] to-white text-[#1A2B21] border-[#D49B35]/70 shadow-sm'
-                : 'bg-white text-[#1A2B21] border-[#E4DCCB] shadow-2xs'
-            }`}
-          >
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                {plan.savingsBadge && (
-                  <span
-                    className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                      plan.id === 'monthly'
-                        ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]'
-                        : plan.id === 'protein-bowl'
-                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                        : 'bg-[#ECFDF5] text-[#144D2E] border border-[#BBF7D0]'
-                    }`}
-                  >
-                    {plan.savingsBadge}
-                  </span>
-                )}
-                <h2 className="text-xl font-extrabold text-[#144D2E]">{plan.name}</h2>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-extrabold tabular-nums text-[#144D2E]">
-                    ₹{plan.id === 'monthly' ? '1,399' : plan.id === '3plus1' ? '4,197' : plan.price.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-xs text-[#4D6155]">
-                    {plan.id === 'monthly' ? '/ mo onwards' : plan.id === '3plus1' ? '/ 4 mos onwards' : plan.period}
-                  </span>
-                </div>
-                {plan.id === 'monthly' && (
-                  <div className="text-[11px] font-bold text-[#144D2E] bg-white rounded-lg px-2.5 py-1.5 border border-[#C6E1CF]">
-                    1 Meal: ₹1,399 • Any 2 Meals: ₹1,899 • All 3 Meals: ₹2,499
-                  </div>
-                )}
-                {plan.id === '3plus1' && (
-                  <div className="text-[11px] font-bold text-[#144D2E] bg-[#FAF8F2] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
-                    1 Meal: ₹4,197 • Any 2 Meals: ₹5,697 • All 3 Meals: ₹7,999
-                  </div>
-                )}
-                {plan.id === 'protein-bowl' && (
-                  <div className="text-[11px] font-bold text-[#144D2E] bg-[#FAF8F2] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
-                    1 Protein Meal/Day • Choose Breakfast OR Dinner
-                  </div>
-                )}
-                <p className="text-xs leading-relaxed text-[#4D6155]">
-                  {plan.description}
-                </p>
-              </div>
-
-              <ul className="space-y-2 text-xs font-medium">
-                {plan.features.slice(0, 5).map((feat) => (
-                  <li key={feat} className="flex items-start gap-2">
-                    <CheckCircle2
-                      className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        plan.id === 'monthly' ? 'text-[#227347]' : 'text-[#2D7D50]'
-                      }`}
-                    />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleSubscribe(plan)}
-              className={`mt-6 w-full min-h-[48px] rounded-xl font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                plan.id === 'monthly'
-                  ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
-                  : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
-              }`}
-            >
-              <span>Subscribe Now</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+      <section>
+        <MealPlansSlideStage plans={SUBSCRIPTION_PLANS} onSelectPlan={handleSubscribe} />
       </section>
 
       {/* Structured Plan Comparison Matrix */}
