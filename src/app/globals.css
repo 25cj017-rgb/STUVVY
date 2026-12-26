@@ -46,11 +46,11 @@
   --shadow-card: 0 2px 12px rgba(24, 59, 43, 0.05);
   --shadow-elevated: 0 12px 32px rgba(24, 59, 43, 0.14);
 
-  /* Unified Executive Typography System (Plus Jakarta Sans Headings · Inter UI · JetBrains Mono) */
+  /* Unified Royal Typography System (Sora Headings · Inter UI · JetBrains Mono) */
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-editorial: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
-  --font-ostrich: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-sora), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-editorial: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+  --font-ostrich: var(--font-sora), var(--font-inter), system-ui, sans-serif;
   --font-mono-ui: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -132,24 +132,24 @@ html.capacitor-native .hide-in-native-app {
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
 }
 
 .heading-hero {
   font-family: var(--font-heading);
   font-size: clamp(1.95rem, 1.4rem + 2.3vw, 3.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 
 .heading-section {
   font-family: var(--font-heading);
   font-size: clamp(1.425rem, 1.2rem + 1.05vw, 2.2rem);
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 /* Crisp Minimalist Cards */

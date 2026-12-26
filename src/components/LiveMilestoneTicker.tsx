@@ -68,8 +68,8 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
         },
         {
           icon: Users,
-          label: `${stats.totalSubscribers} Total Subscribers Served`,
-          sub: `${stats.totalSubscriptionsBooked} Plan Cycles Fulfilled`,
+          label: `${stats.totalSubscriptionsBooked} Total Subscriptions`,
+          sub: `${stats.totalSubscribers} Unique Patrons`,
           tone: 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]',
         },
         {
@@ -191,13 +191,13 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
 
           <div className="bg-[#ECFDF5] border border-[#96D4AE] rounded-2xl p-4 shadow-2xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-              Subscribers Served
+              Total Subscriptions
             </div>
             <div className="text-2xl font-black text-[#144D2E] mt-1 tabular-nums">
-              {stats.totalSubscribers} Patrons
+              {stats.totalSubscriptionsBooked} Plans
             </div>
             <div className="text-[11px] text-[#314E3D] font-semibold mt-0.5">
-              {stats.subscriptionsLast30Days} plans started in last 30 days ({stats.totalSubscriptionsBooked} total cycles)
+              {stats.totalSubscribers} unique patrons • {stats.subscriptionsLast30Days} in last 30 days
             </div>
           </div>
 
