@@ -41,7 +41,7 @@ const ExecutiveLoginForm = dynamic(
   () => import('../components/ExecutiveDashboard').then((m) => m.ExecutiveLoginForm),
   { ssr: false }
 );
-import { StuvvySidebarShell } from '../components/StuvvySidebarShell';
+import { SiteHeader } from '../components/SiteHeader';
 import { MobileBottomNav } from '../components/MobileBottomNav';
 import { AboutUsSection } from '../components/AboutUsSection';
 import { OurTeamSection } from '../components/OurTeamSection';
@@ -792,141 +792,57 @@ export default function Home() {
         )}
 
         {/* ========================================================= */}
-        {/* CUSTOMER APP VIEWS (FOREST GREEN SIDEBAR + CREAM CANVAS)  */}
+        {/* UNIFIED HOMEPAGE SHELL (SAME BEFORE & AFTER SUBSCRIPTION) */}
         {/* ========================================================= */}
         {(activeTab === 'discover' || activeTab === 'plans' || activeTab === 'checkout' || activeTab === 'dashboard' || activeTab === 'about-us' || activeTab === 'our-team' || activeTab === 'contact-us') && (
-          <StuvvySidebarShell
-            navItems={[
-              { id: 'landing', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
-              { id: 'discover', label: 'Daily Menu', icon: <Utensils className="w-4 h-4" /> },
-              { id: 'plans', label: 'Meal Plans', icon: <Sparkles className="w-4 h-4" /> },
-              { id: 'dashboard', label: 'My Account', icon: <UserIcon className="w-4 h-4" /> },
-              { id: 'about-us', label: 'Company', icon: <Building2 className="w-4 h-4" /> },
-            ]}
-            activeId={
-              activeTab === 'about-us' || activeTab === 'our-team' || activeTab === 'contact-us'
-                ? 'about-us'
-                : activeTab === 'checkout'
-                  ? 'plans'
-                  : activeTab
-            }
-            onSelect={(id) => {
-              if (id === 'landing') {
-                setStaffModalMode(null);
-                setActiveTab('landing');
-              } else if (id === 'dashboard') {
-                setCustomerSubScreen('menu');
-                setAccountNavTick((t) => t + 1);
-                setActiveTab('dashboard');
-              } else {
-                setActiveTab(id as any);
+          <div className="min-h-screen flex flex-col bg-[#FBF7EE] text-[#1A1F1C] w-full pb-16 md:pb-0">
+            <SiteHeader
+              activePath={
+                activeTab === 'discover'
+                  ? '/menu'
+                  : activeTab === 'plans' || activeTab === 'checkout'
+                  ? '/plans'
+                  : activeTab === 'about-us'
+                  ? '/about-us'
+                  : activeTab === 'contact-us'
+                  ? '/contact-us'
+                  : '/'
               }
-            }}
-            subtitle="Taste of Home Food"
-            headerTitle={
-              activeTab === 'discover'
-                ? 'Daily Rotating Menu'
-                : activeTab === 'plans'
-                  ? 'Subscription Plans'
-                  : activeTab === 'checkout'
-                    ? 'Confirm Your Order'
-                    : activeTab === 'about-us'
-                      ? 'About Us'
-                      : activeTab === 'our-team'
-                        ? 'Our Team'
-                        : activeTab === 'contact-us'
-                          ? 'Contact Us'
-                          : 'My Stuvvy Account'
-            }
-            headerSubtitle="Fresh stone-ground South Indian home food delivered across Coimbatore"
-            onLogoClick={() => {
-              setStaffModalMode(null);
-              setActiveTab('landing');
-            }}
-            topRightActions={
-              <>
-                {isGuestUser ? (
+            />
+
+            <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5">
+              {(totalCartCount > 0 || activeTab === 'discover') && (
+                <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => auth.openLogin({ type: 'none' })}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#EAF7EE] text-[11px] sm:text-xs font-black text-[#134E26] flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
+                    onClick={() => setIsCartOpen(true)}
+                    className="relative px-3 py-2 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#F3F0EA] text-[#181A18] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    title="View Meal Tray"
                   >
-                    <LogIn className="w-3.5 h-3.5 shrink-0" />
-                    <span><span className="hidden sm:inline">Customer </span>Login</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    {(auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay) && (
-                      <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
-                        Active till {auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay}
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Meal Tray</span>
+                    {totalCartCount > 0 && (
+                      <span className="bg-[#EA7317] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                        {totalCartCount}
                       </span>
                     )}
+                  </button>
+
+                  {totalCartCount > 0 && activeTab !== 'checkout' && (
                     <button
                       type="button"
-                      onClick={() => setActiveTab('dashboard')}
-                      className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
-                      title={user?.fullName || 'Account'}
+                      onClick={() => {
+                        setCheckoutMode('cart');
+                        setActiveTab('checkout');
+                      }}
+                      className="bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-black px-3.5 py-2 rounded-xl flex items-center gap-1 cursor-pointer shadow-2xs shrink-0"
                     >
-                      <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] flex items-center justify-center font-black shrink-0">
-                        {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
-                      </span>
-                      <span className="hidden sm:inline max-w-[110px] truncate">{(user?.fullName || 'Account').split(/\s+/)[0]}</span>
+                      <span>Checkout</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setIsCartOpen(true)}
-                  className="relative p-2 rounded-xl bg-white border border-[#EAE6DF] hover:bg-[#F3F0EA] text-[#181A18] cursor-pointer"
-                  title="View Meal Tray"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  {totalCartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-[#EA7317] text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">
-                      {totalCartCount}
-                    </span>
                   )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (totalCartCount > 0) setCheckoutMode('cart');
-                    else setCheckoutMode('subscription');
-                    setActiveTab('checkout');
-                  }}
-                  className="bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-[11px] sm:text-xs font-black px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1 cursor-pointer shadow-2xs shrink-0"
-                >
-                  <span>Checkout</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </>
-            }
-            bottomAction={
-              !isGuestUser && user?.isVerified ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#8C3B2B] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Log Out</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    auth.openLogin({ type: 'account' });
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Subscriber Sign In</span>
-                </button>
-              )
-            }
-          >
+                </div>
+              )}
             {activeTab === 'discover' && (
               <div className="space-y-4 page-fade-in pb-16 lg:pb-6">
                 {isGuestUser && (
@@ -1130,7 +1046,10 @@ export default function Home() {
                 )}
               </div>
             )}
-          </StuvvySidebarShell>
+            </div>
+
+            <SiteFooter />
+          </div>
         )}
 
         {/* 6. ADMIN DELIVERY LOGS & DISPATCH PORTAL */}
