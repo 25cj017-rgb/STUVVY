@@ -160,7 +160,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
     : statusRaw === 'delivered'
     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
     : statusRaw === 'out_for_delivery'
-    ? 'bg-[#134E26] text-white border-[#134E26] animate-pulse'
+    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] animate-pulse'
     : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5]';
 
   return (
@@ -168,7 +168,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E9D5] pb-3.5">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0B261A] text-[#D49B35]">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A]">
               <Truck className="w-3 h-3" />
               <span>Live Tracking of Food</span>
             </span>
@@ -226,7 +226,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
             </div>
             <div className={`p-3 rounded-xl border col-span-2 sm:col-span-1 ${
               statusRaw === 'out_for_delivery'
-                ? 'bg-[#EAF7EE] border-[#134E26]/40'
+                ? 'bg-[#EAF7EE] border-[#82CAA0]/40'
                 : 'bg-[#FBF7EE] border-[#E4D9C5]'
             }`}>
               <span className="text-[10px] font-bold uppercase text-[#6B726C] flex items-center justify-between gap-1">
@@ -234,7 +234,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                   <Clock className="w-3 h-3 text-[#EA7317]" /> Estimated Arrival
                 </span>
                 {statusRaw === 'out_for_delivery' && (
-                  <span className="text-[9px] font-black uppercase bg-[#134E26] text-white px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] font-black uppercase bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-1.5 py-0.5 rounded-full">
                     Out for Delivery
                   </span>
                 )}
@@ -275,14 +275,14 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
       ) : (
         <div className="space-y-2.5">
           {statusRaw === 'out_for_delivery' && data.executive && (
-            <div className="p-3.5 rounded-xl bg-[#EAF7EE] border border-[#134E26]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#EAF7EE] border border-[#82CAA0]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 font-black text-[#102A18]">
                 <Truck className="w-4 h-4 text-[#134E26] shrink-0" />
                 <span>
                   Your {data.mealSession} is OUT FOR DELIVERY with {data.executive.name}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase bg-[#134E26] text-white px-2.5 py-1 rounded-full self-start sm:self-center">
+              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-2.5 py-1 rounded-full self-start sm:self-center">
                 <Clock className="w-3 h-3" /> Est. Arrival: Arriving Soon
               </span>
             </div>
@@ -310,7 +310,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                       key={ms.mealSession}
                       className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
                         ms.status === 'out_for_delivery'
-                          ? 'bg-[#134E26] text-white border-[#134E26]'
+                          ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                           : ms.status === 'delivered'
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : ms.isPaused || ms.status === 'paused'

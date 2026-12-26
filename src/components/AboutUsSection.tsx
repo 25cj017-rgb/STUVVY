@@ -29,26 +29,26 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 }) => {
   return (
     <div className="space-y-8 text-left">
-      {/* 1. LUXURY DEEP-FOREST HERO WITH AUTHENTIC FOOD BENTO */}
-      <section className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-lg border border-[#D49B35]/40 relative overflow-hidden">
+      {/* 1. LIGHT BOTANICAL & WARM IVORY HERO WITH AUTHENTIC FOOD BENTO */}
+      <section className="bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF7E4] text-[#1A3B2A] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm border border-[#CBE2D3] relative overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 bg-white/10 border border-[#D49B35]/50 text-[#F5C451] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 bg-white border border-[#C6E1CF] text-[#8C5B12] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
               <Calendar className="w-3.5 h-3.5" />
               <span>Est. {STUVVY_CORPORATE.foundedDate} • {STUVVY_CORPORATE.headquarters}</span>
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-white leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-[#144D2E] leading-tight">
                 About {STUVVY_CORPORATE.brandName}
               </h1>
-              <p className="text-lg sm:text-xl font-bold text-[#F5C451] italic font-heading">
+              <p className="text-lg sm:text-xl font-bold text-[#8C5B12] italic font-heading">
                 “Sit back and relax, let Stuvvy serve you.”
               </p>
             </div>
 
-            <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed max-w-2xl">
-              Stuvvy — registered Cloud Kitchen name <strong className="text-white">{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.websiteUrl}) — is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
+            <p className="text-sm sm:text-base text-[#3C5647] leading-relaxed max-w-2xl">
+              Stuvvy — registered Cloud Kitchen name <strong className="text-[#144D2E]">{STUVVY_CORPORATE.cloudKitchenName}</strong> ({STUVVY_CORPORATE.websiteUrl}) — is a Coimbatore-based healthy home-style meal subscription service dedicated to delivering freshly prepared, traditional South Indian breakfast, lunch, and dinner to busy professionals, students, and families.
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -56,7 +56,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateTeam}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs sm:text-sm font-extrabold transition-all cursor-pointer shadow-sm"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs sm:text-sm font-extrabold transition-all cursor-pointer shadow-xs"
                 >
                   <Users className="w-4 h-4" />
                   <span>Meet Our Founding Team</span>
@@ -65,7 +65,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               ) : (
                 <Link
                   href="/our-team"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs sm:text-sm font-extrabold transition-all shadow-sm"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs sm:text-sm font-extrabold transition-all shadow-xs"
                 >
                   <Users className="w-4 h-4" />
                   <span>Meet Our Founding Team</span>
@@ -75,9 +75,9 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
               <Link
                 href="/menu"
-                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-bold transition-all"
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#82CAA0] text-xs sm:text-sm font-bold transition-all"
               >
-                <Utensils className="w-4 h-4 text-[#F5C451]" />
+                <Utensils className="w-4 h-4 text-[#227347]" />
                 <span>Explore Daily Menu</span>
               </Link>
 
@@ -85,17 +85,17 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
                 <button
                   type="button"
                   onClick={onNavigateContact}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] text-[#1A3B2A] border border-[#C6E1CF] text-xs font-bold transition-all cursor-pointer"
                 >
-                  <Phone className="w-4 h-4 text-[#F5C451]" />
+                  <Phone className="w-4 h-4 text-[#227347]" />
                   <span>Contact Us</span>
                 </button>
               ) : (
                 <Link
                   href="/contact-us"
-                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] text-[#1A3B2A] border border-[#C6E1CF] text-xs font-bold transition-all"
                 >
-                  <Phone className="w-4 h-4 text-[#F5C451]" />
+                  <Phone className="w-4 h-4 text-[#227347]" />
                   <span>Contact Us</span>
                 </Link>
               )}
@@ -104,7 +104,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           {/* RIGHT PHOTO COLLAGE */}
           <div className="lg:col-span-5 grid grid-cols-12 gap-3">
-            <div className="col-span-7 rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-lg aspect-[4/4.4] bg-[#133B29]">
+            <div className="col-span-7 rounded-2xl overflow-hidden border border-[#C6E1CF] shadow-md aspect-[4/4.4] bg-white">
               <img
                 src="/dishes/south_thali.jpg"
                 alt="Traditional South Indian home-style meal thali"
@@ -112,14 +112,14 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               />
             </div>
             <div className="col-span-5 grid grid-rows-2 gap-3">
-              <div className="rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-md bg-[#133B29]">
+              <div className="rounded-2xl overflow-hidden border border-[#C6E1CF] shadow-sm bg-white">
                 <img
                   src="/dishes/steamed_idli.jpg"
                   alt="Freshly steamed South Indian idlis"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="rounded-2xl overflow-hidden border border-[#D49B35]/40 shadow-md bg-[#133B29]">
+              <div className="rounded-2xl overflow-hidden border border-[#C6E1CF] shadow-sm bg-white">
                 <img
                   src="/dishes/ven_pongal.jpg"
                   alt="Warm homestyle pongal"
@@ -229,10 +229,10 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
 
           <Link
             href="/menu"
-            className="p-4 rounded-2xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
+            className="p-4 rounded-2xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
           >
             <span>Explore This Week&apos;s Fresh Kitchen Menu</span>
-            <ArrowRight className="w-4 h-4 text-[#D49B35]" />
+            <ArrowRight className="w-4 h-4 text-[#227347]" />
           </Link>
         </div>
       </section>
@@ -276,7 +276,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-black text-[#D49B35] bg-[#0B261A] px-2 py-0.5 rounded-md">
+                <span className="text-[10px] font-mono font-black text-[#6E470A] bg-[#FEF0C7] border border-[#E6C26B] px-2 py-0.5 rounded-md">
                   0{idx + 1}
                 </span>
                 <CheckCircle2 className="w-4 h-4 text-[#0F4F2B]" />
@@ -322,7 +322,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             <Link
               key={area}
               href="/delivery-areas"
-              className="px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#0B261A] hover:text-white border border-[#E4D9C5] text-xs font-extrabold text-[#0B261A] flex items-center justify-between gap-2 transition-colors group"
+              className="px-3.5 py-2.5 rounded-xl bg-[#FAF8F2] hover:bg-[#DCF2E3] hover:text-[#144D2E] border border-[#E4DCCB] hover:border-[#82CAA0] text-xs font-extrabold text-[#1A3B2A] flex items-center justify-between gap-2 transition-colors group"
             >
               <span className="truncate">{area}</span>
               <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
@@ -331,32 +331,32 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
         </div>
       </section>
 
-      {/* 6. DEDICATED FOOD SAFETY REGISTRATION */}
-      <section className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-8 shadow-md border border-[#D49B35]/40">
+      {/* 6. DEDICATED FOOD SAFETY REGISTRATION (LIGHT BOTANICAL) */}
+      <section className="bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF7E4] text-[#1A3B2A] rounded-3xl p-6 sm:p-8 shadow-sm border border-[#CBE2D3]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-[#D49B35]/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-6 h-6 text-[#F5C451]" />
+            <div className="w-12 h-12 rounded-2xl bg-[#DCF2E3] border border-[#82CAA0] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-6 h-6 text-[#227347]" />
             </div>
             <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#F5C451] block">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#8C5B12] block">
                 Official Food Safety Compliance
               </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold font-heading">
+              <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#144D2E]">
                 Cloud Kitchen &amp; Food Safety Registration
               </h2>
-              <p className="text-xs sm:text-sm text-[#D5E8DA] max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#3F5C4B] max-w-2xl leading-relaxed">
                 <strong>{STUVVY_CORPORATE.cloudKitchenName}</strong> (Cloud Kitchen operating at {STUVVY_CORPORATE.websiteUrl}) holds official FSSAI Food Safety Registration in Coimbatore, Tamil Nadu ({STUVVY_CORPORATE.address.singleLine}). Every meal is freshly cooked and hygienically packed daily.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-3 shrink-0">
-            <div className="bg-white/10 border border-[#D49B35]/40 rounded-2xl px-4 py-3">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-[#BBE0C6]">
+            <div className="bg-white border border-[#C6E1CF] rounded-2xl px-4 py-3">
+              <div className="text-[10px] uppercase tracking-wider font-bold text-[#4D6155]">
                 Registered Cloud Kitchen Name
               </div>
-              <div className="text-base sm:text-lg font-mono font-black text-[#F5C451] tracking-wider mt-0.5">
+              <div className="text-base sm:text-lg font-mono font-black text-[#8C5B12] tracking-wider mt-0.5">
                 {STUVVY_CORPORATE.cloudKitchenName}
               </div>
             </div>

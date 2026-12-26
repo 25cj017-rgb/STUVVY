@@ -298,7 +298,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
               setStatusFilter(statusFilter === 'over_limit' ? 'all' : 'over_limit');
               setPage(1);
             }}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0B261A] text-white font-bold text-xs shrink-0 cursor-pointer"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-bold text-xs shrink-0 cursor-pointer"
           >
             {statusFilter === 'over_limit' ? 'Show All Records' : 'Review Flagged'}
           </button>
@@ -318,7 +318,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                 setPage(1);
               }}
               placeholder="Search subscriber name, +91 number, locality, or plan..."
-              className="w-full min-h-[42px] pl-10 pr-8 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold outline-none focus:border-[#0B261A] focus:bg-white"
+              className="w-full min-h-[42px] pl-10 pr-8 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold outline-none focus:border-[#82CAA0] focus:bg-white"
             />
             {searchQuery && (
               <button
@@ -397,7 +397,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="min-h-[40px] px-3.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -601,7 +601,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenPauseModal(row.raw)}
-                        className="min-h-[36px] px-3 py-1 rounded-xl bg-[#0B261A] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <PauseCircle className="w-3.5 h-3.5" />
                         <span>{row.pauseDaysUsed > 0 ? `Pause (${row.pauseDaysUsed})` : 'Pause'}</span>
@@ -614,7 +614,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         onClick={() => setExpandedJourneyKey(isExpanded ? null : row.rowKey)}
                         className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
                           isExpanded
-                            ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                            ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                             : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5]'
                         }`}
                       >
@@ -906,7 +906,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               }
                               className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                                 isExpanded
-                                  ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                                   : 'bg-[#FBF7EE] hover:bg-[#F2E9D5] text-[#0B261A] border-[#E4D9C5]'
                               }`}
                             >
@@ -926,7 +926,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onOpenPauseModal(row.raw)}
-                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[34px] px-3 py-1 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <PauseCircle className="w-3.5 h-3.5" />
                                 <span>{row.pauseDaysUsed > 0 ? 'Manage' : 'Pause'}</span>

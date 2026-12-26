@@ -984,7 +984,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
       <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 sm:px-5 py-3.5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#0B261A] text-[#D49B35] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
@@ -1015,7 +1015,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 onClick={() => setPeriodPreset(opt.id)}
                 className={`min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
                   periodPreset === opt.id
-                    ? 'bg-[#0B261A] text-white shadow-xs'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                     : 'bg-[#FBF7EE] text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
                 }`}
               >
@@ -1148,7 +1148,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#0B261A] text-[#D49B35] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0">
               <ChefHat className="w-4 h-4" />
             </div>
             <div>
@@ -1191,7 +1191,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onNavigate('dispatches');
                 }
               }}
-              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+              className="min-h-[38px] px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
             >
               <span>Show Tomorrow&apos;s Lists</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1206,21 +1206,21 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               deliver: tomorrowPrep.breakfastDeliver,
               paused: tomorrowPrep.breakfastPaused,
               disabled: tomorrowPrep.isSunday,
-              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#0B261A]',
+              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#82CAA0]',
             },
             {
               session: 'Lunch' as const,
               deliver: tomorrowPrep.lunchDeliver,
               paused: tomorrowPrep.lunchPaused,
               disabled: false,
-              tone: 'bg-[#EAF7EE]/70 border-[#C9E7D2] hover:border-[#0B261A]',
+              tone: 'bg-[#EAF7EE]/70 border-[#C9E7D2] hover:border-[#82CAA0]',
             },
             {
               session: 'Dinner' as const,
               deliver: tomorrowPrep.dinnerDeliver,
               paused: tomorrowPrep.dinnerPaused,
               disabled: tomorrowPrep.isSunday,
-              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#0B261A]',
+              tone: 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#82CAA0]',
             },
           ]).map((slot) => (
             <button
@@ -1379,7 +1379,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setExpiryFilter(tab.id)}
                   className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                     expiryFilter === tab.id
-                      ? 'bg-[#0B261A] text-white'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                       : 'text-[#525B55] hover:text-[#181A18]'
                   }`}
                 >
@@ -1423,7 +1423,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         ? onOpenSubscriberDetails(entry)
                         : onNavigate('customer-plans')
                     }
-                    className="rounded-xl border border-[#EAE6DF] bg-[#FBF7EE]/70 p-3.5 space-y-2.5 text-xs cursor-pointer hover:border-[#0B261A]"
+                    className="rounded-xl border border-[#EAE6DF] bg-[#FBF7EE]/70 p-3.5 space-y-2.5 text-xs cursor-pointer hover:border-[#82CAA0]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -1652,7 +1652,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   }}
                   className={`w-full text-left p-2 rounded-xl border transition-all cursor-pointer ${
                     isDrillActive
-                      ? 'bg-[#EAF7EE]/60 border-[#0B261A]'
+                      ? 'bg-[#EAF7EE]/60 border-[#82CAA0]'
                       : 'bg-transparent border-transparent hover:bg-[#FBF7EE]'
                   }`}
                 >
@@ -1700,7 +1700,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     }}
                     className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
+                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-sm'
                         : 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#D49B35]'
                     }`}
                   >
@@ -1752,7 +1752,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                     <div
                       key={sub.customerKey}
                       onClick={() => onNavigate('customer-plans')}
-                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EAE6DF] hover:border-[#0B261A] cursor-pointer text-[11px]"
+                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EAE6DF] hover:border-[#82CAA0] cursor-pointer text-[11px]"
                     >
                       <div className="min-w-0">
                         <div className="font-bold text-[#181A18] truncate">
@@ -1898,7 +1898,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setCollectionGranularity(g.id)}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                     collectionGranularity === g.id
-                      ? 'bg-[#0B261A] text-white'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                       : 'text-[#525B55] hover:text-[#181A18]'
                   }`}
                 >
@@ -1948,7 +1948,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         {m.total > 0 ? formatCompactRupee(m.total) : '₹0'}
                       </div>
                       <div
-                        className="w-full max-w-[40px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F2E9D5]/60 border border-[#E4D9C5]/60 group-hover:border-[#0B261A] transition-colors"
+                        className="w-full max-w-[40px] flex flex-col justify-end rounded-t-lg overflow-hidden bg-[#F2E9D5]/60 border border-[#E4D9C5]/60 group-hover:border-[#82CAA0] transition-colors"
                         style={{ height: '126px' }}
                       >
                         {boxH > 0 && (
@@ -1959,7 +1959,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         )}
                         {subH > 0 && (
                           <div
-                            className="w-full bg-[#0B261A] transition-all duration-500"
+                            className="w-full bg-[#48A670] transition-all duration-500"
                             style={{ height: `${Math.max(4, subH)}px` }}
                           />
                         )}
@@ -1980,7 +1980,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
             <div className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF]">
               <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
-                <span className="w-2 h-2 rounded-xs bg-[#0B261A]" /> Plan Fees
+                <span className="w-2 h-2 rounded-xs bg-[#48A670]" /> Plan Fees
               </div>
               <div className="text-sm font-black font-heading text-[#0B261A] mt-0.5">
                 ₹{totalPlanFees.toLocaleString('en-IN')}
@@ -2084,9 +2084,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setSelectedPaymentDay(cell.iso)}
                   className={`h-11 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-sm'
                       : hasPayments
-                      ? 'bg-[#EAF7EE] border-[#C9E7D2] hover:border-[#0B261A] text-[#102A18]'
+                      ? 'bg-[#EAF7EE] border-[#C9E7D2] hover:border-[#82CAA0] text-[#102A18]'
                       : 'bg-[#FBF7EE]/70 border-[#EAE6DF]/70 text-[#777B70]'
                   }`}
                 >
@@ -2331,7 +2331,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   onClick={() => setPreviewMeal(meal)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-black capitalize transition-all cursor-pointer ${
                     previewMeal === meal
-                      ? 'bg-[#134E26] text-white'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                       : 'bg-[#FBF7EE] text-[#6B726C] hover:text-[#181A18] border border-[#EAE6DF]'
                   }`}
                 >

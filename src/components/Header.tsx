@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Account Button */}
           <button
             onClick={() => onNavigate(1)}
-            className="hidden sm:flex items-center gap-1.5 bg-black/20 hover:bg-black/30 pl-1 pr-2.5 py-1 rounded-full text-white transition-all border border-white/20 text-xs shrink-0 cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 bg-black/20 hover:bg-[#CBEAD5]/30 pl-1 pr-2.5 py-1 rounded-full text-white transition-all border border-white/20 text-xs shrink-0 cursor-pointer"
           >
             <img src="/user-avatar.jpg" alt="User Avatar" className="w-5 h-5 rounded-full object-cover" />
             <span>{user.fullName.split(' ')[0]}</span>

@@ -35,16 +35,16 @@ export const PwaInstallBanner: React.FC = () => {
   if (dismissed || !deferredPrompt) return null;
 
   return (
-    <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
+    <div className="no-print hide-in-native-app fixed bottom-[calc(76px+env(safe-area-inset-bottom))] sm:bottom-5 right-3 left-3 sm:left-auto sm:w-[360px] z-40 bg-white/95 backdrop-blur-md text-[#1A3B2A] border border-[#BFE0CA] rounded-2xl p-3.5 shadow-xl flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
           src="/STUVVY-LOGO.jpeg"
           alt="Stuvvy"
-          className="w-9 h-9 rounded-xl object-cover border border-white/20 shrink-0"
+          className="w-9 h-9 rounded-xl object-cover border border-[#E4DCCB] shrink-0"
         />
         <div className="min-w-0">
-          <div className="text-xs font-extrabold leading-tight">Install Stuvvy App</div>
-          <div className="text-[11px] text-[#F2E9D5]/80 truncate">
+          <div className="text-xs font-extrabold leading-tight text-[#1A3B2A]">Install Stuvvy App</div>
+          <div className="text-[11px] text-[#4D6155] truncate">
             Quick access to menus &amp; meal pauses
           </div>
         </div>
@@ -61,7 +61,7 @@ export const PwaInstallBanner: React.FC = () => {
             setDismissed(true);
             setDeferredPrompt(null);
           }}
-          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#D49B35] text-[#0B261A] font-extrabold text-xs inline-flex items-center gap-1 cursor-pointer"
+          className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] text-[#1A3B2A] border border-[#DFB642] font-extrabold text-xs inline-flex items-center gap-1 cursor-pointer transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Add</span>
@@ -75,7 +75,7 @@ export const PwaInstallBanner: React.FC = () => {
             } catch {}
           }}
           aria-label="Dismiss install prompt"
-          className="min-w-[36px] min-h-[36px] rounded-xl text-white/70 hover:text-white flex items-center justify-center cursor-pointer"
+          className="min-w-[36px] min-h-[36px] rounded-xl text-[#4D6155] hover:text-[#1A3B2A] hover:bg-[#EFF7F1] flex items-center justify-center cursor-pointer transition-colors"
         >
           <X className="w-4 h-4" />
         </button>

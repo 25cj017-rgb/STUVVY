@@ -40,10 +40,10 @@ export const PlansPageClient: React.FC = () => {
             key={plan.id}
             className={`rounded-3xl p-5 border flex flex-col justify-between transition-all ${
               plan.id === 'monthly'
-                ? 'bg-[#0B261A] text-white border-[#D49B35]/60 shadow-lg'
+                ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-[#96D4AE] shadow-md'
                 : plan.id === 'protein-bowl'
-                ? 'bg-gradient-to-b from-[#FBF7EE] to-white text-[#1A1F1C] border-[#D49B35]/70 shadow-sm'
-                : 'bg-white text-[#1A1F1C] border-[#E4D9C5] shadow-2xs'
+                ? 'bg-gradient-to-b from-[#FAF7EE] to-white text-[#1A2B21] border-[#D49B35]/70 shadow-sm'
+                : 'bg-white text-[#1A2B21] border-[#E4DCCB] shadow-2xs'
             }`}
           >
             <div className="space-y-4">
@@ -52,40 +52,40 @@ export const PlansPageClient: React.FC = () => {
                   <span
                     className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                       plan.id === 'monthly'
-                        ? 'bg-[#D49B35] text-[#0B261A]'
+                        ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]'
                         : plan.id === 'protein-bowl'
-                        ? 'bg-[#0B261A] text-[#D49B35]'
-                        : 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                        : 'bg-[#ECFDF5] text-[#144D2E] border border-[#BBF7D0]'
                     }`}
                   >
                     {plan.savingsBadge}
                   </span>
                 )}
-                <h2 className="text-xl font-extrabold">{plan.name}</h2>
+                <h2 className="text-xl font-extrabold text-[#144D2E]">{plan.name}</h2>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-extrabold tabular-nums">
+                  <span className="text-3xl font-extrabold tabular-nums text-[#144D2E]">
                     ₹{plan.id === 'monthly' ? '1,399' : plan.id === '3plus1' ? '4,197' : plan.price.toLocaleString('en-IN')}
                   </span>
-                  <span className={`text-xs ${plan.id === 'monthly' ? 'text-[#F2E9D5]/80' : 'text-[#525B55]'}`}>
+                  <span className="text-xs text-[#4D6155]">
                     {plan.id === 'monthly' ? '/ mo onwards' : plan.id === '3plus1' ? '/ 4 mos onwards' : plan.period}
                   </span>
                 </div>
                 {plan.id === 'monthly' && (
-                  <div className="text-[11px] font-bold text-[#FDE68A] bg-white/10 rounded-lg px-2.5 py-1.5 border border-white/15">
+                  <div className="text-[11px] font-bold text-[#144D2E] bg-white rounded-lg px-2.5 py-1.5 border border-[#C6E1CF]">
                     1 Meal: ₹1,399 • Any 2 Meals: ₹1,899 • All 3 Meals: ₹2,499
                   </div>
                 )}
                 {plan.id === '3plus1' && (
-                  <div className="text-[11px] font-bold text-[#0B261A] bg-[#F2E9D5] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
+                  <div className="text-[11px] font-bold text-[#144D2E] bg-[#FAF8F2] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
                     1 Meal: ₹4,197 • Any 2 Meals: ₹5,697 • All 3 Meals: ₹7,999
                   </div>
                 )}
                 {plan.id === 'protein-bowl' && (
-                  <div className="text-[11px] font-bold text-[#0B261A] bg-[#F2E9D5] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
+                  <div className="text-[11px] font-bold text-[#144D2E] bg-[#FAF8F2] rounded-lg px-2.5 py-1.5 border border-[#D49B35]/40">
                     1 Protein Meal/Day • Choose Breakfast OR Dinner
                   </div>
                 )}
-                <p className={`text-xs leading-relaxed ${plan.id === 'monthly' ? 'text-[#F2E9D5]/90' : 'text-[#525B55]'}`}>
+                <p className="text-xs leading-relaxed text-[#4D6155]">
                   {plan.description}
                 </p>
               </div>
@@ -95,7 +95,7 @@ export const PlansPageClient: React.FC = () => {
                   <li key={feat} className="flex items-start gap-2">
                     <CheckCircle2
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        plan.id === 'monthly' ? 'text-[#D49B35]' : 'text-[#0F4F2B]'
+                        plan.id === 'monthly' ? 'text-[#227347]' : 'text-[#2D7D50]'
                       }`}
                     />
                     <span>{feat}</span>
@@ -109,8 +109,8 @@ export const PlansPageClient: React.FC = () => {
               onClick={() => handleSubscribe(plan)}
               className={`mt-6 w-full min-h-[48px] rounded-xl font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                 plan.id === 'monthly'
-                  ? 'bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A]'
-                  : 'bg-[#0B261A] hover:bg-[#133B29] text-white'
+                  ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
+                  : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
               }`}
             >
               <span>Subscribe Now</span>
@@ -179,7 +179,7 @@ export const PlansPageClient: React.FC = () => {
               key={row.plan.id}
               className={`rounded-2xl p-4 border space-y-2 text-xs ${
                 row.plan.id === 'monthly'
-                  ? 'bg-[#ECFDF5]/60 border-[#0B261A]/30'
+                  ? 'bg-[#ECFDF5]/60 border-[#82CAA0]/30'
                   : 'bg-[#FBF7EE] border-[#E4D9C5]'
               }`}
             >
@@ -188,7 +188,7 @@ export const PlansPageClient: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSubscribe(row.plan)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#0B261A] text-white text-[11px] font-bold cursor-pointer shrink-0"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-[11px] font-bold cursor-pointer shrink-0"
                 >
                   Choose
                 </button>
@@ -269,7 +269,7 @@ export const PlansPageClient: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleSubscribe(p)}
-                      className="w-full py-2 px-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white font-bold text-[11px] cursor-pointer transition-colors"
+                      className="w-full py-2 px-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-bold text-[11px] cursor-pointer transition-colors"
                     >
                       Choose
                     </button>

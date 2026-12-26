@@ -42,18 +42,18 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
 
   return (
     <div className="space-y-8 text-left">
-      {/* LUXURY EDITORIAL HEADER */}
-      <section className="bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-3xl p-6 sm:p-10 shadow-lg space-y-5">
-        <div className="inline-flex items-center gap-2 bg-white/10 border border-[#D49B35]/50 text-[#F5C451] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+      {/* LIGHT BOTANICAL EDITORIAL HEADER */}
+      <section className="bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF7E4] text-[#1A3B2A] border border-[#CBE2D3] rounded-3xl p-6 sm:p-10 shadow-sm space-y-5">
+        <div className="inline-flex items-center gap-2 bg-white border border-[#C6E1CF] text-[#8C5B12] px-3.5 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
           <Users className="w-3.5 h-3.5" />
           <span>Founding Leadership • Coimbatore</span>
         </div>
 
         <div className="space-y-2 max-w-3xl">
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-white tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-[#144D2E] tracking-tight">
             Our Founding Team
           </h1>
-          <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed font-medium">
+          <p className="text-sm sm:text-base text-[#3F5C4B] leading-relaxed font-medium">
             Meet the leadership behind Stuvvy — connecting traditional South Indian home-style kitchen values with reliable daily meal delivery and seamless digital subscription care.
           </p>
         </div>
@@ -63,17 +63,17 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateAbout}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-extrabold transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] text-[#1A3B2A] border border-[#C6E1CF] text-xs font-extrabold transition-colors cursor-pointer"
             >
-              <Building2 className="w-4 h-4 text-[#F5C451]" />
+              <Building2 className="w-4 h-4 text-[#227347]" />
               <span>Read Our Story (About Us)</span>
             </button>
           ) : (
             <Link
               href="/about-us"
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs font-extrabold transition-colors"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#EFF7F1] text-[#1A3B2A] border border-[#C6E1CF] text-xs font-extrabold transition-colors"
             >
-              <Building2 className="w-4 h-4 text-[#F5C451]" />
+              <Building2 className="w-4 h-4 text-[#227347]" />
               <span>Read Our Story (About Us)</span>
             </Link>
           )}
@@ -82,7 +82,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateContact}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold transition-colors cursor-pointer shadow-xs"
             >
               <Phone className="w-4 h-4" />
               <span>Connect With Our Team</span>
@@ -91,7 +91,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
           ) : (
             <Link
               href="/contact-us"
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold transition-colors shadow-sm"
+              className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold transition-colors shadow-xs"
             >
               <Phone className="w-4 h-4" />
               <span>Connect With Our Team</span>
@@ -122,7 +122,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
               </div>
 
               <div className="space-y-2.5 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#0B261A] text-[#F5C451] px-3 py-1 rounded-full">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] px-3 py-1 rounded-full">
                   <Sparkles className="w-3 h-3" />
                   <span>{member.designation}</span>
                 </div>
@@ -168,12 +168,12 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
 
               {member.quote && (
                 <div className="pt-4">
-                  <div className="bg-[#0B261A] text-white border border-[#D49B35]/40 rounded-2xl p-5 space-y-2">
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#F5C451]">
+                  <div className="bg-[#EFF7F1] text-[#1A3B2A] border border-[#BCE0CA] rounded-2xl p-5 space-y-2">
+                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
                       <Quote className="w-3.5 h-3.5" />
                       <span>{member.quoteTitle || 'Message'}</span>
                     </div>
-                    <p className="text-xs sm:text-sm italic text-[#F2E9D5] leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm italic text-[#3F5C4B] leading-relaxed font-medium">
                       “{member.quote}”
                     </p>
                   </div>
@@ -197,9 +197,9 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
             href="/menu"
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
           >
-            <Utensils className="w-4 h-4 text-[#D49B35]" />
+            <Utensils className="w-4 h-4 text-[#227347]" />
             <span>Explore Menu</span>
           </Link>
           <Link

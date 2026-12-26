@@ -45,7 +45,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/ven_pongal.jpg',
     categoryId: 'rice',
     cta: 'Explore Kongu Rice & Sadam',
-    accentBg: 'from-[#0B261A] via-[#1E4735] to-[#275440]',
+    accentBg: 'from-[#EDF7F1] via-[#F7FBF8] to-[#FFFFFF] border-[#BFE0CA]',
     motif: 'hills',
   },
   {
@@ -56,7 +56,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/south_thali.jpg',
     categoryId: 'rice',
     cta: 'Explore Rice Varieties',
-    accentBg: 'from-[#6B3122] via-[#7A1F28] to-[#9E4F38]',
+    accentBg: 'from-[#FDF3EE] via-[#FDF8F5] to-[#FFFFFF] border-[#EBCAC0]',
     motif: 'gopuram',
   },
   {
@@ -67,7 +67,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/steamed_idli.jpg',
     categoryId: 'breakfast',
     cta: 'Explore Breakfast Varieties',
-    accentBg: 'from-[#233D2E] via-[#2C4B38] to-[#0B261A]',
+    accentBg: 'from-[#EEF6F0] via-[#F7FBF8] to-[#FFFFFF] border-[#C4E1CE]',
     motif: 'temple',
   },
   {
@@ -78,7 +78,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/traditional_kolambu.jpg',
     categoryId: 'kolambu',
     cta: 'Explore Kolambu & Sides',
-    accentBg: 'from-[#5A4218] via-[#7A5B23] to-[#4A3512]',
+    accentBg: 'from-[#FEF7E6] via-[#FFFBF0] to-[#FFFFFF] border-[#ECD49A]',
     motif: 'athangudi',
   },
   {
@@ -89,7 +89,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/steamed_idiyappam_pittu.jpg',
     categoryId: 'steamed',
     cta: 'Explore Steamed & Tiffin',
-    accentBg: 'from-[#252820] via-[#34392D] to-[#0B261A]',
+    accentBg: 'from-[#F5F3EC] via-[#FAF9F5] to-[#FFFFFF] border-[#DFD8C5]',
     motif: 'kolam',
   },
   {
@@ -100,7 +100,7 @@ const TAMIL_NADU_HERITAGE = [
     image: '/dishes/seasonal_poriyal.jpg',
     categoryId: 'poriyal',
     cta: 'Explore Poriyal & Sattvic Sides',
-    accentBg: 'from-[#0B261A] via-[#2C4B38] to-[#5A4218]',
+    accentBg: 'from-[#EDF7F3] via-[#F6FBF9] to-[#FFFFFF] border-[#BDE0D2]',
     motif: 'temple',
   },
 ];
@@ -399,18 +399,18 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/menu"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-sm transition-all"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#8AD0A6] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-xs transition-all"
                 >
-                  <Utensils className="w-4 h-4 text-[#D49B35]" />
+                  <Utensils className="w-4 h-4 text-[#227347]" />
                   <span>Explore Daily Menu</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
                   href="/plans"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D49B35] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
+                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#FEF4D6] hover:bg-[#FDEAA8] text-[#6E470A] border border-[#E5C166] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
                 >
-                  <Sparkles className="w-4 h-4 text-[#D49B35]" />
+                  <Sparkles className="w-4 h-4 text-[#9E6810]" />
                   <span>View Meal Plans</span>
                 </Link>
               </div>
@@ -545,7 +545,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             return (
               <div
-                className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+                className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
                 role="dialog"
                 aria-modal="true"
                 aria-label={`${activeCategory.title} varieties`}
@@ -555,15 +555,15 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               >
                 <div className="bg-white border border-[#D49B35]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[90vh] flex flex-col">
                   {/* Modal Header */}
-                  <div className="bg-[#0B261A] text-white px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
+                  <div className="bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border-b border-[#CBE2D3] px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
                     <div className="space-y-1 min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-[#F5C451]">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#8C5B12]">
                         Stuvvy Category Showcase • {activeCategory.varieties.length} Varieties
                       </span>
-                      <h3 className="text-lg sm:text-xl font-extrabold font-heading text-white leading-snug">
+                      <h3 className="text-lg sm:text-xl font-extrabold font-heading text-[#144D2E] leading-snug">
                         {activeCategory.title}
                       </h3>
-                      <p className="text-xs text-[#DCEEE1] leading-relaxed">
+                      <p className="text-xs text-[#456352] leading-relaxed">
                         {activeCategory.desc}
                       </p>
                     </div>
@@ -571,14 +571,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       type="button"
                       onClick={() => setActiveCategoryId(null)}
                       aria-label="Close category varieties"
-                      className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white hover:bg-[#DCF2E3] border border-[#C6E1CF] text-[#1A3B2A] flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Category Switcher Tabs */}
-                  <div className="px-4 sm:px-6 py-2.5 bg-[#FBF7EE] border-b border-[#E4D9C5] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                  <div className="px-4 sm:px-6 py-2.5 bg-[#FAF8F2] border-b border-[#E4DCCB] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                     {FOOD_CATEGORIES.map((c) => (
                       <button
                         key={c.id}
@@ -586,8 +586,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         onClick={() => setActiveCategoryId(c.id)}
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
                           c.id === activeCategory.id
-                            ? 'bg-[#0B261A] text-white'
-                            : 'bg-white text-[#525B55] border border-[#E4D9C5] hover:text-[#0B261A]'
+                            ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                            : 'bg-white text-[#4D6155] border border-[#E4DCCB] hover:text-[#1A3B2A]'
                         }`}
                       >
                         {c.title}
@@ -663,7 +663,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <Link
                       href="/plans"
                       onClick={() => setActiveCategoryId(null)}
-                      className="px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center gap-1.5"
                     >
                       <span>View Meal Subscription Plans</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -678,27 +678,27 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         {/* SECTION 3B – ALL-SOUTH-INDIAN TRADITIONAL CULINARY HERITAGE       */}
         {/* ================================================================= */}
-        <section className="bg-tn-athangudi-tile text-white py-14 sm:py-18 relative overflow-hidden">
+        <section className="bg-tn-athangudi-tile text-[#1A3B2A] py-14 sm:py-18 relative overflow-hidden border-y border-[#CBE0D2]">
           <div className="bg-si-kanjeevaram-border w-full absolute top-0 inset-x-0" />
-          <TamilNaduHorizonBackdrop variant="dark" />
+          <TamilNaduHorizonBackdrop variant="light" />
           <div className="bg-tn-temple-frieze w-full absolute bottom-0 inset-x-0" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left relative z-10">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/15 pb-6">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#CFE2D5] pb-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#D49B35]">
+                <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-[#8C5B12]">
                   <Landmark className="w-4 h-4" />
                   <span>தென்னிந்தியப் பாரம்பரியம் • South Indian Culinary Heritage</span>
                 </span>
-                <h2 className="heading-section font-heading text-white">
+                <h2 className="heading-section font-heading text-[#144D2E]">
                   Inspired by Sacred South Indian Homes &amp; Heritage Kitchens
                 </h2>
-                <p className="text-xs sm:text-sm text-[#F2E9D5]/85 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed">
                   Prepared fresh in our Coimbatore kitchen — every Stuvvy meal honours timeless South Indian culinary culture from Kongu hills, Kaveri delta, Madurai, and Chettinad to serene coastal banana-leaf kitchens.
                 </p>
               </div>
               <Link
                 href="/about-us"
-                className="px-4 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-[#FEF0C7] hover:bg-[#FDE49B] border border-[#E6C26B] text-[#6E470A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 self-start lg:self-end transition-colors"
               >
                 <span>Read Our Food Culture</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -711,10 +711,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setActiveCategoryId(item.categoryId)}
-                  className={`rounded-2xl border border-[#D49B35]/45 bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-lg hover:border-[#D49B35] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
+                  className={`rounded-2xl border bg-gradient-to-br ${item.accentBg} overflow-hidden shadow-sm hover:shadow-md hover:border-[#D49B35] hover:-translate-y-0.5 transition-all group flex flex-col justify-between text-left cursor-pointer`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-12 h-full w-full">
-                    <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-black/20">
+                    <div className="sm:col-span-5 min-h-[168px] relative overflow-hidden bg-[#F2E9D5]">
                       <img
                         src={item.image}
                         alt={`${item.place} — ${item.dishTitle}`}
@@ -725,20 +725,20 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-[#FDE68A]">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
                             {item.place}
                           </span>
                           <HeritageMotifSvg motif={item.motif} />
                         </div>
-                        <h3 className="font-heading text-lg sm:text-xl text-white leading-snug">
+                        <h3 className="font-heading text-lg sm:text-xl text-[#144D2E] leading-snug">
                           {item.dishTitle}
                         </h3>
-                        <p className="text-xs text-[#F2E9D5]/85 leading-relaxed">
+                        <p className="text-xs text-[#456352] leading-relaxed">
                           {item.subtitle}
                         </p>
                       </div>
 
-                      <div className="pt-2 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D49B35] group-hover:text-white transition-colors">
+                      <div className="pt-2 border-t border-[#E4DCCB] inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E6D41] group-hover:text-[#8C5B12] transition-colors">
                         <span>{item.cta}</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                       </div>
@@ -800,7 +800,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-black text-[#D49B35] bg-[#0B261A] px-2.5 py-1 rounded-lg">
+                        <span className="font-mono text-xs font-black text-[#6E470A] bg-[#FEF0C7] border border-[#E6C26B] px-2.5 py-1 rounded-lg">
                           STEP {s.step}
                         </span>
                         <Icon className="w-5 h-5 text-[#0B261A] group-hover:scale-110 transition-transform" />
@@ -888,11 +888,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                           onClick={() => setActivePlanIdx(idx)}
                           className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer border ${
                             isActive
-                              ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-sm'
-                              : 'bg-white text-[#575B51] border-[#E4D9C5] hover:border-[#D49B35] hover:text-[#0B261A]'
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                              : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#D49B35] hover:text-[#1A3B2A]'
                           }`}
                         >
-                          <span className={`text-[10px] font-black tabular-nums ${isActive ? 'text-[#F5C451]' : 'text-[#7A1F28]'}`}>
+                          <span className={`text-[10px] font-black tabular-nums ${isActive ? 'text-[#227347]' : 'text-[#8C3B2B]'}`}>
                             0{idx + 1}
                           </span>
                           <span>{plan.name}</span>
@@ -909,7 +909,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       type="button"
                       aria-label="Previous plan slide"
                       onClick={() => setActivePlanIdx(prevIdx)}
-                      className="w-9 h-9 rounded-full bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white border border-[#E4D9C5] hover:border-[#82CAA0] text-[#0B261A] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
@@ -917,22 +917,22 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       type="button"
                       aria-label="Next plan slide"
                       onClick={() => setActivePlanIdx(nextIdx)}
-                      className="w-9 h-9 rounded-full bg-[#0B261A] hover:bg-[#133B29] text-white flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Next-to-Next Slide Stage */}
+                {/* Next-to-Next Slide Stage (100% Light Colors) */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                   {/* Active Spotlight Slide */}
                   <div
                     key={currentPlan.id}
                     className={`lg:col-span-8 rounded-3xl p-6 sm:p-8 border transition-all flex flex-col justify-between gap-6 ${
                       isHeroDark
-                        ? 'bg-[#0B261A] text-white border-[#D49B35] shadow-md'
-                        : 'bg-white text-[#252820] border-[#E4D9C5] shadow-sm'
+                        ? 'bg-gradient-to-br from-[#FFF9E6] via-[#FAF7EE] to-[#EDF7F0] text-[#1A3B2A] border-[#D49B35]/65 shadow-sm'
+                        : 'bg-white text-[#1A2B21] border-[#E4DCCB] shadow-sm'
                     }`}
                   >
                     <div className="space-y-5">
@@ -940,7 +940,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
-                              isHeroDark ? 'bg-[#D49B35] text-[#0B261A]' : 'bg-[#F2E9D5] text-[#0B261A]'
+                              isHeroDark ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#EFF7F1] text-[#144D2E] border border-[#C6E1CF]'
                             }`}
                           >
                             {formatDuration(currentPlan.defaultDays)}
@@ -949,36 +949,36 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                             <span
                               className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
                                 isHeroDark
-                                  ? 'bg-[#F5C451]/20 text-[#F5C451] border border-[#F5C451]/35'
-                                  : 'bg-[#FFF5EC] text-[#7A1F28] border border-[#D49B35]/35'
+                                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#8AD0A6]'
+                                  : 'bg-[#FFF5EC] text-[#8C3B2B] border border-[#D49B35]/35'
                               }`}
                             >
                               {currentPlan.savingsBadge}
                             </span>
                           )}
                         </div>
-                        <span className={`text-[11px] font-bold uppercase tracking-wider ${isHeroDark ? 'text-[#F2E9D5]/75' : 'text-[#777B70]'}`}>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#5A6D61]">
                           {currentPlan.billingText}
                         </span>
                       </div>
 
-                      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-current/10">
+                      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-[#E4DCCB]">
                         <div className="space-y-1.5">
-                          <h3 className={`font-heading text-2xl sm:text-3xl leading-tight ${isHeroDark ? 'text-white' : 'text-[#0B261A]'}`}>
+                          <h3 className="font-heading text-2xl sm:text-3xl leading-tight text-[#144D2E]">
                             {currentPlan.name}
                           </h3>
-                          <p className={`text-sm leading-relaxed max-w-xl ${isHeroDark ? 'text-[#F2E9D5]/85' : 'text-[#575B51]'}`}>
+                          <p className="text-sm leading-relaxed max-w-xl text-[#4D6155]">
                             {currentPlan.description}
                           </p>
                         </div>
 
                         <div className="shrink-0 md:text-right">
                           <div className="flex items-baseline md:justify-end gap-1.5">
-                            <span className="text-3xl sm:text-4xl font-black font-heading tabular-nums">
+                            <span className="text-3xl sm:text-4xl font-black font-heading tabular-nums text-[#144D2E]">
                               ₹{formatPlanPrice(currentPlan)}
                             </span>
                           </div>
-                          <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#F5C451]' : 'text-[#777B70]'}`}>
+                          <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#8C5B12]' : 'text-[#5A6D61]'}`}>
                             {formatPlanPeriod(currentPlan)}
                           </span>
                         </div>
@@ -986,7 +986,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
                       {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
                         <div className="space-y-2">
-                          <span className={`text-[11px] font-extrabold uppercase tracking-wider ${isHeroDark ? 'text-[#F5C451]' : 'text-[#7A1F28]'}`}>
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C3B2B]">
                             Preview Meal Tier Price
                           </span>
                           <div className="grid grid-cols-3 gap-2">
@@ -1004,11 +1004,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                                   className={`px-3 py-2 rounded-xl text-left transition-all cursor-pointer border ${
                                     activeTier
                                       ? isHeroDark
-                                        ? 'bg-[#F5C451] text-[#0B261A] border-[#F5C451]'
-                                        : 'bg-[#0B261A] text-white border-[#0B261A]'
-                                      : isHeroDark
-                                        ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
-                                        : 'bg-[#FBF7EE] text-[#0B261A] border-[#E4D9C5] hover:border-[#D49B35]'
+                                        ? 'bg-[#FEF0C7] text-[#6E470A] border-[#DFB53E] shadow-2xs'
+                                        : 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                                      : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#E4DCCB] hover:border-[#D49B35]'
                                   }`}
                                 >
                                   <div className="text-[10px] font-bold uppercase opacity-80">{opt.label}</div>
@@ -1030,7 +1028,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                             <button
                               type="button"
                               onClick={() => setShowProteinCalcOnSlide((v) => !v)}
-                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B261A] bg-[#F2E9D5] hover:bg-[#D49B35]/30 px-3.5 py-2 rounded-xl border border-[#D49B35]/55 cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#144D2E] bg-[#EFF7F1] hover:bg-[#DCF2E3] px-3.5 py-2 rounded-xl border border-[#96D4AE] cursor-pointer transition-colors"
                             >
                               <span>
                                 {showProteinCalcOnSlide
@@ -1047,11 +1045,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         {currentPlan.features.slice(0, 4).map((feat, fIdx) => (
                           <div
                             key={fIdx}
-                            className={`flex items-start gap-2 text-xs leading-snug ${isHeroDark ? 'text-[#F2E9D5]/90' : 'text-[#4B5146]'}`}
+                            className="flex items-start gap-2 text-xs leading-snug text-[#43594C]"
                           >
-                            <CheckCircle2
-                              className={`w-4 h-4 shrink-0 mt-0.5 ${isHeroDark ? 'text-[#F5C451]' : 'text-[#0B261A]'}`}
-                            />
+                            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#227347]" />
                             <span>{feat}</span>
                           </div>
                         ))}
@@ -1064,8 +1060,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         onClick={() => onSelectPlan(currentPlan)}
                         className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl text-sm font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
                           isHeroDark
-                            ? 'bg-[#D49B35] hover:bg-[#BA8628] text-[#0B261A]'
-                            : 'bg-[#0B261A] hover:bg-[#133B29] text-white'
+                            ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
+                            : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
                         }`}
                       >
                         <span>Choose {currentPlan.name}</span>
@@ -1075,11 +1071,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       <button
                         type="button"
                         onClick={() => setActivePlanIdx(nextIdx)}
-                        className={`w-full sm:w-auto py-3.5 px-5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border ${
-                          isHeroDark
-                            ? 'border-white/25 text-white hover:bg-white/10'
-                            : 'border-[#E4D9C5] bg-[#FBF7EE] text-[#0B261A] hover:border-[#D49B35]'
-                        }`}
+                        className="w-full sm:w-auto py-3.5 px-5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#E4DCCB] bg-[#FAF8F2] text-[#1A3B2A] hover:border-[#82CAA0]"
                       >
                         <span>Next: {nextPlan.name}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -1100,22 +1092,22 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     }}
                     className={`lg:col-span-4 rounded-3xl p-6 border cursor-pointer transition-all flex flex-col justify-between gap-5 group ${
                       nextPlan.id === '3plus1'
-                        ? 'bg-[#0B261A]/95 text-white border-[#D49B35]/70 hover:border-[#D49B35]'
-                        : 'bg-[#F2E9D5]/65 hover:bg-white text-[#252820] border-[#E4D9C5] hover:border-[#0B261A]'
+                        ? 'bg-gradient-to-br from-[#FFF9E6] to-[#EDF7F0] text-[#1A3B2A] border-[#D49B35]/65 hover:border-[#D49B35]'
+                        : 'bg-[#F5F2E8] hover:bg-white text-[#1A2B21] border-[#E4DCCB] hover:border-[#82CAA0]'
                     }`}
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`text-[10px] font-black uppercase tracking-widest ${
-                            nextPlan.id === '3plus1' ? 'text-[#F5C451]' : 'text-[#7A1F28]'
+                            nextPlan.id === '3plus1' ? 'text-[#8C5B12]' : 'text-[#8C3B2B]'
                           }`}
                         >
                           Up Next • 0{nextIdx + 1}
                         </span>
                         <span
                           className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 ${
-                            nextPlan.id === '3plus1' ? 'bg-[#D49B35] text-[#0B261A]' : 'bg-white text-[#0B261A] border border-[#E4D9C5]'
+                            nextPlan.id === '3plus1' ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-white text-[#144D2E] border border-[#C6E1CF]'
                           }`}
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1123,38 +1115,30 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       </div>
 
                       <div className="space-y-1.5">
-                        <span
-                          className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                            nextPlan.id === '3plus1' ? 'bg-white/15 text-white' : 'bg-white text-[#0B261A]'
-                          }`}
-                        >
+                        <span className="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white text-[#144D2E] border border-[#D8E8DD]">
                           {formatDuration(nextPlan.defaultDays)}
                         </span>
-                        <h4
-                          className={`font-heading text-xl pt-1 ${
-                            nextPlan.id === '3plus1' ? 'text-white' : 'text-[#0B261A]'
-                          }`}
-                        >
+                        <h4 className="font-heading text-xl pt-1 text-[#144D2E]">
                           {nextPlan.name}
                         </h4>
                         <div className="flex items-baseline gap-1">
-                          <span className="text-2xl font-black font-heading tabular-nums">
+                          <span className="text-2xl font-black font-heading tabular-nums text-[#144D2E]">
                             ₹{nextPlan.id === 'monthly' ? '1,399' : nextPlan.id === '3plus1' ? '4,197' : nextPlan.price.toLocaleString('en-IN')}
                           </span>
-                          <span className={`text-xs ${nextPlan.id === '3plus1' ? 'text-[#F2E9D5]/80' : 'text-[#777B70]'}`}>
+                          <span className="text-xs text-[#5A6D61]">
                             {nextPlan.id === 'monthly' ? '/ mo onwards' : nextPlan.id === '3plus1' ? '/ 4 mos onwards' : nextPlan.period}
                           </span>
                         </div>
                       </div>
 
-                      <p className={`text-xs leading-relaxed ${nextPlan.id === '3plus1' ? 'text-[#F2E9D5]/85' : 'text-[#575B51]'}`}>
+                      <p className="text-xs leading-relaxed text-[#4D6155]">
                         {nextPlan.description}
                       </p>
                     </div>
 
-                    <div className="space-y-3 pt-2 border-t border-current/10">
+                    <div className="space-y-3 pt-2 border-t border-[#DFD7C5]">
                       <div className="flex items-center justify-between text-xs font-extrabold">
-                        <span className={nextPlan.id === '3plus1' ? 'text-[#F5C451]' : 'text-[#0B261A]'}>
+                        <span className={nextPlan.id === '3plus1' ? 'text-[#8C5B12]' : 'text-[#144D2E]'}>
                           Slide to view plan
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
@@ -1166,12 +1150,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                             key={p.id}
                             className={`h-1.5 rounded-full transition-all ${
                               dotIdx === activePlanIdx
-                                ? nextPlan.id === '3plus1'
-                                  ? 'w-6 bg-[#F5C451]'
-                                  : 'w-6 bg-[#0B261A]'
-                                : nextPlan.id === '3plus1'
-                                  ? 'w-1.5 bg-white/30'
-                                  : 'w-1.5 bg-[#0B261A]/20'
+                                ? 'w-6 bg-[#48A670]'
+                                : 'w-1.5 bg-[#48A670]/25'
                             }`}
                           />
                         ))}
@@ -1214,7 +1194,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               {/* Column 1: Why Affordable */}
               <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[#0B261A] text-[#F5C451] font-mono text-xs font-black flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] font-mono text-xs font-black flex items-center justify-center shrink-0">
                     ₹
                   </span>
                   <div>
@@ -1260,17 +1240,17 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </div>
               </div>
 
-              {/* Column 2: How Healthy */}
-              <div className="bg-[#0B261A] text-white border border-[#D49B35]/50 rounded-2xl p-5 sm:p-6 space-y-4">
+              {/* Column 2: How Healthy (100% Light Sage Card) */}
+              <div className="bg-[#EEF7F1] text-[#1A3B2A] border border-[#BCE0CA] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[#D49B35] text-[#0B261A] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-4 h-4" />
                   </span>
                   <div>
-                    <h3 className="font-heading text-lg font-extrabold text-white">
+                    <h3 className="font-heading text-lg font-extrabold text-[#144D2E]">
                       How Every Meal Stays Healthy &amp; Homely
                     </h3>
-                    <p className="text-[11px] font-semibold text-[#F5C451]">
+                    <p className="text-[11px] font-semibold text-[#8C5B12]">
                       FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber} • Fresh daily preparation
                     </p>
                   </div>
@@ -1297,12 +1277,12 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   ].map((item) => (
                     <div
                       key={item.title}
-                      className="bg-white/10 border border-white/15 rounded-xl p-3.5 flex items-start gap-2.5"
+                      className="bg-white border border-[#D4E6DA] rounded-xl p-3.5 flex items-start gap-2.5"
                     >
-                      <Heart className="w-4 h-4 text-[#F5C451] shrink-0 mt-0.5" />
+                      <Heart className="w-4 h-4 text-[#227347] shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
-                        <div className="text-xs font-extrabold text-white">{item.title}</div>
-                        <p className="text-[11px] text-[#DCEEE1]/90 leading-relaxed">{item.desc}</p>
+                        <div className="text-xs font-extrabold text-[#144D2E]">{item.title}</div>
+                        <p className="text-[11px] text-[#456352] leading-relaxed">{item.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -1369,10 +1349,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       <Link
                         key={area}
                         href="/delivery-areas"
-                        className="px-3.5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#0B261A] hover:text-white border border-[#E4D9C5] text-xs font-bold text-[#0B261A] transition-colors inline-flex items-center justify-between gap-2 group"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#FAF8F2] hover:bg-[#DCF2E3] hover:text-[#144D2E] border border-[#E4DCCB] hover:border-[#82CAA0] text-xs font-bold text-[#1A3B2A] transition-colors inline-flex items-center justify-between gap-2 group"
                       >
                         <span className="inline-flex items-center gap-1.5 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-[#7A1F28] group-hover:text-[#F5C451] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#8C3B2B] group-hover:text-[#144D2E] shrink-0" />
                           <span className="truncate">{area}</span>
                         </span>
                         <ArrowRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0" />
@@ -1413,7 +1393,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/about-us"
-                className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center gap-1.5"
               >
                 <span>Read About Us</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1497,10 +1477,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </p>
               <Link
                 href="/plans"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Order via Stuvvy Plans</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#D49B35]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#227347]" />
               </Link>
             </div>
           </div>
@@ -1520,14 +1500,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/menu"
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs sm:text-sm font-extrabold inline-flex items-center cursor-pointer shadow-xs"
               >
                 Explore Daily Menu
               </Link>
               <button
                 type="button"
                 onClick={onOpenCustomerLogin}
-                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#D49B35] hover:bg-[#BA8628] text-[#0B261A] text-xs sm:text-sm font-extrabold cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-3 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs sm:text-sm font-extrabold cursor-pointer shadow-xs"
               >
                 Get Started
               </button>

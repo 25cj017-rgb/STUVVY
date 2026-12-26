@@ -133,7 +133,7 @@ export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
         {/* TOP ROW: NAME ON LEFT TOP, X MARK ON RIGHT TOP */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-zinc-950 text-white font-black text-[11px] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-[11px] flex items-center justify-center shrink-0">
               {currentReview.name.slice(0, 1)}
             </div>
             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
@@ -213,7 +213,7 @@ export const InlineLandingReviewCard: React.FC = () => {
     <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 shadow-2xs space-y-2.5 text-left">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-[#134E26] text-white font-black text-[11px] flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-[11px] flex items-center justify-center shrink-0">
             {currentReview.name.slice(0, 1)}
           </div>
           <div className="min-w-0">

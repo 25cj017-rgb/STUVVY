@@ -78,15 +78,15 @@ export const DailyThirukkuralBanner: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label="Close welcome greeting"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-[#0B261A] text-[#0B261A] hover:text-white border border-[#D49B35]/60 shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-[#DCF2E3] text-[#144D2E] border border-[#D49B35]/60 shadow-md flex items-center justify-center transition-colors cursor-pointer z-10"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
 
           {/* Warm Tamil Greeting Overlay Left */}
           <div className="absolute inset-y-0 left-0 p-4 sm:p-5 flex flex-col justify-center max-w-[66%] space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0B261A] text-[#F5C451] text-[10px] font-black tracking-wide self-start">
-              <BookOpen className="w-3 h-3 text-[#D49B35]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black tracking-wide self-start">
+              <BookOpen className="w-3 h-3 text-[#8C5B12]" />
               <span>இன்றைய திருக்குறள் • #{entry.number}</span>
             </span>
             <div className="text-[11px] font-extrabold text-[#7A1F28]">
@@ -138,7 +138,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
           >
             <span>வணக்கம் • Continue to Stuvvy</span>
             <ArrowRight className="w-4 h-4 text-[#D49B35]" />

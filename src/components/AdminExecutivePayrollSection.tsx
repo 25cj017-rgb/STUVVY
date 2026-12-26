@@ -88,7 +88,7 @@ const CLAIM_STATUS_BADGE: Record<PetrolClaimStatus, { label: string; cls: string
   },
   paid: {
     label: 'Paid',
-    cls: 'bg-[#134E26] text-white border-[#134E26]',
+    cls: 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]',
   },
   rejected: {
     label: 'Rejected',
@@ -442,7 +442,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   onClick={() => onChangeMonthKey(m.key)}
                   className={`px-3 py-2 rounded-xl text-xs font-black border cursor-pointer ${
                     selectedMonthKey === m.key
-                      ? 'bg-[#134E26] text-white border-[#134E26]'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                       : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200'
                   }`}
                 >
@@ -515,7 +515,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search executive by name, mobile, UPI ID, or vehicle number..."
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white"
+              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0] focus:bg-white"
             />
           </div>
 
@@ -688,7 +688,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
                             isProcessed
                               ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
-                              : 'bg-[#134E26] hover:bg-[#0E3A1C] text-white border-[#134E26]'
+                              : 'bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -942,7 +942,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   <button
                     type="submit"
                     disabled={savingSalary}
-                    className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer disabled:opacity-50"
                   >
                     {savingSalary ? 'Saving...' : 'Save Salary Status'}
                   </button>
@@ -980,7 +980,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               setOldPayMode(profiles[0]?.bankUpiDetails?.preferredPayoutMode || 'gpay');
               setShowAddOldClaim(true);
             }}
-            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 self-start md:self-center shadow-xs"
+            className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 self-start md:self-center shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Record Old Processed Claim</span>
@@ -1081,7 +1081,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search claims by executive, Claim ID, or UPI..."
-              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white"
+              className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0] focus:bg-white"
             />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -1092,7 +1092,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 onClick={() => setClaimFilter(f)}
                 className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase cursor-pointer border ${
                   claimFilter === f
-                    ? 'bg-[#134E26] text-white border-[#134E26]'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                     : 'bg-zinc-50 text-zinc-600 border-zinc-200'
                 }`}
               >
@@ -1204,7 +1204,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       <button
                         type="button"
                         onClick={() => openClaimReviewModal(c)}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer"
                       >
                         <FileCheck2 className="w-3.5 h-3.5" />
                         <span>Verify &amp; Process Claim</span>
@@ -1398,7 +1398,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 <button
                   type="submit"
                   disabled={savingClaim}
-                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer disabled:opacity-50"
                 >
                   {savingClaim ? 'Saving...' : 'Update Claim Status'}
                 </button>
@@ -1460,7 +1460,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 <button
                   type="submit"
                   disabled={savingNextStatus}
-                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer disabled:opacity-50"
                 >
                   {savingNextStatus ? 'Saving...' : 'Share With Executive'}
                 </button>
@@ -1661,7 +1661,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 <button
                   type="submit"
                   disabled={savingOldClaim}
-                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer disabled:opacity-50"
                 >
                   {savingOldClaim ? 'Saving...' : 'Save Processed Claim'}
                 </button>

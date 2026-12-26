@@ -18,7 +18,7 @@ export default function OfflinePage() {
         <div className="flex flex-col gap-3 pt-2">
           <Link
             href="/"
-            className="min-h-[48px] px-5 py-3 rounded-xl bg-[#0B261A] text-white font-bold text-sm inline-flex items-center justify-center gap-2"
+            className="min-h-[48px] px-5 py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-bold text-sm inline-flex items-center justify-center gap-2"
           >
             <Home className="w-4 h-4" />
             <span>Retry Home</span>

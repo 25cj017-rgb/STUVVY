@@ -234,7 +234,7 @@ export const AdminWebsiteSettings: React.FC<AdminWebsiteSettingsProps> = ({ onSh
             type="button"
             onClick={handleSaveTeam}
             disabled={savingTeam || loadingTeam}
-            className="px-4 py-2.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] disabled:bg-zinc-400 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] disabled:bg-zinc-400 text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs shrink-0"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{savingTeam ? 'Saving...' : 'Save Team Changes'}</span>

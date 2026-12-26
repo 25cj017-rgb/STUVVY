@@ -198,7 +198,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search pending registrations by name, mobile, plan..."
-              className="w-full pl-9 pr-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26]"
+              className="w-full pl-9 pr-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0]"
             />
           </div>
           <div className="flex items-center gap-1.5">
@@ -209,7 +209,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                 onClick={() => setStatusFilter(f)}
                 className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase border cursor-pointer ${
                   statusFilter === f
-                    ? 'bg-[#134E26] text-white border-[#134E26]'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                     : 'bg-zinc-50 text-zinc-600 border-zinc-200'
                 }`}
               >
@@ -295,7 +295,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                             setStartDateInput(item.startDate || selectedDate);
                             setActivateOnVerify(true);
                           }}
-                          className="px-3.5 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                           <FileCheck2 className="w-3.5 h-3.5" />
                           <span>Verify Payment</span>
@@ -469,7 +469,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     activateNow: activateOnVerify,
                   });
                 }}
-                className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
               >
                 Confirm Verification
               </button>

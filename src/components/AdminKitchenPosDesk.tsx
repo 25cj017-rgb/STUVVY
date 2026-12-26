@@ -47,7 +47,7 @@ const STATUS_BADGE: Record<PosOrderStatus, { label: string; className: string }>
   accepted: { label: 'ACCEPTED', className: 'bg-amber-100 text-amber-800 border border-amber-300' },
   preparing: { label: 'PREPARING', className: 'bg-blue-100 text-blue-800 border border-blue-300' },
   ready: { label: 'READY FOR RIDER', className: 'bg-emerald-100 text-emerald-800 border border-emerald-300' },
-  dispatched: { label: 'DISPATCHED', className: 'bg-[#0B261A] text-white' },
+  dispatched: { label: 'DISPATCHED', className: 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' },
   rejected: { label: 'REJECTED', className: 'bg-zinc-200 text-zinc-700' },
   cancelled: { label: 'CANCELLED', className: 'bg-zinc-200 text-zinc-700' },
 };
@@ -502,7 +502,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
               onClick={() => setShowIntegrationSettings((s) => !s)}
               className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
                 showIntegrationSettings
-                  ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                   : 'bg-[#FBF7EE] text-[#0B261A] border-[#D4CEBF] hover:bg-[#F2E9D5]'
               }`}
             >
@@ -513,7 +513,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             <button
               type="button"
               onClick={() => setShowManualModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5 text-[#D49B35]" />
               <span>New POS Order</span>
@@ -592,7 +592,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(`${POS_PLATFORM_META[plat].label} Webhook URL`, url)}
-                        className="p-1.5 rounded-lg bg-[#0B261A] text-white cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer shrink-0"
                         title="Copy URL"
                       >
                         {copiedKey === `${POS_PLATFORM_META[plat].label} Webhook URL` ? (
@@ -660,9 +660,9 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
             <div className="text-[10px] font-black uppercase text-[#525B55]">Dispatched Today</div>
             <div className="text-xl font-black text-[#0B261A] mt-0.5">{summary?.dispatchedCount ?? 0}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#0B261A] text-white col-span-2 sm:col-span-1">
-            <div className="text-[10px] font-black uppercase text-[#D49B35]">POS Sales Today</div>
-            <div className="text-xl font-black mt-0.5">
+          <div className="p-3.5 rounded-xl bg-[#FEF7E4] border border-[#E6C26B] text-[#6E470A] col-span-2 sm:col-span-1">
+            <div className="text-[10px] font-black uppercase text-[#8C5B12]">POS Sales Today</div>
+            <div className="text-xl font-black mt-0.5 text-[#144D2E]">
               ₹{(summary?.grossRevenue ?? 0).toLocaleString('en-IN')}
             </div>
           </div>
@@ -678,7 +678,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 onClick={() => setPlatformFilter(plat)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                   platformFilter === plat
-                    ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                     : 'bg-[#FBF7EE] text-[#525B55] border-[#EAE6DF] hover:text-[#0B261A]'
                 }`}
               >
@@ -693,7 +693,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 type="button"
                 onClick={() => setQueueFilter('active')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'active' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
+                  queueFilter === 'active' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-[#525B55]'
                 }`}
               >
                 Active Queue ({activeCount})
@@ -702,7 +702,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 type="button"
                 onClick={() => setQueueFilter('completed')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'completed' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
+                  queueFilter === 'completed' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-[#525B55]'
                 }`}
               >
                 Dispatched ({completedCount})
@@ -711,7 +711,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 type="button"
                 onClick={() => setQueueFilter('cancelled')}
                 className={`px-3 py-1 rounded-lg cursor-pointer ${
-                  queueFilter === 'cancelled' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
+                  queueFilter === 'cancelled' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-[#525B55]'
                 }`}
               >
                 Rejected ({cancelledCount})
@@ -924,7 +924,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleStatusChange(ord.id, 'dispatched')}
-                        className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] disabled:opacity-50 text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Truck className="w-3.5 h-3.5 text-[#D49B35]" />
                         <span>Handed to Rider / Dispatched</span>
@@ -1128,7 +1128,7 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
                 <button
                   type="submit"
                   disabled={creatingManual}
-                  className="px-5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white font-black cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] disabled:opacity-50 text-[#144D2E] font-black cursor-pointer"
                 >
                   {creatingManual ? 'Creating KOT...' : 'Create & Send to Kitchen'}
                 </button>

@@ -494,7 +494,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                       onClick={() => setBankMode(m)}
                       className={`py-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                         bankMode === m
-                          ? 'bg-[#134E26] text-white border-[#134E26]'
+                          ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-zinc-50 text-zinc-700 border-zinc-200'
                       }`}
                     >
@@ -555,7 +555,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 <button
                   type="submit"
                   disabled={savingBank}
-                  className="w-full py-2.5 rounded-xl bg-[#134E26] text-white font-black cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black cursor-pointer disabled:opacity-50"
                 >
                   {savingBank ? 'Saving...' : 'Save Account Details'}
                 </button>
@@ -718,7 +718,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 value={totalBillAmount}
                 onChange={(e) => setTotalBillAmount(e.target.value)}
                 placeholder="e.g. 950"
-                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#134E26]"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#82CAA0]"
               />
             </div>
 
@@ -733,7 +733,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 value={claimAmount}
                 onChange={(e) => setClaimAmount(e.target.value)}
                 placeholder="e.g. 750"
-                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#134E26]"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-black text-zinc-950 outline-none focus:border-[#82CAA0]"
               />
             </div>
 
@@ -746,7 +746,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 required
                 value={claimDate}
                 onChange={(e) => setClaimDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
               />
             </div>
           </div>
@@ -807,7 +807,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                     onClick={() => setClaimPayoutMode(m)}
                     className={`px-2.5 py-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                       claimPayoutMode === m
-                        ? 'bg-[#134E26] text-white border-[#134E26]'
+                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                         : 'bg-white text-zinc-700 border-zinc-200'
                     }`}
                   >
@@ -832,7 +832,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   value={claimUpiId}
                   onChange={(e) => setClaimUpiId(e.target.value)}
                   placeholder="e.g. yourname@okicici or 9876543210"
-                  className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                  className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl font-mono font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
                 />
               </div>
             ) : (
@@ -905,7 +905,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           <button
             type="submit"
             disabled={submittingClaim}
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             <span>{submittingClaim ? 'Submitting...' : 'Submit for Admin Verification'}</span>
@@ -951,7 +951,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                             isRejected
                               ? 'bg-red-50 text-red-800 border-red-200'
                               : c.status === 'paid'
-                              ? 'bg-[#134E26] text-white border-[#134E26]'
+                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                               : 'bg-amber-50 text-amber-900 border-amber-200'
                           }`}
                         >
@@ -1002,7 +1002,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           <div key={st.key} className="space-y-1">
                             <div
                               className={`h-1.5 rounded-full ${
-                                done ? 'bg-[#134E26]' : 'bg-zinc-200'
+                                done ? 'bg-[#48A670]' : 'bg-zinc-200'
                               }`}
                             />
                             <span

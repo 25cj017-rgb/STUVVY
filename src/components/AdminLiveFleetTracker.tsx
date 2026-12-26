@@ -170,7 +170,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
             type="button"
             onClick={() => fetchFleet(false)}
             disabled={refreshing}
-            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -204,7 +204,7 @@ export const AdminLiveFleetTracker: React.FC<{ onShowToast?: (msg: string) => vo
                     exec.location ? 'cursor-pointer' : ''
                   } ${
                     isFocused
-                      ? 'border-[#0B261A] ring-2 ring-[#0B261A]/15 shadow-md'
+                      ? 'border-[#82CAA0] ring-2 ring-[#0B261A]/15 shadow-md'
                       : 'border-[#EAE6DF] hover:border-[#D49B35]'
                   }`}
                 >

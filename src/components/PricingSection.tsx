@@ -253,7 +253,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   alt="Stuvvy"
                   className="h-8 sm:h-9 w-auto object-contain"
                 />
-                <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-widest bg-[#134E26] text-white px-3 py-1 rounded-full shadow-xs">
+                <span className="text-[10px] sm:text-xs font-mono font-black uppercase tracking-widest bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-3 py-1 rounded-full shadow-2xs">
                   ★ NEW LAUNCH
                 </span>
                 <span className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider bg-zinc-100 text-zinc-700 px-3 py-1 rounded-full border border-zinc-200">
@@ -328,7 +328,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       ₹{pricing3Plus1.finalPayable.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold uppercase bg-[#134E26] text-white px-2 py-0.5 rounded shadow-2xs">
+                  <span className="text-[10px] font-mono font-bold uppercase bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-2 py-0.5 rounded shadow-2xs">
                     4 MONTHS TOTAL
                   </span>
                 </div>
@@ -353,24 +353,24 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
       </div>
 
-      {/* WEEKLY SUBSCRIPTION POPUP / SUGGESTION BANNER (Only shown when not restricted to single assigned plan) */}
+      {/* WEEKLY SUBSCRIPTION POPUP / SUGGESTION BANNER (LIGHT PASTEL CARD) */}
       {!assignedPlan && showWeeklySuggestion && (
-        <div className="mb-8 bg-[#134E26] text-white p-5 sm:p-6 rounded-2xl shadow-xl border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top duration-300">
+        <div className="mb-8 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] p-5 sm:p-6 rounded-2xl shadow-sm border border-[#BCE0CA] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top duration-300">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 text-amber-300 shadow-xs border border-white/10">
-              <Lightbulb className="w-5 h-5 text-amber-300" />
+            <div className="w-10 h-10 rounded-2xl bg-[#FEF0C7] flex items-center justify-center shrink-0 text-[#9E6810] shadow-xs border border-[#E6C26B]">
+              <Lightbulb className="w-5 h-5 text-[#9E6810]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="bg-amber-500/20 text-amber-300 font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-md border border-amber-500/30">
+                <span className="bg-[#FEF0C7] text-[#6E470A] font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-md border border-[#E6C26B]">
                   💡 Smart Recommendation
                 </span>
-                <span className="text-xs text-zinc-400 font-medium">Weekly Subscription Suggestion</span>
+                <span className="text-xs text-[#4D6155] font-medium">Weekly Subscription Suggestion</span>
               </div>
-              <p className="text-xs sm:text-sm font-bold text-zinc-100 mt-1.5 leading-snug">
-                Switch to <strong className="text-white underline underline-offset-2">Weekly Subscription (7 Days @ ₹689)</strong> to save 34% per day compared to daily orders!
+              <p className="text-xs sm:text-sm font-bold text-[#1A3B2A] mt-1.5 leading-snug">
+                Switch to <strong className="text-[#144D2E] underline underline-offset-2">Weekly Subscription (7 Days @ ₹689)</strong> to save 34% per day compared to daily orders!
               </p>
-              <p className="text-[11px] text-zinc-400 font-medium mt-0.5">
+              <p className="text-[11px] text-[#4D6155] font-medium mt-0.5">
                 Enjoy hassle-free Mon-Sun menu selection + priority delivery slots.
               </p>
             </div>
@@ -379,7 +379,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             <button
               onClick={handleApplyWeeklyPlan}
-              className="bg-white hover:bg-zinc-100 text-zinc-950 font-black text-xs px-5 py-3 rounded-2xl shadow-md transition-all flex items-center gap-2 hover:scale-[1.02] cursor-pointer"
+              className="bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black text-xs px-5 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Activate Weekly Plan (₹689)</span>
               <ArrowRight className="w-4 h-4" />
@@ -388,7 +388,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
       )}
 
-      {/* Pricing Cards Grid (Renders ONLY assigned plan if user has one, or all standard plans if not) */}
+      {/* Pricing Cards Grid (100% Light Colors) */}
       <div className={`grid grid-cols-1 ${plansToDisplay.length === 1 ? 'max-w-lg mx-auto' : isCompactView ? 'gap-4' : plansToDisplay.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4 gap-5' : 'md:grid-cols-3 gap-6'} items-stretch`}>
         {plansToDisplay.map((plan) => {
           const isSelected = selectedPlan?.id === plan.id;
@@ -402,28 +402,28 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               key={plan.id}
               className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${
                 isSpotlight
-                  ? 'bg-[#134E26] text-white border-2 border-[#134E26] shadow-lg'
+                  ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-2 border-[#82CAA0] shadow-md'
                   : plan.isPopular
-                    ? 'bg-white border-2 border-[#134E26] shadow-md'
+                    ? 'bg-white border-2 border-[#96D4AE] shadow-sm'
                     : 'bg-white border border-[#EAE6DF] shadow-xs hover:border-[#C9E7D2]'
               }`}
             >
               {/* Savings / Popular / Assigned Badge */}
               {isAssigned ? (
                 isPlanExpired ? (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#134E26] text-white text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-md whitespace-nowrap border border-[#0E3A1C] flex items-center gap-1.5">
-                    <AlertCircle className="w-3 h-3 text-red-400" />
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-xs whitespace-nowrap border border-red-200 flex items-center gap-1.5">
+                    <AlertCircle className="w-3 h-3 text-red-600" />
                     <span>Plan Expired • Ended {schedule?.endDateStr || 'Recently'}</span>
                   </div>
                 ) : (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-md whitespace-nowrap border border-emerald-500 flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3 text-emerald-200" />
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase tracking-widest px-4 py-1 rounded-full shadow-xs whitespace-nowrap border border-[#82CAA0] flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-[#227347]" />
                     <span>Your Active Plan • Paid ₹{userPaidAmount || calculatedPrice}</span>
                   </div>
                 )
               ) : plan.savingsBadge ? (
-                <div className={`absolute -top-3.5 left-1/2 -translate-x-1/2 text-white text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-md whitespace-nowrap ${
-                  isSpotlight ? 'bg-[#EA7317] border border-[#D56510]' : 'bg-[#134E26] border border-[#0E3A1C]'
+                <div className={`absolute -top-3.5 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-xs whitespace-nowrap ${
+                  isSpotlight ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
                 }`}>
                   {plan.savingsBadge}
                 </div>
@@ -432,17 +432,17 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               <div>
                 {/* Plan Header */}
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className={`text-lg font-extrabold font-heading ${isSpotlight ? 'text-white' : 'text-[#181A18]'}`}>
+                  <h3 className="text-lg font-extrabold font-heading text-[#144D2E]">
                     {plan.name}
                   </h3>
                   {plan.id === 'weekly' && (
-                    <span className="text-[10px] font-bold text-[#134E26] bg-[#EAF7EE] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
+                    <span className="text-[10px] font-bold text-[#144D2E] bg-[#EAF7EE] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
                       Recommended
                     </span>
                   )}
                 </div>
 
-                <p className={`text-xs font-medium mt-1 leading-relaxed ${isSpotlight ? 'text-[#D5F2DD]' : 'text-[#6B726C]'}`}>
+                <p className="text-xs font-medium mt-1 leading-relaxed text-[#4D6155]">
                   {plan.description}
                 </p>
 
@@ -456,38 +456,28 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
                 ) : (
                   <div className={`mt-5 p-3.5 rounded-2xl space-y-2 border ${
-                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36]' : 'bg-[#FBF7EE] border-[#EAE6DF]'
+                    isSpotlight ? 'bg-white/90 border-[#CBE2D3]' : 'bg-[#FBF7EE] border-[#EAE6DF]'
                   }`}>
-                    <div className={`flex items-center justify-between text-xs font-extrabold ${isSpotlight ? 'text-white' : 'text-zinc-900'}`}>
-                      <span className={`text-[11px] font-bold ${isSpotlight ? 'text-[#D5F2DD]' : 'text-zinc-600'}`}>Subscription Days:</span>
-                      <div className={`flex items-center gap-2 px-2.5 py-1 rounded-xl border shadow-2xs ${
-                        isSpotlight ? 'bg-[#134E26] border-[#25733D]' : 'bg-white border-[#EAE6DF]'
-                      }`}>
+                    <div className="flex items-center justify-between text-xs font-extrabold text-[#1A3B2A]">
+                      <span className="text-[11px] font-bold text-[#4D6155]">Subscription Days:</span>
+                      <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl border bg-white border-[#D4E6DA] shadow-2xs">
                         <button
                           type="button"
                           onClick={() => handleDecrementDays(plan.id)}
-                          className={`w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer ${
-                            isSpotlight
-                              ? 'bg-[#1C6333] hover:bg-[#EA7317] text-white'
-                              : 'bg-[#FBF7EE] hover:bg-[#134E26] hover:text-white text-[#181A18]'
-                          }`}
+                          className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
                           title="Decrease Day"
                         >
                           <Minus className="w-3.5 h-3.5 stroke-[3]" />
                         </button>
 
-                        <span className={`text-xs font-black min-w-[50px] text-center ${isSpotlight ? 'text-white' : 'text-zinc-900'}`}>
+                        <span className="text-xs font-black min-w-[50px] text-center text-[#144D2E]">
                           {currentDays} {currentDays === 1 ? 'Day' : 'Days'}
                         </span>
 
                         <button
                           type="button"
                           onClick={() => handleIncrementDays(plan.id)}
-                          className={`w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer ${
-                            isSpotlight
-                              ? 'bg-[#1C6333] hover:bg-[#EA7317] text-white'
-                              : 'bg-[#FBF7EE] hover:bg-[#134E26] hover:text-white text-[#181A18]'
-                          }`}
+                          className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
                           title="Increase Day"
                         >
                           <Plus className="w-3.5 h-3.5 stroke-[3]" />
@@ -495,7 +485,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       </div>
                     </div>
 
-                    <p className={`text-[10px] font-medium text-right ${isSpotlight ? 'text-[#A7D8B5]' : 'text-zinc-400'}`}>
+                    <p className="text-[10px] font-medium text-right text-[#5A6D61]">
                       Rate: ₹{plan.ratePerDay.toFixed(2)}/day
                     </p>
                   </div>
@@ -504,19 +494,19 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 {/* DYNAMIC PRICE DISPLAY */}
                 <div className="my-5">
                   <div className="flex items-baseline gap-1.5">
-                    <span className={`text-3xl sm:text-4xl font-black font-heading tracking-tight ${isSpotlight ? 'text-white' : 'text-[#181A18]'}`}>
+                    <span className="text-3xl sm:text-4xl font-black font-heading tracking-tight text-[#144D2E]">
                       ₹{calculatedPrice.toLocaleString('en-IN')}
                     </span>
-                    <span className={`text-xs font-bold ${isSpotlight ? 'text-[#D5F2DD]' : 'text-zinc-500'}`}>
+                    <span className="text-xs font-bold text-[#4D6155]">
                       {isAssigned && userPaidAmount ? 'Paid in full' : `for ${currentDays} ${currentDays === 1 ? 'day' : 'days'}`}
                     </span>
                   </div>
-                  <p className={`text-[11px] font-medium mt-1 ${isSpotlight ? 'text-[#A7D8B5]' : 'text-zinc-400'}`}>
+                  <p className="text-[11px] font-medium mt-1 text-[#5A6D61]">
                     {isAssigned && userPaidAmount ? `Registered & Paid for ${plan.name}` : plan.billingText}
                   </p>
                 </div>
 
-                {/* CALLOUT BANNER (EXPIRED NOTICE OR ACTIVE PLAN OR PROMO) */}
+                {/* CALLOUT BANNER */}
                 {isAssigned && isPlanExpired ? (
                   <div className="mb-5 p-2.5 bg-zinc-100 border border-zinc-200 rounded-xl text-[11px] text-zinc-800 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-zinc-700 shrink-0" />
@@ -533,36 +523,34 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
                 ) : plan.id !== 'weekly' ? (
                   <div className={`mb-5 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2 border ${
-                    isSpotlight ? 'bg-[#0E3A1C] border-[#1F6B36] text-[#D5F2DD]' : 'bg-[#FBF7EE] border-[#EAE6DF] text-zinc-700'
+                    isSpotlight ? 'bg-white border-[#CBE2D3] text-[#1A3B2A]' : 'bg-[#FBF7EE] border-[#EAE6DF] text-zinc-700'
                   }`}>
                     <span className="font-medium text-[10px]">
                       💡 Tip: Weekly plan (7 days) saves 34%!
                     </span>
                     <button
                       onClick={handleApplyWeeklyPlan}
-                      className={`text-[10px] font-black hover:underline shrink-0 cursor-pointer ${isSpotlight ? 'text-[#EA7317]' : 'text-[#134E26]'}`}
+                      className="text-[10px] font-black hover:underline shrink-0 cursor-pointer text-[#1F7A47]"
                     >
                       Switch Weekly
                     </button>
                   </div>
                 ) : (
-                  <div className="mb-5 p-2.5 bg-[#EAF7EE] border border-[#C9E7D2] rounded-xl text-[11px] text-[#134E26] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+                  <div className="mb-5 p-2.5 bg-[#EAF7EE] border border-[#C9E7D2] rounded-xl text-[11px] text-[#144D2E] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#227347] shrink-0" />
                     <span className="font-bold text-[10px]">
                       Best Choice! Saves ₹350+ every 7 days.
                     </span>
                   </div>
                 )}
 
-                <hr className={`my-4 ${isSpotlight ? 'border-[#1F6B36]' : 'border-[#EAE6DF]'}`} />
+                <hr className={`my-4 ${isSpotlight ? 'border-[#CBE2D3]' : 'border-[#EAE6DF]'}`} />
 
                 {/* Feature Bullet List */}
                 <ul className="space-y-2.5 mb-6">
                   {plan.features.map((feature, i) => (
-                    <li key={i} className={`flex items-start gap-2 text-xs font-medium ${isSpotlight ? 'text-[#EBF7EE]' : 'text-zinc-700'}`}>
-                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
-                        isSpotlight ? 'bg-[#1D6D36] text-white border-[#2E854A]' : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
-                      }`}>
+                    <li key={i} className="flex items-start gap-2 text-xs font-medium text-[#314E3D]">
+                      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 border bg-[#EAF7EE] text-[#144D2E] border-[#C9E7D2]">
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                       <span>{feature}</span>
@@ -576,13 +564,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onViewMenu && onViewMenu(plan.id as 'daily' | 'weekly' | 'monthly')}
-                  className={`w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all border flex items-center justify-center gap-2 cursor-pointer ${
-                    isSpotlight
-                      ? 'bg-[#0E3A1C] hover:bg-[#196331] text-white border-[#25733D]'
-                      : 'bg-[#FBF7EE] hover:bg-[#F2E9D5] text-[#181A18] border-[#EAE6DF]'
-                  }`}
+                  className="w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all border flex items-center justify-center gap-2 cursor-pointer bg-white hover:bg-[#EFF7F1] text-[#144D2E] border-[#C6E1CF]"
                 >
-                  <Eye className={`w-4 h-4 ${isSpotlight ? 'text-[#D5F2DD]' : 'text-[#134E26]'}`} />
+                  <Eye className="w-4 h-4 text-[#227347]" />
                   <span>View Menu ({plan.name})</span>
                 </button>
 
@@ -590,9 +574,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsUpgradeModalOpen(true)}
-                    className="w-full py-3.5 px-4 rounded-xl font-black text-xs tracking-wide transition-all shadow-md bg-[#134E26] hover:bg-[#0E3A1C] text-white flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-xl font-black text-xs tracking-wide transition-all shadow-xs bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#8C5B12]" />
                     <span>Upgrade Plan →</span>
                   </button>
                 ) : (
@@ -601,8 +585,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     onClick={() => onSelectPlan(plan, currentDays, calculatedPrice)}
                     className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer ${
                       isSpotlight
-                        ? 'bg-[#EA7317] hover:bg-[#D56510] text-white shadow-md'
-                        : 'bg-[#134E26] hover:bg-[#0E3A1C] text-white'
+                        ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
+                        : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
                     }`}
                   >
                     <span>{isAssigned && userPaidAmount ? `Active Plan (₹${userPaidAmount})` : `Select ${plan.name} (₹${calculatedPrice})`}</span>
@@ -630,7 +614,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
             {/* HEADER */}
             <div className="space-y-1.5 text-left pr-8">
-              <span className="text-[10px] font-mono font-black uppercase tracking-widest bg-[#134E26] text-white px-3 py-1 rounded-full">
+              <span className="text-[10px] font-mono font-black uppercase tracking-widest bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-3 py-1 rounded-full">
                 UPGRADE YOUR PLAN
               </span>
               <h3 className="text-2xl sm:text-3xl font-black font-heading tracking-tight text-zinc-950 mt-2">
@@ -646,7 +630,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               {/* OPTION 1: 3+1 MEAL PASS */}
               <div className="border-2 border-zinc-950 rounded-2xl p-5 sm:p-6 bg-zinc-50/50 space-y-3.5 relative overflow-hidden">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#134E26] text-white px-2.5 py-0.5 rounded-md">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-2.5 py-0.5 rounded-md">
                     ★ OPTION 1 • RECOMMENDED
                   </span>
                   <span className="text-xs font-mono font-black text-zinc-900 bg-white border border-zinc-200 px-2 py-0.5 rounded-md">
@@ -681,7 +665,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     setIsUpgradeModalOpen(false);
                     onSelectPlan(PLAN_3_PLUS_1, 120, 7999);
                   }}
-                  className="w-full py-3.5 px-4 rounded-2xl font-black text-xs tracking-wide bg-[#134E26] hover:bg-[#0E3A1C] text-white flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
+                  className="w-full py-3.5 px-4 rounded-2xl font-black text-xs tracking-wide bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>CLAIM 4TH MONTH FREE (₹7,999) →</span>

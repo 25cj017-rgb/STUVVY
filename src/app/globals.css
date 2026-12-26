@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Stuvvy Design System: Royal Chola Emerald & Temple Brass Palette */
-  --brand-forest: #0B261A;
-  --brand-forest-hover: #133B29;
-  --brand-primary: #0F4F2B;
+  /* Stuvvy Design System: Soft Botanical Ivory & Light Mint Palette */
+  --brand-forest: #1C5B38;
+  --brand-forest-hover: #246F46;
+  --brand-primary: #2D7D50;
   --brand-gold: #D49B35;
-  --bg-main: #FBF7EE;
-  --bg-secondary: #F2E9D5;
+  --bg-main: #FAF8F2;
+  --bg-secondary: #F3EDE0;
   --bg-card: #FFFFFF;
-  --bg-sidebar: #0B261A;
-  --bg-sidebar-hover: #133B29;
-  --brand-terracotta: #7A1F28;
+  --bg-sidebar: #FAF7EE;
+  --bg-sidebar-hover: #EAF5EE;
+  --brand-terracotta: #8C3B2B;
 
   /* Semantic Status Tokens */
-  --status-green: #0F4F2B;
+  --status-green: #227347;
   --status-green-bg: #ECFDF5;
   --status-red: #C62828;
   --status-red-bg: #FEF2F2;
@@ -24,9 +24,9 @@
   --status-amber-bg: #FFFBEB;
 
   /* Typography & Neutral Ink Tokens (WCAG AA) */
-  --text-primary: #161B17;
-  --text-secondary: #4A554E;
-  --border-hairline: #E4D9C5;
+  --text-primary: #1A2B21;
+  --text-secondary: #4D6155;
+  --border-hairline: #E4DCCB;
 
   /* Cross-device Safe Area Insets (iOS Notch/Dynamic Island & Android Cutouts/Nav) */
   --sat: env(safe-area-inset-top, 0px);
@@ -167,9 +167,9 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 .glass-card-dark {
-  background: var(--brand-forest);
-  border: 1px solid rgba(212, 155, 53, 0.34);
-  box-shadow: 0 12px 30px rgba(11, 38, 26, 0.22);
+  background: #EFF7F1;
+  border: 1px solid #C5DFCE;
+  box-shadow: 0 8px 24px rgba(45, 125, 80, 0.08);
 }
 
 .ambient-glow {
@@ -189,15 +189,15 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   animation: pulseSlow 1.8s ease-in-out infinite;
 }
 
-/* Traditional Tamil Nadu Cultural Surface Patterns */
+/* Traditional Tamil Nadu Cultural Surface Patterns (Light & Airy) */
 .bg-tn-kolam-pattern {
-  background-color: #FBF7EE;
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='0.95' stroke-opacity='0.16'%3E%3Ccircle cx='36' cy='36' r='16'/%3E%3Cpath d='M36 8C44 20 44 52 36 64C28 52 28 20 36 8Z'/%3E%3Cpath d='M8 36C20 28 52 28 64 36C52 44 20 44 8 36Z'/%3E%3Ccircle cx='36' cy='36' r='2.5' fill='%237A1F28' fill-opacity='0.14'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='60' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='12' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3Ccircle cx='60' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #FAF8F2;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='0.95' stroke-opacity='0.14'%3E%3Ccircle cx='36' cy='36' r='16'/%3E%3Cpath d='M36 8C44 20 44 52 36 64C28 52 28 20 36 8Z'/%3E%3Cpath d='M8 36C20 28 52 28 64 36C52 44 20 44 8 36Z'/%3E%3Ccircle cx='36' cy='36' r='2.5' fill='%238C3B2B' fill-opacity='0.12'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.18'/%3E%3Ccircle cx='60' cy='12' r='1.8' fill='%23D49B35' fill-opacity='0.18'/%3E%3Ccircle cx='12' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.18'/%3E%3Ccircle cx='60' cy='60' r='1.8' fill='%23D49B35' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .bg-tn-athangudi-tile {
-  background-color: #0B261A;
-  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='1' stroke-opacity='0.12'%3E%3Crect x='8' y='8' width='64' height='64' rx='6'/%3E%3Cpath d='M40 8L72 40L40 72L8 40Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23D49B35' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #EEF6F0;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D49B35' stroke-width='1' stroke-opacity='0.15'%3E%3Crect x='8' y='8' width='64' height='64' rx='6'/%3E%3Cpath d='M40 8L72 40L40 72L8 40Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%232D7D50' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .bg-tn-temple-frieze {
@@ -211,14 +211,14 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   height: 4px;
   background: repeating-linear-gradient(
     90deg,
-    #0B261A 0px,
-    #0B261A 14px,
-    #D49B35 14px,
-    #D49B35 22px,
-    #7A1F28 22px,
-    #7A1F28 30px,
-    #D49B35 30px,
-    #D49B35 38px
+    #86C8A0 0px,
+    #86C8A0 14px,
+    #E6BE68 14px,
+    #E6BE68 22px,
+    #D98A7C 22px,
+    #D98A7C 30px,
+    #E6BE68 30px,
+    #E6BE68 38px
   );
 }
 

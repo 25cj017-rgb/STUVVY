@@ -867,7 +867,7 @@ export default function Home() {
                       className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
                       title={user?.fullName || 'Account'}
                     >
-                      <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] flex items-center justify-center font-black shrink-0">
                         {(user?.fullName || 'S').slice(0, 1).toUpperCase()}
                       </span>
                       <span className="hidden sm:inline max-w-[110px] truncate">{(user?.fullName || 'Account').split(/\s+/)[0]}</span>
@@ -896,7 +896,7 @@ export default function Home() {
                     else setCheckoutMode('subscription');
                     setActiveTab('checkout');
                   }}
-                  className="bg-[#134E26] hover:bg-[#0F3F1E] text-white text-[11px] sm:text-xs font-black px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1 cursor-pointer shadow-2xs shrink-0"
+                  className="bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-[11px] sm:text-xs font-black px-2.5 sm:px-3.5 py-2 rounded-xl flex items-center gap-1 cursor-pointer shadow-2xs shrink-0"
                 >
                   <span>Checkout</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -908,7 +908,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#FADCB9] hover:bg-white/10 text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#8C3B2B] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Log Out</span>
@@ -919,7 +919,7 @@ export default function Home() {
                   onClick={() => {
                     auth.openLogin({ type: 'account' });
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-bold transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Subscriber Sign In</span>
@@ -930,9 +930,9 @@ export default function Home() {
             {activeTab === 'discover' && (
               <div className="space-y-4 page-fade-in pb-16 lg:pb-6">
                 {isGuestUser && (
-                  <div className="bg-[#134E26] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2">
+                  <div className="bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border border-[#BCE0CA] px-4 py-2.5 rounded-2xl text-xs font-bold flex flex-col sm:flex-row items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-[#F5C451]" />
+                      <Eye className="w-4 h-4 text-[#8C5B12]" />
                       <span>Viewing as <strong>Guest Explorer</strong> • Preview available for Today &amp; Next 3 Days</span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -940,13 +940,13 @@ export default function Home() {
                         onClick={() => {
                           auth.openLogin({ type: 'unlock-menu' });
                         }}
-                        className="bg-white text-[#134E26] px-3 py-1 rounded-xl text-[11px] font-black hover:bg-[#EAF7EE] cursor-pointer"
+                        className="bg-white border border-[#96D4AE] text-[#144D2E] px-3 py-1 rounded-xl text-[11px] font-black hover:bg-[#DCF2E3] cursor-pointer"
                       >
                         Subscriber Log In
                       </button>
                       <button
                         onClick={() => setIsAdminContactOpen(true)}
-                        className="text-[#D5E8DA] hover:text-white underline text-[11px] font-bold cursor-pointer"
+                        className="text-[#3F5C4B] hover:text-[#144D2E] underline text-[11px] font-bold cursor-pointer"
                       >
                         Contact Admin
                       </button>
@@ -1077,8 +1077,8 @@ export default function Home() {
                     onClick={() => setActiveTab('about-us')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'about-us'
-                        ? 'bg-[#0B261A] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                        : 'text-[#4D6155] hover:bg-[#FAF8F2]'
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5 shrink-0" />
@@ -1089,8 +1089,8 @@ export default function Home() {
                     onClick={() => setActiveTab('our-team')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'our-team'
-                        ? 'bg-[#0B261A] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                        : 'text-[#4D6155] hover:bg-[#FAF8F2]'
                     }`}
                   >
                     <Users className="w-3.5 h-3.5 shrink-0" />
@@ -1101,8 +1101,8 @@ export default function Home() {
                     onClick={() => setActiveTab('contact-us')}
                     className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                       activeTab === 'contact-us'
-                        ? 'bg-[#0B261A] text-white shadow-sm'
-                        : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                        : 'text-[#4D6155] hover:bg-[#FAF8F2]'
                     }`}
                   >
                     <Phone className="w-3.5 h-3.5 shrink-0" />

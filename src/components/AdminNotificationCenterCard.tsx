@@ -85,7 +85,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             onClick={() => setTargetMode('ALL')}
             className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
               targetMode === 'ALL'
-                ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                 : 'bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
           >
@@ -97,7 +97,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             onClick={() => setTargetMode('SINGLE')}
             className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
               targetMode === 'SINGLE'
-                ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                 : 'bg-zinc-50 text-zinc-700 border-zinc-200'
             }`}
           >
@@ -128,7 +128,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title (e.g. Sunday Lunch Reminder)"
-            className="px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold text-zinc-900 outline-none focus:border-[#0B261A]"
+            className="px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold text-zinc-900 outline-none focus:border-[#82CAA0]"
           />
           <input
             type="text"
@@ -136,7 +136,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Message for customers..."
-            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 outline-none focus:border-[#0B261A]"
+            className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 outline-none focus:border-[#82CAA0]"
           />
         </div>
 
@@ -160,7 +160,7 @@ export const AdminNotificationCenterCard: React.FC<AdminNotificationCenterCardPr
           <button
             type="submit"
             disabled={sending}
-            className="px-4 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] disabled:opacity-60 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] disabled:opacity-60 text-[#144D2E] text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{sending ? 'Sending...' : 'Send Notification'}</span>

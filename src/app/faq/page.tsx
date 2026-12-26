@@ -66,7 +66,7 @@ export default function FaqPage() {
           </div>
           <Link
             href="/contact-us"
-            className="px-4 py-2.5 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black text-center shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black text-center shrink-0"
           >
             Go to Contact Us
           </Link>

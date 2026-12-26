@@ -198,7 +198,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
             <button
               type="button"
               onClick={handleMarkAllRead}
-              className="px-3.5 py-2 rounded-xl bg-[#0B261A] hover:bg-[#122D21] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5" />
               <span>Mark All Read ({unreadCount})</span>
@@ -232,8 +232,8 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
             onClick={() => setFilter(tab.id)}
             className={`px-3 py-1.5 rounded-full text-xs font-black cursor-pointer transition-colors border ${
               filter === tab.id
-                ? 'bg-[#0B261A] text-white border-[#0B261A]'
-                : 'bg-[#FBF7EE] text-[#525B55] border-[#E4D9C5] hover:bg-[#F2E9D5]'
+                ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
+                : 'bg-[#FAF8F2] text-[#4D6155] border-[#E4DCCB] hover:bg-[#EFF7F1]'
             }`}
           >
             {tab.label}
@@ -277,8 +277,8 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
                 }}
                 className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   isRead
-                    ? 'bg-white border-[#EAE6DF] hover:border-[#0B261A]/50'
-                    : 'bg-[#EAF7EE]/55 border-[#BBF7D0] hover:border-[#0F4F2B] shadow-2xs'
+                    ? 'bg-white border-[#EAE6DF] hover:border-[#82CAA0]/50'
+                    : 'bg-[#EAF7EE]/55 border-[#BBF7D0] hover:border-[#82CAA0] shadow-2xs'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -310,7 +310,7 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
                   </div>
                 </div>
 
-                <span className="px-3.5 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-center">
+                <span className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-center">
                   <span>{actionLabel}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>

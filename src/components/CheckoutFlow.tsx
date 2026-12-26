@@ -627,7 +627,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 }}
                 className={`min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#0B261A] text-white shadow-sm'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                     : isCompleted
                     ? 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
                     : 'bg-[#FBF7EE] text-[#525B55] hover:bg-[#F2E9D5]'
@@ -638,7 +638,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     isCurrent
                       ? 'bg-[#D49B35] text-[#0B261A]'
                       : isCompleted
-                      ? 'bg-[#0F4F2B] text-white'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                       : 'bg-white border border-[#D4CEBF] text-[#525B55]'
                   }`}
                 >
@@ -666,7 +666,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                     <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white font-black text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-xs flex items-center justify-center">
                         1
                       </span>
                       <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
@@ -691,7 +691,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         <button
                           type="button"
                           onClick={onBack}
-                          className="inline-flex items-center gap-1.5 bg-[#0B261A] hover:bg-[#133B29] text-white font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-extrabold text-xs py-2 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
                         >
                           <span>Browse Menu</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -736,7 +736,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <select
                       value={deliverySlot}
                       onChange={(e) => setDeliverySlot(e.target.value)}
-                      className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#0B261A]"
+                      className="w-full bg-white border border-zinc-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                     >
                       <option>Morning Breakfast (7:30 - 8:30 AM)</option>
                       <option>Afternoon Lunch (12:30 - 1:30 PM)</option>
@@ -748,7 +748,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between gap-2 flex-wrap border-b border-zinc-100 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white font-black text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#8AD0A6] text-[#144D2E] font-black text-xs flex items-center justify-center">
                         1
                       </span>
                       <div>
@@ -787,8 +787,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 type="button"
                                 onClick={() => setSelectedMeals([meal])}
                                 className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
-                                  ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-xs'
-                                  : 'bg-white text-[#525B55] border-[#E4D9C5] hover:border-[#0B261A]'
+                                  ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                                  : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
                                   }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
@@ -871,8 +871,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 type="button"
                                 onClick={() => handleToggleMonthlyMeal(meal)}
                                 className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
-                                  ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-xs'
-                                  : 'bg-white text-[#525B55] border-[#E4D9C5] hover:border-[#0B261A]'
+                                  ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                                  : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
                                   }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
@@ -955,8 +955,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               type="button"
                               onClick={() => handleToggleMonthlyMeal(meal)}
                               className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${checked
-                                ? 'bg-[#0B261A] text-white border-[#0B261A] shadow-xs'
-                                : 'bg-white text-[#525B55] border-[#E4D9C5] hover:border-[#0B261A]'
+                                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-xs'
+                                : 'bg-white text-[#525B55] border-[#E4D9C5] hover:border-[#82CAA0]'
                                 }`}
                             >
                               <span>{checked ? '✓' : '+'}</span>
@@ -983,7 +983,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       min={todayIstStr}
                       value={checkoutStartDate}
                       onChange={(e) => setCheckoutStartDate(e.target.value || todayIstStr)}
-                      className="px-3 py-2 rounded-lg border border-[#D4CEBF] bg-white text-xs font-black text-[#0B261A] outline-none focus:border-[#134E26]"
+                      className="px-3 py-2 rounded-lg border border-[#D4CEBF] bg-white text-xs font-black text-[#0B261A] outline-none focus:border-[#82CAA0]"
                     />
                   </div>
 
@@ -1053,7 +1053,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     setCheckoutStep(2);
                     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
                 >
                   <span>Next: Box &amp; Delivery Address</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1150,8 +1150,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           }}
                           className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
                             hasReferralChoice === 'no' && !verifiedReferrer
-                              ? 'bg-[#0B261A] text-white'
-                              : 'text-[#525B55] hover:text-[#0B261A]'
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
                           }`}
                         >
                           No
@@ -1161,8 +1161,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           onClick={() => setHasReferralChoice('yes')}
                           className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
                             hasReferralChoice === 'yes' || !!verifiedReferrer
-                              ? 'bg-[#0B261A] text-white'
-                              : 'text-[#525B55] hover:text-[#0B261A]'
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                              : 'text-[#4D6155] hover:text-[#1A3B2A]'
                           }`}
                         >
                           Yes, Paste ID
@@ -1183,13 +1183,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               setReferralVerifyError('');
                             }}
                             placeholder="Paste Friend's Stuvvy ID (e.g. STV-2026-4821)"
-                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-mono text-xs font-black text-[#0B261A] outline-none focus:border-[#0B261A]"
+                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-mono text-xs font-black text-[#0B261A] outline-none focus:border-[#82CAA0]"
                           />
                           <button
                             type="button"
                             disabled={verifyingReferral || !referralCodeInput.trim()}
                             onClick={handleVerifyReferrerCode}
-                            className="px-4 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
+                            className="px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#8AD0A6] disabled:opacity-50 text-[#144D2E] text-xs font-black cursor-pointer shrink-0 transition-colors"
                           >
                             {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
                           </button>
@@ -1247,7 +1247,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               {/* SUBSCRIBER DELIVERY DETAILS FORM */}
               <div id="checkout-details-section" className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-                  <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white font-black text-xs flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#8AD0A6] text-[#144D2E] font-black text-xs flex items-center justify-center">
                     2
                   </span>
                   <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
@@ -1270,7 +1270,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value.toUpperCase())}
-                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#0B261A]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                     />
                   </div>
 
@@ -1281,7 +1281,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       required
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#0B261A]"
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                     />
                   </div>
 
@@ -1328,7 +1328,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         required
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#0B261A]"
+                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                       />
                     </div>
                   ) : (
@@ -1340,7 +1340,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         placeholder="Flat / House No., Street, Landmark, Coimbatore Area"
-                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#0B261A]"
+                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                       />
                     </div>
                   )}
@@ -1364,7 +1364,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 <button
                   type="button"
                   onClick={proceedToSlide3WithBoxCheck}
-                  className="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                  className="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
                 >
                   <span>Next: Review &amp; Payment</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1381,7 +1381,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white font-black text-xs flex items-center justify-center">
+                    <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#8AD0A6] text-[#144D2E] font-black text-xs flex items-center justify-center">
                       3
                     </span>
                     <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
@@ -1439,8 +1439,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             }}
                             className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
                               hasReferralChoice === 'no' && !verifiedReferrer
-                                ? 'bg-[#0B261A] text-white'
-                                : 'text-[#525B55] hover:text-[#0B261A]'
+                                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                                : 'text-[#4D6155] hover:text-[#1A3B2A]'
                             }`}
                           >
                             No Referral
@@ -1450,8 +1450,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             onClick={() => setHasReferralChoice('yes')}
                             className={`px-3 py-1 rounded-lg cursor-pointer transition-colors ${
                               hasReferralChoice === 'yes' || !!verifiedReferrer
-                                ? 'bg-[#0B261A] text-white'
-                                : 'text-[#525B55] hover:text-[#0B261A]'
+                                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                                : 'text-[#4D6155] hover:text-[#1A3B2A]'
                             }`}
                           >
                             Yes, Paste ID
@@ -1472,13 +1472,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 setReferralVerifyError('');
                               }}
                               placeholder="Paste Friend's Stuvvy ID (e.g. STV-2026-4821)"
-                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-mono text-xs font-black text-[#0B261A] outline-none focus:border-[#0B261A]"
+                              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-mono text-xs font-black text-[#0B261A] outline-none focus:border-[#82CAA0]"
                             />
                             <button
                               type="button"
                               disabled={verifyingReferral || !referralCodeInput.trim()}
                               onClick={handleVerifyReferrerCode}
-                              className="px-4 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0 transition-colors"
+                              className="px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#8AD0A6] disabled:opacity-50 text-[#144D2E] text-xs font-black cursor-pointer shrink-0 transition-colors"
                             >
                               {verifyingReferral ? 'Verifying...' : 'Verify Stuvvy ID'}
                             </button>
@@ -1535,30 +1535,30 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 )}
 
                 {/* STEP 3A: REGISTER NOW (REQUIRED FIRST) -> STEP 3B: PAY NEXT */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#ECFDF5]/90 border-2 border-[#0B261A]/30 space-y-3.5">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#EFF7F1] border border-[#BCE0CA] space-y-3.5">
                   <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#0B261A] text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <FileText className="w-5 h-5 text-[#D49B35]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] flex items-center justify-center shrink-0 shadow-2xs">
+                        <FileText className="w-5 h-5 text-[#227347]" />
                       </div>
                       <div className="space-y-0.5">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-[#0F4F2B]">
+                        <div className="text-[10px] font-black uppercase tracking-wider text-[#227347]">
                           Step A • Mandatory First Step
                         </div>
-                        <div className="text-xs sm:text-sm font-black text-[#0B261A]">
+                        <div className="text-xs sm:text-sm font-black text-[#1A3B2A]">
                           Register Now to Unlock Payment
                         </div>
-                        <p className="text-[11px] sm:text-xs text-[#525B55] leading-relaxed">
+                        <p className="text-[11px] sm:text-xs text-[#4D6155] leading-relaxed">
                           First complete your Stuvvy Subscriber Registration in the official Google Form. After submitting, confirm below to unlock <strong>Pay Next</strong> and notify our Administrator for payment.
                         </p>
                       </div>
                     </div>
                     {registrationSubmittedConfirmed ? (
-                      <span className="text-[10px] font-black uppercase bg-[#0F4F2B] text-white px-2.5 py-1 rounded-full shrink-0">
+                      <span className="text-[10px] font-black uppercase bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] px-2.5 py-1 rounded-full shrink-0">
                         Registered ✓
                       </span>
                     ) : googleFormOpened ? (
-                      <span className="text-[10px] font-black uppercase bg-[#D49B35] text-[#0B261A] px-2.5 py-1 rounded-full shrink-0">
+                      <span className="text-[10px] font-black uppercase bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B] px-2.5 py-1 rounded-full shrink-0">
                         Form Opened
                       </span>
                     ) : null}
@@ -1569,9 +1569,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     type="button"
                     id="checkout-google-form-btn"
                     onClick={handleOpenGoogleRegistrationForm}
-                    className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-black flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+                    className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-all"
                   >
-                    <ExternalLink className="w-4 h-4 text-[#D49B35]" />
+                    <ExternalLink className="w-4 h-4 text-[#227347]" />
                     <span>
                       {googleFormOpened
                         ? 'Open Registration Form Again (Google Form)'
@@ -1642,8 +1642,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 {/* STEP B: ADMIN SETTLEMENT DETAILS */}
                 <div className={`bg-amber-50/80 border border-amber-200/90 rounded-2xl p-4 sm:p-5 space-y-3.5 transition-opacity ${registrationSubmittedConfirmed ? 'opacity-100' : 'opacity-60'}`}>
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#0B261A] text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <ShieldCheck className="w-5 h-5 text-[#D49B35]" />
+                    <div className="w-10 h-10 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#7A4B0A] flex items-center justify-center shrink-0 shadow-2xs">
+                      <ShieldCheck className="w-5 h-5 text-[#9E6810]" />
                     </div>
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1715,18 +1715,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
         </div>
 
-        {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS) */}
+        {/* RIGHT COLUMN: ORDER SUMMARY & CHECKOUT BUTTON (5 COLS — 100% LIGHT CARD) */}
         <div className="lg:col-span-5 sticky top-24 space-y-4">
-          <div className="bg-[#134E26] text-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-zinc-900 space-y-6">
+          <div className="bg-gradient-to-br from-[#F2FAF5] via-[#FAFBF8] to-[#FEF8EA] text-[#1A3B2A] rounded-2xl p-6 sm:p-8 shadow-md border border-[#C6E1CF] space-y-6">
 
-            <div className="border-b border-zinc-800 pb-4">
-              <span className="text-[10px] font-black uppercase tracking-widest text-orange-400">
+            <div className="border-b border-[#D7E8DD] pb-4">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#9A5B12]">
                 Order & Billing Summary
               </span>
-              <h3 className="text-2xl font-black font-heading mt-1">
+              <h3 className="text-2xl font-black font-heading text-[#144D2E] mt-1">
                 {currentMode === 'cart' ? 'Homely Meals Cart' : currentPlan.name}
               </h3>
-              <p className="text-xs text-zinc-400 font-medium mt-0.5">
+              <p className="text-xs text-[#4D6155] font-medium mt-0.5">
                 {currentMode === 'cart'
                   ? `Delivering ${cart.length} item types with contactless priority`
                   : `Billed for ${activeFoodDays} delivery days at ₹${ratePerDay.toFixed(2)}/day`}
@@ -1737,35 +1737,35 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             <div className="space-y-3 text-xs">
               {is3Plus1 ? (
                 <>
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Three-Month Package (90 Days • {selectedMeals.length} Meal{selectedMeals.length > 1 ? 's' : ''}/Day)</span>
-                    <span className="font-mono font-bold text-white">₹{pricing3Plus1.packagePrice.toLocaleString('en-IN')}</span>
+                    <span className="font-mono font-bold text-[#144D2E]">₹{pricing3Plus1.packagePrice.toLocaleString('en-IN')}</span>
                   </div>
 
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Fourth Month Benefit (30 Days)</span>
-                    <span className="text-emerald-400 font-black uppercase">100% FREE (₹0)</span>
+                    <span className="text-[#1F7A47] font-black uppercase">100% FREE (₹0)</span>
                   </div>
 
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Selected Meals</span>
-                    <span className="text-emerald-300 font-bold text-right">
+                    <span className="text-[#1A5936] font-bold text-right">
                       {selectedMeals.join(' + ')}
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Total Service Coverage</span>
-                    <span className="text-white font-mono font-bold">120 Days (4 Months)</span>
+                    <span className="text-[#144D2E] font-mono font-bold">120 Days (4 Months)</span>
                   </div>
 
-                  <div className="p-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-[11px] text-zinc-300 leading-snug">
+                  <div className="p-3 bg-white border border-[#D4E6DA] rounded-xl text-[11px] text-[#3C5647] leading-snug">
                     Pay ₹{pricing3Plus1.finalPayable.toLocaleString('en-IN')} for 3 months upfront and enjoy your 4th month completely FREE! (Total 120 days of homely meals)
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>
                       {currentMode === 'cart'
                         ? 'Food Items Subtotal'
@@ -1775,51 +1775,51 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
                             : `Active Meal Days (${activeFoodDays} days)`}
                     </span>
-                    <span className="font-black text-white">₹{finalAmount.toLocaleString('en-IN')}</span>
+                    <span className="font-black text-[#144D2E]">₹{finalAmount.toLocaleString('en-IN')}</span>
                   </div>
 
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Delivery & Logistics</span>
-                    <span className="text-emerald-400 font-black">FREE (₹0)</span>
+                    <span className="text-[#1F7A47] font-black">FREE (₹0)</span>
                   </div>
 
-                  <div className="flex justify-between text-zinc-300">
+                  <div className="flex justify-between text-[#3C5647]">
                     <span>Subsidized Meal Fund Contribution</span>
-                    <span className="text-emerald-400 font-black">Included (₹0)</span>
+                    <span className="text-[#1F7A47] font-black">Included (₹0)</span>
                   </div>
                 </>
               )}
 
               {/* INSULATED LUNCH BOX LINE ITEM */}
               {isEligibleForDeposit && includeLunchBoxDeposit && (
-                <div className="flex justify-between text-zinc-300 pt-1 border-t border-zinc-800/80">
-                  <span className="flex items-center gap-1.5 text-orange-300 font-bold">
-                    <Package className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                <div className="flex justify-between text-[#8C520D] pt-1 border-t border-[#D7E8DD]">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <Package className="w-3.5 h-3.5 text-[#B86E14] shrink-0" />
                     <span>Insulated Lunch Box Deposit (Refundable)</span>
                   </span>
-                  <span className="font-mono font-black text-orange-400">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
+                  <span className="font-mono font-black text-[#9A5B12]">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
                 </div>
               )}
 
               {/* REFER & EAT DISCOUNT LINE ITEM */}
               {referralDiscountApplied > 0 && (
-                <div className="flex justify-between text-emerald-300 pt-1 border-t border-zinc-800/80">
+                <div className="flex justify-between text-[#1F7A47] pt-1 border-t border-[#D7E8DD]">
                   <span className="flex items-center gap-1.5 font-bold">
-                    <Gift className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <Gift className="w-3.5 h-3.5 text-[#1F7A47] shrink-0" />
                     <span>Refer &amp; Eat Approved Discount</span>
                   </span>
-                  <span className="font-mono font-black text-emerald-300">-₹{referralDiscountApplied}</span>
+                  <span className="font-mono font-black text-[#14532D]">-₹{referralDiscountApplied}</span>
                 </div>
               )}
 
-              <div className="pt-3 border-t border-zinc-800 flex justify-between items-baseline">
+              <div className="pt-3 border-t border-[#D7E8DD] flex justify-between items-baseline">
                 <div>
-                  <div className="text-sm font-black text-white">
+                  <div className="text-sm font-black text-[#144D2E]">
                     Total Amount Payable
                   </div>
-                  <div className="text-[10px] text-zinc-400 font-medium">All taxes & fees included</div>
+                  <div className="text-[10px] text-[#4D6155] font-medium">All taxes & fees included</div>
                 </div>
-                <div className="text-2xl font-black text-orange-400 font-heading">
+                <div className="text-2xl font-black text-[#B06C10] font-heading">
                   ₹{finalPayableTotal.toLocaleString('en-IN')}
                 </div>
               </div>
@@ -1828,8 +1828,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             {/* Submit / Next Step / Pay Button */}
             <div>
               {isSuccess ? (
-                <div className="bg-emerald-600 text-white font-extrabold py-4 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-md animate-bounce">
-                  <CheckCircle2 className="w-5 h-5 text-white" />
+                <div className="bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-extrabold py-4 rounded-2xl flex items-center justify-center gap-2 text-xs shadow-xs animate-bounce">
+                  <CheckCircle2 className="w-5 h-5 text-[#227347]" />
                   <span>Order Logged! Redirecting to Dashboard...</span>
                 </div>
               ) : checkoutStep < 3 ? (
@@ -1843,7 +1843,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       proceedToSlide3WithBoxCheck();
                     }
                   }}
-                  className="w-full bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>
                     {checkoutStep === 1
@@ -1855,7 +1855,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenGoogleRegistrationForm}
-                  className="w-full bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+                  className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>1. Register Now (Google Form) →</span>
@@ -1871,7 +1871,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       'Customer confirmed Google Registration Form submitted; ready for Pay Next'
                     );
                   }}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>I Submitted Registration — Unlock Pay Next →</span>
@@ -1881,7 +1881,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   id="checkout-pay-btn"
                   onClick={handleSubmitPayment}
                   disabled={isProcessing || finalPayableTotal === 0}
-                  className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-zinc-800 text-white font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+                  className="w-full bg-[#FDE2A6] hover:bg-[#FAD484] border border-[#DFAD4E] disabled:opacity-50 text-[#7A3F08] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
                 >
                   <Phone className="w-4 h-4" />
                   <span>
@@ -1893,8 +1893,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               )}
             </div>
 
-            <div className="pt-2 flex items-center justify-center gap-1.5 text-[10px] text-zinc-400 text-center font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="pt-2 flex items-center justify-center gap-1.5 text-[10px] text-[#4D6155] text-center font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#227347]" />
               <span>Direct Admin Settlement • Zero transaction fees</span>
             </div>
 
@@ -1905,7 +1905,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
       {/* NOTIFY TO CONTACT ADMINISTRATOR FOR PAYMENT MODAL */}
       {showAdminPaymentNotify && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
           <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative space-y-5 my-auto">
 
             {/* CLOSE BUTTON */}
@@ -1996,9 +1996,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <button
                 type="button"
                 onClick={handleOpenGoogleRegistrationForm}
-                className="w-full bg-[#0B261A] hover:bg-[#133B29] text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ExternalLink className="w-4 h-4 text-[#D49B35]" />
+                <ExternalLink className="w-4 h-4 text-[#1A3B2A]" />
                 <span>
                   {googleFormOpened
                     ? 'Open Registration Form Again (Google Form)'
@@ -2011,7 +2011,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 href={buildAdminWhatsAppNotifyUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.02]"
+                className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-2xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Notify Administrator on WhatsApp (+91 9344795832)</span>
@@ -2020,9 +2020,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               <a
                 id="modal-call-admin-btn"
                 href="tel:+919344795832"
-                className="w-full bg-[#134E26] hover:bg-[#0E3A1C] text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#FAF8F2] hover:bg-[#EFECE4] border border-[#DFD5C0] text-[#1A3B2A] font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-2xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Phone className="w-4 h-4" />
+                <Phone className="w-4 h-4 text-[#227347]" />
                 <span>Call Hotline (+91 9344795832)</span>
               </a>
             </div>
@@ -2034,9 +2034,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   id="modal-confirm-admin-btn"
                   onClick={() => handleFinalizeWithAdmin()}
                   disabled={isProcessing}
-                  className="w-full min-h-[48px] bg-[#0B261A] hover:bg-[#133B29] text-white font-bold text-xs py-3 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full min-h-[48px] bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-bold text-xs py-3 px-4 rounded-2xl shadow-2xs transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#D49B35]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#227347]" />
                   <span>{isProcessing ? 'Submitting Order...' : paymentStatusState === 'failed' ? 'Retry & Submit Order' : 'Confirm Payment & Submit'}</span>
                 </button>
 
@@ -2083,7 +2083,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       {/* CONFIRMATION POPUP – IF CUSTOMER SKIPS THE DEPOSIT */}
       {showSkipDepositModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none"
           role="dialog"
           aria-modal="true"
         >
@@ -2147,7 +2147,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     document.getElementById('lunchbox-deposit-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }, 80);
                 }}
-                className="flex-1 bg-[#0B261A] hover:bg-[#133B29] text-white font-black text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:scale-[1.01] active:scale-95"
+                className="flex-1 bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black text-xs py-3.5 px-4 rounded-2xl shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Go Back &amp; Click Insulated Box</span>
               </button>

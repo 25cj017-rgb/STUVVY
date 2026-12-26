@@ -107,8 +107,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 href={item.href}
                 className={`px-3 py-2 rounded-xl text-[13px] font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#0B261A] text-white font-bold shadow-2xs'
-                    : 'text-[#1A1F1C] hover:bg-[#FBF7EE] hover:text-[#0B261A]'
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#96D4AE] font-bold shadow-2xs'
+                    : 'text-[#1E3B2B] hover:bg-[#EFF7F1] hover:text-[#144D2E]'
                 }`}
               >
                 {item.label}
@@ -229,7 +229,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   aria-haspopup="menu"
                   className="min-h-[40px] sm:min-h-[42px] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#0B261A] cursor-pointer shrink-0"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#0B261A] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] text-xs font-extrabold flex items-center justify-center shrink-0">
                     {initial}
                   </span>
                   <span className="max-w-[90px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
@@ -347,7 +347,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             <button
               type="button"
               onClick={() => openLogin({ type: 'none' })}
-              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#8AD0A6] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
             >
               <LogIn className="w-4 h-4" />
               <span>Login</span>
@@ -378,8 +378,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3.5 py-3 rounded-xl text-sm font-bold ${
                   active
-                    ? 'bg-[#0B261A] text-white'
-                    : 'text-[#1A1F1C] bg-[#FBF7EE]'
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#8AD0A6]'
+                    : 'text-[#1E3B2B] bg-[#FAF8F2]'
                 }`}
               >
                 {item.label}
@@ -419,7 +419,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 py-3 px-3 rounded-xl bg-[#0B261A] text-center text-white"
+              className="flex-1 py-3 px-3 rounded-xl bg-[#DCF2E3] border border-[#8AD0A6] text-center text-[#144D2E] font-bold"
             >
               Admin Portal
             </Link>

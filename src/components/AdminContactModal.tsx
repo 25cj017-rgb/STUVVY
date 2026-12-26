@@ -17,7 +17,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
       <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl relative space-y-4 my-auto">
         
         {/* CLOSE BUTTON */}
@@ -47,7 +47,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
           {/* STUVVY KITCHEN TEAM */}
           <div className="bg-zinc-50 border border-zinc-200/90 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
@@ -58,7 +58,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
             <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
               <a
                 href="tel:+919344795832"
-                className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl transition-all cursor-pointer text-center"
+                className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold px-3 py-2 rounded-xl transition-all cursor-pointer text-center"
               >
                 Call
               </a>
@@ -88,7 +88,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
             <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
               <a
                 href="tel:+918438714796"
-                className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl transition-all cursor-pointer text-center"
+                className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold px-3 py-2 rounded-xl transition-all cursor-pointer text-center"
               >
                 Call
               </a>
@@ -107,7 +107,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
           {/* ORDERS EMAIL */}
           <div className="bg-zinc-50 border border-zinc-200/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
                 <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
@@ -117,7 +117,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
             </div>
             <a
               href="mailto:Orders@stuvvy.in"
-              className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 text-center"
+              className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 text-center"
             >
               Email
             </a>
@@ -126,7 +126,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
           {/* OFFICIAL SUPPORT EMAIL */}
           <div className="bg-zinc-50 border border-zinc-200/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#134E26] text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
                 <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
@@ -136,7 +136,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
             </div>
             <a
               href="mailto:Stuvvy.in@gmail.com"
-              className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 text-center"
+              className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold px-3.5 py-2 rounded-xl transition-all cursor-pointer shrink-0 text-center"
             >
               Email
             </a>
@@ -150,7 +150,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
               onClose();
               onOpenLogin();
             }}
-            className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-extrabold text-xs py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <UserCheck className="w-4 h-4" />
             <span>Log In / Register Now</span>

@@ -169,7 +169,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
       <div className="bg-white rounded-3xl border border-[#EAE4D7] shadow-sm p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#0B261A] text-[#E6B852] flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-11 h-11 rounded-2xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0 shadow-2xs">
               <Gift className="w-5 h-5" />
             </div>
             <div>
@@ -216,11 +216,11 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
             <div className="text-[11px] font-bold text-[#065F46] uppercase tracking-wider">Approved Ready</div>
             <div className="text-2xl font-black text-[#065F46] mt-1">{stats.approved}</div>
           </div>
-          <div className="rounded-2xl bg-[#0B261A] text-white p-3.5 col-span-2 sm:col-span-1">
-            <div className="text-[11px] font-bold text-[#E6B852] uppercase tracking-wider">Redeemed</div>
+          <div className="rounded-2xl bg-[#FEF7E4] text-[#6E470A] border border-[#E6C26B] p-3.5 col-span-2 sm:col-span-1">
+            <div className="text-[11px] font-bold text-[#8C5B12] uppercase tracking-wider">Redeemed</div>
             <div className="text-2xl font-black mt-1">
               {stats.redeemed}{' '}
-              <span className="text-xs font-bold text-white/80">(₹{stats.totalDiscountAwarded})</span>
+              <span className="text-xs font-bold text-[#4D6155]">(₹{stats.totalDiscountAwarded})</span>
             </div>
           </div>
         </div>
@@ -256,8 +256,8 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === tab.id
-                  ? 'bg-[#0B261A] text-white'
-                  : 'bg-[#FBF7EE] text-[#5C5E58] hover:bg-[#F2E9D5]'
+                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                  : 'bg-[#FAF8F2] text-[#4D6155] hover:bg-[#EFF7F1]'
               }`}
             >
               {tab.label}
@@ -362,7 +362,7 @@ export const AdminReferralsManager: React.FC<AdminReferralsManagerProps> = ({ on
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDecision(rec, 'approve')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B261A] hover:bg-[#10291E] text-white text-xs font-black transition-all cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black transition-all cursor-pointer disabled:opacity-50"
                             title={
                               rec.completedServiceDays < rec.requiredServiceDays
                                 ? 'Friend has not completed 30 active days yet — click to approve manually if verified'

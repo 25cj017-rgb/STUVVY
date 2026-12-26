@@ -208,7 +208,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer name or mobile number..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#252820] focus:outline-none focus:border-[#0B261A]"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#252820] focus:outline-none focus:border-[#82CAA0]"
             />
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -225,7 +225,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                 onClick={() => setFilterMode(tab.id)}
                 className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer transition-colors ${
                   filterMode === tab.id
-                    ? 'bg-[#0B261A] text-white'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'bg-[#F2E9D5] text-[#252820] border border-[#E4D9C5]'
                 }`}
               >
@@ -268,7 +268,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                 <div className="lg:col-span-3 space-y-1 min-w-0">
                   <div className="text-[10px] font-black uppercase text-[#777B70]">Loyalty Progress</div>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B261A] text-white text-xs font-black">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black">
                       <Star className="w-3.5 h-3.5 fill-[#D49B35] text-[#D49B35]" />
                       <span>{row.loyalty.totalStarsEarned} / 12</span>
                     </span>
@@ -361,7 +361,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
                           <button
                             type="button"
                             onClick={() => handleVerifyOrRedeem(row, cl.claimId, 'verify_claim')}
-                            className="px-2.5 py-1 rounded-lg bg-[#0B261A] text-white text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-bold cursor-pointer inline-flex items-center gap-1"
                           >
                             <ShieldCheck className="w-3 h-3" />
                             <span>Verify Claim</span>
@@ -478,7 +478,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-extrabold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Save Audited Adjustment'}
               </button>

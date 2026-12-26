@@ -260,16 +260,16 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
           {/* Active Core Line (Start -> Original End) */}
           <div className={`relative ${fullPausedDaysCount > 0 ? 'w-[78%]' : 'w-full'} h-14 flex items-center`}>
             {/* Base Green Track */}
-            <div className="w-full h-1.5 bg-[#0F4F2B]/25 rounded-full relative">
+            <div className="w-full h-1.5 bg-[#48A670]/25 rounded-full relative">
               <div
-                className="h-full bg-[#0F4F2B] rounded-full transition-all"
+                className="h-full bg-[#48A670] rounded-full transition-all"
                 style={{ width: todayInRange ? `${todayPct}%` : '100%' }}
               />
             </div>
 
             {/* Start Station */}
             <div className="absolute left-0 top-1/2 -translate-y-1/2 flex flex-col items-start">
-              <div className="w-4 h-4 rounded-full bg-[#0F4F2B] border-2 border-white shadow-xs" />
+              <div className="w-4 h-4 rounded-full bg-[#48A670] border-2 border-white shadow-xs" />
               <div className="mt-6 whitespace-nowrap text-[11px] font-bold text-[#0B261A]">
                 Start • {formatShortDayMonth(startObj)}
               </div>
@@ -309,10 +309,10 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
                 style={{ left: `${todayPct}%` }}
                 className="absolute -top-3 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none"
               >
-                <div className="train-pulse w-7 h-7 rounded-full bg-[#0B261A] text-[#D49B35] border-2 border-white shadow-md flex items-center justify-center">
+                <div className="train-pulse w-7 h-7 rounded-full bg-[#FEF0C7] text-[#6E470A] border-2 border-[#E6C26B] shadow-sm flex items-center justify-center">
                   <TrainFront className="w-3.5 h-3.5" />
                 </div>
-                <span className="mt-10 px-2 py-0.5 rounded bg-[#0B261A] text-white text-[9px] font-extrabold uppercase whitespace-nowrap">
+                <span className="mt-10 px-2 py-0.5 rounded bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[9px] font-extrabold uppercase whitespace-nowrap">
                   Today • {formatShortDayMonth(todayMid)}
                 </span>
               </div>
@@ -321,14 +321,14 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
             {/* Original End Marker (if extended, marks transition to dashed blue line) */}
             {fullPausedDaysCount > 0 ? (
               <div className="absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-center">
-                <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#0F4F2B]" />
+                <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#82CAA0]" />
                 <div className="mt-6 text-[10px] font-semibold text-[#525B55] whitespace-nowrap">
                   Orig: {formatShortDayMonth(originalEndObj)}
                 </div>
               </div>
             ) : (
               <div className="absolute right-0 top-1/2 -translate-y-1/2 flex flex-col items-end">
-                <div className="w-4 h-4 rounded-full bg-[#0F4F2B] border-2 border-white shadow-xs flex items-center justify-center">
+                <div className="w-4 h-4 rounded-full bg-[#48A670] border-2 border-white shadow-xs flex items-center justify-center">
                   <Flag className="w-2.5 h-2.5 text-white" />
                 </div>
                 <div className="mt-6 whitespace-nowrap text-[11px] font-bold text-[#0B261A]">
@@ -360,16 +360,16 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
       </div>
 
       {/* MOBILE VERTICAL METRO-LINE (< md) */}
-      <div className="md:hidden pl-3 space-y-4 border-l-2 border-[#0F4F2B]/30 ml-2 my-2">
+      <div className="md:hidden pl-3 space-y-4 border-l-2 border-[#82CAA0]/30 ml-2 my-2">
         <div className="relative pl-5">
-          <span className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#0F4F2B] border-2 border-white" />
+          <span className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#48A670] border-2 border-white" />
           <div className="text-xs font-extrabold text-[#0B261A]">Start Station • {startDisplay}</div>
           <div className="text-[11px] text-[#525B55]">{planName} ({serviceDays} service days)</div>
         </div>
 
         {todayInRange && (
           <div className="relative pl-5">
-            <span className="train-pulse absolute -left-[11px] top-0.5 w-5 h-5 rounded-full bg-[#0B261A] text-[#D49B35] border border-white flex items-center justify-center">
+            <span className="train-pulse absolute -left-[11px] top-0.5 w-5 h-5 rounded-full bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B] flex items-center justify-center">
               <TrainFront className="w-3 h-3" />
             </span>
             <div className="text-xs font-extrabold text-[#0B261A]">
@@ -415,7 +415,7 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
         <div className="relative pl-5">
           <span
             className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-white ${
-              fullPausedDaysCount > 0 ? 'bg-[#1D4ED8]' : 'bg-[#0F4F2B]'
+              fullPausedDaysCount > 0 ? 'bg-[#1D4ED8]' : 'bg-[#48A670]'
             }`}
           />
           <div className="text-xs font-extrabold text-[#0B261A]">
@@ -476,7 +476,7 @@ export const TrainRouteTimeline: React.FC<TrainRouteTimelineProps> = ({
       {/* Legend */}
       <div className="pt-2 border-t border-[#F2E9D5] flex flex-wrap items-center gap-4 text-[11px] font-semibold text-[#525B55]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#0F4F2B]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#48A670]" />
           <span>Active Service Day</span>
         </span>
         <span className="inline-flex items-center gap-1.5">

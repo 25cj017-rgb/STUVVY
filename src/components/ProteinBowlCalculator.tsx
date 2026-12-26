@@ -64,7 +64,9 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
               type="button"
               onClick={() => setDiet(opt.id)}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer transition-colors ${
-                diet === opt.id ? 'bg-[#0B261A] text-white' : 'text-[#4A554E] hover:text-[#0B261A]'
+                diet === opt.id
+                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#8AD0A6] shadow-2xs'
+                  : 'text-[#4D6155] hover:text-[#1A3B2A]'
               }`}
             >
               {opt.label}
@@ -86,7 +88,7 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
             max={200}
             value={weightKg}
             onChange={(e) => setWeightKg(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#0B261A] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
           />
         </div>
 
@@ -101,7 +103,7 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
             max={230}
             value={heightCm}
             onChange={(e) => setHeightCm(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#0B261A] text-sm font-black text-[#0B261A] outline-none tabular-nums"
+            className="w-full px-3 py-2 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] focus:border-[#82CAA0] text-sm font-black text-[#0B261A] outline-none tabular-nums"
           />
         </div>
 
@@ -123,14 +125,14 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
                 onClick={() => setGoal(g.id)}
                 className={`px-2 py-1.5 rounded-xl border text-center cursor-pointer transition-all ${
                   goal === g.id
-                    ? 'bg-[#0B261A] text-white border-[#0B261A]'
-                    : 'bg-[#FBF7EE] text-[#161B17] border-[#E4D9C5] hover:border-[#D49B35]'
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                    : 'bg-[#FAF8F2] text-[#1A2B21] border-[#E4DCCB] hover:border-[#D49B35]'
                 }`}
               >
                 <div className="text-[10px] font-extrabold leading-tight">{g.label}</div>
                 <div
                   className={`text-[9px] font-bold ${
-                    goal === g.id ? 'text-[#F5C451]' : 'text-[#7A1F28]'
+                    goal === g.id ? 'text-[#227347]' : 'text-[#8C3B2B]'
                   }`}
                 >
                   {g.sub}
@@ -141,28 +143,28 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
         </div>
       </div>
 
-      {/* Live Target Result Summary */}
-      <div className="rounded-2xl bg-[#0B261A] text-white p-4 space-y-3 border border-[#D49B35]/50">
+      {/* Live Target Result Summary (100% Light Botanical Card) */}
+      <div className="rounded-2xl bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] p-4 space-y-3 border border-[#BCE0CA] shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-wider text-[#F5C451]">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5A0D]">
               Your Estimated Daily Protein Requirement
             </div>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-2xl sm:text-3xl font-black font-heading tabular-nums text-white">
+              <span className="text-2xl sm:text-3xl font-black font-heading tabular-nums text-[#144D2E]">
                 {plan.dailyProteinGrams}g / day
               </span>
-              <span className="text-[11px] text-[#DCEEE1] font-semibold">
+              <span className="text-[11px] text-[#456352] font-semibold">
                 ({plan.minRangeGrams}g – {plan.maxRangeGrams}g range)
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[10px] font-extrabold">
-            <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">
+            <span className="px-2.5 py-1 rounded-full bg-white border border-[#C6E1CF] text-[#1A3B2A]">
               BMI {plan.bmi} ({plan.bmiLabel})
             </span>
-            <span className="px-2.5 py-1 rounded-full bg-[#D49B35] text-[#0B261A]">
+            <span className="px-2.5 py-1 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A]">
               Ideal Band: {plan.idealWeightMinKg}–{plan.idealWeightMaxKg} kg
             </span>
           </div>
@@ -170,13 +172,13 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
 
         {/* Visual Split: Stuvvy Bowl + Home Foods */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#F2E9D5]">
+          <div className="flex items-center justify-between text-[11px] font-bold text-[#2F4E3D] flex-wrap gap-1">
             <span>1 Stuvvy Protein Bowl (~{plan.stuvvyBowlProteinGrams}g • {stuvvyPct}%)</span>
             <span>+ Remaining from Home Salads/Meals (~{plan.remainingForHomeGrams}g)</span>
           </div>
-          <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden flex">
+          <div className="w-full h-2.5 rounded-full bg-[#D8EADF] overflow-hidden flex">
             <div
-              className="h-full bg-[#D49B35] transition-all duration-300"
+              className="h-full bg-[#48A670] transition-all duration-300"
               style={{ width: `${stuvvyPct}%` }}
             />
           </div>
@@ -223,7 +225,7 @@ export const ProteinBowlCalculator: React.FC<ProteinBowlCalculatorProps> = ({ co
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-lg bg-[#0B261A] text-[#F5C451] font-mono text-[11px] font-black shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] font-mono text-[11px] font-black shrink-0">
                     +{food.proteinGrams}g
                   </span>
                 </div>

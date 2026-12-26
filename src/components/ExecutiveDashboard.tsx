@@ -1158,7 +1158,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         key={card.id}
         className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-2xs space-y-3.5 text-left transition-all ${
           isChecked
-            ? 'border-[#134E26] ring-2 ring-[#134E26]/15'
+            ? 'border-[#82CAA0] ring-2 ring-[#134E26]/15'
             : isDelivered
             ? 'border-emerald-300 bg-emerald-50/25'
             : isNotDelivered
@@ -1178,8 +1178,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               }
               className={`mt-1 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 cursor-pointer border ${
                 isChecked
-                  ? 'bg-[#134E26] border-[#134E26] text-white'
-                  : 'bg-zinc-50 border-zinc-300 text-zinc-400 hover:border-[#134E26]'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] border-[#82CAA0] text-[#144D2E]'
+                  : 'bg-zinc-50 border-zinc-300 text-zinc-400 hover:border-[#82CAA0]'
               }`}
             >
               {isChecked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
@@ -1190,7 +1190,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <h3 className="text-base sm:text-lg font-black font-heading text-zinc-950 break-words">
                   {card.customerName}
                 </h3>
-                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#0B261A] text-white">
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
                   {card.mealSession}
                 </span>
                 <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#EAF7EE] text-[#102A18] border border-[#C9E7D2]">
@@ -1242,7 +1242,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             <div className="flex items-center gap-1.5">
               <a
                 href={`tel:+91${card.customerMobile}`}
-                className="inline-flex items-center gap-1.5 bg-[#134E26] hover:bg-[#0E3A1C] text-white font-mono font-black text-xs px-3 py-2 rounded-xl"
+                className="inline-flex items-center gap-1.5 bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-mono font-black text-xs px-3 py-2 rounded-xl"
               >
                 <Phone className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Call</span>
@@ -1274,7 +1274,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             }}
             className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
               isOut
-                ? 'bg-[#134E26] text-white'
+                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                 : 'bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
             }`}
           >
@@ -1366,16 +1366,16 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     <div className="select-none font-sans">
       {toastMsg && (
         <div
-          className={`fixed top-5 right-5 z-50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-black border max-w-sm ${
+          className={`fixed top-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-xs font-black border max-w-sm ${
             toastIsError
-              ? 'bg-red-700 border-red-400'
-              : 'bg-[#134E26] border-emerald-500'
+              ? 'bg-red-50 text-red-900 border-red-200'
+              : 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
           }`}
         >
           {toastIsError ? (
-            <AlertTriangle className="w-4 h-4 text-red-200 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#227347] shrink-0" />
           )}
           <span>{toastMsg}</span>
         </div>
@@ -1436,7 +1436,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <button
             type="button"
             onClick={handleLogoutClick}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#EA7317] hover:bg-[#D9660E] text-white text-xs font-black transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#FEF0D5] hover:bg-[#FDE2B4] border border-[#E6B872] text-[#8C450A] text-xs font-black transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
@@ -1465,7 +1465,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 setProfileSubSection('petrol');
                 setActiveNav('profile');
               }}
-              className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer"
+              className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer"
             >
               Fill Petrol Bill Now
             </button>
@@ -1509,7 +1509,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         type="button"
                         disabled={gpsCheckInLoading}
                         onClick={handleCheckInAndStartGps}
-                        className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                       >
                         <Navigation className="w-3.5 h-3.5" />
                         <span>{gpsCheckInLoading ? 'Starting...' : 'Check In & Start GPS'}</span>
@@ -1568,7 +1568,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('all')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#134E26] text-left cursor-pointer"
+                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] text-left cursor-pointer"
               >
                 <span className="text-[10px] font-black uppercase text-zinc-500 block">
                   Today’s Assigned
@@ -1623,7 +1623,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('breakfast')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#134E26] flex items-center justify-between cursor-pointer"
+                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
               >
                 <div className="text-left">
                   <span className="text-[10px] font-black uppercase text-zinc-500 block">
@@ -1639,7 +1639,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('lunch')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#134E26] flex items-center justify-between cursor-pointer"
+                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
               >
                 <div className="text-left">
                   <span className="text-[10px] font-black uppercase text-zinc-500 block">
@@ -1655,7 +1655,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('dinner')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#134E26] flex items-center justify-between cursor-pointer"
+                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
               >
                 <div className="text-left">
                   <span className="text-[10px] font-black uppercase text-zinc-500 block">
@@ -1733,7 +1733,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   onClick={() => setDeliveryTab(tab.id)}
                   className={`px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer transition-colors ${
                     deliveryTab === tab.id
-                      ? 'bg-[#134E26] text-white shadow-xs'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                       : 'text-zinc-700 hover:bg-zinc-100'
                   }`}
                 >
@@ -1854,7 +1854,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         type="button"
                         disabled={bulkUpdating}
                         onClick={() => handleBulkStatusUpdate('out_for_delivery')}
-                        className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer disabled:opacity-50"
                       >
                         {bulkUpdating ? 'Updating...' : `Start Delivery (${selectedIds.length})`}
                       </button>
@@ -1934,7 +1934,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <a
                         href={`tel:+91${c.customerMobile}`}
-                        className="px-3 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black flex items-center gap-1"
+                        className="px-3 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center gap-1"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         <span>+91 {c.customerMobile}</span>
@@ -2007,7 +2007,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     onClick={() => setShowRegulariseForm((v) => !v)}
                     className={`font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer border ${
                       showRegulariseForm
-                        ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                         : 'bg-[#F2E9D5] hover:bg-[#F2E9D5] text-[#0B261A] border-[#D9CEB8]'
                     }`}
                   >
@@ -2053,7 +2053,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         max={todayIstStr}
                         value={regDate}
                         onChange={(e) => setRegDate(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
                       />
                     </div>
 
@@ -2064,7 +2064,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       <select
                         value={regStatus}
                         onChange={(e) => setRegStatus(e.target.value as 'present' | 'half_day')}
-                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
                       >
                         <option value="present">Full Day (Present)</option>
                         <option value="half_day">Half Day</option>
@@ -2080,7 +2080,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         required
                         value={regCheckIn24}
                         onChange={(e) => setRegCheckIn24(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
                       />
                     </div>
 
@@ -2092,7 +2092,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         type="time"
                         value={regCheckOut24}
                         onChange={(e) => setRegCheckOut24(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26]"
+                        className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0]"
                       />
                     </div>
                   </div>
@@ -2111,7 +2111,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                           onClick={() => setRegNote(reason)}
                           className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${
                             regNote === reason
-                              ? 'bg-[#134E26] text-white border-[#134E26]'
+                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                               : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'
                           }`}
                         >
@@ -2124,7 +2124,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       value={regNote}
                       onChange={(e) => setRegNote(e.target.value)}
                       placeholder="Reason for missed check-in / regularisation..."
-                      className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-[#134E26]"
+                      className="w-full px-3 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-[#82CAA0]"
                     />
                   </div>
 
@@ -2139,7 +2139,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     <button
                       type="submit"
                       disabled={regSubmitting}
-                      className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] hover:bg-[#0E3A1C] text-white cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] cursor-pointer disabled:opacity-50"
                     >
                       {regSubmitting ? 'Saving Attendance...' : 'Submit Regularised Attendance'}
                     </button>
@@ -2180,7 +2180,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     type="button"
                     disabled={gpsStarting}
                     onClick={() => startLocationSharing(false)}
-                    className="px-4 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-black cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
                   >
                     {gpsStarting ? 'Locating...' : hasCheckedIn ? 'Start Live GPS' : 'Check In to Start GPS'}
                   </button>
@@ -2246,7 +2246,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 onClick={() => setProfileSubSection('salary')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
                   profileSubSection === 'salary'
-                    ? 'bg-[#134E26] text-white'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
@@ -2258,7 +2258,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 onClick={() => setProfileSubSection('petrol')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
                   profileSubSection === 'petrol'
-                    ? 'bg-[#134E26] text-white'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
@@ -2273,7 +2273,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 onClick={() => setProfileSubSection('notifications')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
                   profileSubSection === 'notifications'
-                    ? 'bg-[#134E26] text-white'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
@@ -2290,7 +2290,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 onClick={() => setProfileSubSection('support')}
                 className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
                   profileSubSection === 'support'
-                    ? 'bg-[#134E26] text-white'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
@@ -2395,7 +2395,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     <div className="flex gap-2 pt-1">
                       <a
                         href="tel:+919344795832"
-                        className="px-3.5 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black flex items-center gap-1"
+                        className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center gap-1"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         <span>Call Kitchen</span>
@@ -2418,7 +2418,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     <div className="text-xs text-zinc-600">orders@stuvvy.in • stuvvy.in@gmail.com</div>
                     <a
                       href="tel:+918438714796"
-                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-black"
+                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span>Call Corporate</span>
@@ -2472,7 +2472,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       onClick={() => p24 && setDeliveredTime24(p24)}
                       className={`text-[11px] px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
                         isSel
-                          ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                          ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
                       }`}
                     >
@@ -2495,7 +2495,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 type="time"
                 value={deliveredTime24}
                 onChange={(e) => setDeliveredTime24(e.target.value)}
-                className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#134E26]"
+                className="w-full px-3.5 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#82CAA0]"
               />
               <div className="text-[11px] font-semibold text-emerald-700">
                 Saved delivery time: <strong>{formatTime24ToDisplay12(deliveredTime24) || getCurrentIstTimeDisplay()}</strong>
@@ -2507,7 +2507,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               value={deliveredRemarkText}
               onChange={(e) => setDeliveredRemarkText(e.target.value)}
               placeholder="Optional delivery remarks (e.g. Left with security / handed over)"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26]"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0]"
             />
             <div className="flex items-center justify-end gap-2">
               <button
@@ -2533,7 +2533,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     true
                   );
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-black bg-[#134E26] text-white cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] cursor-pointer"
               >
                 Confirm Delivered
               </button>
@@ -2565,7 +2565,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               type="time"
               value={bulkTime24}
               onChange={(e) => setBulkTime24(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#134E26]"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#82CAA0]"
             />
             <div className="text-[11px] font-semibold text-emerald-700">
               Saved delivery time: <strong>{formatTime24ToDisplay12(bulkTime24) || getCurrentIstTimeDisplay()}</strong>
@@ -2707,7 +2707,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   type="button"
                   disabled={gpsCheckInLoading}
                   onClick={handleCheckInAndStartGps}
-                  className="w-full py-3 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Navigation className="w-4 h-4" />
                   <span>{gpsCheckInLoading ? 'Starting GPS...' : 'Start Live GPS Now'}</span>
@@ -2719,7 +2719,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       type="button"
                       disabled={gpsCheckInLoading}
                       onClick={handleCheckInAndStartGps}
-                      className="w-full py-3 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Navigation className="w-4 h-4" />
                       <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Mark Check In & Start Live GPS'}</span>

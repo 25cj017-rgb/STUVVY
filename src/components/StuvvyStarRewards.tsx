@@ -83,7 +83,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
               12-Star Monthly Loyalty Tracker
             </h4>
           </div>
-          <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#0B261A] text-white">
+          <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
             {earnedStars} of 12 Stars Earned
           </span>
         </div>
@@ -99,7 +99,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                 key={starNum}
                 className={`relative flex flex-col items-center justify-center p-1.5 rounded-xl border ${
                   isFilled
-                    ? 'bg-[#F2E9D5] border-[#0B261A] text-[#0B261A]'
+                    ? 'bg-[#F2E9D5] border-[#82CAA0] text-[#0B261A]'
                     : isMilestone
                     ? 'bg-[#F2E9D5] border-dashed border-[#D49B35] text-[#7A1F28]'
                     : 'bg-[#F2E9D5]/60 border-[#F2E9D5] text-[#777B70]'
@@ -109,7 +109,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
                 {isMilestone && (
                   <span
                     className={`text-[6.5px] font-black uppercase px-1 rounded mb-0.5 whitespace-nowrap ${
-                      isFilled ? 'bg-[#0B261A] text-[#D49B35]' : 'bg-[#D49B35]/20 text-[#7A1F28]'
+                      isFilled ? 'bg-[#DCF2E3] text-[#144D2E]' : 'bg-[#D49B35]/20 text-[#7A1F28]'
                     }`}
                   >
                     {starNum === 4 ? '4 FREE' : starNum === 8 ? '8 FREE' : '12 FREE'}
@@ -185,13 +185,13 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
 
         {/* CLAIM REWARD ACTION (ONLY FOR ELIGIBLE MONTHLY CUSTOMERS WITHOUT DUPLICATE CLAIM) */}
         {isEligible && !existingMilestoneClaim && (
-          <div className="p-4 rounded-2xl bg-[#0B261A] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border border-[#BCE0CA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#D49B35] uppercase tracking-wider">
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#8C5B12] uppercase tracking-wider">
                 <Gift className="w-4 h-4" />
                 <span>Reward Unlocked — Milestone #{milestoneUnlocked}</span>
               </div>
-              <p className="text-xs text-[#F2E9D5]">
+              <p className="text-xs text-[#3F5C4B]">
                 You completed 3 consecutive paid Monthly cycles. Claim your 4th-month Free Meal Pass now.
               </p>
             </div>
@@ -199,7 +199,7 @@ export const StuvvyStarRewards: React.FC<StuvvyStarRewardsProps> = ({
               type="button"
               onClick={handleClaimReward}
               disabled={claiming}
-              className="px-4 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#BA8628] text-[#0B261A] font-black text-xs cursor-pointer shrink-0 whitespace-nowrap"
+              className="px-4 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black text-xs cursor-pointer shrink-0 whitespace-nowrap"
             >
               {claiming ? 'Claiming...' : 'Claim Free Meal Pass'}
             </button>

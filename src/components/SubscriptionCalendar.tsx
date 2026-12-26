@@ -627,7 +627,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
 
         {/* EMERGENCY CONTACT ADMINISTRATOR MODAL */}
         {showAdminModal && (
-          <div className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200 overflow-y-auto">
+          <div className="fixed inset-0 z-[80] bg-black/40 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200 overflow-y-auto">
             <div className="bg-white rounded-[32px] max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 relative my-auto">
               <button
                 onClick={() => setShowAdminModal(false)}
@@ -664,7 +664,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                   <div className="flex items-center gap-1.5 shrink-0">
                     <a
                       href="tel:+919344795832"
-                      className="px-3 py-1.5 bg-zinc-950 text-white font-bold rounded-xl text-[11px] hover:bg-zinc-800 transition-colors"
+                      className="px-3 py-1.5 bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-bold rounded-xl text-[11px] hover:bg-[#CBEAD5] transition-colors"
                     >
                       Call
                     </a>
@@ -754,7 +754,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               setInteractiveDays(updated);
               if (onDaysChange) onDaysChange(updated, updated.length);
             }}
-            className="px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+            className="px-2.5 py-1 bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] rounded-lg text-[10px] font-bold cursor-pointer"
           >
             Select All
           </button>
@@ -787,7 +787,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               onClick={() => handleSelectPeriodPreset(opt.id)}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${
                 periodPreset === opt.id
-                  ? 'bg-[#0B261A] text-white'
+                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
                   : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'
               }`}
             >
@@ -831,13 +831,13 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               onClick={() => handleToggleInteractiveDay(day.id)}
               className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
                 day.isDelivery
-                  ? 'bg-zinc-950 text-white font-extrabold shadow-sm ring-2 ring-zinc-950/10 scale-105'
+                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
                   : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
               }`}
             >
               <span>{day.dayNumber}</span>
               <span className={`w-1 h-1 rounded-full absolute bottom-1 ${
-                day.isDelivery ? 'bg-white' : 'bg-zinc-300'
+                day.isDelivery ? 'bg-[#227347]' : 'bg-zinc-300'
               }`} />
             </button>
           ))}

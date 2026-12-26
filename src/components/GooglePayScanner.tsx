@@ -136,9 +136,9 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
         <div className="bg-white border-2 border-zinc-200 rounded-2xl p-3.5 shadow-sm flex flex-col items-center max-w-[240px] w-full">
           
           {/* Amount Badge */}
-          <div className="w-full bg-zinc-950 text-white py-1 px-3 rounded-lg text-center mb-2.5 flex items-center justify-between text-xs font-extrabold">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-400">Total Payable</span>
-            <span className="text-orange-400 font-heading text-sm font-black">₹{amount}</span>
+          <div className="w-full bg-[#EFF7F1] border border-[#C6E1CF] text-[#1A3B2A] py-1.5 px-3 rounded-lg text-center mb-2.5 flex items-center justify-between text-xs font-extrabold">
+            <span className="text-[10px] uppercase tracking-wider text-[#4D6155]">Total Payable</span>
+            <span className="text-[#8C5B12] font-heading text-sm font-black">₹{amount}</span>
           </div>
 
           {/* QR Display */}
@@ -158,8 +158,8 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
                 />
                 {/* Center GPay Logo Badge */}
                 <div className="absolute inset-auto w-8 h-8 rounded-lg bg-white shadow-md border border-zinc-200 flex items-center justify-center p-0.5 pointer-events-none">
-                  <div className="w-full h-full rounded bg-zinc-950 text-white flex items-center justify-center font-black text-[9px] font-heading">
-                    G<span className="text-orange-400">P</span>
+                  <div className="w-full h-full rounded bg-[#DCF2E3] text-[#144D2E] flex items-center justify-center font-black text-[9px] font-heading">
+                    G<span className="text-[#8C5B12]">P</span>
                   </div>
                 </div>
               </div>
@@ -230,16 +230,16 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
           <button
             type="submit"
             disabled={isProcessing || step === 'verifying'}
-            className="w-full bg-zinc-950 hover:bg-zinc-800 disabled:bg-zinc-700 text-white font-black py-3.5 px-4 rounded-xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
+            className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] disabled:opacity-50 text-[#144D2E] font-black py-3.5 px-4 rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             {step === 'verifying' ? (
               <>
-                <RefreshCw className="w-4 h-4 animate-spin text-orange-400" />
+                <RefreshCw className="w-4 h-4 animate-spin text-[#8C5B12]" />
                 <span>Verifying Google Pay Transaction...</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-[#227347]" />
                 <span>I Have Paid ₹{amount} via Google Pay</span>
               </>
             )}

@@ -52,7 +52,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
               alt="Stuvvy"
               className="h-8 sm:h-9 w-auto object-contain"
             />
-            <span className="text-[10px] font-mono font-black uppercase tracking-widest bg-zinc-950 text-white px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-mono font-black uppercase tracking-widest bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] px-2.5 py-0.5 rounded-full">
               NEW LAUNCH
             </span>
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full border border-zinc-200">
@@ -106,7 +106,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-black uppercase bg-zinc-950 text-white px-2.5 py-0.5 rounded font-mono shadow-2xs">
+                <span className="text-[10px] font-black uppercase bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] px-2.5 py-0.5 rounded font-mono shadow-2xs">
                   4TH MONTH FREE
                 </span>
                 <p className="text-[10px] text-zinc-500 mt-0.5 font-mono">₹{STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay.toFixed(2)} / day effective rate</p>
@@ -143,7 +143,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
           <button
             type="button"
             onClick={onClaimPass}
-            className="w-full py-4 px-6 rounded-2xl bg-zinc-950 hover:bg-black text-white font-black text-xs sm:text-sm tracking-wider uppercase transition-all shadow-xl flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] hover:scale-[1.01]"
+            className="w-full py-4 px-6 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black text-xs sm:text-sm tracking-wider uppercase transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{STUVVY_3_PLUS_1_CONFIG.popupCtaText}</span>
             <ArrowRight className="w-4 h-4 stroke-[3]" />

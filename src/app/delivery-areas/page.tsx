@@ -133,7 +133,7 @@ export default function DeliveryAreasPage() {
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               href="/plans"
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-bold text-xs inline-flex items-center gap-2 transition-colors"
             >
               <Truck className="w-4 h-4" />
               <span>Subscribe in Coimbatore</span>

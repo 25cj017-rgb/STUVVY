@@ -121,31 +121,31 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-md p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
       
       <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
         
-        {/* MODAL HEADER */}
-        <div className="p-5 sm:p-6 bg-zinc-950 text-white flex items-center justify-between gap-4 border-b border-zinc-800 shrink-0">
+        {/* MODAL HEADER (100% Light Pastel) */}
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] flex items-center justify-between gap-4 border-b border-[#CBE2D3] shrink-0">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="bg-zinc-800 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-zinc-700">
+              <span className="bg-[#FEF0C7] text-[#6E470A] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-[#E6C26B]">
                 {planType.toUpperCase()} SUBSCRIPTION MENU
               </span>
               {planType === 'daily' && (
-                <span className="bg-zinc-800 text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-zinc-700">
+                <span className="bg-white text-[#144D2E] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#C6E1CF]">
                   Current Day Only ({FULL_DAY_NAMES[currentTodayDay]})
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-black font-heading tracking-tight text-white">
+            <h2 className="text-xl sm:text-2xl font-black font-heading tracking-tight text-[#144D2E]">
               {getPlanTitle()}
             </h2>
           </div>
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-full bg-white hover:bg-[#DCF2E3] border border-[#C6E1CF] text-[#1A3B2A] flex items-center justify-center transition-all cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -174,8 +174,8 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
                     onClick={() => setSelectedDay(day)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? 'bg-zinc-950 text-white shadow-sm'
-                        : 'bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 border border-zinc-200'
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                        : 'bg-white text-zinc-600 hover:bg-zinc-100 hover:text-[#144D2E] border border-zinc-200'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -191,7 +191,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
               <div className="flex items-center gap-1 bg-white p-1 rounded-2xl border border-zinc-300 shadow-2xs">
                 <button
                   onClick={handlePrevWeek}
-                  className="w-7 h-7 rounded-xl bg-zinc-100 hover:bg-zinc-950 hover:text-white text-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-xl bg-zinc-100 hover:bg-[#DCF2E3] hover:text-[#144D2E] text-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
                   title="Previous Week"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -203,7 +203,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
 
                 <button
                   onClick={handleNextWeek}
-                  className="px-3 py-1 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-black rounded-xl shadow-xs transition-all flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1 bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black rounded-xl shadow-2xs transition-all flex items-center gap-1 cursor-pointer"
                   title="Next Week"
                 >
                   <span>Next Week</span>
@@ -292,23 +292,23 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
                         {qtyInCart === 0 ? (
                           <button
                             onClick={() => onAddToCart(item, targetDay)}
-                            className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-xs py-2 rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold text-xs py-2 rounded-xl transition-all flex items-center justify-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add for {targetDay}</span>
                           </button>
                         ) : (
-                          <div className="w-full flex items-center justify-between bg-zinc-950 text-white rounded-xl py-1 px-3 text-xs font-black">
+                          <div className="w-full flex items-center justify-between bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] rounded-xl py-1 px-3 text-xs font-black">
                             <button
                               onClick={() => onRemoveFromCart(item.id, targetDay)}
-                              className="w-6 h-6 hover:bg-zinc-800 rounded-lg flex items-center justify-center cursor-pointer"
+                              className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span>{qtyInCart} in plan</span>
                             <button
                               onClick={() => onAddToCart(item, targetDay)}
-                              className="w-6 h-6 hover:bg-zinc-800 rounded-lg flex items-center justify-center cursor-pointer"
+                              className="w-6 h-6 hover:bg-white rounded-lg flex items-center justify-center cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -343,7 +343,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
                 onSelectPlan(planType);
                 onClose();
               }}
-              className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-5 py-2.5 rounded-2xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black text-xs px-5 py-2.5 rounded-2xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <span>Activate {planType.toUpperCase()} Plan</span>
               <ArrowRight className="w-4 h-4" />

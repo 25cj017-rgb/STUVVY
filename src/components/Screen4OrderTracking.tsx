@@ -187,9 +187,9 @@ export const Screen4OrderTracking: React.FC<Screen4OrderTrackingProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <a
                 href="tel:+919344795832"
-                className="bg-gray-900 hover:bg-black text-white font-extrabold py-2.5 px-3 rounded-2xl shadow-sm transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold py-2.5 px-3 rounded-2xl shadow-2xs transition-all text-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-orange-400 shrink-0" />
+                <Phone className="w-4 h-4 text-[#227347] shrink-0" />
                 <span>Call Admin (+91 9344795832)</span>
               </a>
 

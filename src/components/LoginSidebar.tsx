@@ -89,7 +89,7 @@ export const LoginSidebar: React.FC<LoginSidebarProps> = ({
           {/* Top Bar with Close Button */}
           <div className="flex items-center justify-between pb-4 mb-4 border-b border-zinc-100">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl overflow-hidden bg-zinc-950 border border-zinc-200/80 shadow-xs flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl overflow-hidden bg-[#48A670] border border-zinc-200/80 shadow-xs flex items-center justify-center shrink-0">
                 <img 
                   src="/STUVVY-LOGO.jpeg" 
                   alt="Stuvvy Logo" 

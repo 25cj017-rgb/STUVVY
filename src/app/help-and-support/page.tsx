@@ -39,7 +39,7 @@ export default function HelpAndSupportPage() {
             <div className="flex flex-wrap gap-2">
               <a
                 href={STUVVY_CORPORATE.departments.kitchen.phoneHref}
-                className="px-3.5 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call</span>
@@ -55,7 +55,7 @@ export default function HelpAndSupportPage() {
               </a>
               <a
                 href={STUVVY_CORPORATE.departments.kitchen.emailHref}
-                className="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Email</span>
@@ -77,14 +77,14 @@ export default function HelpAndSupportPage() {
             <div className="flex flex-wrap gap-2">
               <a
                 href={STUVVY_CORPORATE.departments.corporate.phoneHref}
-                className="px-3.5 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call</span>
               </a>
               <a
                 href={STUVVY_CORPORATE.departments.corporate.emailHref}
-                className="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-black inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Email</span>
@@ -101,7 +101,7 @@ export default function HelpAndSupportPage() {
             <Link href="/faq" className="px-4 py-2 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] text-xs font-black text-zinc-900">
               Read FAQs
             </Link>
-            <Link href="/contact-us" className="px-4 py-2 rounded-xl bg-[#134E26] text-white text-xs font-black inline-flex items-center gap-1.5">
+            <Link href="/contact-us" className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5">
               <span>Enquiry Form</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>

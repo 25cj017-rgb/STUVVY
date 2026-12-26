@@ -367,20 +367,20 @@ export const FestivalCelebrationModal: React.FC = () => {
         ))}
       </div>
 
-      {/* Main Centered Festival Celebration Window */}
-      <div className="relative z-10 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-[#D49B35] bg-[#0B261A] text-white shadow-2xl animate-in zoom-in-95 duration-200 text-center">
+      {/* Main Centered Festival Celebration Window (100% Light Colors) */}
+      <div className="relative z-10 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-[#D49B35] bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] shadow-2xl animate-in zoom-in-95 duration-200 text-center">
         {/* Top Close X Mark */}
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close festival wishes"
-          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-[#D49B35] text-[#0B261A] shadow-md flex items-center justify-center transition-colors cursor-pointer z-20"
+          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white hover:bg-[#FEF0C7] border border-[#E6C26B] text-[#1A3B2A] shadow-sm flex items-center justify-center transition-colors cursor-pointer z-20"
         >
           <X className="w-4 h-4 stroke-[2.5]" />
         </button>
 
         {/* Traditional Visual Stage */}
-        <div className="bg-[#FBF7EE] px-5 pt-6 pb-4 border-b border-[#D49B35]/60">
+        <div className="bg-[#FAF8F2] px-5 pt-6 pb-4 border-b border-[#D49B35]/50">
           {theme === 'pongal' ? (
             <PongalCowAndPotArtwork />
           ) : theme === 'christmas' ? (
@@ -388,7 +388,7 @@ export const FestivalCelebrationModal: React.FC = () => {
           ) : theme === 'diwali' ? (
             <DiwaliDiyasArtwork />
           ) : (
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#0B261A] text-[#F5C451] flex items-center justify-center shadow-md border-2 border-[#D49B35]">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FEF0C7] text-[#8C5B12] flex items-center justify-center shadow-sm border border-[#E6C26B]">
               <Sparkles className="w-8 h-8" />
             </div>
           )}
@@ -398,7 +398,7 @@ export const FestivalCelebrationModal: React.FC = () => {
 
         {/* Greeting Copy: Single STUVVY letters fly together into one place, then show wishes */}
         <div className="p-6 space-y-3 overflow-hidden">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D49B35] text-[#0B261A] text-[10px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black uppercase tracking-wider">
             <Sparkles className="w-3 h-3" />
             <span>{activeFestival.badge} • {formattedDate}</span>
           </div>
@@ -406,25 +406,25 @@ export const FestivalCelebrationModal: React.FC = () => {
           <AssemblingStuvvyWordmark />
 
           <div className="fest-wishes-reveal space-y-2.5">
-            <div className="text-lg sm:text-xl font-extrabold font-heading text-[#F5C451] tracking-tight">
+            <div className="text-lg sm:text-xl font-extrabold font-heading text-[#8C5B12] tracking-tight">
               {activeFestival.titleEn}
             </div>
 
-            <h2 className="text-base sm:text-lg font-extrabold font-heading text-white leading-snug">
+            <h2 className="text-base sm:text-lg font-extrabold font-heading text-[#144D2E] leading-snug">
               {activeFestival.titleTa}
             </h2>
 
-            <p className="text-xs sm:text-sm text-[#F2E9D5] leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed font-medium">
               {activeFestival.wishTa}
             </p>
-            <p className="text-[11px] text-[#DCEEE1]/85 leading-relaxed">
+            <p className="text-[11px] text-[#5A6D61] leading-relaxed">
               {activeFestival.wishEn}
             </p>
 
             <button
               type="button"
               onClick={handleClose}
-              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
+              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
             >
               <span>Celebrate &amp; Continue to Stuvvy</span>
               <ArrowRight className="w-4 h-4" />

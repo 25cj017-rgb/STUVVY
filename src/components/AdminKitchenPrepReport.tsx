@@ -244,7 +244,7 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-3 py-2 rounded-xl bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black flex items-center gap-1 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print Sheet</span>
@@ -326,7 +326,7 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
               onClick={() => setMealFilter(m)}
               className={`px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer ${
                 mealFilter === m
-                  ? 'bg-[#134E26] text-white border-[#134E26]'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                   : 'bg-zinc-50 text-zinc-700 border-zinc-200'
               }`}
             >
@@ -390,7 +390,7 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-black text-zinc-950">{formatTitleCase(r.customerName)}</span>
-                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#134E26] text-white">
+                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
                       {r.mealSession} • Qty {r.quantity}
                     </span>
                   </div>

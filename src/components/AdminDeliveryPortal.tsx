@@ -2156,7 +2156,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         <div
           className={`fixed top-5 right-5 z-50 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-black border max-w-sm ${toastIsError
             ? 'bg-red-700 border-red-400'
-            : 'bg-[#134E26] border-[#1E8E3E]'
+            : 'bg-[#48A670] border-[#1E8E3E]'
             }`}
         >
           {toastIsError ? (
@@ -2197,7 +2197,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               type="button"
               onClick={() => setAdminNavScreen('attendance')}
               className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
-                ? 'bg-[#134E26] text-white border-[#134E26]'
+                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                 : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
                 }`}
               title="Delivery Executives: Mark daily attendance & view live GPS tracking"
@@ -2274,7 +2274,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             </button>
 
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18]">
-              <span className="w-5 h-5 rounded-full bg-[#134E26] text-white text-[10px] flex items-center justify-center font-black">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] flex items-center justify-center font-black">
                 A
               </span>
               <span>Admin</span>
@@ -2287,9 +2287,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={onBackToApp}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#DFD6C2] text-[#1A3B2A] text-xs font-bold transition-colors cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 text-[#227347]" />
                 <span>Customer App</span>
               </button>
             )}
@@ -2304,7 +2304,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 }
                 setIsAuthenticated(false);
               }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#FADCB9] hover:bg-white/10 text-xs font-bold transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#8C3B2B] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Logout Admin</span>
@@ -2366,7 +2366,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('customer-plans')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2386,7 +2386,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('pending-registrations')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'pending-registrations'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2408,7 +2408,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('loyalty')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'loyalty'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2419,7 +2419,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('referrals')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'referrals'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2686,7 +2686,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             type="button"
                             onClick={() => setAuditFilterPerformedBy(filter)}
                             className={`text-[11px] font-black px-2.5 py-1 rounded-lg transition-all cursor-pointer capitalize ${auditFilterPerformedBy === filter
-                              ? 'bg-[#134E26] text-white shadow-2xs'
+                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-2xs'
                               : 'text-zinc-600 hover:text-zinc-950'
                               }`}
                           >
@@ -2818,7 +2818,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               <div className="min-w-0 space-y-0.5">
                                 <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
                                 <div className="flex items-center gap-1.5 font-bold">
-                                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#134E26]'}`} />
+                                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
                                   <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
                                     {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
                                   </span>
@@ -2856,7 +2856,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('delivery-management')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'delivery-management'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2878,7 +2878,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('attendance')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'attendance'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2925,7 +2925,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('notifications')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'notifications'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -2947,7 +2947,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 type="button"
                 onClick={() => setAdminNavScreen('website-profile')}
                 className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'website-profile'
-                  ? 'bg-[#0B261A] text-white shadow-sm'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
                   : 'text-[#5C5E58] hover:bg-[#FBF7EE]'
                   }`}
               >
@@ -3011,7 +3011,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setManualSubscriberSearch('');
                     setShowManualDeliveryModal(true);
                   }}
-                  className="bg-[#0B261A] hover:bg-[#133B29] text-white font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   title="Manually add a delivery for an existing/ended subscriber or walk-in bulk order"
                 >
                   <Plus className="w-4 h-4 text-[#D49B35]" />
@@ -3048,7 +3048,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   <button
                     type="button"
                     onClick={onBackToApp}
-                    className="bg-zinc-950 hover:bg-zinc-800 text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                    className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Customer App</span>
@@ -3144,7 +3144,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by customer name, mobile (+91), plan, meal, or address..."
-                    className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white transition-all text-zinc-950"
+                    className="w-full pl-9 pr-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0] focus:bg-white transition-all text-zinc-950"
                   />
                   {searchQuery && (
                     <button
@@ -3213,7 +3213,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           key={session}
                           onClick={() => setSelectedMealSession(session)}
                           className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${selectedMealSession === session
-                            ? 'bg-[#134E26] text-white shadow-xs'
+                            ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                             : 'text-zinc-600 hover:text-zinc-950'
                             }`}
                         >
@@ -3244,7 +3244,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       key={pill.id}
                       onClick={() => setSelectedStatusFilter(pill.id as any)}
                       className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${selectedStatusFilter === pill.id
-                        ? 'bg-zinc-950 text-white shadow-xs'
+                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                         : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                         }`}
                     >
@@ -3262,7 +3262,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       setSelectedStatusFilter('All');
                     }}
                     className={`px-3 py-1 rounded-full text-xs font-black transition-all cursor-pointer ${!showClosedPlans
-                      ? 'bg-[#134E26] text-white shadow-xs'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                       : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                       }`}
                   >
@@ -3323,7 +3323,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           setSelectedDate(selectedDateScheduleHighlights.tmrwIso);
                           setShowClosedPlans(false);
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-[#0B261A] text-white font-black text-[11px] hover:bg-[#10291E] cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-[11px] hover:bg-[#CBEAD5] cursor-pointer"
                       >
                         Open {formatDisplayDate(parseDateFlexible(selectedDateScheduleHighlights.tmrwIso))} Dispatches →
                       </button>
@@ -3495,7 +3495,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             <div className="flex items-center gap-1.5 bg-zinc-50 p-1 rounded-xl border border-zinc-200 shrink-0 self-start sm:self-center">
                               <a
                                 href={`tel:+91${primary.customerMobile}`}
-                                className="px-2.5 py-1.5 bg-zinc-950 text-white rounded-lg text-xs font-bold hover:bg-zinc-800 flex items-center gap-1 transition-all"
+                                className="px-2.5 py-1.5 bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] rounded-lg text-xs font-bold hover:bg-[#CBEAD5] flex items-center gap-1 transition-all"
                                 title="Call Customer"
                               >
                                 <Phone className="w-3 h-3 text-orange-400" />
@@ -3683,7 +3683,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                           onClick={() => handleUpdateStatus(log, 'out_for_delivery')}
                                           title={isOutForDelivery ? "Active (Click again to revert back to Pending)" : "Mark as Out for Delivery"}
                                           className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap ${isOutForDelivery
-                                            ? 'bg-[#134E26] text-white ring-1 ring-[#B8E6C5]'
+                                            ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] ring-1 ring-[#B8E6C5]'
                                             : 'bg-white hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2]'
                                             }`}
                                         >
@@ -3752,7 +3752,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         {/* 4B. CROSSED-TIMELINE / EDIT DELIVERY TIME PROMPT MODAL                    */}
         {/* ========================================================================= */}
         {deliveryTimePromptLog && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4 text-left">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div className="flex items-center gap-2.5">
@@ -3797,7 +3797,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         type="button"
                         onClick={() => p24 && setDeliveryTime24Input(p24)}
                         className={`text-[11px] px-2.5 py-1.5 rounded-lg font-bold border cursor-pointer transition-colors ${isSelected
-                          ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                          ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-zinc-50 text-zinc-800 border-zinc-200 hover:bg-zinc-100'
                           }`}
                       >
@@ -3827,7 +3827,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   type="time"
                   value={deliveryTime24Input}
                   onChange={(e) => setDeliveryTime24Input(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#0B261A]"
+                  className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-black text-zinc-950 outline-none focus:border-[#82CAA0]"
                 />
                 <div className="text-[11px] font-semibold text-emerald-700">
                   Will be saved as: <strong>{formatTime24ToDisplay12(deliveryTime24Input) || getCurrentIstTimeDisplay()}</strong>
@@ -3851,7 +3851,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setDeliveryTimePromptLog(null);
                     handleUpdateStatus(target, 'delivered', undefined, formattedTime, true);
                   }}
-                  className="flex-1 py-2.5 bg-[#0B261A] hover:bg-[#133B29] text-white rounded-xl font-black text-xs cursor-pointer shadow-md"
+                  className="flex-1 py-2.5 bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] rounded-xl font-black text-xs cursor-pointer shadow-md"
                 >
                   Save Delivered Time
                 </button>
@@ -3864,7 +3864,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         {/* 4. ISSUE / NOT RECEIVED MODAL                                             */}
         {/* ========================================================================= */}
         {activeIssueLog && (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div className="flex items-center gap-2.5">
@@ -4081,7 +4081,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           };
 
           return (
-            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
               <div className="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-[#EAE6DF] shadow-2xl space-y-4 text-left max-h-[92vh] overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                   <div>
@@ -4110,7 +4110,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <select
                       value={manualRecipientType}
                       onChange={(e) => setManualRecipientType(e.target.value as 'subscriber' | 'external')}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A] outline-none focus:border-[#0B261A]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEBF] bg-[#FBF7EE] font-bold text-[#0B261A] outline-none focus:border-[#82CAA0]"
                     >
                       <option value="subscriber">Subscribed Customer (Active or Ended Plan • 1–2 Extra Days)</option>
                       <option value="external">New Customer / Out of Subscriber (Single or Bulk Order)</option>
@@ -4133,7 +4133,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <select
                         value={manualSelectedSubscriberKey}
                         onChange={(e) => setManualSelectedSubscriberKey(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none focus:border-[#0B261A]"
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none focus:border-[#82CAA0]"
                       >
                         <option value="">-- Select Subscriber Name --</option>
                         {filteredSubs.map((sub: any) => (
@@ -4202,7 +4202,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             setManualOrderKind('single');
                             setManualMealQuantities({ Breakfast: 1, Lunch: 1, Dinner: 1 });
                           }}
-                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'single' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'single' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-[#525B55]'
                             }`}
                         >
                           Single Delivery (1)
@@ -4217,7 +4217,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               Dinner: prev.Dinner < 2 ? 3 : prev.Dinner,
                             }));
                           }}
-                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'bulk' ? 'bg-[#0B261A] text-white' : 'text-[#525B55]'
+                          className={`px-3 py-1 rounded-lg cursor-pointer ${manualOrderKind === 'bulk' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-[#525B55]'
                             }`}
                         >
                           Bulk Order (3–5+ Meals)
@@ -4261,7 +4261,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       if (preset > 1) setManualOrderKind('bulk');
                                     }}
                                     className={`px-2 py-1 rounded-lg text-[11px] font-black border cursor-pointer ${qty === preset
-                                      ? 'bg-[#0B261A] text-white border-[#0B261A]'
+                                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                                       : 'bg-white text-[#0B261A] border-[#D4CEBF]'
                                       }`}
                                   >
@@ -4343,7 +4343,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <button
                       type="submit"
                       disabled={savingManualDelivery || selectedSessions.length === 0}
-                      className="px-5 py-2.5 rounded-xl bg-[#0B261A] hover:bg-[#133B29] disabled:opacity-50 text-white font-black cursor-pointer shadow-sm"
+                      className="px-5 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] disabled:opacity-50 text-[#144D2E] font-black cursor-pointer shadow-sm"
                     >
                       {savingManualDelivery ? 'Saving...' : 'Submit Manual Delivery'}
                     </button>
@@ -4658,7 +4658,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             setActivePauseCustomer(custToPause);
                             setShowAdminPauseModal(true);
                           }}
-                          className="bg-[#134E26] hover:bg-[#0E3A1C] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                          className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
                         >
                           <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
                           <span>Manage Meal Pauses</span>

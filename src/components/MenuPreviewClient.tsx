@@ -124,9 +124,9 @@ export const MenuPreviewClient: React.FC = () => {
             <button
               type="button"
               onClick={handleLockedTap}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#0B261A] hover:bg-[#133B29] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <Sparkles className="w-4 h-4 text-[#D49B35]" />
+              <Sparkles className="w-4 h-4 text-[#8C5B12]" />
               <span>Unlock Full Menu</span>
             </button>
           )}
@@ -186,8 +186,8 @@ export const MenuPreviewClient: React.FC = () => {
                   onClick={() => setMealFilter(tab.id)}
                   className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-all ${
                     mealFilter === tab.id
-                      ? 'bg-[#0B261A] text-white shadow-2xs'
-                      : 'bg-white border border-[#E4D9C5] text-[#1A1F1C] hover:border-[#0B261A]'
+                      ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                      : 'bg-white border border-[#E4DCCB] text-[#1A2B21] hover:border-[#82CAA0]'
                   }`}
                 >
                   {tab.label}
@@ -203,7 +203,7 @@ export const MenuPreviewClient: React.FC = () => {
                 type="button"
                 aria-label="Previous days"
                 onClick={() => railRef.current?.scrollBy({ left: -396, behavior: 'smooth' })}
-                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
+                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#82CAA0] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -211,7 +211,7 @@ export const MenuPreviewClient: React.FC = () => {
                 type="button"
                 aria-label="Next days"
                 onClick={() => railRef.current?.scrollBy({ left: 396, behavior: 'smooth' })}
-                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#0B261A] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
+                className="w-9 h-9 rounded-xl bg-white border border-[#E4D9C5] hover:border-[#82CAA0] text-[#0B261A] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -242,7 +242,7 @@ export const MenuPreviewClient: React.FC = () => {
                         {day.displayDate}
                       </span>
                       {day.isToday && (
-                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#0F4F2B] text-white">
+                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
                           Today
                         </span>
                       )}
@@ -350,7 +350,7 @@ export const MenuPreviewClient: React.FC = () => {
                     handleLockedTap();
                   }
                 }}
-                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#D49B35]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#0B261A] transition-all group"
+                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#D49B35]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#82CAA0] transition-all group"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-[#F2E9D5]">
                   <div>
@@ -361,7 +361,7 @@ export const MenuPreviewClient: React.FC = () => {
                       {locked.dayLabel} {locked.isSunday ? '• Lunch Only' : '• 3 Meals'}
                     </div>
                   </div>
-                  <span className="w-9 h-9 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center shrink-0 group-hover:bg-[#0B261A] group-hover:text-white transition-colors">
+                  <span className="w-9 h-9 rounded-xl bg-[#FAF8F2] border border-[#E4DCCB] text-[#1A3B2A] flex items-center justify-center shrink-0 group-hover:bg-[#DCF2E3] group-hover:text-[#144D2E] transition-colors">
                     <Lock className="w-4 h-4" />
                   </span>
                 </div>
@@ -385,21 +385,21 @@ export const MenuPreviewClient: React.FC = () => {
             ))}
           </div>
 
-          {/* Non-Overlapping Unlock CTA Bar (Inline on Mobile, Sticky Footer Bar on Desktop) */}
+          {/* Non-Overlapping Unlock CTA Bar (Light Pastels on Desktop & Mobile) */}
           {!menuData?.isUnlocked && (
-            <div className="md:sticky md:bottom-4 z-20 bg-[#0B261A] text-white border border-[#D49B35]/50 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="md:sticky md:bottom-4 z-20 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border border-[#BCE0CA] rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 text-left">
-                <div className="text-xs sm:text-sm font-extrabold leading-snug">
+                <div className="text-xs sm:text-sm font-extrabold leading-snug text-[#144D2E]">
                   Unlock Full Monthly Menu from Rs. 1,399/month
                 </div>
-                <div className="text-[11px] sm:text-xs text-[#F2E9D5]/85 mt-0.5">
+                <div className="text-[11px] sm:text-xs text-[#456352] mt-0.5">
                   1 Meal (Rs. 1,399) • Any 2 Meals (Rs. 1,899) • All 3 Meals (Rs. 2,499) with pause flexibility.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLockedTap}
-                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 py-2 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 sm:px-5 py-2 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-extrabold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Unlock Full Menu</span>

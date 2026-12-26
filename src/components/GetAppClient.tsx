@@ -76,32 +76,32 @@ export const GetAppClient: React.FC = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10 text-left">
-      {/* HERO */}
-      <section className="bg-[#0B261A] text-[#F2E9D5] rounded-3xl p-6 sm:p-10 border border-[#D49B35]/35 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      {/* HERO (100% LIGHT) */}
+      <section className="bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF7E4] text-[#1A3B2A] rounded-3xl p-6 sm:p-10 border border-[#CBE2D3] shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
         <div className="md:col-span-8 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#D49B35]/40 text-[#F5C451] text-[11px] font-black uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#C6E1CF] text-[#8C5B12] text-[11px] font-black uppercase tracking-wider">
             <Smartphone className="w-3.5 h-3.5" />
             <span>Stuvvy Mobile App • Android &amp; iPhone</span>
           </div>
 
-          <h1 className="font-heading text-3xl sm:text-4xl font-black text-white leading-tight">
+          <h1 className="font-heading text-3xl sm:text-4xl font-black text-[#144D2E] leading-tight">
             Get the Stuvvy App on Your Phone
           </h1>
-          <p className="text-sm sm:text-base text-[#F2E9D5]/90 leading-relaxed max-w-2xl">
+          <p className="text-sm sm:text-base text-[#3F5C4B] leading-relaxed max-w-2xl">
             Manage daily meal pauses, track your delivery executive live on OpenStreetMap, receive Out for Delivery alerts, and access your 12-Star Digital Stuvvy Card in one tap.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {isInstalled ? (
-              <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-xs font-black">
-                <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+              <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black">
+                <CheckCircle2 className="w-4 h-4 text-[#227347]" />
                 <span>Installed on This Device</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={handleInstallNow}
-                className="px-5 py-3 rounded-2xl bg-[#D49B35] hover:bg-[#D5AA54] text-[#0B261A] font-black text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md transition-colors"
+                className="px-5 py-3 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-xs transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>
@@ -117,16 +117,16 @@ export const GetAppClient: React.FC = () => {
             {DIRECT_APK_URL && (
               <a
                 href={DIRECT_APK_URL}
-                className="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-black inline-flex items-center gap-2"
+                className="px-4 py-3 rounded-2xl bg-white hover:bg-[#EFF7F1] border border-[#C6E1CF] text-[#1A3B2A] text-xs font-black inline-flex items-center gap-2"
               >
-                <Download className="w-4 h-4 text-[#F5C451]" />
+                <Download className="w-4 h-4 text-[#227347]" />
                 <span>Download Android APK</span>
               </a>
             )}
           </div>
 
           {installFeedback && (
-            <div className="p-3 rounded-xl bg-white/10 border border-[#D49B35]/40 text-xs font-bold text-[#F2E9D5]">
+            <div className="p-3 rounded-xl bg-white border border-[#C6E1CF] text-xs font-bold text-[#144D2E]">
               {installFeedback}
             </div>
           )}
@@ -148,7 +148,7 @@ export const GetAppClient: React.FC = () => {
         {/* Android */}
         <div
           className={`bg-white rounded-3xl p-6 sm:p-7 border shadow-xs space-y-4 ${
-            platform === 'android' ? 'border-[#0B261A] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
+            platform === 'android' ? 'border-[#82CAA0] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -168,7 +168,7 @@ export const GetAppClient: React.FC = () => {
                 href={PLAY_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-[#134E26] text-white text-[11px] font-black inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1"
               >
                 <span>Play Store</span>
                 <ExternalLink className="w-3 h-3" />
@@ -182,7 +182,7 @@ export const GetAppClient: React.FC = () => {
 
           <ol className="space-y-2.5 text-xs text-[#252820] pt-1">
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <span>
@@ -190,7 +190,7 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <span>
@@ -200,7 +200,7 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <span>
@@ -213,7 +213,7 @@ export const GetAppClient: React.FC = () => {
         {/* Apple iOS */}
         <div
           className={`bg-white rounded-3xl p-6 sm:p-7 border shadow-xs space-y-4 ${
-            platform === 'ios' ? 'border-[#0B261A] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
+            platform === 'ios' ? 'border-[#82CAA0] ring-2 ring-[#0B261A]/10' : 'border-[#E4D9C5]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -233,7 +233,7 @@ export const GetAppClient: React.FC = () => {
                 href={APP_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-[#0B261A] text-white text-[11px] font-black inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1"
               >
                 <span>App Store</span>
                 <ExternalLink className="w-3 h-3" />
@@ -247,7 +247,7 @@ export const GetAppClient: React.FC = () => {
 
           <ol className="space-y-2.5 text-xs text-[#252820] pt-1">
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
               <span>
@@ -255,7 +255,7 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 2
               </span>
               <span>
@@ -264,7 +264,7 @@ export const GetAppClient: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-[#0B261A] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
+              <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
               <span>

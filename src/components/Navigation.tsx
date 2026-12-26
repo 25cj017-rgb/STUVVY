@@ -63,14 +63,14 @@ export const Navigation: React.FC<NavigationProps> = ({
               <div className="relative">
                 <Icon className={`w-5 h-5 ${isActive ? 'text-zinc-950 stroke-[2.5]' : 'stroke-2'}`} />
                 {item.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2 bg-zinc-950 text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
+                  <span className="absolute -top-1.5 -right-2 bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">
                     {item.badge}
                   </span>
                 )}
               </div>
               <span className="text-[11px] mt-0.5 tracking-tight">{item.label}</span>
               {isActive && (
-                <span className="w-1.5 h-1.5 bg-zinc-950 rounded-full mt-0.5" />
+                <span className="w-1.5 h-1.5 bg-[#48A670] rounded-full mt-0.5" />
               )}
             </button>
           );

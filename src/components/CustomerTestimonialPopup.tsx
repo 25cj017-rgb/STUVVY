@@ -123,7 +123,7 @@ export const CustomerTestimonialPopup: React.FC<CustomerTestimonialPopupProps> =
                   className="w-11 h-11 rounded-full object-cover border border-zinc-200 shrink-0"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-full bg-zinc-950 text-white font-black text-xs flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-black text-xs flex items-center justify-center shrink-0">
                   {getInitials(current.name)}
                 </div>
               )}
@@ -189,7 +189,7 @@ export const CustomerTestimonialPopup: React.FC<CustomerTestimonialPopupProps> =
                         <span
                           className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                             isUpgrade
-                              ? 'bg-zinc-950 text-white border-zinc-950'
+                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-zinc-950'
                               : isDelivered
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : 'bg-orange-50 text-orange-800 border-orange-200'
@@ -224,7 +224,7 @@ export const CustomerTestimonialPopup: React.FC<CustomerTestimonialPopupProps> =
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`View experience ${idx + 1}`}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === activeIndex ? 'w-5 bg-zinc-950' : 'w-1.5 bg-zinc-300'
+                    idx === activeIndex ? 'w-5 bg-[#48A670]' : 'w-1.5 bg-zinc-300'
                   }`}
                 />
               ))}
@@ -254,7 +254,7 @@ export const CustomerTestimonialPopup: React.FC<CustomerTestimonialPopupProps> =
         <button
           type="button"
           onClick={onCloseAndContinue}
-          className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold text-xs py-3 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-extrabold text-xs py-3 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Continue to Registration</span>
           <ArrowRight className="w-3.5 h-3.5 text-orange-400" />

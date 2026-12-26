@@ -49,8 +49,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Drawer Header */}
         <div className="p-5 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/80">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-zinc-950 text-white flex items-center justify-center shadow-xs">
-              <ShoppingBag className="w-4 h-4 text-orange-400" />
+            <div className="w-9 h-9 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shadow-2xs">
+              <ShoppingBag className="w-4 h-4 text-[#227347]" />
             </div>
             <div>
               <h2 className="text-base font-extrabold text-zinc-950 font-heading">
@@ -87,7 +87,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <button
                 onClick={onClose}
-                className="mt-2 bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-extrabold py-2.5 px-6 rounded-full shadow-xs transition-all cursor-pointer"
+                className="mt-2 bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold py-2.5 px-6 rounded-full shadow-2xs transition-all cursor-pointer"
               >
                 Browse Menu
               </button>
@@ -181,12 +181,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         onClick={() => setSelectedSlot(slot.id as any)}
                         className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-zinc-950 text-white border-zinc-950 shadow-xs'
+                            ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
                             : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
                         }`}
                       >
                         <div className="text-[11px] font-extrabold">{slot.label}</div>
-                        <div className={`text-[9px] mt-0.5 ${isSelected ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                        <div className={`text-[9px] mt-0.5 ${isSelected ? 'text-[#3F5C4B]' : 'text-zinc-400'}`}>
                           {slot.time}
                         </div>
                       </button>
@@ -228,10 +228,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 onClose();
                 onProceedToCheckout();
               }}
-              className="w-full bg-zinc-950 hover:bg-zinc-800 text-white font-extrabold py-3.5 px-5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-between cursor-pointer group hover:scale-[1.01]"
+              className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-extrabold py-3.5 px-5 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-between cursor-pointer group"
             >
               <div className="text-left">
-                <div className="text-[10px] text-zinc-400 uppercase tracking-wider">Subtotal</div>
+                <div className="text-[10px] text-[#6E470A] uppercase tracking-wider">Subtotal</div>
                 <div className="text-sm font-black">₹{subtotal}</div>
               </div>
 

@@ -135,7 +135,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
           <button
             type="button"
             onClick={onOpenLogin}
-            className="px-5 py-2.5 rounded-xl bg-[#0B261A] text-white text-xs font-black cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
           >
             Sign In with OTP
           </button>
@@ -146,36 +146,36 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
 
   return (
     <div className="space-y-5 text-left">
-      {/* HERO REFERRAL CODE CARD */}
-      <div className="bg-[#0B261A] text-white rounded-3xl p-6 sm:p-8 border border-[#D49B35]/50 shadow-lg space-y-5 relative overflow-hidden">
+      {/* HERO REFERRAL CODE CARD (100% LIGHT) */}
+      <div className="bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF7E4] text-[#1A3B2A] rounded-3xl p-6 sm:p-8 border border-[#CBE2D3] shadow-sm space-y-5 relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D49B35] text-[#0B261A] text-[10px] font-black uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black uppercase tracking-wider">
               <Gift className="w-3.5 h-3.5" />
               <span>Refer &amp; Eat • Monthly Plan Reward</span>
             </span>
-            <h2 className="text-xl sm:text-2xl font-black font-heading text-white">
+            <h2 className="text-xl sm:text-2xl font-black font-heading text-[#144D2E]">
               Refer a Friend &amp; Earn ₹200 Off Your Next Monthly Order
             </h2>
-            <p className="text-xs text-[#F2E9D5]/85 leading-relaxed">
+            <p className="text-xs text-[#3F5C4B] leading-relaxed">
               Share your unique Stuvvy ID ({myStuvvyId}) with friends. When your friend joins a{' '}
               <strong>Monthly Plan</strong> using your Stuvvy ID and completes{' '}
               <strong>30 active service days</strong>, Admin approves your <strong>₹200 discount</strong>!
             </p>
           </div>
 
-          <div className="bg-white/10 border border-[#D49B35]/55 rounded-2xl p-4 sm:min-w-[240px] space-y-2.5 shrink-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#F5C451]">
+          <div className="bg-white border border-[#C6E1CF] rounded-2xl p-4 sm:min-w-[240px] space-y-2.5 shrink-0 shadow-2xs">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12]">
               Your Unique Referral ID
             </div>
-            <div className="font-mono text-xl sm:text-2xl font-black text-white tracking-wider">
+            <div className="font-mono text-xl sm:text-2xl font-black text-[#144D2E] tracking-wider">
               {myStuvvyId}
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="flex-1 px-3 py-2 rounded-xl bg-[#D49B35] hover:bg-[#E2AA42] text-[#0B261A] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied!' : 'Copy ID'}</span>
@@ -184,7 +184,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
                 href={whatsappInviteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
@@ -194,30 +194,30 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         </div>
 
         {/* 3 KPI PILLS */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/15">
-          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
-            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Approved Discount Ready</div>
-            <div className="text-lg font-black text-[#F5C451] mt-0.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#D2E4D8]">
+          <div className="rounded-2xl bg-white px-4 py-3 border border-[#D4E6DA]">
+            <div className="text-[10px] font-bold uppercase text-[#5A6D61]">Approved Discount Ready</div>
+            <div className="text-lg font-black text-[#8C5B12] mt-0.5">
               ₹{availableDiscount.toLocaleString('en-IN')}{' '}
-              <span className="text-xs font-semibold text-white/80">
+              <span className="text-xs font-semibold text-[#4D6155]">
                 ({approvedCredits} credit{approvedCredits === 1 ? '' : 's'})
               </span>
             </div>
           </div>
-          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
-            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Friends Referred</div>
-            <div className="text-lg font-black text-white mt-0.5">{referrals.length}</div>
+          <div className="rounded-2xl bg-white px-4 py-3 border border-[#D4E6DA]">
+            <div className="text-[10px] font-bold uppercase text-[#5A6D61]">Friends Referred</div>
+            <div className="text-lg font-black text-[#144D2E] mt-0.5">{referrals.length}</div>
           </div>
-          <div className="rounded-2xl bg-white/10 px-4 py-3 border border-white/10">
-            <div className="text-[10px] font-bold uppercase text-[#DCEEE1]/75">Total Discount Earned</div>
-            <div className="text-lg font-black text-emerald-300 mt-0.5">₹{totalSaved.toLocaleString('en-IN')}</div>
+          <div className="rounded-2xl bg-white px-4 py-3 border border-[#D4E6DA]">
+            <div className="text-[10px] font-bold uppercase text-[#5A6D61]">Total Discount Earned</div>
+            <div className="text-lg font-black text-[#1F7A47] mt-0.5">₹{totalSaved.toLocaleString('en-IN')}</div>
           </div>
         </div>
 
         {approvedCredits > 0 && onNavigateToPlans && (
-          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] text-[#0B261A] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-3.5 rounded-2xl bg-white text-[#1A3B2A] border border-[#96D4AE] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="text-xs font-extrabold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0F4F2B] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#227347] shrink-0" />
               <span>
                 You have an Admin-approved ₹200 discount! Apply it on your next Monthly Plan checkout.
               </span>
@@ -225,7 +225,7 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
             <button
               type="button"
               onClick={onNavigateToPlans}
-              className="px-4 py-2 rounded-xl bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+              className="px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
             >
               <span>Redeem on Monthly Plan</span>
               <ArrowRight className="w-3.5 h-3.5" />

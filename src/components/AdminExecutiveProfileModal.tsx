@@ -187,7 +187,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
               onClick={() => setActiveTab(t.id as any)}
               className={`py-2 px-2 rounded-xl text-[11px] font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 activeTab === t.id
-                  ? 'bg-[#134E26] text-white shadow-xs'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
@@ -335,7 +335,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                       onClick={() => setPreferredPayoutMode(m)}
                       className={`py-2 px-2 rounded-xl text-[11px] font-black border cursor-pointer ${
                         preferredPayoutMode === m
-                          ? 'bg-[#134E26] text-white border-[#134E26]'
+                          ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-zinc-50 text-zinc-700 border-zinc-200'
                       }`}
                     >
@@ -569,7 +569,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl text-xs font-black bg-[#134E26] hover:bg-[#0E3A1C] text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Executive Profile'}</span>

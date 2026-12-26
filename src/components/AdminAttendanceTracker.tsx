@@ -391,7 +391,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               onClick={() => setViewSection(tab.id as 'both' | 'live' | 'attendance')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 viewSection === tab.id
-                  ? 'bg-[#0B261A] text-white shadow-2xs'
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-2xs'
                   : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700'
               }`}
             >
@@ -447,7 +447,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#134E26] text-white border-[#134E26] shadow-xs'
+                        ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-xs'
                         : 'bg-zinc-50 hover:bg-[#EAF7EE] text-zinc-900 border-zinc-200'
                     }`}
                   >
@@ -486,7 +486,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execName}
               onChange={(e) => setExecName(e.target.value)}
               placeholder="e.g. Karthik / Vignesh"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0] focus:bg-white transition-all"
             />
           </div>
 
@@ -499,7 +499,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execMobile}
               onChange={(e) => setExecMobile(e.target.value)}
               placeholder="10-digit mobile (optional)"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0] focus:bg-white transition-all"
             />
           </div>
 
@@ -510,7 +510,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <select
               value={selectedShift}
               onChange={(e) => setSelectedShift(e.target.value as AttendanceShift)}
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0] focus:bg-white transition-all cursor-pointer"
             >
               {SHIFTS.map((s) => (
                 <option key={s} value={s}>
@@ -529,7 +529,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={execRoute}
               onChange={(e) => setExecRoute(e.target.value)}
               placeholder="e.g. Saravanampatti, RS Puram"
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
+              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold text-zinc-950 outline-none focus:border-[#82CAA0] focus:bg-white transition-all"
             />
           </div>
         </div>
@@ -543,7 +543,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             value={attendanceNote}
             onChange={(e) => setAttendanceNote(e.target.value)}
             placeholder="e.g. Picked up lunch boxes on time / Vehicle check done"
-            className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-[#134E26] focus:bg-white transition-all"
+            className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-950 outline-none focus:border-[#82CAA0] focus:bg-white transition-all"
           />
         </div>
 
@@ -733,7 +733,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 onClick={() => setLogViewMode('records')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
                   logViewMode === 'records'
-                    ? 'bg-[#134E26] text-white shadow-2xs'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-2xs'
                     : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
@@ -744,7 +744,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 onClick={() => setLogViewMode('timeline')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
                   logViewMode === 'timeline'
-                    ? 'bg-[#134E26] text-white shadow-2xs'
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-2xs'
                     : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
@@ -758,7 +758,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 type="button"
                 onClick={() => setDateScope('all')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
-                  dateScope === 'all' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:text-zinc-950'
+                  dateScope === 'all' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 All Dates
@@ -767,7 +767,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 type="button"
                 onClick={() => setDateScope('selected')}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer transition-all ${
-                  dateScope === 'selected' ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:text-zinc-950'
+                  dateScope === 'selected' ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]' : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 {selectedDate} Only
@@ -785,7 +785,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search attendance logs by executive name, mobile, route, or note..."
-              className="w-full pl-9 pr-8 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#134E26] focus:bg-white text-zinc-950"
+              className="w-full pl-9 pr-8 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0] focus:bg-white text-zinc-950"
             />
             {searchQuery && (
               <button
@@ -807,7 +807,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                   onClick={() => setStatusFilter(st)}
                   className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase cursor-pointer transition-all border ${
                     statusFilter === st
-                      ? 'bg-[#134E26] text-white border-[#134E26]'
+                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
                       : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'
                   }`}
                 >

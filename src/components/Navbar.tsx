@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('plans')}
               className={`px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'plans' 
-                  ? 'bg-[#134E26] text-white shadow-xs' 
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs' 
                   : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
               }`}
             >
@@ -127,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('dashboard')}
               className={`px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTab === 'dashboard' 
-                  ? 'bg-[#134E26] text-white shadow-xs' 
+                  ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs' 
                   : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
               }`}
             >
@@ -157,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-2 bg-zinc-100 hover:bg-zinc-200/90 px-3 py-1.5 rounded-full text-[11px] font-black text-zinc-800 border border-zinc-200 cursor-pointer transition-all shadow-2xs"
               title="Click to view Account, Stuvvy Card, or Log Out"
             >
-              <span className="w-6 h-6 rounded-full bg-[#134E26] text-white flex items-center justify-center text-[10px] font-black shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center text-[10px] font-black shrink-0">
                 {displayName.slice(0, 2).toUpperCase()}
               </span>
               <span className="max-w-[100px] truncate hidden sm:inline">
@@ -311,7 +311,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setActiveTab('checkout');
               }
             }}
-            className="bg-[#134E26] hover:bg-[#0E3A1C] text-white text-xs font-black px-4 py-2 rounded-full transition-all flex items-center gap-1.5 shadow-xs hover:scale-105 cursor-pointer active:scale-95"
+            className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black px-4 py-2 rounded-full transition-all flex items-center gap-1.5 shadow-xs hover:scale-105 cursor-pointer active:scale-95"
           >
             <span>Checkout</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />

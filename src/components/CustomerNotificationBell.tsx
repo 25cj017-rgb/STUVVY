@@ -360,13 +360,13 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
 
       {open && (
         <div className="fixed sm:absolute right-2.5 sm:right-0 left-2.5 sm:left-auto top-[calc(60px+env(safe-area-inset-top))] sm:top-full sm:mt-2 sm:w-[400px] bg-white border border-[#E4D9C5] rounded-2xl shadow-2xl z-50 overflow-hidden text-left flex flex-col max-h-[calc(100dvh-144px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[540px]">
-          {/* Header */}
-          <div className="p-3.5 bg-[#0B261A] text-white flex items-center justify-between gap-2 shrink-0">
+          {/* Header (Light Pastel) */}
+          <div className="p-3.5 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border-b border-[#CBE2D3] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <BellRing className="w-4 h-4 text-[#D49B35] shrink-0" />
+              <BellRing className="w-4 h-4 text-[#8C5B12] shrink-0" />
               <div className="min-w-0">
-                <div className="text-xs font-black tracking-wide">Stuvvy Notification Center</div>
-                <div className="text-[10px] text-white/75 truncate">
+                <div className="text-xs font-black tracking-wide text-[#144D2E]">Stuvvy Notification Center</div>
+                <div className="text-[10px] text-[#456352] truncate">
                   Tap any alert below to jump directly to that page
                 </div>
               </div>
@@ -376,7 +376,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[10px] font-bold bg-white hover:bg-[#DCF2E3] border border-[#C6E1CF] text-[#144D2E] px-2 py-1 rounded-lg inline-flex items-center gap-1 cursor-pointer"
                 >
                   <CheckCheck className="w-3 h-3" />
                   <span>Read all</span>
@@ -385,7 +385,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                className="p-1 rounded-lg hover:bg-white/70 text-[#1A3B2A] cursor-pointer"
                 aria-label="Close notifications"
               >
                 <X className="w-4 h-4" />
@@ -413,7 +413,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                   type="button"
                   disabled={subscribingPush}
                   onClick={handleEnablePush}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#134E26] hover:bg-[#0E3A1C] text-white text-[10px] font-black shrink-0 cursor-pointer disabled:opacity-60"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black shrink-0 cursor-pointer disabled:opacity-60"
                 >
                   {subscribingPush ? 'Enabling...' : 'Turn On Alerts'}
                 </button>
@@ -443,8 +443,8 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
                 onClick={() => setActiveFilter(tab.id)}
                 className={`px-2.5 py-1 rounded-full text-[10px] font-black whitespace-nowrap cursor-pointer transition-colors ${
                   activeFilter === tab.id
-                    ? 'bg-[#0B261A] text-white'
-                    : 'bg-[#FBF7EE] text-[#525B55] hover:bg-[#F2E9D5]'
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                    : 'bg-[#FAF8F2] text-[#4D6155] hover:bg-[#EFF7F1]'
                 }`}
               >
                 {tab.label}
