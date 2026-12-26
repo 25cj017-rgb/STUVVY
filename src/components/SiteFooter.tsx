@@ -46,27 +46,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 <span>Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} • FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-2 pt-0.5">
-              <a
-                href={STUVVY_CORPORATE.social.instagramHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FDF2F8] border border-[#E6C9D8] text-[11px] font-extrabold text-[#9D174D] transition-colors shadow-2xs"
-              >
-                <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>Instagram: {STUVVY_CORPORATE.social.instagramHandle}</span>
-              </a>
-              <a
-                href={STUVVY_CORPORATE.social.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[11px] font-extrabold text-[#144D2E] transition-colors shadow-2xs"
-              >
-                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>WhatsApp: {STUVVY_CORPORATE.social.whatsappDisplay}</span>
-              </a>
-            </div>
           </div>
 
           {/* 2. EXPLORE STUVVY */}
@@ -203,36 +182,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <MessageCircle className="w-3.5 h-3.5 text-[#227347] shrink-0 mt-0.5" />
-                <div>
-                  <span className="text-[#4E6959] font-semibold">WhatsApp Chat: </span>
-                  <a
-                    href={STUVVY_CORPORATE.social.whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-[#144D2E] hover:underline whitespace-nowrap"
-                  >
-                    {STUVVY_CORPORATE.social.whatsappDisplay}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <InstagramIcon className="w-3.5 h-3.5 text-[#9D174D] shrink-0 mt-0.5" />
-                <div>
-                  <span className="text-[#4E6959] font-semibold">Instagram: </span>
-                  <a
-                    href={STUVVY_CORPORATE.social.instagramHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-[#144D2E] hover:underline whitespace-nowrap"
-                  >
-                    {STUVVY_CORPORATE.social.instagramHandle}
-                  </a>
-                </div>
-              </div>
-
               <div className="flex items-start gap-2.5 pt-1.5 border-t border-[#E2ECE5]">
                 <MapPin className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
                 <p className="text-[11px] text-[#3B5647] leading-relaxed">
@@ -259,9 +208,31 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
               Admin &amp; Kitchen POS
             </Link>
           </div>
-          <p>
-            Coimbatore, Tamil Nadu • Traditional Home-Style Meals
-          </p>
+          <div className="flex items-center gap-3">
+            <p>Coimbatore, Tamil Nadu • Traditional Home-Style Meals</p>
+            <div className="flex items-center gap-2">
+              <a
+                href={STUVVY_CORPORATE.social.instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram (${STUVVY_CORPORATE.social.instagramHandle})`}
+                title={`Instagram (${STUVVY_CORPORATE.social.instagramHandle})`}
+                className="w-8 h-8 rounded-full bg-white hover:bg-[#FDF2F8] border border-[#E6C9D8] text-[#9D174D] inline-flex items-center justify-center transition-colors shadow-2xs"
+              >
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+              <a
+                href={STUVVY_CORPORATE.social.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`WhatsApp (${STUVVY_CORPORATE.social.whatsappDisplay})`}
+                title={`WhatsApp (${STUVVY_CORPORATE.social.whatsappDisplay})`}
+                className="w-8 h-8 rounded-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] inline-flex items-center justify-center transition-colors shadow-2xs"
+              >
+                <MessageCircle className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
