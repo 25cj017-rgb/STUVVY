@@ -2302,6 +2302,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             {(profileSubSection === 'salary' || profileSubSection === 'petrol') && (
               <ExecutivePayrollSection
                 activeView={profileSubSection}
+                executiveId={executive.id}
                 executiveName={executive.name}
                 executiveMobile={executive.mobile}
                 data={payrollData}

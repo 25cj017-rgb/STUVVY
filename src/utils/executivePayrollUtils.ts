@@ -420,3 +420,389 @@ export function calculateMonthlySalaryBreakdown(params: {
     summaryText,
   };
 }
+
+/** Payslips unlock 3 days after month-end salary date (e.g. 30 Nov -> 03 Dec). */
+export const PAYSLIP_RELEASE_OFFSET_DAYS = 3;
+
+export interface PayslipReleaseInfo {
+  monthKey: string;
+  monthLabel: string;
+  salaryDayIso: string;
+  salaryDayDisplay: string;
+  releaseDateIso: string;
+  releaseDateDisplay: string;
+  isReleased: boolean;
+  isPreJoining: boolean;
+  daysRemaining: number;
+  statusLabel: string;
+}
+
+export interface MonthlyPetrolClaimsSummary {
+  monthKey: string;
+  claims: Array<{
+    id: string;
+    claimDate: string;
+    claimDateDisplay: string;
+    periodLabel: string;
+    totalBillAmount: number;
+    claimAmount: number;
+    approvedAmount: number;
+    status: PetrolClaimStatus;
+    payoutModeLabel: string;
+    payoutTarget: string;
+    paymentReference: string;
+    processedDateDisplay: string;
+    billNote: string;
+  }>;
+  totalClaimsCount: number;
+  approvedOrPaidCount: number;
+  pendingCount: number;
+  totalBillAmount: number;
+  totalClaimedAmount: number;
+  totalApprovedOrPaidPetrol: number;
+  totalPaidPetrolOnly: number;
+  totalPendingPetrolAmount: number;
+}
+
+export interface ExecutiveMonthlyPayslipData {
+  documentId: string;
+  companyName: string;
+  companySubTitle: string;
+  companyLocation: string;
+  monthKey: string;
+  monthLabel: string;
+  releaseInfo: PayslipReleaseInfo;
+  executiveId: string;
+  executiveName: string;
+  executiveMobile: string;
+  joiningDateDisplay: string;
+  vehicleNumber: string;
+  drivingLicenseNo: string;
+  areasLabel: string;
+  bankUpiDetails: {
+    preferredPayoutModeLabel: string;
+    upiId: string;
+    accountHolderName: string;
+    bankName: string;
+    accountNumber: string;
+    ifscCode: string;
+  };
+  salary: {
+    baseSalaryAmount: number;
+    bonusOrAdjustment: number;
+    netSalaryAmount: number;
+    status: SalaryMonthStatus;
+    statusLabel: string;
+    salaryDayDisplay: string;
+    processedAtDisplay: string;
+    payoutMethodLabel: string;
+    paymentReference: string;
+    adminNote: string;
+    breakdown: ExecutiveSalaryCalculationBreakdown;
+  };
+  petrol: MonthlyPetrolClaimsSummary;
+  grandTotalEarningsAndClaims: number;
+  generatedAtDisplay: string;
+}
+
+/**
+ * Returns the payslip release date (month-end salary date + 3 days).
+ * E.g. 2026-11 (30 Nov 2026) -> 2026-12-03 (03 Dec 2026).
+ */
+export function getPayslipReleaseDateIso(monthKey: string): string {
+  return addDaysToIsoDate(getMonthSalaryDayIso(monthKey), PAYSLIP_RELEASE_OFFSET_DAYS);
+}
+
+/**
+ * Computes whether an executive's monthly payslip (and petrol statement) is unlocked.
+ * Unlocks starting `salaryDay + 3 days` (e.g., after the 3rd following a 30th salary date).
+ */
+export function getPayslipAvailabilityStatus(params: {
+  monthKey: string;
+  todayIst?: string;
+  isPreJoining?: boolean;
+}): PayslipReleaseInfo {
+  const todayIst = params.todayIst || getTodayIstIsoDate();
+  const salaryDayIso = getMonthSalaryDayIso(params.monthKey);
+  const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
+  const monthLabel = formatMonthKeyLabel(params.monthKey);
+  const releaseDateIso = getPayslipReleaseDateIso(params.monthKey);
+  const releaseDateDisplay = formatIsoToDisplayDate(releaseDateIso);
+  const isPreJoining = Boolean(params.isPreJoining);
+
+  if (isPreJoining) {
+    return {
+      monthKey: params.monthKey,
+      monthLabel,
+      salaryDayIso,
+      salaryDayDisplay,
+      releaseDateIso,
+      releaseDateDisplay,
+      isReleased: false,
+      isPreJoining: true,
+      daysRemaining: 0,
+      statusLabel: `Pre-joining (${monthLabel})`,
+    };
+  }
+
+  const daysRemaining = Math.max(0, diffDaysIso(todayIst, releaseDateIso));
+  const isReleased = todayIst >= releaseDateIso;
+
+  return {
+    monthKey: params.monthKey,
+    monthLabel,
+    salaryDayIso,
+    salaryDayDisplay,
+    releaseDateIso,
+    releaseDateDisplay,
+    isReleased,
+    isPreJoining: false,
+    daysRemaining,
+    statusLabel: isReleased
+      ? `Unlocked (${releaseDateDisplay})`
+      : `Available on ${releaseDateDisplay} (${daysRemaining}d left)`,
+  };
+}
+
+/**
+ * Aggregates all non-rejected petrol claims falling in YYYY-MM for payslip inclusion.
+ */
+export function summarizePetrolClaimsForMonth<
+  T extends {
+    id: string;
+    claimDate: string;
+    submittedAt?: string;
+    periodStart?: string;
+    periodEnd?: string;
+    totalBillAmount: number;
+    claimAmount: number;
+    approvedAmount?: number;
+    status: PetrolClaimStatus;
+    payoutMode: PayoutMethod | string;
+    upiId?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    paymentReference?: string;
+    processedDate?: string;
+    paidAt?: string;
+    billNote?: string;
+  }
+>(claims: T[], monthKey: string): MonthlyPetrolClaimsSummary {
+  const inMonth = (claims || [])
+    .filter((c) => {
+      if (c.status === 'rejected') return false;
+      const dateStr = (c.claimDate || c.submittedAt || '').trim().slice(0, 7);
+      return dateStr === monthKey;
+    })
+    .sort((a, b) => (a.claimDate || a.submittedAt || '').localeCompare(b.claimDate || b.submittedAt || ''));
+
+  let totalBillAmount = 0;
+  let totalClaimedAmount = 0;
+  let totalApprovedOrPaidPetrol = 0;
+  let totalPaidPetrolOnly = 0;
+  let totalPendingPetrolAmount = 0;
+  let approvedOrPaidCount = 0;
+  let pendingCount = 0;
+
+  const formattedClaims = inMonth.map((c) => {
+    const bill = Math.max(0, Number(c.totalBillAmount || 0));
+    const claimed = Math.max(0, Number(c.claimAmount || 0));
+    const resolvedApproved =
+      c.status === 'approved' || c.status === 'paid'
+        ? Math.max(0, Number(c.approvedAmount ?? c.claimAmount ?? 0))
+        : 0;
+
+    totalBillAmount += bill;
+    totalClaimedAmount += claimed;
+
+    if (c.status === 'approved' || c.status === 'paid') {
+      approvedOrPaidCount++;
+      totalApprovedOrPaidPetrol += resolvedApproved;
+      if (c.status === 'paid') {
+        totalPaidPetrolOnly += resolvedApproved;
+      }
+    } else {
+      pendingCount++;
+      totalPendingPetrolAmount += claimed;
+    }
+
+    const startDisp = c.periodStart ? formatIsoToDisplayDate(c.periodStart) : '';
+    const endDisp = c.periodEnd ? formatIsoToDisplayDate(c.periodEnd) : '';
+    const periodLabel =
+      startDisp && endDisp
+        ? `${startDisp} – ${endDisp}`
+        : formatIsoToDisplayDate(c.claimDate || c.submittedAt?.slice(0, 10) || '');
+
+    const payoutTarget =
+      normalizePayoutMethod(c.payoutMode) === 'cash'
+        ? 'Cash Payout'
+        : isUpiAppMode(c.payoutMode)
+        ? c.upiId || 'Registered UPI'
+        : `${c.accountNumber || '—'}${c.ifscCode ? ` (${c.ifscCode})` : ''}`;
+
+    const procIso = c.processedDate || (c.paidAt ? c.paidAt.slice(0, 10) : '');
+
+    return {
+      id: c.id,
+      claimDate: c.claimDate,
+      claimDateDisplay: formatIsoToDisplayDate(c.claimDate || c.submittedAt?.slice(0, 10) || ''),
+      periodLabel,
+      totalBillAmount: bill,
+      claimAmount: claimed,
+      approvedAmount: resolvedApproved,
+      status: c.status,
+      payoutModeLabel: formatPayoutMethodLabel(c.payoutMode),
+      payoutTarget,
+      paymentReference: c.paymentReference || '—',
+      processedDateDisplay: procIso ? formatIsoToDisplayDate(procIso) : '—',
+      billNote: c.billNote || '',
+    };
+  });
+
+  return {
+    monthKey,
+    claims: formattedClaims,
+    totalClaimsCount: formattedClaims.length,
+    approvedOrPaidCount,
+    pendingCount,
+    totalBillAmount,
+    totalClaimedAmount,
+    totalApprovedOrPaidPetrol,
+    totalPaidPetrolOnly,
+    totalPendingPetrolAmount,
+  };
+}
+
+/**
+ * Builds the complete payslip data model for a given month with company branding
+ * ("Stuvvy.in", location strictly "Coimbatore, Tamil Nadu"), executive ID & banking/UPI,
+ * salary breakdown, and monthly total petrol claims.
+ */
+export function buildExecutiveMonthlyPayslipData(params: {
+  executiveId: string;
+  executiveName: string;
+  executiveMobile: string;
+  areas?: string[];
+  personalDetails?: {
+    joiningDate?: string;
+    vehicleNumber?: string;
+    drivingLicenseNo?: string;
+  };
+  bankUpiDetails?: {
+    preferredPayoutMode?: string;
+    upiId?: string;
+    accountHolderName?: string;
+    bankName?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+  };
+  salaryMonth: {
+    monthKey: string;
+    monthLabel: string;
+    salaryDayIso: string;
+    salaryDayDisplay: string;
+    baseSalaryAmount: number;
+    bonusOrAdjustment: number;
+    netSalaryAmount: number;
+    status: SalaryMonthStatus;
+    payoutMethod?: string;
+    paymentReference?: string;
+    processedAt?: string;
+    adminNote?: string;
+    breakdown?: ExecutiveSalaryCalculationBreakdown;
+  };
+  petrolClaims: Array<{
+    id: string;
+    claimDate: string;
+    submittedAt?: string;
+    periodStart?: string;
+    periodEnd?: string;
+    totalBillAmount: number;
+    claimAmount: number;
+    approvedAmount?: number;
+    status: PetrolClaimStatus;
+    payoutMode: PayoutMethod | string;
+    upiId?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    paymentReference?: string;
+    processedDate?: string;
+    paidAt?: string;
+    billNote?: string;
+  }>;
+  todayIst?: string;
+}): ExecutiveMonthlyPayslipData {
+  const todayIst = params.todayIst || getTodayIstIsoDate();
+  const { salaryMonth } = params;
+  const monthKey = salaryMonth.monthKey;
+
+  const fallbackBreakdown =
+    salaryMonth.breakdown ||
+    calculateMonthlySalaryBreakdown({
+      monthKey,
+      baseSalary: salaryMonth.baseSalaryAmount,
+      joiningDateIso: params.personalDetails?.joiningDate,
+      attendanceRecords: [],
+      todayIso: todayIst,
+    });
+
+  const releaseInfo = getPayslipAvailabilityStatus({
+    monthKey,
+    todayIst,
+    isPreJoining: fallbackBreakdown.isPreJoining,
+  });
+
+  const petrol = summarizePetrolClaimsForMonth(params.petrolClaims || [], monthKey);
+  const bd = params.bankUpiDetails || {};
+  const pd = params.personalDetails || {};
+
+  const idSuffix = (params.executiveId || 'EXEC').replace(/[^A-Za-z0-9]/g, '').slice(-6).toUpperCase();
+  const documentId = `STV-PAY-${monthKey.replace('-', '')}-${idSuffix || 'EXEC'}`;
+
+  const netSal = Math.max(0, Number(salaryMonth.netSalaryAmount || 0));
+
+  return {
+    documentId,
+    companyName: 'Stuvvy.in',
+    companySubTitle: 'Stuvvy Cloud Kitchen',
+    companyLocation: 'Coimbatore, Tamil Nadu',
+    monthKey,
+    monthLabel: salaryMonth.monthLabel,
+    releaseInfo,
+    executiveId: params.executiveId,
+    executiveName: params.executiveName,
+    executiveMobile: params.executiveMobile,
+    joiningDateDisplay: pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '—',
+    vehicleNumber: pd.vehicleNumber || '—',
+    drivingLicenseNo: pd.drivingLicenseNo || '—',
+    areasLabel: params.areas && params.areas.length > 0 ? params.areas.join(', ') : 'Coimbatore Zones',
+    bankUpiDetails: {
+      preferredPayoutModeLabel: formatPayoutMethodLabel(bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank')),
+      upiId: bd.upiId || '—',
+      accountHolderName: bd.accountHolderName || params.executiveName || '—',
+      bankName: bd.bankName || '—',
+      accountNumber: bd.accountNumber || '—',
+      ifscCode: bd.ifscCode || '—',
+    },
+    salary: {
+      baseSalaryAmount: Math.max(0, Number(salaryMonth.baseSalaryAmount || 0)),
+      bonusOrAdjustment: Number(salaryMonth.bonusOrAdjustment || 0),
+      netSalaryAmount: netSal,
+      status: salaryMonth.status,
+      statusLabel: salaryMonth.status === 'processed' ? 'Paid / Processed' : 'Scheduled / Pending Settlement',
+      salaryDayDisplay: salaryMonth.salaryDayDisplay,
+      processedAtDisplay: salaryMonth.processedAt
+        ? formatIsoToDisplayDate(salaryMonth.processedAt)
+        : '—',
+      payoutMethodLabel: formatPayoutMethodLabel(
+        salaryMonth.payoutMethod || bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank')
+      ),
+      paymentReference: salaryMonth.paymentReference || '—',
+      adminNote: salaryMonth.adminNote || '',
+      breakdown: fallbackBreakdown,
+    },
+    petrol,
+    grandTotalEarningsAndClaims: netSal + petrol.totalApprovedOrPaidPetrol,
+    generatedAtDisplay: formatIsoToDisplayDate(todayIst),
+  };
+}

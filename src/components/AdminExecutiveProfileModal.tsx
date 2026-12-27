@@ -9,12 +9,19 @@ import {
   X,
   CheckCircle2,
   Calendar,
+  FileText,
 } from 'lucide-react';
 import {
   AdminExecPayrollProfileView,
   adminPayrollRequest,
 } from './AdminExecutivePayrollSection';
-import { formatIsoToDisplayDate, formatPayoutMethodLabel, PayoutMethod } from '@/utils/executivePayrollUtils';
+import {
+  formatIsoToDisplayDate,
+  formatPayoutMethodLabel,
+  buildExecutiveMonthlyPayslipData,
+  PayoutMethod,
+} from '@/utils/executivePayrollUtils';
+import { ExecutivePayslipModal } from './ExecutivePayslipModal';
 
 interface AdminExecutiveProfileModalProps {
   profile: AdminExecPayrollProfileView | null;
@@ -57,6 +64,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
   const [baseSalary, setBaseSalary] = useState('0');
   const [nextClaimDate, setNextClaimDate] = useState('');
   const [nextClaimStatus, setNextClaimStatus] = useState('');
+  const [previewPayslipMonthKey, setPreviewPayslipMonthKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -467,23 +475,34 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleToggleMonthStatus(
-                            row.monthKey,
-                            row.status,
-                            row.breakdown?.suggestedPayableSalary ?? row.netSalaryAmount
-                          )
-                        }
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border ${
-                          isProc
-                            ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                            : 'bg-amber-50 text-amber-900 border-amber-200'
-                        }`}
-                      >
-                        {isProc ? 'Processed ✓' : 'Not Processed'}
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPayslipMonthKey(row.monthKey)}
+                          className="px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border bg-white hover:bg-[#FAF8F2] text-[#0B261A] border-[#D8C79D] inline-flex items-center gap-1"
+                          title={`View/Download ${row.monthLabel} Payslip`}
+                        >
+                          <FileText className="w-3 h-3" />
+                          <span>Payslip</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleMonthStatus(
+                              row.monthKey,
+                              row.status,
+                              row.breakdown?.suggestedPayableSalary ?? row.netSalaryAmount
+                            )
+                          }
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border ${
+                            isProc
+                              ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                              : 'bg-amber-50 text-amber-900 border-amber-200'
+                          }`}
+                        >
+                          {isProc ? 'Processed ✓' : 'Not Processed'}
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -577,6 +596,31 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
           </div>
         </form>
       </div>
+
+      {previewPayslipMonthKey && (() => {
+        const row =
+          profile.salarySchedule.find((s) => s.monthKey === previewPayslipMonthKey) ||
+          profile.selectedMonthSalary;
+        if (!row) return null;
+        const payslip = buildExecutiveMonthlyPayslipData({
+          executiveId: profile.executiveId,
+          executiveName: profile.executiveName,
+          executiveMobile: profile.executiveMobile,
+          areas: profile.areas,
+          personalDetails: profile.personalDetails,
+          bankUpiDetails: profile.bankUpiDetails,
+          salaryMonth: row,
+          petrolClaims: profile.petrolClaims,
+        });
+        return (
+          <ExecutivePayslipModal
+            payslip={payslip}
+            allowLockedPreview={true}
+            onClose={() => setPreviewPayslipMonthKey(null)}
+            onShowToast={onShowToast}
+          />
+        );
+      })()}
     </div>
   );
 };

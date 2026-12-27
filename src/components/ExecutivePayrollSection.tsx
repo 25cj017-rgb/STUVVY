@@ -15,16 +15,22 @@ import {
   Edit3,
   Phone,
   ShieldCheck,
+  FileText,
+  Download,
+  Lock,
 } from 'lucide-react';
 import {
   formatIsoToDisplayDate,
   addDaysToIsoDate,
   formatPayoutMethodLabel,
   isUpiAppMode,
+  getPayslipAvailabilityStatus,
+  buildExecutiveMonthlyPayslipData,
   PetrolClaimCycleSummary,
   PetrolClaimStatus,
   PayoutMethod,
 } from '@/utils/executivePayrollUtils';
+import { ExecutivePayslipModal } from './ExecutivePayslipModal';
 import type {
   ExecutivePersonalDetails,
   ExecutiveBankUpiDetails,
@@ -35,6 +41,12 @@ import type {
 export interface ExecutivePayrollPayload {
   todayIst: string;
   currentMonthKey: string;
+  executive?: {
+    id: string;
+    name: string;
+    mobile: string;
+    areas?: string[];
+  };
   baseSalary: number;
   personalDetails: ExecutivePersonalDetails;
   bankUpiDetails: ExecutiveBankUpiDetails;
@@ -52,6 +64,7 @@ export interface ExecutivePayrollPayload {
 
 interface ExecutivePayrollSectionProps {
   activeView: 'salary' | 'petrol';
+  executiveId?: string;
   executiveName: string;
   executiveMobile: string;
   data: ExecutivePayrollPayload | null;
@@ -78,6 +91,7 @@ function getStepIndex(status: PetrolClaimStatus): number {
 
 export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = ({
   activeView,
+  executiveId,
   executiveName,
   executiveMobile,
   data,
@@ -95,6 +109,13 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
   const [bankAcc, setBankAcc] = useState('');
   const [bankIfsc, setBankIfsc] = useState('');
   const [savingBank, setSavingBank] = useState(false);
+
+  // Monthly Payslip & Petrol Statement download modal state
+  const [selectedStatementMonth, setSelectedStatementMonth] = useState<string>('');
+  const [payslipModalState, setPayslipModalState] = useState<{
+    monthKey: string;
+    focus: 'combined' | 'petrol';
+  } | null>(null);
 
   // Petrol Claim submission form state
   const [totalBillAmount, setTotalBillAmount] = useState('');
@@ -136,6 +157,19 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
     setClaimBankName((prev) => prev || bd.bankName || '');
     setClaimAcc((prev) => prev || bd.accountNumber || '');
     setClaimIfsc((prev) => prev || bd.ifscCode || '');
+
+    setSelectedStatementMonth((prev) => {
+      if (prev && data.salarySchedule.some((s) => s.monthKey === prev)) return prev;
+      const latestUnlocked = data.salarySchedule.find(
+        (s) =>
+          getPayslipAvailabilityStatus({
+            monthKey: s.monthKey,
+            todayIst: data.todayIst,
+            isPreJoining: s.breakdown?.isPreJoining,
+          }).isReleased
+      );
+      return latestUnlocked?.monthKey || data.currentMonthKey;
+    });
   }, [data, executiveName]);
 
   const handleSaveBankProfile = async (e: React.FormEvent) => {
@@ -225,6 +259,53 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
       </div>
     );
   }
+
+  const resolvedExecutiveId = data.executive?.id || executiveId || 'EXEC';
+  const activeModalSalaryRow = payslipModalState
+    ? data.salarySchedule.find((s) => s.monthKey === payslipModalState.monthKey) || data.currentMonthSalary
+    : null;
+  const activePayslipData =
+    payslipModalState && activeModalSalaryRow
+      ? buildExecutiveMonthlyPayslipData({
+          executiveId: resolvedExecutiveId,
+          executiveName,
+          executiveMobile,
+          areas: data.executive?.areas || [],
+          personalDetails: data.personalDetails,
+          bankUpiDetails: data.bankUpiDetails,
+          salaryMonth: activeModalSalaryRow,
+          petrolClaims: data.petrolClaims,
+          todayIst: data.todayIst,
+        })
+      : null;
+
+  const statementMonthKey =
+    selectedStatementMonth || data.salarySchedule[0]?.monthKey || data.currentMonthKey;
+  const statementMonthRow =
+    data.salarySchedule.find((s) => s.monthKey === statementMonthKey) || data.currentMonthSalary;
+  const statementAvailability = getPayslipAvailabilityStatus({
+    monthKey: statementMonthKey,
+    todayIst: data.todayIst,
+    isPreJoining: statementMonthRow?.breakdown?.isPreJoining,
+  });
+
+  const openPayslip = (monthKey: string, focus: 'combined' | 'petrol') => {
+    const row = data.salarySchedule.find((s) => s.monthKey === monthKey);
+    const avail = getPayslipAvailabilityStatus({
+      monthKey,
+      todayIst: data.todayIst,
+      isPreJoining: row?.breakdown?.isPreJoining,
+    });
+    if (!avail.isReleased) {
+      onShowToast(
+        avail.isPreJoining
+          ? `${avail.monthLabel} is before your joining date.`
+          : `${avail.monthLabel} payslip unlocks on ${avail.releaseDateDisplay} (3 days after salary day ${avail.salaryDayDisplay}).`
+      );
+      return;
+    }
+    setPayslipModalState({ monthKey, focus });
+  };
 
   if (activeView === 'salary') {
     const curSal = data.currentMonthSalary;
@@ -370,45 +451,120 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             </div>
           )}
 
-          {/* Monthly Salary History */}
-          <div className="space-y-2 pt-2">
-            <h3 className="text-xs font-black uppercase tracking-wider text-zinc-500">
-              Monthly Salary Tracker
-            </h3>
+          {/* Monthly Salary & Payslip Download Tracker */}
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#FAF8F2] p-3.5 rounded-2xl border border-[#E4D9C5]">
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#144D2E] flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Monthly Payslip Downloads (Includes Total Petrol Claims)</span>
+                </h3>
+                <p className="text-[11px] text-zinc-600 mt-0.5">
+                  Each month&apos;s payslip &amp; petrol claims summary unlocks 3 days after month-end salary date (e.g., 30th salary &rarr; unlocks on 3rd).
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <select
+                  value={statementMonthKey}
+                  onChange={(e) => setSelectedStatementMonth(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-[#D8C79D] bg-white text-xs font-bold text-zinc-900"
+                >
+                  {data.salarySchedule.map((row) => (
+                    <option key={row.monthKey} value={row.monthKey}>
+                      {row.monthLabel}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => openPayslip(statementMonthKey, 'combined')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 border cursor-pointer transition-all ${
+                    statementAvailability.isReleased
+                      ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                      : 'bg-zinc-100 text-zinc-500 border-zinc-200'
+                  }`}
+                >
+                  {statementAvailability.isReleased ? (
+                    <Download className="w-3.5 h-3.5" />
+                  ) : (
+                    <Lock className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {statementAvailability.isReleased
+                      ? 'Download Payslip'
+                      : `Unlocks ${statementAvailability.releaseDateDisplay}`}
+                  </span>
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {data.salarySchedule.map((row) => {
                 const proc = row.status === 'processed';
+                const avail = getPayslipAvailabilityStatus({
+                  monthKey: row.monthKey,
+                  todayIst: data.todayIst,
+                  isPreJoining: row.breakdown?.isPreJoining,
+                });
                 return (
                   <div
                     key={row.monthKey}
-                    className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col justify-between gap-2.5 text-xs"
                   >
-                    <div>
-                      <div className="font-black text-zinc-950">
-                        {row.monthLabel} • ₹{row.netSalaryAmount.toLocaleString('en-IN')}
-                      </div>
-                      <div className="text-[11px] text-zinc-500 font-semibold">
-                        Salary Day: {row.salaryDayDisplay}
-                        {proc
-                          ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}`
-                          : ''}
-                        {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
-                      </div>
-                      {row.breakdown && (
-                        <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
-                          {row.breakdown.summaryText}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-black text-zinc-950">
+                          {row.monthLabel} • ₹{row.netSalaryAmount.toLocaleString('en-IN')}
                         </div>
-                      )}
+                        <div className="text-[11px] text-zinc-500 font-semibold">
+                          Salary Day: {row.salaryDayDisplay}
+                          {proc
+                            ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}`
+                            : ''}
+                          {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
+                        </div>
+                        {row.breakdown && (
+                          <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
+                            {row.breakdown.summaryText}
+                          </div>
+                        )}
+                      </div>
+                      <span
+                        className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0 ${
+                          proc
+                            ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                            : 'bg-amber-50 text-amber-900 border-amber-200'
+                        }`}
+                      >
+                        {proc ? 'Processed' : 'Not Processed'}
+                      </span>
                     </div>
-                    <span
-                      className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0 ${
-                        proc
-                          ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                          : 'bg-amber-50 text-amber-900 border-amber-200'
-                      }`}
-                    >
-                      {proc ? 'Processed' : 'Not Processed'}
-                    </span>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/70">
+                      <span className="text-[10px] font-bold text-zinc-500">
+                        {avail.isPreJoining
+                          ? 'Pre-joining'
+                          : avail.isReleased
+                          ? `Payslip released ${avail.releaseDateDisplay}`
+                          : `Unlocks ${avail.releaseDateDisplay} (3d post salary)`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openPayslip(row.monthKey, 'combined')}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black inline-flex items-center gap-1 border cursor-pointer ${
+                          avail.isReleased
+                            ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                            : 'bg-white text-zinc-400 border-zinc-200'
+                        }`}
+                      >
+                        {avail.isReleased ? (
+                          <Download className="w-3 h-3" />
+                        ) : (
+                          <Lock className="w-3 h-3" />
+                        )}
+                        <span>{avail.isReleased ? 'Payslip' : 'Locked'}</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -592,6 +748,14 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             )}
           </div>
         </div>
+        {payslipModalState && activePayslipData && (
+          <ExecutivePayslipModal
+            payslip={activePayslipData}
+            initialFocus={payslipModalState.focus}
+            onClose={() => setPayslipModalState(null)}
+            onShowToast={onShowToast}
+          />
+        )}
       </div>
     );
   }
@@ -683,6 +847,52 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               Next Claim Status (Shared by Admin):
             </div>
             <p className="font-semibold text-zinc-700">{petrolCycle.nextClaimStatusText}</p>
+          </div>
+        </div>
+
+        {/* Monthly Petrol Claims Statement Download Bar */}
+        <div className="p-4 rounded-2xl bg-[#FAF8F2] border border-[#E4D9C5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-black text-[#144D2E] uppercase tracking-wider flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5" />
+              <span>Monthly Petrol Claims Statement Download</span>
+            </div>
+            <p className="text-[11px] text-zinc-600 mt-0.5">
+              Download your itemized monthly petrol reimbursement statement (or combined payslip) 3 days after month-end salary date.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <select
+              value={statementMonthKey}
+              onChange={(e) => setSelectedStatementMonth(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-[#D8C79D] bg-white text-xs font-bold text-zinc-900"
+            >
+              {data.salarySchedule.map((row) => (
+                <option key={row.monthKey} value={row.monthKey}>
+                  {row.monthLabel}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => openPayslip(statementMonthKey, 'petrol')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 border cursor-pointer transition-all ${
+                statementAvailability.isReleased
+                  ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                  : 'bg-zinc-100 text-zinc-500 border-zinc-200'
+              }`}
+            >
+              {statementAvailability.isReleased ? (
+                <Download className="w-3.5 h-3.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {statementAvailability.isReleased
+                  ? 'Petrol Statement PDF'
+                  : `Unlocks ${statementAvailability.releaseDateDisplay}`}
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -1033,6 +1243,15 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           </div>
         )}
       </div>
+
+      {payslipModalState && activePayslipData && (
+        <ExecutivePayslipModal
+          payslip={activePayslipData}
+          initialFocus={payslipModalState.focus}
+          onClose={() => setPayslipModalState(null)}
+          onShowToast={onShowToast}
+        />
+      )}
     </div>
   );
 };
