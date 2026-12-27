@@ -59,6 +59,19 @@ export async function GET(request: NextRequest) {
     );
     const isCancelledRecord = Boolean(cancelRec && cancelRec.status === 'cancelled');
 
+    const sanitizeOverrideRemarks = (rec: typeof override) =>
+      rec
+        ? {
+            ...rec,
+            adminRemarks:
+              rec.subscriptionState !== 'rejected' &&
+              rec.paymentState === 'payment_verification_pending' &&
+              /rejected by admin/i.test(String(rec.adminRemarks || ''))
+                ? undefined
+                : rec.adminRemarks,
+          }
+        : rec;
+
     if (matchingSheetRow) {
       const elig = evaluateOperationalEligibility({
         row: matchingSheetRow,
@@ -80,7 +93,7 @@ export async function GET(request: NextRequest) {
           subscriptionState: elig.subscriptionState,
           isApproved,
           orderId: override?.paymentReference || orderId || undefined,
-          record: override || {
+          record: sanitizeOverrideRemarks(override) || {
             customerName: matchingSheetRow.name,
             customerMobile: mobile,
             planName: matchingSheetRow.plan,
@@ -100,17 +113,7 @@ export async function GET(request: NextRequest) {
       override?.subscriptionState === 'active' &&
       !isCancelledRecord;
 
-    const cleanRecord = override
-      ? {
-          ...override,
-          adminRemarks:
-            override.subscriptionState !== 'rejected' &&
-            override.paymentState === 'payment_verification_pending' &&
-            /rejected by admin/i.test(String(override.adminRemarks || ''))
-              ? undefined
-              : override.adminRemarks,
-        }
-      : override;
+    const cleanRecord = sanitizeOverrideRemarks(override);
 
     return NextResponse.json(
       {
