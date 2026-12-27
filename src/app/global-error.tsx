@@ -1,13 +1,34 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const msg = String(error?.message || error?.name || '');
+    const isChunk =
+      msg.includes('ChunkLoadError') ||
+      msg.includes('Loading chunk') ||
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('error loading dynamically imported module');
+    if (isChunk) {
+      const lastAt = Number(sessionStorage.getItem('stuvvy_chunk_reload_at') || '0');
+      if (Date.now() - lastAt > 10000) {
+        try {
+          sessionStorage.setItem('stuvvy_chunk_reload_at', String(Date.now()));
+        } catch {}
+        window.location.reload();
+      }
+    }
+  }, [error]);
+
   return (
     <html lang="en">
       <body style={{ margin: 0, background: '#FBF7EE', color: '#0B261A', fontFamily: 'sans-serif' }}>
@@ -32,17 +53,17 @@ export default function GlobalError({
             }}
           >
             <h1 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 8px' }}>
-              Session Refresh Needed
+              Fresh Page Reload Needed
             </h1>
             <p style={{ fontSize: 13, color: '#525B55', margin: '0 0 20px', lineHeight: 1.5 }}>
-              Click reload to reconnect your Stuvvy session.
+              Stuvvy received a fresh update. Click reload to reconnect cleanly.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
                 style={{
-                  background: '#0B261A',
+                  background: '#144D2E',
                   color: '#fff',
                   border: 0,
                   borderRadius: 12,
@@ -52,7 +73,7 @@ export default function GlobalError({
                   cursor: 'pointer',
                 }}
               >
-                Reload
+                Reload Page
               </button>
               <button
                 type="button"

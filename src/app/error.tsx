@@ -2,6 +2,34 @@
 
 import React, { useEffect } from 'react';
 
+function isStaleBuildError(error: Error | null | undefined): boolean {
+  const msg = String(error?.message || error?.name || '');
+  return (
+    msg.includes('ChunkLoadError') ||
+    msg.includes('Loading chunk') ||
+    msg.includes('Loading CSS chunk') ||
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('Unable to preload CSS') ||
+    msg.includes("Unexpected token '<'")
+  );
+}
+
+async function performFreshReload() {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem('stuvvy_chunk_reload_at', String(Date.now()));
+  } catch {}
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch {}
+  window.location.reload();
+}
+
 export default function AppError({
   error,
   reset,
@@ -10,16 +38,11 @@ export default function AppError({
   reset: () => void;
 }) {
   useEffect(() => {
-    const msg = String(error?.message || '');
-    const isChunkError =
-      msg.includes('ChunkLoadError') ||
-      msg.includes('Loading chunk') ||
-      msg.includes('Failed to fetch dynamically imported module');
-    if (isChunkError && typeof window !== 'undefined') {
-      const key = 'stuvvy_chunk_reload_once';
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, '1');
-        window.location.reload();
+    if (typeof window === 'undefined') return;
+    if (isStaleBuildError(error)) {
+      const lastAt = Number(sessionStorage.getItem('stuvvy_chunk_reload_at') || '0');
+      if (Date.now() - lastAt > 10000) {
+        performFreshReload();
       }
     }
   }, [error]);
@@ -30,22 +53,22 @@ export default function AppError({
         <div className="w-12 h-12 rounded-2xl bg-[#FFF4E6] border border-[#D49B35]/40 text-[#7A1F28] mx-auto flex items-center justify-center font-black text-xl">
           !
         </div>
-        <h1 className="text-xl font-extrabold font-heading">Session Refresh Needed</h1>
+        <h1 className="text-xl font-extrabold font-heading">Fresh Page Reload Needed</h1>
         <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
-          Your workspace paused after a background update. Reload cleanly to resume right where you left off.
+          Stuvvy just received an update. Tap reload below to switch smoothly to the latest version.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => performFreshReload()}
             className="px-5 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold cursor-pointer"
           >
-            Reload Workspace
+            Reload Page
           </button>
           <button
             type="button"
             onClick={() => reset()}
-            className="px-5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-extrabold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#F2E9D5] hover:bg-[#E7DAC0] border border-[#E4D9C5] text-[#0B261A] text-xs font-extrabold cursor-pointer"
           >
             Try Again
           </button>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stuvvy-shell-v3';
+const CACHE_NAME = 'stuvvy-shell-v4';
 const STATIC_ASSETS = [
   '/offline',
   '/STUVVY-LOGO.jpeg',

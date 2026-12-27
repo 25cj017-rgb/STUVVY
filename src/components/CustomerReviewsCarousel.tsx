@@ -70,6 +70,7 @@ export const CustomerReviewsCarousel: React.FC<CustomerReviewsCarouselProps> = (
 
   const current = items[activeIndex] || items[0];
   const total = items.length;
+  const safeRating = Math.max(1, Math.min(5, Number(current?.rating) || 5));
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -180,19 +181,19 @@ export const CustomerReviewsCarousel: React.FC<CustomerReviewsCarouselProps> = (
           <div className="space-y-2.5">
             {/* Top Metadata: Stars + Badges */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-0.5" aria-label={`${current.rating || 5} out of 5 stars`}>
+              <div className="flex items-center gap-0.5" aria-label={`${safeRating} out of 5 stars`}>
                 {Array.from({ length: 5 }).map((_, idx) => (
                   <Star
                     key={idx}
                     className={`w-3.5 h-3.5 ${
-                      idx < (current.rating || 5)
+                      idx < safeRating
                         ? 'text-[#D49B35] fill-[#D49B35]'
                         : 'text-zinc-200'
                     }`}
                   />
                 ))}
                 <span className="ml-1 text-[11px] font-black text-[#6E470A]">
-                  {(current.rating || 5).toFixed(1)}
+                  {safeRating.toFixed(1)}
                 </span>
               </div>
 
