@@ -23,12 +23,18 @@ export function resolveReceiptLifecycleStatus(params: {
   validityDisplay?: string;
   storedStatus?: string;
   storedRefundedAmount?: number;
+  storedTransferredFromName?: string;
+  storedTransferredFromMobile?: string;
+  storedTransferredAt?: string;
   cancellationRecords?: Record<string, any>;
   customers?: any[];
 }): {
   subscriptionStatus: ReceiptSubscriptionStatus;
   refundedAmount: number;
   statusLabel: string;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
 } {
   const cleanMob = (params.mobile || '').replace(/\D/g, '').slice(-10);
   const custName = (params.customerName || '').trim();
@@ -40,6 +46,26 @@ export function resolveReceiptLifecycleStatus(params: {
     if (!cleanMob || cMob !== cleanMob) return false;
     return !custName || areCustomerNamesMatching(c.name || '', custName);
   });
+
+  const resolvedTransferName =
+    (params.storedTransferredFromName || '').trim() ||
+    (matchedCust?.transferredFromName || '').trim() ||
+    undefined;
+  const resolvedTransferMobile =
+    (params.storedTransferredFromMobile || '').replace(/\D/g, '').slice(-10) ||
+    (matchedCust?.transferredFromMobile || '').replace(/\D/g, '').slice(-10) ||
+    undefined;
+  const rawTransferAt =
+    (params.storedTransferredAt || '').trim() ||
+    (matchedCust?.transferredAt ? String(matchedCust.transferredAt).trim() : '');
+  const resolvedTransferAt = rawTransferAt ? formatStandardDate(rawTransferAt) : undefined;
+  const transferMeta = resolvedTransferName
+    ? {
+        transferredFromName: resolvedTransferName,
+        transferredFromMobile: resolvedTransferMobile,
+        transferredAt: resolvedTransferAt,
+      }
+    : {};
 
   const cRecords = params.cancellationRecords || {};
   const cKey = custName && cleanMob ? makeCustomerKey(custName, cleanMob) : '';
@@ -61,6 +87,7 @@ export function resolveReceiptLifecycleStatus(params: {
       subscriptionStatus: 'cancelled',
       refundedAmount,
       statusLabel: deriveReceiptStatusLabel('cancelled', refundedAmount),
+      ...transferMeta,
     };
   }
 
@@ -85,6 +112,7 @@ export function resolveReceiptLifecycleStatus(params: {
         subscriptionStatus: 'cancelled',
         refundedAmount,
         statusLabel: deriveReceiptStatusLabel('cancelled', refundedAmount),
+        ...transferMeta,
       };
     }
   }
@@ -111,6 +139,7 @@ export function resolveReceiptLifecycleStatus(params: {
           subscriptionStatus: 'cancelled',
           refundedAmount,
           statusLabel: deriveReceiptStatusLabel('cancelled', refundedAmount),
+          ...transferMeta,
         };
       }
       if (matchingHist.isClosed || normalizeReceiptSubscriptionStatus(matchingHist.orderStatus) === 'closed') {
@@ -118,6 +147,7 @@ export function resolveReceiptLifecycleStatus(params: {
           subscriptionStatus: 'closed',
           refundedAmount,
           statusLabel: deriveReceiptStatusLabel('closed', refundedAmount),
+          ...transferMeta,
         };
       }
     }
@@ -127,6 +157,7 @@ export function resolveReceiptLifecycleStatus(params: {
         subscriptionStatus: 'cancelled',
         refundedAmount,
         statusLabel: deriveReceiptStatusLabel('cancelled', refundedAmount),
+        ...transferMeta,
       };
     }
     if (matchedCust.isClosed || normalizeReceiptSubscriptionStatus(matchedCust.orderStatus) === 'closed') {
@@ -134,6 +165,7 @@ export function resolveReceiptLifecycleStatus(params: {
         subscriptionStatus: 'closed',
         refundedAmount,
         statusLabel: deriveReceiptStatusLabel('closed', refundedAmount),
+        ...transferMeta,
       };
     }
   }
@@ -143,6 +175,7 @@ export function resolveReceiptLifecycleStatus(params: {
       subscriptionStatus: 'closed',
       refundedAmount,
       statusLabel: deriveReceiptStatusLabel('closed', refundedAmount),
+      ...transferMeta,
     };
   }
 
@@ -150,6 +183,7 @@ export function resolveReceiptLifecycleStatus(params: {
     subscriptionStatus: 'active',
     refundedAmount,
     statusLabel: deriveReceiptStatusLabel('active', refundedAmount),
+    ...transferMeta,
   };
 }
 

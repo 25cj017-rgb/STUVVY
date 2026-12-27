@@ -82,6 +82,9 @@ export async function GET(request: NextRequest) {
         subscriptionStatus: entry.subscriptionStatus,
         refundedAmount: entry.refundedAmount,
         statusLabel: entry.statusLabel,
+        transferredFromName: entry.transferredFromName,
+        transferredFromMobile: entry.transferredFromMobile,
+        transferredAt: entry.transferredAt,
         notes: entry.notes,
         securityCode: entry.securityCode,
         verificationUrl,
@@ -238,6 +241,9 @@ export async function POST(request: NextRequest) {
       storedStatus: body?.subscriptionStatus,
       storedRefundedAmount:
         body?.refundedAmount !== undefined ? Number(body.refundedAmount || 0) : undefined,
+      storedTransferredFromName: body?.transferredFromName,
+      storedTransferredFromMobile: body?.transferredFromMobile,
+      storedTransferredAt: body?.transferredAt,
       cancellationRecords: cancelStore.records || {},
       customers: customerData.customers || [],
     });
@@ -269,6 +275,9 @@ export async function POST(request: NextRequest) {
         body?.refundedAmount !== undefined
           ? Math.max(0, Math.round(Number(body.refundedAmount || 0)))
           : lifecycle.refundedAmount,
+      transferredFromName: lifecycle.transferredFromName,
+      transferredFromMobile: lifecycle.transferredFromMobile,
+      transferredAt: lifecycle.transferredAt,
       notes: body?.notes,
       pastSubscriptions: includeHistory ? continuity.pastSubscriptions : [],
       pastReceipts: includeHistory ? continuity.pastReceipts : [],

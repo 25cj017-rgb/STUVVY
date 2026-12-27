@@ -53,6 +53,9 @@ export interface PaymentReceiptCustomerOption {
   paymentReference?: string;
   subscriptionStatus?: ReceiptSubscriptionStatus | string;
   refundedAmount?: number;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   sourceTag?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
 }
@@ -75,6 +78,9 @@ export interface PaymentReceiptDraft {
   paymentReference?: string;
   subscriptionStatus?: ReceiptSubscriptionStatus | string;
   refundedAmount?: number;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -172,6 +178,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [paymentReference, setPaymentReference] = useState('');
   const [subscriptionStatus, setSubscriptionStatus] = useState<ReceiptSubscriptionStatus>('active');
   const [refundedAmount, setRefundedAmount] = useState('0');
+  const [transferredFromName, setTransferredFromName] = useState('');
+  const [transferredFromMobile, setTransferredFromMobile] = useState('');
+  const [transferredAt, setTransferredAt] = useState('');
   const [notes, setNotes] = useState('');
   const [includePastHistory, setIncludePastHistory] = useState(true);
   const [pastSubscriptions, setPastSubscriptions] = useState<PastSubscriptionReceiptItem[]>([]);
@@ -257,6 +266,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPaymentReference(d.paymentReference || '');
     setSubscriptionStatus(normalizeReceiptSubscriptionStatus(d.subscriptionStatus));
     setRefundedAmount(String(Math.max(0, Math.round(Number(d.refundedAmount || 0)))));
+    setTransferredFromName(d.transferredFromName || '');
+    setTransferredFromMobile((d.transferredFromMobile || '').replace(/\D/g, '').slice(-10));
+    setTransferredAt(d.transferredAt || '');
     setNotes(d.notes || '');
     setIncludePastHistory(true);
     setPastSubscriptions(Array.isArray(d.pastSubscriptions) ? d.pastSubscriptions : []);
@@ -339,6 +351,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPaymentReference(opt.paymentReference || '');
     setSubscriptionStatus(normalizeReceiptSubscriptionStatus(opt.subscriptionStatus));
     setRefundedAmount(String(Math.max(0, Math.round(Number(opt.refundedAmount || 0)))));
+    setTransferredFromName(opt.transferredFromName || '');
+    setTransferredFromMobile((opt.transferredFromMobile || '').replace(/\D/g, '').slice(-10));
+    setTransferredAt(opt.transferredAt || '');
     setPastReceipts([]);
     setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
     setIncludePastHistory(true);
@@ -383,6 +398,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       setSubscriptionStatus(normalizeReceiptSubscriptionStatus(existingSentReceipt.subscriptionStatus));
     }
     setRefundedAmount(String(existingSentReceipt.refundedAmount || 0));
+    setTransferredFromName(existingSentReceipt.transferredFromName || '');
+    setTransferredFromMobile((existingSentReceipt.transferredFromMobile || '').replace(/\D/g, '').slice(-10));
+    setTransferredAt(existingSentReceipt.transferredAt || '');
     if (existingSentReceipt.notes) setNotes(existingSentReceipt.notes);
     setAllowDuplicateReissue(false);
     if (existingSentReceipt.verificationUrl) {
@@ -425,6 +443,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       paymentReference,
       subscriptionStatus,
       refundedAmount: Number(refundedAmount || 0),
+      transferredFromName,
+      transferredFromMobile,
+      transferredAt,
       notes,
       pastSubscriptions: includePastHistory ? pastSubscriptions : [],
       pastReceipts: filteredPastRecs,
@@ -455,6 +476,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       paymentReference,
       subscriptionStatus,
       refundedAmount,
+      transferredFromName,
+      transferredFromMobile,
+      transferredAt,
       notes,
       includePastHistory,
       pastSubscriptions,
@@ -597,6 +621,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           paymentReference: paymentReference.trim(),
           subscriptionStatus,
           refundedAmount: Math.max(0, Math.round(Number(refundedAmount || 0))),
+          transferredFromName: transferredFromName.trim() || undefined,
+          transferredFromMobile: transferredFromMobile.replace(/\D/g, '').slice(-10) || undefined,
+          transferredAt: transferredAt.trim() || undefined,
           notes: notes.trim(),
           includePastHistory,
           pastSubscriptions: includePastHistory ? liveReceipt.pastSubscriptions : [],
@@ -626,6 +653,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           receiptDateDisplay: json.receipt?.receiptDateDisplay || liveReceipt.receiptDateDisplay,
           subscriptionStatus: json.receipt?.subscriptionStatus || subscriptionStatus,
           refundedAmount: json.receipt?.refundedAmount ?? Math.max(0, Math.round(Number(refundedAmount || 0))),
+          transferredFromName: json.receipt?.transferredFromName || transferredFromName.trim() || undefined,
+          transferredFromMobile: json.receipt?.transferredFromMobile || transferredFromMobile.replace(/\D/g, '').slice(-10) || undefined,
+          transferredAt: json.receipt?.transferredAt || transferredAt.trim() || undefined,
           statusLabel: json.receipt?.statusLabel || liveReceipt.statusLabel,
           notes: json.receipt?.notes || notes.trim(),
           securityCode: json.securityCode,
@@ -822,6 +852,11 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                                   {optSent && (
                                     <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shrink-0">
                                       ✓ Receipt Sent ({optSent.receiptId})
+                                    </span>
+                                  )}
+                                  {opt.transferredFromName && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                                      Transferred from {opt.transferredFromName}
                                     </span>
                                   )}
                                   {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'cancelled' && (
@@ -1146,6 +1181,33 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </div>
             </div>
 
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Transferred From (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={transferredFromName}
+                  onChange={(e) => setTransferredFromName(e.target.value)}
+                  placeholder="Previous holder name"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Previous Holder Mobile
+                </label>
+                <input
+                  type="tel"
+                  value={transferredFromMobile}
+                  onChange={(e) => setTransferredFromMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="Optional 10-digit mobile"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
                 Receipt Note (Optional)
@@ -1389,10 +1451,20 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       {liveReceipt.planName} ({liveReceipt.mealsDisplay})
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className={`flex items-center justify-between gap-3 ${liveReceipt.transferredFromName ? 'border-b border-[#F2ECE0] pb-1' : ''}`}>
                     <span className="text-[#5A6D61] shrink-0">Validity Window</span>
                     <span className="font-semibold text-right">{liveReceipt.validityDisplay}</span>
                   </div>
+                  {liveReceipt.transferredFromName && (
+                    <div className="flex items-center justify-between gap-3 bg-[#F4F8FD] -mx-2.5 -mb-2.5 px-2.5 py-1.5 rounded-b-xl border-t border-[#D8E5F5]">
+                      <span className="text-[#1D4ED8] font-bold shrink-0">Transferred From</span>
+                      <span className="font-extrabold text-[#1E3A8A] text-right">
+                        {liveReceipt.transferredFromName}
+                        {liveReceipt.transferredFromMobile ? ` (+91 ${liveReceipt.transferredFromMobile})` : ''}
+                        {liveReceipt.transferredAt ? ` • ${liveReceipt.transferredAt}` : ''}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Itemized Particulars Table */}

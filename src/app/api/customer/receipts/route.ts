@@ -110,6 +110,9 @@ export async function GET(request: NextRequest) {
           validityDisplay: item.receipt.validityDisplay,
           storedStatus: item.receipt.subscriptionStatus,
           storedRefundedAmount: item.receipt.refundedAmount,
+          storedTransferredFromName: item.receipt.transferredFromName,
+          storedTransferredFromMobile: item.receipt.transferredFromMobile,
+          storedTransferredAt: item.receipt.transferredAt,
           cancellationRecords: cancelStore.records || {},
           customers: customerData.customers || [],
         });
@@ -123,6 +126,9 @@ export async function GET(request: NextRequest) {
             subscriptionStatus: ledgerLifecycle.subscriptionStatus,
             refundedAmount: ledgerLifecycle.refundedAmount,
             statusLabel: ledgerLifecycle.statusLabel,
+            transferredFromName: ledgerLifecycle.transferredFromName,
+            transferredFromMobile: ledgerLifecycle.transferredFromMobile,
+            transferredAt: ledgerLifecycle.transferredAt,
             pastSubscriptions: pastSubs,
             pastReceipts: pastRecs,
           },
@@ -205,6 +211,9 @@ export async function GET(request: NextRequest) {
         receiptDateIso: n.createdAt ? n.createdAt.slice(0, 10) : undefined,
         subscriptionStatus: archiveLifecycle.subscriptionStatus,
         refundedAmount: archiveLifecycle.refundedAmount,
+        transferredFromName: archiveLifecycle.transferredFromName,
+        transferredFromMobile: archiveLifecycle.transferredFromMobile,
+        transferredAt: archiveLifecycle.transferredAt,
         pastSubscriptions: cleanArchiveSubs,
         pastReceipts: continuity.pastReceipts.filter(
           (pr) => pr.receiptId.toUpperCase() !== receiptId

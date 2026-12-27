@@ -22,6 +22,9 @@ interface VerifiedReceiptPayload {
   subscriptionStatus?: 'active' | 'cancelled' | 'closed' | string;
   refundedAmount?: number;
   statusLabel?: string;
+  transferredFromName?: string;
+  transferredFromMobileMasked?: string;
+  transferredAt?: string;
   securityCode: string;
 }
 
@@ -244,6 +247,18 @@ function VerifyReceiptContent() {
                       {result.receipt.planName} ({result.receipt.validityDisplay})
                     </strong>
                   </div>
+                  {result.receipt.transferredFromName && (
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2">
+                      <span className="text-[#1D4ED8] font-bold shrink-0">Transferred From</span>
+                      <strong className="text-[#1E3A8A] sm:text-right break-words">
+                        {result.receipt.transferredFromName}
+                        {result.receipt.transferredFromMobileMasked
+                          ? ` (${result.receipt.transferredFromMobileMasked})`
+                          : ''}
+                        {result.receipt.transferredAt ? ` • ${result.receipt.transferredAt}` : ''}
+                      </strong>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-3 py-2">
                     <span className="text-[#5A6D61] shrink-0">Amount Verified Paid</span>
                     <strong className="text-sm font-black text-[#144D2E] text-right shrink-0">

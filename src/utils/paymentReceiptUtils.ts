@@ -72,6 +72,9 @@ export interface PaymentReceiptInput {
   receiptDateIso?: string;
   subscriptionStatus?: ReceiptSubscriptionStatus | string;
   refundedAmount?: number;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -105,6 +108,9 @@ export interface StuvvyPaymentReceiptData {
   subscriptionStatus: ReceiptSubscriptionStatus;
   refundedAmount: number;
   statusLabel: string;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   notes: string;
   securityCode?: string;
   verificationUrl?: string;
@@ -361,6 +367,13 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
   const subscriptionStatus = normalizeReceiptSubscriptionStatus(input.subscriptionStatus);
   const refundedAmount = Math.max(0, Math.round(Number(input.refundedAmount || 0)));
   const statusLabel = deriveReceiptStatusLabel(subscriptionStatus, refundedAmount);
+  const transferredFromName = (input.transferredFromName || '').trim() || undefined;
+  const cleanTransferMob = (input.transferredFromMobile || '').replace(/\D/g, '').slice(-10);
+  const transferredFromMobile = cleanTransferMob || undefined;
+  const transferredAt =
+    input.transferredAt && String(input.transferredAt).trim()
+      ? formatStandardDate(String(input.transferredAt).trim())
+      : undefined;
 
   return {
     receiptId,
@@ -394,6 +407,9 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     subscriptionStatus,
     refundedAmount,
     statusLabel,
+    transferredFromName,
+    transferredFromMobile,
+    transferredAt,
     notes: (input.notes || '').trim(),
     pastSubscriptions: Array.isArray(input.pastSubscriptions) ? input.pastSubscriptions : [],
     pastReceipts: Array.isArray(input.pastReceipts) ? input.pastReceipts : [],
@@ -452,6 +468,13 @@ export function buildPaymentReceiptEmailPayload(
     `Plan: ${receipt.planName}`,
     `Meals Included: ${receipt.mealsDisplay} (Mon-Sat Selected Meals | Sun Lunch Only)`,
     `Validity Period: ${receipt.validityDisplay}`,
+    ...(receipt.transferredFromName
+      ? [
+          `Transferred From: ${receipt.transferredFromName}${
+            receipt.transferredFromMobile ? ` (+91 ${receipt.transferredFromMobile})` : ''
+          }${receipt.transferredAt ? ` on ${receipt.transferredAt}` : ''}`,
+        ]
+      : []),
     ``,
     `ITEMIZED BILLING SUMMARY:`,
     `1. ${receipt.planName} Subscription Charge: ${formatInr(receipt.planAmount)}`,
@@ -628,9 +651,21 @@ export function buildPaymentReceiptEmailPayload(
           <td style="padding:8px 12px;font-weight:800;color:#0B261A;text-align:right;border-bottom:1px solid #F2ECE0;">${escapeHtml(receipt.planName)} (${escapeHtml(receipt.mealsDisplay)})</td>
         </tr>
         <tr>
-          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;">Validity Window</td>
-          <td style="padding:8px 12px;font-weight:700;color:#0B261A;text-align:right;">${escapeHtml(receipt.validityDisplay)}</td>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">Validity Window</td>
+          <td style="padding:8px 12px;font-weight:700;color:#0B261A;text-align:right;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">${escapeHtml(receipt.validityDisplay)}</td>
         </tr>
+        ${
+          receipt.transferredFromName
+            ? `<tr style="background:#F4F8FD;">
+          <td style="padding:8px 12px;color:#1D4ED8;font-weight:700;">Transferred From</td>
+          <td style="padding:8px 12px;font-weight:800;color:#1E3A8A;text-align:right;">
+            ${escapeHtml(receipt.transferredFromName)}${
+              receipt.transferredFromMobile ? ` (+91 ${escapeHtml(receipt.transferredFromMobile)})` : ''
+            }${receipt.transferredAt ? ` &bull; ${escapeHtml(receipt.transferredAt)}` : ''}
+          </td>
+        </tr>`
+            : ''
+        }
       </table>
 
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #B8DEC5;">
@@ -764,6 +799,13 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
     ``,
     `*Active Plan:* ${receipt.planName} (${receipt.mealsDisplay})`,
     `*Validity:* ${receipt.validityDisplay}`,
+    ...(receipt.transferredFromName
+      ? [
+          `*Transferred From:* ${receipt.transferredFromName}${
+            receipt.transferredFromMobile ? ` (+91 ${receipt.transferredFromMobile})` : ''
+          }${receipt.transferredAt ? ` (${receipt.transferredAt})` : ''}`,
+        ]
+      : []),
     ...(receipt.lunchBoxDeposit > 0
       ? [`*Box Deposit (Refundable):* ${formatInr(receipt.lunchBoxDeposit)}`]
       : []),
@@ -823,6 +865,9 @@ export interface IssuedReceiptSummary {
   subscriptionStatus?: ReceiptSubscriptionStatus;
   refundedAmount?: number;
   statusLabel?: string;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   notes?: string;
   securityCode?: string;
   verificationUrl?: string;

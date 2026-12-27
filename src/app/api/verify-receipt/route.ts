@@ -160,6 +160,9 @@ export async function GET(request: NextRequest) {
       validityDisplay: entry.validityDisplay,
       storedStatus: entry.subscriptionStatus,
       storedRefundedAmount: entry.refundedAmount,
+      storedTransferredFromName: entry.transferredFromName,
+      storedTransferredFromMobile: entry.transferredFromMobile,
+      storedTransferredAt: entry.transferredAt,
       cancellationRecords: cancelStore.records || {},
       customers: customerData.customers || [],
     });
@@ -183,6 +186,11 @@ export async function GET(request: NextRequest) {
         subscriptionStatus: lifecycle.subscriptionStatus,
         refundedAmount: lifecycle.refundedAmount,
         statusLabel: lifecycle.statusLabel,
+        transferredFromName: lifecycle.transferredFromName,
+        transferredFromMobileMasked: lifecycle.transferredFromMobile
+          ? maskMobile(lifecycle.transferredFromMobile)
+          : undefined,
+        transferredAt: lifecycle.transferredAt,
         securityCode: entry.securityCode,
         issuedAt: entry.issuedAt,
       },

@@ -1944,6 +1944,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         refundedAmount: item.isCancelled
           ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
           : 0,
+        transferredFromName: item.transferredFromName,
+        transferredFromMobile: item.transferredFromMobile,
+        transferredAt: item.transferredAt,
         pastSubscriptions: pastSubs,
       };
     });
@@ -4896,6 +4899,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               refundedAmount: item.isCancelled
                                 ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
                                 : 0,
+                              transferredFromName: item.transferredFromName,
+                              transferredFromMobile: item.transferredFromMobile,
+                              transferredAt: item.transferredAt,
                             });
                             setShowReceiptModal(true);
                           }}

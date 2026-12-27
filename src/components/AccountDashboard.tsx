@@ -2667,6 +2667,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               <span className="font-bold text-[#181A18]">{r.validityDisplay}</span>
                             </div>
                           </div>
+                          {r.transferredFromName && (
+                            <div className="px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[10.5px] font-bold text-[#1E3A8A] inline-flex flex-wrap items-center gap-1.5">
+                              <span>
+                                Transferred from <strong>{r.transferredFromName}</strong>
+                                {r.transferredFromMobile ? ` (+91 ${r.transferredFromMobile})` : ''}
+                                {r.transferredAt ? ` • ${r.transferredAt}` : ''}
+                              </span>
+                            </div>
+                          )}
                           {((r.pastSubscriptions && r.pastSubscriptions.length > 0) ||
                             (r.pastReceipts && r.pastReceipts.length > 0)) && (
                             <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[10px]">

@@ -36,6 +36,9 @@ export interface SignedReceiptLedgerEntry {
   subscriptionStatus?: ReceiptSubscriptionStatus;
   refundedAmount?: number;
   statusLabel?: string;
+  transferredFromName?: string;
+  transferredFromMobile?: string;
+  transferredAt?: string;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -260,6 +263,9 @@ export async function saveIssuedReceiptToLedger(
     subscriptionStatus: normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus),
     refundedAmount: Math.max(0, Math.round(Number(receipt.refundedAmount || 0))),
     statusLabel: receipt.statusLabel,
+    transferredFromName: (receipt.transferredFromName || '').trim() || undefined,
+    transferredFromMobile: (receipt.transferredFromMobile || '').replace(/\D/g, '').slice(-10) || undefined,
+    transferredAt: (receipt.transferredAt || '').trim() || undefined,
     notes: receipt.notes || undefined,
     pastSubscriptions:
       Array.isArray(receipt.pastSubscriptions) && receipt.pastSubscriptions.length > 0
@@ -374,6 +380,9 @@ export async function getCustomerReceiptsByMobile(
           normalizeReceiptSubscriptionStatus(entry.subscriptionStatus),
           Number(entry.refundedAmount || 0)
         ),
+      transferredFromName: entry.transferredFromName || undefined,
+      transferredFromMobile: entry.transferredFromMobile || undefined,
+      transferredAt: entry.transferredAt || undefined,
       notes:
         entry.notes ||
         'Thank you for choosing Stuvvy.in for fresh home-style meals in Coimbatore.',

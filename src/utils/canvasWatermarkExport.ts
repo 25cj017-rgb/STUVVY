@@ -76,6 +76,8 @@ export async function exportReceiptAsWatermarkedPng(params: {
 
   const subStatus = normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus);
   const refundedAmt = Math.max(0, Math.round(Number(receipt.refundedAmount || 0)));
+  const hasTransfer = Boolean((receipt.transferredFromName || '').trim());
+  const coverageExtra = hasTransfer ? 26 : 0;
   const hasClosureRow = subStatus !== 'active' || refundedAmt > 0;
   const closureRowHeight = hasClosureRow ? 58 : 0;
 
@@ -87,7 +89,7 @@ export async function exportReceiptAsWatermarkedPng(params: {
   const pastTotalBlock = hasPastBlock ? pastHeight + 16 : 0;
 
   const width = 940;
-  const height = 528 + particularsHeight + 18 + pastTotalBlock + 124 + 46;
+  const height = 528 + coverageExtra + particularsHeight + 18 + pastTotalBlock + 124 + 46;
   const scale = 2;
 
   const canvas = document.createElement('canvas');
@@ -263,10 +265,11 @@ export async function exportReceiptAsWatermarkedPng(params: {
 
   // Active Subscription Coverage Band
   y = 424;
+  const coverageBandHeight = 86 + coverageExtra;
   ctx.fillStyle = '#FFFFFF';
   ctx.strokeStyle = '#E4D9C5';
-  ctx.fillRect(54, y, width - 108, 86);
-  ctx.strokeRect(54, y, width - 108, 86);
+  ctx.fillRect(54, y, width - 108, coverageBandHeight);
+  ctx.strokeRect(54, y, width - 108, coverageBandHeight);
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 11px Arial, sans-serif';
   ctx.fillText('ACTIVE SUBSCRIPTION COVERAGE', 74, y + 24);
@@ -276,9 +279,20 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillStyle = '#5A6D61';
   ctx.font = '700 13px Arial, sans-serif';
   ctx.fillText(`Validity Period: ${receipt.validityDisplay}`, 74, y + 72);
+  if (hasTransfer && receipt.transferredFromName) {
+    ctx.fillStyle = '#1D4ED8';
+    ctx.font = '800 12.5px Arial, sans-serif';
+    const tfMob = receipt.transferredFromMobile ? ` (+91 ${receipt.transferredFromMobile})` : '';
+    const tfDt = receipt.transferredAt ? ` • on ${receipt.transferredAt}` : '';
+    ctx.fillText(
+      `Transferred From: ${receipt.transferredFromName}${tfMob}${tfDt}`.slice(0, 82),
+      74,
+      y + 96
+    );
+  }
 
   // Billing Table (Rich Formal Light Sage Header)
-  y = 528;
+  y = 528 + coverageExtra;
   ctx.fillStyle = '#E4F2E9';
   ctx.strokeStyle = '#B8DEC5';
   ctx.lineWidth = 1.5;
