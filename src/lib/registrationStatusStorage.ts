@@ -255,3 +255,40 @@ export async function recordGatewayPaymentEvent(input: {
   await saveRegistrationStatusStore(store);
   return event;
 }
+
+export async function removeRegistrationOverrideForCustomer(
+  name?: string,
+  mobile?: string
+): Promise<boolean> {
+  const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
+  if (!cleanMob) return false;
+
+  const store = await getRegistrationStatusStore();
+  let removed = false;
+
+  for (const key of Object.keys(store.records || {})) {
+    const rec = store.records[key];
+    if (!rec) continue;
+    const sameMob = String(rec.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob;
+    const sameName = !name || areCustomerNamesMatching(rec.customerName, name);
+    if (sameMob && sameName) {
+      delete store.records[key];
+      removed = true;
+    }
+  }
+
+  if (Array.isArray(store.paymentEvents)) {
+    const before = store.paymentEvents.length;
+    store.paymentEvents = store.paymentEvents.filter((ev) => {
+      const sameMob = String(ev.customerMobile || '').replace(/\D/g, '').slice(-10) === cleanMob;
+      const sameName = !name || areCustomerNamesMatching(ev.customerName, name);
+      return !(sameMob && sameName);
+    });
+    if (store.paymentEvents.length !== before) removed = true;
+  }
+
+  if (removed) {
+    await saveRegistrationStatusStore(store);
+  }
+  return removed;
+}

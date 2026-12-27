@@ -60,7 +60,7 @@ import {
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
   Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban, ArrowLeftRight,
-  Download, Printer, ExternalLink
+  Download, Printer, ExternalLink, Trash2
 } from 'lucide-react';
 
 export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'referrals' | 'support' | 'notifications';
@@ -142,6 +142,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Two-way Subscription Cancellation & Transfer state (integrated with Admin + Google Sheet)
   const [cancellationRecord, setCancellationRecord] = useState<SubscriptionCancellationRecord | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showDeleteProfileModal, setShowDeleteProfileModal] = useState(false);
+  const [deletingProfile, setDeletingProfile] = useState(false);
   const [showRetainModal, setShowRetainModal] = useState(false);
   const [retainingSubscription, setRetainingSubscription] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
@@ -634,6 +636,41 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       window.removeEventListener('focus', onFocus);
     };
   }, [isGuestUser, liveRegStatus?.found, liveRegStatus?.isApproved, liveRegStatus?.subscriptionState, currentUser.paymentStatus, fetchLiveRegStatus]);
+
+  const handleConfirmDeleteProfile = async () => {
+    const cleanMob = (currentUser?.mobileNumber || user?.mobileNumber || '').replace(/\D/g, '').slice(-10);
+    if (!cleanMob || cleanMob.length < 10 || deletingProfile) return;
+    setDeletingProfile(true);
+    try {
+      const res = await fetch('/api/customer/delete-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mobile: cleanMob,
+          name: currentUser.fullName || user?.fullName || '',
+          reason: 'Customer clicked Delete Profile in My Account',
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setStatusMessage(json.error || 'Could not delete profile right now.');
+        setDeletingProfile(false);
+        return;
+      }
+      setShowDeleteProfileModal(false);
+      try {
+        localStorage.removeItem('stuvvy_user');
+        localStorage.removeItem('stuvvy_calendar');
+        localStorage.removeItem('stuvvy_read_notif_ids');
+      } catch {}
+      setStatusMessage('Profile deleted and automatically removed from Admin records.');
+      onLogout?.();
+    } catch {
+      setStatusMessage('Could not delete profile right now.');
+    } finally {
+      setDeletingProfile(false);
+    }
+  };
 
   // Fetch meal pause state, extensions & cancellation status for this subscriber (two-way synced)
   useEffect(() => {
@@ -1129,8 +1166,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs inline-flex items-center gap-1 ${
                         liveRegStatus.subscriptionState === 'rejected' || liveRegStatus.paymentState === 'payment_failed'
                           ? 'bg-red-50 text-red-800 border-red-300'
-                          : liveRegStatus.paymentState === 'payment_verification_pending'
-                          ? 'bg-[#EBF7EF] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-amber-50 text-amber-900 border-amber-300'
                       }`}
                     >
@@ -1139,11 +1174,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           ? '🚫 No Active Plan • Cancelled'
                           : liveRegStatus.paymentState === 'payment_failed'
                           ? '❌ Payment Failed • No Active Plan'
-                          : liveRegStatus.paymentState === 'payment_verification_pending'
-                          ? '✓ Onboarding Active • Verifying Receipt'
                           : liveRegStatus.paymentState === 'payment_pending'
-                          ? '⏳ Payment Pending • Finish UPI'
-                          : '✓ Payment Submitted • Verifying'}
+                          ? '⏳ Payment Pending • No Active Plan'
+                          : '⏳ Verification Pending • Awaiting Admin Approval'}
                       </span>
                     </span>
                   </>
@@ -1151,18 +1184,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
                       String(currentUser.paymentStatus || '').toUpperCase()
                     )) ? (
-                  <span
-                    className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs inline-flex items-center gap-1 ${
-                      String(currentUser.paymentStatus || '').toUpperCase() === 'VERIFICATION_PENDING'
-                        ? 'bg-[#EBF7EF] text-[#144D2E] border-[#82CAA0]'
-                        : 'bg-amber-50 text-amber-900 border-amber-300'
-                    }`}
-                  >
-                    <span>
-                      {String(currentUser.paymentStatus || '').toUpperCase() === 'VERIFICATION_PENDING'
-                        ? '✓ Onboarding Active • Verifying Receipt'
-                        : '⏳ Payment Pending'}
-                    </span>
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs inline-flex items-center gap-1">
+                    <span>⏳ No Active Plan • Awaiting Admin Approval</span>
                   </span>
                 ) : (
                   <>
@@ -1211,7 +1234,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           </div>
 
           {/* RIGHT PLAN ACTION BUTTONS (UNIFORM ALIGNED ROW) */}
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 shrink-0 lg:justify-end">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0 lg:justify-end">
             <button
               onClick={onNavigateToPlans}
               className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs whitespace-nowrap text-center justify-center inline-flex items-center"
@@ -1240,6 +1263,18 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <span>Cancel</span>
                 </button>
               </>
+            )}
+
+            {!isGuestUser && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteProfileModal(true)}
+                className="bg-white hover:bg-red-50 text-red-700 border border-red-200 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center justify-center gap-1 whitespace-nowrap"
+                title="Delete your profile & automatically remove from Admin"
+              >
+                <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Delete Profile</span>
+              </button>
             )}
           </div>
         </div>
@@ -1456,9 +1491,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 setStatusMessage('Payment approved! Happy Fooding — your subscription is now active!');
               }}
               onContinueImmediately={() => {
-                setActiveScreen('stuvvy-cards');
-                setStatusMessage('Onboarding active! Your Official Receipt will notify you & unlock once Admin verifies.');
-                setTimeout(() => setStatusMessage(''), 4500);
+                onNavigateToPlans();
               }}
               onBrowsePlans={onNavigateToPlans}
               onRetryPayment={() => setShowCustomerPaymentGateway(true)}
@@ -3551,6 +3584,49 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           setTimeout(() => setStatusMessage(''), 7000);
         }}
       />
+
+      {/* DELETE PROFILE CONFIRMATION MODAL (AUTO-REMOVES FROM ADMIN PORTAL) */}
+      {showDeleteProfileModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-red-200 shadow-2xl space-y-4 text-left">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black font-heading text-zinc-950">
+                  Delete Stuvvy Profile?
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  {currentUser.fullName} • +91 {currentUser.mobileNumber}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs text-zinc-700 leading-relaxed bg-red-50/70 border border-red-100 rounded-xl p-3.5">
+              Deleting your profile will permanently log you out and <strong>automatically remove your subscriber entry from the Stuvvy Admin Portal</strong> (both Customer Plans &amp; Pending Registrations). You can subscribe again anytime later if needed.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deletingProfile}
+                onClick={() => setShowDeleteProfileModal(false)}
+                className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold cursor-pointer"
+              >
+                Keep Profile
+              </button>
+              <button
+                type="button"
+                disabled={deletingProfile}
+                onClick={handleConfirmDeleteProfile}
+                className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{deletingProfile ? 'Deleting...' : 'Yes, Delete My Profile'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

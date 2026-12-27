@@ -11,6 +11,8 @@ import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import { dispatchAdminNotification, getCurrentIstDateTimeStrings } from '@/lib/adminNotificationStorage';
 import { evaluateOperationalEligibility } from '@/utils/operationalEligibility';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
+import { getDeletedCustomersStore, getDeletedCustomerRecord } from '@/lib/deletedCustomersStorage';
+import { getCustomerReceiptsByMobile } from '@/lib/paymentReceiptStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -29,10 +31,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const [regStore, customerData, cancelStore] = await Promise.all([
+    const [regStore, customerData, cancelStore, deletedStore, issuedReceipts] = await Promise.all([
       getRegistrationStatusStore(),
       fetchCustomersFromSource({ forceFresh: false }),
       getMergedCancellationStore(),
+      getDeletedCustomersStore(),
+      getCustomerReceiptsByMobile(mobile, name).catch(() => []),
     ]);
 
     const override = findRegistrationOverrideForCustomer(regStore.records, name, mobile);
@@ -40,6 +44,36 @@ export async function GET(request: NextRequest) {
       (r) =>
         normalizeMobile(r.mobileNo || '') === mobile &&
         (!name || areCustomerNamesMatching(r.name, name))
+    );
+
+    // Respect Customer/Admin profile deletion unless a newer registration override occurred afterward
+    const delRec = getDeletedCustomerRecord(
+      deletedStore.deleted,
+      override?.customerName || matchingSheetRow?.name || name,
+      mobile
+    );
+    if (delRec) {
+      const overTs = override ? Date.parse(override.updatedAt || override.createdAt || '') || 0 : 0;
+      const delTs = Date.parse(delRec.deletedAt || '') || 0;
+      if (overTs <= delTs) {
+        return NextResponse.json({
+          success: true,
+          found: false,
+          paymentState: 'none',
+          subscriptionState: 'none',
+          isApproved: false,
+          deleted: true,
+        });
+      }
+    }
+
+    const hasVerifiedActiveReceipt = issuedReceipts.some(
+      (r) =>
+        r.receipt.totalPaid > 0 &&
+        r.receipt.subscriptionStatus !== 'cancelled' &&
+        (!orderId ||
+          !r.receipt.paymentReference ||
+          r.receipt.paymentReference.toUpperCase() === orderId.toUpperCase())
     );
 
     if (!override && !matchingSheetRow) {
@@ -79,8 +113,15 @@ export async function GET(request: NextRequest) {
         isCancelledRecord,
         override,
       });
+      const effectivePayState =
+        hasVerifiedActiveReceipt &&
+        elig.paymentState !== 'payment_failed' &&
+        elig.subscriptionState !== 'rejected' &&
+        !isCancelledRecord
+          ? 'payment_verified'
+          : elig.paymentState;
       const isApproved =
-        elig.paymentState === 'payment_verified' &&
+        effectivePayState === 'payment_verified' &&
         elig.subscriptionState !== 'rejected' &&
         elig.subscriptionState !== 'cancelled' &&
         !isCancelledRecord;
@@ -89,7 +130,7 @@ export async function GET(request: NextRequest) {
         {
           success: true,
           found: true,
-          paymentState: elig.paymentState,
+          paymentState: effectivePayState,
           subscriptionState: elig.subscriptionState,
           isApproved,
           orderId: override?.paymentReference || orderId || undefined,
@@ -108,8 +149,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const effectiveOverridePayState =
+      hasVerifiedActiveReceipt &&
+      override?.paymentState !== 'payment_failed' &&
+      override?.subscriptionState !== 'rejected' &&
+      !isCancelledRecord
+        ? 'payment_verified'
+        : override?.paymentState || 'payment_pending';
+
     const isApproved =
-      override?.paymentState === 'payment_verified' &&
+      effectiveOverridePayState === 'payment_verified' &&
       override?.subscriptionState !== 'rejected' &&
       override?.subscriptionState !== 'cancelled' &&
       !isCancelledRecord;
@@ -120,7 +169,7 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         found: true,
-        paymentState: override?.paymentState || 'payment_pending',
+        paymentState: effectiveOverridePayState,
         subscriptionState: isCancelledRecord ? 'cancelled' : override?.subscriptionState || 'inactive',
         isApproved,
         orderId: override?.paymentReference || orderId || undefined,
