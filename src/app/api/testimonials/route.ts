@@ -3,8 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import { fetchCustomersFromSource, CustomerRow, makeCustomerKey } from '@/lib/customerSheets';
 import { classifyPlanTransition } from '@/utils/subscriptionUtils';
-import { fetchFeedbackFromSource } from '@/lib/feedbackSheets';
+import { fetchFeedbackFromSource, FeedbackEntry } from '@/lib/feedbackSheets';
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
+import { evaluateTestimonialReview } from '@/utils/reviewFilter';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -79,10 +80,24 @@ export async function GET() {
     }
 
     const testimonials: CustomerTestimonialItem[] = [];
+    const approvedFeedback: FeedbackEntry[] = [];
 
-    // ONLY create testimonials from verified feedback submissions (never from customer details rows)
+    // ONLY create public testimonials from strictly positive 5-star reviews (no mixed/negative/delay/critique sentences)
     for (const item of feedback) {
       if (!item.reviewText || item.reviewText.trim().length === 0) continue;
+
+      const evaluation = evaluateTestimonialReview({
+        reviewText: item.reviewText,
+        rating: item.rating,
+      });
+      if (!evaluation.approved || !evaluation.cleanedReviewText) {
+        continue;
+      }
+
+      approvedFeedback.push({
+        ...item,
+        reviewText: evaluation.cleanedReviewText,
+      });
 
       const cleanMobile = (item.mobile || '').replace(/\D/g, '').slice(-10);
       const cleanName = (item.name || '').trim().toUpperCase();
@@ -194,7 +209,7 @@ export async function GET() {
         name: displayName,
         locality,
         photoUrl,
-        review: item.reviewText,
+        review: evaluation.cleanedReviewText,
         rating: item.rating || 5,
         journeySteps,
         hasUpgraded,
@@ -218,7 +233,7 @@ export async function GET() {
         source: feedbackSource,
         total: testimonials.length,
         testimonials,
-        feedback,
+        feedback: approvedFeedback,
       },
       {
         headers: {

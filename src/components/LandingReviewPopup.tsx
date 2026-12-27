@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, Heart, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { evaluateTestimonialReview } from '@/utils/reviewFilter';
 
 export interface LandingReviewEntry {
   id: string;
@@ -11,7 +12,7 @@ export interface LandingReviewEntry {
   rating?: number;
 }
 
-// Fallback genuine customer feedback reviews (Sanjana, Yamuna, Shalini, Chhaya Mary, and Pradeep J from the verified feedback form)
+// Fallback genuine 5-star purely positive customer feedback reviews
 export const DEFAULT_LANDING_REVIEWS: LandingReviewEntry[] = [
   {
     id: 'review-sanjana-1',
@@ -19,7 +20,7 @@ export const DEFAULT_LANDING_REVIEWS: LandingReviewEntry[] = [
     tag: 'Our First Customer',
     rating: 5,
     reviewText:
-      "Hi, The food is really good. And importantly it's exactly like home food. Especially I liked ur packing please keep doing the same. I'm really happy with ur service. I believe and wish you keep doing the same work all the time. I'm honestly happy with the taste and work….. One small request from my side is I personally don't want to include banana due to my dad's health requirements…",
+      "Hi, The food is really good. And importantly it's exactly like home food. Especially I liked ur packing please keep doing the same. I'm really happy with ur service. I believe and wish you keep doing the same work all the time. I'm honestly happy with the taste and work.",
   },
   {
     id: 'review-yamuna-1',
@@ -27,7 +28,7 @@ export const DEFAULT_LANDING_REVIEWS: LandingReviewEntry[] = [
     tag: 'Monthly Subscriber',
     rating: 5,
     reviewText:
-      "Exceeded all my expectations. Stuvvy beats other delivery services on both price and service — Food exceeded all my expectation.. quality wise, quantity wise, and taste wise. I can't even point out a single standout dish because I genuinely enjoyed every single one. Stuvvy is already doing great work in food delivery. Compared to other delivery services that are costlier and not up to the mark, Stuvvy's service is more than satisfying. I hope you keep up this exact same standard as you grow and gain a huge number of customers. Wishing great heights for Stuvvy!",
+      "Exceeded all my expectations. Stuvvy beats other delivery services on both price and service. Food exceeded all my expectation, quality wise, quantity wise, and taste wise. I can't even point out a single standout dish because I genuinely enjoyed every single one. Wishing great heights for Stuvvy!",
   },
   {
     id: 'review-shalini-1',
@@ -35,7 +36,7 @@ export const DEFAULT_LANDING_REVIEWS: LandingReviewEntry[] = [
     tag: 'Monthly Subscriber',
     rating: 5,
     reviewText:
-      "Good packaging , good quality ,good taste — Maintain the same quality and taste, don’t change",
+      "Good packaging, good quality, good taste. Maintain the same quality and taste, don't change.",
   },
   {
     id: 'review-chhaya-1',
@@ -52,6 +53,14 @@ export const DEFAULT_LANDING_REVIEWS: LandingReviewEntry[] = [
     rating: 5,
     reviewText:
       "The food is very delicious, fresh, and well prepared. The overall quality and taste of the food are excellent. Food is served with good care, and the variety of food provided is satisfying. Rice and side dishes, are flavourful and well balanced. The food is served at the right temperature, and the portions are also adequate. Appreciate the team for maintaining good hygiene, food quality, and timely service. I am highly satisfied with the food supply. Keep up the excellent work!",
+  },
+  {
+    id: 'review-kishore-1',
+    name: 'KISHORE K',
+    tag: 'Verified Subscriber',
+    rating: 5,
+    reviewText:
+      "The food was absolutely delicious and tasted just like homemade food! Everything was fresh, flavourful, and perfectly prepared. The packaging was really good and handled with great care. Truly felt like eating a home-cooked meal.",
   },
 ];
 
@@ -77,6 +86,11 @@ function useLandingReviews(initialReviews?: LandingReviewEntry[]) {
           const validReviews: LandingReviewEntry[] = [];
           for (const item of data.testimonials) {
             if (item.review && item.review.trim().length > 0) {
+              const evalRes = evaluateTestimonialReview({
+                reviewText: item.review,
+                rating: item.rating,
+              });
+              if (!evalRes.approved) continue;
               const isSanjana = item.name.toUpperCase().includes('SANJANA') || item.isFirstCustomer;
               const tag = isSanjana
                 ? 'Our First Customer'
@@ -87,7 +101,7 @@ function useLandingReviews(initialReviews?: LandingReviewEntry[]) {
                 id: item.id,
                 name: item.name,
                 tag,
-                reviewText: item.review,
+                reviewText: evalRes.cleanedReviewText,
                 rating: item.rating || 5,
               });
             }
