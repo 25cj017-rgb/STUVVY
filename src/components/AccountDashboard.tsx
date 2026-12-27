@@ -816,7 +816,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* ========================================================================= */}
       {/* 1. TOP PROFILE CARD (2-TIER ROYAL ALIGNED HEADER + FULL-WIDTH ADDRESS)   */}
       {/* ========================================================================= */}
-      <div className="bg-gradient-to-br from-white via-[#FFFCF6] to-[#F7FBF8] p-4 sm:p-6 rounded-2xl border border-[#E4D9C5] shadow-sm relative overflow-hidden space-y-4">
+      <div className="bg-gradient-to-br from-white via-[#FFFCF6] to-[#F7FBF8] p-4 sm:p-6 rounded-2xl border border-[#E4D9C5] shadow-sm relative space-y-4">
         {/* TIER 1: Identity Strip + Action Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
           <div className="flex items-start gap-3.5 sm:gap-5 min-w-0 flex-1">

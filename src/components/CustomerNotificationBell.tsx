@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
@@ -91,9 +92,17 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
   const [subscribingPush, setSubscribingPush] = useState(false);
   const [pushMessage, setPushMessage] = useState('');
   const [localReadIds, setLocalReadIds] = useState<string[]>([]);
+  const [mounted, setMounted] = useState(false);
+  const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
   const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     try {
@@ -139,14 +148,104 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
     return () => clearInterval(timer);
   }, [cleanMob, customerName]);
 
+  const updatePopoverPosition = useCallback(() => {
+    if (typeof window === 'undefined' || !buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 10;
+
+    if (vw < 640) {
+      const spaceBelow = vh - rect.bottom - 14;
+      const spaceAbove = rect.top - 14;
+      const openAbove = spaceBelow < 240 && spaceAbove > spaceBelow;
+      const top = openAbove
+        ? Math.max(12, rect.top - Math.min(460, Math.max(240, spaceAbove)) - 8)
+        : Math.max(12, Math.min(rect.bottom + 8, vh - 260));
+      const maxHeight = openAbove
+        ? Math.min(460, Math.max(240, spaceAbove))
+        : Math.min(480, Math.max(240, vh - top - 12));
+      setPopoverStyle({
+        position: 'fixed',
+        left: `${pad}px`,
+        right: `${pad}px`,
+        top: `${top}px`,
+        maxHeight: `${maxHeight}px`,
+        zIndex: 9999,
+      });
+      return;
+    }
+
+    const width = Math.min(410, vw - pad * 2);
+    // Align cleanly under the Alerts button: extend right when space permits (e.g. inside profile toolbar)
+    // so customer identity details stay visible, and right-align when near the right viewport edge (e.g. header).
+    let left: number;
+    if (rect.left + width <= vw - pad && rect.left < vw * 0.62) {
+      left = rect.left;
+    } else {
+      left = rect.right - width;
+    }
+    left = Math.max(pad, Math.min(left, vw - width - pad));
+
+    const spaceBelow = vh - rect.bottom - 16;
+    const spaceAbove = rect.top - 16;
+    if (spaceBelow >= 280 || spaceBelow >= spaceAbove) {
+      const top = Math.max(12, rect.bottom + 8);
+      const maxHeight = Math.min(540, Math.max(240, vh - top - 14));
+      setPopoverStyle({
+        position: 'fixed',
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${width}px`,
+        maxHeight: `${maxHeight}px`,
+        zIndex: 9999,
+      });
+    } else {
+      const bottom = Math.max(12, vh - rect.top + 8);
+      const maxHeight = Math.min(540, Math.max(240, spaceAbove));
+      setPopoverStyle({
+        position: 'fixed',
+        left: `${left}px`,
+        bottom: `${bottom}px`,
+        width: `${width}px`,
+        maxHeight: `${maxHeight}px`,
+        zIndex: 9999,
+      });
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePopoverPosition();
+    const handleReposition = () => updatePopoverPosition();
+    window.addEventListener('resize', handleReposition);
+    window.addEventListener('scroll', handleReposition, true);
+    return () => {
+      window.removeEventListener('resize', handleReposition);
+      window.removeEventListener('scroll', handleReposition, true);
+    };
+  }, [open, updatePopoverPosition]);
+
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   useEffect(() => {
@@ -332,6 +431,7 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
   return (
     <div className="relative" ref={containerRef}>
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => {
           setOpen((o) => !o);
@@ -358,8 +458,14 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
         )}
       </button>
 
-      {open && (
-        <div className="fixed sm:absolute right-2.5 sm:right-0 left-2.5 sm:left-auto top-[calc(60px+env(safe-area-inset-top))] sm:top-full sm:mt-2 sm:w-[400px] bg-white border border-[#E4D9C5] rounded-2xl shadow-2xl z-50 overflow-hidden text-left flex flex-col max-h-[calc(100dvh-144px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[540px]">
+      {open &&
+        mounted &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            style={popoverStyle}
+            className="bg-white border border-[#E4D9C5] rounded-2xl shadow-2xl overflow-hidden text-left flex flex-col"
+          >
           {/* Header (Light Pastel) */}
           <div className="p-3.5 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border-b border-[#CBE2D3] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -523,8 +629,9 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 };
