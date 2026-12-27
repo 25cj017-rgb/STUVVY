@@ -25,11 +25,13 @@ import {
   generateDistinctReceiptId,
   splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
+  findMatchingSentReceiptForCustomer,
   ReceiptPaymentMode,
   ReceiptSubscriptionStatus,
   StuvvyPaymentReceiptData,
   PastSubscriptionReceiptItem,
   PastPaymentReceiptReference,
+  IssuedReceiptSummary,
   normalizeReceiptSubscriptionStatus,
 } from '@/utils/paymentReceiptUtils';
 import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
@@ -179,6 +181,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [pickerSearch, setPickerSearch] = useState('');
   const [selectedCustomerKey, setSelectedCustomerKey] = useState<string>('');
+  const [issuedLedgerList, setIssuedLedgerList] = useState<IssuedReceiptSummary[]>([]);
+  const [allowDuplicateReissue, setAllowDuplicateReissue] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [hardCheckError, setHardCheckError] = useState<string>('');
@@ -203,6 +207,18 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setSignedSecurity(null);
     setDropdownOpen(false);
     setPickerSearch('');
+    setAllowDuplicateReissue(false);
+    fetch('/api/admin/payment-receipt', {
+      cache: 'no-store',
+      headers: { 'x-admin-pin': '8825' },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.receipts)) {
+          setIssuedLedgerList(data.receipts);
+        }
+      })
+      .catch(() => {});
     const d = initialDraft || {};
     const digits = (d.customerMobile || '').replace(/\D/g, '').slice(-10);
     const derivedStuvvyId =
@@ -327,6 +343,62 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPickerSearch(`${opt.name} (${opt.stuvvyId})`);
     setDropdownOpen(false);
     setResultState(null);
+    setAllowDuplicateReissue(false);
+    setSignedSecurity(null);
+  };
+
+  const sentStatusLookup = useMemo(
+    () =>
+      findMatchingSentReceiptForCustomer({
+        mobile: customerMobile,
+        customerName,
+        planName,
+        startDate,
+        totalPaid: Number(planAmount || 0) + Number(lunchBoxDeposit || 0) - Number(referralDiscount || 0),
+        issuedReceipts: issuedLedgerList,
+      }),
+    [customerMobile, customerName, planName, startDate, planAmount, lunchBoxDeposit, referralDiscount, issuedLedgerList]
+  );
+
+  const existingSentReceipt = sentStatusLookup.matchedReceipt;
+  const isDuplicateBlocked = Boolean(existingSentReceipt && !allowDuplicateReissue && !resultState);
+
+  const handleLoadExistingSentReceipt = async () => {
+    if (!existingSentReceipt) return;
+    setReceiptId(existingSentReceipt.receiptId);
+    if (existingSentReceipt.stuvvyPassId) setCustomerStuvvyId(existingSentReceipt.stuvvyPassId);
+    if (existingSentReceipt.planName) setPlanName(existingSentReceipt.planName);
+    if (typeof existingSentReceipt.planAmount === 'number') {
+      setPlanAmount(String(existingSentReceipt.planAmount));
+    } else if (existingSentReceipt.totalPaid > 0) {
+      setPlanAmount(String(existingSentReceipt.totalPaid));
+    }
+    setLunchBoxDeposit(String(existingSentReceipt.lunchBoxDeposit || 0));
+    setReferralDiscount(String(existingSentReceipt.referralDiscount || 0));
+    if (existingSentReceipt.paymentMode) setPaymentMode(existingSentReceipt.paymentMode);
+    if (existingSentReceipt.paymentReference) setPaymentReference(existingSentReceipt.paymentReference);
+    if (existingSentReceipt.subscriptionStatus) {
+      setSubscriptionStatus(normalizeReceiptSubscriptionStatus(existingSentReceipt.subscriptionStatus));
+    }
+    setRefundedAmount(String(existingSentReceipt.refundedAmount || 0));
+    if (existingSentReceipt.notes) setNotes(existingSentReceipt.notes);
+    setAllowDuplicateReissue(false);
+    if (existingSentReceipt.verificationUrl) {
+      let qrUri: string | undefined;
+      try {
+        qrUri = await QRCode.toDataURL(existingSentReceipt.verificationUrl, {
+          width: 160,
+          margin: 1,
+          color: { dark: '#0B261A', light: '#FFFFFF' },
+        });
+      } catch {}
+      setSignedSecurity({
+        securityCode: existingSentReceipt.securityCode || 'VERIFIED',
+        verificationUrl: existingSentReceipt.verificationUrl,
+        qrDataUri: qrUri,
+      });
+    }
+    onShowToast?.(`Loaded already-sent receipt ${existingSentReceipt.receiptId} for download/print.`);
   };
 
   const liveReceipt: StuvvyPaymentReceiptData = useMemo(() => {
@@ -487,6 +559,12 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
   const handleIssueReceipt = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDuplicateBlocked && existingSentReceipt) {
+      const msg = `Receipt ${existingSentReceipt.receiptId} was already generated & sent on ${existingSentReceipt.receiptDateDisplay}. Load existing or tick re-issue to send a duplicate.`;
+      setHardCheckError(msg);
+      onShowToast?.(msg, true);
+      return;
+    }
     const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
     if (!runClientHardCheck()) return;
 
@@ -526,6 +604,39 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       const json = await res.json();
       if (json.success) {
         setHardCheckError('');
+        setAllowDuplicateReissue(false);
+        const newlyIssuedSummary: IssuedReceiptSummary = {
+          receiptId: json.receipt?.receiptId || liveReceipt.receiptId,
+          stuvvyPassId: json.receipt?.stuvvyPassId || liveReceipt.stuvvyPassId,
+          customerName: json.receipt?.customerName || customerName.trim(),
+          customerMobile: cleanMob,
+          customerEmail: json.receipt?.customerEmail || customerEmail.trim(),
+          customerAddress: json.receipt?.customerAddress || customerAddress.trim(),
+          planName: json.receipt?.planName || planName.trim(),
+          mealsDisplay: json.receipt?.mealsDisplay || meals.join(', '),
+          validityDisplay: json.receipt?.validityDisplay || liveReceipt.validityDisplay,
+          planAmount: json.receipt?.planAmount ?? Number(planAmount || 0),
+          lunchBoxDeposit: json.receipt?.lunchBoxDeposit ?? Number(lunchBoxDeposit || 0),
+          referralDiscount: json.receipt?.referralDiscount ?? Number(referralDiscount || 0),
+          totalPaid: json.receipt?.totalPaid ?? liveReceipt.totalPaid,
+          paymentMode: json.receipt?.paymentMode || paymentMode,
+          paymentReference: json.receipt?.paymentReference || paymentReference.trim(),
+          receiptDateDisplay: json.receipt?.receiptDateDisplay || liveReceipt.receiptDateDisplay,
+          subscriptionStatus: json.receipt?.subscriptionStatus || subscriptionStatus,
+          refundedAmount: json.receipt?.refundedAmount ?? Math.max(0, Math.round(Number(refundedAmount || 0))),
+          statusLabel: json.receipt?.statusLabel || liveReceipt.statusLabel,
+          notes: json.receipt?.notes || notes.trim(),
+          securityCode: json.securityCode,
+          verificationUrl: json.verificationUrl,
+          issuedAt: new Date().toISOString(),
+        };
+        setIssuedLedgerList((prev) => [
+          newlyIssuedSummary,
+          ...prev.filter((r) => r.receiptId.toUpperCase() !== newlyIssuedSummary.receiptId.toUpperCase()),
+        ]);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('stuvvy-receipt-issued'));
+        }
         if (json.securityCode && json.verificationUrl) {
           setSignedSecurity({
             securityCode: json.securityCode,
@@ -684,41 +795,59 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                           No matching customer found. Enter details below manually.
                         </div>
                       ) : (
-                        filteredCustomers.slice(0, 40).map((opt) => (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            onClick={() => handleSelectCustomerOption(opt)}
-                            className={`w-full px-3 py-2 text-left hover:bg-[#EAF7EE] transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                              selectedCustomerKey === opt.key ? 'bg-[#DCF2E3]' : ''
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="font-bold text-[#0B261A] truncate flex items-center gap-1.5">
-                                <span className="truncate">{opt.name}</span>
-                                {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'cancelled' && (
-                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 shrink-0">
-                                    CANCELLED
-                                  </span>
-                                )}
-                                {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'closed' && (
-                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
-                                    CLOSED
-                                  </span>
-                                )}
+                        filteredCustomers.slice(0, 40).map((opt) => {
+                          const optTotal = Number(String(opt.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                          const optSent = findMatchingSentReceiptForCustomer({
+                            mobile: opt.mobile,
+                            customerName: opt.name,
+                            planName: opt.planName,
+                            startDate: opt.startDate,
+                            totalPaid: optTotal,
+                            issuedReceipts: issuedLedgerList,
+                          }).matchedReceipt;
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() => handleSelectCustomerOption(opt)}
+                              className={`w-full px-3 py-2 text-left hover:bg-[#EAF7EE] transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                                selectedCustomerKey === opt.key ? 'bg-[#DCF2E3]' : ''
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="font-bold text-[#0B261A] truncate flex items-center gap-1.5 flex-wrap">
+                                  <span className="truncate">{opt.name}</span>
+                                  {optSent && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shrink-0">
+                                      ✓ Receipt Sent ({optSent.receiptId})
+                                    </span>
+                                  )}
+                                  {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'cancelled' && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 shrink-0">
+                                      CANCELLED
+                                    </span>
+                                  )}
+                                  {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'closed' && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                                      CLOSED
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-[#5A6D61] font-mono truncate">
+                                  +91 {opt.mobile} • {opt.planName || 'Subscriber'}
+                                  {optSent
+                                    ? ` • Sent ${optSent.receiptDateDisplay} (${formatInr(optSent.totalPaid)})`
+                                    : Number(opt.refundedAmount || 0) > 0
+                                      ? ` • Refund: ₹${Number(opt.refundedAmount || 0).toLocaleString('en-IN')}`
+                                      : ''}
+                                </div>
                               </div>
-                              <div className="text-[10px] text-[#5A6D61] font-mono truncate">
-                                +91 {opt.mobile} • {opt.planName || 'Subscriber'}
-                                {Number(opt.refundedAmount || 0) > 0
-                                  ? ` • Refund: ₹${Number(opt.refundedAmount || 0).toLocaleString('en-IN')}`
-                                  : ''}
-                              </div>
-                            </div>
-                            <span className="shrink-0 text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
-                              {opt.stuvvyId}
-                            </span>
-                          </button>
-                        ))
+                              <span className="shrink-0 text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
+                                {opt.stuvvyId}
+                              </span>
+                            </button>
+                          );
+                        })
                       )}
                     </div>
                   </>
@@ -1056,6 +1185,40 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </div>
             )}
 
+            {existingSentReceipt && !resultState && (
+              <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#82CAA0] text-[#0B261A] space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <CheckCircle2 className="w-4 h-4 text-[#144D2E] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-black text-[#144D2E]">
+                        Receipt Already Sent: {existingSentReceipt.receiptId}
+                      </div>
+                      <div className="text-[10px] text-[#2B4E3A] font-semibold">
+                        Issued {existingSentReceipt.receiptDateDisplay} • {formatInr(existingSentReceipt.totalPaid)} ({existingSentReceipt.paymentMode})
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLoadExistingSentReceipt}
+                    className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black shrink-0 cursor-pointer"
+                  >
+                    Load Sent Copy
+                  </button>
+                </div>
+                <label className="flex items-center gap-2 text-[10.5px] font-bold text-[#6E470A] cursor-pointer pt-1 border-t border-[#C6E4D0]">
+                  <input
+                    type="checkbox"
+                    checked={allowDuplicateReissue}
+                    onChange={(e) => setAllowDuplicateReissue(e.target.checked)}
+                    className="rounded border-[#82CAA0] text-[#144D2E]"
+                  />
+                  <span>Generate &amp; send a new copy anyway (re-issue)</span>
+                </label>
+              </div>
+            )}
+
             {hardCheckError && (
               <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 flex items-start gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -1065,16 +1228,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              disabled={submitting || isDuplicateBlocked}
+              className={`w-full py-2.5 rounded-xl border font-black inline-flex items-center justify-center gap-1.5 transition-colors ${
+                isDuplicateBlocked
+                  ? 'bg-zinc-100 border-zinc-300 text-zinc-500 cursor-not-allowed'
+                  : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border-[#82CAA0] text-[#144D2E] cursor-pointer disabled:opacity-50'
+              }`}
             >
               <Send className="w-3.5 h-3.5" />
               <span>
                 {submitting
                   ? 'Issuing Receipt...'
-                  : customerEmail.trim()
-                  ? 'Issue Receipt & Send Email'
-                  : 'Issue Receipt & Notify App'}
+                  : isDuplicateBlocked && existingSentReceipt
+                    ? `Receipt Already Sent (${existingSentReceipt.receiptId})`
+                    : allowDuplicateReissue
+                      ? 'Re-Issue New Receipt & Send'
+                      : customerEmail.trim()
+                        ? 'Issue Receipt & Send Email'
+                        : 'Issue Receipt & Notify App'}
               </span>
             </button>
 

@@ -803,6 +803,121 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
   return lines.join('\n');
 }
 
+export interface IssuedReceiptSummary {
+  receiptId: string;
+  stuvvyPassId: string;
+  customerName: string;
+  customerMobile: string;
+  customerEmail?: string;
+  customerAddress?: string;
+  planName: string;
+  mealsDisplay?: string;
+  validityDisplay: string;
+  planAmount?: number;
+  lunchBoxDeposit?: number;
+  referralDiscount?: number;
+  totalPaid: number;
+  paymentMode: string;
+  paymentReference: string;
+  receiptDateDisplay: string;
+  subscriptionStatus?: ReceiptSubscriptionStatus;
+  refundedAmount?: number;
+  statusLabel?: string;
+  notes?: string;
+  securityCode?: string;
+  verificationUrl?: string;
+  issuedAt?: string;
+}
+
+function normalizeReceiptPlanFamily(plan?: string): string {
+  const low = (plan || '').trim().toLowerCase();
+  if (!low) return '';
+  if (low.includes('protein')) return 'protein';
+  if (low.includes('3+1') || low.includes('3plus1') || low.includes('pass')) return '3+1';
+  if (low.includes('month')) return 'monthly';
+  if (low.includes('week')) return 'weekly';
+  if (low.includes('daily') || low.includes('149')) return 'daily';
+  return low;
+}
+
+function areReceiptCustomerNamesCompatible(a?: string, b?: string): boolean {
+  const norm = (s?: string) => (s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na || !nb) return true;
+  if (na === nb || na.includes(nb) || nb.includes(na)) return true;
+  const ta = na.split(/\s+/).filter((t) => t.length >= 2);
+  const tb = nb.split(/\s+/).filter((t) => t.length >= 2);
+  if (ta.length === 0 || tb.length === 0) return na === nb;
+  return ta[0] === tb[0];
+}
+
+/**
+ * Checks if an official receipt has already been generated/sent for a customer's current plan cycle
+ * so the Admin dropdown and modal display "Receipt Sent" and prevent duplicate dispatches.
+ */
+export function findMatchingSentReceiptForCustomer(params: {
+  mobile?: string;
+  customerName?: string;
+  planName?: string;
+  startDate?: string;
+  totalPaid?: number;
+  issuedReceipts?: IssuedReceiptSummary[];
+}): {
+  matchedReceipt: IssuedReceiptSummary | null;
+  latestMobileReceipt: IssuedReceiptSummary | null;
+  mobileReceipts: IssuedReceiptSummary[];
+} {
+  const cleanMob = (params.mobile || '').replace(/\D/g, '').slice(-10);
+  const list = Array.isArray(params.issuedReceipts) ? params.issuedReceipts : [];
+  if (cleanMob.length !== 10 || list.length === 0) {
+    return { matchedReceipt: null, latestMobileReceipt: null, mobileReceipts: [] };
+  }
+
+  const mobileReceipts = list
+    .filter((r) => {
+      const rMob = (r.customerMobile || '').replace(/\D/g, '').slice(-10);
+      if (rMob !== cleanMob) return false;
+      return areReceiptCustomerNamesCompatible(params.customerName, r.customerName);
+    })
+    .sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
+
+  if (mobileReceipts.length === 0) {
+    return { matchedReceipt: null, latestMobileReceipt: null, mobileReceipts: [] };
+  }
+
+  const targetFamily = normalizeReceiptPlanFamily(params.planName);
+  const targetStartFormatted = params.startDate ? formatStandardDate(params.startDate).toLowerCase() : '';
+
+  const matchedReceipt =
+    mobileReceipts.find((r) => {
+      const rFamily = normalizeReceiptPlanFamily(r.planName);
+      const planMatches = !targetFamily || !rFamily || targetFamily === rFamily;
+      if (!planMatches) return false;
+
+      if (targetStartFormatted) {
+        const valLow = (r.validityDisplay || '').toLowerCase();
+        if (valLow.includes(targetStartFormatted)) return true;
+        // If receipt has a concrete different start date window (dd mmm yyyy), treat as prior cycle rather than blocking new cycle
+        if (/\d{1,2}\s+[a-z]{3}\s+\d{4}/.test(valLow) && !valLow.startsWith('starts ')) {
+          return false;
+        }
+      }
+
+      if (typeof params.totalPaid === 'number' && params.totalPaid > 0 && r.totalPaid > 0) {
+        if (Math.abs(r.totalPaid - Math.round(params.totalPaid)) <= 2) return true;
+      }
+
+      return !targetStartFormatted;
+    }) || null;
+
+  return {
+    matchedReceipt,
+    latestMobileReceipt: mobileReceipts[0] || null,
+    mobileReceipts,
+  };
+}
+
 export function buildWhatsAppReceiptUrl(receipt: StuvvyPaymentReceiptData): string {
   const digits = receipt.customerMobile.replace(/\D/g, '').slice(-10);
   const msg = buildPaymentReceiptWhatsAppText(receipt);

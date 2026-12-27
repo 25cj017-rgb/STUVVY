@@ -26,7 +26,11 @@ import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
-import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
+import {
+  findMatchingSentReceiptForCustomer,
+  splitReceiptPlanAndBoxDeposit,
+  type IssuedReceiptSummary,
+} from '@/utils/paymentReceiptUtils';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
@@ -426,6 +430,30 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Payment Receipt Modal state
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [receiptModalDraft, setReceiptModalDraft] = useState<PaymentReceiptDraft | null>(null);
+  const [issuedReceiptsList, setIssuedReceiptsList] = useState<IssuedReceiptSummary[]>([]);
+
+  const fetchIssuedReceiptsList = async () => {
+    try {
+      const res = await fetch('/api/admin/payment-receipt', {
+        cache: 'no-store',
+        headers: { 'x-admin-pin': '8825' },
+      });
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.receipts)) {
+        setIssuedReceiptsList(data.receipts);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetchIssuedReceiptsList();
+    const onReceiptIssued = () => {
+      fetchIssuedReceiptsList();
+    };
+    window.addEventListener('stuvvy-receipt-issued', onReceiptIssued);
+    return () => window.removeEventListener('stuvvy-receipt-issued', onReceiptIssued);
+  }, [isAuthenticated]);
 
   const showToast = (msg: string, isError = false) => {
     setToastMessage(msg);
@@ -4828,44 +4856,60 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       </span>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                        const split = splitReceiptPlanAndBoxDeposit({
-                          planName: item.currentPlan.name,
-                          requestedMeals: item.currentPlan.requestedMeals,
-                          totalPaid: totalAmt,
-                          hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
-                          lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
-                        });
-                        setReceiptModalDraft({
-                          customerName: item.name,
-                          customerMobile: item.mobile,
-                          customerEmail: item.email,
-                          customerAddress: item.address,
-                          planName: item.currentPlan.name,
-                          requestedMeals: item.currentPlan.requestedMeals,
-                          startDate: item.currentPlan.startDate,
-                          endDate: revisedEndDate,
-                          planAmount: split.planAmount,
-                          lunchBoxDeposit: split.lunchBoxDeposit,
-                          subscriptionStatus: item.isCancelled
-                            ? 'cancelled'
-                            : item.currentPlan.status === 'Closed'
-                              ? 'closed'
-                              : 'active',
-                          refundedAmount: item.isCancelled
-                            ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
-                            : 0,
-                        });
-                        setShowReceiptModal(true);
-                      }}
-                      className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <FileText className="w-4 h-4 text-[#144D2E]" />
-                      <span>Payment Receipt</span>
-                    </button>
+                    {(() => {
+                      const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                      const sentMatch = findMatchingSentReceiptForCustomer({
+                        mobile: item.mobile,
+                        customerName: item.name,
+                        planName: item.currentPlan.name,
+                        startDate: item.currentPlan.startDate,
+                        totalPaid: totalAmt,
+                        issuedReceipts: issuedReceiptsList,
+                      }).matchedReceipt;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const split = splitReceiptPlanAndBoxDeposit({
+                              planName: item.currentPlan.name,
+                              requestedMeals: item.currentPlan.requestedMeals,
+                              totalPaid: totalAmt,
+                              hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                              lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                            });
+                            setReceiptModalDraft({
+                              customerName: item.name,
+                              customerMobile: item.mobile,
+                              customerEmail: item.email,
+                              customerAddress: item.address,
+                              planName: item.currentPlan.name,
+                              requestedMeals: item.currentPlan.requestedMeals,
+                              startDate: item.currentPlan.startDate,
+                              endDate: revisedEndDate,
+                              planAmount: split.planAmount,
+                              lunchBoxDeposit: split.lunchBoxDeposit,
+                              subscriptionStatus: item.isCancelled
+                                ? 'cancelled'
+                                : item.currentPlan.status === 'Closed'
+                                  ? 'closed'
+                                  : 'active',
+                              refundedAmount: item.isCancelled
+                                ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
+                                : 0,
+                            });
+                            setShowReceiptModal(true);
+                          }}
+                          className={`border font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
+                            sentMatch
+                              ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                              : 'bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border-[#D8C79D]'
+                          }`}
+                        >
+                          <FileText className="w-4 h-4 text-[#144D2E]" />
+                          <span>{sentMatch ? `Receipt Sent (${sentMatch.receiptId})` : 'Payment Receipt'}</span>
+                        </button>
+                      );
+                    })()}
                   </div>
 
                   <button

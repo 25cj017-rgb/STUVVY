@@ -6,8 +6,10 @@ import {
   buildWhatsAppReceiptUrl,
   splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
+  type IssuedReceiptSummary,
 } from '@/utils/paymentReceiptUtils';
 import {
+  getReceiptLedgerStore,
   signOfficialReceipt,
   saveIssuedReceiptToLedger,
 } from '@/lib/paymentReceiptStorage';
@@ -18,7 +20,7 @@ import {
 import { getSavedCancellationStore } from '@/lib/cancellationStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
-import { dispatchCustomerNotification } from '@/lib/notificationStorage';
+import { dispatchCustomerNotification, getNotificationStore } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +30,135 @@ function isAdminAuthorized(request: NextRequest): boolean {
   const headerPin = request.headers.get('x-admin-pin') || '';
   const validPin = process.env.ADMIN_PORTAL_PIN || '8825';
   return headerPin === validPin;
+}
+
+/**
+ * GET /api/admin/payment-receipt
+ * Lists all already-generated/sent payment receipts across the signed ledger and archived receipt alerts
+ * so Admin knows immediately when a customer has already been sent a receipt.
+ */
+export async function GET(request: NextRequest) {
+  try {
+    if (!isAdminAuthorized(request)) {
+      return NextResponse.json({ success: false, error: 'Unauthorized Admin Access' }, { status: 401 });
+    }
+
+    const [ledgerStore, notifStore] = await Promise.all([
+      getReceiptLedgerStore(),
+      getNotificationStore().catch(() => ({ notifications: [] as any[] })),
+    ]);
+
+    const seenIds = new Set<string>();
+    const list: IssuedReceiptSummary[] = [];
+
+    const ledgerEntries = Object.values(ledgerStore.receipts || {})
+      .filter((e) => e && !e.revoked)
+      .sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
+
+    for (const entry of ledgerEntries) {
+      const rid = (entry.receiptId || '').trim().toUpperCase();
+      if (!rid || seenIds.has(rid)) continue;
+      seenIds.add(rid);
+      const verificationUrl = `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(
+        rid
+      )}&chk=${encodeURIComponent(entry.securityCode)}&sig=${encodeURIComponent(entry.signature)}`;
+      list.push({
+        receiptId: rid,
+        stuvvyPassId: entry.stuvvyPassId,
+        customerName: entry.customerName,
+        customerMobile: (entry.customerMobile || '').replace(/\D/g, '').slice(-10),
+        customerEmail: entry.customerEmail,
+        customerAddress: entry.customerAddress,
+        planName: entry.planName,
+        mealsDisplay: entry.mealsDisplay,
+        validityDisplay: entry.validityDisplay,
+        planAmount: entry.planAmount,
+        lunchBoxDeposit: entry.lunchBoxDeposit,
+        referralDiscount: entry.referralDiscount,
+        totalPaid: entry.totalPaid,
+        paymentMode: entry.paymentMode,
+        paymentReference: entry.paymentReference,
+        receiptDateDisplay: entry.receiptDateDisplay,
+        subscriptionStatus: entry.subscriptionStatus,
+        refundedAmount: entry.refundedAmount,
+        statusLabel: entry.statusLabel,
+        notes: entry.notes,
+        securityCode: entry.securityCode,
+        verificationUrl,
+        issuedAt: entry.issuedAt,
+      });
+    }
+
+    for (const n of notifStore.notifications || []) {
+      const titleMatch = (n.title || '').match(/Payment Receipt\s+(RCPT-[A-Z0-9-]+)/i);
+      if (!titleMatch) continue;
+      const rid = titleMatch[1].trim().toUpperCase();
+      if (seenIds.has(rid)) continue;
+      seenIds.add(rid);
+
+      const cleanMob = (n.customerMobile || '').replace(/\D/g, '').slice(-10);
+      const amtMatch = `${n.title} ${n.message}`.match(/₹\s*([\d,]+)/);
+      const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
+      const forMatch = (n.message || '').match(
+        /for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\)/i
+      );
+      const planName = (forMatch?.[1] || 'Meal Subscription').trim();
+      const validityRaw = (forMatch?.[2] || '').trim();
+      const [startStr, endStr] = validityRaw.split(/\s+to\s+/i).map((s: string) => s.trim());
+      const paymentMode = (forMatch?.[3] || 'UPI').trim();
+      const paymentReference = (forMatch?.[4] || 'Verified Settlement').trim();
+
+      const built = buildPaymentReceiptData({
+        customerName: n.customerName || 'Valued Subscriber',
+        customerMobile: cleanMob,
+        receiptId: rid,
+        planName,
+        startDate: startStr || undefined,
+        endDate: endStr || undefined,
+        planAmount: parsedPaid,
+        totalPaid: parsedPaid,
+        paymentMode,
+        paymentReference,
+        receiptDateIso: n.createdAt ? n.createdAt.slice(0, 10) : undefined,
+      });
+      const signed = signOfficialReceipt(built);
+
+      list.push({
+        receiptId: rid,
+        stuvvyPassId: built.stuvvyPassId,
+        customerName: built.customerName,
+        customerMobile: cleanMob,
+        planName: built.planName,
+        mealsDisplay: built.mealsDisplay,
+        validityDisplay: built.validityDisplay,
+        planAmount: built.planAmount,
+        lunchBoxDeposit: built.lunchBoxDeposit,
+        totalPaid: built.totalPaid,
+        paymentMode: built.paymentMode,
+        paymentReference: built.paymentReference,
+        receiptDateDisplay: built.receiptDateDisplay,
+        subscriptionStatus: built.subscriptionStatus,
+        refundedAmount: built.refundedAmount,
+        statusLabel: built.statusLabel,
+        securityCode: signed.securityCode,
+        verificationUrl: signed.verificationUrl,
+        issuedAt: n.createdAt || new Date().toISOString(),
+      });
+    }
+
+    list.sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
+
+    return NextResponse.json({
+      success: true,
+      receipts: list,
+      count: list.length,
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Could not load issued payment receipts' },
+      { status: 500 }
+    );
+  }
 }
 
 /**
