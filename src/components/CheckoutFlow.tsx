@@ -1161,20 +1161,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </label>
               )}
 
-              {/* Step 1 Bottom Slide Action */}
-              <div className="flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCheckoutStep(2);
-                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
-                >
-                  <span>Next: Box &amp; Delivery Address</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
+              {/* Bottom-right Continue CTA lives inside Order & Billing Summary to avoid duplicate buttons */}
             </div>
           )}
 
@@ -1461,8 +1448,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </div>
               </div>
 
-              {/* Step 2 Bottom Slide Actions */}
-              <div className="flex items-center justify-between gap-3">
+              {/* Step 2 Back Action (Next CTA lives once in Order & Billing Summary) */}
+              <div className="flex items-center justify-start gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -1473,15 +1460,6 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Previous</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={proceedToSlide3WithBoxCheck}
-                  className="flex-1 sm:flex-none min-h-[48px] px-6 py-3 rounded-2xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
-                >
-                  <span>Next: Review &amp; Payment</span>
-                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
