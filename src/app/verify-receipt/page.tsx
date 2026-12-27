@@ -166,7 +166,19 @@ function VerifyReceiptContent() {
             <p className="text-xs font-semibold">{result.message}</p>
 
             {result.verified && result.receipt && (
-              <div className="bg-white rounded-xl border border-[#C6E4D0] p-4 space-y-2 text-xs">
+              <div className="bg-white rounded-xl border border-[#C6E4D0] p-4 space-y-2.5 text-xs">
+                <div className="bg-[#DCF2E3] border border-[#82CAA0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[9px] font-black uppercase tracking-wider text-[#144D2E]">
+                      Admin Security ID (Verified QR Scan)
+                    </div>
+                    <div className="font-mono text-base font-black text-[#0B261A] tracking-wide">
+                      {result.receipt.securityCode}
+                    </div>
+                  </div>
+                  <CheckCircle2 className="w-5 h-5 text-[#144D2E] shrink-0" />
+                </div>
+
                 <div className="flex justify-between">
                   <span className="text-[#5A6D61]">Receipt No</span>
                   <strong className="font-mono">{result.receipt.receiptId}</strong>
@@ -198,10 +210,6 @@ function VerifyReceiptContent() {
                   <strong className="font-mono">
                     {result.receipt.paymentMode} • {result.receipt.paymentReference}
                   </strong>
-                </div>
-                <div className="pt-2 border-t border-[#E4D9C5] flex items-center gap-1.5 text-[11px] font-bold text-[#144D2E]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Security Checksum Match: {result.receipt.securityCode}</span>
                 </div>
               </div>
             )}

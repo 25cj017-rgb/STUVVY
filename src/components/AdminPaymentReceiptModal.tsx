@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import QRCode from 'qrcode';
 import {
   X,
   Receipt,
@@ -178,6 +179,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     verificationUrl: string;
     qrDataUri?: string;
   } | null>(null);
+  const [previewQrDataUri, setPreviewQrDataUri] = useState<string>('');
   const [resultState, setResultState] = useState<{
     emailStatus: 'sent' | 'not_configured' | 'no_email' | 'failed';
     emailProvider: string | null;
@@ -372,9 +374,37 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   );
 
   const liveEmailPayload = useMemo(
-    () => buildPaymentReceiptEmailPayload(liveReceipt, 'https://stuvvy.in/stuvvy-full-logo.png', signedSecurity?.qrDataUri),
-    [liveReceipt, signedSecurity?.qrDataUri]
+    () =>
+      buildPaymentReceiptEmailPayload(
+        liveReceipt,
+        'https://stuvvy.in/stuvvy-full-logo.png',
+        signedSecurity?.qrDataUri || previewQrDataUri || undefined
+      ),
+    [liveReceipt, signedSecurity?.qrDataUri, previewQrDataUri]
   );
+
+  // Generate clean preview QR immediately for Live Preview & PNG scanning
+  useEffect(() => {
+    if (!isOpen) return;
+    if (signedSecurity?.qrDataUri) {
+      setPreviewQrDataUri(signedSecurity.qrDataUri);
+      return;
+    }
+    const targetUrl = `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(liveReceipt.receiptId)}`;
+    let cancelled = false;
+    QRCode.toDataURL(targetUrl, {
+      width: 140,
+      margin: 1,
+      color: { dark: '#144D2E', light: '#FFFFFF' },
+    })
+      .then((uri) => {
+        if (!cancelled) setPreviewQrDataUri(uri);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, liveReceipt.receiptId, signedSecurity?.qrDataUri]);
   const liveWhatsappUrl = useMemo(() => buildWhatsAppReceiptUrl(liveReceipt), [liveReceipt]);
 
   if (!isOpen) return null;
@@ -510,7 +540,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const handlePrintPdf = async () => {
     if (!runClientHardCheck()) return;
     const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
-    const printableHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc, signedSecurity?.qrDataUri).html;
+    const qrSrc = signedSecurity?.qrDataUri || previewQrDataUri || undefined;
+    const printableHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc, qrSrc).html;
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
@@ -541,7 +572,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     if (!runClientHardCheck()) return;
     await exportReceiptAsWatermarkedPng({
       receipt: liveReceipt,
-      qrDataUri: signedSecurity?.qrDataUri,
+      qrDataUri: signedSecurity?.qrDataUri || previewQrDataUri || undefined,
     });
     onShowToast?.('Downloaded watermarked non-editable PNG receipt!');
   };
@@ -1039,11 +1070,11 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   </div>
                 ))}
               </div>
-              <div className="h-1 bg-gradient-to-r from-[#D49B35] via-[#144D2E] to-[#D49B35] relative z-20" />
-              <div className="bg-[#0B261A] text-white px-5 py-4 relative z-20">
+              <div className="h-1 bg-gradient-to-r from-[#D49B35] via-[#E6BE68] to-[#D49B35] relative z-20" />
+              <div className="bg-gradient-to-r from-[#EAF6EE] via-[#FAF6EC] to-[#FEF6DF] text-[#144D2E] px-5 py-4 border-b border-[#D8C79D] relative z-20">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-white p-1 shrink-0 border border-[#D49B35]/60 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-white p-1 shrink-0 border border-[#D49B35]/70 flex items-center justify-center">
                       <img
                         src="/stuvvy-full-logo.png"
                         alt="Stuvvy Logo"
@@ -1051,14 +1082,14 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-base font-black tracking-wide">{liveReceipt.companyName}</div>
-                      <div className="text-[11px] text-[#E6BE68]">Sit back and relax, let Stuvvy serve you.</div>
-                      <div className="text-[10px] text-[#CFE2D5] mt-0.5 font-semibold">
+                      <div className="text-base font-black tracking-wide text-[#144D2E]">{liveReceipt.companyName}</div>
+                      <div className="text-[11px] font-bold text-[#8C5B12]">Sit back and relax, let Stuvvy serve you.</div>
+                      <div className="text-[10px] text-[#3F5C4B] mt-0.5 font-semibold">
                         {liveReceipt.companyLocation} • FSSAI Reg. No: {liveReceipt.fssaiNumber}
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase shrink-0">
+                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase shrink-0">
                     {liveReceipt.statusLabel}
                   </span>
                 </div>
@@ -1066,18 +1097,18 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
               <div className="p-4 sm:p-5 space-y-3 text-xs relative z-20">
                 {/* Metadata Ribbon */}
-                <div className="grid grid-cols-3 gap-2 bg-[#EEF6F0] border border-[#B8DEC5] rounded-xl p-2.5">
+                <div className="grid grid-cols-3 gap-2 bg-[#FAF6EC] border border-[#D8C79D] rounded-xl p-2.5">
                   <div>
-                    <div className="text-[9px] font-black uppercase text-[#456352]">Receipt No</div>
-                    <div className="font-mono font-black text-[#0B261A] text-[11px] truncate">{liveReceipt.receiptId}</div>
+                    <div className="text-[9px] font-black uppercase text-[#6E470A]">Receipt No</div>
+                    <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.receiptId}</div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-black uppercase text-[#456352]">Stuvvy Pass ID</div>
+                    <div className="text-[9px] font-black uppercase text-[#6E470A]">Stuvvy Pass ID</div>
                     <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.stuvvyPassId}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[9px] font-black uppercase text-[#456352]">Issue Date</div>
-                    <div className="font-bold text-[#0B261A] text-[11px]">{liveReceipt.receiptDateDisplay}</div>
+                    <div className="text-[9px] font-black uppercase text-[#6E470A]">Issue Date</div>
+                    <div className="font-bold text-[#1A3B2A] text-[11px]">{liveReceipt.receiptDateDisplay}</div>
                   </div>
                 </div>
 
@@ -1119,8 +1150,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 </div>
 
                 {/* Itemized Particulars Table */}
-                <div className="border border-[#E4D9C5] rounded-xl overflow-hidden">
-                  <div className="bg-[#0B261A] text-white px-3 py-1.5 text-[10px] font-black uppercase tracking-wider flex justify-between">
+                <div className="border border-[#B8DEC5] rounded-xl overflow-hidden">
+                  <div className="bg-[#E4F2E9] text-[#144D2E] border-b border-[#B8DEC5] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider flex justify-between">
                     <span>Particulars</span>
                     <span>Amount (INR)</span>
                   </div>
@@ -1192,40 +1223,28 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   </div>
                 )}
 
-                {/* Anti-Tamper Security Stamp + QR */}
-                <div className="bg-[#FAF8F2] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">
+                {/* Minimal Authorised Signatory & Scannable QR ONLY */}
+                <div className="bg-[#FAF6EC] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">
                   <div className="space-y-0.5 text-[11px] min-w-0 flex-1">
-                    <div className="font-black uppercase tracking-wider text-[#144D2E] inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>Tamper-Proof Security Stamp</span>
+                    <div className="font-black text-[#144D2E]">
+                      Authorised Signatory &bull; Stuvvy.in
                     </div>
-                    <div className="font-mono font-bold text-[#0B261A]">
-                      {signedSecurity
-                        ? `Checksum: ${signedSecurity.securityCode}`
-                        : `Receipt ID: ${liveReceipt.receiptId} (click Issue to sign)`}
+                    <div className="text-[10px] text-[#3F5C4B]">
+                      {liveReceipt.companySubTitle} &bull; {liveReceipt.companyLocation}
                     </div>
-                    <div className="text-[10px] font-mono break-all text-[#144D2E]">
-                      Verify URL:{' '}
-                      <a
-                        href={
-                          signedSecurity?.verificationUrl ||
-                          `/verify-receipt?rid=${encodeURIComponent(liveReceipt.receiptId)}`
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline font-bold"
-                      >
-                        {signedSecurity?.verificationUrl ||
-                          `https://stuvvy.in/verify-receipt?rid=${liveReceipt.receiptId}`}
-                      </a>
+                    <div className="text-[10px] text-[#5A6D61]">
+                      Desk: {liveReceipt.supportPhone} &bull; {liveReceipt.supportEmail}
                     </div>
                   </div>
-                  {signedSecurity?.qrDataUri && (
-                    <img
-                      src={signedSecurity.qrDataUri}
-                      alt="Verify Receipt QR"
-                      className="w-14 h-14 rounded-lg border border-[#D8CCB6] bg-white p-0.5 shrink-0"
-                    />
+                  {(signedSecurity?.qrDataUri || previewQrDataUri) && (
+                    <div className="text-center shrink-0">
+                      <img
+                        src={signedSecurity?.qrDataUri || previewQrDataUri}
+                        alt="Scan QR"
+                        className="w-14 h-14 rounded-lg border border-[#D4C7AE] bg-white p-0.5"
+                      />
+                      <div className="text-[9px] font-bold text-[#6E470A] mt-0.5">Scan QR</div>
+                    </div>
                   )}
                 </div>
               </div>

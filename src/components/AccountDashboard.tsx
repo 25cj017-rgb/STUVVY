@@ -2561,13 +2561,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                         )}
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs font-black text-[#0B261A]">
+                            <span className="font-mono text-xs font-black text-[#144D2E]">
                               {r.receiptId}
                             </span>
-                            <span className="font-mono text-[10px] font-black px-2 py-0.5 rounded bg-[#EDF7F0] text-[#144D2E] border border-[#B8DEC5]">
-                              {item.securityCode}
-                            </span>
-                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF8F2] text-[#525B55] border border-[#E4D9C5]">
+                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF6EC] text-[#6E470A] border border-[#D8C79D]">
                               {r.stuvvyPassId}
                             </span>
                           </div>
@@ -2582,21 +2579,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             <span>Mode: {r.paymentMode}</span>
                             <span>Ref: {r.paymentReference}</span>
                             <span>Validity: {r.validityDisplay}</span>
-                          </div>
-                          <div className="text-[10.5px] font-mono text-[#144D2E] break-all">
-                            Verify URL:{' '}
-                            <a
-                              href={
-                                item.verificationUrl ||
-                                `/verify-receipt?rid=${encodeURIComponent(r.receiptId)}`
-                              }
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline font-bold hover:text-[#0B261A]"
-                            >
-                              {item.verificationUrl ||
-                                `https://stuvvy.in/verify-receipt?rid=${r.receiptId}`}
-                            </a>
                           </div>
                           {((r.pastSubscriptions && r.pastSubscriptions.length > 0) ||
                             (r.pastReceipts && r.pastReceipts.length > 0)) && (

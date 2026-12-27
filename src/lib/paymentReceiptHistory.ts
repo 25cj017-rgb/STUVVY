@@ -49,7 +49,7 @@ export async function resolveSubscriberContinuityHistory(params: {
     }) || null;
 
   // 1. Aggregate prior Payment Receipt IDs (RCPT-...) excluding the current receipt
-  const receiptMap = new Map<string, PastPaymentReceiptReference>();
+  const receiptMap = new Map<string, PastPaymentReceiptReference & { validityDisplay?: string }>();
   for (const rec of ledgerRecords) {
     const rid = rec.receipt.receiptId.trim().toUpperCase();
     if (!rid || rid === excludeUpper) continue;
@@ -60,6 +60,7 @@ export async function resolveSubscriberContinuityHistory(params: {
       totalPaid: rec.receipt.totalPaid,
       paymentMode: rec.receipt.paymentMode,
       securityCode: rec.securityCode,
+      validityDisplay: rec.receipt.validityDisplay,
     });
   }
 
@@ -73,6 +74,7 @@ export async function resolveSubscriberContinuityHistory(params: {
     const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
     const forMatch = (n.message || '').match(/for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)/i);
     const planName = (forMatch?.[1] || 'Meal Subscription').trim();
+    const validityRaw = (forMatch?.[2] || '').trim();
     const paymentMode = (forMatch?.[3] || 'UPI').trim();
     const dateDisplay = n.createdAt ? formatStandardDate(n.createdAt.slice(0, 10)) : '';
 
@@ -82,6 +84,7 @@ export async function resolveSubscriberContinuityHistory(params: {
       planName,
       totalPaid: parsedPaid,
       paymentMode,
+      validityDisplay: validityRaw || undefined,
     });
   }
 
@@ -91,7 +94,10 @@ export async function resolveSubscriberContinuityHistory(params: {
     receiptMap.set(rid, pr);
   }
 
-  const pastReceipts = Array.from(receiptMap.values());
+  const pastReceiptsWithValidity = Array.from(receiptMap.values());
+  const pastReceipts: PastPaymentReceiptReference[] = pastReceiptsWithValidity.map(
+    ({ validityDisplay: _v, ...rest }) => rest
+  );
 
   // 2. Aggregate past subscriptions from matchedCustomer.subscriptionHistory + provided items
   const subList: PastSubscriptionReceiptItem[] = [];
@@ -115,11 +121,13 @@ export async function resolveSubscriberContinuityHistory(params: {
     if (seenSubKeys.has(key)) continue;
     seenSubKeys.add(key);
 
-    const matchingRec = pastReceipts.find(
-      (pr) =>
-        pr.planName.toLowerCase().includes((entry.plan || '').toLowerCase().split(' ')[0]) ||
-        (amt > 0 && pr.totalPaid === amt)
-    );
+    // Match prior receipt ONLY if its validity window actually corresponds to this past cycle (never attach current cycle's receipt)
+    const normVal = validity.toLowerCase().replace(/\s+/g, ' ');
+    const matchingRec = pastReceiptsWithValidity.find((pr) => {
+      if (!pr.validityDisplay) return false;
+      const prNorm = pr.validityDisplay.toLowerCase().replace(/\s+/g, ' ');
+      return prNorm === normVal || (sDate && prNorm.includes(sDate.toLowerCase()));
+    });
 
     subList.push({
       planName: entry.plan || 'Meal Plan',

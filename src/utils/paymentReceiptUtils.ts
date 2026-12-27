@@ -439,20 +439,17 @@ export function buildPaymentReceiptEmailPayload(
           ),
         ]
       : []),
-    ...(receipt.securityCode ? [``, `Anti-Tamper Security Code: ${receipt.securityCode}`] : []),
-    `Verify Receipt URL: ${effectiveVerifyUrl}`,
-    ...(receipt.notes ? [`Note: ${receipt.notes}`] : []),
+    ...(receipt.notes ? [``, `Note: ${receipt.notes}`] : []),
     ``,
-    `Track live deliveries, pause meals before 6 AM, and view your Stuvvy Card at https://stuvvy.in`,
     `Kitchen & Orders Desk: ${receipt.supportPhone} | ${receipt.supportEmail}`,
   ];
 
   const text = lines.join('\n');
   const watermarkLabel = escapeHtml(
-    `STUVVY.IN • VERIFIED • ${receipt.receiptId} • ${receipt.stuvvyPassId} • ${formatInr(receipt.totalPaid)}`
+    `STUVVY.IN • VERIFIED • ${receipt.receiptId}`
   );
   const watermarkSvg = encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160"><text x="16" y="92" fill="#144D2E" fill-opacity="0.065" font-family="Arial,sans-serif" font-size="12" font-weight="800" transform="rotate(-24 160 80)">${receipt.companyName} • ${receipt.receiptId} • VERIFIED</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160"><text x="16" y="92" fill="#144D2E" fill-opacity="0.055" font-family="Arial,sans-serif" font-size="12" font-weight="800" transform="rotate(-24 160 80)">${receipt.companyName} • ${receipt.receiptId} • VERIFIED</text></svg>`
   );
 
   let rowNum = 1;
@@ -494,7 +491,7 @@ export function buildPaymentReceiptEmailPayload(
                   <div style="font-size:10px;font-weight:800;color:#144D2E;text-transform:uppercase;margin-bottom:4px;">Earlier Payment Receipt IDs on File</div>
                   ${pastRecs
                     .map(
-                      (pr) => `<div style="margin-top:2px;font-family:monospace;font-size:10.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) — ${escapeHtml(pr.planName)} — <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}${pr.securityCode ? ` [${escapeHtml(pr.securityCode)}]` : ''}</div>`
+                      (pr) => `<div style="margin-top:2px;font-family:monospace;font-size:10.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) — ${escapeHtml(pr.planName)} — <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}</div>`
                     )
                     .join('')}
                 </div>`
@@ -507,10 +504,10 @@ export function buildPaymentReceiptEmailPayload(
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8" /></head>
-<body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#16231C;">
-  <div style="max-width:650px;margin:0 auto;background:#FFFFFF;background-image:url('data:image/svg+xml,${watermarkSvg}');border:1.5px solid #D8CCB6;border-radius:16px;overflow:hidden;position:relative;">
-    <div style="height:4px;background:linear-gradient(90deg,#D49B35,#144D2E,#D49B35);"></div>
-    <div style="background:#0B261A;color:#FFFFFF;padding:18px 22px;">
+<body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#1A2B21;">
+  <div style="max-width:650px;margin:0 auto;background:#FFFFFF;background-image:url('data:image/svg+xml,${watermarkSvg}');border:1.5px solid #D4C7AE;border-radius:16px;overflow:hidden;position:relative;">
+    <div style="height:4px;background:linear-gradient(90deg,#D49B35,#E6BE68,#D49B35);"></div>
+    <div style="background:linear-gradient(120deg,#EAF6EE 0%,#FAF6EC 55%,#FEF6DF 100%);color:#144D2E;padding:18px 22px;border-bottom:1.5px solid #D8C79D;">
       <table style="width:100%;border-collapse:collapse;">
         <tr>
           <td style="width:58px;vertical-align:middle;padding-right:12px;">
@@ -519,9 +516,9 @@ export function buildPaymentReceiptEmailPayload(
             </div>
           </td>
           <td style="vertical-align:middle;">
-            <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;color:#FFFFFF;">${escapeHtml(receipt.companyName)}</div>
-            <div style="font-size:11px;color:#E6BE68;margin-top:2px;">Sit back and relax, let Stuvvy serve you.</div>
-            <div style="font-size:11px;color:#CFE2D5;margin-top:3px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;color:#144D2E;">${escapeHtml(receipt.companyName)}</div>
+            <div style="font-size:11px;color:#8C5B12;font-weight:700;margin-top:2px;">Sit back and relax, let Stuvvy serve you.</div>
+            <div style="font-size:11px;color:#3F5C4B;margin-top:3px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
           </td>
           <td style="text-align:right;vertical-align:middle;">
             <span style="display:inline-block;background:#DCF2E3;color:#144D2E;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid #82CAA0;letter-spacing:0.5px;">
@@ -533,19 +530,19 @@ export function buildPaymentReceiptEmailPayload(
     </div>
 
     <div style="padding:20px 24px;">
-      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#EEF6F0;border:1px solid #B8DEC5;border-radius:10px;">
+      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
         <tr>
-          <td style="padding:10px 14px;border-right:1px solid #CBE2D3;width:36%;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#456352;letter-spacing:0.5px;">Official Receipt No</div>
-            <div style="font-size:13px;font-weight:900;font-family:monospace;color:#0B261A;margin-top:2px;">${escapeHtml(receipt.receiptId)}</div>
+          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:36%;">
+            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Official Receipt No</div>
+            <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.receiptId)}</div>
           </td>
-          <td style="padding:10px 14px;border-right:1px solid #CBE2D3;width:34%;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#456352;letter-spacing:0.5px;">Customer Stuvvy ID</div>
+          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;">
+            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Customer Stuvvy ID</div>
             <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.stuvvyPassId)}</div>
           </td>
           <td style="padding:10px 14px;width:30%;text-align:right;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#456352;letter-spacing:0.5px;">Receipt Date</div>
-            <div style="font-size:12px;font-weight:800;color:#0B261A;margin-top:2px;">${escapeHtml(receipt.receiptDateDisplay)}</div>
+            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Receipt Date</div>
+            <div style="font-size:12px;font-weight:800;color:#1A3B2A;margin-top:2px;">${escapeHtml(receipt.receiptDateDisplay)}</div>
           </td>
         </tr>
       </table>
@@ -585,12 +582,12 @@ export function buildPaymentReceiptEmailPayload(
         </tr>
       </table>
 
-      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #E4D9C5;">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #B8DEC5;">
         <thead>
-          <tr style="background:#0B261A;color:#FFFFFF;">
-            <th style="padding:8px 10px;text-align:center;width:36px;">#</th>
-            <th style="padding:8px 12px;text-align:left;">Particulars / Description</th>
-            <th style="padding:8px 12px;text-align:right;">Amount (INR)</th>
+          <tr style="background:#E4F2E9;color:#144D2E;">
+            <th style="padding:8px 10px;text-align:center;width:36px;border-bottom:1px solid #B8DEC5;">#</th>
+            <th style="padding:8px 12px;text-align:left;border-bottom:1px solid #B8DEC5;">Particulars / Description</th>
+            <th style="padding:8px 12px;text-align:right;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
           </tr>
         </thead>
         <tbody>
@@ -635,35 +632,22 @@ export function buildPaymentReceiptEmailPayload(
           : ''
       }
 
-      <div style="background:#FAF8F2;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="font-size:11px;color:#2B3E33;min-width:0;flex:1;">
-          <div style="font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;">Anti-Tamper Verification Seal</div>
-          ${
-            receipt.securityCode
-              ? `<div style="margin-top:3px;">Security Code: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.securityCode)}</strong></div>`
-              : `<div style="margin-top:3px;color:#5A6D61;">Receipt No: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.receiptId)}</strong></div>`
-          }
-          <div style="margin-top:3px;font-size:10px;word-break:break-all;">
-            Verify URL: <a href="${escapeHtml(effectiveVerifyUrl)}" style="color:#144D2E;font-weight:700;font-family:monospace;">${escapeHtml(effectiveVerifyUrl)}</a>
-          </div>
-          <div style="margin-top:3px;font-size:9.5px;color:#6B7280;">Digitally Authenticated • Stuvvy.in Authorised Signatory</div>
+      <div style="background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="font-size:11px;color:#3F5C4B;min-width:0;flex:1;">
+          <div style="font-weight:800;color:#144D2E;">Authorised Signatory &bull; Stuvvy.in</div>
+          <div style="margin-top:3px;font-size:10.5px;">${escapeHtml(receipt.companySubTitle)} &bull; ${escapeHtml(receipt.companyLocation)}</div>
+          <div style="margin-top:2px;font-size:10.5px;">Desk: ${escapeHtml(receipt.supportPhone)} &bull; ${escapeHtml(receipt.supportEmail)}</div>
         </div>
         ${
           qrCodeDataUri
-            ? `<img src="${escapeHtml(qrCodeDataUri)}" alt="Verify QR" style="width:66px;height:66px;border-radius:8px;border:1px solid #D8CCB6;background:#FFFFFF;padding:2px;flex-shrink:0;" />`
+            ? `<div style="text-align:center;flex-shrink:0;">
+                <a href="${escapeHtml(effectiveVerifyUrl)}" style="display:inline-block;background:#FFFFFF;border:1px solid #D4C7AE;border-radius:8px;padding:3px;">
+                  <img src="${escapeHtml(qrCodeDataUri)}" alt="Scan QR" style="width:66px;height:66px;display:block;" />
+                </a>
+                <div style="font-size:9px;font-weight:700;color:#6E470A;margin-top:2px;">Scan QR</div>
+              </div>`
             : ''
         }
-      </div>
-
-      <div style="text-align:center;font-size:9px;font-family:monospace;color:#6B7280;letter-spacing:0.4px;margin-bottom:10px;padding:4px 6px;border:1px dashed #E2D9C5;border-radius:6px;background:rgba(250,248,242,0.75);">
-        ${watermarkLabel}
-      </div>
-
-      <p style="font-size:11.5px;color:#4D6155;line-height:1.5;margin:0 0 10px;">
-        Thank you for subscribing with <strong>Stuvvy.in</strong>. Pause meals before 6 AM, track live deliveries, or download watermarked copies anytime at <a href="https://stuvvy.in" style="color:#144D2E;font-weight:700;">https://stuvvy.in</a>.
-      </p>
-      <div style="font-size:11px;color:#6B7280;border-top:1px dashed #D8CCB6;padding-top:10px;">
-        Kitchen &amp; Orders Desk: ${escapeHtml(receipt.supportPhone)} • ${escapeHtml(receipt.supportEmail)} • This is a computer-generated receipt.
       </div>
     </div>
   </div>
@@ -729,15 +713,9 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
             .join(' | ')}`,
         ]
       : []),
-    ...(receipt.securityCode ? [`*Security Code:* ${receipt.securityCode}`] : []),
-    `*Verify Receipt:* ${
-      receipt.verificationUrl ||
-      `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(receipt.receiptId)}`
-    }`,
     ...(receipt.notes ? [`*Note:* ${receipt.notes}`] : []),
     ``,
-    `Thank you! Download receipts, track deliveries & pause meals at https://stuvvy.in`,
-    `Orders Desk: ${receipt.supportPhone}`,
+    `Orders Desk: ${receipt.supportPhone} | https://stuvvy.in`,
   ];
   return lines.join('\n');
 }
