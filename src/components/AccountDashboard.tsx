@@ -2454,13 +2454,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <>
                 {/* DESKTOP ALIGNED SCHEDULE EXTENSION TABLE */}
                 <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
-                  <table className="w-full border-collapse text-left table-fixed min-w-[780px]">
+                  <table className="w-full border-collapse text-left table-fixed min-w-[920px]">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
-                        <th className="py-3 px-4 w-[24%]">Action &amp; Timestamp</th>
+                        <th className="py-3 px-4 w-[22%]">Action &amp; Timestamp</th>
                         <th className="py-3 px-3 w-[23%]">Meals Paused / Resumed</th>
-                        <th className="py-3 px-3 w-[18%]">Performed By</th>
-                        <th className="py-3 px-3 w-[19%]">Validity Adjustment</th>
+                        <th className="py-3 px-3 w-[17%]">Performed By</th>
+                        <th className="py-3 px-3 w-[22%]">Validity Adjustment</th>
                         <th className="py-3 px-4 w-[16%]">Reason</th>
                       </tr>
                     </thead>

@@ -391,14 +391,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <>
             {/* Desktop Aligned Registrations Table */}
             <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-              <table className="w-full border-collapse text-left table-fixed min-w-[1000px]">
+              <table className="w-full border-collapse text-left table-fixed min-w-[1080px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-3 px-4 w-[24%]">Applicant</th>
-                    <th className="py-3 px-3 w-[22%]">Plan &amp; Schedule</th>
-                    <th className="py-3 px-3 w-[11%] text-right">Amount</th>
-                    <th className="py-3 px-3 w-[19%]">Verification Status</th>
-                    <th className="py-3 px-4 w-[24%] text-right">Actions</th>
+                    <th className="py-3 px-4 w-[23%]">Applicant</th>
+                    <th className="py-3 px-3 w-[20%]">Plan &amp; Schedule</th>
+                    <th className="py-3 px-3 w-[10%] text-right">Amount</th>
+                    <th className="py-3 px-3 w-[21%]">Verification Status</th>
+                    <th className="py-3 px-4 w-[26%] text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">

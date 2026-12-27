@@ -1517,20 +1517,20 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
         {/* Customer Assignment List — Desktop Aligned Table */}
         <div className="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-[#EAE6DF] bg-white">
-          <table className="w-full border-collapse text-left table-fixed min-w-[900px]">
+          <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
             <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
               <tr>
-                <th className="py-3 px-4 w-[22%]">Customer &amp; Mobile</th>
-                <th className="py-3 px-3 w-[32%]">Area &amp; Delivery Address</th>
-                <th className="py-3 px-3 w-[16%]">Plan &amp; Status</th>
-                <th className="py-3 px-3 w-[15%]">Assigned Executive</th>
-                <th className="py-3 px-4 w-[15%] text-right">Action</th>
+                <th className="py-3 px-4 w-[21%]">Customer &amp; Mobile</th>
+                <th className="py-3 px-3 w-[26%]">Area &amp; Delivery Address</th>
+                <th className="py-3 px-3 w-[19%]">Plan &amp; Status</th>
+                <th className="py-3 px-3 w-[18%]">Assigned Executive</th>
+                <th className="py-3 px-4 w-[16%] text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2E9D5] text-xs">
               {filteredCustomers.map((cust) => (
                 <tr key={cust.customerKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-4 overflow-hidden">
                     <button
                       type="button"
                       onClick={() => onOpenAssignModal(cust)}
@@ -1543,16 +1543,17 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                     </div>
                   </td>
 
-                  <td className="py-3 px-3">
-                    <span className="inline-block text-[10px] font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
+                  <td className="py-3 px-3 overflow-hidden">
+                    <span className="inline-block max-w-full truncate text-[10px] font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
                       {cust.area}
                     </span>
                     <p className="text-[11px] text-zinc-600 mt-1 line-clamp-2">{cust.address}</p>
                   </td>
 
-                  <td className="py-3 px-3">
+                  <td className="py-3 px-3 overflow-hidden">
                     <span
-                      className={`inline-block text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full whitespace-nowrap ${
+                      title={`${cust.plan} ${cust.isActive ? '• Active' : '• Inactive'}`}
+                      className={`inline-block max-w-full truncate text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full ${
                         cust.isActive
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                           : 'bg-zinc-100 text-zinc-500 border border-zinc-200'
@@ -1562,14 +1563,17 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                     </span>
                   </td>
 
-                  <td className="py-3 px-3">
+                  <td className="py-3 px-3 overflow-hidden">
                     {cust.assignedExecutiveName ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-100 text-emerald-950 border border-emerald-200 px-2.5 py-1 rounded-xl whitespace-nowrap">
+                      <span
+                        title={cust.assignedExecutiveName}
+                        className="inline-flex max-w-full items-center gap-1 text-[11px] font-black bg-emerald-100 text-emerald-950 border border-emerald-200 px-2.5 py-1 rounded-xl"
+                      >
                         <Truck className="w-3 h-3 text-emerald-700 shrink-0" />
-                        <span className="truncate max-w-[115px]">{cust.assignedExecutiveName}</span>
+                        <span className="truncate">{cust.assignedExecutiveName}</span>
                       </span>
                     ) : (
-                      <span className="inline-block text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl whitespace-nowrap">
+                      <span className="inline-block max-w-full truncate text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl">
                         Unassigned
                       </span>
                     )}
