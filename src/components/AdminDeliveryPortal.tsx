@@ -26,6 +26,7 @@ import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
+import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
@@ -4793,9 +4794,13 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           type="button"
                           onClick={() => {
                             const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                            const boxDep = item.currentPlan.hasInsulatedLunchBox
-                              ? Number(item.currentPlan.lunchBoxDeposit || 699)
-                              : 0;
+                            const split = splitReceiptPlanAndBoxDeposit({
+                              planName: item.currentPlan.name,
+                              requestedMeals: item.currentPlan.requestedMeals,
+                              totalPaid: totalAmt,
+                              hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                              lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                            });
                             setReceiptModalDraft({
                               customerName: item.name,
                               customerMobile: item.mobile,
@@ -4805,8 +4810,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               requestedMeals: item.currentPlan.requestedMeals,
                               startDate: item.currentPlan.startDate,
                               endDate: revisedEndDate,
-                              planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
-                              lunchBoxDeposit: boxDep,
+                              planAmount: split.planAmount,
+                              lunchBoxDeposit: split.lunchBoxDeposit,
                             });
                             setShowReceiptModal(true);
                           }}

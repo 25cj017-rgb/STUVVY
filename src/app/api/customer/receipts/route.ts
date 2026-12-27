@@ -6,7 +6,10 @@ import { getNotificationsForCustomer } from '@/lib/notificationStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
-import { buildPaymentReceiptData } from '@/utils/paymentReceiptUtils';
+import {
+  buildPaymentReceiptData,
+  splitReceiptPlanAndBoxDeposit,
+} from '@/utils/paymentReceiptUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -73,10 +76,26 @@ export async function GET(request: NextRequest) {
             ? item.receipt.pastSubscriptions
             : continuity.pastSubscriptions;
 
+        const ledgerMeals = item.receipt.mealsDisplay
+          ? item.receipt.mealsDisplay.split(',').map((s) => s.trim()).filter(Boolean)
+          : ['Breakfast', 'Lunch', 'Dinner'];
+        const ledgerSplit =
+          item.receipt.lunchBoxDeposit === 0 && item.receipt.totalPaid > 0
+            ? splitReceiptPlanAndBoxDeposit({
+                planName: item.receipt.planName,
+                requestedMeals: ledgerMeals,
+                totalPaid: item.receipt.totalPaid,
+                hasInsulatedLunchBox: Boolean(matchedCust?.hasInsulatedLunchBox),
+                lunchBoxDeposit: matchedCust?.lunchBoxDeposit,
+              })
+            : null;
+
         return {
           ...item,
           receipt: {
             ...item.receipt,
+            planAmount: ledgerSplit ? ledgerSplit.planAmount : item.receipt.planAmount,
+            lunchBoxDeposit: ledgerSplit ? ledgerSplit.lunchBoxDeposit : item.receipt.lunchBoxDeposit,
             pastSubscriptions: pastSubs,
             pastReceipts: pastRecs,
           },
@@ -114,19 +133,29 @@ export async function GET(request: NextRequest) {
       const paymentMode = (forMatch?.[3] || 'UPI').trim();
       const paymentReference = (forMatch?.[4] || 'Verified Payment').trim();
 
+      const reqMeals = Array.isArray(matchedCust?.requestedMeals)
+        ? matchedCust.requestedMeals
+        : ['Breakfast', 'Lunch', 'Dinner'];
+      const splitLegacy = splitReceiptPlanAndBoxDeposit({
+        planName,
+        requestedMeals: reqMeals,
+        totalPaid: parsedPaid > 0 ? parsedPaid : 0,
+        hasInsulatedLunchBox: Boolean(matchedCust?.hasInsulatedLunchBox),
+        lunchBoxDeposit: matchedCust?.lunchBoxDeposit,
+      });
+
       const receipt = buildPaymentReceiptData({
         customerName: n.customerName || matchedCust?.name || nameParam || 'Valued Subscriber',
         customerMobile: cleanMobile,
         customerAddress: matchedCust?.address || 'Coimbatore, Tamil Nadu',
         receiptId,
         planName,
-        requestedMeals: Array.isArray(matchedCust?.requestedMeals)
-          ? matchedCust.requestedMeals
-          : ['Breakfast', 'Lunch', 'Dinner'],
+        requestedMeals: reqMeals,
         startDate: startStr || matchedCust?.startDate,
         endDate: endStr || undefined,
-        planAmount: parsedPaid > 0 ? parsedPaid : 0,
-        totalPaid: parsedPaid > 0 ? parsedPaid : 0,
+        planAmount: splitLegacy.planAmount,
+        lunchBoxDeposit: splitLegacy.lunchBoxDeposit,
+        totalPaid: parsedPaid > 0 ? parsedPaid : splitLegacy.totalPaid,
         paymentMode,
         paymentReference,
         receiptDateIso: n.createdAt ? n.createdAt.slice(0, 10) : undefined,

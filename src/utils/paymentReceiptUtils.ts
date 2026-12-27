@@ -82,6 +82,111 @@ export interface ReceiptHardCheckResult {
 }
 
 /**
+ * Automatically separates Subscription Plan charge and Insulated Lunch Box Deposit (₹599 / ₹600 / ₹699)
+ * when a combined payment amount exceeds the tier base price:
+ * - Monthly 1 Meal: ₹1,399 (extra 599/600/699 -> Box Deposit)
+ * - Monthly 2 Meals: ₹1,899 (so ₹2,498 / ₹2,499 / ₹2,598 -> ₹1,899 + ₹599/₹600/₹699 Box Deposit)
+ * - Monthly 3 Meals: ₹2,499 / ₹2,500 (extra 599/600/699 -> ₹3,098/₹3,100/₹3,198 splits Box Deposit)
+ * - Protein Bowl: ₹3,499 | 3+1 Meal Pass: ₹4,197 / ₹5,697 / ₹7,999 | Weekly: ₹689
+ */
+export function splitReceiptPlanAndBoxDeposit(params: {
+  planName?: string;
+  requestedMeals?: string[];
+  totalPaid?: string | number;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+}): {
+  planAmount: number;
+  lunchBoxDeposit: number;
+  totalPaid: number;
+  basePlanPrice: number;
+} {
+  const paid = Math.max(
+    0,
+    Math.round(Number(String(params.totalPaid ?? '0').replace(/[^0-9.]/g, '') || 0))
+  );
+  const pLower = (params.planName || 'Monthly Plan').toLowerCase();
+  const explicitMealsLen = Array.isArray(params.requestedMeals) ? params.requestedMeals.length : 0;
+
+  let mealCount = 3;
+  if (pLower.includes('1 meal') || pLower.includes('one meal')) mealCount = 1;
+  else if (pLower.includes('2 meal') || pLower.includes('two meal')) mealCount = 2;
+  else if (explicitMealsLen >= 1 && explicitMealsLen <= 3) mealCount = explicitMealsLen;
+
+  let primaryBase = 2499;
+  if (pLower.includes('protein') || pLower.includes('bowl')) {
+    primaryBase = 3499;
+  } else if (pLower.includes('3+1') || pLower.includes('3plus1') || pLower.includes('pass')) {
+    primaryBase = mealCount === 1 ? 4197 : mealCount === 2 ? 5697 : 7999;
+  } else if (pLower.includes('week')) {
+    primaryBase = 689;
+  } else if (pLower.includes('daily') || pLower.includes('149')) {
+    primaryBase = 149;
+  } else {
+    // Monthly plan tiers by selected meal count
+    primaryBase = mealCount === 1 ? 1399 : mealCount === 2 ? 1899 : 2499;
+  }
+
+  if (paid <= 0) {
+    const dep = params.hasInsulatedLunchBox ? Math.max(0, Math.round(params.lunchBoxDeposit || 699)) : 0;
+    return {
+      planAmount: primaryBase,
+      lunchBoxDeposit: dep,
+      totalPaid: primaryBase + dep,
+      basePlanPrice: primaryBase,
+    };
+  }
+
+  // Exact or under primary base -> no box deposit unless explicitly below-base custom case
+  if (paid <= primaryBase) {
+    return {
+      planAmount: paid,
+      lunchBoxDeposit: 0,
+      totalPaid: paid,
+      basePlanPrice: primaryBase,
+    };
+  }
+
+  // Handle legacy ₹2,500 3-meal monthly + ₹600/₹699 box deposit (₹3,100 / ₹3,199) cleanly
+  let resolvedBase = primaryBase;
+  if (primaryBase === 2499 && (paid === 2500 || paid === 3100 || paid === 3199)) {
+    resolvedBase = 2500;
+  }
+
+  const extra = paid - resolvedBase;
+  const minBoxExtra = params.hasInsulatedLunchBox ? 499 : 550;
+  const maxBoxExtra = 799;
+
+  if (extra >= minBoxExtra && extra <= maxBoxExtra) {
+    return {
+      planAmount: resolvedBase,
+      lunchBoxDeposit: extra,
+      totalPaid: paid,
+      basePlanPrice: resolvedBase,
+    };
+  }
+
+  if (params.hasInsulatedLunchBox) {
+    const dep = Math.min(paid, Math.max(499, Math.round(params.lunchBoxDeposit || 699)));
+    if (paid > dep) {
+      return {
+        planAmount: paid - dep,
+        lunchBoxDeposit: dep,
+        totalPaid: paid,
+        basePlanPrice: resolvedBase,
+      };
+    }
+  }
+
+  return {
+    planAmount: paid,
+    lunchBoxDeposit: 0,
+    totalPaid: paid,
+    basePlanPrice: resolvedBase,
+  };
+}
+
+/**
  * Enforces strict server & client hard checks before issuing an official payment receipt
  * to prevent forged, incomplete, or mismatched payment proofs.
  */

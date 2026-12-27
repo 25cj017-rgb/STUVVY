@@ -14,6 +14,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
+import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
@@ -393,7 +394,13 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                         type="button"
                         onClick={() => {
                           const totalAmt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                          const boxDep = item.hasInsulatedLunchBox ? Number(item.lunchBoxDeposit || 699) : 0;
+                          const split = splitReceiptPlanAndBoxDeposit({
+                            planName: item.plan,
+                            requestedMeals: item.requestedMeals,
+                            totalPaid: totalAmt,
+                            hasInsulatedLunchBox: item.hasInsulatedLunchBox,
+                            lunchBoxDeposit: item.lunchBoxDeposit,
+                          });
                           setReceiptDraft({
                             customerName: item.name,
                             customerMobile: item.mobile,
@@ -402,8 +409,8 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                             planName: item.plan,
                             requestedMeals: item.requestedMeals,
                             startDate: item.startDate,
-                            planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
-                            lunchBoxDeposit: boxDep,
+                            planAmount: split.planAmount,
+                            lunchBoxDeposit: split.lunchBoxDeposit,
                             paymentReference: item.paymentReference || item.receiptNote,
                           });
                           setReceiptModalOpen(true);
@@ -518,7 +525,13 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     activateNow: activateOnVerify,
                   });
                   const totalAmt = Number(String(payAmountInput || '0').replace(/[^0-9.]/g, '') || 0);
-                  const boxDep = target.hasInsulatedLunchBox ? Number(target.lunchBoxDeposit || 699) : 0;
+                  const split = splitReceiptPlanAndBoxDeposit({
+                    planName: target.plan,
+                    requestedMeals: target.requestedMeals,
+                    totalPaid: totalAmt,
+                    hasInsulatedLunchBox: target.hasInsulatedLunchBox,
+                    lunchBoxDeposit: target.lunchBoxDeposit,
+                  });
                   setReceiptDraft({
                     customerName: target.name,
                     customerMobile: target.mobile,
@@ -527,8 +540,8 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     planName: target.plan,
                     requestedMeals: target.requestedMeals,
                     startDate: startDateInput,
-                    planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
-                    lunchBoxDeposit: boxDep,
+                    planAmount: split.planAmount,
+                    lunchBoxDeposit: split.lunchBoxDeposit,
                     paymentReference: payRefInput || target.paymentReference,
                   });
                   setReceiptModalOpen(true);

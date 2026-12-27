@@ -4,6 +4,7 @@ import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
+  splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
 } from '@/utils/paymentReceiptUtils';
 import {
@@ -40,12 +41,27 @@ export async function POST(request: NextRequest) {
     const cleanMobile = String(body?.customerMobile || '').replace(/\D/g, '').slice(-10);
     const totalPaidNum = Math.round(Number(body?.totalPaid ?? body?.planAmount ?? 0));
 
+    const reqMeals = Array.isArray(body?.requestedMeals)
+      ? body.requestedMeals
+      : ['Breakfast', 'Lunch', 'Dinner'];
+    const reqPlanName = body?.planName || 'Monthly Plan';
+    const rawBoxDep = Math.max(0, Number(body?.lunchBoxDeposit || 0));
+    const rawPlanAmt = Number(body?.planAmount ?? totalPaidNum);
+    const shouldAutoSplit = rawBoxDep === 0 && rawPlanAmt === totalPaidNum && totalPaidNum > 0;
+    const autoSplit = shouldAutoSplit
+      ? splitReceiptPlanAndBoxDeposit({
+          planName: reqPlanName,
+          requestedMeals: reqMeals,
+          totalPaid: totalPaidNum,
+        })
+      : { planAmount: rawPlanAmt, lunchBoxDeposit: rawBoxDep };
+
     const hardCheck = validateReceiptHardChecks({
       customerName,
       customerMobile: cleanMobile,
       customerStuvvyId: body?.customerStuvvyId,
-      planAmount: Number(body?.planAmount ?? totalPaidNum),
-      lunchBoxDeposit: Number(body?.lunchBoxDeposit || 0),
+      planAmount: autoSplit.planAmount,
+      lunchBoxDeposit: autoSplit.lunchBoxDeposit,
       referralDiscount: Number(body?.referralDiscount || 0),
       totalPaid: totalPaidNum,
       paymentMode: body?.paymentMode || 'UPI',
@@ -80,12 +96,12 @@ export async function POST(request: NextRequest) {
       receiptId: body?.receiptId,
       customerEmail: body?.customerEmail,
       customerAddress: body?.customerAddress,
-      planName: body?.planName || 'Monthly Plan',
-      requestedMeals: Array.isArray(body?.requestedMeals) ? body.requestedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+      planName: reqPlanName,
+      requestedMeals: reqMeals,
       startDate: body?.startDate,
       endDate: body?.endDate,
-      planAmount: Number(body?.planAmount ?? totalPaidNum),
-      lunchBoxDeposit: Number(body?.lunchBoxDeposit || 0),
+      planAmount: autoSplit.planAmount,
+      lunchBoxDeposit: autoSplit.lunchBoxDeposit,
       referralDiscount: Number(body?.referralDiscount || 0),
       totalPaid: totalPaidNum,
       paymentMode: body?.paymentMode || 'UPI',

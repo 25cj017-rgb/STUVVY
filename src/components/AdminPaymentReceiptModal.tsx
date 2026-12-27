@@ -22,6 +22,7 @@ import {
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
   generateDistinctReceiptId,
+  splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
   ReceiptPaymentMode,
   StuvvyPaymentReceiptData,
@@ -204,18 +205,27 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setCustomerEmail(d.customerEmail || '');
     setCustomerAddress(d.customerAddress || '');
     const initPlan = d.planName || 'Monthly Plan';
-    const numericAmt = String(d.planAmount ?? '2499').replace(/[^\d]/g, '') || '2499';
-    setPlanName(initPlan);
-    setSelectedPlanKey(matchReceiptPlanKey(initPlan, numericAmt));
-    setMeals(
+    const initMeals =
       Array.isArray(d.requestedMeals) && d.requestedMeals.length > 0
         ? d.requestedMeals
-        : ['Breakfast', 'Lunch', 'Dinner']
-    );
+        : ['Breakfast', 'Lunch', 'Dinner'];
+    const rawDraftPlanAmt = Number(String(d.planAmount ?? '2499').replace(/[^\d]/g, '') || 0);
+    const rawDraftBoxDep = Math.max(0, Number(d.lunchBoxDeposit || 0));
+    const resolvedSplit =
+      rawDraftBoxDep > 0
+        ? { planAmount: rawDraftPlanAmt, lunchBoxDeposit: rawDraftBoxDep }
+        : splitReceiptPlanAndBoxDeposit({
+            planName: initPlan,
+            requestedMeals: initMeals,
+            totalPaid: rawDraftPlanAmt || 2499,
+          });
+    setPlanName(initPlan);
+    setMeals(initMeals);
+    setSelectedPlanKey(matchReceiptPlanKey(initPlan, String(resolvedSplit.planAmount)));
     setStartDate(d.startDate || '');
     setEndDate(d.endDate || '');
-    setPlanAmount(numericAmt);
-    setLunchBoxDeposit(String(d.lunchBoxDeposit || 0));
+    setPlanAmount(String(resolvedSplit.planAmount));
+    setLunchBoxDeposit(String(resolvedSplit.lunchBoxDeposit));
     setReferralDiscount(String(d.referralDiscount || 0));
     setPaymentMode(d.paymentMode || 'GPay');
     setPaymentReference(d.paymentReference || '');
@@ -269,9 +279,19 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
   const handleSelectCustomerOption = (opt: PaymentReceiptCustomerOption) => {
     const digits = (opt.mobile || '').replace(/\D/g, '').slice(-10);
+    const initOptPlan = opt.planName || 'Monthly Plan';
+    const optMeals =
+      Array.isArray(opt.requestedMeals) && opt.requestedMeals.length > 0
+        ? opt.requestedMeals
+        : ['Breakfast', 'Lunch', 'Dinner'];
     const totalAmt = Number(String(opt.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-    const boxDep = opt.hasInsulatedLunchBox ? Number(opt.lunchBoxDeposit || 699) : 0;
-    const resolvedPlanAmt = totalAmt > 0 ? Math.max(0, totalAmt - boxDep) || totalAmt : 2499;
+    const split = splitReceiptPlanAndBoxDeposit({
+      planName: initOptPlan,
+      requestedMeals: optMeals,
+      totalPaid: totalAmt,
+      hasInsulatedLunchBox: opt.hasInsulatedLunchBox,
+      lunchBoxDeposit: opt.lunchBoxDeposit,
+    });
 
     setSelectedCustomerKey(opt.key);
     setCustomerName(opt.name);
@@ -280,18 +300,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setReceiptId(generateDistinctReceiptId());
     setCustomerEmail(opt.email || '');
     setCustomerAddress(opt.address || '');
-    const initOptPlan = opt.planName || 'Monthly Plan';
     setPlanName(initOptPlan);
-    setSelectedPlanKey(matchReceiptPlanKey(initOptPlan, String(resolvedPlanAmt)));
-    setMeals(
-      Array.isArray(opt.requestedMeals) && opt.requestedMeals.length > 0
-        ? opt.requestedMeals
-        : ['Breakfast', 'Lunch', 'Dinner']
-    );
+    setSelectedPlanKey(matchReceiptPlanKey(initOptPlan, String(split.planAmount)));
+    setMeals(optMeals);
     if (opt.startDate) setStartDate(opt.startDate);
     if (opt.endDate) setEndDate(opt.endDate);
-    setPlanAmount(String(resolvedPlanAmt));
-    setLunchBoxDeposit(String(boxDep));
+    setPlanAmount(String(split.planAmount));
+    setLunchBoxDeposit(String(split.lunchBoxDeposit));
     setPaymentReference(opt.paymentReference || '');
     setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
     setIncludePastHistory(true);
@@ -365,9 +380,32 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   if (!isOpen) return null;
 
   const toggleMeal = (meal: string) => {
-    setMeals((prev) =>
-      prev.includes(meal) ? (prev.length > 1 ? prev.filter((m) => m !== meal) : prev) : [...prev, meal]
-    );
+    setMeals((prev) => {
+      const next = prev.includes(meal)
+        ? prev.length > 1
+          ? prev.filter((m) => m !== meal)
+          : prev
+        : [...prev, meal];
+
+      // Auto-recompute Plan vs Box Deposit split for the current combined total when meal count changes
+      const combinedPaid = Number(planAmount || 0) + Number(lunchBoxDeposit || 0);
+      if (combinedPaid > 0) {
+        const resplit = splitReceiptPlanAndBoxDeposit({
+          planName,
+          requestedMeals: next,
+          totalPaid: combinedPaid,
+        });
+        if (
+          resplit.planAmount !== Number(planAmount || 0) ||
+          resplit.lunchBoxDeposit !== Number(lunchBoxDeposit || 0)
+        ) {
+          setPlanAmount(String(resplit.planAmount));
+          setLunchBoxDeposit(String(resplit.lunchBoxDeposit));
+          setSelectedPlanKey(matchReceiptPlanKey(planName, String(resplit.planAmount)));
+        }
+      }
+      return next;
+    });
   };
 
   const handleMobileChange = (raw: string) => {
@@ -820,6 +858,35 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 />
               </div>
             </div>
+
+            {(() => {
+              const boxVal = Number(lunchBoxDeposit || 0);
+              const amtVal = Number(planAmount || 0);
+              if (boxVal > 0 || amtVal <= 0) return null;
+              const autoSplit = splitReceiptPlanAndBoxDeposit({
+                planName,
+                requestedMeals: meals,
+                totalPaid: amtVal,
+              });
+              if (autoSplit.lunchBoxDeposit <= 0) return null;
+              return (
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-[10.5px]">
+                  <span className="text-amber-900 font-bold">
+                    Extra {formatInr(autoSplit.lunchBoxDeposit)} above {meals.length}-Meal {formatInr(autoSplit.planAmount)} base detected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPlanAmount(String(autoSplit.planAmount));
+                      setLunchBoxDeposit(String(autoSplit.lunchBoxDeposit));
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-950 font-black shrink-0 cursor-pointer hover:bg-amber-100"
+                  >
+                    Split Box Deposit
+                  </button>
+                </div>
+              );
+            })()}
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
