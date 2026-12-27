@@ -181,7 +181,7 @@ export async function resolveSubscriberContinuityHistory(params: {
   }
 
   const [ledgerRecords, notifResult, customerData] = await Promise.all([
-    getCustomerReceiptsByMobile(cleanMob),
+    getCustomerReceiptsByMobile(cleanMob, custName),
     getNotificationsForCustomer(cleanMob, custName),
     fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
   ]);
@@ -231,12 +231,6 @@ export async function resolveSubscriberContinuityHistory(params: {
       paymentMode,
       validityDisplay: validityRaw || undefined,
     });
-  }
-
-  for (const pr of params.providedPastReceipts || []) {
-    const rid = (pr.receiptId || '').trim().toUpperCase();
-    if (!rid || rid === excludeUpper || receiptMap.has(rid)) continue;
-    receiptMap.set(rid, pr);
   }
 
   const pastReceiptsWithValidity = Array.from(receiptMap.values());

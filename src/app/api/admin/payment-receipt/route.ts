@@ -215,16 +215,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const includeHistory = body?.includePastHistory !== false;
     const [continuity, cancelStore, customerData] = await Promise.all([
-      resolveSubscriberContinuityHistory({
-        mobile: cleanMobile,
-        customerName,
-        excludeReceiptId: body?.receiptId,
-        providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
-          ? body.pastSubscriptions
-          : undefined,
-        providedPastReceipts: Array.isArray(body?.pastReceipts) ? body.pastReceipts : undefined,
-      }),
+      includeHistory
+        ? resolveSubscriberContinuityHistory({
+            mobile: cleanMobile,
+            customerName,
+            excludeReceiptId: body?.receiptId,
+            providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
+              ? body.pastSubscriptions
+              : undefined,
+          })
+        : Promise.resolve({ pastSubscriptions: [], pastReceipts: [], matchedCustomer: null }),
       getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
       fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
     ]);
@@ -268,8 +270,8 @@ export async function POST(request: NextRequest) {
           ? Math.max(0, Math.round(Number(body.refundedAmount || 0)))
           : lifecycle.refundedAmount,
       notes: body?.notes,
-      pastSubscriptions: continuity.pastSubscriptions,
-      pastReceipts: continuity.pastReceipts,
+      pastSubscriptions: includeHistory ? continuity.pastSubscriptions : [],
+      pastReceipts: includeHistory ? continuity.pastReceipts : [],
     });
 
     const signed = signOfficialReceipt(unsignedReceipt);

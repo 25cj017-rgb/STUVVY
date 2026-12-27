@@ -4,6 +4,7 @@ import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   deriveReceiptStatusLabel,
   normalizeReceiptSubscriptionStatus,
@@ -150,10 +151,41 @@ export function verifyReceiptSignatureMatch(
   return Boolean(provided.signature || provided.securityCode);
 }
 
-function normalizeStore(raw: any): ReceiptLedgerStore {
-  return {
-    receipts: raw && typeof raw.receipts === 'object' && raw.receipts ? raw.receipts : {},
-  };
+export function sanitizeReceiptLedgerStore(raw: any): { store: ReceiptLedgerStore; changed: boolean } {
+  const receipts: Record<string, SignedReceiptLedgerEntry> =
+    raw && typeof raw.receipts === 'object' && raw.receipts ? { ...raw.receipts } : {};
+  let changed = false;
+
+  for (const [key, entry] of Object.entries(receipts)) {
+    if (!entry) continue;
+    const entryMob = (entry.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const entryName = (entry.customerName || '').trim();
+    const entryRid = (entry.receiptId || key).trim().toUpperCase();
+
+    if (Array.isArray(entry.pastReceipts) && entry.pastReceipts.length > 0) {
+      const cleaned = entry.pastReceipts.filter((pr) => {
+        const prId = (pr?.receiptId || '').trim().toUpperCase();
+        if (!prId || prId === entryRid) return false;
+        const owner = receipts[prId];
+        if (!owner) return false;
+        const ownerMob = (owner.customerMobile || '').replace(/\D/g, '').slice(-10);
+        if (!entryMob || ownerMob !== entryMob) return false;
+        if (entryName && owner.customerName && !areCustomerNamesMatching(entryName, owner.customerName)) {
+          return false;
+        }
+        return true;
+      });
+      if (cleaned.length !== entry.pastReceipts.length) {
+        receipts[key] = {
+          ...entry,
+          pastReceipts: cleaned.length > 0 ? cleaned : undefined,
+        };
+        changed = true;
+      }
+    }
+  }
+
+  return { store: { receipts }, changed };
 }
 
 export async function getReceiptLedgerStore(): Promise<ReceiptLedgerStore> {
@@ -164,11 +196,19 @@ export async function getReceiptLedgerStore(): Promise<ReceiptLedgerStore> {
       fileName: GIST_FILENAME,
     });
     if (cloud) {
-      const store = normalizeStore(cloud);
+      const { store, changed } = sanitizeReceiptLedgerStore(cloud);
       globalThis.__stuvvyReceiptStore = store;
       try {
         fs.writeFileSync(TMP_RECEIPT_PATH, JSON.stringify(store, null, 2), 'utf-8');
       } catch {}
+      if (changed) {
+        await patchGistJsonFile({
+          gistId: GIST_ID,
+          token: GITHUB_TOKEN,
+          fileName: GIST_FILENAME,
+          data: store,
+        }).catch(() => false);
+      }
       return store;
     }
   }
@@ -181,7 +221,7 @@ export async function getReceiptLedgerStore(): Promise<ReceiptLedgerStore> {
     try {
       if (fs.existsSync(p)) {
         const parsed = JSON.parse(fs.readFileSync(p, 'utf-8'));
-        const store = normalizeStore(parsed);
+        const { store } = sanitizeReceiptLedgerStore(parsed);
         globalThis.__stuvvyReceiptStore = store;
         return store;
       }
@@ -270,17 +310,23 @@ export interface CustomerVerifiedReceiptRecord {
  * ordered newest first and hydrated with full verification URLs for Customer App downloads.
  */
 export async function getCustomerReceiptsByMobile(
-  mobile: string
+  mobile: string,
+  customerName?: string
 ): Promise<CustomerVerifiedReceiptRecord[]> {
   const cleanMob = (mobile || '').replace(/\D/g, '').slice(-10);
   if (!cleanMob) return [];
 
+  const cleanName = (customerName || '').trim();
   const store = await getReceiptLedgerStore();
   const entries = Object.values(store.receipts || {})
     .filter((entry) => {
       if (!entry || entry.revoked) return false;
       const entryMob = (entry.customerMobile || '').replace(/\D/g, '').slice(-10);
-      return entryMob === cleanMob;
+      if (entryMob !== cleanMob) return false;
+      if (cleanName && entry.customerName && !areCustomerNamesMatching(entry.customerName, cleanName)) {
+        return false;
+      }
+      return true;
     })
     .sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
 

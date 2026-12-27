@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     }
 
     const [ledgerRecords, notifRecords, customerData, cancelStore] = await Promise.all([
-      getCustomerReceiptsByMobile(cleanMobile),
+      getCustomerReceiptsByMobile(cleanMobile, nameParam),
       getNotificationsForCustomer(cleanMobile, nameParam),
       fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
       getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
@@ -72,12 +72,9 @@ export async function GET(request: NextRequest) {
           });
         } catch {}
 
-        const pastRecs =
-          item.receipt.pastReceipts && item.receipt.pastReceipts.length > 0
-            ? item.receipt.pastReceipts
-            : continuity.pastReceipts.filter(
-                (pr) => pr.receiptId.toUpperCase() !== item.receipt.receiptId.toUpperCase()
-              );
+        const pastRecs = continuity.pastReceipts.filter(
+          (pr) => pr.receiptId.toUpperCase() !== item.receipt.receiptId.toUpperCase()
+        );
 
         const pastSubs = (
           item.receipt.pastSubscriptions && item.receipt.pastSubscriptions.length > 0

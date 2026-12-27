@@ -264,9 +264,10 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setSelectedCustomerKey('');
   }, [isOpen, initialDraft]);
 
-  // Auto-fetch customer's past subscriptions & prior receipt IDs (RCPT-...) whenever mobile changes
+  // Auto-fetch customer's past subscriptions & prior receipt IDs (RCPT-...) strictly for the current (mobile, name)
   useEffect(() => {
     if (!isOpen) return;
+    setPastReceipts([]);
     const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
     if (cleanMob.length !== 10) return;
 
@@ -294,7 +295,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     return () => {
       cancelled = true;
     };
-  }, [isOpen, customerMobile]);
+  }, [isOpen, customerMobile, customerName]);
 
   const filteredCustomers = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
@@ -338,6 +339,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPaymentReference(opt.paymentReference || '');
     setSubscriptionStatus(normalizeReceiptSubscriptionStatus(opt.subscriptionStatus));
     setRefundedAmount(String(Math.max(0, Math.round(Number(opt.refundedAmount || 0)))));
+    setPastReceipts([]);
     setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
     setIncludePastHistory(true);
     setPickerSearch(`${opt.name} (${opt.stuvvyId})`);
@@ -596,8 +598,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           subscriptionStatus,
           refundedAmount: Math.max(0, Math.round(Number(refundedAmount || 0))),
           notes: notes.trim(),
+          includePastHistory,
           pastSubscriptions: includePastHistory ? liveReceipt.pastSubscriptions : [],
-          pastReceipts: includePastHistory ? liveReceipt.pastReceipts : [],
           sendEmail: true,
         }),
       });
