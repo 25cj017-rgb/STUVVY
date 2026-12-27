@@ -461,23 +461,23 @@ export function buildPaymentReceiptEmailPayload(
           </div>
           ${
             pastSubs.length > 0
-              ? `<table style="width:100%;border-collapse:collapse;font-size:11px;background:#FFFFFF;">
+              ? `<table style="width:100%;border-collapse:collapse;font-size:11px;background:#FFFFFF;table-layout:fixed;">
                   <thead>
                     <tr style="background:#FAF8F2;color:#5A6D61;border-bottom:1px solid #E4D9C5;">
-                      <th style="padding:6px 10px;text-align:left;font-weight:700;">Past Plan</th>
-                      <th style="padding:6px 10px;text-align:left;font-weight:700;">Validity</th>
-                      <th style="padding:6px 10px;text-align:left;font-weight:700;">Status / Prior Receipt ID</th>
-                      <th style="padding:6px 10px;text-align:right;font-weight:700;">Paid</th>
+                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Past Plan</th>
+                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Validity</th>
+                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Status / Prior Receipt ID</th>
+                      <th style="width:16%;padding:6px 10px;text-align:right;font-weight:700;">Paid</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${pastSubs
                       .map(
                         (ps) => `<tr>
-                          <td style="padding:6px 10px;font-weight:700;color:#0B261A;border-bottom:1px solid #F3EDE2;">${escapeHtml(ps.planName)}</td>
-                          <td style="padding:6px 10px;color:#4D6155;border-bottom:1px solid #F3EDE2;">${escapeHtml(ps.validityDisplay || 'Prior Cycle')}</td>
-                          <td style="padding:6px 10px;color:#144D2E;font-family:monospace;font-size:10px;border-bottom:1px solid #F3EDE2;">${escapeHtml(ps.status || 'Completed')}${ps.pastReceiptId ? ` • <strong>${escapeHtml(ps.pastReceiptId)}</strong>` : ''}</td>
-                          <td style="padding:6px 10px;text-align:right;font-weight:700;border-bottom:1px solid #F3EDE2;">${ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid'}</td>
+                          <td style="padding:7px 10px;font-weight:700;color:#0B261A;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.planName)}</td>
+                          <td style="padding:7px 10px;color:#4D6155;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.validityDisplay || 'Prior Cycle')}</td>
+                          <td style="padding:7px 10px;color:#144D2E;font-family:monospace;font-size:10px;border-bottom:1px solid #F3EDE2;vertical-align:middle;word-break:break-word;">${escapeHtml(ps.status || 'Completed')}${ps.pastReceiptId ? ` • <strong>${escapeHtml(ps.pastReceiptId)}</strong>` : ''}</td>
+                          <td style="padding:7px 10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid'}</td>
                         </tr>`
                       )
                       .join('')}
@@ -532,15 +532,15 @@ export function buildPaymentReceiptEmailPayload(
     <div style="padding:20px 24px;">
       <table style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
         <tr>
-          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:36%;">
+          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;vertical-align:middle;">
             <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Official Receipt No</div>
             <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.receiptId)}</div>
           </td>
-          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;">
+          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;vertical-align:middle;">
             <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Customer Stuvvy ID</div>
             <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.stuvvyPassId)}</div>
           </td>
-          <td style="padding:10px 14px;width:30%;text-align:right;">
+          <td style="padding:10px 14px;width:32%;text-align:right;vertical-align:middle;">
             <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Receipt Date</div>
             <div style="font-size:12px;font-weight:800;color:#1A3B2A;margin-top:2px;">${escapeHtml(receipt.receiptDateDisplay)}</div>
           </td>
@@ -549,14 +549,14 @@ export function buildPaymentReceiptEmailPayload(
 
       <table style="width:100%;border-collapse:separate;border-spacing:0;margin-bottom:16px;border:1px solid #E4D9C5;border-radius:10px;background:#FAF8F2;">
         <tr>
-          <td style="width:54%;padding:12px 14px;vertical-align:top;border-right:1px solid #E4D9C5;">
+          <td style="width:50%;padding:12px 16px;vertical-align:top;border-right:1px solid #E4D9C5;">
             <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;margin-bottom:6px;">Billed To / Subscriber</div>
             <div style="font-size:13px;font-weight:900;color:#0B261A;">${escapeHtml(receipt.customerName)}</div>
             <div style="font-size:11px;color:#2B3E33;margin-top:4px;font-family:monospace;font-weight:700;">+91 ${escapeHtml(receipt.customerMobile)}</div>
             ${receipt.customerEmail ? `<div style="font-size:11px;color:#456352;margin-top:2px;word-break:break-all;">${escapeHtml(receipt.customerEmail)}</div>` : ''}
-            ${receipt.customerAddress ? `<div style="font-size:10.5px;color:#5A6D61;margin-top:4px;line-height:1.4;">${escapeHtml(receipt.customerAddress)}</div>` : ''}
+            ${receipt.customerAddress ? `<div style="font-size:10.5px;color:#5A6D61;margin-top:4px;line-height:1.45;">${escapeHtml(receipt.customerAddress)}</div>` : ''}
           </td>
-          <td style="width:46%;padding:12px 14px;vertical-align:top;">
+          <td style="width:50%;padding:12px 16px;vertical-align:top;">
             <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#144D2E;letter-spacing:0.6px;margin-bottom:6px;">Issued By / Merchant</div>
             <div style="font-size:12px;font-weight:800;color:#0B261A;">${escapeHtml(receipt.companyName)} (${escapeHtml(receipt.companySubTitle)})</div>
             <div style="font-size:10.5px;color:#456352;margin-top:3px;">${escapeHtml(receipt.companyLocation)}</div>
@@ -573,7 +573,7 @@ export function buildPaymentReceiptEmailPayload(
           </td>
         </tr>
         <tr>
-          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #F2ECE0;">Plan &amp; Included Meals</td>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #F2ECE0;width:36%;">Plan &amp; Included Meals</td>
           <td style="padding:8px 12px;font-weight:800;color:#0B261A;text-align:right;border-bottom:1px solid #F2ECE0;">${escapeHtml(receipt.planName)} (${escapeHtml(receipt.mealsDisplay)})</td>
         </tr>
         <tr>
@@ -585,41 +585,41 @@ export function buildPaymentReceiptEmailPayload(
       <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #B8DEC5;">
         <thead>
           <tr style="background:#E4F2E9;color:#144D2E;">
-            <th style="padding:8px 10px;text-align:center;width:36px;border-bottom:1px solid #B8DEC5;">#</th>
+            <th style="padding:8px 10px;text-align:center;width:38px;border-bottom:1px solid #B8DEC5;border-right:1px solid #CBE6D5;">#</th>
             <th style="padding:8px 12px;text-align:left;border-bottom:1px solid #B8DEC5;">Particulars / Description</th>
-            <th style="padding:8px 12px;text-align:right;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
+            <th style="padding:8px 12px;text-align:right;width:132px;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="padding:8px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;">0${rowNum++}</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;">${escapeHtml(receipt.planName)} Subscription Charge</td>
-            <td style="padding:8px 12px;text-align:right;font-weight:800;border-bottom:1px solid #F0EAE0;">${formatInr(receipt.planAmount)}</td>
+            <td style="padding:9px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">${escapeHtml(receipt.planName)} Subscription Charge</td>
+            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.planAmount)}</td>
           </tr>
           ${
             receipt.lunchBoxDeposit > 0
               ? `<tr>
-            <td style="padding:8px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;">0${rowNum++}</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;">Insulated Lunch Box Deposit (Refundable)</td>
-            <td style="padding:8px 12px;text-align:right;font-weight:800;border-bottom:1px solid #F0EAE0;">${formatInr(receipt.lunchBoxDeposit)}</td>
+            <td style="padding:9px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">Insulated Lunch Box Deposit (Refundable)</td>
+            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.lunchBoxDeposit)}</td>
           </tr>`
               : ''
           }
           ${
             receipt.referralDiscount > 0
               ? `<tr>
-            <td style="padding:8px 10px;text-align:center;color:#144D2E;border-bottom:1px solid #F0EAE0;">-</td>
-            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;color:#144D2E;font-weight:700;">Refer &amp; Eat Credit Discount</td>
-            <td style="padding:8px 12px;text-align:right;font-weight:800;color:#144D2E;border-bottom:1px solid #F0EAE0;">- ${formatInr(receipt.referralDiscount)}</td>
+            <td style="padding:9px 10px;text-align:center;color:#144D2E;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">-</td>
+            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;color:#144D2E;font-weight:700;vertical-align:middle;">Refer &amp; Eat Credit Discount</td>
+            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#144D2E;border-bottom:1px solid #F0EAE0;vertical-align:middle;">- ${formatInr(receipt.referralDiscount)}</td>
           </tr>`
               : ''
           }
           <tr style="background:#DCF2E3;">
-            <td style="padding:10px 12px;font-weight:800;color:#144D2E;" colspan="2">
+            <td style="padding:10px 12px;font-weight:800;color:#144D2E;vertical-align:middle;" colspan="2">
               Total Amount Received (Paid)
               <div style="font-size:10.5px;font-family:monospace;font-weight:700;color:#2B4E3A;margin-top:2px;">Mode: ${escapeHtml(receipt.paymentMode)} • UTR / Ref: ${escapeHtml(receipt.paymentReference)}</div>
             </td>
-            <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:900;color:#0B261A;">${formatInr(receipt.totalPaid)}</td>
+            <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#0B261A;vertical-align:middle;">${formatInr(receipt.totalPaid)}</td>
           </tr>
         </tbody>
       </table>
@@ -632,23 +632,25 @@ export function buildPaymentReceiptEmailPayload(
           : ''
       }
 
-      <div style="background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="font-size:11px;color:#3F5C4B;min-width:0;flex:1;">
-          <div style="font-weight:800;color:#144D2E;">Authorised Signatory &bull; Stuvvy.in</div>
-          <div style="margin-top:3px;font-size:10.5px;">${escapeHtml(receipt.companySubTitle)} &bull; ${escapeHtml(receipt.companyLocation)}</div>
-          <div style="margin-top:2px;font-size:10.5px;">Desk: ${escapeHtml(receipt.supportPhone)} &bull; ${escapeHtml(receipt.supportEmail)}</div>
-        </div>
-        ${
-          qrCodeDataUri
-            ? `<div style="text-align:center;flex-shrink:0;">
-                <a href="${escapeHtml(effectiveVerifyUrl)}" style="display:inline-block;background:#FFFFFF;border:1px solid #D4C7AE;border-radius:8px;padding:3px;">
-                  <img src="${escapeHtml(qrCodeDataUri)}" alt="Scan QR" style="width:66px;height:66px;display:block;" />
-                </a>
-                <div style="font-size:9px;font-weight:700;color:#6E470A;margin-top:2px;">Scan QR</div>
-              </div>`
-            : ''
-        }
-      </div>
+      <table role="presentation" style="width:100%;border-collapse:collapse;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
+        <tr>
+          <td style="padding:12px 16px;vertical-align:middle;font-size:11px;color:#3F5C4B;">
+            <div style="font-weight:800;color:#144D2E;font-size:12px;">Authorised Signatory &bull; Stuvvy.in</div>
+            <div style="margin-top:4px;font-size:10.5px;">${escapeHtml(receipt.companySubTitle)} &bull; ${escapeHtml(receipt.companyLocation)}</div>
+            <div style="margin-top:2px;font-size:10.5px;">Desk: ${escapeHtml(receipt.supportPhone)} &bull; ${escapeHtml(receipt.supportEmail)}</div>
+          </td>
+          ${
+            qrCodeDataUri
+              ? `<td style="padding:10px 14px;width:88px;text-align:center;vertical-align:middle;">
+                  <a href="${escapeHtml(effectiveVerifyUrl)}" style="display:inline-block;background:#FFFFFF;border:1px solid #D4C7AE;border-radius:8px;padding:3px;">
+                    <img src="${escapeHtml(qrCodeDataUri)}" alt="Scan QR" style="width:66px;height:66px;display:block;" />
+                  </a>
+                  <div style="font-size:9px;font-weight:700;color:#6E470A;margin-top:3px;">Scan QR</div>
+                </td>`
+              : ''
+          }
+        </tr>
+      </table>
     </div>
   </div>
 </body>

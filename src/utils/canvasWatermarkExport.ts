@@ -72,13 +72,14 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ];
 
   const hasPastBlock = pastSubs.length > 0 || pastRecs.length > 0;
-  const pastHeight = hasPastBlock
-    ? 48 + pastSubs.length * 30 + (pastRecs.length > 0 ? 34 + pastRecs.length * 24 : 0) + 18
-    : 0;
-  const extraItemsHeight = Math.max(0, lineItems.length - 1) * 42;
+  const pastSubsHeight = pastSubs.length > 0 ? 28 + pastSubs.length * 32 + 4 : 0;
+  const pastRecsHeight = pastRecs.length > 0 ? 30 + pastRecs.length * 24 + 6 : 0;
+  const pastHeight = hasPastBlock ? 32 + pastSubsHeight + pastRecsHeight + 6 : 0;
+  const particularsHeight = 38 + lineItems.length * 42 + 66;
+  const pastTotalBlock = hasPastBlock ? pastHeight + 16 : 0;
 
   const width = 940;
-  const height = 1070 + extraItemsHeight + pastHeight;
+  const height = 528 + particularsHeight + 18 + pastTotalBlock + 124 + 46;
   const scale = 2;
 
   const canvas = document.createElement('canvas');
@@ -137,11 +138,13 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillStyle = '#DCF2E3';
   ctx.strokeStyle = '#82CAA0';
   ctx.lineWidth = 1.5;
-  ctx.fillRect(width - 235, 68, 180, 36);
-  ctx.strokeRect(width - 235, 68, 180, 36);
+  ctx.fillRect(width - 234, 68, 180, 36);
+  ctx.strokeRect(width - 234, 68, 180, 36);
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 13px Arial, sans-serif';
-  ctx.fillText(receipt.statusLabel, width - 208, 91);
+  ctx.textAlign = 'center';
+  ctx.fillText(receipt.statusLabel, width - 144, 91);
+  ctx.textAlign = 'left';
 
   // Subtle Diagonal Watermark (Receipt No only)
   drawTiledWatermark(
@@ -151,73 +154,101 @@ export async function exportReceiptAsWatermarkedPng(params: {
     `STUVVY.IN • VERIFIED • ${receipt.receiptId}`
   );
 
-  // Metadata Ribbon (Receipt No | Customer Stuvvy ID | Date)
+  // Metadata Ribbon (3 symmetrical columns: Receipt No | Customer Stuvvy ID | Receipt Date)
   let y = 180;
   ctx.fillStyle = '#FAF6EC';
   ctx.strokeStyle = '#D8C79D';
   ctx.lineWidth = 1.5;
   ctx.fillRect(54, y, width - 108, 66);
   ctx.strokeRect(54, y, width - 108, 66);
+  ctx.beginPath();
+  ctx.moveTo(332, y);
+  ctx.lineTo(332, y + 66);
+  ctx.moveTo(610, y);
+  ctx.lineTo(610, y + 66);
+  ctx.stroke();
 
   ctx.fillStyle = '#6E470A';
   ctx.font = '800 11px Arial, sans-serif';
   ctx.fillText('OFFICIAL RECEIPT NO', 74, y + 24);
-  ctx.fillText('CUSTOMER STUVVY ID', 370, y + 24);
+  ctx.fillText('CUSTOMER STUVVY ID', 352, y + 24);
   ctx.textAlign = 'right';
   ctx.fillText('RECEIPT DATE', width - 74, y + 24);
   ctx.textAlign = 'left';
 
   ctx.fillStyle = '#144D2E';
-  ctx.font = '900 16px monospace';
+  ctx.font = '900 15.5px monospace';
   ctx.fillText(receipt.receiptId, 74, y + 48);
-  ctx.fillText(receipt.stuvvyPassId, 370, y + 48);
+  ctx.fillText(receipt.stuvvyPassId, 352, y + 48);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#1A3B2A';
   ctx.font = '800 15px Arial, sans-serif';
   ctx.fillText(receipt.receiptDateDisplay, width - 74, y + 48);
   ctx.textAlign = 'left';
 
-  // Two-column Party Box: BILLED TO vs ISSUED BY
+  // Two-column Symmetrical Party Box: BILLED TO (50%) vs ISSUED BY (50%)
   y = 264;
-  const colMid = 510;
+  const colMid = width / 2;
   ctx.fillStyle = 'rgba(250, 248, 242, 0.92)';
   ctx.strokeStyle = '#E4D9C5';
   ctx.lineWidth = 1.5;
-  ctx.fillRect(54, y, width - 108, 134);
-  ctx.strokeRect(54, y, width - 108, 134);
+  ctx.fillRect(54, y, width - 108, 142);
+  ctx.strokeRect(54, y, width - 108, 142);
   ctx.beginPath();
   ctx.moveTo(colMid, y);
-  ctx.lineTo(colMid, y + 134);
+  ctx.lineTo(colMid, y + 142);
   ctx.stroke();
 
   ctx.fillStyle = '#6E470A';
   ctx.font = '800 11px Arial, sans-serif';
   ctx.fillText('BILLED TO / SUBSCRIBER', 74, y + 24);
   ctx.fillStyle = '#0B261A';
-  ctx.font = '800 16px Arial, sans-serif';
-  ctx.fillText(receipt.customerName.slice(0, 34), 74, y + 50);
+  ctx.font = '800 15.5px Arial, sans-serif';
+  ctx.fillText(receipt.customerName.slice(0, 32), 74, y + 48);
   ctx.fillStyle = '#2B3E33';
   ctx.font = '700 13px monospace';
-  ctx.fillText(`+91 ${receipt.customerMobile}`, 74, y + 74);
-  ctx.font = '600 12px Arial, sans-serif';
+  ctx.fillText(`+91 ${receipt.customerMobile}`, 74, y + 70);
+  ctx.font = '600 11.5px Arial, sans-serif';
   ctx.fillStyle = '#456352';
-  if (receipt.customerEmail) ctx.fillText(receipt.customerEmail.slice(0, 42), 74, y + 96);
-  if (receipt.customerAddress) ctx.fillText(receipt.customerAddress.slice(0, 46), 74, y + 116);
+  let addrStartY = y + 92;
+  if (receipt.customerEmail) {
+    ctx.fillText(receipt.customerEmail.slice(0, 42), 74, addrStartY);
+    addrStartY += 19;
+  }
+  if (receipt.customerAddress) {
+    const words = receipt.customerAddress.trim().split(/\s+/);
+    const maxW = colMid - 96;
+    const lines: string[] = [];
+    let current = '';
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxW) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+    lines.slice(0, 2).forEach((ln, idx) => {
+      ctx.fillText(idx === 1 && lines.length > 2 ? `${ln.slice(0, 38)}...` : ln, 74, addrStartY + idx * 17);
+    });
+  }
 
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 11px Arial, sans-serif';
   ctx.fillText('ISSUED BY / MERCHANT', colMid + 20, y + 24);
   ctx.fillStyle = '#0B261A';
   ctx.font = '800 15px Arial, sans-serif';
-  ctx.fillText(`${receipt.companyName} (${receipt.companySubTitle})`, colMid + 20, y + 50);
+  ctx.fillText(`${receipt.companyName} (${receipt.companySubTitle})`, colMid + 20, y + 48);
   ctx.fillStyle = '#456352';
   ctx.font = '600 12.5px Arial, sans-serif';
-  ctx.fillText(receipt.companyLocation, colMid + 20, y + 74);
-  ctx.fillText(`FSSAI Reg: ${receipt.fssaiNumber}`, colMid + 20, y + 96);
+  ctx.fillText(receipt.companyLocation, colMid + 20, y + 72);
+  ctx.fillText(`FSSAI Reg: ${receipt.fssaiNumber}`, colMid + 20, y + 94);
   ctx.fillText(`Desk: ${receipt.supportPhone}`, colMid + 20, y + 116);
 
   // Active Subscription Coverage Band
-  y = 416;
+  y = 424;
   ctx.fillStyle = '#FFFFFF';
   ctx.strokeStyle = '#E4D9C5';
   ctx.fillRect(54, y, width - 108, 86);
@@ -233,15 +264,23 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillText(`Validity Period: ${receipt.validityDisplay}`, 74, y + 72);
 
   // Billing Table (Rich Formal Light Sage Header)
-  y = 520;
+  y = 528;
   ctx.fillStyle = '#E4F2E9';
   ctx.strokeStyle = '#B8DEC5';
   ctx.lineWidth = 1.5;
   ctx.fillRect(54, y, width - 108, 38);
   ctx.strokeRect(54, y, width - 108, 38);
+  ctx.beginPath();
+  ctx.moveTo(104, y);
+  ctx.lineTo(104, y + 38);
+  ctx.stroke();
+
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 12px Arial, sans-serif';
-  ctx.fillText('#   PARTICULARS / DESCRIPTION', 74, y + 24);
+  ctx.textAlign = 'center';
+  ctx.fillText('#', 79, y + 24);
+  ctx.textAlign = 'left';
+  ctx.fillText('PARTICULARS / DESCRIPTION', 120, y + 24);
   ctx.textAlign = 'right';
   ctx.fillText('AMOUNT (INR)', width - 74, y + 24);
   ctx.textAlign = 'left';
@@ -252,9 +291,19 @@ export async function exportReceiptAsWatermarkedPng(params: {
     ctx.strokeStyle = '#E4D9C5';
     ctx.fillRect(54, y, width - 108, 42);
     ctx.strokeRect(54, y, width - 108, 42);
+    ctx.beginPath();
+    ctx.moveTo(104, y);
+    ctx.lineTo(104, y + 42);
+    ctx.stroke();
+
+    ctx.fillStyle = '#5A6D61';
+    ctx.font = '700 13px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`0${idx + 1}`, 79, y + 26);
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#16231C';
     ctx.font = '600 14px Arial, sans-serif';
-    ctx.fillText(`0${idx + 1}   ${label}`, 74, y + 26);
+    ctx.fillText(label, 120, y + 26);
     ctx.textAlign = 'right';
     ctx.font = '800 14px Arial, sans-serif';
     ctx.fillText(amt, width - 74, y + 26);
@@ -269,10 +318,10 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillRect(54, y, width - 108, 66);
   ctx.strokeRect(54, y, width - 108, 66);
   ctx.fillStyle = '#144D2E';
-  ctx.font = '800 16px Arial, sans-serif';
+  ctx.font = '800 15.5px Arial, sans-serif';
   ctx.fillText('TOTAL AMOUNT RECEIVED (PAID)', 74, y + 28);
   ctx.fillStyle = '#3F5C4B';
-  ctx.font = '700 13px monospace';
+  ctx.font = '700 12.5px monospace';
   ctx.fillText(`${receipt.paymentMode} • UTR / Ref: ${receipt.paymentReference}`, 74, y + 51);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#144D2E';
@@ -280,88 +329,126 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillText(formatInr(receipt.totalPaid), width - 74, y + 41);
   ctx.textAlign = 'left';
 
-  y += 86;
+  y += 84;
 
   // Subscriber Continuity: Past Subscriptions & Prior Receipt IDs
   if (hasPastBlock) {
     ctx.fillStyle = '#FAF8F2';
     ctx.strokeStyle = '#D8CCB6';
     ctx.lineWidth = 1.5;
-    ctx.fillRect(54, y, width - 108, pastHeight - 16);
-    ctx.strokeRect(54, y, width - 108, pastHeight - 16);
+    ctx.fillRect(54, y, width - 108, pastHeight);
+    ctx.strokeRect(54, y, width - 108, pastHeight);
 
     ctx.fillStyle = '#F2E9D5';
     ctx.fillRect(54, y, width - 108, 32);
+    ctx.strokeStyle = '#D8CCB6';
+    ctx.beginPath();
+    ctx.moveTo(54, y + 32);
+    ctx.lineTo(width - 54, y + 32);
+    ctx.stroke();
+
     ctx.fillStyle = '#6E470A';
     ctx.font = '800 11.5px Arial, sans-serif';
     ctx.fillText('SUBSCRIBER CONTINUITY • PAST SUBSCRIPTIONS & PRIOR RECEIPT IDS', 74, y + 20);
 
-    let py = y + 54;
-    for (const ps of pastSubs) {
-      ctx.fillStyle = '#0B261A';
-      ctx.font = '800 13px Arial, sans-serif';
-      const leftText = `${ps.planName} (${ps.validityDisplay || 'Prior Cycle'})`;
-      ctx.fillText(leftText.slice(0, 48), 74, py);
+    let py = y + 32;
+    if (pastSubs.length > 0) {
+      ctx.fillStyle = '#FAF8F2';
+      ctx.fillRect(54, py, width - 108, 28);
+      ctx.strokeStyle = '#EDE5D5';
+      ctx.beginPath();
+      ctx.moveTo(54, py + 28);
+      ctx.lineTo(width - 54, py + 28);
+      ctx.stroke();
 
-      ctx.fillStyle = '#144D2E';
-      ctx.font = '700 12px monospace';
-      const midText = `${ps.status || 'Completed'}${ps.pastReceiptId ? ` • ${ps.pastReceiptId}` : ''}`;
-      ctx.fillText(midText.slice(0, 34), 485, py);
-
+      ctx.fillStyle = '#5A6D61';
+      ctx.font = '800 10.5px Arial, sans-serif';
+      ctx.fillText('PAST PLAN', 74, py + 18);
+      ctx.fillText('VALIDITY', 274, py + 18);
+      ctx.fillText('STATUS / PRIOR RECEIPT ID', 494, py + 18);
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#0B261A';
-      ctx.font = '800 13px Arial, sans-serif';
-      ctx.fillText(ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid', width - 74, py);
+      ctx.fillText('PAID', width - 74, py + 18);
       ctx.textAlign = 'left';
-      py += 30;
+      py += 28;
+
+      for (const ps of pastSubs) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(54, py, width - 108, 32);
+        ctx.strokeStyle = '#EDE5D5';
+        ctx.beginPath();
+        ctx.moveTo(54, py + 32);
+        ctx.lineTo(width - 54, py + 32);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0B261A';
+        ctx.font = '800 12.5px Arial, sans-serif';
+        ctx.fillText(ps.planName.slice(0, 24), 74, py + 21);
+
+        ctx.fillStyle = '#4D6155';
+        ctx.font = '600 12px Arial, sans-serif';
+        ctx.fillText((ps.validityDisplay || 'Prior Cycle').slice(0, 28), 274, py + 21);
+
+        ctx.fillStyle = '#144D2E';
+        ctx.font = '700 11.5px monospace';
+        const midText = `${ps.status || 'Completed'}${ps.pastReceiptId ? ` • ${ps.pastReceiptId}` : ''}`;
+        ctx.fillText(midText.slice(0, 32), 494, py + 21);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0B261A';
+        ctx.font = '800 12.5px Arial, sans-serif';
+        ctx.fillText(ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid', width - 74, py + 21);
+        ctx.textAlign = 'left';
+        py += 32;
+      }
+      py += 4;
     }
 
     if (pastRecs.length > 0) {
       ctx.fillStyle = '#144D2E';
-      ctx.font = '800 11px Arial, sans-serif';
-      ctx.fillText('EARLIER PAYMENT RECEIPT IDS ON FILE:', 74, py + 4);
-      py += 24;
+      ctx.font = '800 10.5px Arial, sans-serif';
+      ctx.fillText('EARLIER PAYMENT RECEIPT IDS ON FILE:', 74, py + 20);
+      py += 30;
       for (const pr of pastRecs) {
         ctx.fillStyle = '#2B3E33';
-        ctx.font = '700 12px monospace';
+        ctx.font = '700 11.5px monospace';
         const line = `• ${pr.receiptId} (${pr.receiptDateDisplay}) — ${pr.planName} — ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`;
-        ctx.fillText(line.slice(0, 88), 74, py);
+        ctx.fillText(line.slice(0, 88), 74, py + 14);
         py += 24;
       }
     }
 
-    y += pastHeight;
+    y += pastHeight + 16;
   }
 
   // Minimal Clean Bottom Strip: Authorised Signatory on Left + Scannable QR ONLY on Right
   ctx.fillStyle = '#FAF6EC';
   ctx.strokeStyle = '#D8C79D';
   ctx.lineWidth = 1.5;
-  ctx.fillRect(54, y, width - 108, 126);
-  ctx.strokeRect(54, y, width - 108, 126);
+  ctx.fillRect(54, y, width - 108, 124);
+  ctx.strokeRect(54, y, width - 108, 124);
 
   const qrImg = await loadImageSafe(qrDataUri);
   if (qrImg) {
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#D4C7AE';
     ctx.lineWidth = 1;
-    ctx.fillRect(width - 172, y + 10, 92, 92);
-    ctx.strokeRect(width - 172, y + 10, 92, 92);
-    ctx.drawImage(qrImg, width - 168, y + 14, 84, 84);
+    ctx.fillRect(width - 168, y + 10, 90, 90);
+    ctx.strokeRect(width - 168, y + 10, 90, 90);
+    ctx.drawImage(qrImg, width - 164, y + 14, 82, 82);
     ctx.fillStyle = '#6E470A';
     ctx.font = '700 10.5px Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Scan QR', width - 126, y + 116);
+    ctx.fillText('Scan QR', width - 123, y + 114);
     ctx.textAlign = 'left';
   }
 
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 14px Arial, sans-serif';
-  ctx.fillText('Authorised Signatory • Stuvvy.in', 74, y + 44);
+  ctx.fillText('Authorised Signatory • Stuvvy.in', 74, y + 40);
   ctx.fillStyle = '#5A6D61';
   ctx.font = '600 12.5px Arial, sans-serif';
-  ctx.fillText(`${receipt.companySubTitle} • ${receipt.companyLocation}`, 74, y + 70);
-  ctx.fillText(`Desk: ${receipt.supportPhone} • ${receipt.supportEmail}`, 74, y + 94);
+  ctx.fillText(`${receipt.companySubTitle} • ${receipt.companyLocation}`, 74, y + 66);
+  ctx.fillText(`Desk: ${receipt.supportPhone} • ${receipt.supportEmail}`, 74, y + 90);
 
   const pngUrl = canvas.toDataURL('image/png');
   const safeName = (receipt.customerName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_');

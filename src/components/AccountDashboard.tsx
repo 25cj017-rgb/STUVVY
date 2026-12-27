@@ -2574,11 +2574,23 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               ₹{Number(r.totalPaid || 0).toLocaleString('en-IN')} Paid
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#525B55] font-medium flex flex-wrap gap-x-3 gap-y-0.5">
-                            <span>Issued: {r.receiptDateDisplay}</span>
-                            <span>Mode: {r.paymentMode}</span>
-                            <span>Ref: {r.paymentReference}</span>
-                            <span>Validity: {r.validityDisplay}</span>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FAF8F2] border border-[#EDE5D5] rounded-xl p-2.5 text-[11px] mt-1.5">
+                            <div>
+                              <span className="block text-[9px] font-extrabold uppercase text-[#6E470A]">Issued</span>
+                              <span className="font-bold text-[#181A18]">{r.receiptDateDisplay}</span>
+                            </div>
+                            <div>
+                              <span className="block text-[9px] font-extrabold uppercase text-[#6E470A]">Mode</span>
+                              <span className="font-bold text-[#181A18]">{r.paymentMode}</span>
+                            </div>
+                            <div className="min-w-0">
+                              <span className="block text-[9px] font-extrabold uppercase text-[#6E470A]">UTR / Ref</span>
+                              <span className="font-mono font-bold text-[#144D2E] truncate block">{r.paymentReference}</span>
+                            </div>
+                            <div>
+                              <span className="block text-[9px] font-extrabold uppercase text-[#6E470A]">Validity</span>
+                              <span className="font-bold text-[#181A18]">{r.validityDisplay}</span>
+                            </div>
                           </div>
                           {((r.pastSubscriptions && r.pastSubscriptions.length > 0) ||
                             (r.pastReceipts && r.pastReceipts.length > 0)) && (

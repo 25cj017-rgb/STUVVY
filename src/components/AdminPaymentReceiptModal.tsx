@@ -1097,24 +1097,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
               <div className="p-4 sm:p-5 space-y-3 text-xs relative z-20">
                 {/* Metadata Ribbon */}
-                <div className="grid grid-cols-3 gap-2 bg-[#FAF6EC] border border-[#D8C79D] rounded-xl p-2.5">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D8C79D] bg-[#FAF6EC] border border-[#D8C79D] rounded-xl overflow-hidden">
+                  <div className="px-3 py-2">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Receipt No</div>
                     <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.receiptId}</div>
                   </div>
-                  <div>
+                  <div className="px-3 py-2">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Stuvvy Pass ID</div>
                     <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.stuvvyPassId}</div>
                   </div>
-                  <div className="text-right">
+                  <div className="px-3 py-2 sm:text-right">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Issue Date</div>
                     <div className="font-bold text-[#1A3B2A] text-[11px]">{liveReceipt.receiptDateDisplay}</div>
                   </div>
                 </div>
 
                 {/* Two-Column Billed To vs Issued By */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl p-3">
-                  <div className="space-y-0.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4D9C5] bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl overflow-hidden">
+                  <div className="p-3 space-y-0.5">
                     <div className="text-[9px] font-black uppercase text-[#6E470A] tracking-wider">Billed To / Subscriber</div>
                     <div className="font-black text-[#0B261A] text-xs">{liveReceipt.customerName}</div>
                     <div className="font-mono font-bold text-[#2B3E33] text-[11px]">+91 {liveReceipt.customerMobile}</div>
@@ -1125,7 +1125,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       <div className="text-[10px] text-[#5A6D61] leading-snug">{liveReceipt.customerAddress}</div>
                     )}
                   </div>
-                  <div className="space-y-0.5 sm:border-l sm:border-[#E4D9C5] sm:pl-3">
+                  <div className="p-3 space-y-0.5">
                     <div className="text-[9px] font-black uppercase text-[#144D2E] tracking-wider">Issued By / Merchant</div>
                     <div className="font-bold text-[#0B261A] text-[11px]">{liveReceipt.companyName} ({liveReceipt.companySubTitle})</div>
                     <div className="text-[10px] text-[#456352]">{liveReceipt.companyLocation}</div>
@@ -1135,50 +1135,54 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 </div>
 
                 {/* Active Coverage */}
-                <div className="bg-white border border-[#E4D9C5] rounded-xl p-2.5 space-y-1">
+                <div className="bg-white border border-[#E4D9C5] rounded-xl p-2.5 space-y-1.5">
                   <div className="text-[9px] font-black uppercase text-[#144D2E] tracking-wider">Current Subscription Coverage</div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Plan &amp; Meals</span>
+                  <div className="flex items-center justify-between gap-3 border-b border-[#F2ECE0] pb-1">
+                    <span className="text-[#5A6D61] shrink-0">Plan &amp; Meals</span>
                     <strong className="text-right text-[#0B261A]">
                       {liveReceipt.planName} ({liveReceipt.mealsDisplay})
                     </strong>
                   </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Validity Window</span>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#5A6D61] shrink-0">Validity Window</span>
                     <span className="font-semibold text-right">{liveReceipt.validityDisplay}</span>
                   </div>
                 </div>
 
                 {/* Itemized Particulars Table */}
                 <div className="border border-[#B8DEC5] rounded-xl overflow-hidden">
-                  <div className="bg-[#E4F2E9] text-[#144D2E] border-b border-[#B8DEC5] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider flex justify-between">
-                    <span>Particulars</span>
-                    <span>Amount (INR)</span>
+                  <div className="bg-[#E4F2E9] text-[#144D2E] border-b border-[#B8DEC5] grid grid-cols-[2.25rem_1fr_auto] items-center text-[10px] font-black uppercase tracking-wider">
+                    <span className="py-1.5 text-center border-r border-[#CBE6D5]">#</span>
+                    <span className="px-3 py-1.5">Particulars / Description</span>
+                    <span className="px-3 py-1.5 text-right">Amount (INR)</span>
                   </div>
-                  <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
-                    <span>01 &bull; {liveReceipt.planName} Subscription</span>
-                    <strong>{formatInr(liveReceipt.planAmount)}</strong>
+                  <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
+                    <span className="py-2 text-center text-[#5A6D61] font-bold border-r border-[#F0EAE0]">01</span>
+                    <span className="px-3 py-2 font-medium text-[#0B261A]">{liveReceipt.planName} Subscription</span>
+                    <strong className="px-3 py-2 text-right tabular-nums text-[#0B261A]">{formatInr(liveReceipt.planAmount)}</strong>
                   </div>
                   {liveReceipt.lunchBoxDeposit > 0 && (
-                    <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
-                      <span>02 &bull; Insulated Lunch Box Deposit (Refundable)</span>
-                      <strong>{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
+                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
+                      <span className="py-2 text-center text-[#5A6D61] font-bold border-r border-[#F0EAE0]">02</span>
+                      <span className="px-3 py-2 font-medium text-[#0B261A]">Insulated Lunch Box Deposit (Refundable)</span>
+                      <strong className="px-3 py-2 text-right tabular-nums text-[#0B261A]">{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
                     </div>
                   )}
                   {liveReceipt.referralDiscount > 0 && (
-                    <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0] text-[#144D2E]">
-                      <span>Refer &amp; Eat Credit Discount</span>
-                      <strong>- {formatInr(liveReceipt.referralDiscount)}</strong>
+                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white text-[#144D2E]">
+                      <span className="py-2 text-center font-bold border-r border-[#F0EAE0]">-</span>
+                      <span className="px-3 py-2 font-medium">Refer &amp; Eat Credit Discount</span>
+                      <strong className="px-3 py-2 text-right tabular-nums">- {formatInr(liveReceipt.referralDiscount)}</strong>
                     </div>
                   )}
-                  <div className="px-3 py-2.5 bg-[#DCF2E3] flex items-center justify-between">
-                    <div>
+                  <div className="px-3 py-2.5 bg-[#DCF2E3] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
                       <div className="font-black text-[#144D2E]">Total Amount Paid</div>
-                      <div className="text-[10px] text-[#2B4E3A] font-mono">
+                      <div className="text-[10px] text-[#2B4E3A] font-mono break-all">
                         {liveReceipt.paymentMode} • UTR / Ref: {liveReceipt.paymentReference}
                       </div>
                     </div>
-                    <div className="text-lg font-black text-[#0B261A]">{formatInr(liveReceipt.totalPaid)}</div>
+                    <div className="text-lg font-black text-[#0B261A] tabular-nums shrink-0">{formatInr(liveReceipt.totalPaid)}</div>
                   </div>
                 </div>
 
