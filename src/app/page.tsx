@@ -585,8 +585,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#FBF7EE] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
 
-      {/* NAVBAR PRESENT IN EXECUTIVE VIEW */}
-      {activeTab === 'executive' && (
+      {/* NAVBAR PRESENT ONLY ON EXECUTIVE LOGIN FORM (LOGGED-IN EXECUTIVE USES STUVVY SIDEBAR SHELL) */}
+      {activeTab === 'executive' && !authenticatedExecutive && (
         <Navbar
           activeTab={activeTab}
           setActiveTab={(tab) => {
@@ -601,7 +601,7 @@ export default function Home() {
           cartCount={totalCartCount}
           user={user}
           isGuestUser={isGuestUser}
-          executiveName={authenticatedExecutive?.name}
+          executiveName={undefined}
           onExecutiveLogout={() => {
             fetch('/api/executive/auth', { method: 'DELETE' }).catch(() => { });
             setAuthenticatedExecutive(null);
@@ -1148,22 +1148,24 @@ export default function Home() {
 
         {/* 7. DELIVERY EXECUTIVE DASHBOARD (ISOLATED BY PERMANENT ACCESS CODE) */}
         {activeTab === 'executive' && (
-          <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
-            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
-              {authenticatedExecutive ? (
-                <ExecutiveDashboard
-                  executive={authenticatedExecutive}
-                  onLogout={() => {
-                    setAuthenticatedExecutive(null);
-                    setActiveTab('landing');
-                  }}
-                  onSessionExpired={() => {
-                    setAuthenticatedExecutive(null);
-                    setStaffModalMode('executive');
-                    setActiveTab('landing');
-                  }}
-                />
-              ) : (
+          authenticatedExecutive ? (
+            <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto">
+              <ExecutiveDashboard
+                executive={authenticatedExecutive}
+                onLogout={() => {
+                  setAuthenticatedExecutive(null);
+                  setActiveTab('landing');
+                }}
+                onSessionExpired={() => {
+                  setAuthenticatedExecutive(null);
+                  setStaffModalMode('executive');
+                  setActiveTab('landing');
+                }}
+              />
+            </div>
+          ) : (
+            <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
+              <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
                 <div className="min-h-[75vh] flex items-center justify-center p-4">
                   <div className="bg-white border border-[#EAE6DF] rounded-[28px] p-6 sm:p-8 max-w-md w-full shadow-lg space-y-4">
                     <h2 className="text-xl font-black font-heading text-[#181A18] text-center">
@@ -1179,9 +1181,9 @@ export default function Home() {
                     />
                   </div>
                 </div>
-              )}
+              </div>
             </div>
-          </div>
+          )
         )}
 
       </main>
@@ -1201,8 +1203,8 @@ export default function Home() {
         selectedDay={selectedDay}
       />
 
-      {/* Consistent Website Footer on Executive screen (Sidebar Shell & Landing render SiteFooter as well) */}
-      {activeTab === 'executive' && (
+      {/* Footer ONLY on Executive Login view (Logged-in ExecutiveDashboard renders SiteFooter once inside StuvvySidebarShell) */}
+      {activeTab === 'executive' && !authenticatedExecutive && (
         <SiteFooter compact />
       )}
 
