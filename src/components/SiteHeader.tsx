@@ -66,7 +66,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   const firstName = user?.fullName
     ? formatTitleCase(user.fullName).split(/\s+/)[0]
     : '';
-  const initial = (firstName || 'S').slice(0, 1).toUpperCase();
   const isSubscriberActive = Boolean(
     user?.isVerified &&
       user.subscriptionStatus !== 'Cancelled' &&
@@ -240,8 +239,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   aria-haspopup="menu"
                   className="min-h-[40px] sm:min-h-[42px] pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-[#0B261A] cursor-pointer shrink-0"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] text-xs font-extrabold flex items-center justify-center shrink-0">
-                    {initial}
+                  <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] flex items-center justify-center shrink-0">
+                    <User className="w-3.5 h-3.5" strokeWidth={2.2} />
                   </span>
                   <span className="max-w-[74px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#525B55] shrink-0" />

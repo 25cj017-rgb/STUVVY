@@ -820,15 +820,26 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     pauseState?.totalPausedDays || 0
   );
 
-  // Extract Initials (e.g. "Yamuna J N" -> "Y J N")
-  const initials = currentUser.fullName
-    ? currentUser.fullName
-      .trim()
-      .split(/\s+/)
-      .map(w => w[0]?.toUpperCase())
-      .filter(Boolean)
-      .join(' ')
-    : 'Y';
+  // Clean first name & time-of-day foodie greeting
+  const cleanFirstName = (() => {
+    const raw = (currentUser.fullName || '').trim();
+    if (!raw) return 'Friend';
+    const firstWord = raw.split(/\s+/)[0] || 'Friend';
+    return firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+  })();
+
+  const foodieGreeting = (() => {
+    const istHour = Number(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        hour: 'numeric',
+        hour12: false,
+      }).format(new Date())
+    );
+    if (istHour < 12) return 'Hot dosas, idlis & homestyle breakfast are simmering for you!';
+    if (istHour < 17) return 'Fresh warm Coimbatore meals & sambar aroma await your lunch!';
+    return 'Steaming home-cooked dinner is getting packed fresh for you!';
+  })();
 
   const handleTogglePause = () => {
     setIsPaused(!isPaused);
@@ -905,50 +916,119 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     <div className="w-full space-y-6 select-none font-sans">
 
       {/* ========================================================================= */}
-      {/* 1. TOP PROFILE CARD (2-TIER ROYAL ALIGNED HEADER + FULL-WIDTH ADDRESS)   */}
+      {/* 1. TOP PROFILE CARD (FOODIE TOY WELCOME + SIMPLE PROFILE + ALIGNED BAR)  */}
       {/* ========================================================================= */}
-      <div className="bg-gradient-to-br from-white via-[#FFFCF6] to-[#F7FBF8] p-4 sm:p-6 rounded-2xl border border-[#E4D9C5] shadow-sm relative space-y-4">
-        {/* TIER 1: Identity Strip + Action Toolbar */}
-        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5 sm:gap-5 min-w-0 flex-1">
-            {/* PROFILE PHOTO / AVATAR WITH INITIALS */}
-            <div className="relative shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#DCF2E3] border-2 border-[#82CAA0] text-[#144D2E] font-black text-xl sm:text-2xl flex items-center justify-center shadow-sm overflow-hidden">
-                <img
-                  src="/user-avatar.jpg"
-                  alt={currentUser.fullName}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute inset-0 flex items-center justify-center font-black text-xl sm:text-2xl bg-[#DCF2E3] text-[#144D2E]">
-                  {initials}
+      <div className="bg-gradient-to-br from-white via-[#FFFCF6] to-[#F7FBF8] p-3.5 sm:p-5 rounded-2xl border border-[#E4D9C5] shadow-sm relative space-y-4">
+        {/* WELCOME BANNER WITH ANIMATED FOODIE TOY + TOP-RIGHT ALERTS & LOGOUT */}
+        <div className="bg-gradient-to-r from-[#EAF6EE] via-[#FAF6EC] to-[#FEF6DF] border border-[#D8C79D] rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#FAF6EC] border border-[#D8C79D] shadow-2xs overflow-hidden shrink-0 flex items-center justify-center">
+              <img
+                src="/foodie-welcome-toy.jpg"
+                alt="Stuvvy Foodie Toy"
+                className="w-full h-full object-cover animate-foodie-float"
+              />
+            </div>
+            <div className="min-w-0 text-left">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 border border-[#D8C79D] text-[#6E470A] inline-flex items-center gap-1">
+                  <Utensils className="w-2.5 h-2.5 text-[#144D2E]" />
+                  <span>Stuvvy Kitchen Buddy</span>
                 </span>
               </div>
-              <div className="absolute -bottom-1 -right-1 bg-[#1F7A47] text-white rounded-full p-0.5 sm:p-1 border-2 border-white shadow-xs">
-                <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <div className="text-sm sm:text-base font-black text-[#0B261A] leading-snug mt-0.5 truncate">
+                Welcome, {cleanFirstName}!
+              </div>
+              <p className="text-[11px] sm:text-xs font-medium text-[#456352] leading-snug line-clamp-2 sm:line-clamp-1">
+                {isSubscriptionCancelled
+                  ? 'We miss serving you hot, fresh home-cooked meals in Coimbatore!'
+                  : foodieGreeting}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {!isGuestUser && (
+              <CustomerNotificationBell
+                customerMobile={currentUser.mobileNumber}
+                customerName={currentUser.fullName}
+                onNavigateTarget={handleNotificationNavigate}
+              />
+            )}
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="p-2 rounded-xl text-[#5A6D61] hover:text-red-600 hover:bg-red-50 border border-[#E4D9C5] bg-white transition-colors cursor-pointer shrink-0"
+                title="Log Out / Switch Account"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* TIER 1: Simple Clean Profile Icon + Subscriber Details + Action Row */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+            {/* SIMPLE CLEAN HUMAN PROFILE AVATAR (NO INITIALS) */}
+            <div className="relative shrink-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#FBF7EE] to-[#EAF6EE] border-2 border-[#D8C79D] flex items-center justify-center shadow-2xs overflow-hidden">
+                <svg
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-9 h-9 sm:w-10 sm:h-10"
+                  aria-label="User Profile Icon"
+                >
+                  <circle cx="24" cy="17" r="7.5" fill="#144D2E" fillOpacity="0.14" stroke="#144D2E" strokeWidth="2.2" />
+                  <path
+                    d="M11 38.5C11 31.8 16.8 27.5 24 27.5C31.2 27.5 37 31.8 37 38.5"
+                    fill="#144D2E"
+                    fillOpacity="0.12"
+                    stroke="#144D2E"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+              <div className="absolute bottom-0 right-0 bg-[#1F7A47] text-white rounded-full p-0.5 border-2 border-white shadow-xs">
+                <CheckCircle2 className="w-3 h-3" />
               </div>
             </div>
 
             {/* SUBSCRIBER ESSENTIAL DETAILS */}
-            <div className="space-y-2 text-left min-w-0 flex-1">
+            <div className="space-y-1.5 text-left min-w-0 flex-1">
+              <h1 className="text-lg sm:text-2xl leading-tight font-black text-[#0B261A] font-heading tracking-tight break-words">
+                {currentUser.fullName}
+              </h1>
+
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-[#5A6D61] whitespace-nowrap">
+                  <span>Pass ID:</span>
+                  <strong className="text-[#0B261A] font-mono font-black">STV-2026-{currentUser.mobileNumber?.slice(-4) || '6064'}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-[#0B261A] whitespace-nowrap">
+                  <Phone className="w-3 h-3 text-[#1F7A47]" />
+                  <span>+91 {currentUser.mobileNumber}</span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                 {isSubscriptionCancelled ? (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-3 py-1 rounded-full border border-red-700 shadow-2xs inline-flex items-center gap-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full border border-red-700 shadow-2xs inline-flex items-center gap-1">
                     <Ban className="w-3 h-3" />
                     <span>CANCELLED</span>
                   </span>
                 ) : (
                   <>
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EBF7EF] text-[#144D2E] px-2.5 sm:px-3 py-1 rounded-full border border-[#B8DEC5] shadow-2xs inline-flex items-center gap-1">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EBF7EF] text-[#144D2E] px-2.5 py-0.5 rounded-full border border-[#B8DEC5] shadow-2xs inline-flex items-center gap-1">
                       <span>✓ {schedule.status} Subscriber</span>
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#F7EEDB] text-[#6E470A] px-2.5 py-1 rounded-full border border-[#DEC99A]">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#F7EEDB] text-[#6E470A] px-2.5 py-0.5 rounded-full border border-[#DEC99A]">
                       {optedPlanName}
                     </span>
                     {currentUser.paymentAmount && (
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-[#1F7A47] text-white px-2.5 py-1 rounded-full shadow-2xs">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-[#1F7A47] text-white px-2.5 py-0.5 rounded-full shadow-2xs">
                         Paid: ₹{currentUser.paymentAmount} ({currentUser.paymentStatus || 'PAID'})
                       </span>
                     )}
@@ -968,13 +1048,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               ? 'bg-orange-50 text-orange-800 border-orange-200'
                               : 'bg-sky-50 text-sky-800 border-sky-200';
                       return (
-                        <span className={`text-[10px] font-black uppercase tracking-wider border px-2.5 py-1 rounded-full shadow-2xs ${badgeColors}`}>
+                        <span className={`text-[10px] font-black uppercase tracking-wider border px-2.5 py-0.5 rounded-full shadow-2xs ${badgeColors}`}>
                           {badge.label}
                         </span>
                       );
                     })()}
                     {currentUser.hasInsulatedLunchBox && (
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-full shadow-2xs inline-flex items-center gap-1">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1">
                         <Package className="w-3 h-3 text-amber-700" />
                         <span>Insulated Box (₹{currentUser.lunchBoxDeposit || 699} Deposit Paid)</span>
                       </span>
@@ -982,37 +1062,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   </>
                 )}
               </div>
-
-              <h1 className="text-xl sm:text-[26px] leading-tight font-black text-[#0B261A] font-heading tracking-tight break-words">
-                {currentUser.fullName}
-              </h1>
-
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#5A6D61] whitespace-nowrap">
-                  <span>Pass ID:</span>
-                  <strong className="text-[#0B261A] font-mono font-black">STV-2026-{currentUser.mobileNumber?.slice(-4) || '6064'}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0B261A] whitespace-nowrap">
-                  <Phone className="w-3 h-3 text-[#1F7A47]" />
-                  <span>+91 {currentUser.mobileNumber}</span>
-                </span>
-              </div>
             </div>
           </div>
 
-          {/* RIGHT ACTION TOOLBAR */}
-          <div className="flex items-center gap-2 shrink-0 flex-wrap xl:justify-end pt-1 xl:pt-0">
-            {!isGuestUser && (
-              <CustomerNotificationBell
-                customerMobile={currentUser.mobileNumber}
-                customerName={currentUser.fullName}
-                onNavigateTarget={handleNotificationNavigate}
-              />
-            )}
-
+          {/* RIGHT PLAN ACTION BUTTONS (UNIFORM ALIGNED ROW) */}
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 shrink-0 lg:justify-end">
             <button
               onClick={onNavigateToPlans}
-              className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+              className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs whitespace-nowrap text-center justify-center inline-flex items-center"
             >
               Change Plan
             </button>
@@ -1022,32 +1079,22 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowTransferModal(true)}
-                  className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center justify-center gap-1 whitespace-nowrap"
                   title="Transfer your active subscription to someone else"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
-                  <span>Transfer Plan</span>
+                  <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                  <span>Transfer</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowCancelModal(true)}
-                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs inline-flex items-center justify-center gap-1 whitespace-nowrap"
                   title="Cancel your active subscription"
                 >
-                  <Ban className="w-3.5 h-3.5" />
-                  <span>Cancel Plan</span>
+                  <Ban className="w-3.5 h-3.5 shrink-0" />
+                  <span>Cancel</span>
                 </button>
               </>
-            )}
-
-            {onLogout && (
-              <button
-                onClick={onLogout}
-                className="p-2 rounded-xl text-[#5A6D61] hover:text-red-600 hover:bg-red-50 border border-[#E4D9C5] bg-white transition-colors cursor-pointer shrink-0"
-                title="Log Out / Switch Account"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
             )}
           </div>
         </div>
