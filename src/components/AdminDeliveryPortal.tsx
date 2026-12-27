@@ -1908,6 +1908,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         paymentAmount: item.currentPlan?.paymentAmount || '',
         hasInsulatedLunchBox: Boolean(item.currentPlan?.hasInsulatedLunchBox),
         lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+        subscriptionStatus: item.isCancelled
+          ? 'cancelled'
+          : item.currentPlan?.status === 'Closed'
+            ? 'closed'
+            : 'active',
+        refundedAmount: item.isCancelled
+          ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
+          : 0,
         pastSubscriptions: pastSubs,
       };
     });
@@ -4793,37 +4801,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                            const split = splitReceiptPlanAndBoxDeposit({
-                              planName: item.currentPlan.name,
-                              requestedMeals: item.currentPlan.requestedMeals,
-                              totalPaid: totalAmt,
-                              hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
-                              lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
-                            });
-                            setReceiptModalDraft({
-                              customerName: item.name,
-                              customerMobile: item.mobile,
-                              customerEmail: item.email,
-                              customerAddress: item.address,
-                              planName: item.currentPlan.name,
-                              requestedMeals: item.currentPlan.requestedMeals,
-                              startDate: item.currentPlan.startDate,
-                              endDate: revisedEndDate,
-                              planAmount: split.planAmount,
-                              lunchBoxDeposit: split.lunchBoxDeposit,
-                            });
-                            setShowReceiptModal(true);
-                          }}
-                          className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <FileText className="w-4 h-4 text-[#144D2E]" />
-                          <span>Payment Receipt</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
                             const custToCancel = {
                               name: item.name,
                               mobile: item.mobile,
@@ -4850,6 +4827,45 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <span>CANCELLED</span>
                       </span>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                        const split = splitReceiptPlanAndBoxDeposit({
+                          planName: item.currentPlan.name,
+                          requestedMeals: item.currentPlan.requestedMeals,
+                          totalPaid: totalAmt,
+                          hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+                          lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                        });
+                        setReceiptModalDraft({
+                          customerName: item.name,
+                          customerMobile: item.mobile,
+                          customerEmail: item.email,
+                          customerAddress: item.address,
+                          planName: item.currentPlan.name,
+                          requestedMeals: item.currentPlan.requestedMeals,
+                          startDate: item.currentPlan.startDate,
+                          endDate: revisedEndDate,
+                          planAmount: split.planAmount,
+                          lunchBoxDeposit: split.lunchBoxDeposit,
+                          subscriptionStatus: item.isCancelled
+                            ? 'cancelled'
+                            : item.currentPlan.status === 'Closed'
+                              ? 'closed'
+                              : 'active',
+                          refundedAmount: item.isCancelled
+                            ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
+                            : 0,
+                        });
+                        setShowReceiptModal(true);
+                      }}
+                      className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <FileText className="w-4 h-4 text-[#144D2E]" />
+                      <span>Payment Receipt</span>
+                    </button>
                   </div>
 
                   <button

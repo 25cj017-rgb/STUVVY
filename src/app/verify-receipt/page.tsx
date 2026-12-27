@@ -19,6 +19,9 @@ interface VerifiedReceiptPayload {
   paymentMode: string;
   paymentReference: string;
   receiptDateDisplay: string;
+  subscriptionStatus?: 'active' | 'cancelled' | 'closed' | string;
+  refundedAmount?: number;
+  statusLabel?: string;
   securityCode: string;
 }
 
@@ -176,8 +179,49 @@ function VerifyReceiptContent() {
                       {result.receipt.securityCode}
                     </div>
                   </div>
-                  <CheckCircle2 className="w-5 h-5 text-[#144D2E] shrink-0" />
+                  <div className="flex items-center gap-2 shrink-0">
+                    {result.receipt.statusLabel && (
+                      <span
+                        className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                          result.receipt.subscriptionStatus === 'cancelled'
+                            ? 'bg-[#FEE2E2] text-[#991B1B] border-[#FCA5A5]'
+                            : result.receipt.subscriptionStatus === 'closed'
+                              ? 'bg-[#F2E9D5] text-[#6E470A] border-[#D4B475]'
+                              : 'bg-white text-[#144D2E] border-[#82CAA0]'
+                        }`}
+                      >
+                        {result.receipt.statusLabel}
+                      </span>
+                    )}
+                    <CheckCircle2 className="w-5 h-5 text-[#144D2E] shrink-0" />
+                  </div>
                 </div>
+
+                {(result.receipt.subscriptionStatus === 'cancelled' ||
+                  result.receipt.subscriptionStatus === 'closed' ||
+                  Number(result.receipt.refundedAmount || 0) > 0) && (
+                  <div
+                    className={`rounded-xl px-3.5 py-2 border flex flex-wrap items-center justify-between gap-2 ${
+                      result.receipt.subscriptionStatus === 'cancelled'
+                        ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]'
+                        : 'bg-[#FAF6EC] border-[#D8C79D] text-[#6E470A]'
+                    }`}
+                  >
+                    <span className="font-black uppercase text-[11px]">
+                      Subscription:{' '}
+                      {result.receipt.subscriptionStatus === 'cancelled'
+                        ? 'CANCELLED'
+                        : result.receipt.subscriptionStatus === 'closed'
+                          ? 'CLOSED'
+                          : 'SETTLED'}
+                    </span>
+                    <span className="font-black text-xs tabular-nums">
+                      {Number(result.receipt.refundedAmount || 0) > 0
+                        ? `Refunded Amount: ₹${Number(result.receipt.refundedAmount || 0).toLocaleString('en-IN')}`
+                        : 'Refunded Amount: ₹0 (No Refund)'}
+                    </span>
+                  </div>
+                )}
 
                 <div className="divide-y divide-[#EFE7D8]">
                   <div className="flex items-center justify-between gap-3 py-2">

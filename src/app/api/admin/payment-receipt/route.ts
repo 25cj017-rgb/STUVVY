@@ -11,7 +11,12 @@ import {
   signOfficialReceipt,
   saveIssuedReceiptToLedger,
 } from '@/lib/paymentReceiptStorage';
-import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
+import {
+  resolveReceiptLifecycleStatus,
+  resolveSubscriberContinuityHistory,
+} from '@/lib/paymentReceiptHistory';
+import { getSavedCancellationStore } from '@/lib/cancellationStorage';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
@@ -79,14 +84,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const continuity = await resolveSubscriberContinuityHistory({
+    const [continuity, cancelStore, customerData] = await Promise.all([
+      resolveSubscriberContinuityHistory({
+        mobile: cleanMobile,
+        customerName,
+        excludeReceiptId: body?.receiptId,
+        providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
+          ? body.pastSubscriptions
+          : undefined,
+        providedPastReceipts: Array.isArray(body?.pastReceipts) ? body.pastReceipts : undefined,
+      }),
+      getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
+      fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
+    ]);
+
+    const lifecycle = resolveReceiptLifecycleStatus({
       mobile: cleanMobile,
       customerName,
-      excludeReceiptId: body?.receiptId,
-      providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
-        ? body.pastSubscriptions
-        : undefined,
-      providedPastReceipts: Array.isArray(body?.pastReceipts) ? body.pastReceipts : undefined,
+      planName: reqPlanName,
+      storedStatus: body?.subscriptionStatus,
+      storedRefundedAmount:
+        body?.refundedAmount !== undefined ? Number(body.refundedAmount || 0) : undefined,
+      cancellationRecords: cancelStore.records || {},
+      customers: customerData.customers || [],
     });
 
     const unsignedReceipt = buildPaymentReceiptData({
@@ -107,6 +127,11 @@ export async function POST(request: NextRequest) {
       paymentMode: body?.paymentMode || 'UPI',
       paymentReference: body?.paymentReference || 'Cash Settlement',
       receiptDateIso: body?.receiptDateIso,
+      subscriptionStatus: body?.subscriptionStatus || lifecycle.subscriptionStatus,
+      refundedAmount:
+        body?.refundedAmount !== undefined
+          ? Math.max(0, Math.round(Number(body.refundedAmount || 0)))
+          : lifecycle.refundedAmount,
       notes: body?.notes,
       pastSubscriptions: continuity.pastSubscriptions,
       pastReceipts: continuity.pastReceipts,

@@ -6,6 +6,9 @@ import {
   type SignedReceiptLedgerEntry,
 } from '@/lib/paymentReceiptStorage';
 import { getNotificationStore } from '@/lib/notificationStorage';
+import { getSavedCancellationStore } from '@/lib/cancellationStorage';
+import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { resolveReceiptLifecycleStatus } from '@/lib/paymentReceiptHistory';
 import { buildPaymentReceiptData } from '@/utils/paymentReceiptUtils';
 
 export const dynamic = 'force-dynamic';
@@ -145,6 +148,22 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    const [cancelStore, customerData] = await Promise.all([
+      getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
+      fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
+    ]);
+
+    const lifecycle = resolveReceiptLifecycleStatus({
+      mobile: entry.customerMobile,
+      customerName: entry.customerName,
+      planName: entry.planName,
+      validityDisplay: entry.validityDisplay,
+      storedStatus: entry.subscriptionStatus,
+      storedRefundedAmount: entry.refundedAmount,
+      cancellationRecords: cancelStore.records || {},
+      customers: customerData.customers || [],
+    });
+
     return NextResponse.json({
       success: true,
       verified: true,
@@ -161,10 +180,16 @@ export async function GET(request: NextRequest) {
         paymentMode: entry.paymentMode,
         paymentReference: entry.paymentReference,
         receiptDateDisplay: entry.receiptDateDisplay,
+        subscriptionStatus: lifecycle.subscriptionStatus,
+        refundedAmount: lifecycle.refundedAmount,
+        statusLabel: lifecycle.statusLabel,
         securityCode: entry.securityCode,
         issuedAt: entry.issuedAt,
       },
-      message: `Verified authentic Stuvvy payment receipt (${entry.receiptId}).`,
+      message:
+        lifecycle.subscriptionStatus !== 'active'
+          ? `Verified authentic Stuvvy receipt (${entry.receiptId}) — Subscription ${lifecycle.subscriptionStatus.toUpperCase()}${lifecycle.refundedAmount > 0 ? ` • Refunded ₹${lifecycle.refundedAmount.toLocaleString('en-IN')}` : ''}.`
+          : `Verified authentic Stuvvy payment receipt (${entry.receiptId}).`,
     });
   } catch (err: any) {
     return NextResponse.json(

@@ -7,7 +7,11 @@ import {
 } from '@/lib/paymentReceiptStorage';
 import { getNotificationsForCustomer } from '@/lib/notificationStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
-import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
+import {
+  resolveReceiptLifecycleStatus,
+  resolveSubscriberContinuityHistory,
+} from '@/lib/paymentReceiptHistory';
+import { getSavedCancellationStore } from '@/lib/cancellationStorage';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   buildPaymentReceiptData,
@@ -37,10 +41,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const [ledgerRecords, notifRecords, customerData] = await Promise.all([
+    const [ledgerRecords, notifRecords, customerData, cancelStore] = await Promise.all([
       getCustomerReceiptsByMobile(cleanMobile),
       getNotificationsForCustomer(cleanMobile, nameParam),
       fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
+      getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
     ]);
 
     const matchedCust = (customerData.customers || []).find((c: any) => {
@@ -101,12 +106,26 @@ export async function GET(request: NextRequest) {
               })
             : null;
 
+        const ledgerLifecycle = resolveReceiptLifecycleStatus({
+          mobile: cleanMobile,
+          customerName: item.receipt.customerName || nameParam || matchedCust?.name || '',
+          planName: item.receipt.planName,
+          validityDisplay: item.receipt.validityDisplay,
+          storedStatus: item.receipt.subscriptionStatus,
+          storedRefundedAmount: item.receipt.refundedAmount,
+          cancellationRecords: cancelStore.records || {},
+          customers: customerData.customers || [],
+        });
+
         return {
           ...item,
           receipt: {
             ...item.receipt,
             planAmount: ledgerSplit ? ledgerSplit.planAmount : item.receipt.planAmount,
             lunchBoxDeposit: ledgerSplit ? ledgerSplit.lunchBoxDeposit : item.receipt.lunchBoxDeposit,
+            subscriptionStatus: ledgerLifecycle.subscriptionStatus,
+            refundedAmount: ledgerLifecycle.refundedAmount,
+            statusLabel: ledgerLifecycle.statusLabel,
             pastSubscriptions: pastSubs,
             pastReceipts: pastRecs,
           },
@@ -163,6 +182,15 @@ export async function GET(request: NextRequest) {
             ? undefined
             : ps.pastReceiptId,
       }));
+      const archiveLifecycle = resolveReceiptLifecycleStatus({
+        mobile: cleanMobile,
+        customerName: n.customerName || matchedCust?.name || nameParam || '',
+        planName,
+        validityDisplay: validityRaw || undefined,
+        cancellationRecords: cancelStore.records || {},
+        customers: customerData.customers || [],
+      });
+
       const receiptBuilt = buildPaymentReceiptData({
         customerName: n.customerName || matchedCust?.name || nameParam || 'Valued Subscriber',
         customerMobile: cleanMobile,
@@ -178,6 +206,8 @@ export async function GET(request: NextRequest) {
         paymentMode,
         paymentReference,
         receiptDateIso: n.createdAt ? n.createdAt.slice(0, 10) : undefined,
+        subscriptionStatus: archiveLifecycle.subscriptionStatus,
+        refundedAmount: archiveLifecycle.refundedAmount,
         pastSubscriptions: cleanArchiveSubs,
         pastReceipts: continuity.pastReceipts.filter(
           (pr) => pr.receiptId.toUpperCase() !== receiptId

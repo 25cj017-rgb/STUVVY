@@ -26,9 +26,11 @@ import {
   splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
   ReceiptPaymentMode,
+  ReceiptSubscriptionStatus,
   StuvvyPaymentReceiptData,
   PastSubscriptionReceiptItem,
   PastPaymentReceiptReference,
+  normalizeReceiptSubscriptionStatus,
 } from '@/utils/paymentReceiptUtils';
 import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
@@ -47,6 +49,8 @@ export interface PaymentReceiptCustomerOption {
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
   paymentReference?: string;
+  subscriptionStatus?: ReceiptSubscriptionStatus | string;
+  refundedAmount?: number;
   sourceTag?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
 }
@@ -67,6 +71,8 @@ export interface PaymentReceiptDraft {
   referralDiscount?: number;
   paymentMode?: ReceiptPaymentMode | string;
   paymentReference?: string;
+  subscriptionStatus?: ReceiptSubscriptionStatus | string;
+  refundedAmount?: number;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -162,6 +168,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [referralDiscount, setReferralDiscount] = useState('0');
   const [paymentMode, setPaymentMode] = useState<ReceiptPaymentMode | string>('GPay');
   const [paymentReference, setPaymentReference] = useState('');
+  const [subscriptionStatus, setSubscriptionStatus] = useState<ReceiptSubscriptionStatus>('active');
+  const [refundedAmount, setRefundedAmount] = useState('0');
   const [notes, setNotes] = useState('');
   const [includePastHistory, setIncludePastHistory] = useState(true);
   const [pastSubscriptions, setPastSubscriptions] = useState<PastSubscriptionReceiptItem[]>([]);
@@ -231,6 +239,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setReferralDiscount(String(d.referralDiscount || 0));
     setPaymentMode(d.paymentMode || 'GPay');
     setPaymentReference(d.paymentReference || '');
+    setSubscriptionStatus(normalizeReceiptSubscriptionStatus(d.subscriptionStatus));
+    setRefundedAmount(String(Math.max(0, Math.round(Number(d.refundedAmount || 0)))));
     setNotes(d.notes || '');
     setIncludePastHistory(true);
     setPastSubscriptions(Array.isArray(d.pastSubscriptions) ? d.pastSubscriptions : []);
@@ -310,6 +320,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPlanAmount(String(split.planAmount));
     setLunchBoxDeposit(String(split.lunchBoxDeposit));
     setPaymentReference(opt.paymentReference || '');
+    setSubscriptionStatus(normalizeReceiptSubscriptionStatus(opt.subscriptionStatus));
+    setRefundedAmount(String(Math.max(0, Math.round(Number(opt.refundedAmount || 0)))));
     setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
     setIncludePastHistory(true);
     setPickerSearch(`${opt.name} (${opt.stuvvyId})`);
@@ -337,6 +349,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       referralDiscount: Number(referralDiscount || 0),
       paymentMode,
       paymentReference,
+      subscriptionStatus,
+      refundedAmount: Number(refundedAmount || 0),
       notes,
       pastSubscriptions: includePastHistory ? pastSubscriptions : [],
       pastReceipts: filteredPastRecs,
@@ -365,6 +379,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       referralDiscount,
       paymentMode,
       paymentReference,
+      subscriptionStatus,
+      refundedAmount,
       notes,
       includePastHistory,
       pastSubscriptions,
@@ -499,6 +515,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           totalPaid: liveReceipt.totalPaid,
           paymentMode,
           paymentReference: paymentReference.trim(),
+          subscriptionStatus,
+          refundedAmount: Math.max(0, Math.round(Number(refundedAmount || 0))),
           notes: notes.trim(),
           pastSubscriptions: includePastHistory ? liveReceipt.pastSubscriptions : [],
           pastReceipts: includePastHistory ? liveReceipt.pastReceipts : [],
@@ -676,9 +694,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                             }`}
                           >
                             <div className="min-w-0">
-                              <div className="font-bold text-[#0B261A] truncate">{opt.name}</div>
+                              <div className="font-bold text-[#0B261A] truncate flex items-center gap-1.5">
+                                <span className="truncate">{opt.name}</span>
+                                {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'cancelled' && (
+                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 shrink-0">
+                                    CANCELLED
+                                  </span>
+                                )}
+                                {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'closed' && (
+                                  <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                                    CLOSED
+                                  </span>
+                                )}
+                              </div>
                               <div className="text-[10px] text-[#5A6D61] font-mono truncate">
                                 +91 {opt.mobile} • {opt.planName || 'Subscriber'}
+                                {Number(opt.refundedAmount || 0) > 0
+                                  ? ` • Refund: ₹${Number(opt.refundedAmount || 0).toLocaleString('en-IN')}`
+                                  : ''}
                               </div>
                             </div>
                             <span className="shrink-0 text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
@@ -950,6 +983,38 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </div>
             </div>
 
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Subscription Status
+                </label>
+                <select
+                  value={subscriptionStatus}
+                  onChange={(e) =>
+                    setSubscriptionStatus(normalizeReceiptSubscriptionStatus(e.target.value))
+                  }
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold text-[#0B261A]"
+                >
+                  <option value="active">Active (Paid &amp; Verified)</option>
+                  <option value="cancelled">Cancelled Subscription</option>
+                  <option value="closed">Closed Subscription</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Refunded Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={refundedAmount}
+                  onChange={(e) => setRefundedAmount(e.target.value)}
+                  placeholder="0 if no refund"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
                 Receipt Note (Optional)
@@ -1089,7 +1154,15 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase shrink-0">
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase shrink-0 border ${
+                      liveReceipt.subscriptionStatus === 'cancelled'
+                        ? 'bg-[#FEE2E2] border-[#FCA5A5] text-[#991B1B]'
+                        : liveReceipt.subscriptionStatus === 'closed'
+                          ? 'bg-[#F2E9D5] border-[#D4B475] text-[#6E470A]'
+                          : 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                    }`}
+                  >
                     {liveReceipt.statusLabel}
                   </span>
                 </div>
@@ -1184,6 +1257,40 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                     </div>
                     <div className="text-lg font-black text-[#0B261A] tabular-nums shrink-0">{formatInr(liveReceipt.totalPaid)}</div>
                   </div>
+                  {(liveReceipt.subscriptionStatus !== 'active' || liveReceipt.refundedAmount > 0) && (
+                    <div
+                      className={`px-3 py-2.5 flex items-center justify-between gap-3 border-t ${
+                        liveReceipt.subscriptionStatus === 'cancelled'
+                          ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]'
+                          : 'bg-[#FAF6EC] border-[#D8C79D] text-[#6E470A]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-black text-[11px] uppercase">
+                          Subscription Status:{' '}
+                          {liveReceipt.subscriptionStatus === 'cancelled'
+                            ? 'CANCELLED'
+                            : liveReceipt.subscriptionStatus === 'closed'
+                              ? 'CLOSED'
+                              : 'SETTLED'}
+                        </div>
+                        <div className="text-[10px] font-semibold">
+                          {liveReceipt.refundedAmount > 0
+                            ? `Refunded Amount: ${formatInr(liveReceipt.refundedAmount)} • Net Settled: ${formatInr(
+                                Math.max(0, liveReceipt.totalPaid - liveReceipt.refundedAmount)
+                              )}`
+                            : liveReceipt.subscriptionStatus === 'cancelled'
+                              ? 'Subscription cancelled • Refunded Amount: ₹0 (No Refund)'
+                              : 'Subscription cycle closed • Refunded Amount: ₹0'}
+                        </div>
+                      </div>
+                      <div className="text-xs font-black tabular-nums shrink-0">
+                        {liveReceipt.refundedAmount > 0
+                          ? `Refunded: ${formatInr(liveReceipt.refundedAmount)}`
+                          : 'Refund: ₹0'}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Past Subscriptions & Prior Payment Receipt IDs */}

@@ -3,6 +3,38 @@ import { formatStandardDate } from './subscriptionUtils';
 
 export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 'Cash';
 
+export type ReceiptSubscriptionStatus = 'active' | 'cancelled' | 'closed';
+
+export function normalizeReceiptSubscriptionStatus(raw?: string): ReceiptSubscriptionStatus {
+  const low = (raw || '').trim().toLowerCase();
+  if (!low) return 'active';
+  if (low.includes('cancel')) return 'cancelled';
+  if (
+    low.includes('closed') ||
+    low.includes('complet') ||
+    low.includes('expir') ||
+    low.includes('transfer') ||
+    low.includes('inactiv')
+  ) {
+    return 'closed';
+  }
+  return 'active';
+}
+
+export function deriveReceiptStatusLabel(
+  subscriptionStatus: ReceiptSubscriptionStatus,
+  refundedAmount: number = 0
+): string {
+  const refunded = Math.max(0, Math.round(Number(refundedAmount || 0)));
+  if (subscriptionStatus === 'cancelled') {
+    return refunded > 0 ? 'CANCELLED & REFUNDED' : 'CANCELLED';
+  }
+  if (subscriptionStatus === 'closed') {
+    return refunded > 0 ? 'CLOSED & REFUNDED' : 'SUBSCRIPTION CLOSED';
+  }
+  return 'PAID & VERIFIED';
+}
+
 export interface PastSubscriptionReceiptItem {
   planName: string;
   validityDisplay?: string;
@@ -38,6 +70,8 @@ export interface PaymentReceiptInput {
   paymentMode?: ReceiptPaymentMode | string;
   paymentReference?: string;
   receiptDateIso?: string;
+  subscriptionStatus?: ReceiptSubscriptionStatus | string;
+  refundedAmount?: number;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -68,6 +102,8 @@ export interface StuvvyPaymentReceiptData {
   totalPaid: number;
   paymentMode: string;
   paymentReference: string;
+  subscriptionStatus: ReceiptSubscriptionStatus;
+  refundedAmount: number;
   statusLabel: string;
   notes: string;
   securityCode?: string;
@@ -333,6 +369,9 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
   const startDateDisplay = input.startDate ? formatStandardDate(input.startDate) : todayInfo.display;
   const endDateDisplay = input.endDate ? formatStandardDate(input.endDate) : '';
   const validityDisplay = endDateDisplay ? `${startDateDisplay} to ${endDateDisplay}` : `Starts ${startDateDisplay}`;
+  const subscriptionStatus = normalizeReceiptSubscriptionStatus(input.subscriptionStatus);
+  const refundedAmount = Math.max(0, Math.round(Number(input.refundedAmount || 0)));
+  const statusLabel = deriveReceiptStatusLabel(subscriptionStatus, refundedAmount);
 
   return {
     receiptId,
@@ -359,7 +398,9 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     totalPaid,
     paymentMode: (input.paymentMode || 'UPI').trim(),
     paymentReference: (input.paymentReference || '').trim() || 'Cash Settlement',
-    statusLabel: 'PAID & VERIFIED',
+    subscriptionStatus,
+    refundedAmount,
+    statusLabel,
     notes: (input.notes || '').trim(),
     pastSubscriptions: Array.isArray(input.pastSubscriptions) ? input.pastSubscriptions : [],
     pastReceipts: Array.isArray(input.pastReceipts) ? input.pastReceipts : [],
@@ -379,7 +420,17 @@ export function buildPaymentReceiptEmailPayload(
   html: string;
   mailtoUrl: string;
 } {
-  const subject = `Payment Receipt - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`;
+  const subStatus = normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus);
+  const refundedAmt = Math.max(0, Math.round(Number(receipt.refundedAmount || 0)));
+  const hasClosureSettlement = subStatus !== 'active' || refundedAmt > 0;
+  const netRetained = Math.max(0, receipt.totalPaid - refundedAmt);
+
+  const subject =
+    subStatus === 'cancelled'
+      ? `Cancelled Subscription Receipt${refundedAmt > 0 ? ` (Refunded ${formatInr(refundedAmt)})` : ''} - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`
+      : subStatus === 'closed'
+        ? `Closed Subscription Receipt${refundedAmt > 0 ? ` (Refunded ${formatInr(refundedAmt)})` : ''} - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`
+        : `Payment Receipt - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`;
 
   const effectiveVerifyUrl =
     receipt.verificationUrl ||
@@ -419,6 +470,13 @@ export function buildPaymentReceiptEmailPayload(
       : []),
     `TOTAL AMOUNT RECEIVED (PAID): ${formatInr(receipt.totalPaid)}`,
     `Payment Mode: ${receipt.paymentMode} | UTR / Ref: ${receipt.paymentReference}`,
+    ...(hasClosureSettlement
+      ? [
+          `Subscription Status: ${subStatus === 'cancelled' ? 'CANCELLED SUBSCRIPTION' : subStatus === 'closed' ? 'CLOSED SUBSCRIPTION' : 'SETTLED'}`,
+          `Refunded Amount: ${refundedAmt > 0 ? formatInr(refundedAmt) : '₹0 (No Refund)'}`,
+          ...(refundedAmt > 0 ? [`Net Settled Amount: ${formatInr(netRetained)}`] : []),
+        ]
+      : []),
     ...(pastSubs.length > 0
       ? [
           ``,
@@ -521,7 +579,7 @@ export function buildPaymentReceiptEmailPayload(
             <div style="font-size:11px;color:#3F5C4B;margin-top:3px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
           </td>
           <td style="text-align:right;vertical-align:middle;">
-            <span style="display:inline-block;background:#DCF2E3;color:#144D2E;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid #82CAA0;letter-spacing:0.5px;">
+            <span style="display:inline-block;background:${subStatus === 'cancelled' ? '#FEE2E2' : subStatus === 'closed' ? '#F2E9D5' : '#DCF2E3'};color:${subStatus === 'cancelled' ? '#991B1B' : subStatus === 'closed' ? '#6E470A' : '#144D2E'};font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : subStatus === 'closed' ? '#D4B475' : '#82CAA0'};letter-spacing:0.5px;">
               ${escapeHtml(receipt.statusLabel)}
             </span>
           </td>
@@ -621,6 +679,27 @@ export function buildPaymentReceiptEmailPayload(
             </td>
             <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#0B261A;vertical-align:middle;">${formatInr(receipt.totalPaid)}</td>
           </tr>
+          ${
+            hasClosureSettlement
+              ? `<tr style="background:${subStatus === 'cancelled' ? '#FEF2F2' : '#FAF6EC'};border-top:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : '#D8C79D'};">
+            <td style="padding:9px 12px;font-weight:800;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;" colspan="2">
+              Subscription Status: ${subStatus === 'cancelled' ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'SETTLED'}
+              <div style="font-size:10.5px;font-weight:600;color:${subStatus === 'cancelled' ? '#7F1D1D' : '#5A4625'};margin-top:2px;">
+                ${
+                  refundedAmt > 0
+                    ? `Refunded Amount: ${formatInr(refundedAmt)} • Net Settled: ${formatInr(netRetained)}`
+                    : subStatus === 'cancelled'
+                      ? 'Subscription cancelled • Refunded Amount: ₹0 (No Refund)'
+                      : 'Subscription cycle closed • Refunded Amount: ₹0'
+                }
+              </div>
+            </td>
+            <td style="padding:9px 12px;text-align:right;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;">
+              ${refundedAmt > 0 ? `Refunded: ${formatInr(refundedAmt)}` : 'Refund: ₹0'}
+            </td>
+          </tr>`
+              : ''
+          }
         </tbody>
       </table>
 
@@ -676,6 +755,9 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
     ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
     : [];
 
+  const subStatus = normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus);
+  const refundedAmt = Math.max(0, Math.round(Number(receipt.refundedAmount || 0)));
+
   const lines = [
     `*STUVVY.IN - OFFICIAL PAYMENT RECEIPT*`,
     `${receipt.companyLocation} | FSSAI: ${receipt.fssaiNumber}`,
@@ -696,6 +778,12 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
       ? [`*Refer & Eat Discount:* - ${formatInr(receipt.referralDiscount)}`]
       : []),
     `*Amount Paid:* ${formatInr(receipt.totalPaid)}`,
+    ...(subStatus !== 'active' || refundedAmt > 0
+      ? [
+          `*Subscription Status:* ${subStatus === 'cancelled' ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'SETTLED'}`,
+          `*Refunded Amount:* ${refundedAmt > 0 ? formatInr(refundedAmt) : '₹0 (No Refund)'}`,
+        ]
+      : []),
     `*Mode / UTR Ref:* ${receipt.paymentMode} • ${receipt.paymentReference}`,
     ...(pastSubs.length > 0
       ? [

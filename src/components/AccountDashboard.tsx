@@ -2567,12 +2567,40 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF6EC] text-[#6E470A] border border-[#D8C79D]">
                               {r.stuvvyPassId}
                             </span>
+                            {r.subscriptionStatus === 'cancelled' ? (
+                              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]">
+                                {r.statusLabel || 'CANCELLED'}
+                              </span>
+                            ) : r.subscriptionStatus === 'closed' ? (
+                              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#F2E9D5] text-[#6E470A] border border-[#D4B475]">
+                                {r.statusLabel || 'SUBSCRIPTION CLOSED'}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]">
+                                {r.statusLabel || 'PAID & VERIFIED'}
+                              </span>
+                            )}
                           </div>
-                          <div className="text-sm font-black text-[#181A18]">
-                            {r.planName} &bull;{' '}
+                          <div className="text-sm font-black text-[#181A18] flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span>{r.planName} &bull;</span>
                             <span className="text-[#144D2E]">
                               ₹{Number(r.totalPaid || 0).toLocaleString('en-IN')} Paid
                             </span>
+                            {(Number(r.refundedAmount || 0) > 0 ||
+                              r.subscriptionStatus === 'cancelled' ||
+                              r.subscriptionStatus === 'closed') && (
+                              <span
+                                className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                                  r.subscriptionStatus === 'cancelled'
+                                    ? 'bg-[#FEF2F2] text-[#991B1B] border-[#FCA5A5]'
+                                    : 'bg-[#FAF6EC] text-[#6E470A] border-[#D8C79D]'
+                                }`}
+                              >
+                                {Number(r.refundedAmount || 0) > 0
+                                  ? `Refunded: ₹${Number(r.refundedAmount || 0).toLocaleString('en-IN')}`
+                                  : 'Refunded: ₹0'}
+                              </span>
+                            )}
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#FAF8F2] border border-[#EDE5D5] rounded-xl p-2.5 text-[11px] mt-1.5">
                             <div>

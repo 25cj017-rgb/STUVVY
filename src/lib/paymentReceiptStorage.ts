@@ -4,10 +4,13 @@ import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
-import type {
-  StuvvyPaymentReceiptData,
-  PastSubscriptionReceiptItem,
-  PastPaymentReceiptReference,
+import {
+  deriveReceiptStatusLabel,
+  normalizeReceiptSubscriptionStatus,
+  type ReceiptSubscriptionStatus,
+  type StuvvyPaymentReceiptData,
+  type PastSubscriptionReceiptItem,
+  type PastPaymentReceiptReference,
 } from '@/utils/paymentReceiptUtils';
 
 export interface SignedReceiptLedgerEntry {
@@ -29,6 +32,9 @@ export interface SignedReceiptLedgerEntry {
   paymentMode: string;
   paymentReference: string;
   receiptDateDisplay: string;
+  subscriptionStatus?: ReceiptSubscriptionStatus;
+  refundedAmount?: number;
+  statusLabel?: string;
   notes?: string;
   pastSubscriptions?: PastSubscriptionReceiptItem[];
   pastReceipts?: PastPaymentReceiptReference[];
@@ -211,6 +217,9 @@ export async function saveIssuedReceiptToLedger(
     paymentMode: receipt.paymentMode,
     paymentReference: receipt.paymentReference,
     receiptDateDisplay: receipt.receiptDateDisplay,
+    subscriptionStatus: normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus),
+    refundedAmount: Math.max(0, Math.round(Number(receipt.refundedAmount || 0))),
+    statusLabel: receipt.statusLabel,
     notes: receipt.notes || undefined,
     pastSubscriptions:
       Array.isArray(receipt.pastSubscriptions) && receipt.pastSubscriptions.length > 0
@@ -311,7 +320,14 @@ export async function getCustomerReceiptsByMobile(
       totalPaid: entry.totalPaid,
       paymentMode: entry.paymentMode || 'UPI',
       paymentReference: entry.paymentReference || 'Verified Settlement',
-      statusLabel: 'PAID & VERIFIED',
+      subscriptionStatus: normalizeReceiptSubscriptionStatus(entry.subscriptionStatus),
+      refundedAmount: Math.max(0, Math.round(Number(entry.refundedAmount || 0))),
+      statusLabel:
+        entry.statusLabel ||
+        deriveReceiptStatusLabel(
+          normalizeReceiptSubscriptionStatus(entry.subscriptionStatus),
+          Number(entry.refundedAmount || 0)
+        ),
       notes:
         entry.notes ||
         'Thank you for choosing Stuvvy.in for fresh home-style meals in Coimbatore.',

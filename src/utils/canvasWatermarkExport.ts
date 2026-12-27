@@ -1,4 +1,7 @@
-import type { StuvvyPaymentReceiptData } from './paymentReceiptUtils';
+import {
+  normalizeReceiptSubscriptionStatus,
+  type StuvvyPaymentReceiptData,
+} from './paymentReceiptUtils';
 import type { ExecutiveMonthlyPayslipData } from './executivePayrollUtils';
 
 async function loadImageSafe(src?: string): Promise<HTMLImageElement | null> {
@@ -71,11 +74,16 @@ export async function exportReceiptAsWatermarkedPng(params: {
       : []),
   ];
 
+  const subStatus = normalizeReceiptSubscriptionStatus(receipt.subscriptionStatus);
+  const refundedAmt = Math.max(0, Math.round(Number(receipt.refundedAmount || 0)));
+  const hasClosureRow = subStatus !== 'active' || refundedAmt > 0;
+  const closureRowHeight = hasClosureRow ? 58 : 0;
+
   const hasPastBlock = pastSubs.length > 0 || pastRecs.length > 0;
   const pastSubsHeight = pastSubs.length > 0 ? 28 + pastSubs.length * 32 + 4 : 0;
   const pastRecsHeight = pastRecs.length > 0 ? 30 + pastRecs.length * 24 + 6 : 0;
   const pastHeight = hasPastBlock ? 32 + pastSubsHeight + pastRecsHeight + 6 : 0;
-  const particularsHeight = 38 + lineItems.length * 42 + 66;
+  const particularsHeight = 38 + lineItems.length * 42 + 66 + closureRowHeight;
   const pastTotalBlock = hasPastBlock ? pastHeight + 16 : 0;
 
   const width = 940;
@@ -135,23 +143,29 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillText(`${receipt.companyLocation} • FSSAI Reg. No: ${receipt.fssaiNumber}`, 156, 134);
 
   // Soft formal status badge on top-right
-  ctx.fillStyle = '#DCF2E3';
-  ctx.strokeStyle = '#82CAA0';
+  const badgeFill =
+    subStatus === 'cancelled' ? '#FEE2E2' : subStatus === 'closed' ? '#F2E9D5' : '#DCF2E3';
+  const badgeStroke =
+    subStatus === 'cancelled' ? '#FCA5A5' : subStatus === 'closed' ? '#D4B475' : '#82CAA0';
+  const badgeText =
+    subStatus === 'cancelled' ? '#991B1B' : subStatus === 'closed' ? '#6E470A' : '#144D2E';
+  ctx.fillStyle = badgeFill;
+  ctx.strokeStyle = badgeStroke;
   ctx.lineWidth = 1.5;
-  ctx.fillRect(width - 234, 68, 180, 36);
-  ctx.strokeRect(width - 234, 68, 180, 36);
-  ctx.fillStyle = '#144D2E';
-  ctx.font = '800 13px Arial, sans-serif';
+  ctx.fillRect(width - 246, 68, 192, 36);
+  ctx.strokeRect(width - 246, 68, 192, 36);
+  ctx.fillStyle = badgeText;
+  ctx.font = receipt.statusLabel.length > 16 ? '800 11.5px Arial, sans-serif' : '800 13px Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(receipt.statusLabel, width - 144, 91);
+  ctx.fillText(receipt.statusLabel, width - 150, 91);
   ctx.textAlign = 'left';
 
-  // Subtle Diagonal Watermark (Receipt No only)
+  // Subtle Diagonal Watermark (Receipt No + status)
   drawTiledWatermark(
     ctx,
     width,
     height,
-    `STUVVY.IN • VERIFIED • ${receipt.receiptId}`
+    `STUVVY.IN • ${subStatus === 'cancelled' ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'VERIFIED'} • ${receipt.receiptId}`
   );
 
   // Metadata Ribbon (3 symmetrical columns: Receipt No | Customer Stuvvy ID | Receipt Date)
@@ -329,7 +343,50 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillText(formatInr(receipt.totalPaid), width - 74, y + 41);
   ctx.textAlign = 'left';
 
-  y += 84;
+  y += 66;
+
+  if (hasClosureRow) {
+    const isCancel = subStatus === 'cancelled';
+    ctx.fillStyle = isCancel ? '#FEF2F2' : '#FAF6EC';
+    ctx.strokeStyle = isCancel ? '#FCA5A5' : '#D8C79D';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(54, y, width - 108, closureRowHeight);
+    ctx.strokeRect(54, y, width - 108, closureRowHeight);
+
+    ctx.fillStyle = isCancel ? '#991B1B' : '#6E470A';
+    ctx.font = '800 13.5px Arial, sans-serif';
+    ctx.fillText(
+      `SUBSCRIPTION STATUS: ${isCancel ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'SETTLED'}`,
+      74,
+      y + 23
+    );
+
+    ctx.fillStyle = isCancel ? '#7F1D1D' : '#5A4625';
+    ctx.font = '600 12px Arial, sans-serif';
+    const netRetained = Math.max(0, receipt.totalPaid - refundedAmt);
+    ctx.fillText(
+      refundedAmt > 0
+        ? `Refunded Amount: ${formatInr(refundedAmt)} • Net Retained: ${formatInr(netRetained)}`
+        : isCancel
+          ? 'Subscription cancelled • Refunded Amount: ₹0 (No Refund)'
+          : 'Subscription cycle closed • Refunded Amount: ₹0',
+      74,
+      y + 44
+    );
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = isCancel ? '#991B1B' : '#6E470A';
+    ctx.font = '900 16px Arial, sans-serif';
+    ctx.fillText(
+      refundedAmt > 0 ? `REFUNDED: ${formatInr(refundedAmt)}` : 'REFUND: ₹0',
+      width - 74,
+      y + 35
+    );
+    ctx.textAlign = 'left';
+    y += closureRowHeight;
+  }
+
+  y += 18;
 
   // Subscriber Continuity: Past Subscriptions & Prior Receipt IDs
   if (hasPastBlock) {
