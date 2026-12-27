@@ -34,6 +34,7 @@ import {
   IssuedReceiptSummary,
   normalizeReceiptSubscriptionStatus,
 } from '@/utils/paymentReceiptUtils';
+import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
 export interface PaymentReceiptCustomerOption {
@@ -181,6 +182,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [transferredFromName, setTransferredFromName] = useState('');
   const [transferredFromMobile, setTransferredFromMobile] = useState('');
   const [transferredAt, setTransferredAt] = useState('');
+  const [showTransferFields, setShowTransferFields] = useState(false);
   const [notes, setNotes] = useState('');
   const [includePastHistory, setIncludePastHistory] = useState(true);
   const [pastSubscriptions, setPastSubscriptions] = useState<PastSubscriptionReceiptItem[]>([]);
@@ -257,8 +259,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPlanName(initPlan);
     setMeals(initMeals);
     setSelectedPlanKey(matchReceiptPlanKey(initPlan, String(resolvedSplit.planAmount)));
-    setStartDate(d.startDate || '');
-    setEndDate(d.endDate || '');
+    setStartDate(d.startDate ? formatStandardDate(d.startDate) : '');
+    setEndDate(d.endDate ? formatStandardDate(d.endDate) : '');
     setPlanAmount(String(resolvedSplit.planAmount));
     setLunchBoxDeposit(String(resolvedSplit.lunchBoxDeposit));
     setReferralDiscount(String(d.referralDiscount || 0));
@@ -268,7 +270,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setRefundedAmount(String(Math.max(0, Math.round(Number(d.refundedAmount || 0)))));
     setTransferredFromName(d.transferredFromName || '');
     setTransferredFromMobile((d.transferredFromMobile || '').replace(/\D/g, '').slice(-10));
-    setTransferredAt(d.transferredAt || '');
+    setTransferredAt(d.transferredAt ? formatStandardDate(d.transferredAt) : '');
+    setShowTransferFields(Boolean(d.transferredFromName));
     setNotes(d.notes || '');
     setIncludePastHistory(true);
     setPastSubscriptions(Array.isArray(d.pastSubscriptions) ? d.pastSubscriptions : []);
@@ -344,8 +347,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPlanName(initOptPlan);
     setSelectedPlanKey(matchReceiptPlanKey(initOptPlan, String(split.planAmount)));
     setMeals(optMeals);
-    if (opt.startDate) setStartDate(opt.startDate);
-    if (opt.endDate) setEndDate(opt.endDate);
+    setStartDate(opt.startDate ? formatStandardDate(opt.startDate) : '');
+    setEndDate(opt.endDate ? formatStandardDate(opt.endDate) : '');
     setPlanAmount(String(split.planAmount));
     setLunchBoxDeposit(String(split.lunchBoxDeposit));
     setPaymentReference(opt.paymentReference || '');
@@ -353,7 +356,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setRefundedAmount(String(Math.max(0, Math.round(Number(opt.refundedAmount || 0)))));
     setTransferredFromName(opt.transferredFromName || '');
     setTransferredFromMobile((opt.transferredFromMobile || '').replace(/\D/g, '').slice(-10));
-    setTransferredAt(opt.transferredAt || '');
+    setTransferredAt(opt.transferredAt ? formatStandardDate(opt.transferredAt) : '');
+    setShowTransferFields(Boolean(opt.transferredFromName));
     setPastReceipts([]);
     setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
     setIncludePastHistory(true);
@@ -740,9 +744,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-2.5 sm:p-5 overflow-y-auto">
-      <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-3xl w-full max-w-4xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col shadow-2xl overflow-hidden text-left my-auto">
+      <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-3xl w-full max-w-6xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col shadow-2xl overflow-hidden text-left my-auto">
         {/* Header */}
-        <div className="bg-white border-b border-[#E4D9C5] px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+        <div className="bg-white border-b border-[#E4D9C5] px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
               <Receipt className="w-4 h-4" />
@@ -766,9 +770,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="p-3.5 sm:p-5 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT: Form Details */}
-          <form onSubmit={handleIssueReceipt} className="lg:col-span-6 space-y-3 text-xs bg-white p-4 sm:p-5 rounded-2xl border border-[#E4D9C5]">
+          <form onSubmit={handleIssueReceipt} className="lg:col-span-5 space-y-3 text-xs bg-white p-4 sm:p-5 rounded-2xl border border-[#E4D9C5]">
             {/* Searchable Registered Customer Dropdown */}
             {customerOptions.length > 0 && (
               <div className="relative space-y-1 pb-2 border-b border-[#EFE7D8]">
@@ -924,8 +928,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
             {/* Distinct Customer Stuvvy ID vs Receipt ID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-[#144D2E] mb-1">
-                  Customer Stuvvy ID (Registered ID)
+                <label className="block text-[10px] font-bold uppercase text-[#144D2E] mb-1 truncate">
+                  Customer Stuvvy ID
                 </label>
                 <input
                   type="text"
@@ -936,8 +940,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase text-[#8C5B12] mb-1">
-                  Receipt No (Separate Reference)
+                <label className="block text-[10px] font-bold uppercase text-[#8C5B12] mb-1 truncate">
+                  Receipt No
                 </label>
                 <input
                   type="text"
@@ -1149,7 +1153,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className={`grid gap-2.5 ${subscriptionStatus !== 'active' || Number(refundedAmount || 0) > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
               <div>
                 <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
                   Subscription Status
@@ -1166,47 +1170,75 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   <option value="closed">Closed Subscription</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
-                  Refunded Amount (₹)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={refundedAmount}
-                  onChange={(e) => setRefundedAmount(e.target.value)}
-                  placeholder="0 if no refund"
-                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
-                />
-              </div>
+              {(subscriptionStatus !== 'active' || Number(refundedAmount || 0) > 0) && (
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                    Refunded Amount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={refundedAmount}
+                    onChange={(e) => setRefundedAmount(e.target.value)}
+                    placeholder="0 if no refund"
+                    className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                  />
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
-                  Transferred From (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={transferredFromName}
-                  onChange={(e) => setTransferredFromName(e.target.value)}
-                  placeholder="Previous holder name"
-                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
-                />
+            {showTransferFields || transferredFromName ? (
+              <div className="p-2.5 rounded-xl bg-[#F4F8FD] border border-[#D8E5F5] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase text-[#1D4ED8]">
+                    Transferred From Details
+                  </span>
+                  {!transferredFromName && (
+                    <button
+                      type="button"
+                      onClick={() => setShowTransferFields(false)}
+                      className="text-[10px] font-bold text-[#5A6D61] hover:underline cursor-pointer"
+                    >
+                      Hide
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                      Previous Holder
+                    </label>
+                    <input
+                      type="text"
+                      value={transferredFromName}
+                      onChange={(e) => setTransferredFromName(e.target.value)}
+                      placeholder="Holder name"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#D8E5F5] rounded-lg font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                      Previous Mobile
+                    </label>
+                    <input
+                      type="tel"
+                      value={transferredFromMobile}
+                      onChange={(e) => setTransferredFromMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="10-digit mobile"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#D8E5F5] rounded-lg font-mono font-bold"
+                    />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
-                  Previous Holder Mobile
-                </label>
-                <input
-                  type="tel"
-                  value={transferredFromMobile}
-                  onChange={(e) => setTransferredFromMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="Optional 10-digit mobile"
-                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
-                />
-              </div>
-            </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowTransferFields(true)}
+                className="text-[10.5px] font-bold text-[#1D4ED8] hover:underline cursor-pointer inline-flex items-center gap-1"
+              >
+                + Add Transferred From Details (if transferred plan)
+              </button>
+            )}
 
             <div>
               <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
@@ -1354,7 +1386,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           </form>
 
           {/* RIGHT: Live Official Receipt Preview (Watermarked + Anti-Tamper) */}
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-3">
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-3">
             <div className="bg-white border border-[#D8CCB6] rounded-2xl overflow-hidden shadow-xs relative select-none">
               {/* Diagonal Repeating Security Watermark Overlay */}
               <div
@@ -1406,28 +1438,28 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               <div className="p-4 sm:p-5 space-y-3 text-xs relative z-20">
                 {/* Metadata Ribbon */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D8C79D] bg-[#FAF6EC] border border-[#D8C79D] rounded-xl overflow-hidden">
-                  <div className="px-3 py-2">
+                  <div className="px-3 py-2 min-w-0">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Receipt No</div>
-                    <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.receiptId}</div>
+                    <div className="font-mono font-black text-[#144D2E] text-[11px] whitespace-nowrap">{liveReceipt.receiptId}</div>
                   </div>
-                  <div className="px-3 py-2">
+                  <div className="px-3 py-2 min-w-0">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Stuvvy Pass ID</div>
-                    <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.stuvvyPassId}</div>
+                    <div className="font-mono font-black text-[#144D2E] text-[11px] whitespace-nowrap">{liveReceipt.stuvvyPassId}</div>
                   </div>
-                  <div className="px-3 py-2 sm:text-right">
+                  <div className="px-3 py-2 sm:text-right min-w-0">
                     <div className="text-[9px] font-black uppercase text-[#6E470A]">Issue Date</div>
-                    <div className="font-bold text-[#1A3B2A] text-[11px]">{liveReceipt.receiptDateDisplay}</div>
+                    <div className="font-bold text-[#1A3B2A] text-[11px] whitespace-nowrap">{liveReceipt.receiptDateDisplay}</div>
                   </div>
                 </div>
 
                 {/* Two-Column Billed To vs Issued By */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4D9C5] bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl overflow-hidden">
-                  <div className="p-3 space-y-0.5">
+                  <div className="p-3 space-y-0.5 min-w-0">
                     <div className="text-[9px] font-black uppercase text-[#6E470A] tracking-wider">Billed To / Subscriber</div>
                     <div className="font-black text-[#0B261A] text-xs">{liveReceipt.customerName}</div>
                     <div className="font-mono font-bold text-[#2B3E33] text-[11px]">+91 {liveReceipt.customerMobile}</div>
                     {liveReceipt.customerEmail && (
-                      <div className="text-[10px] text-[#456352] break-all">{liveReceipt.customerEmail}</div>
+                      <div className="text-[10px] text-[#456352] [overflow-wrap:anywhere]">{liveReceipt.customerEmail}</div>
                     )}
                     {liveReceipt.customerAddress && (
                       <div className="text-[10px] text-[#5A6D61] leading-snug">{liveReceipt.customerAddress}</div>
