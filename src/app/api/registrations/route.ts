@@ -65,8 +65,8 @@ export async function GET(request: NextRequest) {
     const targetDate = searchParams.get('date') || getCurrentIstDateTimeStrings().dateIst;
 
     const [customerData, regStore, pauseStore, cancelStore, deletedStore] = await Promise.all([
-      fetchCustomersFromSource(),
-      getRegistrationStatusStore(),
+      fetchCustomersFromSource({ forceFresh: true }),
+      getRegistrationStatusStore(true),
       getSavedPauseStore(),
       getMergedCancellationStore(),
       getDeletedCustomersStore(),
@@ -138,7 +138,11 @@ export async function GET(request: NextRequest) {
       const planLower = (row.plan || override?.planName || '').toLowerCase();
       seenMobilePlan.add(`${cleanMob}__${planLower}`);
 
-      if (elig.isPendingQueueItem || elig.subscriptionState === 'rejected') {
+      if (
+        elig.isPendingQueueItem ||
+        elig.subscriptionState === 'rejected' ||
+        Boolean(override && elig.paymentState === 'payment_verified')
+      ) {
         const dedupeKey = `${key}__${(row.plan || '').toLowerCase()}`;
         if (seenKeys.has(dedupeKey)) continue;
         seenKeys.add(dedupeKey);
