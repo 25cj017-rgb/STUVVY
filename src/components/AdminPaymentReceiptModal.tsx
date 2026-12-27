@@ -846,23 +846,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                               key={opt.key}
                               type="button"
                               onClick={() => handleSelectCustomerOption(opt)}
-                              className={`w-full px-3 py-2 text-left hover:bg-[#EAF7EE] transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                              className={`w-full px-3 py-2 text-left hover:bg-[#EAF7EE] transition-colors flex items-center justify-between gap-2.5 cursor-pointer ${
                                 selectedCustomerKey === opt.key ? 'bg-[#DCF2E3]' : ''
                               }`}
                             >
-                              <div className="min-w-0">
-                                <div className="font-bold text-[#0B261A] truncate flex items-center gap-1.5 flex-wrap">
-                                  <span className="truncate">{opt.name}</span>
-                                  {optSent && (
-                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shrink-0">
-                                      ✓ Receipt Sent ({optSent.receiptId})
-                                    </span>
-                                  )}
-                                  {opt.transferredFromName && (
-                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
-                                      Transferred from {opt.transferredFromName}
-                                    </span>
-                                  )}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="font-bold text-[#0B261A] truncate">{opt.name}</span>
                                   {normalizeReceiptSubscriptionStatus(opt.subscriptionStatus) === 'cancelled' && (
                                     <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 shrink-0">
                                       CANCELLED
@@ -873,19 +863,32 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                                       CLOSED
                                     </span>
                                   )}
+                                  {opt.transferredFromName && (
+                                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                                      Transferred
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="text-[10px] text-[#5A6D61] font-mono truncate">
+                                <div className="text-[10px] text-[#5A6D61] font-mono truncate mt-0.5">
                                   +91 {opt.mobile} • {opt.planName || 'Subscriber'}
-                                  {optSent
-                                    ? ` • Sent ${optSent.receiptDateDisplay} (${formatInr(optSent.totalPaid)})`
-                                    : Number(opt.refundedAmount || 0) > 0
-                                      ? ` • Refund: ₹${Number(opt.refundedAmount || 0).toLocaleString('en-IN')}`
-                                      : ''}
+                                  {Number(opt.refundedAmount || 0) > 0
+                                    ? ` • Refund: ₹${Number(opt.refundedAmount || 0).toLocaleString('en-IN')}`
+                                    : ''}
                                 </div>
                               </div>
-                              <span className="shrink-0 text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
-                                {opt.stuvvyId}
-                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {optSent && (
+                                  <span
+                                    title={`Receipt ${optSent.receiptId} sent on ${optSent.receiptDateDisplay}`}
+                                    className="text-[9.5px] font-black px-2 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]"
+                                  >
+                                    ✓ Sent
+                                  </span>
+                                )}
+                                <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
+                                  {opt.stuvvyId}
+                                </span>
+                              </div>
                             </button>
                           );
                         })
