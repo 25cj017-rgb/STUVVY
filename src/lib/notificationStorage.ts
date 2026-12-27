@@ -4,7 +4,7 @@ import os from 'os';
 import * as webpush from 'web-push';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import { normalizeIndianMobile } from '@/lib/authSession';
-import { enqueueGistWrite, fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 
 export type NotificationCategory =
   | 'out_for_delivery'
@@ -195,27 +195,11 @@ async function fetchStoreFromGist(): Promise<NotificationStoreData | null> {
 
 async function syncStoreToGist(store: NotificationStoreData): Promise<void> {
   if (!GITHUB_TOKEN) return;
-  await enqueueGistWrite(GIST_ID, async () => {
-    try {
-      await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-        method: 'PATCH',
-        headers: {
-          'User-Agent': 'Stuvvy-App',
-          Authorization: `token ${GITHUB_TOKEN}`,
-          Accept: 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          files: {
-            [NOTIF_GIST_FILE]: {
-              content: JSON.stringify(store),
-            },
-          },
-        }),
-      });
-    } catch {
-      // ignore
-    }
+  await patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: NOTIF_GIST_FILE,
+    data: store,
   });
 }
 

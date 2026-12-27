@@ -40,11 +40,12 @@ function normalizeStore(raw: any): RegistrationStatusStoreData {
   };
 }
 
-async function fetchFromCloud(): Promise<RegistrationStatusStoreData | null> {
+async function fetchFromCloud(forceFresh = false): Promise<RegistrationStatusStoreData | null> {
   const parsed = await fetchGistJsonFile<any>({
     gistId: GIST_ID,
     token: GITHUB_TOKEN,
     fileName: REG_GIST_FILE,
+    forceFresh,
   });
   return parsed ? normalizeStore(parsed) : null;
 }
@@ -58,8 +59,8 @@ async function syncToCloud(store: RegistrationStatusStoreData): Promise<boolean>
   });
 }
 
-export async function getRegistrationStatusStore(): Promise<RegistrationStatusStoreData> {
-  const cloud = await fetchFromCloud();
+export async function getRegistrationStatusStore(forceFresh = false): Promise<RegistrationStatusStoreData> {
+  const cloud = await fetchFromCloud(forceFresh);
   if (cloud) {
     globalThis.__stuvvyRegStatusStore = cloud;
     try {
@@ -104,7 +105,10 @@ export async function saveRegistrationStatusStore(store: RegistrationStatusStore
     fs.writeFileSync(REPO_REG_PATH, json, 'utf-8');
   } catch {}
 
-  await syncToCloud(next);
+  const ok = await syncToCloud(next);
+  if (!ok && GITHUB_TOKEN) {
+    throw new Error('Could not persist registration update to cloud storage.');
+  }
 }
 
 export function findRegistrationOverrideForCustomer(
@@ -147,7 +151,7 @@ export async function upsertRegistrationStatus(input: {
   source?: 'checkout' | 'sheet_override' | 'admin';
   actorName?: string;
 }): Promise<RegistrationStatusOverride> {
-  const store = await getRegistrationStatusStore();
+  const store = await getRegistrationStatusStore(true);
   const cleanMob = String(input.customerMobile || '').replace(/\D/g, '').slice(-10);
   const cleanName = String(input.customerName || 'CUSTOMER').trim().toUpperCase();
   const key = makeCustomerKey(cleanName, cleanMob);
@@ -230,7 +234,7 @@ export async function recordGatewayPaymentEvent(input: {
   stage: GatewayPaymentStage;
   note?: string;
 }): Promise<GatewayPaymentEventRecord> {
-  const store = await getRegistrationStatusStore();
+  const store = await getRegistrationStatusStore(true);
   const cleanMob = String(input.customerMobile || '').replace(/\D/g, '').slice(-10);
   const cleanName = String(input.customerName || 'CUSTOMER').trim().toUpperCase();
   const nowIso = new Date().toISOString();
@@ -263,7 +267,7 @@ export async function removeRegistrationOverrideForCustomer(
   const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
   if (!cleanMob) return false;
 
-  const store = await getRegistrationStatusStore();
+  const store = await getRegistrationStatusStore(true);
   let removed = false;
 
   for (const key of Object.keys(store.records || {})) {

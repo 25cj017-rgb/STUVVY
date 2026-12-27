@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { enqueueGistWrite, fetchGistJsonFile } from '@/lib/gistClient';
+import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 
 export type AttendanceStatus = 'present' | 'half_day' | 'absent';
 export type AttendanceShift = 'Full Day' | 'Breakfast' | 'Lunch' | 'Dinner';
@@ -122,29 +122,12 @@ export async function fetchAttendanceStoreFromCloud(): Promise<AttendanceStoreDa
 }
 
 export async function saveAttendanceStoreToCloud(store: AttendanceStoreData): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  return enqueueGistWrite(GIST_ID, async () => {
-    try {
-      const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-        method: 'PATCH',
-        headers: {
-          'User-Agent': 'Stuvvy-App',
-          Authorization: `token ${GITHUB_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          files: {
-            [GIST_FILENAME]: {
-              content: JSON.stringify(store),
-            },
-          },
-        }),
-      });
-      return res.ok;
-    } catch (err) {
-      console.warn('Notice: Could not save attendance store to GitHub Gist:', err);
-      return false;
-    }
+  if (!GITHUB_TOKEN) return false;
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: GIST_FILENAME,
+    data: store,
   });
 }
 

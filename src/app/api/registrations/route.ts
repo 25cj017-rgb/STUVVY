@@ -331,7 +331,7 @@ export async function POST(request: NextRequest) {
         note: body.note ? String(body.note).trim() : undefined,
       });
 
-      if (stage === 'upi_qr_started' || stage === 'gateway_opened') {
+      if (stage === 'upi_qr_started') {
         await restoreDeletedCustomer({ name: customerName, mobile: customerMobile }).catch(() => {});
         await upsertRegistrationStatus({
           customerName,

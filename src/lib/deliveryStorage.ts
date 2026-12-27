@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
-import { enqueueGistWrite, fetchGistJsonFile, invalidateGistCache } from '@/lib/gistClient';
+import { fetchGistJsonFile, invalidateGistCache, patchGistJsonFile } from '@/lib/gistClient';
 
 export interface DeliveryLogItem {
   id: string; // e.g. "LOG-2026-11-18-yamuna-9626531680-lunch"
@@ -265,40 +265,14 @@ export async function fetchLogsFromCloud(forceFresh = false): Promise<DeliveryLo
   return Array.isArray(parsed) ? parsed : null;
 }
 
-// Save logs to GitHub Gist Cloud Store (serialized via enqueueGistWrite with retry for transient collisions)
+// Save logs to Cloud Store (5,000 req/hr repo store + Gist fallback)
 export async function saveLogsToCloud(logs: DeliveryLogItem[]): Promise<boolean> {
-  if (!GIST_ID || !GITHUB_TOKEN) return false;
-  const payloadBody = JSON.stringify({
-    files: {
-      'stuvvy_delivery_logs.json': {
-        content: JSON.stringify(logs),
-      },
-    },
-  });
-  return enqueueGistWrite(GIST_ID, async () => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-          method: 'PATCH',
-          headers: {
-            'User-Agent': 'Stuvvy-App',
-            Authorization: `token ${GITHUB_TOKEN}`,
-            Accept: 'application/vnd.github.v3+json',
-            'Content-Type': 'application/json',
-          },
-          body: payloadBody,
-        });
-        if (res.ok) return true;
-        const retryable = [409, 429, 500, 502, 503, 504].includes(res.status);
-        console.warn(`Delivery logs Gist PATCH failed status=${res.status} attempt=${attempt + 1}`);
-        if (!retryable || attempt === 1) return false;
-      } catch (err) {
-        console.warn(`Notice: Could not save delivery logs to GitHub Gist attempt=${attempt + 1}:`, err);
-        if (attempt === 1) return false;
-      }
-      await new Promise((r) => setTimeout(r, 250));
-    }
-    return false;
+  if (!GITHUB_TOKEN) return false;
+  return patchGistJsonFile({
+    gistId: GIST_ID,
+    token: GITHUB_TOKEN,
+    fileName: 'stuvvy_delivery_logs.json',
+    data: logs,
   });
 }
 

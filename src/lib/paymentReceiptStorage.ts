@@ -191,12 +191,13 @@ export function sanitizeReceiptLedgerStore(raw: any): { store: ReceiptLedgerStor
   return { store: { receipts }, changed };
 }
 
-export async function getReceiptLedgerStore(): Promise<ReceiptLedgerStore> {
+export async function getReceiptLedgerStore(forceFresh = false): Promise<ReceiptLedgerStore> {
   if (GIST_ID) {
     const cloud = await fetchGistJsonFile<any>({
       gistId: GIST_ID,
       token: GITHUB_TOKEN,
       fileName: GIST_FILENAME,
+      forceFresh,
     });
     if (cloud) {
       const { store, changed } = sanitizeReceiptLedgerStore(cloud);
@@ -240,7 +241,7 @@ export async function saveIssuedReceiptToLedger(
   receipt: StuvvyPaymentReceiptData,
   signed: { securityCode: string; signature: string }
 ): Promise<SignedReceiptLedgerEntry> {
-  const store = await getReceiptLedgerStore();
+  const store = await getReceiptLedgerStore(true);
   const entry: SignedReceiptLedgerEntry = {
     receiptId: receipt.receiptId.trim().toUpperCase(),
     stuvvyPassId: receipt.stuvvyPassId.trim().toUpperCase(),
@@ -323,7 +324,7 @@ export async function getCustomerReceiptsByMobile(
   if (!cleanMob) return [];
 
   const cleanName = (customerName || '').trim();
-  const store = await getReceiptLedgerStore();
+  const store = await getReceiptLedgerStore(true);
   const entries = Object.values(store.receipts || {})
     .filter((entry) => {
       if (!entry || entry.revoked) return false;
