@@ -1194,7 +1194,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
                 {/* Anti-Tamper Security Stamp + QR */}
                 <div className="bg-[#FAF8F2] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">
-                  <div className="space-y-0.5 text-[11px] min-w-0">
+                  <div className="space-y-0.5 text-[11px] min-w-0 flex-1">
                     <div className="font-black uppercase tracking-wider text-[#144D2E] inline-flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       <span>Tamper-Proof Security Stamp</span>
@@ -1202,10 +1202,22 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                     <div className="font-mono font-bold text-[#0B261A]">
                       {signedSecurity
                         ? `Checksum: ${signedSecurity.securityCode}`
-                        : 'Click "Issue Receipt" to generate signed checksum & QR'}
+                        : `Receipt ID: ${liveReceipt.receiptId} (click Issue to sign)`}
                     </div>
-                    <div className="text-[10px] text-[#5A6D61]">
-                      Watermarked &amp; verified via stuvvy.in/verify-receipt
+                    <div className="text-[10px] font-mono break-all text-[#144D2E]">
+                      Verify URL:{' '}
+                      <a
+                        href={
+                          signedSecurity?.verificationUrl ||
+                          `/verify-receipt?rid=${encodeURIComponent(liveReceipt.receiptId)}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline font-bold"
+                      >
+                        {signedSecurity?.verificationUrl ||
+                          `https://stuvvy.in/verify-receipt?rid=${liveReceipt.receiptId}`}
+                      </a>
                     </div>
                   </div>
                   {signedSecurity?.qrDataUri && (

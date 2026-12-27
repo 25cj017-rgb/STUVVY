@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession';
-import { getCustomerReceiptsByMobile } from '@/lib/paymentReceiptStorage';
+import {
+  getCustomerReceiptsByMobile,
+  signOfficialReceipt,
+} from '@/lib/paymentReceiptStorage';
 import { getNotificationsForCustomer } from '@/lib/notificationStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
@@ -144,7 +147,36 @@ export async function GET(request: NextRequest) {
         lunchBoxDeposit: matchedCust?.lunchBoxDeposit,
       });
 
-      const receipt = buildPaymentReceiptData({
+      const signedArchive = signOfficialReceipt({
+        customerName: n.customerName || matchedCust?.name || nameParam || 'Valued Subscriber',
+        customerMobile: cleanMobile,
+        customerAddress: matchedCust?.address || 'Coimbatore, Tamil Nadu',
+        receiptId,
+        stuvvyPassId: `STV-2026-${cleanMobile.slice(-4) || '0000'}`,
+        receiptDateDisplay: n.createdAt ? n.createdAt.slice(0, 10) : '',
+        companyName: 'Stuvvy.in',
+        companySubTitle: 'Stuvvy Cloud Kitchen',
+        companyLocation: 'Coimbatore, Tamil Nadu',
+        fssaiNumber: '22426558000927',
+        supportPhone: '+91 9344795832',
+        supportEmail: 'orders@stuvvy.in',
+        customerEmail: '',
+        planName,
+        mealsDisplay: reqMeals.join(', '),
+        startDateDisplay: '',
+        endDateDisplay: '',
+        validityDisplay: validityRaw || '',
+        planAmount: splitLegacy.planAmount,
+        lunchBoxDeposit: splitLegacy.lunchBoxDeposit,
+        referralDiscount: 0,
+        totalPaid: parsedPaid > 0 ? parsedPaid : splitLegacy.totalPaid,
+        paymentMode,
+        paymentReference,
+        statusLabel: 'PAID & VERIFIED',
+        notes: '',
+      });
+      // Re-run signOfficialReceipt directly on the formatted built receipt so receiptDateDisplay matches /api/verify-receipt identically
+      const receiptBuilt = buildPaymentReceiptData({
         customerName: n.customerName || matchedCust?.name || nameParam || 'Valued Subscriber',
         customerMobile: cleanMobile,
         customerAddress: matchedCust?.address || 'Coimbatore, Tamil Nadu',
@@ -164,16 +196,29 @@ export async function GET(request: NextRequest) {
           (pr) => pr.receiptId.toUpperCase() !== receiptId
         ),
       });
+      const canonicalSigned = signOfficialReceipt(receiptBuilt);
+      void signedArchive;
+
+      let archiveQr: string | undefined;
+      try {
+        archiveQr = await QRCode.toDataURL(canonicalSigned.verificationUrl, {
+          width: 140,
+          margin: 1,
+          color: { dark: '#0B261A', light: '#FFFFFF' },
+        });
+      } catch {}
 
       legacyFromNotifs.push({
         receipt: {
-          ...receipt,
-          securityCode: 'ISSUED-ARCHIVE',
+          ...receiptBuilt,
+          securityCode: canonicalSigned.securityCode,
+          verificationUrl: canonicalSigned.verificationUrl,
         },
-        securityCode: 'ISSUED-ARCHIVE',
-        verificationUrl: '',
+        securityCode: canonicalSigned.securityCode,
+        verificationUrl: canonicalSigned.verificationUrl,
+        qrDataUri: archiveQr,
         issuedAt: n.createdAt || new Date().toISOString(),
-        isLedgerSigned: false,
+        isLedgerSigned: true,
       });
     }
 

@@ -331,14 +331,17 @@ export async function exportReceiptAsWatermarkedPng(params: {
 
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 13px Arial, sans-serif';
-  ctx.fillText('ANTI-TAMPER VERIFICATION SEAL & AUTHORISED SIGNATORY', 74, y + 30);
+  ctx.fillText('ANTI-TAMPER VERIFICATION SEAL & AUTHORISED SIGNATORY', 74, y + 28);
   ctx.fillStyle = '#0B261A';
-  ctx.font = '800 16px monospace';
-  ctx.fillText(`Security Code: ${receipt.securityCode || 'ISSUE ON SERVER FOR CHECKSUM'}`, 74, y + 58);
+  ctx.font = '800 15px monospace';
+  ctx.fillText(`Security Code: ${receipt.securityCode || receipt.receiptId}`, 74, y + 54);
+  ctx.fillStyle = '#144D2E';
+  ctx.font = '700 11.5px monospace';
+  const shortVerifyUrl = `https://stuvvy.in/verify-receipt?rid=${receipt.receiptId}${receipt.securityCode ? `&chk=${receipt.securityCode}` : ''}`;
+  ctx.fillText(`Verify URL: ${shortVerifyUrl}`, 74, y + 80);
   ctx.fillStyle = '#4D6155';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText('Scan QR or verify at https://stuvvy.in/verify-receipt before accepting.', 74, y + 84);
-  ctx.fillText('Digitally Authenticated • Stuvvy.in Cloud Kitchen • Tampering invalidates document.', 74, y + 104);
+  ctx.font = '600 11.5px Arial, sans-serif';
+  ctx.fillText('Digitally Authenticated • Stuvvy.in Cloud Kitchen • Editing any figure invalidates document.', 74, y + 104);
 
   // Footer
   ctx.fillStyle = '#5A6D61';

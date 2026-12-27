@@ -381,6 +381,10 @@ export function buildPaymentReceiptEmailPayload(
 } {
   const subject = `Payment Receipt - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`;
 
+  const effectiveVerifyUrl =
+    receipt.verificationUrl ||
+    `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(receipt.receiptId)}`;
+
   const pastSubs = Array.isArray(receipt.pastSubscriptions) ? receipt.pastSubscriptions : [];
   const pastRecs = Array.isArray(receipt.pastReceipts)
     ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
@@ -436,7 +440,7 @@ export function buildPaymentReceiptEmailPayload(
         ]
       : []),
     ...(receipt.securityCode ? [``, `Anti-Tamper Security Code: ${receipt.securityCode}`] : []),
-    ...(receipt.verificationUrl ? [`Verify Authenticity: ${receipt.verificationUrl}`] : []),
+    `Verify Receipt URL: ${effectiveVerifyUrl}`,
     ...(receipt.notes ? [`Note: ${receipt.notes}`] : []),
     ``,
     `Track live deliveries, pause meals before 6 AM, and view your Stuvvy Card at https://stuvvy.in`,
@@ -631,31 +635,25 @@ export function buildPaymentReceiptEmailPayload(
           : ''
       }
 
-      ${
-        receipt.securityCode || qrCodeDataUri
-          ? `<div style="background:#FAF8F2;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="font-size:11px;color:#2B3E33;">
-            <div style="font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;">Anti-Tamper Verification Stamp</div>
-            ${
-              receipt.securityCode
-                ? `<div style="margin-top:3px;">Security Code: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.securityCode)}</strong></div>`
-                : ''
-            }
-            ${
-              receipt.verificationUrl
-                ? `<div style="margin-top:2px;font-size:10px;"><a href="${escapeHtml(receipt.verificationUrl)}" style="color:#144D2E;font-weight:700;">Verify online at stuvvy.in/verify-receipt</a></div>`
-                : ''
-            }
-            <div style="margin-top:3px;font-size:9.5px;color:#6B7280;">Digitally Authenticated • Stuvvy.in Authorised Signatory</div>
-          </div>
+      <div style="background:#FAF8F2;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="font-size:11px;color:#2B3E33;min-width:0;flex:1;">
+          <div style="font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;">Anti-Tamper Verification Seal</div>
           ${
-            qrCodeDataUri
-              ? `<img src="${escapeHtml(qrCodeDataUri)}" alt="Verify QR" style="width:66px;height:66px;border-radius:8px;border:1px solid #D8CCB6;background:#FFFFFF;padding:2px;" />`
-              : ''
+            receipt.securityCode
+              ? `<div style="margin-top:3px;">Security Code: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.securityCode)}</strong></div>`
+              : `<div style="margin-top:3px;color:#5A6D61;">Receipt No: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.receiptId)}</strong></div>`
           }
-        </div>`
-          : ''
-      }
+          <div style="margin-top:3px;font-size:10px;word-break:break-all;">
+            Verify URL: <a href="${escapeHtml(effectiveVerifyUrl)}" style="color:#144D2E;font-weight:700;font-family:monospace;">${escapeHtml(effectiveVerifyUrl)}</a>
+          </div>
+          <div style="margin-top:3px;font-size:9.5px;color:#6B7280;">Digitally Authenticated • Stuvvy.in Authorised Signatory</div>
+        </div>
+        ${
+          qrCodeDataUri
+            ? `<img src="${escapeHtml(qrCodeDataUri)}" alt="Verify QR" style="width:66px;height:66px;border-radius:8px;border:1px solid #D8CCB6;background:#FFFFFF;padding:2px;flex-shrink:0;" />`
+            : ''
+        }
+      </div>
 
       <div style="text-align:center;font-size:9px;font-family:monospace;color:#6B7280;letter-spacing:0.4px;margin-bottom:10px;padding:4px 6px;border:1px dashed #E2D9C5;border-radius:6px;background:rgba(250,248,242,0.75);">
         ${watermarkLabel}
@@ -683,6 +681,10 @@ export function buildPaymentReceiptEmailPayload(
  * Generates clean formatted WhatsApp receipt message & click-to-chat URL.
  */
 export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptData): string {
+  const effectiveVerifyUrl =
+    receipt.verificationUrl ||
+    `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(receipt.receiptId)}`;
+
   const pastSubs = Array.isArray(receipt.pastSubscriptions) ? receipt.pastSubscriptions : [];
   const pastRecs = Array.isArray(receipt.pastReceipts)
     ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
@@ -728,7 +730,10 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
         ]
       : []),
     ...(receipt.securityCode ? [`*Security Code:* ${receipt.securityCode}`] : []),
-    ...(receipt.verificationUrl ? [`*Verify Receipt:* ${receipt.verificationUrl}`] : []),
+    `*Verify Receipt:* ${
+      receipt.verificationUrl ||
+      `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(receipt.receiptId)}`
+    }`,
     ...(receipt.notes ? [`*Note:* ${receipt.notes}`] : []),
     ``,
     `Thank you! Download receipts, track deliveries & pause meals at https://stuvvy.in`,

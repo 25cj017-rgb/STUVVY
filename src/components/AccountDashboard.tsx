@@ -2500,17 +2500,28 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   Watermarked &amp; QR Verified
                 </span>
               </div>
-              {!isGuestUser && (
-                <button
-                  type="button"
-                  onClick={() => fetchCustomerReceipts()}
-                  disabled={loadingReceipts}
-                  className="text-[11px] font-bold text-[#144D2E] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              <div className="flex items-center gap-3 flex-wrap">
+                <a
+                  href="/verify-receipt"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-bold text-[#144D2E] hover:underline inline-flex items-center gap-1"
                 >
-                  <RefreshCw className={`w-3 h-3 ${loadingReceipts ? 'animate-spin' : ''}`} />
-                  <span>Refresh Receipts</span>
-                </button>
-              )}
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Verify Portal (stuvvy.in/verify-receipt)</span>
+                </a>
+                {!isGuestUser && (
+                  <button
+                    type="button"
+                    onClick={() => fetchCustomerReceipts()}
+                    disabled={loadingReceipts}
+                    className="text-[11px] font-bold text-[#144D2E] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${loadingReceipts ? 'animate-spin' : ''}`} />
+                    <span>Refresh Receipts</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {loadingReceipts && customerReceipts.length === 0 ? (
@@ -2572,6 +2583,21 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             <span>Ref: {r.paymentReference}</span>
                             <span>Validity: {r.validityDisplay}</span>
                           </div>
+                          <div className="text-[10.5px] font-mono text-[#144D2E] break-all">
+                            Verify URL:{' '}
+                            <a
+                              href={
+                                item.verificationUrl ||
+                                `/verify-receipt?rid=${encodeURIComponent(r.receiptId)}`
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline font-bold hover:text-[#0B261A]"
+                            >
+                              {item.verificationUrl ||
+                                `https://stuvvy.in/verify-receipt?rid=${r.receiptId}`}
+                            </a>
+                          </div>
                           {((r.pastSubscriptions && r.pastSubscriptions.length > 0) ||
                             (r.pastReceipts && r.pastReceipts.length > 0)) && (
                             <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
@@ -2608,17 +2634,18 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           <Printer className="w-3.5 h-3.5" />
                           <span>Print / PDF</span>
                         </button>
-                        {item.verificationUrl && item.isLedgerSigned !== false && (
-                          <a
-                            href={item.verificationUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-2 rounded-xl bg-white hover:bg-[#EDF7F0] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>Verify</span>
-                          </a>
-                        )}
+                        <a
+                          href={
+                            item.verificationUrl ||
+                            `/verify-receipt?rid=${encodeURIComponent(r.receiptId)}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-xl bg-white hover:bg-[#EDF7F0] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Verify Receipt</span>
+                        </a>
                       </div>
                     </div>
                   );

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getReceiptLedgerStore,
+  signOfficialReceipt,
   verifyReceiptSignatureMatch,
+  type SignedReceiptLedgerEntry,
 } from '@/lib/paymentReceiptStorage';
+import { getNotificationStore } from '@/lib/notificationStorage';
+import { buildPaymentReceiptData } from '@/utils/paymentReceiptUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -11,6 +15,65 @@ function maskMobile(mob: string): string {
   const d = (mob || '').replace(/\D/g, '').slice(-10);
   if (d.length < 4) return d;
   return `+91 ${d.slice(0, 2)}••••${d.slice(-4)}`;
+}
+
+async function resolveArchiveEntryFromNotifications(
+  rid: string
+): Promise<SignedReceiptLedgerEntry | null> {
+  try {
+    const store = await getNotificationStore();
+    const match = (store.notifications || []).find((n) => {
+      const m = (n.title || '').match(/Payment Receipt\s+(RCPT-[A-Z0-9-]+)/i);
+      return m && m[1].trim().toUpperCase() === rid;
+    });
+    if (!match) return null;
+
+    const cleanMob = (match.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const amtMatch = `${match.title} ${match.message}`.match(/₹\s*([\d,]+)/);
+    const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
+    const forMatch = (match.message || '').match(
+      /for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\)/i
+    );
+    const planName = (forMatch?.[1] || 'Meal Subscription').trim();
+    const validityRaw = (forMatch?.[2] || '').trim();
+    const [startStr, endStr] = validityRaw.split(/\s+to\s+/i).map((s) => s.trim());
+    const paymentMode = (forMatch?.[3] || 'UPI').trim();
+    const paymentReference = (forMatch?.[4] || 'Verified Payment').trim();
+
+    const built = buildPaymentReceiptData({
+      customerName: match.customerName || 'Valued Subscriber',
+      customerMobile: cleanMob,
+      receiptId: rid,
+      planName,
+      startDate: startStr || undefined,
+      endDate: endStr || undefined,
+      planAmount: parsedPaid,
+      totalPaid: parsedPaid,
+      paymentMode,
+      paymentReference,
+      receiptDateIso: match.createdAt ? match.createdAt.slice(0, 10) : undefined,
+    });
+    const signed = signOfficialReceipt(built);
+
+    return {
+      receiptId: built.receiptId,
+      stuvvyPassId: built.stuvvyPassId,
+      customerName: built.customerName,
+      customerMobile: built.customerMobile,
+      planName: built.planName,
+      mealsDisplay: built.mealsDisplay,
+      validityDisplay: built.validityDisplay,
+      totalPaid: built.totalPaid,
+      paymentMode: built.paymentMode,
+      paymentReference: built.paymentReference,
+      receiptDateDisplay: built.receiptDateDisplay,
+      securityCode: signed.securityCode,
+      signature: signed.signature,
+      issuedAt: match.createdAt || new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -42,7 +105,10 @@ export async function GET(request: NextRequest) {
     }
 
     const store = await getReceiptLedgerStore();
-    const entry = store.receipts[rid];
+    let entry: SignedReceiptLedgerEntry | null = store.receipts[rid] || null;
+    if (!entry) {
+      entry = await resolveArchiveEntryFromNotifications(rid);
+    }
 
     if (!entry) {
       return NextResponse.json(
