@@ -78,7 +78,9 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
   const [paymentState, setPaymentState] = useState<string>(initialPaymentState);
   const [subscriptionState, setSubscriptionState] = useState<string>(initialSubscriptionState);
   const [isApproved, setIsApproved] = useState<boolean>(
-    initialPaymentState === 'payment_verified' && initialSubscriptionState === 'active'
+    initialPaymentState === 'payment_verified' &&
+      initialSubscriptionState !== 'rejected' &&
+      initialSubscriptionState !== 'cancelled'
   );
   const [adminRemarks, setAdminRemarks] = useState<string>(initialAdminRemarks || '');
   const [checking, setChecking] = useState<boolean>(false);
@@ -130,12 +132,17 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         );
         const data = await res.json();
         if (res.ok && data?.success && data.found) {
-          setPaymentState(data.paymentState || 'payment_verification_pending');
-          setSubscriptionState(data.subscriptionState || 'inactive');
-          setIsApproved(Boolean(data.isApproved));
-          if (data.record?.adminRemarks) {
-            setAdminRemarks(String(data.record.adminRemarks));
-          }
+          const nextPayState = data.paymentState || 'payment_verification_pending';
+          const nextSubState = data.subscriptionState || 'inactive';
+          setPaymentState(nextPayState);
+          setSubscriptionState(nextSubState);
+          setIsApproved(
+            Boolean(data.isApproved) ||
+              (nextPayState === 'payment_verified' &&
+                nextSubState !== 'rejected' &&
+                nextSubState !== 'cancelled')
+          );
+          setAdminRemarks(data.record?.adminRemarks ? String(data.record.adminRemarks) : '');
           setLastCheckedLabel(
             new Date().toLocaleTimeString('en-IN', {
               hour: '2-digit',
@@ -158,22 +165,35 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
     setPaymentState(initialPaymentState);
     setSubscriptionState(initialSubscriptionState);
     setIsApproved(
-      initialPaymentState === 'payment_verified' && initialSubscriptionState === 'active'
+      initialPaymentState === 'payment_verified' &&
+        initialSubscriptionState !== 'rejected' &&
+        initialSubscriptionState !== 'cancelled'
     );
   }, [initialPaymentState, initialSubscriptionState]);
 
-  // Poll every 4 seconds until Admin approves or rejects
+  // Poll every 3 seconds + immediately when tab regains focus until Admin approves or rejects
   useEffect(() => {
     if (cleanMob.length < 10) return;
     pollStatus(true);
-    if (isApproved || subscriptionState === 'rejected') return;
+    if (isApproved || subscriptionState === 'rejected' || subscriptionState === 'cancelled') return;
 
     const timer = window.setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) {
         pollStatus(true);
       }
-    }, 4000);
-    return () => window.clearInterval(timer);
+    }, 3000);
+    const onFocusOrVisible = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        pollStatus(true);
+      }
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
   }, [cleanMob, isApproved, subscriptionState, pollStatus]);
 
   // Fetch instant signed receipt ONLY when Admin approved AND payment verified
@@ -286,25 +306,46 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
 
       {/* CELEBRATORY PARTY POPPER BURST (ONLY WHEN ADMIN APPROVED & PAID!) */}
       {canDownloadReceipt && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 overflow-hidden z-0" aria-hidden="true">
           {[
-            { left: '8%', color: '#22C55E', delay: '0s' },
-            { left: '18%', color: '#D49B35', delay: '0.25s' },
-            { left: '29%', color: '#144D2E', delay: '0.5s' },
-            { left: '42%', color: '#F59E0B', delay: '0.15s' },
-            { left: '56%', color: '#10B981', delay: '0.4s' },
-            { left: '68%', color: '#D49B35', delay: '0.2s' },
-            { left: '79%', color: '#22C55E', delay: '0.55s' },
-            { left: '90%', color: '#F59E0B', delay: '0.3s' },
+            { left: '4%', color: '#22C55E', delay: '0s', drift: '18px', shape: 'ribbon' },
+            { left: '9%', color: '#D49B35', delay: '0.35s', drift: '-14px', shape: 'dot' },
+            { left: '14%', color: '#144D2E', delay: '0.15s', drift: '22px', shape: 'ribbon' },
+            { left: '19%', color: '#FB7185', delay: '0.6s', drift: '-18px', shape: 'dot' },
+            { left: '24%', color: '#F59E0B', delay: '0.25s', drift: '12px', shape: 'ribbon' },
+            { left: '29%', color: '#38BDF8', delay: '0.8s', drift: '-20px', shape: 'dot' },
+            { left: '34%', color: '#22C55E', delay: '0.45s', drift: '16px', shape: 'ribbon' },
+            { left: '39%', color: '#D49B35', delay: '0.1s', drift: '-12px', shape: 'dot' },
+            { left: '44%', color: '#10B981', delay: '0.7s', drift: '20px', shape: 'ribbon' },
+            { left: '49%', color: '#F59E0B', delay: '0.3s', drift: '-16px', shape: 'dot' },
+            { left: '54%', color: '#FB7185', delay: '0.55s', drift: '14px', shape: 'ribbon' },
+            { left: '59%', color: '#144D2E', delay: '0.2s', drift: '-22px', shape: 'dot' },
+            { left: '64%', color: '#38BDF8', delay: '0.85s', drift: '18px', shape: 'ribbon' },
+            { left: '69%', color: '#D49B35', delay: '0.4s', drift: '-14px', shape: 'dot' },
+            { left: '74%', color: '#22C55E', delay: '0.65s', drift: '20px', shape: 'ribbon' },
+            { left: '79%', color: '#F59E0B', delay: '0.12s', drift: '-18px', shape: 'ribbon' },
+            { left: '84%', color: '#10B981', delay: '0.5s', drift: '14px', shape: 'dot' },
+            { left: '89%', color: '#FB7185', delay: '0.28s', drift: '-16px', shape: 'ribbon' },
+            { left: '94%', color: '#D49B35', delay: '0.72s', drift: '-12px', shape: 'dot' },
+            { left: '12%', color: '#38BDF8', delay: '1.1s', drift: '15px', shape: 'ribbon' },
+            { left: '27%', color: '#22C55E', delay: '1.35s', drift: '-15px', shape: 'dot' },
+            { left: '47%', color: '#D49B35', delay: '1.2s', drift: '18px', shape: 'ribbon' },
+            { left: '66%', color: '#FB7185', delay: '1.45s', drift: '-16px', shape: 'dot' },
+            { left: '86%', color: '#144D2E', delay: '1.25s', drift: '-18px', shape: 'ribbon' },
           ].map((c, idx) => (
             <span
               key={idx}
-              style={{
-                left: c.left,
-                backgroundColor: c.color,
-                animationDelay: c.delay,
-              }}
-              className="absolute top-2 w-2.5 h-2.5 rounded-xs animate-popper-burst opacity-80"
+              style={
+                {
+                  left: c.left,
+                  backgroundColor: c.color,
+                  animationDelay: c.delay,
+                  '--drift': c.drift,
+                } as React.CSSProperties
+              }
+              className={`absolute top-1 animate-popper-burst ${
+                c.shape === 'ribbon' ? 'w-2 h-4 rounded-xs' : 'w-2.5 h-2.5 rounded-full'
+              }`}
             />
           ))}
         </div>
@@ -313,25 +354,36 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
       {/* 1. STATUS ICON + HEADING */}
       {canDownloadReceipt ? (
         <div className="space-y-3 relative z-10">
-          <div className="relative w-18 h-18 mx-auto flex items-center justify-center">
-            <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center shadow-md">
-              <PartyPopper className="w-8 h-8 text-[#144D2E]" />
+          <div className="flex items-center justify-center gap-4">
+            <span className="text-3xl sm:text-4xl animate-cannon-pop select-none" aria-hidden="true">
+              🎉
+            </span>
+            <div className="relative w-18 h-18 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center shadow-md">
+                <PartyPopper className="w-8 h-8 text-[#144D2E] animate-cannon-pop" />
+              </div>
+              <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#227347] text-white flex items-center justify-center border-2 border-white shadow-xs">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
             </div>
-            <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#227347] text-white flex items-center justify-center border-2 border-white shadow-xs">
-              <CheckCircle2 className="w-4 h-4" />
+            <span
+              className="text-3xl sm:text-4xl animate-cannon-pop select-none inline-block -scale-x-100"
+              aria-hidden="true"
+            >
+              🎉
             </span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider shadow-2xs">
             <Sparkles className="w-3.5 h-3.5" />
-            Payment Approved &amp; Verified by Admin
+            Payment Approved &amp; Received by Admin
           </span>
 
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A] tracking-tight">
             Thanks for Subscribing with Stuvvy.in!
           </h1>
           <p className="text-sm font-black text-[#144D2E]">
-            ✅ Payment Has Been Successfully Received!
+            🎉 Payment Has Been Successfully Received — Thank You!
           </p>
 
           <div className="max-w-xl mx-auto p-4 rounded-2xl bg-[#EDF7F0] border border-[#96D4AE] text-[#144D2E]">

@@ -471,20 +471,42 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 @keyframes stuvvy-popper-burst {
   0% {
-    transform: translateY(-10px) scale(0.75) rotate(0deg);
+    transform: translateY(-16px) translateX(0px) scale(0.6) rotate(0deg);
     opacity: 0;
   }
-  20% {
+  12% {
     opacity: 1;
   }
+  75% {
+    opacity: 0.95;
+  }
   100% {
-    transform: translateY(42px) scale(1) rotate(210deg);
+    transform: translateY(240px) translateX(var(--drift, 14px)) scale(1.05) rotate(320deg);
     opacity: 0;
   }
 }
 
 .animate-popper-burst {
-  animation: stuvvy-popper-burst 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: stuvvy-popper-burst 3.2s cubic-bezier(0.2, 0.78, 0.3, 1) infinite;
+}
+
+@keyframes stuvvy-cannon-pop {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.18) rotate(-10deg);
+  }
+  50% {
+    transform: scale(0.96) rotate(6deg);
+  }
+  75% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+
+.animate-cannon-pop {
+  animation: stuvvy-cannon-pop 2.1s ease-in-out infinite;
 }
 
 @media print {

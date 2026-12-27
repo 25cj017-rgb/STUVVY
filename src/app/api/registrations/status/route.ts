@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
       const isApproved =
         elig.paymentState === 'payment_verified' &&
         elig.subscriptionState !== 'rejected' &&
-        elig.subscriptionState !== 'inactive' &&
+        elig.subscriptionState !== 'cancelled' &&
         !isCancelledRecord;
 
       return NextResponse.json(
@@ -110,7 +110,8 @@ export async function GET(request: NextRequest) {
 
     const isApproved =
       override?.paymentState === 'payment_verified' &&
-      override?.subscriptionState === 'active' &&
+      override?.subscriptionState !== 'rejected' &&
+      override?.subscriptionState !== 'cancelled' &&
       !isCancelledRecord;
 
     const cleanRecord = sanitizeOverrideRemarks(override);

@@ -18,7 +18,11 @@ import {
   resolveSubscriberContinuityHistory,
 } from '@/lib/paymentReceiptHistory';
 import { getSavedCancellationStore } from '@/lib/cancellationStorage';
-import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/customerSheets';
+import {
+  upsertRegistrationStatus,
+  recordGatewayPaymentEvent,
+} from '@/lib/registrationStatusStorage';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
 import { dispatchCustomerNotification, getNotificationStore } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
@@ -291,6 +295,42 @@ export async function POST(request: NextRequest) {
     };
 
     await saveIssuedReceiptToLedger(receipt, signed);
+
+    if (receipt.subscriptionStatus !== 'cancelled' && receipt.totalPaid > 0) {
+      await upsertRegistrationStatus({
+        customerName: receipt.customerName,
+        customerMobile: receipt.customerMobile,
+        email: receipt.customerEmail,
+        address: receipt.customerAddress,
+        planName: receipt.planName,
+        requestedMeals: reqMeals,
+        startDate: body?.startDate,
+        paymentAmount: String(receipt.totalPaid),
+        paymentMethod: receipt.paymentMode,
+        paymentReference: receipt.paymentReference,
+        receiptNote: `Official Receipt ${receipt.receiptId} issued by Stuvvy Admin`,
+        clearAdminRemarks: true,
+        paymentState: 'payment_verified',
+        subscriptionState: 'active',
+        source: 'admin',
+        actorName: 'Stuvvy Admin',
+      }).catch(() => {});
+
+      await recordGatewayPaymentEvent({
+        orderId: receipt.paymentReference || receipt.receiptId,
+        customerName: receipt.customerName,
+        customerMobile: receipt.customerMobile,
+        planName: receipt.planName,
+        amount: String(receipt.totalPaid),
+        paymentMethod: receipt.paymentMode,
+        upiVpa: 'dustinty1126@okhdfcbank',
+        utrReference: receipt.paymentReference,
+        stage: 'payment_verified',
+        note: `Verified via Official Receipt ${receipt.receiptId}`,
+      }).catch(() => {});
+
+      invalidateCustomersCache();
+    }
 
     let qrDataUri: string | undefined;
     try {

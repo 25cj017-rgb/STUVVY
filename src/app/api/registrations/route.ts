@@ -610,11 +610,13 @@ export async function POST(request: NextRequest) {
         paymentReference: body.paymentReference,
         receiptNote: body.receiptNote,
         adminRemarks: body.adminRemarks,
+        clearAdminRemarks: !body.adminRemarks,
         paymentState: 'payment_verified',
         subscriptionState: activateNow ? 'active' : 'inactive',
         source: 'admin',
         actorName: 'Stuvvy Admin',
       });
+      invalidateCustomersCache();
 
       await recordGatewayPaymentEvent({
         orderId: body.paymentReference || record.id,
