@@ -1557,16 +1557,16 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             </div>
 
             {/* Required Delivery Summary KPI Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => openDeliveryView('all')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] text-left cursor-pointer"
+                className="p-3.5 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] text-left cursor-pointer flex flex-col justify-between min-w-0"
               >
-                <span className="text-[10px] font-black uppercase text-zinc-500 block">
+                <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
                   Today’s Assigned
                 </span>
-                <span className="text-2xl font-black font-heading text-zinc-950 mt-1 block">
+                <span className="text-2xl font-black font-heading text-zinc-950 mt-1 block tabular-nums">
                   {metrics.totalAssigned}
                 </span>
               </button>
@@ -1574,12 +1574,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('completed')}
-                className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left cursor-pointer"
+                className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
               >
-                <span className="text-[10px] font-black uppercase text-emerald-800 block">
+                <span className="text-[10px] font-black uppercase text-emerald-800 block truncate">
                   Completed
                 </span>
-                <span className="text-2xl font-black font-heading text-emerald-950 mt-1 block">
+                <span className="text-2xl font-black font-heading text-emerald-950 mt-1 block tabular-nums">
                   {metrics.completed}
                 </span>
               </button>
@@ -1587,12 +1587,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('pending')}
-                className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-left cursor-pointer"
+                className="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
               >
-                <span className="text-[10px] font-black uppercase text-amber-800 block">
+                <span className="text-[10px] font-black uppercase text-amber-800 block truncate">
                   Pending
                 </span>
-                <span className="text-2xl font-black font-heading text-amber-950 mt-1 block">
+                <span className="text-2xl font-black font-heading text-amber-950 mt-1 block tabular-nums">
                   {metrics.pending}
                 </span>
               </button>
@@ -1600,65 +1600,65 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('failed')}
-                className="p-4 rounded-2xl bg-red-50 border border-red-200 text-left cursor-pointer"
+                className="p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
               >
-                <span className="text-[10px] font-black uppercase text-red-800 block">
+                <span className="text-[10px] font-black uppercase text-red-800 block truncate">
                   Failed Deliveries
                 </span>
-                <span className="text-2xl font-black font-heading text-red-950 mt-1 block">
+                <span className="text-2xl font-black font-heading text-red-950 mt-1 block tabular-nums">
                   {metrics.notDelivered}
                 </span>
               </button>
             </div>
 
             {/* Meal Session Counts: Breakfast | Lunch | Dinner */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => openDeliveryView('breakfast')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
+                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
               >
-                <div className="text-left">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block">
-                    Breakfast Count
+                <div className="text-left min-w-0">
+                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
+                    Breakfast
                   </span>
-                  <span className="text-2xl font-black font-heading text-zinc-950">
-                    {isSelectedSunday ? '0 (Sun)' : mealCounts.Breakfast}
+                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
+                    {isSelectedSunday ? 'Sun Off' : mealCounts.Breakfast}
                   </span>
                 </div>
-                <Coffee className="w-6 h-6 text-[#134E26]" />
+                <Coffee className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => openDeliveryView('lunch')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
+                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
               >
-                <div className="text-left">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block">
-                    Lunch Count
+                <div className="text-left min-w-0">
+                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
+                    Lunch
                   </span>
-                  <span className="text-2xl font-black font-heading text-zinc-950">
+                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
                     {mealCounts.Lunch}
                   </span>
                 </div>
-                <Utensils className="w-6 h-6 text-[#134E26]" />
+                <Utensils className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => openDeliveryView('dinner')}
-                className="p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between cursor-pointer"
+                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
               >
-                <div className="text-left">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block">
-                    Dinner Count
+                <div className="text-left min-w-0">
+                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
+                    Dinner
                   </span>
-                  <span className="text-2xl font-black font-heading text-zinc-950">
-                    {isSelectedSunday ? '0 (Sun)' : mealCounts.Dinner}
+                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
+                    {isSelectedSunday ? 'Sun Off' : mealCounts.Dinner}
                   </span>
                 </div>
-                <Moon className="w-6 h-6 text-[#134E26]" />
+                <Moon className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
               </button>
             </div>
 

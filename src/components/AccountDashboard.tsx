@@ -16,6 +16,7 @@ import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
 import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
+import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
 import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
 import {
   buildPaymentReceiptEmailPayload,
@@ -1354,7 +1355,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-[#FFF4E6] text-[#EA7317] border border-[#FADCB9] flex items-center justify-center shrink-0">
                   <PauseCircle className="w-5 h-5" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Meal Pause</div>
                   <div className="text-[11px] text-[#6B726C] truncate">
                     {pauseState?.totalPausedDays ? `${pauseState.totalPausedDays}d Paused` : 'Pause / Unpause'}
@@ -1373,7 +1374,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="w-10 h-10 rounded-xl bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] flex items-center justify-center shrink-0">
                   <Package className="w-5 h-5" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Live Delivery Logs</div>
                   <div className="text-[11px] text-[#6B726C] truncate">Live Food Tracking • {deliveryLogs.length} Records</div>
                 </div>
@@ -1450,6 +1451,16 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               customerMobile={currentUser.mobileNumber}
             />
           )}
+
+          {/* Customer Community Verified Reviews */}
+          <div className="bg-[#FAF8F2]/60 border border-[#E4D9C5] rounded-2xl p-4 sm:p-6">
+            <CustomerReviewsCarousel
+              variant="compact"
+              eyebrow="Stuvvy Community • Verified Reviews"
+              title="What Subscribers Say About Stuvvy"
+              subtitle="Browse verified reviews from fellow subscribers across Coimbatore."
+            />
+          </div>
         </div>
       )}
 

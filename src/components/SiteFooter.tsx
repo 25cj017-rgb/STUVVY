@@ -137,7 +137,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-[#D2E2D7] text-left items-start">
           {/* 1. BRAND IDENTITY & FSSAI */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-3.5">
+          <div className="sm:col-span-2 lg:col-span-3 space-y-3.5">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <div className="w-10 h-10 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 border border-[#D49B35]/60 shadow-xs">
                 <img
@@ -257,14 +257,14 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           </div>
 
           {/* 4. REACH OUR KITCHEN */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
+          <div className="sm:col-span-2 lg:col-span-5 space-y-3">
             <h3 className="text-[11px] font-black uppercase tracking-wider text-[#8C5B12] whitespace-nowrap">
               Reach Our Kitchen
             </h3>
             <div className="grid grid-cols-1 gap-2.5 text-xs text-[#2E483A] bg-white/85 border border-[#CEE2D5] rounded-2xl p-4 shadow-2xs">
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <Phone className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-[#4E6959] font-semibold">Management &amp; Partnerships:</span>
                   <a href={STUVVY_CORPORATE.departments.corporate.phoneHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
                     {STUVVY_CORPORATE.departments.corporate.phoneDisplay}
@@ -272,9 +272,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <Phone className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-[#4E6959] font-semibold">Kitchen &amp; Orders Care:</span>
                   <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
                     {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}
@@ -282,21 +282,21 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <Mail className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-[#4E6959] font-semibold">Support Email:</span>
-                  <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
+                  <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-bold text-[#144D2E] hover:underline [overflow-wrap:anywhere]">
                     {STUVVY_CORPORATE.departments.corporate.email}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0">
                 <Mail className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-[#4E6959] font-semibold">Orders Desk:</span>
-                  <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
+                  <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-bold text-[#144D2E] hover:underline [overflow-wrap:anywhere]">
                     {STUVVY_CORPORATE.departments.kitchen.email}
                   </a>
                 </div>

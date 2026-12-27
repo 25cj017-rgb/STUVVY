@@ -3198,14 +3198,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             </div>
 
             {/* STATS OVERVIEW CARDS (6-CARD COMPREHENSIVE DISPATCH GRID) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 text-left">
               {/* Total Scheduled */}
-              <div className="bg-white/95 p-4 rounded-2xl border border-[#EAE6DF] shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
+              <div className="bg-white/95 p-3.5 sm:p-4 rounded-2xl border border-[#EAE6DF] shadow-2xs flex flex-col justify-between min-w-0">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-wider block truncate">
                   TOTAL SCHEDULED
                 </span>
-                <div className="text-2xl font-black font-heading text-zinc-950 mt-1">
-                  {showClosedPlans ? closedPlansCount : activePlansCount} <span className="text-xs text-zinc-400 font-normal">Plans ({totalScheduledMealsCount} Meals)</span>
+                <div className="text-2xl font-black font-heading text-zinc-950 mt-1 tabular-nums">
+                  {showClosedPlans ? closedPlansCount : activePlansCount}{' '}
+                  <span className="text-[11px] text-zinc-400 font-semibold whitespace-nowrap">({totalScheduledMealsCount} Meals)</span>
                 </div>
                 <div className="text-[10px] text-zinc-400 font-medium mt-0.5">
                   {showClosedPlans ? 'Closed Plans' : 'Active Queue'}
@@ -3213,11 +3214,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
 
               {/* Delivered */}
-              <div className="bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200/90 shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">
+              <div className="bg-emerald-50/80 p-3.5 sm:p-4 rounded-2xl border border-emerald-200/90 shadow-2xs flex flex-col justify-between min-w-0">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block truncate">
                   DELIVERED
                 </span>
-                <div className="text-2xl font-black font-heading text-emerald-950 mt-1 flex items-baseline gap-1.5">
+                <div className="text-2xl font-black font-heading text-emerald-950 mt-1 flex items-baseline gap-1.5 tabular-nums">
                   <span>{deliveredCount}</span>
                   <span className="text-xs font-bold text-emerald-700">({deliveredPercent}%)</span>
                 </div>
@@ -3225,45 +3226,45 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
 
               {/* Out for Delivery */}
-              <div className="bg-[#EAF7EE] p-4 rounded-2xl border border-[#C9E7D2] shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[#1A5D30] uppercase tracking-wider block">
+              <div className="bg-[#EAF7EE] p-3.5 sm:p-4 rounded-2xl border border-[#C9E7D2] shadow-2xs flex flex-col justify-between min-w-0">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[#1A5D30] uppercase tracking-wider block truncate">
                   OUT FOR DELIVERY
                 </span>
-                <div className="text-2xl font-black font-heading text-[#102A18] mt-1">
+                <div className="text-2xl font-black font-heading text-[#102A18] mt-1 tabular-nums">
                   {outForDeliveryCount}
                 </div>
                 <div className="text-[10px] text-[#134E26] font-medium mt-0.5">With Delivery Rider</div>
               </div>
 
               {/* Pending Dispatch */}
-              <div className="bg-zinc-50 p-4 rounded-2xl border border-[#EAE6DF] shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">
+              <div className="bg-zinc-50 p-3.5 sm:p-4 rounded-2xl border border-[#EAE6DF] shadow-2xs flex flex-col justify-between min-w-0">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-wider block truncate">
                   PENDING
                 </span>
-                <div className="text-2xl font-black font-heading text-zinc-900 mt-1">
+                <div className="text-2xl font-black font-heading text-zinc-900 mt-1 tabular-nums">
                   {pendingCount}
                 </div>
                 <div className="text-[10px] text-zinc-400 font-medium mt-0.5">In Kitchen Prep</div>
               </div>
 
               {/* Paused */}
-              <div className="bg-amber-50/90 p-4 rounded-2xl border border-amber-200 shadow-2xs">
-                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
+              <div className="bg-amber-50/90 p-3.5 sm:p-4 rounded-2xl border border-amber-200 shadow-2xs flex flex-col justify-between min-w-0">
+                <span className="font-mono text-[10px] sm:text-[11px] font-bold text-amber-800 uppercase tracking-wider block truncate">
                   PAUSED
                 </span>
-                <div className="text-2xl font-black font-heading text-zinc-900 mt-1">
+                <div className="text-2xl font-black font-heading text-zinc-900 mt-1 tabular-nums">
                   {canceledCount}
                 </div>
                 <div className="text-[10px] text-zinc-500 font-medium mt-0.5">Order Paused</div>
               </div>
 
               {/* Issues / Not Received */}
-              <div className={`p-4 rounded-2xl border shadow-2xs ${notReceivedCount > 0 ? 'bg-red-50 border-red-300 text-red-950' : 'bg-zinc-50 border-[#EAE6DF] text-zinc-500'
+              <div className={`p-3.5 sm:p-4 rounded-2xl border shadow-2xs flex flex-col justify-between min-w-0 ${notReceivedCount > 0 ? 'bg-red-50 border-red-300 text-red-950' : 'bg-zinc-50 border-[#EAE6DF] text-zinc-500'
                 }`}>
-                <span className={`font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider block ${notReceivedCount > 0 ? 'text-red-700 font-black' : 'text-zinc-500'}`}>
+                <span className={`font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider block truncate ${notReceivedCount > 0 ? 'text-red-700 font-black' : 'text-zinc-500'}`}>
                   NOT RECEIVED
                 </span>
-                <div className={`text-2xl font-black font-heading mt-1 ${notReceivedCount > 0 ? 'text-red-700' : 'text-zinc-900'}`}>
+                <div className={`text-2xl font-black font-heading mt-1 tabular-nums ${notReceivedCount > 0 ? 'text-red-700' : 'text-zinc-900'}`}>
                   {notReceivedCount}
                 </div>
                 <div className={`text-[10px] font-medium mt-0.5 ${notReceivedCount > 0 ? 'text-red-600 font-bold' : 'text-zinc-400'}`}>

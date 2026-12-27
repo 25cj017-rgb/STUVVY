@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Utensils, Sparkles, MapPin, CheckCircle2,
-  ArrowLeft, ArrowRight, Truck, Heart, Quote,
+  ArrowLeft, ArrowRight, Truck, Heart,
   Compass, Calendar, Landmark, X, ShieldCheck
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
@@ -17,13 +17,8 @@ import { FestivalCelebrationModal } from './FestivalCelebrationModal';
 import { SwiggyLogo } from './SwiggyLogo';
 import { LiveMilestoneTicker } from './LiveMilestoneTicker';
 import { MealPlansSlideStage } from './MealPlansSlideStage';
-
-interface ReviewItem {
-  name: string;
-  review: string;
-  rating?: number;
-  plan?: string;
-}
+import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
+import type { CustomerTestimonialItem } from '@/app/api/testimonials/route';
 
 interface LandingHomepageProps {
   onExploreMenu?: () => void;
@@ -335,7 +330,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
   userName,
   onOpenAccount,
 }) => {
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [reviews, setReviews] = useState<CustomerTestimonialItem[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
   const activeCategory = activeCategoryId
@@ -356,7 +351,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && Array.isArray(data.testimonials)) {
-          setReviews(data.testimonials.slice(0, 6));
+          setReviews(data.testimonials);
         }
       })
       .catch(() => {});
@@ -394,22 +389,22 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 “Sit back and relax, let Stuvvy serve you.”
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                 <Link
                   href="/menu"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#8AD0A6] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer shadow-xs transition-all"
+                  className="min-h-[46px] px-3.5 sm:px-6 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#8AD0A6] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs transition-all"
                 >
-                  <Utensils className="w-4 h-4 text-[#227347]" />
-                  <span>Explore Daily Menu</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <Utensils className="w-4 h-4 text-[#227347] shrink-0" />
+                  <span className="truncate">Daily Menu</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 hidden sm:inline" />
                 </Link>
 
                 <Link
                   href="/plans"
-                  className="min-h-[48px] px-6 py-3 rounded-xl bg-[#FEF4D6] hover:bg-[#FDEAA8] text-[#6E470A] border border-[#E5C166] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all"
+                  className="min-h-[46px] px-3.5 sm:px-6 py-2.5 rounded-xl bg-[#FEF4D6] hover:bg-[#FDEAA8] text-[#6E470A] border border-[#E5C166] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-all"
                 >
-                  <Sparkles className="w-4 h-4 text-[#9E6810]" />
-                  <span>View Meal Plans</span>
+                  <Sparkles className="w-4 h-4 text-[#9E6810] shrink-0" />
+                  <span className="truncate">Meal Plans</span>
                 </Link>
               </div>
             </div>
@@ -1093,39 +1088,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
           </div>
 
-          {/* Genuine Subscriber Feedback from /api/testimonials (Only shown when real records exist) */}
+          {/* Genuine Subscriber Feedback from /api/testimonials — All Approved Reviews in One Place */}
           {reviews.length > 0 && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
-                    மக்கள் நம்பிக்கை • Customer Trust
-                  </span>
-                  <h2 className="heading-section font-heading text-[#0B261A]">
-                    Words from Verified Stuvvy Subscribers
-                  </h2>
-                </div>
-                <span className="self-start sm:self-end inline-flex items-center px-3 py-1 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[11px] font-bold text-[#144D2E]">
-                  உணவே மருந்து • தாயின் கைமணம்
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {reviews.slice(0, 3).map((r, i) => (
-                  <div key={i} className="bg-white border border-[#E4D9C5] rounded-2xl p-5 space-y-3 flex flex-col justify-between">
-                    <div className="space-y-2">
-                      <Quote className="w-5 h-5 text-[#D49B35]" />
-                      <p className="text-xs text-[#252820] leading-relaxed line-clamp-5">
-                        “{r.review}”
-                      </p>
-                    </div>
-                    <div className="pt-2 border-t border-[#F2E9D5] flex items-center justify-between text-xs font-extrabold text-[#0B261A]">
-                      <span>{r.name}</span>
-                      {r.plan && <span className="text-[10px] text-[#777B70] uppercase">{r.plan}</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <CustomerReviewsCarousel
+              reviews={reviews}
+              eyebrow="மக்கள் நம்பிக்கை • Customer Trust"
+              title="Words from Verified Stuvvy Subscribers"
+              subtitle="Read every verified subscriber review across Coimbatore — use the arrows or swipe to step through them one by one."
+            />
           )}
 
           {/* OUR OFFICIAL DELIVERY PARTNER – SWIGGY */}

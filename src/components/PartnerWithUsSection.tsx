@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { LiveMilestoneTicker } from './LiveMilestoneTicker';
+import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
 import {
   PARTNER_STATUS_LABELS,
   PARTNER_TRACK_LABELS,
@@ -1377,6 +1378,15 @@ export const PartnerWithUsSection: React.FC = () => {
           )}
         </div>
       )}
+
+      {/* VERIFIED CUSTOMER REVIEWS FOR PROSPECTIVE PARTNERS & FRANCHISEES */}
+      <section className="bg-white border border-[#E4D9C5] rounded-3xl p-5 sm:p-8 shadow-2xs">
+        <CustomerReviewsCarousel
+          eyebrow="Customer Proof • மக்கள் நம்பிக்கை"
+          title="What Subscribers Say About Stuvvy"
+          subtitle="See real verified subscriber feedback and repeat trust powering our Coimbatore cloud kitchen expansion."
+        />
+      </section>
 
       {/* DIRECT PARTNERSHIP DESK CONTACT */}
       <section className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
