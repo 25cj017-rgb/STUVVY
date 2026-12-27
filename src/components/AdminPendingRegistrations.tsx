@@ -334,14 +334,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           ) : (
             <>
               <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                <table className="w-full border-collapse text-left table-fixed min-w-[960px]">
+                <table className="w-full border-collapse text-left table-fixed">
                   <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <tr>
-                      <th className="py-3 px-4 w-[18%]">Order &amp; Timestamp</th>
-                      <th className="py-3 px-3 w-[22%]">Subscriber</th>
-                      <th className="py-3 px-3 w-[17%]">Plan &amp; Amount</th>
-                      <th className="py-3 px-3 w-[24%]">Method, UPI VPA &amp; UTR</th>
-                      <th className="py-3 px-4 w-[19%] text-right">Gateway Stage</th>
+                      <th className="py-2.5 px-3 w-[18%]">Order &amp; Timestamp</th>
+                      <th className="py-2.5 px-2.5 w-[21%]">Subscriber</th>
+                      <th className="py-2.5 px-2.5 w-[18%]">Plan &amp; Amount</th>
+                      <th className="py-2.5 px-2.5 w-[24%]">Method, UPI VPA &amp; UTR</th>
+                      <th className="py-2.5 px-3 w-[19%] text-right">Gateway Stage</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -446,14 +446,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <>
             {/* Desktop Aligned Registrations Table */}
             <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-              <table className="w-full border-collapse text-left table-fixed min-w-[1080px]">
+              <table className="w-full border-collapse text-left table-fixed">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-3 px-4 w-[23%]">Applicant</th>
-                    <th className="py-3 px-3 w-[20%]">Plan &amp; Schedule</th>
-                    <th className="py-3 px-3 w-[10%] text-right">Amount</th>
-                    <th className="py-3 px-3 w-[21%]">Verification Status</th>
-                    <th className="py-3 px-4 w-[26%] text-right">Actions</th>
+                    <th className="py-2.5 px-3 w-[24%]">Applicant</th>
+                    <th className="py-2.5 px-2.5 w-[19%]">Plan &amp; Schedule</th>
+                    <th className="py-2.5 px-2 w-[9%]">Amount</th>
+                    <th className="py-2.5 px-2 w-[18%]">Status</th>
+                    <th className="py-2.5 px-3 w-[30%] text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -463,7 +463,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     const amt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
                     return (
                       <tr key={`${item.customerKey}-${item.plan}`} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                        <td className="py-3.5 px-4 space-y-1">
+                        <td className="py-3 px-3 space-y-1">
                           <div className="text-sm font-black font-heading text-zinc-950">{item.name}</div>
                           <div className="font-mono font-bold text-zinc-700 whitespace-nowrap tabular-nums">
                             +91 {item.mobile}
@@ -485,7 +485,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-3 space-y-1 tabular-nums">
+                        <td className="py-3 px-2.5 space-y-1 tabular-nums">
                           <div className="font-black text-[#0B261A]">{item.plan}</div>
                           <div className="text-[11px] text-zinc-700">{item.requestedMeals.join(', ')}</div>
                           <div className="text-[11px] text-zinc-500 whitespace-nowrap">
@@ -496,22 +496,22 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-3 text-right font-black text-sm text-zinc-950 whitespace-nowrap tabular-nums">
+                        <td className="py-3 px-2 font-black text-sm text-zinc-950 whitespace-nowrap tabular-nums">
                           ₹{amt.toLocaleString('en-IN')}
                         </td>
 
-                        <td className="py-3.5 px-3">
-                          <div className="flex flex-col items-start gap-1.5">
-                            <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${payPill.cls}`}>
+                        <td className="py-3 px-2 overflow-hidden">
+                          <div className="flex flex-col items-start gap-1">
+                            <span className={`max-w-full truncate text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${payPill.cls}`}>
                               {payPill.label}
                             </span>
-                            <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${subPill.cls}`}>
+                            <span className={`max-w-full truncate text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${subPill.cls}`}>
                               {subPill.label}
                             </span>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3 px-3 text-right">
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {item.paymentState !== 'payment_verified' ? (
                               <button
