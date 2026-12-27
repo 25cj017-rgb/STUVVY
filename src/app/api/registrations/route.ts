@@ -24,6 +24,18 @@ import {
   isMonthlyReferralEligiblePlan,
   resolveReferrerByStuvvyId,
 } from '@/utils/referralEngine';
+import {
+  buildPaymentReceiptData,
+  findMatchingSentReceiptForCustomer,
+  generateDistinctReceiptId,
+  splitReceiptPlanAndBoxDeposit,
+} from '@/utils/paymentReceiptUtils';
+import {
+  getCustomerReceiptsByMobile,
+  saveIssuedReceiptToLedger,
+  signOfficialReceipt,
+} from '@/lib/paymentReceiptStorage';
+import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -569,6 +581,76 @@ export async function POST(request: NextRequest) {
         note: `Verified by Stuvvy Admin${activateNow ? ' & Subscription Activated' : ''}`,
       }).catch(() => {});
 
+      // Auto-issue signed official payment receipt upon Admin approval so Customer can download immediately
+      let autoIssuedReceiptId: string | undefined;
+      try {
+        const existingReceipts = await getCustomerReceiptsByMobile(
+          customerMobile,
+          record.customerName || customerName
+        );
+        const totalPaidNum =
+          Number(String(record.paymentAmount || body.paymentAmount || '0').replace(/[^0-9.]/g, '')) || 0;
+        const { matchedReceipt } = findMatchingSentReceiptForCustomer({
+          mobile: customerMobile,
+          customerName: record.customerName || customerName,
+          planName: record.planName || planName,
+          startDate: record.startDate || body.startDate,
+          totalPaid: totalPaidNum,
+          issuedReceipts: existingReceipts.map((r) => ({
+            receiptId: r.receipt.receiptId,
+            stuvvyPassId: r.receipt.stuvvyPassId,
+            customerMobile: r.receipt.customerMobile,
+            customerName: r.receipt.customerName,
+            planName: r.receipt.planName,
+            startDateDisplay: r.receipt.startDateDisplay,
+            validityDisplay: r.receipt.validityDisplay,
+            receiptDateDisplay: r.receipt.receiptDateDisplay,
+            totalPaid: r.receipt.totalPaid,
+            paymentMode: r.receipt.paymentMode,
+            paymentReference: r.receipt.paymentReference,
+            securityCode: r.securityCode,
+          })),
+        });
+
+        if (matchedReceipt?.receiptId) {
+          autoIssuedReceiptId = matchedReceipt.receiptId;
+        } else if (totalPaidNum > 0) {
+          const split = splitReceiptPlanAndBoxDeposit({
+            planName: record.planName || planName,
+            requestedMeals: record.requestedMeals || body.requestedMeals,
+            totalPaid: totalPaidNum,
+            hasInsulatedLunchBox: record.hasInsulatedLunchBox,
+            lunchBoxDeposit: record.lunchBoxDeposit,
+          });
+          const continuity = await resolveSubscriberContinuityHistory({
+            mobile: customerMobile,
+            customerName: record.customerName || customerName,
+          }).catch(() => ({ pastSubscriptions: [], pastReceipts: [] }));
+
+          const receiptPayload = buildPaymentReceiptData({
+            customerName: record.customerName || customerName,
+            customerMobile,
+            receiptId: generateDistinctReceiptId(),
+            customerEmail: record.email,
+            customerAddress: record.address,
+            planName: record.planName || planName,
+            requestedMeals: record.requestedMeals || body.requestedMeals,
+            startDate: record.startDate || body.startDate,
+            planAmount: split.planAmount,
+            lunchBoxDeposit: split.lunchBoxDeposit,
+            totalPaid: totalPaidNum,
+            paymentMode: (record.paymentMethod as any) || 'UPI',
+            paymentReference: record.paymentReference || body.paymentReference || record.id,
+            subscriptionStatus: 'active',
+            pastSubscriptions: continuity.pastSubscriptions,
+            pastReceipts: continuity.pastReceipts,
+          });
+          const signed = signOfficialReceipt(receiptPayload);
+          const savedReceipt = await saveIssuedReceiptToLedger(receiptPayload, signed);
+          autoIssuedReceiptId = savedReceipt.receiptId;
+        }
+      } catch {}
+
       await Promise.allSettled([
         dispatchAdminNotification({
           category: 'payment',
@@ -602,6 +684,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         record,
+        receiptId: autoIssuedReceiptId,
         message: activateNow
           ? `Payment verified & ${planName} activated for ${customerName}!`
           : `Payment verified for ${customerName}. Click Activate Subscription when ready to add to Kitchen Prep.`,

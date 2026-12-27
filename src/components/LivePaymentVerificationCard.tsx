@@ -12,13 +12,31 @@ import {
   Lock,
   Ban,
   ShieldCheck,
+  Download,
+  Printer,
+  PartyPopper,
+  ExternalLink,
+  X,
 } from 'lucide-react';
+import { formatDisplayDate, parseDateFlexible } from '@/utils/subscriptionUtils';
+import {
+  buildPaymentReceiptEmailPayload,
+  type StuvvyPaymentReceiptData,
+} from '@/utils/paymentReceiptUtils';
+import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
 const FOODIE_BLESSING_QUOTES = [
   'Happy Fooding! May every homemade Stuvvy meal bring warmth, health, and joy to your table.',
   'Sit back, relax, and happy fooding — freshly ground South Indian flavours are on their way!',
   'Wishing you delicious, wholesome mornings & joyful meals every day with Stuvvy Kitchen!',
 ];
+
+interface CustomerReceiptPayload {
+  receipt: StuvvyPaymentReceiptData;
+  securityCode: string;
+  verificationUrl: string;
+  qrDataUri?: string;
+}
 
 export interface LivePaymentVerificationCardProps {
   customerName: string;
@@ -68,7 +86,36 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
   const [lastCheckedLabel, setLastCheckedLabel] = useState<string>('');
   const [quoteIdx] = useState<number>(() => Math.floor(Math.random() * FOODIE_BLESSING_QUOTES.length));
 
+  // Instant official receipt fetched ONLY after Admin approves payment
+  const [approvedReceipt, setApprovedReceipt] = useState<CustomerReceiptPayload | null>(null);
+  const [loadingReceipt, setLoadingReceipt] = useState<boolean>(false);
+  const [downloadingPng, setDownloadingPng] = useState<boolean>(false);
+
   const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
+  const formattedStartDate = startDate
+    ? formatDisplayDate(parseDateFlexible(startDate))
+    : 'Scheduled';
+
+  const fetchApprovedReceipt = useCallback(async () => {
+    if (cleanMob.length < 10) return;
+    setLoadingReceipt(true);
+    try {
+      const res = await fetch(
+        `/api/customer/receipts?mobile=${encodeURIComponent(cleanMob)}&name=${encodeURIComponent(
+          customerName || ''
+        )}&t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+      if (res.ok && data?.success && Array.isArray(data.receipts) && data.receipts.length > 0) {
+        setApprovedReceipt(data.receipts[0]);
+      }
+    } catch {
+      // Non-blocking
+    } finally {
+      setLoadingReceipt(false);
+    }
+  }, [cleanMob, customerName]);
 
   const pollStatus = useCallback(
     async (silent = false) => {
@@ -106,7 +153,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
     [cleanMob, customerName, orderId]
   );
 
-  // Sync when initial props change (e.g., customer retried UPI)
+  // Sync when initial props change
   useEffect(() => {
     setPaymentState(initialPaymentState);
     setSubscriptionState(initialSubscriptionState);
@@ -115,7 +162,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
     );
   }, [initialPaymentState, initialSubscriptionState]);
 
-  // Automatic real-time polling every 4 seconds until approved or rejected
+  // Poll every 4 seconds until Admin approves or rejects
   useEffect(() => {
     if (cleanMob.length < 10) return;
     pollStatus(true);
@@ -128,6 +175,45 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
     }, 4000);
     return () => window.clearInterval(timer);
   }, [cleanMob, isApproved, subscriptionState, pollStatus]);
+
+  // Fetch instant signed receipt ONLY when Admin approved AND payment verified
+  useEffect(() => {
+    if (isApproved && paymentState === 'payment_verified' && !approvedReceipt) {
+      fetchApprovedReceipt();
+    }
+  }, [isApproved, paymentState, approvedReceipt, fetchApprovedReceipt]);
+
+  const handleDownloadInstantReceiptPng = async () => {
+    if (!approvedReceipt || !isApproved || paymentState !== 'payment_verified') return;
+    setDownloadingPng(true);
+    try {
+      await exportReceiptAsWatermarkedPng({
+        receipt: approvedReceipt.receipt,
+        qrDataUri: approvedReceipt.qrDataUri,
+      });
+    } finally {
+      setDownloadingPng(false);
+    }
+  };
+
+  const handlePrintInstantReceiptPdf = () => {
+    if (!approvedReceipt || !isApproved || paymentState !== 'payment_verified') return;
+    if (typeof window === 'undefined') return;
+    const { html } = buildPaymentReceiptEmailPayload(
+      approvedReceipt.receipt,
+      `${window.location.origin}/stuvvy-full-logo.png`,
+      approvedReceipt.qrDataUri
+    );
+    const printReady = html.includes('</body>')
+      ? html.replace('</body>', '<script>window.onload=function(){window.print();};</script></body>')
+      : `${html}<script>window.onload=function(){window.print();};</script>`;
+    const win = window.open('', '_blank', 'width=900,height=1050');
+    if (win) {
+      win.document.open();
+      win.document.write(printReady);
+      win.document.close();
+    }
+  };
 
   const handleCancelSubscription = async () => {
     if (cancelling || cleanMob.length < 10) return;
@@ -151,6 +237,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         setPaymentState('payment_failed');
         setSubscriptionState('rejected');
         setIsApproved(false);
+        setApprovedReceipt(null);
         setAdminRemarks('Cancelled by you.');
         try {
           const raw = localStorage.getItem('stuvvy_user');
@@ -172,36 +259,87 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
   const isRejected = subscriptionState === 'rejected';
   const isFailed = !isApproved && !isRejected && paymentState === 'payment_failed';
   const isAdminMarkedPending = !isApproved && !isRejected && paymentState === 'payment_pending';
+  const canDownloadReceipt = isApproved && paymentState === 'payment_verified' && !isRejected;
 
   return (
     <div
-      className={`bg-white border-2 rounded-3xl p-6 sm:p-9 shadow-xl text-center space-y-6 transition-all ${
-        isApproved
-          ? 'border-[#227347] bg-gradient-to-b from-[#F4FBF6] to-white'
+      className={`relative overflow-hidden bg-white border-2 rounded-3xl p-6 sm:p-9 shadow-xl text-center space-y-6 transition-all ${
+        canDownloadReceipt
+          ? 'border-[#227347] bg-gradient-to-b from-[#EDF9F1] via-[#F9FCF9] to-white'
           : isFailed || isRejected
           ? 'border-red-300 bg-gradient-to-b from-red-50/40 to-white'
           : 'border-[#D8C79D] bg-gradient-to-b from-[#FFFDF7] to-white'
       }`}
     >
+      {/* CLOSE BUTTON WHEN WAITING / SIMPLY CHECKING OUT */}
+      {!canDownloadReceipt && onBrowsePlans && (
+        <button
+          type="button"
+          onClick={onBrowsePlans}
+          title="Close and return to Plans"
+          aria-label="Close"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] flex items-center justify-center cursor-pointer transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+
+      {/* CELEBRATORY PARTY POPPER BURST (ONLY WHEN ADMIN APPROVED & PAID!) */}
+      {canDownloadReceipt && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 overflow-hidden" aria-hidden="true">
+          {[
+            { left: '8%', color: '#22C55E', delay: '0s' },
+            { left: '18%', color: '#D49B35', delay: '0.25s' },
+            { left: '29%', color: '#144D2E', delay: '0.5s' },
+            { left: '42%', color: '#F59E0B', delay: '0.15s' },
+            { left: '56%', color: '#10B981', delay: '0.4s' },
+            { left: '68%', color: '#D49B35', delay: '0.2s' },
+            { left: '79%', color: '#22C55E', delay: '0.55s' },
+            { left: '90%', color: '#F59E0B', delay: '0.3s' },
+          ].map((c, idx) => (
+            <span
+              key={idx}
+              style={{
+                left: c.left,
+                backgroundColor: c.color,
+                animationDelay: c.delay,
+              }}
+              className="absolute top-2 w-2.5 h-2.5 rounded-xs animate-popper-burst opacity-80"
+            />
+          ))}
+        </div>
+      )}
+
       {/* 1. STATUS ICON + HEADING */}
-      {isApproved ? (
-        <div className="space-y-3">
-          <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center mx-auto shadow-sm">
-            <CheckCircle2 className="w-9 h-9" />
+      {canDownloadReceipt ? (
+        <div className="space-y-3 relative z-10">
+          <div className="relative w-18 h-18 mx-auto flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center shadow-md">
+              <PartyPopper className="w-8 h-8 text-[#144D2E]" />
+            </div>
+            <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#227347] text-white flex items-center justify-center border-2 border-white shadow-xs">
+              <CheckCircle2 className="w-4 h-4" />
+            </span>
           </div>
+
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            Verified by Stuvvy Admin • Plan Activated
+            Payment Approved &amp; Verified by Admin
           </span>
+
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A] tracking-tight">
-            Payment Has Been Successfully Received!
+            Thanks for Subscribing with Stuvvy.in!
           </h1>
+          <p className="text-sm font-black text-[#144D2E]">
+            ✅ Payment Has Been Successfully Received!
+          </p>
+
           <div className="max-w-xl mx-auto p-4 rounded-2xl bg-[#EDF7F0] border border-[#96D4AE] text-[#144D2E]">
             <p className="text-sm sm:text-base font-black font-heading">
               “{FOODIE_BLESSING_QUOTES[quoteIdx]}”
             </p>
             <p className="text-[11px] font-semibold text-[#2A5D41] mt-1">
-              Your {planName} subscription is confirmed — proceed below to explore your active meal schedule.
+              Your <strong>{planName}</strong> is now officially active! Download your verified instant receipt or open your plan dashboard below.
             </p>
           </div>
         </div>
@@ -211,13 +349,14 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
             <Ban className="w-8 h-8" />
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 border border-red-200 text-red-800 text-[10px] font-black uppercase">
-            Subscription Cancelled • No Active Plan
+            Subscription Rejected / Cancelled • No Active Plan
           </span>
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-red-900">
-            Subscription Request Cancelled / Not Approved
+            Payment Rejected — Subscription Cancelled
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 max-w-lg mx-auto">
-            No active subscription plan was created on your account.{adminRemarks ? ` Note: ${adminRemarks}` : ''}
+            Admin could not verify payment, so your subscription request was closed with <strong>zero active plans</strong> and instant receipt download disabled.
+            {adminRemarks ? ` Note: ${adminRemarks}` : ''}
           </p>
         </div>
       ) : isFailed ? (
@@ -226,13 +365,14 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
             <AlertTriangle className="w-8 h-8" />
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 border border-red-300 text-red-800 text-[10px] font-black uppercase">
-            Admin Review: Payment Not Received • Payment Failed
+            Admin Verification: Payment Failed / Not Received
           </span>
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-red-900">
-            Payment Failed / Not Received Yet
+            Payment Not Received — Verification Failed
           </h1>
           <p className="text-xs sm:text-sm text-red-800/90 max-w-xl mx-auto font-medium">
-            {adminRemarks || 'Our Admin reviewed your request and did not receive the settlement yet. You have NO active plan until payment is verified.'}
+            {adminRemarks ||
+              'Our Admin reviewed your request and did not receive the settlement yet. You have NO active plan until payment is approved.'}
           </p>
         </div>
       ) : (
@@ -242,15 +382,15 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
-            {isAdminMarkedPending ? 'Payment Pending • Admin Rechecking' : 'Awaiting Admin Payment Approval'}
+            {isAdminMarkedPending ? 'Payment Pending • Admin Rechecking' : 'Wait for Admin Approval for Payment'}
           </span>
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A]">
             {isAdminMarkedPending
-              ? 'Payment Pending — Under Admin Verification'
-              : 'Reviewing Your UPI Payment...'}
+              ? 'Payment Pending — Waiting for Admin Verification'
+              : 'Waiting for Admin Payment Approval'}
           </h1>
           <p className="text-xs sm:text-sm text-[#4D6155] max-w-xl mx-auto leading-relaxed">
-            Our Administrator is verifying your payment receipt for <strong>{planName}</strong>. Once approved, this page will immediately unlock your subscription!
+            Your payment notification for <strong>{planName}</strong> has been sent to Stuvvy Admin. Please wait for Admin approval — once verified &amp; approved, your confirmation page and instant receipt will unlock automatically!
           </p>
           {adminRemarks && (
             <div className="max-w-lg mx-auto px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
@@ -260,13 +400,13 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-600">
             <RefreshCw className={`w-3 h-3 text-[#144D2E] ${checking ? 'animate-spin' : ''}`} />
             <span>
-              Checking status live{lastCheckedLabel ? ` • Last synced ${lastCheckedLabel}` : '...'}
+              Live waiting for Admin approval{lastCheckedLabel ? ` • Checked ${lastCheckedLabel}` : '...'}
             </span>
           </div>
         </div>
       )}
 
-      {/* 2. LEAD & PAYMENT SUMMARY CARD */}
+      {/* 2. LEAD & PAYMENT SUMMARY CARD (STRICT DATE FORMAT) */}
       <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 text-left text-xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
@@ -291,36 +431,102 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           {startDate && (
             <div>
               <span className="text-[10px] font-black uppercase text-[#6E470A] block">Start Date</span>
-              <span className="font-bold text-zinc-800 tabular-nums">{startDate}</span>
+              <span className="font-bold text-zinc-800 tabular-nums">{formattedStartDate}</span>
             </div>
           )}
           <div>
-            <span className="text-[10px] font-black uppercase text-[#6E470A] block">Admin Payment Gate</span>
+            <span className="text-[10px] font-black uppercase text-[#6E470A] block">Admin Approval Status</span>
             <span
               className={`font-black uppercase text-[11px] ${
-                isApproved
+                canDownloadReceipt
                   ? 'text-[#144D2E]'
                   : isFailed || isRejected
                   ? 'text-red-700'
                   : 'text-amber-800'
               }`}
             >
-              {isApproved
+              {canDownloadReceipt
                 ? 'Approved • Paid'
                 : isRejected
-                ? 'Cancelled / Rejected'
+                ? 'Rejected / Cancelled'
                 : isFailed
-                ? 'Failed / Not Received'
+                ? 'Payment Failed / Not Received'
                 : isAdminMarkedPending
                 ? 'Payment Pending'
-                : 'Awaiting Admin Review'}
+                : 'Waiting Admin Approval'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. GATEWAY ACTIONS: LOCKED NEXT PAGE UNTIL APPROVED + RETRY OR CANCEL */}
-      {isApproved ? (
+      {/* 3. INSTANT OFFICIAL RECEIPT DOWNLOAD (STRICTLY ONLY IF ADMIN APPROVED & PAID!) */}
+      {canDownloadReceipt && (
+        <div className="bg-[#EDF7F0] border-2 border-[#82CAA0] rounded-2xl p-4 sm:p-5 text-left space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                Instant Verified Payment Receipt Unlocked
+              </div>
+              <h3 className="text-sm sm:text-base font-black font-heading text-[#0B261A]">
+                {approvedReceipt
+                  ? `Official Receipt Ready (${approvedReceipt.receipt.receiptId})`
+                  : 'Preparing Official Signed Receipt...'}
+              </h3>
+            </div>
+            {approvedReceipt?.verificationUrl && (
+              <a
+                href={approvedReceipt.verificationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] font-black text-[#144D2E] hover:underline inline-flex items-center gap-1"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Verify QR Receipt</span>
+              </a>
+            )}
+          </div>
+
+          {approvedReceipt ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                id="instant-download-receipt-png-btn"
+                onClick={handleDownloadInstantReceiptPng}
+                disabled={downloadingPng}
+                className="px-4 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{downloadingPng ? 'Preparing PNG...' : 'Download Instant Receipt (PNG)'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePrintInstantReceiptPdf}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FBF7EE] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print / Save PDF Receipt</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-xs font-bold text-[#144D2E]">
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingReceipt ? 'animate-spin' : ''}`} />
+              <span>{loadingReceipt ? 'Fetching watermarked receipt...' : 'Loading signed receipt...'}</span>
+              {!loadingReceipt && (
+                <button
+                  type="button"
+                  onClick={fetchApprovedReceipt}
+                  className="underline font-black cursor-pointer ml-1"
+                >
+                  Load Receipt
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. GATEWAY ACTIONS */}
+      {canDownloadReceipt ? (
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
           {onApprovedProceed && (
             <button
@@ -339,7 +545,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               onClick={onBrowsePlans}
               className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black cursor-pointer"
             >
-              Browse All Plans
+              Browse Meal Plans
             </button>
           )}
         </div>
@@ -361,7 +567,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               onClick={onBrowsePlans}
               className="px-5 py-3 rounded-2xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black cursor-pointer"
             >
-              Back to Plans (No Active Plan)
+              Close &amp; Back to Plans (No Active Plan)
             </button>
           )}
         </div>
@@ -369,7 +575,9 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         <div className="space-y-3 pt-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-500 bg-zinc-100 px-3.5 py-2 rounded-xl border border-zinc-200">
             <Lock className="w-3.5 h-3.5 text-amber-700" />
-            <span>Next step &amp; active plan stay locked until Stuvvy Admin approves receipt of payment.</span>
+            <span>
+              Next page &amp; instant receipt download unlock strictly after Stuvvy Admin approves payment.
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -402,6 +610,16 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               <XCircle className="w-3.5 h-3.5" />
               <span>{cancelling ? 'Cancelling...' : 'Cancel Entire Subscription'}</span>
             </button>
+
+            {onBrowsePlans && (
+              <button
+                type="button"
+                onClick={onBrowsePlans}
+                className="px-4 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-bold cursor-pointer"
+              >
+                Close
+              </button>
+            )}
           </div>
         </div>
       )}
