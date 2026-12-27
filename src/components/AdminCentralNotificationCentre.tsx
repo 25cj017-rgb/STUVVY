@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Bell,
   CheckCheck,
   Search,
-  Filter,
   Trash2,
   Settings,
   Megaphone,
@@ -13,9 +12,9 @@ import {
   Mail,
   Smartphone,
   ShieldCheck,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
+  Check,
+  RotateCcw,
+  ChevronDown,
 } from 'lucide-react';
 import {
   ADMIN_CATEGORY_LABELS,
@@ -113,9 +112,9 @@ export const AdminNotificationBell: React.FC<AdminNotificationBellProps> = ({
                     </div>
                     <div className="text-xs font-black text-zinc-950 flex items-center gap-1.5">
                       {!n.read && <span className="w-2 h-2 rounded-full bg-[#EA7317] shrink-0" />}
-                      <span className="truncate">{n.title}</span>
+                      <span className="truncate">{sanitizeNotificationDisplayText(n.title)}</span>
                     </div>
-                    <p className="text-[11px] text-zinc-600 line-clamp-2">{n.message}</p>
+                    <p className="text-[11px] text-zinc-600 line-clamp-2">{sanitizeNotificationDisplayText(n.message)}</p>
                   </button>
                 ))
               )}
@@ -141,11 +140,54 @@ interface AdminCentralNotificationCentreProps {
 }
 
 const PRIORITY_BADGES: Record<string, string> = {
-  urgent: 'bg-red-50 text-red-800 border-red-200',
-  high: 'bg-amber-50 text-amber-900 border-amber-200',
-  normal: 'bg-zinc-100 text-zinc-700 border-zinc-200',
+  urgent: 'bg-red-50 text-red-700 border-red-200',
+  high: 'bg-amber-50 text-amber-800 border-amber-200',
+  normal: 'bg-zinc-100 text-zinc-600 border-zinc-200',
   low: 'bg-zinc-50 text-zinc-500 border-zinc-200',
 };
+
+function sanitizeNotificationDisplayText(raw?: string): string {
+  return (raw || '').replace(/\s+—\s+/g, ': ').replace(/—/g, '-').trim();
+}
+
+function getTodayIstIso(): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === 'year')?.value || '2026';
+    const m = parts.find((p) => p.type === 'month')?.value || '01';
+    const d = parts.find((p) => p.type === 'day')?.value || '01';
+    return `${y}-${m}-${d}`;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+function shiftIsoDate(iso: string, deltaDays: number): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + deltaDays));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function formatShortDateGroupLabel(dateIso: string, todayIso: string, yesterdayIso: string): string {
+  if (!dateIso) return 'Recent Activity';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
+  const nice = m
+    ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : dateIso;
+  if (dateIso === todayIso) return `Today • ${nice}`;
+  if (dateIso === yesterdayIso) return `Yesterday • ${nice}`;
+  return nice;
+}
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -174,7 +216,8 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [unreadOnly, setUnreadOnly] = useState<boolean>(false);
+  const [quickFilter, setQuickFilter] = useState<'all' | 'unread' | 'priority' | 'today'>('all');
+  const [visibleLimit, setVisibleLimit] = useState<number>(20);
 
   // Settings form state
   const [localSettings, setLocalSettings] = useState<AdminNotificationSettings | null>(settings);
@@ -212,17 +255,57 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
       .catch(() => {});
   }, [subTab]);
 
-  const filteredList = notifications.filter((n) => {
-    if (unreadOnly && n.read) return false;
-    if (categoryFilter !== 'ALL' && n.category !== categoryFilter) return false;
-    if (dateFilter && n.dateIst !== dateFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const hay = `${n.title} ${n.message} ${n.metadata?.customerName || ''} ${n.metadata?.customerMobile || ''} ${n.metadata?.fullMessage || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+  const todayIso = useMemo(() => getTodayIstIso(), []);
+  const yesterdayIso = useMemo(() => shiftIsoDate(todayIso, -1), [todayIso]);
+
+  const highPriorityCount = useMemo(
+    () => notifications.filter((n) => n.priority === 'urgent' || n.priority === 'high').length,
+    [notifications]
+  );
+  const todayCount = useMemo(
+    () => notifications.filter((n) => n.dateIst === todayIso).length,
+    [notifications, todayIso]
+  );
+
+  const filteredList = useMemo(() => {
+    return notifications.filter((n) => {
+      if (quickFilter === 'unread' && n.read) return false;
+      if (quickFilter === 'priority' && n.priority !== 'urgent' && n.priority !== 'high') return false;
+      if (quickFilter === 'today' && n.dateIst !== todayIso) return false;
+      if (categoryFilter !== 'ALL' && n.category !== categoryFilter) return false;
+      if (dateFilter && n.dateIst !== dateFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const hay = `${n.title} ${n.message} ${n.metadata?.customerName || ''} ${n.metadata?.customerMobile || ''} ${n.metadata?.fullMessage || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [notifications, quickFilter, todayIso, categoryFilter, dateFilter, searchQuery]);
+
+  const visibleList = useMemo(
+    () => filteredList.slice(0, visibleLimit),
+    [filteredList, visibleLimit]
+  );
+
+  const groupedVisible = useMemo(() => {
+    const groups: Array<{ dateKey: string; label: string; items: AdminNotificationItem[] }> = [];
+    const byDate = new Map<string, AdminNotificationItem[]>();
+    for (const item of visibleList) {
+      const k = item.dateIst || 'other';
+      const arr = byDate.get(k) || [];
+      arr.push(item);
+      byDate.set(k, arr);
     }
-    return true;
-  });
+    for (const [dateKey, items] of byDate.entries()) {
+      groups.push({
+        dateKey,
+        label: formatShortDateGroupLabel(dateKey, todayIso, yesterdayIso),
+        items,
+      });
+    }
+    return groups;
+  }, [visibleList, todayIso, yesterdayIso]);
 
   const handlePatch = async (payload: Record<string, any>) => {
     await fetch('/api/admin/notifications', {
@@ -600,7 +683,7 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
           </form>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-xs space-y-4">
           {/* Search & Filters */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
             <div className="relative md:col-span-2">
@@ -608,17 +691,23 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setVisibleLimit(20);
+                }}
                 placeholder="Search customer, mobile, message..."
-                className="w-full pl-9 pr-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0]"
+                className="w-full pl-9 pr-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0]"
               />
             </div>
 
             <select
               aria-label="Filter notifications by category"
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold outline-none"
+              onChange={(e) => {
+                setCategoryFilter(e.target.value);
+                setVisibleLimit(20);
+              }}
+              className="px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold outline-none"
             >
               <option value="ALL">All 9 Categories ({notifications.length})</option>
               {ALL_ADMIN_NOTIFICATION_CATEGORIES.map((c) => (
@@ -633,33 +722,56 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
                 type="date"
                 aria-label="Filter notifications by date"
                 value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                className="flex-1 px-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                onChange={(e) => {
+                  setDateFilter(e.target.value);
+                  setVisibleLimit(20);
+                }}
+                className="flex-1 px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold"
               />
               {dateFilter && (
                 <button
                   type="button"
                   onClick={() => setDateFilter('')}
-                  className="px-2.5 py-2.5 rounded-xl bg-zinc-100 text-xs font-bold cursor-pointer"
+                  className="px-2.5 py-2 rounded-xl bg-zinc-100 text-xs font-bold cursor-pointer"
                 >
-                  All
+                  Clear
                 </button>
               )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="flex items-center gap-2 text-xs font-bold text-zinc-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={unreadOnly}
-                onChange={(e) => setUnreadOnly(e.target.checked)}
-                className="w-4 h-4 accent-[#134E26]"
-              />
-              <span>Show Unread Only ({unreadCount})</span>
-            </label>
-            <span className="text-[11px] font-bold text-zinc-500">
-              Showing {filteredList.length} notification{filteredList.length === 1 ? '' : 's'}
+          {/* Quick Inbox Tabs + Count */}
+          <div className="flex items-center justify-between gap-3 flex-wrap border-b border-[#EFE8DA] pb-3">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[
+                { id: 'all' as const, label: `All (${notifications.length})` },
+                { id: 'unread' as const, label: `Unread (${unreadCount})` },
+                { id: 'today' as const, label: `Today (${todayCount})` },
+                { id: 'priority' as const, label: `Urgent / High (${highPriorityCount})` },
+              ].map((tab) => {
+                const active = quickFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setQuickFilter(tab.id);
+                      setVisibleLimit(20);
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
+                        : 'bg-[#FAF8F2] text-[#4D6155] border-[#E4D9C5] hover:bg-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="text-[11px] font-bold text-[#5A6D61]">
+              Showing {visibleList.length} of {filteredList.length}
             </span>
           </div>
 
@@ -669,102 +781,142 @@ export const AdminCentralNotificationCentre: React.FC<AdminCentralNotificationCe
               <p className="text-sm font-black text-zinc-800">No Notifications Match Filters</p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {filteredList.map((n) => (
-                <div
-                  key={n.id}
-                  className={`p-4 rounded-2xl border transition-all space-y-2 ${
-                    !n.read
-                      ? 'bg-[#FFFDF7] border-[#F0D6A8]'
-                      : 'bg-zinc-50/50 border-[#EAE6DF]'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {!n.read && <span className="w-2.5 h-2.5 rounded-full bg-[#EA7317] shrink-0" />}
-                      <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]">
-                        {ADMIN_CATEGORY_LABELS[n.category] || n.category}
-                      </span>
-                      <span
-                        className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                          PRIORITY_BADGES[n.priority] || PRIORITY_BADGES.normal
-                        }`}
-                      >
-                        {n.priority}
-                      </span>
-                      <span className="text-[11px] font-mono text-zinc-500">
-                        {n.metadata?.submittedAtIst || n.dateIst}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-zinc-500">
-                      <span className="px-2 py-0.5 rounded bg-white border border-zinc-200">
-                        In-App: {n.deliveryStatus?.inApp || 'delivered'}
-                      </span>
-                      {n.deliveryStatus?.push === 'sent' && (
-                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                          Push Sent
-                        </span>
-                      )}
-                      {n.deliveryStatus?.email === 'sent' && (
-                        <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
-                          Email Sent
-                        </span>
-                      )}
-                    </div>
+            <div className="space-y-4">
+              {groupedVisible.map((group) => (
+                <div key={group.dateKey} className="space-y-1.5">
+                  <div className="px-1 flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-[#8C5B12]">
+                    <span>{group.label}</span>
+                    <span className="text-[10px] font-bold text-[#5A6D61]">
+                      {group.items.length} alert{group.items.length === 1 ? '' : 's'}
+                    </span>
                   </div>
 
-                  <div className="text-sm font-black font-heading text-zinc-950">{n.title}</div>
-                  <p className="text-xs text-zinc-700 leading-relaxed">{n.message}</p>
-
-                  {n.metadata?.pauseStatus && (
-                    <div className="text-[11px] bg-white border border-[#EAE6DF] rounded-xl px-3 py-2 flex flex-wrap gap-x-4 gap-y-1 text-zinc-700">
-                      <span>Meals: <strong>{(n.metadata.selectedMeals || []).join(', ')}</strong></span>
-                      <span>Dates: <strong>{n.metadata.pauseStartDate} → {n.metadata.pauseEndDate}</strong></span>
-                      <span>Days: <strong>{n.metadata.totalPausedDays}</strong></span>
-                      <span>Status: <strong>{n.metadata.pauseStatus}</strong></span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {n.metadata?.targetScreen && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            if (!n.read) await handlePatch({ action: 'mark_read', id: n.id });
-                            onNavigateScreen(n.metadata!.targetScreen!, {
-                              targetDate: n.metadata?.targetDate,
-                              searchMobile: n.metadata?.customerMobile,
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                  <div className="rounded-2xl border border-[#E4D9C5] divide-y divide-[#EFE8DA] overflow-hidden bg-white">
+                    {group.items.map((n) => {
+                      const isUrgentOrHigh = n.priority === 'urgent' || n.priority === 'high';
+                      return (
+                        <div
+                          key={n.id}
+                          className={`px-3.5 sm:px-4 py-3 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                            !n.read
+                              ? 'bg-[#FFFDF7] border-l-4 border-l-[#EA7317]'
+                              : 'bg-white hover:bg-[#FAF9F6] border-l-4 border-l-transparent'
+                          }`}
                         >
-                          <ExternalLink className="w-3 h-3" />
-                          <span>Open Record</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handlePatch({ action: n.read ? 'mark_unread' : 'mark_read', id: n.id })
-                        }
-                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-bold cursor-pointer"
-                      >
-                        {n.read ? 'Mark Unread' : 'Mark Read'}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete({ id: n.id })}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                      title="Delete notification"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                          {/* Main compact alert body */}
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {!n.read && (
+                                <span className="w-2 h-2 rounded-full bg-[#EA7317] shrink-0" />
+                              )}
+                              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-[#EBF7EF] text-[#144D2E] border border-[#C6E4D0]">
+                                {ADMIN_CATEGORY_LABELS[n.category] || n.category}
+                              </span>
+                              {isUrgentOrHigh && (
+                                <span
+                                  className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
+                                    PRIORITY_BADGES[n.priority]
+                                  }`}
+                                >
+                                  {n.priority}
+                                </span>
+                              )}
+                              <span className="text-[11px] font-mono text-[#6B7280]">
+                                {n.metadata?.submittedAtIst || n.dateIst}
+                              </span>
+                              {n.deliveryStatus?.push === 'sent' && (
+                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                                  Push
+                                </span>
+                              )}
+                              {n.deliveryStatus?.email === 'sent' && (
+                                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+                                  Email
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="text-[13px] font-bold font-heading text-[#0B261A] leading-snug">
+                              {sanitizeNotificationDisplayText(n.title)}
+                            </div>
+                            <p className="text-xs text-[#4D6155] leading-snug line-clamp-2">
+                              {sanitizeNotificationDisplayText(n.message)}
+                            </p>
+
+                            {n.metadata?.pauseStatus && (
+                              <div className="text-[11px] bg-[#FAF8F2] border border-[#E4D9C5] rounded-lg px-2.5 py-1.5 inline-flex flex-wrap gap-x-3 gap-y-0.5 text-[#2B3E33] mt-0.5">
+                                <span>Meals: <strong>{(n.metadata.selectedMeals || []).join(', ')}</strong></span>
+                                <span>Dates: <strong>{n.metadata.pauseStartDate} &rarr; {n.metadata.pauseEndDate}</strong></span>
+                                <span>Days: <strong>{n.metadata.totalPausedDays}</strong></span>
+                                <span>Status: <strong>{n.metadata.pauseStatus}</strong></span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Compact Right Action Bar */}
+                          <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                            {n.metadata?.targetScreen && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!n.read) await handlePatch({ action: 'mark_read', id: n.id });
+                                  onNavigateScreen(n.metadata!.targetScreen!, {
+                                    targetDate: n.metadata?.targetDate,
+                                    searchMobile: n.metadata?.customerMobile,
+                                  });
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                <span>Open</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handlePatch({ action: n.read ? 'mark_unread' : 'mark_read', id: n.id })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-[#FAF8F2] hover:bg-zinc-100 border border-[#E4D9C5] text-[#1A2B21] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title={n.read ? 'Mark as unread' : 'Mark as read'}
+                            >
+                              {n.read ? <RotateCcw className="w-3 h-3" /> : <Check className="w-3 h-3 text-[#1F7A47]" />}
+                              <span>{n.read ? 'Unread' : 'Done'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete({ id: n.id })}
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                              title="Delete notification"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
+
+              {filteredList.length > visibleLimit && (
+                <div className="flex items-center justify-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((v) => v + 25)}
+                    className="px-4 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    <span>Show 25 More ({filteredList.length - visibleLimit} remaining)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit(filteredList.length)}
+                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 border border-[#E4D9C5] text-[#4D6155] text-xs font-semibold cursor-pointer"
+                  >
+                    Show All
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
