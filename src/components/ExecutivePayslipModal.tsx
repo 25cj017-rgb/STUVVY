@@ -647,39 +647,39 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                     </span>
                   </div>
                   <div className="overflow-x-auto rounded-xl border border-[#E4D9C5]">
-                    <table className="w-full text-xs">
+                    <table className="w-full text-xs border-collapse min-w-[520px]">
                       <thead className="bg-[#EEF6F0] text-[#144D2E] text-[10px] uppercase">
                         <tr>
-                          <th className="p-2.5 text-left font-black">Component</th>
-                          <th className="p-2.5 text-right font-black">Days / Settlement Info</th>
-                          <th className="p-2.5 text-right font-black">Amount</th>
+                          <th className="p-2.5 text-left font-black w-[36%]">Component</th>
+                          <th className="p-2.5 text-right font-black w-[42%]">Days / Settlement Info</th>
+                          <th className="p-2.5 text-right font-black w-[22%]">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EFE7D8]">
-                        <tr>
+                      <tbody className="divide-y divide-[#EFE7D8] tabular-nums">
+                        <tr className="align-top">
                           <td className="p-2.5 font-semibold text-[#0B261A]">Monthly Base Salary</td>
-                          <td className="p-2.5 text-right text-[#5A6D61]">
+                          <td className="p-2.5 text-right text-[#5A6D61] whitespace-nowrap">
                             {bk.daysInMonth} days (₹{Math.round(bk.perDayRate)}/day)
                           </td>
-                          <td className="p-2.5 text-right font-bold">{formatInr(payslip.salary.baseSalaryAmount)}</td>
+                          <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.salary.baseSalaryAmount)}</td>
                         </tr>
-                        <tr>
+                        <tr className="align-top">
                           <td className="p-2.5 font-semibold text-[#0B261A]">Attendance &amp; Joining Pro-Rata</td>
-                          <td className="p-2.5 text-right text-[#5A6D61]">
+                          <td className="p-2.5 text-right text-[#5A6D61] whitespace-nowrap">
                             {bk.presentDays}P • {bk.halfDays}H • {bk.absentDays}A ({bk.eligibleDaysInMonth}/{bk.daysInMonth} eligible)
                           </td>
-                          <td className="p-2.5 text-right font-bold text-red-700">
+                          <td className="p-2.5 text-right font-bold text-red-700 whitespace-nowrap">
                             {bk.absentDeductionAmount > 0 ? `- ${formatInr(bk.absentDeductionAmount)}` : '₹0'}
                           </td>
                         </tr>
                         {payslip.salary.bonusOrAdjustment !== 0 && (
-                          <tr>
+                          <tr className="align-top">
                             <td className="p-2.5 font-semibold text-[#0B261A]">Bonus / Adjustment</td>
                             <td className="p-2.5 text-right text-[#5A6D61]">Admin adjustment</td>
-                            <td className="p-2.5 text-right font-bold">{formatInr(payslip.salary.bonusOrAdjustment)}</td>
+                            <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.salary.bonusOrAdjustment)}</td>
                           </tr>
                         )}
-                        <tr className="bg-[#F3FAF5]">
+                        <tr className="bg-[#F3FAF5] align-top">
                           <td className="p-2.5 font-black text-[#144D2E]">
                             Net Monthly Salary ({payslip.salary.statusLabel})
                           </td>
@@ -689,7 +689,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                               ? ` • Ref: ${payslip.salary.paymentReference}`
                               : ''}
                           </td>
-                          <td className="p-2.5 text-right font-black text-[#0B261A]">
+                          <td className="p-2.5 text-right font-black text-[#0B261A] whitespace-nowrap">
                             {formatInr(payslip.salary.netSalaryAmount)}
                           </td>
                         </tr>
@@ -708,17 +708,17 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                   </span>
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-[#E4D9C5]">
-                  <table className="w-full text-xs">
+                  <table className="w-full text-xs border-collapse min-w-[640px]">
                     <thead className="bg-[#EEF6F0] text-[#144D2E] text-[10px] uppercase">
                       <tr>
-                        <th className="p-2.5 text-left font-black">Date &amp; Period</th>
-                        <th className="p-2.5 text-right font-black">Bill</th>
-                        <th className="p-2.5 text-right font-black">Claimed</th>
-                        <th className="p-2.5 text-right font-black">Approved</th>
-                        <th className="p-2.5 text-left font-black">Status &amp; Reference</th>
+                        <th className="p-2.5 text-left font-black w-[28%]">Date &amp; Period</th>
+                        <th className="p-2.5 text-right font-black w-[12%]">Bill</th>
+                        <th className="p-2.5 text-right font-black w-[13%]">Claimed</th>
+                        <th className="p-2.5 text-right font-black w-[14%]">Approved</th>
+                        <th className="p-2.5 text-left font-black w-[33%]">Status &amp; Reference</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFE7D8]">
+                    <tbody className="divide-y divide-[#EFE7D8] tabular-nums">
                       {payslip.petrol.claims.length === 0 ? (
                         <tr>
                           <td colSpan={5} className="p-4 text-center text-[#5A6D61]">
@@ -727,32 +727,32 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                         </tr>
                       ) : (
                         payslip.petrol.claims.map((c) => (
-                          <tr key={c.id}>
+                          <tr key={c.id} className="align-top">
                             <td className="p-2.5">
-                              <div className="font-bold text-[#0B261A]">{c.claimDateDisplay}</div>
-                              <div className="text-[10px] text-[#5A6D61]">{c.periodLabel}</div>
+                              <div className="font-bold text-[#0B261A] whitespace-nowrap">{c.claimDateDisplay}</div>
+                              <div className="text-[10px] text-[#5A6D61] whitespace-nowrap">{c.periodLabel}</div>
                             </td>
-                            <td className="p-2.5 text-right">{formatInr(c.totalBillAmount)}</td>
-                            <td className="p-2.5 text-right font-semibold">{formatInr(c.claimAmount)}</td>
-                            <td className="p-2.5 text-right font-black text-[#144D2E]">
+                            <td className="p-2.5 text-right whitespace-nowrap">{formatInr(c.totalBillAmount)}</td>
+                            <td className="p-2.5 text-right font-semibold whitespace-nowrap">{formatInr(c.claimAmount)}</td>
+                            <td className="p-2.5 text-right font-black text-[#144D2E] whitespace-nowrap">
                               {c.status === 'approved' || c.status === 'paid'
                                 ? formatInr(c.approvedAmount)
                                 : 'Pending'}
                             </td>
                             <td className="p-2.5 text-[11px]">
                               <span className="font-black uppercase text-[#144D2E]">{c.status}</span>
-                              <div className="text-[#5A6D61] font-mono text-[10px]">
+                              <div className="text-[#5A6D61] font-mono text-[10px] break-all">
                                 {c.payoutModeLabel}: {c.payoutTarget} • Ref: {c.paymentReference}
                               </div>
                             </td>
                           </tr>
                         ))
                       )}
-                      <tr className="bg-[#F3FAF5]">
+                      <tr className="bg-[#F3FAF5] align-top">
                         <td className="p-2.5 font-black text-[#144D2E]">Monthly Total Petrol Claims</td>
-                        <td className="p-2.5 text-right font-bold">{formatInr(payslip.petrol.totalBillAmount)}</td>
-                        <td className="p-2.5 text-right font-bold">{formatInr(payslip.petrol.totalClaimedAmount)}</td>
-                        <td className="p-2.5 text-right font-black text-[#144D2E]">
+                        <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.petrol.totalBillAmount)}</td>
+                        <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.petrol.totalClaimedAmount)}</td>
+                        <td className="p-2.5 text-right font-black text-[#144D2E] whitespace-nowrap">
                           {formatInr(payslip.petrol.totalApprovedOrPaidPetrol)}
                         </td>
                         <td className="p-2.5 text-[11px] font-semibold text-[#456352]">

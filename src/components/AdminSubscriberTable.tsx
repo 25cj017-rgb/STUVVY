@@ -702,14 +702,14 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
           </div>
 
           <div className="hidden md:block w-full overflow-x-auto pb-10">
-            <table className="w-full border-collapse text-left table-fixed min-w-[820px]">
+            <table className="w-full border-collapse text-left table-fixed min-w-[960px]">
               <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
-                  <th className="py-3.5 px-4 w-[25%]">Subscriber</th>
-                  <th className="py-3.5 px-3 w-[17%]">Subscription</th>
-                  <th className="py-3.5 px-3 w-[21%]">Validity</th>
-                  <th className="py-3.5 px-3 w-[19%]">Journey</th>
-                  <th className="py-3.5 px-4 w-[18%] text-right">Actions</th>
+                  <th className="py-3.5 px-4 w-[24%]">Subscriber</th>
+                  <th className="py-3.5 px-3 w-[20%]">Subscription</th>
+                  <th className="py-3.5 px-3 w-[22%]">Validity</th>
+                  <th className="py-3.5 px-3 w-[17%]">Journey</th>
+                  <th className="py-3.5 px-4 w-[17%] text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -735,7 +735,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         }`}
                       >
                         {/* 1. Subscriber */}
-                        <td className="py-3 px-4 align-middle">
+                        <td className="py-3.5 px-4 align-top">
                           <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <button
@@ -793,7 +793,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         </td>
 
                         {/* 2. Plan & Payment */}
-                        <td className="py-3 px-3 align-middle">
+                        <td className="py-3.5 px-3 align-top tabular-nums">
                           <div className="flex flex-col items-start gap-1">
                             <span className="px-2.5 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#0B261A] font-bold text-[11px] whitespace-nowrap">
                               {row.planName}
@@ -866,7 +866,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         </td>
 
                         {/* 3. Validity (Single Strict Format: "13 Nov 2026") */}
-                        <td className="py-3 px-3 align-middle">
+                        <td className="py-3.5 px-3 align-top tabular-nums">
                           <div className="space-y-0.5 text-[11px]">
                             <div className="font-semibold text-[#1A1F1C] whitespace-nowrap">
                               {row.startDisplay} → <strong>{row.endDisplay}</strong>
@@ -891,7 +891,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         </td>
 
                         {/* 4. Journey */}
-                        <td className="py-3 px-3 align-middle">
+                        <td className="py-3.5 px-3 align-top tabular-nums">
                           {row.isCancelled ? (
                             <div className="text-[11px] font-semibold text-[#C62828] truncate">
                               {cancelRec
@@ -920,7 +920,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                         </td>
 
                         {/* 5. Actions (1 Primary Button + Kebab Menu) */}
-                        <td className="py-3 px-4 align-middle text-right relative">
+                        <td className="py-3.5 px-4 align-top text-right relative">
                           <div className="inline-flex items-center justify-end gap-1.5">
                             {!row.isCancelled ? (
                               <button

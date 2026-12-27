@@ -2840,25 +2840,166 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     }
 
                     return (
-                      <div className="space-y-2.5">
-                        {combinedEvents.map((entry, idx) => {
-                          if (entry.kind === 'cancel') {
-                            const ce = entry.raw as CancellationAuditEvent;
-                            const isByCust = ce.performedBy === 'customer';
-                            const isReact = ce.actionType === 'admin_reactivated' || ce.actionType === 'customer_retained';
-                            return (
-                              <div
-                                key={ce.id || idx}
-                                className={`p-4 rounded-2xl border transition-all grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-start text-xs ${isReact ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'
-                                  }`}
-                              >
-                                <div className="space-y-1 min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
-                                      }`}>
+                      <>
+                        {/* DESKTOP ALIGNED LEDGER TABLE */}
+                        <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+                          <table className="w-full border-collapse text-left table-fixed min-w-[960px]">
+                            <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                              <tr>
+                                <th className="py-3 px-4 w-[24%]">Event &amp; Subscriber</th>
+                                <th className="py-3 px-3.5 w-[26%]">Meals / 5-Day Window</th>
+                                <th className="py-3 px-3.5 w-[17%]">Performed By</th>
+                                <th className="py-3 px-3.5 w-[18%]">Validity Shift</th>
+                                <th className="py-3 px-4 w-[15%]">Reason</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#EAE6DF] text-xs">
+                              {combinedEvents.map((entry, idx) => {
+                                if (entry.kind === 'cancel') {
+                                  const ce = entry.raw as CancellationAuditEvent;
+                                  const isByCust = ce.performedBy === 'customer';
+                                  const isReact = ce.actionType === 'admin_reactivated' || ce.actionType === 'customer_retained';
+                                  return (
+                                    <tr
+                                      key={ce.id || idx}
+                                      className={`align-top transition-colors ${isReact ? 'bg-emerald-50/45 hover:bg-emerald-50/70' : 'bg-red-50/45 hover:bg-red-50/70'}`}
+                                    >
+                                      <td className="py-3.5 px-4">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase whitespace-nowrap ${isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                                            {ce.actionType.replace(/_/g, ' ')}
+                                          </span>
+                                          <span className="text-[10px] text-zinc-500 font-mono whitespace-nowrap tabular-nums">
+                                            {new Date(ce.createdAt).toLocaleString('en-IN', {
+                                              day: 'numeric',
+                                              month: 'short',
+                                              year: 'numeric',
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                            })}
+                                          </span>
+                                        </div>
+                                        <div className="font-bold text-zinc-900 mt-1.5 break-words">
+                                          {ce.customerName}{' '}
+                                          <span className="text-zinc-500 font-mono text-[11px] whitespace-nowrap tabular-nums">
+                                            (+91 {ce.customerMobile})
+                                          </span>
+                                        </div>
+                                      </td>
+
+                                      <td className="py-3.5 px-3.5">
+                                        <div className={`font-black leading-relaxed break-words tabular-nums ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
+                                          {ce.daysCompleted}d completed •{' '}
+                                          {ce.hasCrossedFiveDays ? `Non-Refundable (₹${ce.nonRefundableAmount})` : 'Within 5-day window'}
+                                        </div>
+                                      </td>
+
+                                      <td className="py-3.5 px-3.5">
+                                        <div className="flex items-center gap-2 font-bold">
+                                          <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
+                                          <span className={isByCust ? 'text-blue-900' : isReact ? 'text-[#134E26]' : 'text-red-900'}>
+                                            {ce.performerName}
+                                          </span>
+                                        </div>
+                                      </td>
+
+                                      <td className="py-3.5 px-3.5">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border whitespace-nowrap ${isReact ? 'bg-emerald-100/80 text-emerald-800 border-emerald-200' : 'bg-red-100/80 text-red-800 border-red-200'}`}>
+                                          {isReact ? 'Subscription Active' : 'Cancelled • Frozen'}
+                                        </span>
+                                      </td>
+
+                                      <td className="py-3.5 px-4 text-zinc-600 italic text-[11px] break-words">
+                                        {ce.reason ? `“${ce.reason}”` : <span className="text-zinc-400">No reason specified</span>}
+                                      </td>
+                                    </tr>
+                                  );
+                                }
+
+                                const evt = entry.raw as MealPauseEvent;
+                                const isByCustomer = evt.performedBy === 'customer';
+                                const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
+                                return (
+                                  <tr
+                                    key={evt.id || idx}
+                                    className="align-top bg-white hover:bg-[#FBF7EE]/65 transition-colors"
+                                  >
+                                    <td className="py-3.5 px-4">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase whitespace-nowrap ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'}`}>
+                                          {evt.actionType.replace(/_/g, ' ')}
+                                        </span>
+                                        <span className="text-[10px] text-zinc-500 font-mono whitespace-nowrap tabular-nums">
+                                          {new Date(evt.createdAt).toLocaleString('en-IN', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            year: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                          })}
+                                        </span>
+                                      </div>
+                                      <div className="font-bold text-zinc-900 mt-1.5 break-words">
+                                        {evt.customerName}{' '}
+                                        <span className="text-zinc-500 font-mono text-[11px] whitespace-nowrap tabular-nums">
+                                          (+91 {evt.customerMobile})
+                                        </span>
+                                      </div>
+                                    </td>
+
+                                    <td className="py-3.5 px-3.5">
+                                      <div className="font-mono text-[#102A18] font-bold leading-relaxed break-words">
+                                        {formatStandardDatesInText(evt.mealsSummary) ||
+                                          (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
+                                      </div>
+                                    </td>
+
+                                    <td className="py-3.5 px-3.5">
+                                      <div className="flex items-center gap-2 font-bold">
+                                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
+                                        <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
+                                          {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
+                                        </span>
+                                      </div>
+                                    </td>
+
+                                    <td className="py-3.5 px-3.5">
+                                      <div className="font-mono text-[11px] text-zinc-700 font-bold whitespace-nowrap tabular-nums">
+                                        {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'}
+                                        <span className="mx-1 text-zinc-400">➔</span>
+                                        <span className="text-[#102A18] font-black">
+                                          {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                        </span>
+                                      </div>
+                                    </td>
+
+                                    <td className="py-3.5 px-4 text-zinc-600 italic text-[11px] break-words">
+                                      {evt.reason ? `“${evt.reason}”` : <span className="text-zinc-400">No reason specified</span>}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        {/* MOBILE / TABLET STACKED LEDGER CARDS */}
+                        <div className="lg:hidden space-y-2.5">
+                          {combinedEvents.map((entry, idx) => {
+                            if (entry.kind === 'cancel') {
+                              const ce = entry.raw as CancellationAuditEvent;
+                              const isByCust = ce.performedBy === 'customer';
+                              const isReact = ce.actionType === 'admin_reactivated' || ce.actionType === 'customer_retained';
+                              return (
+                                <div
+                                  key={`mob-c-${ce.id || idx}`}
+                                  className={`p-4 rounded-2xl border space-y-2.5 text-xs ${isReact ? 'border-emerald-200 bg-emerald-50/45' : 'border-red-200 bg-red-50/45'}`}
+                                >
+                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isReact ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
                                       {ce.actionType.replace(/_/g, ' ')}
                                     </span>
-                                    <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap">
+                                    <span className="text-[10px] text-zinc-500 font-mono whitespace-nowrap tabular-nums">
                                       {new Date(ce.createdAt).toLocaleString('en-IN', {
                                         day: 'numeric',
                                         month: 'short',
@@ -2868,47 +3009,45 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       })}
                                     </span>
                                   </div>
-                                  <div className="font-bold text-zinc-900 break-words">
-                                    {ce.customerName} <span className="text-zinc-400 font-mono text-[11px] whitespace-nowrap">(+91 {ce.customerMobile})</span>
+                                  <div className="font-bold text-zinc-900">
+                                    {ce.customerName}{' '}
+                                    <span className="text-zinc-500 font-mono text-[11px] whitespace-nowrap">(+91 {ce.customerMobile})</span>
+                                  </div>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-black/5">
+                                    <div>
+                                      <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Refund / 5-Day Status</div>
+                                      <div className={`font-black mt-0.5 ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
+                                        {ce.daysCompleted}d completed • {ce.hasCrossedFiveDays ? `Non-Refundable (₹${ce.nonRefundableAmount})` : 'Within 5-day window'}
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
+                                      <div className="flex items-center gap-1.5 font-bold mt-0.5">
+                                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
+                                        <span>{ce.performerName}</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="text-zinc-600 italic text-[11px] pt-1 border-t border-black/5">
+                                    {ce.reason ? `“${ce.reason}”` : 'No reason specified'}
                                   </div>
                                 </div>
+                              );
+                            }
 
-                                <div className="min-w-0 space-y-0.5">
-                                  <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Refund / 5-Day Status</div>
-                                  <div className={`font-black break-words ${ce.hasCrossedFiveDays ? 'text-red-700' : 'text-[#134E26]'}`}>
-                                    {ce.daysCompleted}d completed • {ce.hasCrossedFiveDays ? `Non-Refundable (₹${ce.nonRefundableAmount})` : 'Within 5-day window'}
-                                  </div>
-                                </div>
-
-                                <div className="min-w-0 space-y-0.5">
-                                  <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
-                                  <div className="flex items-center gap-1.5 font-bold">
-                                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCust ? 'bg-blue-600' : ce.performedBy === 'sheet' ? 'bg-amber-500' : 'bg-red-600'}`} />
-                                    <span className="break-words">{ce.performerName}</span>
-                                  </div>
-                                </div>
-
-                                <div className="min-w-0 text-zinc-600 italic text-[11px] break-words">
-                                  {ce.reason ? `“${ce.reason}”` : 'No reason specified'}
-                                </div>
-                              </div>
-                            );
-                          }
-
-                          const evt = entry.raw as MealPauseEvent;
-                          const isByCustomer = evt.performedBy === 'customer';
-                          const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
-                          return (
-                            <div
-                              key={evt.id || idx}
-                              className="p-4 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 transition-all grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 items-start text-xs"
-                            >
-                              <div className="space-y-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
+                            const evt = entry.raw as MealPauseEvent;
+                            const isByCustomer = evt.performedBy === 'customer';
+                            const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
+                            return (
+                              <div
+                                key={`mob-p-${evt.id || idx}`}
+                                className="p-4 rounded-2xl border border-[#EAE6DF] bg-white space-y-2.5 text-xs"
+                              >
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
                                   <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#EAF7EE] text-[#134E26]'}`}>
                                     {evt.actionType.replace(/_/g, ' ')}
                                   </span>
-                                  <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap">
+                                  <span className="text-[10px] text-zinc-500 font-mono whitespace-nowrap tabular-nums">
                                     {new Date(evt.createdAt).toLocaleString('en-IN', {
                                       day: 'numeric',
                                       month: 'short',
@@ -2918,48 +3057,47 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                     })}
                                   </span>
                                 </div>
-                                <div className="font-bold text-zinc-900 break-words">
-                                  {evt.customerName} <span className="text-zinc-400 font-mono text-[11px] whitespace-nowrap">(+91 {evt.customerMobile})</span>
+                                <div className="font-bold text-zinc-900">
+                                  {evt.customerName}{' '}
+                                  <span className="text-zinc-500 font-mono text-[11px] whitespace-nowrap">(+91 {evt.customerMobile})</span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-zinc-100">
+                                  <div>
+                                    <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
+                                      {isResume ? 'Resumed Meals' : 'Paused Meals'}
+                                    </div>
+                                    <div className="font-mono text-[#102A18] font-bold mt-0.5">
+                                      {formatStandardDatesInText(evt.mealsSummary) ||
+                                        (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
+                                    <div className="flex items-center gap-1.5 font-bold mt-0.5">
+                                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
+                                      <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
+                                        {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div className="sm:col-span-2">
+                                    <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
+                                    <div className="font-mono text-zinc-700 font-bold mt-0.5 whitespace-nowrap tabular-nums">
+                                      {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                                      <span className="text-[#102A18] font-black">
+                                        {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="text-zinc-600 italic text-[11px] pt-1 border-t border-zinc-100">
+                                  {evt.reason ? `“${evt.reason}”` : <span className="text-zinc-400">No reason specified</span>}
                                 </div>
                               </div>
-
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                                  {isResume ? 'Resumed Meals' : 'Paused Meals'}
-                                </div>
-                                <div className="font-mono text-[#102A18] font-bold break-words">
-                                  {formatStandardDatesInText(evt.mealsSummary) ||
-                                    (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
-                                </div>
-                              </div>
-
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">Performed By</div>
-                                <div className="flex items-center gap-1.5 font-bold">
-                                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
-                                  <span className={isByCustomer ? 'text-blue-900' : 'text-[#134E26]'}>
-                                    {evt.performerName || (isByCustomer ? 'Customer' : 'Stuvvy Admin')}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div className="min-w-0 space-y-0.5">
-                                <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
-                                <div className="font-mono text-zinc-700 font-bold break-words">
-                                  {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
-                                  <span className="text-[#102A18] font-black">
-                                    {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div className="min-w-0 text-zinc-600 italic text-[11px] break-words">
-                                {evt.reason ? `"${evt.reason}"` : <span className="text-zinc-300">No reason specified</span>}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                            );
+                          })}
+                        </div>
+                      </>
                     );
                   })()}
                 </div>
@@ -3798,7 +3936,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                       </div>
 
                                       {/* PER-MEAL STATUS BUTTONS (MOBILE & DESKTOP FRIENDLY TAP TARGETS) */}
-                                      <div className="lg:col-span-6 flex items-center lg:justify-end gap-1.5 flex-wrap lg:flex-nowrap">
+                                      <div className="lg:col-span-6 flex items-center lg:justify-end gap-1.5 flex-wrap">
                                         <button
                                           type="button"
                                           onClick={() => {

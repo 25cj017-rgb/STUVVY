@@ -396,26 +396,59 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
         {auditLog.length === 0 ? (
           <p className="text-xs text-[#777B70]">No loyalty claims, verifications, or manual adjustments logged yet.</p>
         ) : (
-          <div className="space-y-2">
-            {auditLog.slice(0, 25).map((entry) => (
-              <div
-                key={entry.id}
-                className="p-3 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] grid grid-cols-1 md:grid-cols-4 gap-2 text-xs"
-              >
-                <div className="font-bold text-[#0B261A]">
-                  {entry.customerName} <span className="text-[#777B70] font-mono text-[10px]">({entry.customerMobile})</span>
+          <>
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[760px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-2.5 px-4 w-[28%]">Subscriber</th>
+                    <th className="py-2.5 px-3 w-[25%]">Action &amp; Admin</th>
+                    <th className="py-2.5 px-3 w-[19%]">Stars Change</th>
+                    <th className="py-2.5 px-4 w-[28%]">Reason</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {auditLog.slice(0, 25).map((entry) => (
+                    <tr key={entry.id} className="align-top hover:bg-[#FBF7EE]/70 transition-colors">
+                      <td className="py-3 px-4 font-bold text-[#0B261A]">
+                        <div>{entry.customerName}</div>
+                        <div className="text-[#777B70] font-mono text-[10px] whitespace-nowrap tabular-nums">({entry.customerMobile})</div>
+                      </td>
+                      <td className="py-3 px-3 font-mono text-[11px] text-[#7A1F28] uppercase font-bold">
+                        {entry.action.replace(/_/g, ' ')}
+                        {entry.adminName ? ` • ${entry.adminName}` : ''}
+                      </td>
+                      <td className="py-3 px-3 text-[#252820] tabular-nums whitespace-nowrap">
+                        {entry.previousValue} <span className="text-zinc-400">➔</span> <strong>{entry.newValue}</strong>
+                      </td>
+                      <td className="py-3 px-4 text-[#777B70] italic break-words">{entry.reason}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="md:hidden space-y-2">
+              {auditLog.slice(0, 25).map((entry) => (
+                <div
+                  key={`mob-${entry.id}`}
+                  className="p-3 rounded-xl bg-[#F2E9D5] border border-[#E4D9C5] space-y-1 text-xs"
+                >
+                  <div className="font-bold text-[#0B261A]">
+                    {entry.customerName} <span className="text-[#777B70] font-mono text-[10px]">({entry.customerMobile})</span>
+                  </div>
+                  <div className="font-mono text-[11px] text-[#7A1F28] uppercase font-bold">
+                    {entry.action.replace(/_/g, ' ')}
+                    {entry.adminName ? ` • ${entry.adminName}` : ''}
+                  </div>
+                  <div className="text-[#252820] tabular-nums">
+                    {entry.previousValue} ➔ <strong>{entry.newValue}</strong>
+                  </div>
+                  <div className="text-[#777B70] italic">{entry.reason}</div>
                 </div>
-                <div className="font-mono text-[11px] text-[#7A1F28] uppercase font-bold">
-                  {entry.action.replace(/_/g, ' ')}
-                  {entry.adminName ? ` • ${entry.adminName}` : ''}
-                </div>
-                <div className="text-[#252820]">
-                  {entry.previousValue} ➔ <strong>{entry.newValue}</strong>
-                </div>
-                <div className="text-[#777B70] italic">{entry.reason}</div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

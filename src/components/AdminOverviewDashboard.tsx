@@ -1283,27 +1283,27 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full text-left border-collapse table-fixed min-w-[700px] text-xs">
                   <thead>
                     <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
-                      <th className="py-2 px-3">Subscriber</th>
-                      <th className="py-2 px-3">Plan &amp; Started</th>
-                      <th className="py-2 px-3">Tomorrow&apos;s Meals</th>
-                      <th className="py-2 px-3">Executive</th>
+                      <th className="py-2.5 px-3 w-[24%]">Subscriber</th>
+                      <th className="py-2.5 px-3 w-[21%]">Plan &amp; Started</th>
+                      <th className="py-2.5 px-3 w-[35%]">Tomorrow&apos;s Meals</th>
+                      <th className="py-2.5 px-3 w-[20%]">Executive</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2EFE9]">
                     {tomorrowPrep.eligibleRoster.map((item) => (
-                      <tr key={item.key} className="hover:bg-[#FBF7EE]/70">
-                        <td className="py-2 px-3 font-bold text-[#181A18]">
-                          <div>{item.name}</div>
-                          <div className="text-[10px] text-[#6B726C] font-semibold">+91 {item.mobile}</div>
+                      <tr key={item.key} className="align-top hover:bg-[#FBF7EE]/70">
+                        <td className="py-2.5 px-3 font-bold text-[#181A18]">
+                          <div className="truncate">{item.name}</div>
+                          <div className="text-[10px] text-[#6B726C] font-mono font-semibold whitespace-nowrap tabular-nums">+91 {item.mobile}</div>
                         </td>
-                        <td className="py-2 px-3">
+                        <td className="py-2.5 px-3">
                           <span className="font-bold text-[#0B261A]">{item.plan}</span>
-                          <div className="text-[10px] text-[#6B726C]">Started {item.startDisplay}</div>
+                          <div className="text-[10px] text-[#6B726C] whitespace-nowrap tabular-nums">Started {item.startDisplay}</div>
                         </td>
-                        <td className="py-2 px-3">
+                        <td className="py-2.5 px-3">
                           <div className="flex flex-wrap gap-1">
                             {item.activeMeals.map((m) => (
                               <span
@@ -1496,17 +1496,17 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-              <table className="w-full text-left border-collapse text-xs min-w-[920px]">
+              <table className="w-full text-left border-collapse table-fixed text-xs min-w-[980px]">
                 <thead>
                   <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
-                    <th className="py-2.5 px-3">Subscriber</th>
-                    <th className="py-2.5 px-3">Plan &amp; Paid</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Start Date</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Base End Date</th>
-                    <th className="py-2.5 px-3">Paused Dates</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Extended / Final End</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Time Left</th>
-                    <th className="py-2.5 px-3 text-right">Details</th>
+                    <th className="py-2.5 px-3 w-[17%]">Subscriber</th>
+                    <th className="py-2.5 px-3 w-[13%]">Plan &amp; Paid</th>
+                    <th className="py-2.5 px-3 w-[11%] whitespace-nowrap">Start Date</th>
+                    <th className="py-2.5 px-3 w-[11%] whitespace-nowrap">Base End Date</th>
+                    <th className="py-2.5 px-3 w-[16%]">Paused Dates</th>
+                    <th className="py-2.5 px-3 w-[14%] whitespace-nowrap">Extended / Final End</th>
+                    <th className="py-2.5 px-3 w-[9%] whitespace-nowrap">Time Left</th>
+                    <th className="py-2.5 px-3 w-[9%] text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2EFE9]">
@@ -1525,7 +1525,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                             ? onOpenSubscriberDetails(entry)
                             : onNavigate('customer-plans')
                         }
-                        className="hover:bg-[#FBF7EE] cursor-pointer transition-colors group"
+                        className="align-top hover:bg-[#FBF7EE] cursor-pointer transition-colors group"
                       >
                         <td className="py-2.5 px-3">
                           <button
@@ -1535,24 +1535,24 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                               if (onOpenSubscriberDetails) onOpenSubscriberDetails(entry);
                               else onNavigate('customer-plans');
                             }}
-                            className="text-left font-black text-[#0B261A] group-hover:underline cursor-pointer block"
+                            className="text-left font-black text-[#0B261A] group-hover:underline cursor-pointer block truncate max-w-full"
                           >
                             {formatTitleCase(entry.name)}
                           </button>
-                          <div className="text-[10px] font-mono text-[#6B726C]">+91 {entry.cleanMob}</div>
+                          <div className="text-[10px] font-mono text-[#6B726C] whitespace-nowrap tabular-nums">+91 {entry.cleanMob}</div>
                         </td>
-                        <td className="py-2.5 px-3">
+                        <td className="py-2.5 px-3 tabular-nums">
                           <span className="font-bold text-[#181A18]">{entry.currentPlan.name}</span>
                           {entry.currentPlan.paymentAmount && (
-                            <div className="text-[10px] text-emerald-700 font-bold">
+                            <div className="text-[10px] text-emerald-700 font-bold whitespace-nowrap">
                               Paid ₹{entry.currentPlan.paymentAmount}
                             </div>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#181A18]">
+                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#181A18] tabular-nums">
                           {entry.startDateDisplay}
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#525B55]">
+                        <td className="py-2.5 px-3 whitespace-nowrap font-semibold text-[#525B55] tabular-nums">
                           {entry.baseEndDisplay}
                         </td>
                         <td className="py-2.5 px-3">
@@ -1704,17 +1704,17 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                         : 'bg-[#FBF7EE] border-[#E4D9C5] hover:border-[#D49B35]'
                     }`}
                   >
-                    <div className={`text-xs font-black ${isSelected ? 'text-[#FDE68A]' : 'text-[#0B261A]'}`}>
+                    <div className="text-xs font-black text-[#0B261A]">
                       {tier.label}
                     </div>
-                    <div className={`text-[10px] font-semibold mt-0.5 ${isSelected ? 'text-white/80' : 'text-[#6B726C]'}`}>
+                    <div className={`text-[10px] font-semibold mt-0.5 ${isSelected ? 'text-[#25543A]' : 'text-[#6B726C]'}`}>
                       {tier.sub}
                     </div>
                     <div className="mt-2 flex items-baseline justify-between">
-                      <span className={`text-lg font-black font-heading tabular-nums ${isSelected ? 'text-white' : 'text-[#181A18]'}`}>
+                      <span className={`text-lg font-black font-heading tabular-nums ${isSelected ? 'text-[#0B261A]' : 'text-[#181A18]'}`}>
                         {tier.count}
                       </span>
-                      <span className={`text-[10px] font-bold ${isSelected ? 'text-[#FDE68A]' : 'text-[#7A1F28]'}`}>
+                      <span className={`text-[10px] font-bold ${isSelected ? 'text-[#144D2E]' : 'text-[#7A1F28]'}`}>
                         {tier.boxCount} w/ Box
                       </span>
                     </div>
@@ -2437,7 +2437,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-            <table className="w-full text-xs text-left table-fixed border-collapse">
+            <table className="w-full text-xs text-left table-fixed border-collapse min-w-[640px]">
               <thead className="bg-[#FBF7EE]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
                   <th className="py-2.5 pl-3 pr-2 font-black w-[22%]">Customer</th>

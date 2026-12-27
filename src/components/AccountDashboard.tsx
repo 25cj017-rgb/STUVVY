@@ -1701,12 +1701,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* DESKTOP ALIGNED TABLE */}
             <div className="hidden md:block overflow-x-auto border border-[#E4D9C5] rounded-2xl bg-white">
-              <table className="w-full border-collapse text-left table-fixed min-w-[740px]">
+              <table className="w-full border-collapse text-left table-fixed min-w-[760px]">
                 <thead>
                   <tr className="bg-[#F2E9D5] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
-                    <th className="py-3 px-4 w-[180px]">Schedule Date</th>
+                    <th className="py-3 px-4 w-[200px]">Schedule Date</th>
                     <th className="py-3 px-4">Delivery Destination</th>
-                    <th className="py-3 px-4 w-[240px]">Meal Delivery Status</th>
+                    <th className="py-3 px-4 w-[250px]">Meal Delivery Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5]">

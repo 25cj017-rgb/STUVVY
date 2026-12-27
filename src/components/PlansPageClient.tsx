@@ -128,7 +128,7 @@ export const PlansPageClient: React.FC = () => {
                 <th className="py-3.5 px-3 w-[16%]">3+1 Meal Pass</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F2E9D5] text-[#1A1F1C]">
+            <tbody className="divide-y divide-[#F2E9D5] text-[#1A1F1C] align-top tabular-nums">
               <tr>
                 <td className="py-3 px-4 font-bold text-[#0B261A]">Subscription Fee</td>
                 <td className="py-3 px-3 font-extrabold">Rs. 149 / day</td>

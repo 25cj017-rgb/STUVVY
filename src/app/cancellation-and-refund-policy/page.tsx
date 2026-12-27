@@ -70,7 +70,7 @@ export default function CancellationRefundPolicyPage() {
                     <th className="py-3 px-3 w-[18%] text-right">Settlement</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F2E9D5] text-zinc-800">
+                <tbody className="divide-y divide-[#F2E9D5] text-zinc-800 align-top tabular-nums">
                   <tr>
                     <td className="py-3 px-4 font-bold text-[#0B261A]">Within First 5 Days</td>
                     <td className="py-3 px-3">Pro-rated less delivered meals</td>

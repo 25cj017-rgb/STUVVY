@@ -349,31 +349,31 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
         ) : (
           <>
             <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl">
-              <table className="w-full text-xs text-left border-collapse">
+              <table className="w-full text-xs text-left border-collapse table-fixed min-w-[880px]">
                 <thead className="bg-[#FAF9F6] text-[10px] font-black uppercase tracking-wider text-zinc-600 border-b border-[#EAE6DF]">
                   <tr>
-                    <th className="py-3 px-4">Meal</th>
-                    <th className="py-3 px-4">Customer</th>
-                    <th className="py-3 px-4">Selection &amp; Plan</th>
-                    <th className="py-3 px-4">Qty</th>
-                    <th className="py-3 px-4">Special Instructions</th>
-                    <th className="py-3 px-4">Rider</th>
+                    <th className="py-3 px-4 w-[11%]">Meal</th>
+                    <th className="py-3 px-4 w-[23%]">Customer</th>
+                    <th className="py-3 px-4 w-[22%]">Selection &amp; Plan</th>
+                    <th className="py-3 px-3 w-[7%] text-center">Qty</th>
+                    <th className="py-3 px-4 w-[22%]">Special Instructions</th>
+                    <th className="py-3 px-4 w-[15%]">Rider</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
                   {visibleRows.map((r, i) => (
-                    <tr key={`${r.customerKey}-${r.mealSession}-${i}`} className="hover:bg-zinc-50/70">
-                      <td className="py-3 px-4 font-black text-[#134E26]">{r.mealSession}</td>
+                    <tr key={`${r.customerKey}-${r.mealSession}-${i}`} className="align-top hover:bg-zinc-50/70">
+                      <td className="py-3 px-4 font-black text-[#134E26] whitespace-nowrap">{r.mealSession}</td>
                       <td className="py-3 px-4">
-                        <div className="font-black text-zinc-950">{formatTitleCase(r.customerName)}</div>
-                        <div className="text-[11px] font-mono text-zinc-500">+91 {r.mobile} • {r.locality}</div>
+                        <div className="font-black text-zinc-950 truncate">{formatTitleCase(r.customerName)}</div>
+                        <div className="text-[11px] font-mono text-zinc-500 tabular-nums">+91 {r.mobile} • {r.locality}</div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-zinc-900">{r.allMealsLabel}</div>
                         <div className="text-[11px] text-zinc-500">{r.planName}</div>
                       </td>
-                      <td className="py-3 px-4 font-black text-zinc-950">{r.quantity}</td>
-                      <td className="py-3 px-4 text-zinc-700">{r.specialInstructions}</td>
+                      <td className="py-3 px-3 font-black text-zinc-950 text-center tabular-nums whitespace-nowrap">{r.quantity}</td>
+                      <td className="py-3 px-4 text-zinc-700 break-words">{r.specialInstructions}</td>
                       <td className="py-3 px-4 font-bold text-zinc-800">{r.executiveName}</td>
                     </tr>
                   ))}
