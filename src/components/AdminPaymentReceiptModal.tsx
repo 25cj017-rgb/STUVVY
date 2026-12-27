@@ -14,15 +14,19 @@ import {
   Search,
   ChevronDown,
   UserCheck,
+  ShieldCheck,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
   generateDistinctReceiptId,
+  validateReceiptHardChecks,
   ReceiptPaymentMode,
   StuvvyPaymentReceiptData,
 } from '@/utils/paymentReceiptUtils';
+import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
 export interface PaymentReceiptCustomerOption {
   key: string;
@@ -159,6 +163,12 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [selectedCustomerKey, setSelectedCustomerKey] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [hardCheckError, setHardCheckError] = useState<string>('');
+  const [signedSecurity, setSignedSecurity] = useState<{
+    securityCode: string;
+    verificationUrl: string;
+    qrDataUri?: string;
+  } | null>(null);
   const [resultState, setResultState] = useState<{
     emailStatus: 'sent' | 'not_configured' | 'no_email' | 'failed';
     emailProvider: string | null;
@@ -170,6 +180,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   useEffect(() => {
     if (!isOpen) return;
     setResultState(null);
+    setHardCheckError('');
+    setSignedSecurity(null);
     setDropdownOpen(false);
     setPickerSearch('');
     const d = initialDraft || {};
@@ -243,27 +255,34 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setResultState(null);
   };
 
-  const liveReceipt: StuvvyPaymentReceiptData = useMemo(
-    () =>
-      buildPaymentReceiptData({
-        customerName: customerName || 'Customer Name',
-        customerMobile: customerMobile || '0000000000',
-        customerStuvvyId: customerStuvvyId || undefined,
-        receiptId: receiptId || undefined,
-        customerEmail,
-        customerAddress,
-        planName,
-        requestedMeals: meals,
-        startDate,
-        endDate,
-        planAmount: Number(planAmount || 0),
-        lunchBoxDeposit: Number(lunchBoxDeposit || 0),
-        referralDiscount: Number(referralDiscount || 0),
-        paymentMode,
-        paymentReference,
-        notes,
-      }),
-    [
+  const liveReceipt: StuvvyPaymentReceiptData = useMemo(() => {
+    const base = buildPaymentReceiptData({
+      customerName: customerName || 'Customer Name',
+      customerMobile: customerMobile || '0000000000',
+      customerStuvvyId: customerStuvvyId || undefined,
+      receiptId: receiptId || undefined,
+      customerEmail,
+      customerAddress,
+      planName,
+      requestedMeals: meals,
+      startDate,
+      endDate,
+      planAmount: Number(planAmount || 0),
+      lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+      referralDiscount: Number(referralDiscount || 0),
+      paymentMode,
+      paymentReference,
+      notes,
+    });
+    if (signedSecurity) {
+      return {
+        ...base,
+        securityCode: signedSecurity.securityCode,
+        verificationUrl: signedSecurity.verificationUrl,
+      };
+    }
+    return base;
+  }, [
       customerName,
       customerMobile,
       customerStuvvyId,
@@ -280,10 +299,14 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       paymentMode,
       paymentReference,
       notes,
+      signedSecurity,
     ]
   );
 
-  const liveEmailPayload = useMemo(() => buildPaymentReceiptEmailPayload(liveReceipt), [liveReceipt]);
+  const liveEmailPayload = useMemo(
+    () => buildPaymentReceiptEmailPayload(liveReceipt, 'https://stuvvy.in/stuvvy-full-logo.png', signedSecurity?.qrDataUri),
+    [liveReceipt, signedSecurity?.qrDataUri]
+  );
   const liveWhatsappUrl = useMemo(() => buildWhatsAppReceiptUrl(liveReceipt), [liveReceipt]);
 
   if (!isOpen) return null;
@@ -302,17 +325,33 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     }
   };
 
+  const runClientHardCheck = (): boolean => {
+    const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
+    const hc = validateReceiptHardChecks({
+      customerName,
+      customerMobile: cleanMob,
+      customerStuvvyId,
+      planAmount: Number(planAmount || 0),
+      lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+      referralDiscount: Number(referralDiscount || 0),
+      totalPaid: liveReceipt.totalPaid,
+      paymentMode,
+      paymentReference,
+    });
+    if (!hc.valid) {
+      const msg = hc.errors[0] || 'Receipt failed verification hard checks.';
+      setHardCheckError(msg);
+      onShowToast?.(msg, true);
+      return false;
+    }
+    setHardCheckError('');
+    return true;
+  };
+
   const handleIssueReceipt = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
-    if (!customerName.trim() || cleanMob.length < 10) {
-      onShowToast?.('Please enter Customer Name and valid 10-digit mobile number.', true);
-      return;
-    }
-    if (liveReceipt.totalPaid <= 0) {
-      onShowToast?.('Total paid amount must be greater than ₹0.', true);
-      return;
-    }
+    if (!runClientHardCheck()) return;
 
     setSubmitting(true);
     try {
@@ -338,13 +377,21 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           referralDiscount: Number(referralDiscount || 0),
           totalPaid: liveReceipt.totalPaid,
           paymentMode,
-          paymentReference: paymentReference.trim() || 'Verified Manually',
+          paymentReference: paymentReference.trim(),
           notes: notes.trim(),
           sendEmail: true,
         }),
       });
       const json = await res.json();
       if (json.success) {
+        setHardCheckError('');
+        if (json.securityCode && json.verificationUrl) {
+          setSignedSecurity({
+            securityCode: json.securityCode,
+            verificationUrl: json.verificationUrl,
+            qrDataUri: json.qrDataUri,
+          });
+        }
         setResultState({
           emailStatus: json.emailStatus,
           emailProvider: json.emailProvider,
@@ -354,18 +401,23 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
         });
         onShowToast?.(json.message);
       } else {
-        onShowToast?.(json.error || 'Could not issue payment receipt', true);
+        const errMsg = json.error || 'Could not issue payment receipt';
+        setHardCheckError(errMsg);
+        onShowToast?.(errMsg, true);
       }
     } catch (err: any) {
-      onShowToast?.(err?.message || 'Network error issuing payment receipt', true);
+      const errMsg = err?.message || 'Network error issuing payment receipt';
+      setHardCheckError(errMsg);
+      onShowToast?.(errMsg, true);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handlePrintPdf = async () => {
+    if (!runClientHardCheck()) return;
     const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
-    const printableHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc).html;
+    const printableHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc, signedSecurity?.qrDataUri).html;
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
@@ -392,19 +444,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     }, 2000);
   };
 
-  const handleDownloadHtml = async () => {
-    const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
-    const offlineHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc).html;
-    const blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const safeName = (customerName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Stuvvy_Receipt_${liveReceipt.receiptId}_${safeName}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleDownloadWatermarkedPng = async () => {
+    if (!runClientHardCheck()) return;
+    await exportReceiptAsWatermarkedPng({
+      receipt: liveReceipt,
+      qrDataUri: signedSecurity?.qrDataUri,
+    });
+    onShowToast?.('Downloaded watermarked non-editable PNG receipt!');
   };
 
   return (
@@ -764,6 +810,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               />
             </div>
 
+            {hardCheckError && (
+              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 flex items-start gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>{hardCheckError}</span>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
@@ -819,10 +872,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
             )}
           </form>
 
-          {/* RIGHT: Live Official Receipt Preview */}
+          {/* RIGHT: Live Official Receipt Preview (Watermarked + Anti-Tamper) */}
           <div className="lg:col-span-6 flex flex-col justify-between space-y-3">
-            <div className="bg-white border border-[#D8CCB6] rounded-2xl overflow-hidden shadow-xs">
-              <div className="bg-[#0B261A] text-white px-5 py-4">
+            <div className="bg-white border border-[#D8CCB6] rounded-2xl overflow-hidden shadow-xs relative select-none">
+              {/* Diagonal Repeating Security Watermark Overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute inset-0 z-10 overflow-hidden opacity-[0.07] grid grid-cols-2 gap-6 pt-28"
+              >
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="text-[11px] font-mono font-black tracking-widest text-[#144D2E] -rotate-24 whitespace-nowrap text-center"
+                  >
+                    STUVVY.IN • VERIFIED • {liveReceipt.receiptId}
+                  </div>
+                ))}
+              </div>
+              <div className="bg-[#0B261A] text-white px-5 py-4 relative z-20">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-12 h-12 rounded-xl bg-white p-1 shrink-0 border border-[#D49B35]/60 flex items-center justify-center">
@@ -912,6 +979,31 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                     <div className="text-lg font-black text-[#0B261A]">{formatInr(liveReceipt.totalPaid)}</div>
                   </div>
                 </div>
+
+                {/* Anti-Tamper Security Stamp + QR */}
+                <div className="bg-[#FAF8F2] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">
+                  <div className="space-y-0.5 text-[11px] min-w-0">
+                    <div className="font-black uppercase tracking-wider text-[#144D2E] inline-flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Tamper-Proof Security Stamp</span>
+                    </div>
+                    <div className="font-mono font-bold text-[#0B261A]">
+                      {signedSecurity
+                        ? `Checksum: ${signedSecurity.securityCode}`
+                        : 'Click "Issue Receipt" to generate signed checksum & QR'}
+                    </div>
+                    <div className="text-[10px] text-[#5A6D61]">
+                      Watermarked &amp; verified via stuvvy.in/verify-receipt
+                    </div>
+                  </div>
+                  {signedSecurity?.qrDataUri && (
+                    <img
+                      src={signedSecurity.qrDataUri}
+                      alt="Verify Receipt QR"
+                      className="w-14 h-14 rounded-lg border border-[#D8CCB6] bg-white p-0.5 shrink-0"
+                    />
+                  )}
+                </div>
               </div>
             </div>
 
@@ -943,11 +1035,12 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </button>
               <button
                 type="button"
-                onClick={handleDownloadHtml}
-                className="px-3 py-2.5 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                onClick={handleDownloadWatermarkedPng}
+                className="px-3 py-2.5 rounded-xl bg-[#F7EEDB] hover:bg-[#EFE0BE] border border-[#D8C79D] text-[#6E470A] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                title="Download non-editable watermarked PNG image"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Save File</span>
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>PNG Image</span>
               </button>
             </div>
           </div>

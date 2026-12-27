@@ -51,6 +51,77 @@ export interface StuvvyPaymentReceiptData {
   paymentReference: string;
   statusLabel: string;
   notes: string;
+  securityCode?: string;
+  verificationUrl?: string;
+}
+
+export interface ReceiptHardCheckResult {
+  valid: boolean;
+  errors: string[];
+}
+
+/**
+ * Enforces strict server & client hard checks before issuing an official payment receipt
+ * to prevent forged, incomplete, or mismatched payment proofs.
+ */
+export function validateReceiptHardChecks(input: {
+  customerName?: string;
+  customerMobile?: string;
+  customerStuvvyId?: string;
+  planAmount?: number;
+  lunchBoxDeposit?: number;
+  referralDiscount?: number;
+  totalPaid?: number;
+  paymentMode?: string;
+  paymentReference?: string;
+}): ReceiptHardCheckResult {
+  const errors: string[] = [];
+  const name = (input.customerName || '').trim();
+  const cleanDigits = (input.customerMobile || '').replace(/\D/g, '').slice(-10);
+  const stuvvyId = (input.customerStuvvyId || '').trim().toUpperCase();
+  const mode = (input.paymentMode || 'UPI').trim();
+  const ref = (input.paymentReference || '').trim();
+  const planAmt = Number(input.planAmount || 0);
+  const boxDep = Number(input.lunchBoxDeposit || 0);
+  const refDisc = Number(input.referralDiscount || 0);
+  const expectedTotal = Math.max(0, Math.round(planAmt + boxDep - refDisc));
+  const totalPaid =
+    typeof input.totalPaid === 'number' && input.totalPaid > 0
+      ? Math.round(input.totalPaid)
+      : expectedTotal;
+
+  if (name.length < 2) {
+    errors.push('Customer Name must be at least 2 characters.');
+  }
+  if (!/^[6-9]\d{9}$/.test(cleanDigits)) {
+    errors.push('Valid 10-digit Indian mobile number starting with 6–9 is required.');
+  }
+  if (stuvvyId && !/^STV-2026-\d{4}$/.test(stuvvyId)) {
+    errors.push('Customer Stuvvy ID must follow format STV-2026-XXXX.');
+  }
+  if (Number.isNaN(planAmt) || planAmt < 0 || boxDep < 0 || refDisc < 0) {
+    errors.push('Billing amounts cannot be negative.');
+  }
+  if (refDisc > planAmt + boxDep) {
+    errors.push('Discount cannot exceed the plan + box deposit subtotal.');
+  }
+  if (totalPaid <= 0 || totalPaid > 150000) {
+    errors.push('Total Paid amount must be between ₹1 and ₹1,50,000.');
+  }
+  const requiresElectronicRef = mode.toLowerCase() !== 'cash';
+  if (requiresElectronicRef) {
+    const alnumRef = ref.replace(/[^A-Za-z0-9]/g, '');
+    if (alnumRef.length < 4 || /^verifiedmanually$/i.test(alnumRef)) {
+      errors.push(
+        `Valid UTR / Transaction Reference (min 4 characters) is mandatory for ${mode} payments. Select "Cash" only for cash settlements.`
+      );
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
 }
 
 function escapeHtml(raw: string): string {
@@ -161,18 +232,19 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     referralDiscount: refDisc,
     totalPaid,
     paymentMode: (input.paymentMode || 'UPI').trim(),
-    paymentReference: (input.paymentReference || 'Verified Manually').trim(),
+    paymentReference: (input.paymentReference || '').trim() || 'Cash Settlement',
     statusLabel: 'PAID & VERIFIED',
     notes: (input.notes || '').trim(),
   };
 }
 
 /**
- * Generates Email Subject, Plain Text, Mailto URL, and branded HTML email body for a Payment Receipt.
+ * Generates Email Subject, Plain Text, Mailto URL, and watermarked HTML email/print receipt.
  */
 export function buildPaymentReceiptEmailPayload(
   receipt: StuvvyPaymentReceiptData,
-  logoSrc: string = 'https://stuvvy.in/stuvvy-full-logo.png'
+  logoSrc: string = 'https://stuvvy.in/stuvvy-full-logo.png',
+  qrCodeDataUri?: string
 ): {
   subject: string;
   text: string;
@@ -210,6 +282,8 @@ export function buildPaymentReceiptEmailPayload(
     ``,
     `Payment Mode: ${receipt.paymentMode}`,
     `Transaction / UTR Ref: ${receipt.paymentReference}`,
+    ...(receipt.securityCode ? [`Security Checksum: ${receipt.securityCode}`] : []),
+    ...(receipt.verificationUrl ? [`Verify Receipt Authenticity: ${receipt.verificationUrl}`] : []),
     ...(receipt.notes ? [`Note: ${receipt.notes}`] : []),
     ``,
     `Track live deliveries, pause meals before 6 AM, and view your Stuvvy Card at https://stuvvy.in`,
@@ -217,13 +291,19 @@ export function buildPaymentReceiptEmailPayload(
   ];
 
   const text = lines.join('\n');
+  const watermarkLabel = escapeHtml(
+    `STUVVY.IN • VERIFIED • ${receipt.receiptId} • ${receipt.stuvvyPassId} • ${formatInr(receipt.totalPaid)}`
+  );
+  const watermarkSvg = encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160"><text x="16" y="92" fill="#144D2E" fill-opacity="0.065" font-family="Arial,sans-serif" font-size="12" font-weight="800" transform="rotate(-24 160 80)">${receipt.companyName} • ${receipt.receiptId} • VERIFIED</text></svg>`
+  );
 
   const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8" /></head>
 <body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#16231C;">
-  <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1.5px solid #D8CCB6;border-radius:16px;overflow:hidden;">
+  <div style="max-width:600px;margin:0 auto;background:#FFFFFF;background-image:url('data:image/svg+xml,${watermarkSvg}');border:1.5px solid #D8CCB6;border-radius:16px;overflow:hidden;position:relative;">
     <div style="background:#0B261A;color:#FFFFFF;padding:18px 22px;">
       <table style="width:100%;border-collapse:collapse;">
         <tr>
@@ -323,6 +403,35 @@ export function buildPaymentReceiptEmailPayload(
           : ''
       }
 
+      ${
+        receipt.securityCode || qrCodeDataUri
+          ? `<div style="background:#FAF8F2;border:1px solid #D8C79D;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="font-size:11px;color:#2B3E33;">
+            <div style="font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;">Anti-Tamper Verification Stamp</div>
+            ${
+              receipt.securityCode
+                ? `<div style="margin-top:3px;">Security Code: <strong style="font-family:monospace;color:#0B261A;">${escapeHtml(receipt.securityCode)}</strong></div>`
+                : ''
+            }
+            ${
+              receipt.verificationUrl
+                ? `<div style="margin-top:2px;font-size:10px;"><a href="${escapeHtml(receipt.verificationUrl)}" style="color:#144D2E;font-weight:700;">Verify online at stuvvy.in/verify-receipt</a></div>`
+                : ''
+            }
+          </div>
+          ${
+            qrCodeDataUri
+              ? `<img src="${escapeHtml(qrCodeDataUri)}" alt="Verify QR" style="width:64px;height:64px;border-radius:8px;border:1px solid #D8CCB6;background:#FFFFFF;padding:2px;" />`
+              : ''
+          }
+        </div>`
+          : ''
+      }
+
+      <div style="text-align:center;font-size:9px;font-family:monospace;color:#6B7280;letter-spacing:0.4px;margin-bottom:10px;padding:4px 6px;border:1px dashed #E2D9C5;border-radius:6px;background:rgba(250,248,242,0.75);">
+        ${watermarkLabel}
+      </div>
+
       <p style="font-size:12px;color:#4D6155;line-height:1.5;margin:0 0 12px;">
         Thank you for choosing <strong>Stuvvy.in</strong>! Manage meal pauses before 6 AM, track live deliveries, and view your Stuvvy Card anytime at <a href="https://stuvvy.in" style="color:#144D2E;font-weight:700;">https://stuvvy.in</a>.
       </p>
@@ -366,6 +475,8 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
       : []),
     `*Amount Paid:* ${formatInr(receipt.totalPaid)}`,
     `*Mode / UTR Ref:* ${receipt.paymentMode} • ${receipt.paymentReference}`,
+    ...(receipt.securityCode ? [`*Security Code:* ${receipt.securityCode}`] : []),
+    ...(receipt.verificationUrl ? [`*Verify Receipt:* ${receipt.verificationUrl}`] : []),
     ...(receipt.notes ? [`*Note:* ${receipt.notes}`] : []),
     ``,
     `Thank you! Track deliveries & pause meals anytime at https://stuvvy.in`,

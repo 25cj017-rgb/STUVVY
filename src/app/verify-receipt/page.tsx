@@ -1,0 +1,227 @@
+'use client';
+
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { ShieldCheck, ShieldAlert, Search, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
+
+interface VerifiedReceiptPayload {
+  receiptId: string;
+  stuvvyPassId: string;
+  customerName: string;
+  customerMobileMasked: string;
+  planName: string;
+  mealsDisplay: string;
+  validityDisplay: string;
+  totalPaid: number;
+  paymentMode: string;
+  paymentReference: string;
+  receiptDateDisplay: string;
+  securityCode: string;
+}
+
+function VerifyReceiptContent() {
+  const searchParams = useSearchParams();
+  const [ridInput, setRidInput] = useState(searchParams.get('rid') || '');
+  const [chkInput, setChkInput] = useState(searchParams.get('chk') || '');
+  const [sigInput, setSigInput] = useState(searchParams.get('sig') || '');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{
+    checked: boolean;
+    verified: boolean;
+    status?: string;
+    message?: string;
+    receipt?: VerifiedReceiptPayload;
+  }>({ checked: false, verified: false });
+
+  const runVerification = async (rid: string, chk: string, sig: string) => {
+    if (!rid.trim() || (!chk.trim() && !sig.trim())) return;
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams({
+        rid: rid.trim(),
+        ...(chk.trim() ? { chk: chk.trim() } : {}),
+        ...(sig.trim() ? { sig: sig.trim() } : {}),
+      });
+      const res = await fetch(`/api/verify-receipt?${qs.toString()}`, { cache: 'no-store' });
+      const data = await res.json();
+      setResult({
+        checked: true,
+        verified: Boolean(data?.verified),
+        status: data?.status,
+        message: data?.message || data?.error,
+        receipt: data?.receipt,
+      });
+    } catch {
+      setResult({
+        checked: true,
+        verified: false,
+        status: 'ERROR',
+        message: 'Network error verifying receipt.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const rid = searchParams.get('rid') || '';
+    const chk = searchParams.get('chk') || '';
+    const sig = searchParams.get('sig') || '';
+    if (rid && (chk || sig)) {
+      setRidInput(rid);
+      setChkInput(chk);
+      setSigInput(sig);
+      runVerification(rid, chk, sig);
+    }
+  }, [searchParams]);
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6 text-left">
+      <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]">
+              Anti-Tamper Hard Check
+            </span>
+            <h1 className="text-2xl font-black font-heading text-[#0B261A] mt-2">
+              Verify Stuvvy Payment Receipt
+            </h1>
+            <p className="text-xs text-[#525B55] mt-1">
+              Enter the Receipt No and Security Code (`CHK-...`) printed on your receipt to confirm it was issued by Stuvvy.in and has not been edited.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="px-3 py-2 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1 shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Home</span>
+          </Link>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runVerification(ridInput, chkInput, sigInput);
+          }}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
+        >
+          <div>
+            <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+              Receipt No *
+            </label>
+            <input
+              type="text"
+              required
+              value={ridInput}
+              onChange={(e) => setRidInput(e.target.value.toUpperCase())}
+              placeholder="RCPT-20261227-XXXX"
+              className="w-full px-3 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+              Security Code *
+            </label>
+            <input
+              type="text"
+              required
+              value={chkInput}
+              onChange={(e) => setChkInput(e.target.value.toUpperCase())}
+              placeholder="CHK-XXXXXXXXXXXX"
+              className="w-full px-3 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="sm:col-span-2 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Search className="w-4 h-4" />
+            <span>{loading ? 'Checking Signature & Ledger...' : 'Verify Receipt Authenticity'}</span>
+          </button>
+        </form>
+
+        {result.checked && (
+          <div
+            className={`p-5 rounded-2xl border space-y-3 ${
+              result.verified
+                ? 'bg-[#EBF7EF] border-[#82CAA0] text-[#0B261A]'
+                : 'bg-red-50 border-red-200 text-red-900'
+            }`}
+          >
+            <div className="flex items-center gap-2 font-black text-sm">
+              {result.verified ? (
+                <ShieldCheck className="w-5 h-5 text-[#144D2E] shrink-0" />
+              ) : (
+                <ShieldAlert className="w-5 h-5 text-red-600 shrink-0" />
+              )}
+              <span>
+                {result.verified ? 'AUTHENTIC VERIFIED STUVVY RECEIPT' : 'VERIFICATION FAILED / TAMPER ALERT'}
+              </span>
+            </div>
+            <p className="text-xs font-semibold">{result.message}</p>
+
+            {result.verified && result.receipt && (
+              <div className="bg-white rounded-xl border border-[#C6E4D0] p-4 space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Receipt No</span>
+                  <strong className="font-mono">{result.receipt.receiptId}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Customer Stuvvy ID</span>
+                  <strong className="font-mono text-[#144D2E]">{result.receipt.stuvvyPassId}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Subscriber</span>
+                  <strong>
+                    {result.receipt.customerName} ({result.receipt.customerMobileMasked})
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Plan &amp; Validity</span>
+                  <strong>
+                    {result.receipt.planName} ({result.receipt.validityDisplay})
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Amount Verified Paid</span>
+                  <strong className="text-sm font-black text-[#144D2E]">
+                    ₹{Number(result.receipt.totalPaid || 0).toLocaleString('en-IN')}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5A6D61]">Mode / UTR Reference</span>
+                  <strong className="font-mono">
+                    {result.receipt.paymentMode} • {result.receipt.paymentReference}
+                  </strong>
+                </div>
+                <div className="pt-2 border-t border-[#E4D9C5] flex items-center gap-1.5 text-[11px] font-bold text-[#144D2E]">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Security Checksum Match: {result.receipt.securityCode}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function VerifyReceiptPage() {
+  return (
+    <div className="min-h-screen bg-[#FBF7EE] text-[#1A1F1C] flex flex-col">
+      <SiteHeader activePath="/verify-receipt" />
+      <main className="flex-1">
+        <Suspense fallback={<div className="p-10 text-center text-xs font-bold">Loading verifier...</div>}>
+          <VerifyReceiptContent />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

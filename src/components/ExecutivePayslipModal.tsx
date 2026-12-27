@@ -11,8 +11,10 @@ import {
   CheckCircle2,
   Lock,
   Calendar,
+  Image as ImageIcon,
 } from 'lucide-react';
 import type { ExecutiveMonthlyPayslipData } from '@/utils/executivePayrollUtils';
+import { exportPayslipAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
 interface ExecutivePayslipModalProps {
   payslip: ExecutiveMonthlyPayslipData | null;
@@ -155,6 +157,10 @@ function buildStandalonePayslipHtml(
       </table>
     </div>`;
 
+  const watermarkSvg = encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160"><text x="16" y="92" fill="#144D2E" fill-opacity="0.065" font-family="Arial,sans-serif" font-size="11" font-weight="800" transform="rotate(-24 160 80)">STUVVY.IN • COIMBATORE • ${payslip.documentId}</text></svg>`
+  );
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -170,6 +176,7 @@ function buildStandalonePayslipHtml(
   .sheet {
     max-width: 780px; margin: 0 auto; border: 1.5px solid #d7ccb8; border-radius: 12px;
     padding: 22px; background: #fffefb;
+    background-image: url("data:image/svg+xml,${watermarkSvg}");
   }
   .header {
     display: flex; justify-content: space-between; align-items: center;
@@ -420,25 +427,12 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
     }
   };
 
-  const handleDownloadHtmlFile = async () => {
+  const handleDownloadWatermarkedPng = async () => {
     if (isLocked) return;
     try {
       setBusyAction('html');
-      const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
-      const html = buildStandalonePayslipHtml(payslip, focus, logoSrc);
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const safeName = payslip.executiveName.replace(/[^A-Za-z0-9]+/g, '_');
-      const safeMonth = payslip.monthLabel.replace(/\s+/g, '_');
-      const prefix = focus === 'petrol' ? 'Stuvvy_Petrol_Claims' : 'Stuvvy_Payslip';
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${prefix}_${safeMonth}_${safeName}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      onShowToast?.(`Downloaded ${prefix} for ${payslip.monthLabel}`);
+      await exportPayslipAsWatermarkedPng({ payslip, focus });
+      onShowToast?.(`Downloaded watermarked PNG statement for ${payslip.monthLabel}`);
     } finally {
       setBusyAction(null);
     }
@@ -494,12 +488,13 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={handleDownloadHtmlFile}
+                  onClick={handleDownloadWatermarkedPng}
                   disabled={busyAction !== null}
-                  className="px-3 py-2 rounded-xl bg-white hover:bg-[#FAF8F2] text-[#0B261A] border border-[#D8C79D] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 rounded-xl bg-[#F7EEDB] hover:bg-[#EFE0BE] text-[#6E470A] border border-[#D8C79D] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  title="Download non-editable watermarked PNG payslip"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Download File</span>
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">PNG Image</span>
                 </button>
               </>
             )}
@@ -529,7 +524,21 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-[#D8CCB6] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+            <div className="bg-white border border-[#D8CCB6] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5 relative overflow-hidden select-none">
+              {/* Diagonal Repeating Security Watermark Overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute inset-0 z-10 overflow-hidden opacity-[0.06] grid grid-cols-2 gap-10 pt-24"
+              >
+                {Array.from({ length: 10 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="text-[11px] font-mono font-black tracking-widest text-[#144D2E] -rotate-24 whitespace-nowrap text-center"
+                  >
+                    STUVVY.IN • COIMBATORE • {payslip.documentId}
+                  </div>
+                ))}
+              </div>
               {/* Brand Header (Logo, Name, Coimbatore ONLY) */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#144D2E] pb-4">
                 <div className="flex items-center gap-3.5">

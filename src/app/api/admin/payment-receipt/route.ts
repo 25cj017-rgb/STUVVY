@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import QRCode from 'qrcode';
 import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
+  validateReceiptHardChecks,
 } from '@/utils/paymentReceiptUtils';
+import {
+  signOfficialReceipt,
+  saveIssuedReceiptToLedger,
+} from '@/lib/paymentReceiptStorage';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
@@ -19,9 +25,8 @@ function isAdminAuthorized(request: NextRequest): boolean {
 
 /**
  * POST /api/admin/payment-receipt
- * Builds an official Stuvvy Payment Receipt, dispatches customer in-app alert + free email
- * (when a customer email and free email transport are available), logs Admin record, and returns
- * WhatsApp + mailto fallback links cleanly.
+ * Performs strict hard checks, signs the receipt with HMAC-SHA256, records it in the receipt ledger,
+ * dispatches Customer In-App Alert + Watermarked QR Email, and returns verification + WhatsApp links.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -32,23 +37,32 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const customerName = String(body?.customerName || '').trim();
     const cleanMobile = String(body?.customerMobile || '').replace(/\D/g, '').slice(-10);
-    const totalPaidNum = Math.round(Number(body?.totalPaid || body?.planAmount || 0));
+    const totalPaidNum = Math.round(Number(body?.totalPaid ?? body?.planAmount ?? 0));
 
-    if (!customerName || cleanMobile.length < 10) {
+    const hardCheck = validateReceiptHardChecks({
+      customerName,
+      customerMobile: cleanMobile,
+      customerStuvvyId: body?.customerStuvvyId,
+      planAmount: Number(body?.planAmount ?? totalPaidNum),
+      lunchBoxDeposit: Number(body?.lunchBoxDeposit || 0),
+      referralDiscount: Number(body?.referralDiscount || 0),
+      totalPaid: totalPaidNum,
+      paymentMode: body?.paymentMode || 'UPI',
+      paymentReference: body?.paymentReference,
+    });
+
+    if (!hardCheck.valid) {
       return NextResponse.json(
-        { success: false, error: 'Customer Name and valid 10-digit Mobile Number are required.' },
-        { status: 400 }
+        {
+          success: false,
+          error: hardCheck.errors[0] || 'Receipt failed verification hard checks.',
+          hardCheckErrors: hardCheck.errors,
+        },
+        { status: 422 }
       );
     }
 
-    if (Number.isNaN(totalPaidNum) || totalPaidNum <= 0) {
-      return NextResponse.json(
-        { success: false, error: 'Payment amount must be greater than ₹0.' },
-        { status: 400 }
-      );
-    }
-
-    const receipt = buildPaymentReceiptData({
+    const unsignedReceipt = buildPaymentReceiptData({
       customerName,
       customerMobile: cleanMobile,
       customerStuvvyId: body?.customerStuvvyId,
@@ -64,12 +78,34 @@ export async function POST(request: NextRequest) {
       referralDiscount: Number(body?.referralDiscount || 0),
       totalPaid: totalPaidNum,
       paymentMode: body?.paymentMode || 'UPI',
-      paymentReference: body?.paymentReference || 'Verified Manually',
+      paymentReference: body?.paymentReference || 'Cash Settlement',
       receiptDateIso: body?.receiptDateIso,
       notes: body?.notes,
     });
 
-    const emailPayload = buildPaymentReceiptEmailPayload(receipt);
+    const signed = signOfficialReceipt(unsignedReceipt);
+    const receipt = {
+      ...unsignedReceipt,
+      securityCode: signed.securityCode,
+      verificationUrl: signed.verificationUrl,
+    };
+
+    await saveIssuedReceiptToLedger(receipt, signed);
+
+    let qrDataUri: string | undefined;
+    try {
+      qrDataUri = await QRCode.toDataURL(signed.verificationUrl, {
+        width: 160,
+        margin: 1,
+        color: { dark: '#0B261A', light: '#FFFFFF' },
+      });
+    } catch {}
+
+    const emailPayload = buildPaymentReceiptEmailPayload(
+      receipt,
+      'https://stuvvy.in/stuvvy-full-logo.png',
+      qrDataUri
+    );
     const whatsappUrl = buildWhatsAppReceiptUrl(receipt);
 
     let emailStatus: 'sent' | 'not_configured' | 'no_email' | 'failed' = 'no_email';
@@ -85,6 +121,7 @@ export async function POST(request: NextRequest) {
         eventType: 'stuvvy_payment_receipt',
         metadata: {
           receiptId: receipt.receiptId,
+          securityCode: receipt.securityCode,
           customerMobile: receipt.customerMobile,
           totalPaid: receipt.totalPaid,
           planName: receipt.planName,
@@ -106,7 +143,7 @@ export async function POST(request: NextRequest) {
         customerName: receipt.customerName,
         category: 'announcement',
         title: `Payment Receipt ${receipt.receiptId}: ₹${receipt.totalPaid.toLocaleString('en-IN')} Paid`,
-        message: `Thank you! Your payment of ₹${receipt.totalPaid.toLocaleString('en-IN')} for ${receipt.planName} (${receipt.validityDisplay}) via ${receipt.paymentMode} (Ref: ${receipt.paymentReference}) is verified.`,
+        message: `Verified receipt (${receipt.securityCode}) issued for ${receipt.planName} (${receipt.validityDisplay}) via ${receipt.paymentMode} (Ref: ${receipt.paymentReference}).`,
         actionUrl: '/#subscription-logs',
         createdBy: 'admin',
       }),
@@ -114,8 +151,8 @@ export async function POST(request: NextRequest) {
         category: 'payment',
         priority: 'normal',
         createdBy: 'admin',
-        title: `Payment Receipt Issued: ${receipt.customerName} (₹${receipt.totalPaid.toLocaleString('en-IN')})`,
-        message: `Receipt ${receipt.receiptId} issued for ${receipt.customerName} (+91 ${receipt.customerMobile}) • ${receipt.planName} • Email: ${emailStatus}.`,
+        title: `Signed Receipt Issued: ${receipt.customerName} (${receipt.receiptId})`,
+        message: `Receipt ${receipt.receiptId} [${receipt.securityCode}] issued for ${receipt.customerName} (${receipt.stuvvyPassId}) • ₹${receipt.totalPaid.toLocaleString('en-IN')} • Email: ${emailStatus}.`,
         dedupeKey: `rec-${receipt.receiptId}-${Date.now()}`,
         metadata: {
           customerName: receipt.customerName,
@@ -129,6 +166,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       receipt,
+      securityCode: signed.securityCode,
+      verificationUrl: signed.verificationUrl,
+      qrDataUri,
       emailStatus,
       emailProvider,
       emailSubject: emailPayload.subject,
@@ -136,10 +176,8 @@ export async function POST(request: NextRequest) {
       whatsappUrl,
       message:
         emailStatus === 'sent'
-          ? `Payment Receipt sent via ${emailProvider} to ${receipt.customerEmail} & notified in Customer App!`
-          : emailStatus === 'not_configured'
-          ? `Receipt generated & saved in Customer App! Use "Send on WhatsApp", "Open Email App", or save PDF.`
-          : `Receipt generated & saved in Customer App!`,
+          ? `Signed Receipt (${signed.securityCode}) emailed via ${emailProvider} & notified in Customer App!`
+          : `Signed Receipt (${signed.securityCode}) recorded & verified! Send WhatsApp, Mail App, PDF, or Watermarked PNG.`,
     });
   } catch (err: any) {
     return NextResponse.json(
