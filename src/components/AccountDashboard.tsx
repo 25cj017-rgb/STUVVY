@@ -17,6 +17,11 @@ import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
 import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
 import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
+import {
+  buildPaymentReceiptEmailPayload,
+  type StuvvyPaymentReceiptData,
+} from '../utils/paymentReceiptUtils';
+import { exportReceiptAsWatermarkedPng } from '../utils/canvasWatermarkExport';
 import type { CustomerPauseState, MealPauseEvent } from '../lib/pauseStorage';
 import type { SubscriptionCancellationRecord } from '../lib/cancellationStorage';
 import type { LoyaltyCalculationResult } from '../lib/loyaltyEngine';
@@ -51,7 +56,8 @@ import {
   RefreshCw, ShieldCheck, CheckCircle2, Clock, ChevronRight, AlertCircle,
   ArrowLeft, Lock, Phone, Utensils, Sparkles, LogOut, Check, MessageSquare,
   Award, Gift, Star, CalendarRange, Timer, UserCheck, LogIn, Eye, ChevronLeft,
-  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban, ArrowLeftRight
+  Mail, ShieldAlert, Package, Truck, AlertTriangle, RotateCcw, X, FileText, History, Ban, ArrowLeftRight,
+  Download, Printer, ExternalLink
 } from 'lucide-react';
 
 export type AccountSubScreen = 'menu' | 'stuvvy-cards' | 'delivery-logs' | 'calendar-schedule' | 'subscription-logs' | 'referrals' | 'support' | 'notifications';
@@ -103,6 +109,19 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   // Subscription history logs state
   const [subscriptionLogs, setSubscriptionLogs] = useState<SubscriptionHistoryEntry[]>([]);
   const [loadingSubscriptions, setLoadingSubscriptions] = useState(false);
+
+  // Verified signed payment receipts issued to this customer
+  const [customerReceipts, setCustomerReceipts] = useState<
+    Array<{
+      receipt: StuvvyPaymentReceiptData;
+      securityCode: string;
+      verificationUrl: string;
+      qrDataUri?: string;
+      issuedAt: string;
+    }>
+  >([]);
+  const [loadingReceipts, setLoadingReceipts] = useState(false);
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState('');
 
   // Emergency contact modal / request
   const [adminNote, setAdminNote] = useState('');
@@ -393,6 +412,76 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     fetchCustomerLoyalty(user?.mobileNumber);
     fetchCustomerReferrals(user?.mobileNumber);
   }, [user?.mobileNumber, user?.fullName, user?.subscriptionHistory]);
+
+  // Fetch official signed payment receipts for this subscriber
+  const fetchCustomerReceipts = async (mobile?: string) => {
+    const cleanMob = (mobile || currentUser?.mobileNumber || user?.mobileNumber || '')
+      .replace(/\D/g, '')
+      .slice(-10);
+    if (!cleanMob) return;
+    setLoadingReceipts(true);
+    try {
+      const res = await fetch(`/api/customer/receipts?mobile=${cleanMob}&t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (res.ok && data.success && Array.isArray(data.receipts)) {
+        setCustomerReceipts(data.receipts);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch customer receipts:', err);
+    } finally {
+      setLoadingReceipts(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user?.mobileNumber && !isGuestUser) {
+      fetchCustomerReceipts(user.mobileNumber);
+    }
+  }, [user?.mobileNumber, isGuestUser]);
+
+  const handleDownloadWatermarkedReceiptPng = async (item: {
+    receipt: StuvvyPaymentReceiptData;
+    qrDataUri?: string;
+  }) => {
+    setDownloadingReceiptId(item.receipt.receiptId);
+    try {
+      await exportReceiptAsWatermarkedPng({
+        receipt: item.receipt,
+        qrDataUri: item.qrDataUri,
+      });
+      setStatusMessage(`Downloaded watermarked PNG receipt (${item.receipt.receiptId})`);
+      setTimeout(() => setStatusMessage(''), 3500);
+    } catch {
+      setStatusMessage('Unable to generate PNG image right now. Try Print / Save PDF.');
+    } finally {
+      setDownloadingReceiptId('');
+    }
+  };
+
+  const handlePrintCustomerReceiptPdf = (item: {
+    receipt: StuvvyPaymentReceiptData;
+    qrDataUri?: string;
+  }) => {
+    if (typeof window === 'undefined') return;
+    const { html } = buildPaymentReceiptEmailPayload(
+      item.receipt,
+      `${window.location.origin}/stuvvy-full-logo.png`,
+      item.qrDataUri
+    );
+    const printReadyHtml = html.includes('</body>')
+      ? html.replace('</body>', '<script>window.onload=function(){window.print();};</script></body>')
+      : `${html}<script>window.onload=function(){window.print();};</script>`;
+    const win = window.open('', '_blank', 'width=900,height=1050');
+    if (!win) {
+      setStatusMessage('Please allow popups to print or save receipt as PDF.');
+      return;
+    }
+    win.document.open();
+    win.document.write(printReadyHtml);
+    win.document.close();
+  };
 
   // Fetch real delivery records for this subscriber + sync with local Admin updates
   // Strictly checks BOTH customer name and mobile number to prevent data collision between shared phone numbers
@@ -1082,7 +1171,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           { id: 'delivery-logs' as AccountSubScreen, label: 'Delivery Logs', icon: <Package className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'referrals' as AccountSubScreen, label: 'Refer & Eat ₹200', icon: <Gift className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'notifications' as AccountSubScreen, label: 'Alerts', icon: <Bell className="w-3.5 h-3.5 shrink-0" /> },
-          { id: 'subscription-logs' as AccountSubScreen, label: 'Plan History', icon: <History className="w-3.5 h-3.5 shrink-0" /> },
+          { id: 'subscription-logs' as AccountSubScreen, label: 'Plans & Receipts', icon: <History className="w-3.5 h-3.5 shrink-0" /> },
           { id: 'support' as AccountSubScreen, label: 'Customer Care', icon: <MessageSquare className="w-3.5 h-3.5 shrink-0" /> },
         ].map((tab) => {
           const isSelected = activeScreen === tab.id;
@@ -1276,6 +1365,30 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="min-w-0 text-left">
                   <div className="text-sm font-black font-heading text-[#181A18] truncate">Customer Care</div>
                   <div className="text-[11px] text-[#6B726C] truncate">Support Concierge</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveScreen('subscription-logs');
+                if (!isGuestUser) fetchCustomerReceipts();
+              }}
+              className="bg-white border border-[#E4D9C5] hover:border-[#82CAA0] rounded-2xl p-4 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EDF7F0] text-[#144D2E] border border-[#B8DEC5] flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <div className="text-sm font-black font-heading text-[#181A18] truncate">Payment Receipts</div>
+                  <div className="text-[11px] text-[#0F4F2B] font-bold truncate">
+                    {customerReceipts.length > 0
+                      ? `${customerReceipts.length} Verified Receipt${customerReceipts.length > 1 ? 's' : ''} • Download PNG`
+                      : 'Plan History & Official Receipts'}
+                  </div>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-[#6B726C] group-hover:text-[#0B261A] shrink-0" />
@@ -2355,11 +2468,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="flex items-center gap-2.5">
                 <FileText className="w-5 h-5 text-[#0B261A]" />
                 <h3 className="text-lg sm:text-xl font-black font-heading text-zinc-950">
-                  Subscription Ledger
+                  Subscription Ledger &amp; Payment Receipts
                 </h3>
               </div>
               <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                View your current and previous Stuvvy subscriptions, valid duration, start and end dates, and payment receipts.
+                Download watermarked, QR-verified official payment receipts and review your subscription history.
               </p>
             </div>
 
@@ -2371,6 +2484,128 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>Upgrade / Renew Plan</span>
             </button>
+          </div>
+
+          {/* OFFICIAL SIGNED PAYMENT RECEIPTS SECTION */}
+          <div className="rounded-2xl border border-[#82CAA0]/70 bg-gradient-to-br from-[#F7FBF8] to-[#FBF7EE] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#144D2E]" />
+                <h4 className="text-sm font-black text-[#0B261A]">
+                  Official Signed Payment Receipts
+                </h4>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#96D4AE]">
+                  Watermarked &amp; QR Verified
+                </span>
+              </div>
+              {!isGuestUser && (
+                <button
+                  type="button"
+                  onClick={() => fetchCustomerReceipts()}
+                  disabled={loadingReceipts}
+                  className="text-[11px] font-bold text-[#144D2E] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingReceipts ? 'animate-spin' : ''}`} />
+                  <span>Refresh Receipts</span>
+                </button>
+              )}
+            </div>
+
+            {loadingReceipts && customerReceipts.length === 0 ? (
+              <div className="p-4 text-center text-xs font-bold text-zinc-500">
+                Checking issued official receipts...
+              </div>
+            ) : customerReceipts.length === 0 ? (
+              <div className="bg-white/80 border border-[#E4D9C5] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-[#525B55] font-medium">
+                  No issued payment receipts are linked to your mobile number yet. Once kitchen admin issues your receipt, it appears here automatically for PNG &amp; PDF download.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveScreen('support')}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#D8CCB6] hover:bg-[#FAF8F2] text-[#0B261A] text-[11px] font-black shrink-0 cursor-pointer"
+                >
+                  Request Receipt Copy
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {customerReceipts.map((item) => {
+                  const r = item.receipt;
+                  const isDownloading = downloadingReceiptId === r.receiptId;
+                  return (
+                    <div
+                      key={r.receiptId}
+                      className="bg-white border border-[#D8CCB6] rounded-xl p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        {item.qrDataUri && (
+                          <img
+                            src={item.qrDataUri}
+                            alt={`QR for ${r.receiptId}`}
+                            className="w-16 h-16 rounded-lg border border-[#E4D9C5] bg-white p-1 shrink-0 hidden sm:block"
+                          />
+                        )}
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-xs font-black text-[#0B261A]">
+                              {r.receiptId}
+                            </span>
+                            <span className="font-mono text-[10px] font-black px-2 py-0.5 rounded bg-[#EDF7F0] text-[#144D2E] border border-[#B8DEC5]">
+                              {item.securityCode}
+                            </span>
+                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF8F2] text-[#525B55] border border-[#E4D9C5]">
+                              {r.stuvvyPassId}
+                            </span>
+                          </div>
+                          <div className="text-sm font-black text-[#181A18]">
+                            {r.planName} &bull;{' '}
+                            <span className="text-[#144D2E]">
+                              ₹{Number(r.totalPaid || 0).toLocaleString('en-IN')} Paid
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#525B55] font-medium flex flex-wrap gap-x-3 gap-y-0.5">
+                            <span>Issued: {r.receiptDateDisplay}</span>
+                            <span>Mode: {r.paymentMode}</span>
+                            <span>Ref: {r.paymentReference}</span>
+                            <span>Validity: {r.validityDisplay}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadWatermarkedReceiptPng(item)}
+                          disabled={isDownloading}
+                          className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>{isDownloading ? 'Exporting PNG...' : 'Download PNG'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePrintCustomerReceiptPdf(item)}
+                          className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#D8CCB6] text-[#0B261A] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>Print / PDF</span>
+                        </button>
+                        <a
+                          href={item.verificationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-xl bg-white hover:bg-[#EDF7F0] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Verify</span>
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {loadingSubscriptions ? (

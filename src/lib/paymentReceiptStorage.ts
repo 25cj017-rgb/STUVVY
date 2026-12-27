@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import type { StuvvyPaymentReceiptData } from '@/utils/paymentReceiptUtils';
 
 export interface SignedReceiptLedgerEntry {
@@ -11,13 +12,20 @@ export interface SignedReceiptLedgerEntry {
   customerName: string;
   customerMobile: string;
   customerEmail?: string;
+  customerAddress?: string;
   planName: string;
   mealsDisplay: string;
+  startDateDisplay?: string;
+  endDateDisplay?: string;
   validityDisplay: string;
+  planAmount?: number;
+  lunchBoxDeposit?: number;
+  referralDiscount?: number;
   totalPaid: number;
   paymentMode: string;
   paymentReference: string;
   receiptDateDisplay: string;
+  notes?: string;
   securityCode: string;
   signature: string;
   issuedAt: string;
@@ -184,13 +192,20 @@ export async function saveIssuedReceiptToLedger(
     customerName: receipt.customerName,
     customerMobile: receipt.customerMobile,
     customerEmail: receipt.customerEmail || undefined,
+    customerAddress: receipt.customerAddress || undefined,
     planName: receipt.planName,
     mealsDisplay: receipt.mealsDisplay,
+    startDateDisplay: receipt.startDateDisplay || undefined,
+    endDateDisplay: receipt.endDateDisplay || undefined,
     validityDisplay: receipt.validityDisplay,
+    planAmount: receipt.planAmount,
+    lunchBoxDeposit: receipt.lunchBoxDeposit,
+    referralDiscount: receipt.referralDiscount,
     totalPaid: receipt.totalPaid,
     paymentMode: receipt.paymentMode,
     paymentReference: receipt.paymentReference,
     receiptDateDisplay: receipt.receiptDateDisplay,
+    notes: receipt.notes || undefined,
     securityCode: signed.securityCode,
     signature: signed.signature,
     issuedAt: new Date().toISOString(),
@@ -217,4 +232,85 @@ export async function saveIssuedReceiptToLedger(
   }).catch(() => false);
 
   return entry;
+}
+
+export interface CustomerVerifiedReceiptRecord {
+  receipt: StuvvyPaymentReceiptData;
+  securityCode: string;
+  signature: string;
+  verificationUrl: string;
+  issuedAt: string;
+}
+
+/**
+ * Retrieves all non-revoked official receipts for a customer's 10-digit mobile number,
+ * ordered newest first and hydrated with full verification URLs for Customer App downloads.
+ */
+export async function getCustomerReceiptsByMobile(
+  mobile: string
+): Promise<CustomerVerifiedReceiptRecord[]> {
+  const cleanMob = (mobile || '').replace(/\D/g, '').slice(-10);
+  if (!cleanMob) return [];
+
+  const store = await getReceiptLedgerStore();
+  const entries = Object.values(store.receipts || {})
+    .filter((entry) => {
+      if (!entry || entry.revoked) return false;
+      const entryMob = (entry.customerMobile || '').replace(/\D/g, '').slice(-10);
+      return entryMob === cleanMob;
+    })
+    .sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
+
+  return entries.map((entry) => {
+    const verificationUrl = `https://stuvvy.in/verify-receipt?rid=${encodeURIComponent(
+      entry.receiptId
+    )}&chk=${encodeURIComponent(entry.securityCode)}&sig=${encodeURIComponent(entry.signature)}`;
+
+    const [parsedStart, parsedEnd] = (entry.validityDisplay || '')
+      .split(/\s+to\s+|—/i)
+      .map((s) => s.trim());
+    const receipt: StuvvyPaymentReceiptData = {
+      receiptId: entry.receiptId,
+      stuvvyPassId: entry.stuvvyPassId,
+      receiptDateDisplay: entry.receiptDateDisplay,
+      companyName: 'Stuvvy.in',
+      companySubTitle: 'Stuvvy Cloud Kitchen',
+      companyLocation: 'Coimbatore, Tamil Nadu',
+      fssaiNumber: STUVVY_CORPORATE.fssai.registrationNumber,
+      supportPhone: STUVVY_CORPORATE.departments.kitchen.phoneDisplay,
+      supportEmail: STUVVY_CORPORATE.departments.kitchen.email,
+      customerName: entry.customerName,
+      customerMobile: entry.customerMobile,
+      customerEmail: entry.customerEmail || '',
+      customerAddress: entry.customerAddress || 'Coimbatore, Tamil Nadu',
+      planName: entry.planName,
+      mealsDisplay: entry.mealsDisplay || 'Breakfast, Lunch, Dinner',
+      startDateDisplay: entry.startDateDisplay || parsedStart || entry.receiptDateDisplay,
+      endDateDisplay: entry.endDateDisplay || parsedEnd || '',
+      validityDisplay: entry.validityDisplay || entry.receiptDateDisplay,
+      planAmount:
+        typeof entry.planAmount === 'number' && !Number.isNaN(entry.planAmount)
+          ? entry.planAmount
+          : entry.totalPaid,
+      lunchBoxDeposit: Number(entry.lunchBoxDeposit || 0),
+      referralDiscount: Number(entry.referralDiscount || 0),
+      totalPaid: entry.totalPaid,
+      paymentMode: entry.paymentMode || 'UPI',
+      paymentReference: entry.paymentReference || 'Verified Settlement',
+      statusLabel: 'PAID & VERIFIED',
+      notes:
+        entry.notes ||
+        'Thank you for choosing Stuvvy.in for fresh home-style meals in Coimbatore.',
+      securityCode: entry.securityCode,
+      verificationUrl,
+    };
+
+    return {
+      receipt,
+      securityCode: entry.securityCode,
+      signature: entry.signature,
+      verificationUrl,
+      issuedAt: entry.issuedAt,
+    };
+  });
 }

@@ -88,6 +88,9 @@ export function getNotificationActionLabel(
   if (url.includes('calendar-schedule') || url.includes('meal-pause') || category === 'meal_pause') {
     return 'Open Meal Scheduler';
   }
+  if (url.includes('subscription-logs') && category === 'announcement') {
+    return 'View & Download Receipt';
+  }
   if (url.includes('subscription-logs') || category === 'cancellation') {
     return 'View Subscription';
   }
