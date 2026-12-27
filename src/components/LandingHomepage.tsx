@@ -1059,11 +1059,16 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10 text-left">
           <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28] inline-flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5" />
-                <span>Our Story</span>
-              </span>
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28] inline-flex items-center gap-1.5">
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>எங்கள் கதை • Our Story</span>
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[10px] font-bold text-[#8C5B12]">
+                  அன்போடு சமைக்கும் நம்ம வீட்டுச் சமையல்
+                </span>
+              </div>
               <h2 className="heading-section font-heading text-[#0B261A]">
                 Two Friends. One Kitchen. A Daily Habit of Healthy Eating.
               </h2>
@@ -1091,13 +1096,18 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           {/* Genuine Subscriber Feedback from /api/testimonials (Only shown when real records exist) */}
           {reviews.length > 0 && (
             <div className="space-y-5">
-              <div className="space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
-                  Customer Trust
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
+                    மக்கள் நம்பிக்கை • Customer Trust
+                  </span>
+                  <h2 className="heading-section font-heading text-[#0B261A]">
+                    Words from Verified Stuvvy Subscribers
+                  </h2>
+                </div>
+                <span className="self-start sm:self-end inline-flex items-center px-3 py-1 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[11px] font-bold text-[#144D2E]">
+                  உணவே மருந்து • தாயின் கைமணம்
                 </span>
-                <h2 className="heading-section font-heading text-[#0B261A]">
-                  Words from Verified Stuvvy Subscribers
-                </h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {reviews.slice(0, 3).map((r, i) => (
@@ -1123,7 +1133,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="space-y-3 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-[11px] font-black uppercase tracking-widest text-[#7A1F28]">
-                  Our Partners
+                  நம்பிக்கையான கூட்டு • Our Partners
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[10px] font-black uppercase">
                   <CheckCircle2 className="w-3 h-3" />
@@ -1139,9 +1149,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 <div className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35">
                   <SwiggyLogo />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
-                  Partnered with Swiggy
-                </h2>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-extrabold font-heading text-[#0B261A]">
+                    Partnered with Swiggy
+                  </h2>
+                  <p className="text-[11px] font-bold text-[#8C5B12]">
+                    கோவையின் வீட்டுச் சுவை இனி ஸ்விக்கியிலும்
+                  </p>
+                </div>
               </div>
 
               <p className="text-xs sm:text-sm text-[#525B55] leading-relaxed">
@@ -1171,10 +1186,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             <div className="space-y-2.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-black uppercase tracking-widest text-[#144D2E]">
-                  Expand with Stuvvy
+                  வளர்ச்சியின் பயணம் • Expand with Stuvvy
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] text-[10px] font-black uppercase">
                   Cloud Kitchen Franchise &amp; Delivery Partners
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[10px] font-bold text-[#8C5B12]">
+                  உங்கள் பகுதியிலும் நம்ம சமையல்
                 </span>
               </div>
 
@@ -1210,11 +1228,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* ================================================================= */}
         <section className="bg-[#F2E9D5] border-t border-[#E4D9C5] py-12 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/80 border border-[#D8C79D] text-[11px] font-bold text-[#8C5B12]">
+              நலமும் சுவையும் தினமும் உங்கள் வீட்டில் • நம்ம கோவை
+            </span>
             <h2 className="heading-hero font-heading text-[#0B261A]">
               Good Home Food, Every Single Day.
             </h2>
             <p className="text-sm text-[#525B55] font-medium">
-              Sit back and relax, let Stuvvy serve you: fresh Breakfast, Lunch &amp; Dinner across Coimbatore.
+              அன்புடன் பரிமாறும் சுவை! Sit back and relax, let Stuvvy serve you: fresh Breakfast, Lunch &amp; Dinner across Coimbatore.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
