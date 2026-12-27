@@ -1,15 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   StuvvyPaymentGatewayModal,
   StuvvyPaymentSuccessPayload,
 } from '@/components/StuvvyPaymentGatewayModal';
+import { LivePaymentVerificationCard } from '@/components/LivePaymentVerificationCard';
 
 function PayPageContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [orderId] = useState<string>(
     () => searchParams.get('orderId') || `STV-${Math.floor(100000 + Math.random() * 900000)}`
@@ -61,56 +61,21 @@ function PayPageContent() {
     <div className="min-h-screen bg-[#FBF7EE] py-8 px-4 flex flex-col items-center justify-center">
       <div className="w-full max-w-4xl space-y-5">
         {paidResult ? (
-          <div className="bg-white border-2 border-[#82CAA0] rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#82CAA0] text-[#144D2E] flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-9 h-9" />
-            </div>
-            <div className="space-y-1.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase">
-                <Sparkles className="w-3.5 h-3.5" />
-                Checked Out &amp; Logged for Verification
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A]">
-                Thanks for Subscribing with Stuvvy.in!
-              </h1>
-              <p className="text-xs sm:text-sm text-zinc-600 max-w-lg mx-auto">
-                Your UPI payment update (<strong>₹{paidResult.amount.toLocaleString('en-IN')}</strong>) has been recorded and sent to the Stuvvy Admin Desk.
-              </p>
-            </div>
-            <div className="max-w-md mx-auto bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-4 text-xs space-y-2 text-left">
-              <div className="flex justify-between">
-                <span className="text-zinc-500 font-semibold">Order Ref</span>
-                <span className="font-mono font-black text-zinc-900">{paidResult.orderId}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 font-semibold">Plan</span>
-                <span className="font-black text-[#144D2E]">{planName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 font-semibold">Paid Via</span>
-                <span className="font-mono font-bold text-zinc-900">{paidResult.upiVpa}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500 font-semibold">UTR / Ref</span>
-                <span className="font-mono font-bold text-zinc-900">{paidResult.utrReference}</span>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href="/plans"
-                className="px-5 py-3 rounded-2xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-2"
-              >
-                <span>Explore Plans</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/app"
-                className="px-5 py-3 rounded-2xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black"
-              >
-                Open My Dashboard
-              </Link>
-            </div>
-          </div>
+          <LivePaymentVerificationCard
+            customerName={customerName || 'Stuvvy Subscriber'}
+            customerMobile={customerMobile}
+            planName={planName}
+            orderId={paidResult.orderId}
+            amount={paidResult.amount}
+            upiVpa={paidResult.upiVpa}
+            utrReference={paidResult.utrReference}
+            initialPaymentState="payment_verification_pending"
+            initialSubscriptionState="inactive"
+            onApprovedProceed={() => router.push('/app')}
+            onBrowsePlans={() => router.push('/plans')}
+            onRetryPayment={() => setPaidResult(null)}
+            onCancelledSubscription={() => router.push('/plans')}
+          />
         ) : (
           <StuvvyPaymentGatewayModal
             isOpen

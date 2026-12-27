@@ -18,6 +18,7 @@ import { CustomerNotificationBell } from './CustomerNotificationBell';
 import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
 import { StuvvyPaymentGatewayModal } from './StuvvyPaymentGatewayModal';
+import { LivePaymentVerificationCard } from './LivePaymentVerificationCard';
 import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
 import {
   buildPaymentReceiptEmailPayload,
@@ -145,6 +146,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const [retainingSubscription, setRetainingSubscription] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [transferredOutSummary, setTransferredOutSummary] = useState<{ toName: string; toMobile: string; toPlan: string } | null>(null);
+  const [liveRegStatus, setLiveRegStatus] = useState<{
+    found: boolean;
+    paymentState: string;
+    subscriptionState: string;
+    isApproved: boolean;
+    adminRemarks?: string;
+    paymentReference?: string;
+    upiVpa?: string;
+    paymentAmount?: string;
+    planName?: string;
+  } | null>(null);
 
   // Authoritative Backend Loyalty Ledger State
   const [loyaltyData, setLoyaltyData] = useState<LoyaltyCalculationResult | null>(null);
@@ -544,6 +556,48 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     };
   }, [user?.mobileNumber, user?.fullName]);
 
+  // Poll live Admin payment approval state so unapproved plans NEVER appear active in Customer Dashboard
+  const fetchLiveRegStatus = React.useCallback(async () => {
+    const cleanMob = (currentUser?.mobileNumber || user?.mobileNumber || '').replace(/\D/g, '').slice(-10);
+    if (cleanMob.length < 10) return;
+    try {
+      const custName = encodeURIComponent(currentUser?.fullName || user?.fullName || '');
+      const res = await fetch(`/api/registrations/status?mobile=${cleanMob}&name=${custName}&t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (res.ok && json?.success) {
+        setLiveRegStatus({
+          found: Boolean(json.found),
+          paymentState: json.paymentState || 'none',
+          subscriptionState: json.subscriptionState || 'none',
+          isApproved: Boolean(json.isApproved),
+          adminRemarks: json.record?.adminRemarks,
+          paymentReference: json.record?.paymentReference || json.orderId,
+          upiVpa: json.record?.upiVpa,
+          paymentAmount: json.record?.paymentAmount,
+          planName: json.record?.planName,
+        });
+        if (json.isApproved && currentUser?.paymentStatus && currentUser.paymentStatus !== 'PAID') {
+          try {
+            const raw = localStorage.getItem('stuvvy_user');
+            if (raw) {
+              const p = JSON.parse(raw);
+              p.paymentStatus = 'PAID';
+              localStorage.setItem('stuvvy_user', JSON.stringify(p));
+            }
+          } catch {}
+        }
+      }
+    } catch {}
+  }, [currentUser?.mobileNumber, currentUser?.fullName, currentUser?.paymentStatus, user?.mobileNumber, user?.fullName]);
+
+  useEffect(() => {
+    if (!isGuestUser) {
+      fetchLiveRegStatus();
+    }
+  }, [isGuestUser, fetchLiveRegStatus]);
+
   // Fetch meal pause state, extensions & cancellation status for this subscriber (two-way synced)
   useEffect(() => {
     const mob = user?.mobileNumber || currentUser?.mobileNumber;
@@ -824,6 +878,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     pauseState?.totalPausedDays || 0
   );
 
+  // Strict payment approval gate: never show active plan badges or active subscription until Admin approves
+  const isUnapprovedPlan = Boolean(
+    (liveRegStatus?.found && !liveRegStatus.isApproved) ||
+      (!liveRegStatus?.found &&
+        ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
+          String(currentUser.paymentStatus || '').toUpperCase()
+        ))
+  );
+
   // Clean first name & time-of-day foodie greeting
   const cleanFirstName = (() => {
     const raw = (currentUser.fullName || '').trim();
@@ -1022,6 +1085,33 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <span className="text-[10px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full border border-red-700 shadow-2xs inline-flex items-center gap-1">
                     <Ban className="w-3 h-3" />
                     <span>CANCELLED</span>
+                  </span>
+                ) : liveRegStatus?.found && !liveRegStatus.isApproved ? (
+                  <>
+                    <span
+                      className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs inline-flex items-center gap-1 ${
+                        liveRegStatus.subscriptionState === 'rejected' || liveRegStatus.paymentState === 'payment_failed'
+                          ? 'bg-red-50 text-red-800 border-red-300'
+                          : 'bg-amber-50 text-amber-900 border-amber-300'
+                      }`}
+                    >
+                      <span>
+                        {liveRegStatus.subscriptionState === 'rejected'
+                          ? '🚫 No Active Plan • Cancelled'
+                          : liveRegStatus.paymentState === 'payment_failed'
+                          ? '❌ Payment Failed • No Active Plan'
+                          : liveRegStatus.paymentState === 'payment_pending'
+                          ? '⏳ Payment Pending • No Active Plan'
+                          : '⏳ Verification Pending • No Active Plan'}
+                      </span>
+                    </span>
+                  </>
+                ) : (!liveRegStatus?.found &&
+                    ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
+                      String(currentUser.paymentStatus || '').toUpperCase()
+                    )) ? (
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs inline-flex items-center gap-1">
+                    <span>⏳ No Active Plan • Awaiting Admin Approval</span>
                   </span>
                 ) : (
                   <>
@@ -1249,6 +1339,39 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 3. CLEAN ACCOUNT QUICK SUMMARY & ACTIONS (FULL DETAILS VIA SIDEBAR) */}
       {activeScreen === 'menu' && (
         <div className="space-y-4">
+          {((liveRegStatus?.found && !liveRegStatus.isApproved) ||
+            (!liveRegStatus?.found &&
+              ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
+                String(currentUser.paymentStatus || '').toUpperCase()
+              ))) && (
+            <LivePaymentVerificationCard
+              customerName={currentUser.fullName || 'Subscriber'}
+              customerMobile={currentUser.mobileNumber || ''}
+              planName={liveRegStatus?.planName || optedPlanName}
+              startDate={currentUser.startDate || schedule.startDateStr}
+              orderId={liveRegStatus?.paymentReference || customerGatewayOrderId}
+              amount={
+                Number(String(liveRegStatus?.paymentAmount || userPaidAmountNumber || optedPlanPrice || '0').replace(/[^0-9.]/g, '')) ||
+                optedPlanPrice
+              }
+              upiVpa={liveRegStatus?.upiVpa || 'dustinty1126@okhdfcbank'}
+              utrReference={liveRegStatus?.paymentReference}
+              initialPaymentState={liveRegStatus?.paymentState || 'payment_verification_pending'}
+              initialSubscriptionState={liveRegStatus?.subscriptionState || 'inactive'}
+              initialAdminRemarks={liveRegStatus?.adminRemarks}
+              onApprovedProceed={() => {
+                fetchLiveRegStatus();
+                setStatusMessage('Payment approved! Happy Fooding — your subscription is now active!');
+              }}
+              onBrowsePlans={onNavigateToPlans}
+              onRetryPayment={() => setShowCustomerPaymentGateway(true)}
+              onCancelledSubscription={() => {
+                fetchLiveRegStatus();
+                onNavigateToPlans();
+              }}
+            />
+          )}
+
           {isSubscriptionCancelled && (
             <div className="p-4 sm:p-5 rounded-2xl bg-red-50 border border-red-200 text-red-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
               <div className="space-y-1">
@@ -2832,6 +2955,35 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <p className="text-xs text-zinc-500 font-bold">Loading your subscription history...</p>
             </div>
           ) : subscriptionLogs.length === 0 ? (
+            isUnapprovedPlan ? (
+              <div className="p-6 rounded-2xl border border-amber-200 bg-[#FFFDF7] text-center space-y-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black uppercase">
+                  No Active Plans • Awaiting Admin Verification
+                </span>
+                <h4 className="text-base font-black font-heading text-[#0B261A]">
+                  No Active Subscription Plan on Your Account Yet
+                </h4>
+                <p className="text-xs text-zinc-600 max-w-md mx-auto">
+                  Your plan activates only after Stuvvy Admin approves receipt of your payment. Until approved, no active subscription plan is listed here.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveScreen('menu')}
+                    className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black cursor-pointer"
+                  >
+                    Check Live Approval Status
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNavigateToPlans}
+                    className="px-4 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black cursor-pointer"
+                  >
+                    Explore Meal Plans
+                  </button>
+                </div>
+              </div>
+            ) : (
             /* FALLBACK SINGLE ENTRY IF NONE FETCHED */
             <div className="p-6 rounded-2xl border border-zinc-200 bg-zinc-50/60 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -2869,6 +3021,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </div>
               </div>
             </div>
+            )
           ) : (
             <div className="space-y-4">
               {subscriptionLogs.map((entry, index) => {

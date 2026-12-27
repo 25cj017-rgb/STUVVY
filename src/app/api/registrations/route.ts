@@ -676,15 +676,29 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'mark_payment_failed') {
+      const failRemarks = body.adminRemarks || 'Payment not received by Stuvvy Admin. Marked Payment Failed.';
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,
         planName,
         paymentState: 'payment_failed',
         subscriptionState: 'inactive',
-        adminRemarks: body.adminRemarks || 'Payment failed / did not settle',
+        adminRemarks: failRemarks,
         source: 'admin',
       });
+
+      await recordGatewayPaymentEvent({
+        orderId: record.paymentReference || record.id,
+        customerName,
+        customerMobile,
+        planName,
+        amount: String(record.paymentAmount || '0'),
+        paymentMethod: record.paymentMethod || 'UPI QR',
+        upiVpa: record.upiVpa || 'dustinty1126@okhdfcbank',
+        utrReference: record.paymentReference,
+        stage: 'payment_failed',
+        note: failRemarks,
+      }).catch(() => {});
 
       invalidateCustomersCache();
       after(async () => {
@@ -693,7 +707,7 @@ export async function POST(request: NextRequest) {
           priority: 'urgent',
           createdBy: 'admin',
           title: `Payment Marked Failed: ${customerName}`,
-          message: `${customerName} (+91 ${customerMobile}) ${planName} marked Payment Failed.`,
+          message: `${customerName} (+91 ${customerMobile}) ${planName} marked Payment Failed (${failRemarks}).`,
           dedupeKey: `adm-fail-${customerMobile}`,
           metadata: {
             customerName,
@@ -707,20 +721,54 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         record,
-        message: `Marked payment failed for ${customerName}. Excluded from Kitchen & Dispatch.`,
+        message: `Marked payment failed for ${customerName}. Customer notified & excluded from Active Plans.`,
       });
     }
 
-    if (action === 'reject_registration') {
+    if (action === 'mark_payment_pending') {
+      const pendRemarks = body.adminRemarks || 'Settlement still pending bank confirmation. Checked by Admin.';
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,
         planName,
-        paymentState: (body.paymentState || 'payment_pending') as RegistrationStatusOverride['paymentState'],
-        subscriptionState: 'rejected',
-        adminRemarks: body.adminRemarks || 'Registration rejected by Admin',
+        paymentState: 'payment_pending',
+        subscriptionState: 'inactive',
+        adminRemarks: pendRemarks,
         source: 'admin',
       });
+
+      invalidateCustomersCache();
+      return NextResponse.json({
+        success: true,
+        record,
+        message: `Updated ${customerName} to Payment Pending (${pendRemarks}).`,
+      });
+    }
+
+    if (action === 'reject_registration') {
+      const rejRemarks = body.adminRemarks || 'Registration & payment rejected by Admin';
+      const record = await upsertRegistrationStatus({
+        customerName,
+        customerMobile,
+        planName,
+        paymentState: (body.paymentState || 'payment_failed') as RegistrationStatusOverride['paymentState'],
+        subscriptionState: 'rejected',
+        adminRemarks: rejRemarks,
+        source: 'admin',
+      });
+
+      await recordGatewayPaymentEvent({
+        orderId: record.paymentReference || record.id,
+        customerName,
+        customerMobile,
+        planName,
+        amount: String(record.paymentAmount || '0'),
+        paymentMethod: record.paymentMethod || 'UPI QR',
+        upiVpa: record.upiVpa || 'dustinty1126@okhdfcbank',
+        utrReference: record.paymentReference,
+        stage: 'payment_failed',
+        note: rejRemarks,
+      }).catch(() => {});
 
       invalidateCustomersCache();
       after(async () => {

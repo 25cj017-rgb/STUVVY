@@ -1040,7 +1040,7 @@ export default function Home() {
                         lunchBoxDeposit: orderMeta?.depositAmount ?? prev.lunchBoxDeposit,
                         requestedMeals: (orderMeta?.selectedMeals as any) ?? prev.requestedMeals,
                         paymentAmount: orderMeta?.totalPaid ? String(orderMeta.totalPaid) : (calculatedPrice ? String(calculatedPrice) : prev.paymentAmount),
-                        paymentStatus: 'VERIFICATION_PENDING',
+                        paymentStatus: orderMeta?.paymentVerified ? 'PAID' : 'VERIFICATION_PENDING',
                       };
                       try {
                         localStorage.setItem('stuvvy_user', JSON.stringify(updated));

@@ -31,6 +31,7 @@ import {
   StuvvyPaymentSuccessPayload,
   STUVVY_OFFICIAL_UPI_VPA,
 } from './StuvvyPaymentGatewayModal';
+import { LivePaymentVerificationCard } from './LivePaymentVerificationCard';
 
 export const INSULATED_LUNCH_BOX_DEPOSIT = 699;
 export const STUVVY_REGISTRATION_GOOGLE_FORM_URL =
@@ -52,6 +53,7 @@ interface CheckoutFlowProps {
       totalPaid?: number;
       selectedMeals?: string[];
       subscriptionMonths?: number;
+      paymentVerified?: boolean;
     }
   ) => void;
   onSwitchPlan?: (plan: PlanOption, days: number, price: number) => void;
@@ -598,87 +600,73 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         : `${activeFoodDays} Delivery Days`;
 
     return (
-      <div className="py-6 sm:py-10 w-full max-w-3xl mx-auto">
-        <div className="bg-white border-2 border-[#82CAA0] rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#82CAA0] text-[#144D2E] flex items-center justify-center mx-auto shadow-sm">
-            <CheckCircle2 className="w-9 h-9" />
-          </div>
-
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              Checked Out • Payment Tracked by Stuvvy Admin
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A] tracking-tight">
-              Thanks for Subscribing with Stuvvy.in!
-            </h1>
-            <p className="text-xs sm:text-sm text-[#4D6155] max-w-xl mx-auto leading-relaxed">
-              We have received your UPI payment confirmation for <strong>{planDisplayName}</strong>. Our Kitchen Administrator is verifying your settlement and will issue your official receipt shortly.
-            </p>
-          </div>
-
-          <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 text-left text-xs space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="flex justify-between sm:block border-b sm:border-b-0 border-[#EFE7D8] pb-1.5 sm:pb-0">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Order Reference</span>
-                <span className="font-mono font-black text-[#0B261A] text-sm">{paidSummary.orderId}</span>
-              </div>
-              <div className="flex justify-between sm:block border-b sm:border-b-0 border-[#EFE7D8] pb-1.5 sm:pb-0">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Subscribed Plan</span>
-                <span className="font-black text-[#144D2E] text-sm">{planDisplayName}</span>
-              </div>
-              <div className="flex justify-between sm:block border-b sm:border-b-0 border-[#EFE7D8] pb-1.5 sm:pb-0">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Meals &amp; Coverage</span>
-                <span className="font-bold text-zinc-800">{mealSummary}</span>
-              </div>
-              <div className="flex justify-between sm:block border-b sm:border-b-0 border-[#EFE7D8] pb-1.5 sm:pb-0">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Start Date</span>
-                <span className="font-bold text-zinc-800 tabular-nums">{checkoutStartDate}</span>
-              </div>
-              <div className="flex justify-between sm:block border-b sm:border-b-0 border-[#EFE7D8] pb-1.5 sm:pb-0">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Amount Reported Paid</span>
-                <span className="font-black text-[#144D2E] text-sm tabular-nums">
-                  ₹{Number(paidSummary.amount || 0).toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between sm:block">
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">UPI VPA &amp; Reference</span>
-                <span className="font-mono font-bold text-zinc-800">
-                  {paidSummary.upiVpa} • {paidSummary.utrReference}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() =>
-                onCompleteCheckout(
-                  currentMode === 'subscription' ? calendarDays : undefined,
-                  {
-                    insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
-                    depositAmount: depositAmount,
-                    totalPaid: finalPayableTotal,
-                    selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
-                    subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
-                  }
-                )
+      <div className="py-6 sm:py-10 w-full max-w-3xl mx-auto space-y-5">
+        <LivePaymentVerificationCard
+          customerName={fullName || user?.fullName || 'Subscriber'}
+          customerMobile={mobileNumber.replace(/\D/g, '').slice(-10)}
+          planName={planDisplayName}
+          mealsSummary={mealSummary}
+          startDate={checkoutStartDate}
+          orderId={paidSummary.orderId}
+          amount={paidSummary.amount}
+          upiVpa={paidSummary.upiVpa}
+          utrReference={paidSummary.utrReference}
+          initialPaymentState="payment_verification_pending"
+          initialSubscriptionState="inactive"
+          onApprovedProceed={() => {
+            try {
+              const existingRaw = localStorage.getItem('stuvvy_user');
+              const prevUser = existingRaw ? JSON.parse(existingRaw) : user || {};
+              localStorage.setItem(
+                'stuvvy_user',
+                JSON.stringify({
+                  ...prevUser,
+                  paymentStatus: 'PAID',
+                })
+              );
+            } catch {}
+            onCompleteCheckout(
+              currentMode === 'subscription' ? calendarDays : undefined,
+              {
+                insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
+                depositAmount: depositAmount,
+                totalPaid: finalPayableTotal,
+                selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
+                subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
+                paymentVerified: true,
               }
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
-            >
-              <span>Go to My Plan Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={onBack}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black cursor-pointer"
-            >
-              Browse Meal Plans
-            </button>
-          </div>
-        </div>
+            );
+          }}
+          onBrowsePlans={onBack}
+          onRetryPayment={() => {
+            setIsSuccess(false);
+            setShowAdminPaymentNotify(true);
+          }}
+          onCancelledSubscription={() => {
+            setIsSuccess(false);
+            setPaidSummary(null);
+            onBack();
+          }}
+        />
+
+        {/* Keep Gateway Modal mounted in case user clicks Retry inside checkout */}
+        <StuvvyPaymentGatewayModal
+          isOpen={showAdminPaymentNotify}
+          orderId={orderId}
+          customerName={fullName || 'Stuvvy Subscriber'}
+          customerMobile={mobileNumber.replace(/\D/g, '').slice(-10)}
+          customerEmail={email}
+          customerAddress={address}
+          planName={planDisplayName}
+          mealsSummary={mealSummary}
+          startDate={checkoutStartDate}
+          amount={finalPayableTotal}
+          requestedMeals={isProteinBowl || isMonthlyStandard || is3Plus1 ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner']}
+          hasInsulatedLunchBox={Boolean(isEligibleForDeposit && includeLunchBoxDeposit)}
+          lunchBoxDeposit={depositAmount}
+          onClose={() => setShowAdminPaymentNotify(false)}
+          onPaymentSubmitted={handleGatewayPaymentSubmitted}
+        />
       </div>
     );
   }

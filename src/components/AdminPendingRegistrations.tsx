@@ -413,11 +413,20 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           <div className="font-mono font-bold text-zinc-700 whitespace-nowrap tabular-nums">
                             +91 {item.mobile}
                           </div>
+                          {item.email && <div className="text-[11px] text-zinc-600 truncate">{item.email}</div>}
                           {item.address && <p className="text-[11px] text-zinc-500 line-clamp-2">{item.address}</p>}
+                          {item.paymentMethod && (
+                            <div className="text-[10px] font-bold text-[#144D2E] bg-[#EDF7F0] px-2 py-0.5 rounded inline-block">
+                              {item.paymentMethod}{item.upiVpa ? ` • ${item.upiVpa}` : ''}
+                            </div>
+                          )}
                           {(item.paymentReference || item.receiptNote) && (
                             <p className="text-[10.5px] font-semibold text-[#134E26] break-all">
-                              Ref: {item.paymentReference || ''} {item.receiptNote || ''}
+                              Ref/UTR: {item.paymentReference || ''} {item.receiptNote || ''}
                             </p>
+                          )}
+                          {item.adminRemarks && (
+                            <p className="text-[10px] italic text-amber-800">{item.adminRemarks}</p>
                           )}
                         </td>
 
@@ -495,10 +504,27 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                   disabled={actioningKey === item.mobile}
                                   onClick={() =>
                                     callRegistrationAction({
+                                      action: 'mark_payment_pending',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                      adminRemarks: 'Payment pending bank confirmation — reviewed by Admin',
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                                >
+                                  Pending
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() =>
+                                    callRegistrationAction({
                                       action: 'mark_payment_failed',
                                       customerName: item.name,
                                       customerMobile: item.mobile,
                                       planName: item.plan,
+                                      adminRemarks: 'Payment not received yet — marked Payment Failed by Admin',
                                     })
                                   }
                                   className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
@@ -515,6 +541,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                       customerMobile: item.mobile,
                                       planName: item.plan,
                                       paymentState: item.paymentState,
+                                      adminRemarks: 'Subscription & payment rejected by Admin',
                                     })
                                   }
                                   className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
@@ -610,11 +637,20 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           <span>Reg: <strong>{formatStandardDate(item.registrationDate)}</strong></span>
                           <span>Start: <strong>{formatStandardDate(item.startDate)}</strong></span>
                         </div>
+                        {item.email && <div className="text-[11px] text-zinc-600">{item.email}</div>}
                         {item.address && <p className="text-[11px] text-zinc-500">{item.address}</p>}
+                        {item.paymentMethod && (
+                          <div className="text-[10.5px] font-bold text-[#144D2E]">
+                            Method: {item.paymentMethod}{item.upiVpa ? ` (${item.upiVpa})` : ''}
+                          </div>
+                        )}
                         {(item.paymentReference || item.receiptNote) && (
                           <p className="text-[11px] font-semibold text-[#134E26]">
                             Receipt / Ref: {item.paymentReference || ''} {item.receiptNote || ''}
                           </p>
+                        )}
+                        {item.adminRemarks && (
+                          <p className="text-[10.5px] italic text-amber-800">{item.adminRemarks}</p>
                         )}
                       </div>
                       <div className="text-left sm:text-right shrink-0 tabular-nums">
@@ -673,10 +709,27 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                               disabled={actioningKey === item.mobile}
                               onClick={() =>
                                 callRegistrationAction({
+                                  action: 'mark_payment_pending',
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  planName: item.plan,
+                                  adminRemarks: 'Payment pending bank confirmation — reviewed by Admin',
+                                })
+                              }
+                              className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 text-xs font-bold cursor-pointer"
+                            >
+                              Mark Pending
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() =>
+                                callRegistrationAction({
                                   action: 'mark_payment_failed',
                                   customerName: item.name,
                                   customerMobile: item.mobile,
                                   planName: item.plan,
+                                  adminRemarks: 'Payment not received yet — marked Payment Failed by Admin',
                                 })
                               }
                               className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"
