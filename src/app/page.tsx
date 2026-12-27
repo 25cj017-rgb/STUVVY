@@ -583,7 +583,7 @@ export default function Home() {
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#FBF7EE] text-[#181A18] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#EA7317] selection:text-white">
+    <div className="min-h-dvh bg-[#FBF7EE] text-[#181A18] flex flex-col font-sans relative overflow-x-clip selection:bg-[#EA7317] selection:text-white">
 
       {/* NAVBAR PRESENT ONLY ON EXECUTIVE LOGIN FORM (LOGGED-IN EXECUTIVE USES STUVVY SIDEBAR SHELL) */}
       {activeTab === 'executive' && !authenticatedExecutive && (
@@ -626,7 +626,7 @@ export default function Home() {
         {/* VIEW 1: LANDING PAGE WITH MOBILE-FIRST HERO + LOGIN CARD  */}
         {/* ========================================================= */}
         {activeTab === 'landing' && (
-          <div className="w-full min-h-screen bg-[#F2E9D5] relative flex flex-col select-none">
+          <div className="w-full min-h-dvh bg-[#F2E9D5] relative flex flex-col select-none">
             <LandingHomepage
               onSelectPlan={(plan) => {
                 handleSelectPlan(plan);
@@ -653,11 +653,11 @@ export default function Home() {
             {staffModalMode && (
               <div
                 onClick={() => setStaffModalMode(null)}
-                className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+                className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-6 overflow-y-auto"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-[400px] max-h-[90vh] overflow-y-auto"
+                  className="w-full max-w-[400px] max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto"
                 >
                 <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 text-center space-y-4">
 

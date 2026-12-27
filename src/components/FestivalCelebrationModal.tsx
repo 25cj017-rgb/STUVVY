@@ -270,7 +270,7 @@ export const FestivalCelebrationModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-hidden select-none"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-4 overflow-y-auto select-none"
       role="dialog"
       aria-modal="true"
       aria-label={activeFestival.titleEn}
@@ -368,7 +368,7 @@ export const FestivalCelebrationModal: React.FC = () => {
       </div>
 
       {/* Main Centered Festival Celebration Window (100% Light Colors) */}
-      <div className="relative z-10 w-full max-w-lg rounded-3xl overflow-hidden border-2 border-[#D49B35] bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] shadow-2xl animate-in zoom-in-95 duration-200 text-center">
+      <div className="relative z-10 w-full max-w-lg max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto rounded-3xl border-2 border-[#D49B35] bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] shadow-2xl animate-in zoom-in-95 duration-200 text-center">
         {/* Top Close X Mark */}
         <button
           type="button"

@@ -70,21 +70,21 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
     ? latestClaim.status === 'redeemed'
       ? `Redeemed (${latestClaim.claimId})`
       : latestClaim.status === 'expired'
-      ? `Expired (${latestClaim.claimId})`
-      : latestClaim.verifiedByAdmin
-      ? `Claimed & Verified (${latestClaim.claimId})`
-      : `Claimed (${latestClaim.claimId})`
+        ? `Expired (${latestClaim.claimId})`
+        : latestClaim.verifiedByAdmin
+          ? `Claimed & Verified (${latestClaim.claimId})`
+          : `Claimed (${latestClaim.claimId})`
     : isEligiblePass
-    ? 'Eligible (Claim Available)'
-    : isMonthly
-    ? `${Math.min(consecutiveMonthly, 3)}/3 Months Completed`
-    : 'Monthly Plans Only';
+      ? 'Eligible (Claim Available)'
+      : isMonthly
+        ? `${Math.min(consecutiveMonthly, 3)}/3 Months Completed`
+        : 'Monthly Plans Only';
 
   return (
     <div id="stuvvy-card-section" className="w-full flex flex-col items-center justify-center py-2 select-none">
       {/* 3D PERSPECTIVE CONTAINER (IDENTICAL FIXED HEIGHT ON BOTH SIDES) */}
       <div
-        className="w-full max-w-[440px] h-[288px] sm:h-[292px] relative cursor-pointer"
+        className="w-full max-w-[440px] h-[304px] sm:h-[296px] relative cursor-pointer"
         style={{ perspective: '1400px' }}
         onClick={handleFlip}
         role="button"
@@ -146,13 +146,12 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
 
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <span
-                    className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
-                      status === 'Cancelled'
-                        ? 'bg-red-100 text-red-700 border border-red-200'
-                        : status === 'Active'
+                    className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${status === 'Cancelled'
+                      ? 'bg-red-100 text-red-700 border border-red-200'
+                      : status === 'Active'
                         ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
                         : 'bg-white text-[#4D6155] border border-[#D8E5DD]'
-                    }`}
+                      }`}
                   >
                     {status === 'Cancelled' ? (
                       <Ban className="w-2.5 h-2.5" />
@@ -261,22 +260,20 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                   return (
                     <div
                       key={starNum}
-                      className={`flex flex-col items-center justify-center rounded-xl py-1 px-0.5 border text-center ${
-                        isFilled
-                          ? 'bg-[#F2E9D5] border-[#82CAA0] text-[#0B261A]'
-                          : isMilestone
+                      className={`flex flex-col items-center justify-center rounded-xl py-1 px-0.5 border text-center ${isFilled
+                        ? 'bg-[#F2E9D5] border-[#82CAA0] text-[#0B261A]'
+                        : isMilestone
                           ? 'bg-white border-dashed border-[#D49B35] text-[#7A1F28]'
                           : 'bg-white/80 border-[#F2E9D5] text-[#777B70]'
-                      }`}
+                        }`}
                     >
                       <Star
-                        className={`w-3.5 h-3.5 ${
-                          isFilled
-                            ? 'fill-[#0B261A] text-[#0B261A]'
-                            : isMilestone
+                        className={`w-3.5 h-3.5 ${isFilled
+                          ? 'fill-[#0B261A] text-[#0B261A]'
+                          : isMilestone
                             ? 'text-[#D49B35]'
                             : 'text-[#777B70]/50'
-                        }`}
+                          }`}
                       />
                       <span className="text-[7px] font-black leading-tight mt-0.5 font-mono whitespace-nowrap">
                         {isMilestone ? `${starNum} FREE` : `#${starNum}`}

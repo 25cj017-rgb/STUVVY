@@ -52,7 +52,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-200 select-none"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/55 backdrop-blur-xs pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200 select-none"
       role="dialog"
       aria-modal="true"
       aria-label="Daily Tamil Thirukkural & Welcome Greeting"
@@ -60,7 +60,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="relative w-full max-w-xl sm:max-w-2xl rounded-3xl overflow-hidden border-2 border-[#D49B35]/75 bg-[#FBF7EE] shadow-2xl animate-in zoom-in-95 duration-150 text-left">
+      <div className="relative w-full max-w-xl sm:max-w-2xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto rounded-3xl border-2 border-[#D49B35]/75 bg-[#FBF7EE] shadow-2xl animate-in zoom-in-95 duration-150 text-left">
         {/* Top Thiruvalluvar Heritage Header Image with X Close Button */}
         <div className="relative h-32 sm:h-40 w-full overflow-hidden bg-[#F2E9D5] border-b border-[#D49B35]/45">
           <img

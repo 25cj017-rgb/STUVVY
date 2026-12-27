@@ -30,7 +30,7 @@ export default function GetAppPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F2E9D5] text-[#252820] flex flex-col">
+    <div className="min-h-dvh bg-[#F2E9D5] text-[#252820] flex flex-col safe-x">
       <JsonLd data={appSchema} />
       <JsonLd
         data={buildBreadcrumbSchema([

@@ -71,6 +71,7 @@
 html {
   overflow-x: clip;
   max-width: 100%;
+  overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
@@ -81,6 +82,7 @@ body {
   overflow-x: clip;
   max-width: 100%;
   min-height: 100dvh;
+  overscroll-behavior-x: none;
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -105,8 +107,8 @@ table,
   scrollbar-width: none;
 }
 
-/* Prevent iOS Safari / Capacitor WKWebView viewport auto-zoom on form focus */
-@supports (-webkit-touch-callout: none) {
+/* Prevent iOS Safari / Android WebView / Capacitor WKWebView viewport auto-zoom on form focus */
+@media (hover: none) and (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
   textarea {

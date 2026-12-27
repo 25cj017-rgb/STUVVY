@@ -548,7 +548,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             return (
               <div
-                className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+                className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-5 overflow-y-auto"
                 role="dialog"
                 aria-modal="true"
                 aria-label={`${activeCategory.title} varieties`}
@@ -556,7 +556,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   if (e.target === e.currentTarget) setActiveCategoryId(null);
                 }}
               >
-                <div className="bg-white border border-[#D49B35]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[90vh] flex flex-col">
+                <div className="bg-white border border-[#D49B35]/70 rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden text-left max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col">
                   {/* Modal Header */}
                   <div className="bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] border-b border-[#CBE2D3] px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
                     <div className="space-y-1 min-w-0">

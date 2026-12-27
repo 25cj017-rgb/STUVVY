@@ -214,7 +214,7 @@ function VerifyReceiptContent() {
 
 export default function VerifyReceiptPage() {
   return (
-    <div className="min-h-screen bg-[#FBF7EE] text-[#1A1F1C] flex flex-col">
+    <div className="min-h-dvh bg-[#FBF7EE] text-[#1A1F1C] flex flex-col pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0 safe-x">
       <SiteHeader activePath="/verify-receipt" />
       <main className="flex-1">
         <Suspense fallback={<div className="p-10 text-center text-xs font-bold">Loading verifier...</div>}>

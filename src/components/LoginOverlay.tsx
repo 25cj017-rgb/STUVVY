@@ -303,7 +303,7 @@ export const LoginOverlay: React.FC = () => {
           setDragY(0);
           dragStartY.current = null;
         }}
-        className="w-full sm:w-[420px] sm:max-w-[420px] max-h-[88dvh] sm:max-h-screen sm:h-full bg-white rounded-t-3xl sm:rounded-none shadow-2xl border-t sm:border-l border-[#E4D9C5] flex flex-col overflow-hidden transition-transform duration-200 pb-[env(safe-area-inset-bottom)]"
+        className="w-full sm:w-[420px] sm:max-w-[420px] max-h-[88dvh] sm:max-h-dvh sm:h-full bg-white rounded-t-3xl sm:rounded-none shadow-2xl border-t sm:border-l border-[#E4D9C5] flex flex-col overflow-hidden transition-transform duration-200 pb-[env(safe-area-inset-bottom)]"
       >
         {/* Mobile Draggable Handle */}
         <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">

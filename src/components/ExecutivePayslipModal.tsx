@@ -441,8 +441,8 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
   const bk = payslip.salary.breakdown;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-left">
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-2.5 sm:p-5 overflow-y-auto">
+      <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-3xl w-full max-w-3xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col shadow-2xl overflow-hidden text-left my-auto">
         {/* Top Control Header */}
         <div className="bg-white border-b border-[#E4D9C5] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 flex-wrap">

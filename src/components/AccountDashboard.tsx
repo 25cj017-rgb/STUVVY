@@ -2104,8 +2104,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* RETAIN MISTAKEN CANCELLATION CONFIRMATION MODAL (CUSTOMER APP) */}
             {showRetainModal && (
-              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-emerald-200 shadow-2xl space-y-4 text-left">
+              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-4 overflow-y-auto">
+                <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 border border-emerald-200 shadow-2xl space-y-4 text-left max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-emerald-800">
                       <RotateCcw className="w-5 h-5" />

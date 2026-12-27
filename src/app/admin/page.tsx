@@ -8,7 +8,7 @@ export default function AdminPage() {
   const router = useRouter();
 
   return (
-    <main className="min-h-screen bg-[#FBF7EE] text-[#181A18] relative">
+    <main className="min-h-dvh bg-[#FBF7EE] text-[#181A18] relative safe-x">
       <AdminDeliveryPortal
         onBackToApp={() => router.push('/')}
         onSwitchToCustomerLogin={() => router.push('/')}

@@ -89,7 +89,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             />
           </div>
           <div className="text-left min-w-0">
-            <div className="text-lg font-extrabold tracking-tight text-[#0B261A] leading-none">
+            <div className="text-base sm:text-lg font-extrabold tracking-tight text-[#0B261A] leading-none">
               Stuvvy.in
             </div>
             <div className="text-[11px] font-medium text-[#525B55] mt-0.5 hidden 2xl:block truncate">
@@ -236,7 +236,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                   <span className="w-7 h-7 rounded-full bg-[#DCF2E3] border border-[#96D4AE] text-[#144D2E] text-xs font-extrabold flex items-center justify-center shrink-0">
                     {initial}
                   </span>
-                  <span className="max-w-[90px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
+                  <span className="max-w-[74px] sm:max-w-[110px] truncate">{firstName || 'Account'}</span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#525B55] shrink-0" />
                 </button>
 
@@ -372,7 +372,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
       {/* Mobile Dropdown Links */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E4D9C5] bg-white px-4 py-3 space-y-1.5 max-h-[calc(100dvh-60px-env(safe-area-inset-top))] overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom))]">
+        <div className="lg:hidden border-t border-[#E4D9C5] bg-white px-4 py-3 space-y-1.5 max-h-[calc(100dvh-60px-env(safe-area-inset-top))] overflow-y-auto pb-[calc(84px+env(safe-area-inset-bottom))]">
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
             return (

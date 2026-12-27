@@ -614,8 +614,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
       {/* UPGRADE PLAN OPTIONS MODAL */}
       {isUpgradeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white text-zinc-950 w-full max-w-xl rounded-2xl border border-zinc-200 p-6 sm:p-8 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-zinc-950 w-full max-w-xl rounded-2xl border border-zinc-200 p-5 sm:p-8 shadow-2xl relative space-y-6 max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto">
             {/* CLOSE BUTTON */}
             <button
               type="button"
