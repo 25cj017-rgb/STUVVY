@@ -8,10 +8,10 @@ import {
   Phone,
   MessageSquare,
   RefreshCw,
-  FileCheck2,
   Clock,
   Search,
   Receipt,
+  Trash2,
 } from 'lucide-react';
 import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
@@ -72,7 +72,7 @@ const PAYMENT_BADGE: Record<string, { label: string; cls: string }> = {
     cls: 'bg-blue-50 text-blue-900 border-blue-200',
   },
   payment_received: { label: 'Payment Received (Unverified)', cls: 'bg-purple-50 text-purple-900 border-purple-200' },
-  payment_verified: { label: 'Payment Verified', cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+  payment_verified: { label: '✓ Approved', cls: 'bg-emerald-100 text-emerald-950 border-emerald-300' },
   payment_failed: { label: 'Payment Failed', cls: 'bg-red-50 text-red-800 border-red-200' },
 };
 
@@ -96,18 +96,12 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
 }) => {
   const [items, setItems] = useState<PendingRegistrationRow[]>([]);
   const [gatewayEvents, setGatewayEvents] = useState<GatewayPaymentEventRecord[]>([]);
-  const [counts, setCounts] = useState({ pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
+  const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [recentlyApprovedKeys, setRecentlyApprovedKeys] = useState<string[]>([]);
   const [actioningKey, setActioningKey] = useState<string | null>(null);
-
-  // Payment Verification Modal state
-  const [verifyItem, setVerifyItem] = useState<PendingRegistrationRow | null>(null);
-  const [payAmountInput, setPayAmountInput] = useState('');
-  const [payRefInput, setPayRefInput] = useState('');
-  const [startDateInput, setStartDateInput] = useState('');
-  const [activateOnVerify, setActivateOnVerify] = useState(true);
 
   // Payment Receipt Modal state
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -124,7 +118,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
       if (json.success) {
         setItems(json.pendingItems || []);
         setGatewayEvents(Array.isArray(json.gatewayEvents) ? json.gatewayEvents : []);
-        setCounts(json.counts || { pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
+        setCounts(json.counts || { pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
       }
     } catch {
       onShowToast('Could not load pending registrations.');
@@ -149,6 +143,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               setCounts(
                 json.counts || {
                   pendingTotal: 0,
+                  approvedTotal: 0,
                   rejectedTotal: 0,
                   verifiedActiveCount: 0,
                   gatewayEventsCount: 0,
@@ -172,6 +167,11 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
       });
       const json = await res.json();
       if (json.success) {
+        if (payload.action === 'verify_payment' && payload.customerMobile) {
+          setRecentlyApprovedKeys((prev) =>
+            prev.includes(payload.customerMobile) ? prev : [...prev, payload.customerMobile]
+          );
+        }
         onShowToast(json.message);
         await Promise.all([loadPending(), onRefreshOperationalData()]);
       } else {
@@ -182,9 +182,32 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
     }
   };
 
+  const handleDeleteRow = async (item: PendingRegistrationRow) => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Delete ${item.name} (+91 ${item.mobile}) permanently from Pending, Approved & Subscriber lists?`)
+    ) {
+      return;
+    }
+    await callRegistrationAction({
+      action: 'delete_registration',
+      customerName: item.name,
+      customerMobile: item.mobile,
+      planName: item.plan,
+    });
+  };
+
   const filtered = items.filter((item) => {
-    if (statusFilter === 'pending' && item.subscriptionState === 'rejected') return false;
-    if (statusFilter === 'rejected' && item.subscriptionState !== 'rejected') return false;
+    const isRejected = item.subscriptionState === 'rejected';
+    const isApproved = item.paymentState === 'payment_verified' && !isRejected;
+    const isSessionApproved = isApproved && recentlyApprovedKeys.includes(item.mobile);
+
+    if (statusFilter === 'pending') {
+      if (isRejected) return false;
+      if (isApproved && !isSessionApproved) return false;
+    }
+    if (statusFilter === 'approved' && !isApproved) return false;
+    if (statusFilter === 'rejected' && !isRejected) return false;
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       return (
@@ -276,9 +299,10 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <div className="flex items-center gap-1.5 flex-wrap">
             {(
               [
-                { id: 'pending', label: 'Pending' },
+                { id: 'pending', label: `Pending (${counts.pendingTotal})` },
+                { id: 'approved', label: `Approved (${counts.approvedTotal ?? 0})` },
                 { id: 'gateway', label: `Gateway Tracker (${gatewayEvents.length})` },
-                { id: 'rejected', label: 'Rejected' },
+                { id: 'rejected', label: `Rejected (${counts.rejectedTotal})` },
                 { id: 'all', label: 'All' },
               ] as const
             ).map((f) => (
@@ -490,68 +514,34 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                         <td className="py-3.5 px-4 text-right">
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {item.paymentState !== 'payment_verified' ? (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={actioningKey === item.mobile}
-                                  onClick={() =>
-                                    callRegistrationAction({
-                                      action: 'verify_payment',
-                                      customerName: item.name,
-                                      customerMobile: item.mobile,
-                                      planName: item.plan,
-                                      requestedMeals: item.requestedMeals,
-                                      paymentAmount: item.paymentAmount || '2499',
-                                      paymentReference: item.paymentReference || '',
-                                      startDate: toIsoInputDate(item.startDate, selectedDate),
-                                      activateNow: true,
-                                    })
-                                  }
-                                  className="px-2.5 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-2xs"
-                                >
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  <span>Approve</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={actioningKey === item.mobile}
-                                  onClick={() => {
-                                    setVerifyItem(item);
-                                    setPayAmountInput(item.paymentAmount || '2499');
-                                    setPayRefInput(item.paymentReference || '');
-                                    setStartDateInput(toIsoInputDate(item.startDate, selectedDate));
-                                    setActivateOnVerify(true);
-                                  }}
-                                  className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                                >
-                                  <FileCheck2 className="w-3 h-3" />
-                                  <span>Verify</span>
-                                </button>
-                              </>
+                              <button
+                                type="button"
+                                disabled={actioningKey === item.mobile}
+                                onClick={() =>
+                                  callRegistrationAction({
+                                    action: 'verify_payment',
+                                    customerName: item.name,
+                                    customerMobile: item.mobile,
+                                    planName: item.plan,
+                                    requestedMeals: item.requestedMeals,
+                                    paymentAmount: item.paymentAmount || '2499',
+                                    paymentReference: item.paymentReference || '',
+                                    startDate: toIsoInputDate(item.startDate, selectedDate),
+                                    activateNow: true,
+                                  })
+                                }
+                                className="px-2.5 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-2xs"
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Approve</span>
+                              </button>
                             ) : (
-                              item.subscriptionState !== 'active' && (
-                                <button
-                                  type="button"
-                                  disabled={actioningKey === item.mobile}
-                                  onClick={() =>
-                                    callRegistrationAction({
-                                      action: 'activate_subscription',
-                                      customerName: item.name,
-                                      customerMobile: item.mobile,
-                                      planName: item.plan,
-                                      startDate: item.startDate,
-                                      paymentAmount: item.paymentAmount,
-                                      paymentState: 'payment_verified',
-                                    })
-                                  }
-                                  className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                                >
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  <span>Activate</span>
-                                </button>
-                              )
+                              <span className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 whitespace-nowrap">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Approved</span>
+                              </span>
                             )}
-                            {item.subscriptionState !== 'rejected' && (
+                            {item.subscriptionState !== 'rejected' && item.paymentState !== 'payment_verified' && (
                               <>
                                 <button
                                   type="button"
@@ -632,7 +622,17 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                               className="px-2.5 py-1.5 rounded-lg bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                             >
                               <Receipt className="w-3 h-3 text-[#144D2E]" />
-                              <span>Receipt</span>
+                              <span>{item.paymentState === 'payment_verified' ? 'Generate Receipt' : 'Receipt'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() => handleDeleteRow(item)}
+                              className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                              title="Delete subscriber from Admin & Customer portal"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Delete</span>
                             </button>
                             <a
                               href={`tel:+91${item.mobile}`}
@@ -718,68 +718,34 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
                       <div className="flex items-center gap-2 flex-wrap">
                         {item.paymentState !== 'payment_verified' ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={actioningKey === item.mobile}
-                              onClick={() =>
-                                callRegistrationAction({
-                                  action: 'verify_payment',
-                                  customerName: item.name,
-                                  customerMobile: item.mobile,
-                                  planName: item.plan,
-                                  requestedMeals: item.requestedMeals,
-                                  paymentAmount: item.paymentAmount || '2499',
-                                  paymentReference: item.paymentReference || '',
-                                  startDate: toIsoInputDate(item.startDate, selectedDate),
-                                  activateNow: true,
-                                })
-                              }
-                              className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Quick Approve &amp; Notify</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={actioningKey === item.mobile}
-                              onClick={() => {
-                                setVerifyItem(item);
-                                setPayAmountInput(item.paymentAmount || '2499');
-                                setPayRefInput(item.paymentReference || '');
-                                setStartDateInput(toIsoInputDate(item.startDate, selectedDate));
-                                setActivateOnVerify(true);
-                              }}
-                              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                            >
-                              <FileCheck2 className="w-3.5 h-3.5" />
-                              <span>Verify &amp; Edit Receipt</span>
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            disabled={actioningKey === item.mobile}
+                            onClick={() =>
+                              callRegistrationAction({
+                                action: 'verify_payment',
+                                customerName: item.name,
+                                customerMobile: item.mobile,
+                                planName: item.plan,
+                                requestedMeals: item.requestedMeals,
+                                paymentAmount: item.paymentAmount || '2499',
+                                paymentReference: item.paymentReference || '',
+                                startDate: toIsoInputDate(item.startDate, selectedDate),
+                                activateNow: true,
+                              })
+                            }
+                            className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Approve</span>
+                          </button>
                         ) : (
-                          item.subscriptionState !== 'active' && (
-                            <button
-                              type="button"
-                              disabled={actioningKey === item.mobile}
-                              onClick={() =>
-                                callRegistrationAction({
-                                  action: 'activate_subscription',
-                                  customerName: item.name,
-                                  customerMobile: item.mobile,
-                                  planName: item.plan,
-                                  startDate: item.startDate,
-                                  paymentAmount: item.paymentAmount,
-                                  paymentState: 'payment_verified',
-                                })
-                              }
-                              className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Activate Subscription</span>
-                            </button>
-                          )
+                          <span className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Approved</span>
+                          </span>
                         )}
-                        {item.subscriptionState !== 'rejected' && (
+                        {item.subscriptionState !== 'rejected' && item.paymentState !== 'payment_verified' && (
                           <>
                             <button
                               type="button"
@@ -862,7 +828,16 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
                           <Receipt className="w-3.5 h-3.5 text-[#144D2E]" />
-                          <span>Receipt</span>
+                          <span>{item.paymentState === 'payment_verified' ? 'Generate Receipt' : 'Receipt'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={actioningKey === item.mobile}
+                          onClick={() => handleDeleteRow(item)}
+                          className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
                         </button>
                         <a
                           href={`tel:+91${item.mobile}`}
@@ -891,114 +866,6 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           </>
         )}
       </div>
-
-      {/* Verify Payment Modal */}
-      {verifyItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
-            <h3 className="text-base font-black font-heading text-zinc-950">
-              Verify Payment: {verifyItem.name}
-            </h3>
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                  Verified Paid Amount (₹)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={payAmountInput}
-                  onChange={(e) => setPayAmountInput(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-black"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                  UTR / PhonePe / GPay Reference
-                </label>
-                <input
-                  type="text"
-                  value={payRefInput}
-                  onChange={(e) => setPayRefInput(e.target.value)}
-                  placeholder="Enter payment reference"
-                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-semibold"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                  Subscription Start Date
-                </label>
-                <input
-                  type="date"
-                  value={startDateInput}
-                  onChange={(e) => setStartDateInput(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl font-bold"
-                />
-              </div>
-              <label className="flex items-center gap-2 font-bold text-zinc-800 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={activateOnVerify}
-                  onChange={(e) => setActivateOnVerify(e.target.checked)}
-                  className="w-4 h-4 accent-[#134E26]"
-                />
-                <span>Also Activate Subscription immediately (starts Kitchen Prep on start date)</span>
-              </label>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setVerifyItem(null)}
-                className="px-4 py-2 rounded-xl bg-zinc-100 text-xs font-bold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  const target = verifyItem;
-                  setVerifyItem(null);
-                  await callRegistrationAction({
-                    action: 'verify_payment',
-                    customerName: target.name,
-                    customerMobile: target.mobile,
-                    planName: target.plan,
-                    requestedMeals: target.requestedMeals,
-                    paymentAmount: payAmountInput,
-                    paymentReference: payRefInput,
-                    startDate: startDateInput,
-                    activateNow: activateOnVerify,
-                  });
-                  const totalAmt = Number(String(payAmountInput || '0').replace(/[^0-9.]/g, '') || 0);
-                  const split = splitReceiptPlanAndBoxDeposit({
-                    planName: target.plan,
-                    requestedMeals: target.requestedMeals,
-                    totalPaid: totalAmt,
-                    hasInsulatedLunchBox: target.hasInsulatedLunchBox,
-                    lunchBoxDeposit: target.lunchBoxDeposit,
-                  });
-                  setReceiptDraft({
-                    customerName: target.name,
-                    customerMobile: target.mobile,
-                    customerEmail: target.email,
-                    customerAddress: target.address,
-                    planName: target.plan,
-                    requestedMeals: target.requestedMeals,
-                    startDate: startDateInput,
-                    planAmount: split.planAmount,
-                    lunchBoxDeposit: split.lunchBoxDeposit,
-                    paymentReference: payRefInput || target.paymentReference,
-                  });
-                  setReceiptModalOpen(true);
-                }}
-                className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
-              >
-                Confirm &amp; Issue Receipt
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <AdminPaymentReceiptModal
         isOpen={receiptModalOpen}

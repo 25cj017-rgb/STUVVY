@@ -4,6 +4,7 @@ import {
   getRegistrationStatusStore,
   upsertRegistrationStatus,
   recordGatewayPaymentEvent,
+  removeRegistrationOverrideForCustomer,
 } from '@/lib/registrationStatusStorage';
 import {
   evaluateOperationalEligibility,
@@ -16,6 +17,7 @@ import {
   getDeletedCustomersStore,
   getDeletedCustomerRecord,
   isCustomerDeleted,
+  markCustomerDeleted,
   restoreDeletedCustomer,
 } from '@/lib/deletedCustomersStorage';
 import { dispatchAdminNotification, getCurrentIstDateTimeStrings } from '@/lib/adminNotificationStorage';
@@ -192,7 +194,9 @@ export async function GET(request: NextRequest) {
 
       const isActiveVerified =
         override.paymentState === 'payment_verified' && override.subscriptionState === 'active';
-      if (isActiveVerified) continue;
+      if (isActiveVerified) {
+        verifiedActiveCount++;
+      }
 
       if (override.subscriptionState === 'rejected') {
         rejectedCount++;
@@ -273,7 +277,12 @@ export async function GET(request: NextRequest) {
         pendingItems,
         gatewayEvents,
         counts: {
-          pendingTotal: pendingItems.filter((i) => i.subscriptionState !== 'rejected').length,
+          pendingTotal: pendingItems.filter(
+            (i) => i.subscriptionState !== 'rejected' && i.paymentState !== 'payment_verified'
+          ).length,
+          approvedTotal: pendingItems.filter(
+            (i) => i.paymentState === 'payment_verified' && i.subscriptionState !== 'rejected'
+          ).length,
           rejectedTotal: rejectedCount,
           verifiedActiveCount,
           gatewayEventsCount: gatewayEvents.length,
@@ -969,6 +978,24 @@ export async function POST(request: NextRequest) {
         success: true,
         record,
         message: `Registration rejected for ${customerName}.`,
+      });
+    }
+
+    if (action === 'delete_registration') {
+      await Promise.all([
+        markCustomerDeleted({
+          name: customerName || customerMobile,
+          mobile: customerMobile,
+          deletedBy: 'Admin',
+          reason: body.reason || 'Deleted from Admin Pending/Approved Queue',
+        }),
+        removeRegistrationOverrideForCustomer(customerName, customerMobile).catch(() => false),
+      ]);
+      invalidateCustomersCache();
+
+      return NextResponse.json({
+        success: true,
+        message: `Deleted ${customerName || customerMobile} from Pending, Approved, and Subscriber lists.`,
       });
     }
 
