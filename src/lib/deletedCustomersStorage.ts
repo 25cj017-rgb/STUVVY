@@ -185,27 +185,36 @@ export async function restoreDeletedCustomer(params: {
   return { restoredCount, store };
 }
 
+export function getDeletedCustomerRecord(
+  deletedMap: Record<string, DeletedCustomerRecord>,
+  name?: string,
+  mobile?: string
+): DeletedCustomerRecord | null {
+  if (!deletedMap || Object.keys(deletedMap).length === 0) return null;
+  const cleanMob = normalizeMobile(mobile);
+  const cleanName = normalizeName(name);
+  const compositeKey = buildDeletedCustomerKey(name, cleanMob);
+
+  if (compositeKey && deletedMap[compositeKey]) return deletedMap[compositeKey];
+  if (cleanMob && deletedMap[cleanMob]) return deletedMap[cleanMob];
+  if (cleanName && deletedMap[cleanName]) return deletedMap[cleanName];
+
+  return (
+    Object.values(deletedMap).find((rec) => {
+      const recMob = normalizeMobile(rec.mobile);
+      const recName = normalizeName(rec.name);
+      if (cleanMob && recMob === cleanMob) {
+        if (!recName || !cleanName || recName === cleanName) return true;
+      }
+      return false;
+    }) || null
+  );
+}
+
 export function isCustomerDeleted(
   deletedMap: Record<string, DeletedCustomerRecord>,
   name?: string,
   mobile?: string
 ): boolean {
-  if (!deletedMap || Object.keys(deletedMap).length === 0) return false;
-  const cleanMob = normalizeMobile(mobile);
-  const cleanName = normalizeName(name);
-  const compositeKey = buildDeletedCustomerKey(name, cleanMob);
-
-  if (compositeKey && deletedMap[compositeKey]) return true;
-  if (cleanMob && deletedMap[cleanMob]) return true;
-  if (cleanName && deletedMap[cleanName]) return true;
-
-  // Fallback check by scanning values if mobile matches and name matches (or deleted entry had no name)
-  return Object.values(deletedMap).some((rec) => {
-    const recMob = normalizeMobile(rec.mobile);
-    const recName = normalizeName(rec.name);
-    if (cleanMob && recMob === cleanMob) {
-      if (!recName || !cleanName || recName === cleanName) return true;
-    }
-    return false;
-  });
+  return Boolean(getDeletedCustomerRecord(deletedMap, name, mobile));
 }

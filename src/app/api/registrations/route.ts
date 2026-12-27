@@ -12,7 +12,12 @@ import {
 } from '@/utils/operationalEligibility';
 import { getSavedPauseStore, normalizeMobile } from '@/lib/pauseStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
-import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
+import {
+  getDeletedCustomersStore,
+  getDeletedCustomerRecord,
+  isCustomerDeleted,
+  restoreDeletedCustomer,
+} from '@/lib/deletedCustomersStorage';
 import { dispatchAdminNotification, getCurrentIstDateTimeStrings } from '@/lib/adminNotificationStorage';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
@@ -164,7 +169,16 @@ export async function GET(request: NextRequest) {
 
     // Merge website/payment-gateway submissions not yet reflected in Google Sheet CSV
     for (const override of Object.values(regStore.records || {})) {
-      if (isCustomerDeleted(deletedStore.deleted, override.customerName, override.customerMobile)) continue;
+      const delRec = getDeletedCustomerRecord(
+        deletedStore.deleted,
+        override.customerName,
+        override.customerMobile
+      );
+      if (delRec) {
+        const overTs = Date.parse(override.updatedAt || override.createdAt || '') || 0;
+        const delTs = Date.parse(delRec.deletedAt || '') || 0;
+        if (overTs <= delTs) continue;
+      }
       const cleanMob = normalizeMobile(override.customerMobile || '');
       if (!cleanMob) continue;
       const key = override.customerKey || makeCustomerKey(override.customerName, cleanMob);
@@ -180,6 +194,13 @@ export async function GET(request: NextRequest) {
       if (override.subscriptionState === 'rejected') {
         rejectedCount++;
       }
+
+      const sanitizedRemarks =
+        override.subscriptionState !== 'rejected' &&
+        override.paymentState === 'payment_verification_pending' &&
+        /rejected by admin/i.test(String(override.adminRemarks || ''))
+          ? undefined
+          : override.adminRemarks;
 
       pendingItems.push({
         customerKey: key,
@@ -214,12 +235,31 @@ export async function GET(request: NextRequest) {
         upiVpa: override.upiVpa,
         paymentReference: override.paymentReference,
         receiptNote: override.receiptNote,
-        adminRemarks: override.adminRemarks,
+        adminRemarks: sanitizedRemarks,
         hasInsulatedLunchBox: override.hasInsulatedLunchBox,
         lunchBoxDeposit: override.lunchBoxDeposit,
         updatedAt: override.updatedAt,
       });
     }
+
+    // Prioritize payment verification submissions & newest checkouts at the top for Admin
+    pendingItems.sort((a, b) => {
+      const rank = (s: string) =>
+        s === 'payment_verification_pending'
+          ? 0
+          : s === 'payment_received'
+          ? 1
+          : s === 'payment_pending'
+          ? 2
+          : s === 'payment_failed'
+          ? 3
+          : 4;
+      const diff = rank(a.paymentState) - rank(b.paymentState);
+      if (diff !== 0) return diff;
+      const tA = Date.parse(a.updatedAt || '') || 0;
+      const tB = Date.parse(b.updatedAt || '') || 0;
+      return tB - tA;
+    });
 
     const gatewayEvents = (regStore.paymentEvents || []).slice(0, 120);
 
@@ -280,6 +320,7 @@ export async function POST(request: NextRequest) {
       });
 
       if (stage === 'upi_qr_started' || stage === 'gateway_opened') {
+        await restoreDeletedCustomer({ name: customerName, mobile: customerMobile }).catch(() => {});
         await upsertRegistrationStatus({
           customerName,
           customerMobile,
@@ -292,6 +333,9 @@ export async function POST(request: NextRequest) {
           paymentAmount,
           hasInsulatedLunchBox: body.hasInsulatedLunchBox,
           lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
+          paymentState: 'payment_pending',
+          subscriptionState: 'inactive',
+          clearAdminRemarks: true,
           paymentMethod: body.paymentMethod || 'UPI QR',
           upiVpa,
           paymentReference: orderId,
@@ -332,6 +376,8 @@ export async function POST(request: NextRequest) {
       const subscriptionState =
         body.activateOnVerified && paymentState === 'payment_verified' ? 'active' : 'inactive';
 
+      await restoreDeletedCustomer({ name: customerName, mobile: customerMobile }).catch(() => {});
+
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,
@@ -346,6 +392,7 @@ export async function POST(request: NextRequest) {
         lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
         paymentState,
         subscriptionState,
+        clearAdminRemarks: true,
         paymentMethod,
         upiVpa,
         paymentReference,
@@ -463,7 +510,7 @@ export async function POST(request: NextRequest) {
             createdBy: 'customer',
             title: `Manual Payment / Receipt Submitted: ${customerName}`,
             message: `${customerName} (+91 ${customerMobile}) reported payment of ₹${amtNum} for ${planName}${paymentReference ? ` (Ref: ${paymentReference})` : ''}. Awaiting Admin verification.`,
-            dedupeKey: `payver-${customerMobile}-${amtNum}-${paymentReference || ''}`,
+            dedupeKey: `payver-${customerMobile}-${amtNum}-${paymentReference || ''}-${Date.now().toString(36)}`,
             metadata: {
               customerName,
               customerMobile,
@@ -552,6 +599,7 @@ export async function POST(request: NextRequest) {
 
     if (action === 'verify_payment') {
       const activateNow = Boolean(body.activateNow);
+      await restoreDeletedCustomer({ name: customerName, mobile: customerMobile }).catch(() => {});
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,
@@ -707,6 +755,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      await restoreDeletedCustomer({ name: customerName, mobile: customerMobile }).catch(() => {});
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,

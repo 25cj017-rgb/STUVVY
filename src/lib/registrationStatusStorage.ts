@@ -143,6 +143,7 @@ export async function upsertRegistrationStatus(input: {
   paymentReference?: string;
   receiptNote?: string;
   adminRemarks?: string;
+  clearAdminRemarks?: boolean;
   source?: 'checkout' | 'sheet_override' | 'admin';
   actorName?: string;
 }): Promise<RegistrationStatusOverride> {
@@ -180,22 +181,34 @@ export async function upsertRegistrationStatus(input: {
     upiVpa: input.upiVpa ?? existing?.upiVpa,
     paymentReference: input.paymentReference ?? existing?.paymentReference,
     receiptNote: input.receiptNote ?? existing?.receiptNote,
-    adminRemarks: input.adminRemarks ?? existing?.adminRemarks,
+    adminRemarks: input.clearAdminRemarks
+      ? undefined
+      : input.adminRemarks ?? existing?.adminRemarks,
     source: input.source || existing?.source || 'checkout',
     verifiedBy:
       nextPaymentState === 'payment_verified'
         ? input.actorName || existing?.verifiedBy || 'Stuvvy Admin'
+        : input.clearAdminRemarks
+        ? undefined
         : existing?.verifiedBy,
     verifiedAt:
       nextPaymentState === 'payment_verified'
         ? existing?.verifiedAt || nowIso
+        : input.clearAdminRemarks
+        ? undefined
         : existing?.verifiedAt,
     activatedBy:
       nextSubState === 'active'
         ? input.actorName || existing?.activatedBy || 'Stuvvy Admin'
+        : input.clearAdminRemarks
+        ? undefined
         : existing?.activatedBy,
     activatedAt:
-      nextSubState === 'active' ? existing?.activatedAt || nowIso : existing?.activatedAt,
+      nextSubState === 'active'
+        ? existing?.activatedAt || nowIso
+        : input.clearAdminRemarks
+        ? undefined
+        : existing?.activatedAt,
     createdAt: existing?.createdAt || nowIso,
     updatedAt: nowIso,
   };

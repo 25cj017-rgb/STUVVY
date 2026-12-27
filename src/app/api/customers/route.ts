@@ -3,10 +3,13 @@ import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/custom
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 import {
   getDeletedCustomersStore,
+  getDeletedCustomerRecord,
   markCustomerDeleted,
   restoreDeletedCustomer,
   isCustomerDeleted,
 } from '@/lib/deletedCustomersStorage';
+import { getRegistrationStatusStore } from '@/lib/registrationStatusStorage';
+import { areCustomerNamesMatching } from '@/utils/customerMatching';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -22,16 +25,30 @@ export async function GET(request: Request) {
     const includeDeleted = url.searchParams.get('includeDeleted') === 'true' && isAdminAuthorized(request);
     const forceFresh = url.searchParams.get('fresh') === '1' || isAdminAuthorized(request);
 
-    const [{ source, customers, allSubmissions }, deletedStore] = await Promise.all([
+    const [{ source, customers, allSubmissions }, deletedStore, regStore] = await Promise.all([
       fetchCustomersFromSource({ forceFresh }),
       getDeletedCustomersStore(),
+      getRegistrationStatusStore(),
     ]);
 
-    const activeCustomers = customers.filter(
-      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
-    );
+    const isActivelyDeleted = (name?: string, mobileNo?: string): boolean => {
+      const delRec = getDeletedCustomerRecord(deletedStore.deleted, name, mobileNo);
+      if (!delRec) return false;
+      const cleanMob = String(mobileNo || '').replace(/\D/g, '').slice(-10);
+      const override = Object.values(regStore.records || {}).find(
+        (r) => r.customerMobile === cleanMob && (!name || areCustomerNamesMatching(r.customerName, name))
+      );
+      if (override) {
+        const overTs = Date.parse(override.updatedAt || override.createdAt || '') || 0;
+        const delTs = Date.parse(delRec.deletedAt || '') || 0;
+        if (overTs > delTs) return false;
+      }
+      return true;
+    };
+
+    const activeCustomers = customers.filter((c) => !isActivelyDeleted(c.name, c.mobileNo));
     const activeSubmissions = (allSubmissions || customers).filter(
-      (c) => !isCustomerDeleted(deletedStore.deleted, c.name, c.mobileNo)
+      (c) => !isActivelyDeleted(c.name, c.mobileNo)
     );
     const deletedList = includeDeleted ? Object.values(deletedStore.deleted || {}) : undefined;
 

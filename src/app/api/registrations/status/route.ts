@@ -100,6 +100,18 @@ export async function GET(request: NextRequest) {
       override?.subscriptionState === 'active' &&
       !isCancelledRecord;
 
+    const cleanRecord = override
+      ? {
+          ...override,
+          adminRemarks:
+            override.subscriptionState !== 'rejected' &&
+            override.paymentState === 'payment_verification_pending' &&
+            /rejected by admin/i.test(String(override.adminRemarks || ''))
+              ? undefined
+              : override.adminRemarks,
+        }
+      : override;
+
     return NextResponse.json(
       {
         success: true,
@@ -108,7 +120,7 @@ export async function GET(request: NextRequest) {
         subscriptionState: isCancelledRecord ? 'cancelled' : override?.subscriptionState || 'inactive',
         isApproved,
         orderId: override?.paymentReference || orderId || undefined,
-        record: override,
+        record: cleanRecord,
       },
       { headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' } }
     );

@@ -129,7 +129,32 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
 
   useEffect(() => {
     loadPending();
-  }, [loadPending]);
+    const poll = window.setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetch(`/api/registrations?date=${encodeURIComponent(selectedDate)}`, {
+          headers: { 'x-admin-pin': '8825' },
+          cache: 'no-store',
+        })
+          .then((r) => r.json())
+          .then((json) => {
+            if (json?.success) {
+              setItems(json.pendingItems || []);
+              setGatewayEvents(Array.isArray(json.gatewayEvents) ? json.gatewayEvents : []);
+              setCounts(
+                json.counts || {
+                  pendingTotal: 0,
+                  rejectedTotal: 0,
+                  verifiedActiveCount: 0,
+                  gatewayEventsCount: 0,
+                }
+              );
+            }
+          })
+          .catch(() => {});
+      }
+    }, 8000);
+    return () => window.clearInterval(poll);
+  }, [loadPending, selectedDate]);
 
   const callRegistrationAction = async (payload: Record<string, any>) => {
     setActioningKey(payload.customerMobile || 'busy');
