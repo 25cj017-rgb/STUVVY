@@ -170,7 +170,10 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
 /**
  * Generates Email Subject, Plain Text, Mailto URL, and branded HTML email body for a Payment Receipt.
  */
-export function buildPaymentReceiptEmailPayload(receipt: StuvvyPaymentReceiptData): {
+export function buildPaymentReceiptEmailPayload(
+  receipt: StuvvyPaymentReceiptData,
+  logoSrc: string = 'https://stuvvy.in/stuvvy-full-logo.png'
+): {
   subject: string;
   text: string;
   html: string;
@@ -221,12 +224,21 @@ export function buildPaymentReceiptEmailPayload(receipt: StuvvyPaymentReceiptDat
 <head><meta charset="utf-8" /></head>
 <body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#16231C;">
   <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1.5px solid #D8CCB6;border-radius:16px;overflow:hidden;">
-    <div style="background:#0B261A;color:#FFFFFF;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;">${escapeHtml(receipt.companyName)}</div>
-        <div style="font-size:11px;color:#E6BE68;margin-top:3px;">Sit back and relax, let Stuvvy serve you.</div>
-        <div style="font-size:11px;color:#CFE2D5;margin-top:4px;">${escapeHtml(receipt.companyLocation)} • FSSAI Reg: ${escapeHtml(receipt.fssaiNumber)}</div>
-      </div>
+    <div style="background:#0B261A;color:#FFFFFF;padding:18px 22px;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:58px;vertical-align:middle;padding-right:12px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:#FFFFFF;padding:4px;text-align:center;">
+              <img src="${escapeHtml(logoSrc)}" alt="Stuvvy Logo" style="width:44px;height:44px;object-fit:contain;display:block;margin:0 auto;" />
+            </div>
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;color:#FFFFFF;">${escapeHtml(receipt.companyName)}</div>
+            <div style="font-size:11px;color:#E6BE68;margin-top:2px;">Sit back and relax, let Stuvvy serve you.</div>
+            <div style="font-size:11px;color:#CFE2D5;margin-top:3px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
+          </td>
+        </tr>
+      </table>
     </div>
 
     <div style="padding:20px 24px;space-y:16px;">

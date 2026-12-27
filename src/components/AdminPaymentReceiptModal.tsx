@@ -69,6 +69,61 @@ interface AdminPaymentReceiptModalProps {
   onShowToast?: (msg: string, isError?: boolean) => void;
 }
 
+const RECEIPT_PLAN_OPTIONS = [
+  { key: 'monthly-3', label: 'Monthly Plan (3 Meals • ₹2,499)', planName: 'Monthly Plan', amount: '2499', meals: ['Breakfast', 'Lunch', 'Dinner'] },
+  { key: 'monthly-2', label: 'Monthly Plan (2 Meals • ₹1,899)', planName: 'Monthly Plan', amount: '1899', meals: ['Lunch', 'Dinner'] },
+  { key: 'monthly-1', label: 'Monthly Plan (1 Meal • ₹1,399)', planName: 'Monthly Plan', amount: '1399', meals: ['Lunch'] },
+  { key: 'protein-bowl', label: 'Protein Bowl Plan (₹3,499)', planName: 'Protein Bowl Plan', amount: '3499', meals: ['Breakfast', 'Dinner'] },
+  { key: '3plus1-3', label: 'Stuvvy 3+1 Meal Pass (3 Meals • ₹7,999)', planName: 'Stuvvy 3+1 Meal Pass', amount: '7999', meals: ['Breakfast', 'Lunch', 'Dinner'] },
+  { key: '3plus1-2', label: 'Stuvvy 3+1 Meal Pass (2 Meals • ₹5,697)', planName: 'Stuvvy 3+1 Meal Pass', amount: '5697', meals: ['Breakfast', 'Lunch'] },
+  { key: '3plus1-1', label: 'Stuvvy 3+1 Meal Pass (1 Meal • ₹4,197)', planName: 'Stuvvy 3+1 Meal Pass', amount: '4197', meals: ['Lunch'] },
+  { key: 'weekly', label: 'Weekly Plan (₹689)', planName: 'Weekly Plan', amount: '689', meals: ['Breakfast', 'Lunch', 'Dinner'] },
+  { key: 'daily', label: '₹149 Daily Plan', planName: '₹149 Daily Plan', amount: '149', meals: ['Breakfast', 'Lunch', 'Dinner'] },
+  { key: 'custom', label: 'Custom / Other Plan', planName: '', amount: '', meals: [] },
+] as const;
+
+async function resolveLogoDataUri(logoPath: string): Promise<string> {
+  if (typeof window === 'undefined') return logoPath;
+  const absoluteUrl = `${window.location.origin}${logoPath}`;
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error('logo load failed'));
+      img.src = absoluteUrl;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || 256;
+    canvas.height = img.naturalHeight || 256;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0);
+      return canvas.toDataURL('image/png');
+    }
+  } catch {}
+  return absoluteUrl;
+}
+
+function matchReceiptPlanKey(planNameRaw: string, amtRaw: string): string {
+  const p = (planNameRaw || '').toLowerCase();
+  const amt = String(amtRaw || '').replace(/[^\d]/g, '');
+  if (p.includes('protein')) return 'protein-bowl';
+  if (p.includes('3+1') || p.includes('3plus1') || p.includes('pass')) {
+    if (amt === '4197') return '3plus1-1';
+    if (amt === '5697') return '3plus1-2';
+    return '3plus1-3';
+  }
+  if (p.includes('weekly')) return 'weekly';
+  if (p.includes('daily') || p.includes('149')) return 'daily';
+  if (p.includes('monthly')) {
+    if (amt === '1399') return 'monthly-1';
+    if (amt === '1899') return 'monthly-2';
+    return 'monthly-3';
+  }
+  return p ? 'custom' : 'monthly-3';
+}
+
 function formatInr(n: number): string {
   return `₹${Math.max(0, Math.round(Number(n || 0))).toLocaleString('en-IN')}`;
 }
@@ -87,6 +142,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [planName, setPlanName] = useState('Monthly Plan');
+  const [selectedPlanKey, setSelectedPlanKey] = useState('monthly-3');
   const [meals, setMeals] = useState<string[]>(['Breakfast', 'Lunch', 'Dinner']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -127,7 +183,10 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setReceiptId(d.receiptId || generateDistinctReceiptId());
     setCustomerEmail(d.customerEmail || '');
     setCustomerAddress(d.customerAddress || '');
-    setPlanName(d.planName || 'Monthly Plan');
+    const initPlan = d.planName || 'Monthly Plan';
+    const numericAmt = String(d.planAmount ?? '2499').replace(/[^\d]/g, '') || '2499';
+    setPlanName(initPlan);
+    setSelectedPlanKey(matchReceiptPlanKey(initPlan, numericAmt));
     setMeals(
       Array.isArray(d.requestedMeals) && d.requestedMeals.length > 0
         ? d.requestedMeals
@@ -135,7 +194,6 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     );
     setStartDate(d.startDate || '');
     setEndDate(d.endDate || '');
-    const numericAmt = String(d.planAmount ?? '2499').replace(/[^\d]/g, '') || '2499';
     setPlanAmount(numericAmt);
     setLunchBoxDeposit(String(d.lunchBoxDeposit || 0));
     setReferralDiscount(String(d.referralDiscount || 0));
@@ -167,7 +225,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setReceiptId(generateDistinctReceiptId());
     setCustomerEmail(opt.email || '');
     setCustomerAddress(opt.address || '');
-    setPlanName(opt.planName || 'Monthly Plan');
+    const initOptPlan = opt.planName || 'Monthly Plan';
+    setPlanName(initOptPlan);
+    setSelectedPlanKey(matchReceiptPlanKey(initOptPlan, String(resolvedPlanAmt)));
     setMeals(
       Array.isArray(opt.requestedMeals) && opt.requestedMeals.length > 0
         ? opt.requestedMeals
@@ -304,6 +364,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   };
 
   const handlePrintPdf = async () => {
+    const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
+    const printableHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc).html;
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
@@ -318,9 +380,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       return;
     }
     doc.open();
-    doc.write(liveEmailPayload.html);
+    doc.write(printableHtml);
     doc.close();
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 350));
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
     setTimeout(() => {
@@ -330,8 +392,10 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     }, 2000);
   };
 
-  const handleDownloadHtml = () => {
-    const blob = new Blob([liveEmailPayload.html], { type: 'text/html;charset=utf-8' });
+  const handleDownloadHtml = async () => {
+    const logoSrc = await resolveLogoDataUri('/stuvvy-full-logo.png');
+    const offlineHtml = buildPaymentReceiptEmailPayload(liveReceipt, logoSrc).html;
+    const blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const safeName = (customerName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_');
     const a = document.createElement('a');
@@ -534,12 +598,35 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
                   Subscription Plan
                 </label>
-                <input
-                  type="text"
-                  value={planName}
-                  onChange={(e) => setPlanName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
-                />
+                <select
+                  value={selectedPlanKey}
+                  onChange={(e) => {
+                    const key = e.target.value;
+                    setSelectedPlanKey(key);
+                    const found = RECEIPT_PLAN_OPTIONS.find((p) => p.key === key);
+                    if (found && found.key !== 'custom') {
+                      setPlanName(found.planName);
+                      setPlanAmount(found.amount);
+                      setMeals([...found.meals]);
+                    }
+                  }}
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold text-[#0B261A]"
+                >
+                  {RECEIPT_PLAN_OPTIONS.map((p) => (
+                    <option key={p.key} value={p.key}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                {selectedPlanKey === 'custom' && (
+                  <input
+                    type="text"
+                    value={planName}
+                    onChange={(e) => setPlanName(e.target.value)}
+                    placeholder="Enter custom plan name"
+                    className="mt-1.5 w-full px-3 py-1.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold text-xs"
+                  />
+                )}
               </div>
               <div>
                 <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
@@ -736,15 +823,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           <div className="lg:col-span-6 flex flex-col justify-between space-y-3">
             <div className="bg-white border border-[#D8CCB6] rounded-2xl overflow-hidden shadow-xs">
               <div className="bg-[#0B261A] text-white px-5 py-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-base font-black tracking-wide">{liveReceipt.companyName}</div>
-                    <div className="text-[11px] text-[#E6BE68]">Sit back and relax, let Stuvvy serve you.</div>
-                    <div className="text-[10px] text-[#CFE2D5] mt-1">
-                      {liveReceipt.companyLocation} • FSSAI Reg: {liveReceipt.fssaiNumber}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-xl bg-white p-1 shrink-0 border border-[#D49B35]/60 flex items-center justify-center">
+                      <img
+                        src="/stuvvy-full-logo.png"
+                        alt="Stuvvy Logo"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-base font-black tracking-wide">{liveReceipt.companyName}</div>
+                      <div className="text-[11px] text-[#E6BE68]">Sit back and relax, let Stuvvy serve you.</div>
+                      <div className="text-[10px] text-[#CFE2D5] mt-0.5 font-semibold">
+                        {liveReceipt.companyLocation} • FSSAI Reg. No: {liveReceipt.fssaiNumber}
+                      </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase">
+                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase shrink-0">
                     {liveReceipt.statusLabel}
                   </span>
                 </div>
