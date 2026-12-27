@@ -1503,56 +1503,49 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  {(!attendance || attendance.status === 'absent') && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={gpsCheckInLoading}
-                        onClick={handleCheckInAndStartGps}
-                        className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
-                      >
-                        <Navigation className="w-3.5 h-3.5" />
-                        <span>{gpsCheckInLoading ? 'Starting...' : 'Check In & Start GPS'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelfAttendance('check_in')}
-                        className="bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <LogIn className="w-3.5 h-3.5" />
-                        <span>Check In Only</span>
-                      </button>
-                    </>
-                  )}
-                  {attendance && attendance.status === 'present' && !attendance.checkOutTime && (
+                  {!hasCheckedIn ? (
                     <button
                       type="button"
-                      onClick={() => handleSelfAttendance('check_out')}
-                      className="bg-blue-700 hover:bg-blue-800 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                      disabled={gpsCheckInLoading}
+                      onClick={handleCheckInAndStartGps}
+                      className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Mark Check Out</span>
-                    </button>
-                  )}
-                  {isSharingLocation ? (
-                    <button
-                      type="button"
-                      onClick={() => stopLocationSharing(true)}
-                      className="bg-red-600 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Radio className="w-3.5 h-3.5 animate-pulse" />
-                      <span>Stop Live GPS</span>
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Check In to Start GPS'}</span>
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      disabled={gpsStarting}
-                      onClick={() => startLocationSharing(false)}
-                      className="bg-[#FAF9F6] hover:bg-zinc-100 border border-[#EAE6DF] text-zinc-900 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Navigation className="w-3.5 h-3.5 text-[#134E26]" />
-                      <span>{gpsStarting ? 'Starting GPS...' : hasCheckedIn ? 'Start Live GPS' : 'Check In to Start GPS'}</span>
-                    </button>
+                    <>
+                      {attendance && attendance.status === 'present' && !attendance.checkOutTime && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelfAttendance('check_out')}
+                          className="bg-blue-700 hover:bg-blue-800 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Mark Check Out</span>
+                        </button>
+                      )}
+                      {isSharingLocation ? (
+                        <button
+                          type="button"
+                          onClick={() => stopLocationSharing(true)}
+                          className="bg-red-600 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Radio className="w-3.5 h-3.5 animate-pulse" />
+                          <span>Stop Live GPS</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={gpsStarting}
+                          onClick={() => startLocationSharing(false)}
+                          className="bg-[#FAF9F6] hover:bg-zinc-100 border border-[#EAE6DF] text-zinc-900 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Navigation className="w-3.5 h-3.5 text-[#134E26]" />
+                          <span>{gpsStarting ? 'Starting GPS...' : 'Start Live GPS'}</span>
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
@@ -1973,14 +1966,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  {(!attendance || attendance.status === 'absent') && (
+                  {!hasCheckedIn && (
                     <button
                       type="button"
-                      onClick={() => handleSelfAttendance('check_in')}
-                      className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                      disabled={gpsCheckInLoading}
+                      onClick={handleCheckInAndStartGps}
+                      className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
-                      <LogIn className="w-3.5 h-3.5" />
-                      <span>Mark Check In</span>
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Check In to Start GPS'}</span>
                     </button>
                   )}
                   {attendance && attendance.status === 'present' && !attendance.checkOutTime && (
@@ -1991,15 +1985,6 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Mark Check Out</span>
-                    </button>
-                  )}
-                  {!attendance && (
-                    <button
-                      type="button"
-                      onClick={() => handleSelfAttendance('half_day')}
-                      className="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-black text-xs px-3.5 py-2.5 rounded-xl cursor-pointer"
-                    >
-                      Half Day
                     </button>
                   )}
                   <button
@@ -2178,11 +2163,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : (
                   <button
                     type="button"
-                    disabled={gpsStarting}
-                    onClick={() => startLocationSharing(false)}
-                    className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
+                    disabled={gpsStarting || gpsCheckInLoading}
+                    onClick={() => (hasCheckedIn ? startLocationSharing(false) : handleCheckInAndStartGps())}
+                    className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black cursor-pointer disabled:opacity-50"
                   >
-                    {gpsStarting ? 'Locating...' : hasCheckedIn ? 'Start Live GPS' : 'Check In to Start GPS'}
+                    {gpsStarting || gpsCheckInLoading
+                      ? 'Starting GPS...'
+                      : hasCheckedIn
+                      ? 'Start Live GPS'
+                      : 'Check In to Start GPS'}
                   </button>
                 )}
               </div>
@@ -2704,51 +2693,35 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
             <div className="flex flex-col gap-2 pt-1">
               {hasCheckedIn ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={gpsCheckInLoading}
+                    onClick={handleCheckInAndStartGps}
+                    className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Navigation className="w-4 h-4" />
+                    <span>{gpsCheckInLoading ? 'Starting GPS...' : 'Start Live GPS Now'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowGpsCheckInPromptModal(false)}
+                    className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold cursor-pointer"
+                  >
+                    Later
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
                   disabled={gpsCheckInLoading}
                   onClick={handleCheckInAndStartGps}
-                  className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Navigation className="w-4 h-4" />
-                  <span>{gpsCheckInLoading ? 'Starting GPS...' : 'Start Live GPS Now'}</span>
+                  <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Check In to Start GPS'}</span>
                 </button>
-              ) : (
-                (!attendance || attendance.status === 'absent') && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={gpsCheckInLoading}
-                      onClick={handleCheckInAndStartGps}
-                      className="w-full py-3 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <Navigation className="w-4 h-4" />
-                      <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Mark Check In & Start Live GPS'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={gpsCheckInLoading}
-                      onClick={async () => {
-                        const ok = await handleSelfAttendance('check_in');
-                        if (ok) setShowGpsCheckInPromptModal(false);
-                      }}
-                      className="w-full py-2.5 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black cursor-pointer"
-                    >
-                      Mark Check In Only
-                    </button>
-                  </>
-                )
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  setShowGpsCheckInPromptModal(false);
-                  if (!hasCheckedIn) setActiveNav('attendance');
-                }}
-                className="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold cursor-pointer"
-              >
-                {hasCheckedIn ? 'Later' : 'Open Attendance Tab'}
-              </button>
             </div>
           </div>
         </div>
