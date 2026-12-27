@@ -3025,27 +3025,27 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           <AdminKitchenPosDesk selectedDate={selectedDate} onShowToast={showToast} />
         ) : (
           <>
-            {/* TOP HEADER: NORMAL STUVVY HEADING TYPOGRAPHY */}
-            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#EAE6DF] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="font-heading text-2xl sm:text-3xl text-zinc-950 font-black tracking-tight leading-none">
-                    Stuvvy Kitchen Dispatch
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
+            {/* TOP HEADER: CLEAN SINGLE-HEADING DISPATCH BAR */}
+            <div className="bg-white px-5 py-4 sm:px-6 sm:py-5 rounded-2xl border border-[#E4D9C5] shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-0.5 rounded-full border border-[#C9E7D2] whitespace-nowrap">
                     Live Order Logs
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C5B12] whitespace-nowrap">
+                    Stuvvy Kitchen Dispatch
                   </span>
                 </div>
 
-                <h1 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black font-heading text-[#0B261A] tracking-tight">
                   Daily Delivery Verification
                 </h1>
-                <p className="text-xs text-zinc-500 font-medium mt-0.5">
+                <p className="text-xs text-[#525B55] font-medium">
                   Monitor real-time delivery logs, record customer handovers, and resolve delivery exceptions instantly.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center flex-wrap">
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 {/* MANUAL ADD DELIVERY BUTTON (SUBSCRIBERS + BULK / EXTERNAL ORDERS) */}
                 <button
                   type="button"
@@ -3053,10 +3053,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setManualSubscriberSearch('');
                     setShowManualDeliveryModal(true);
                   }}
-                  className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
                   title="Manually add a delivery for an existing/ended subscriber or walk-in bulk order"
                 >
-                  <Plus className="w-4 h-4 text-[#D49B35]" />
+                  <Plus className="w-3.5 h-3.5 text-[#1F7A47]" />
                   <span>Manual Add Delivery</span>
                 </button>
 
@@ -3064,10 +3064,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+                  className="bg-[#FAF8F2] hover:bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
                   title="Download Excel / CSV Dispatch Sheet for this date"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#1F7A47]" />
                   <span>Export Excel</span>
                 </button>
 
@@ -3079,7 +3079,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     await Promise.all([fetchLogs(), fetchMealPauses()]);
                   }}
                   disabled={refreshing}
-                  className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2.5 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="bg-white hover:bg-zinc-50 text-[#0B261A] border border-[#E4D9C5] font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   title="Refresh logs & meal pauses from server"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-[#134E26] ${refreshing ? 'animate-spin' : ''}`} />
@@ -3090,9 +3090,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   <button
                     type="button"
                     onClick={onBackToApp}
-                    className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                    className="bg-[#F7EEDB] border border-[#D8C79D] hover:bg-[#EFE0BE] text-[#6E470A] font-bold text-xs px-3.5 py-2 rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Customer App</span>
                   </button>
                 )}
