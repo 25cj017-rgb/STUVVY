@@ -2572,6 +2572,21 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             <span>Ref: {r.paymentReference}</span>
                             <span>Validity: {r.validityDisplay}</span>
                           </div>
+                          {((r.pastSubscriptions && r.pastSubscriptions.length > 0) ||
+                            (r.pastReceipts && r.pastReceipts.length > 0)) && (
+                            <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                              {r.pastSubscriptions && r.pastSubscriptions.length > 0 && (
+                                <span className="px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#E4D9C5] text-[#6E470A] font-bold">
+                                  Past Plans: {r.pastSubscriptions.map((p) => p.planName).join(', ')}
+                                </span>
+                              )}
+                              {r.pastReceipts && r.pastReceipts.length > 0 && (
+                                <span className="px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#E4D9C5] font-mono text-[#144D2E] font-bold">
+                                  Prior Receipt IDs: {r.pastReceipts.map((pr) => pr.receiptId).join(', ')}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 

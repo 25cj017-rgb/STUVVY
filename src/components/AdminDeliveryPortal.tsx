@@ -1878,6 +1878,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const receiptCustomerOptions = useMemo<PaymentReceiptCustomerOption[]>(() => {
     return allPlansDirectory.map((item: any) => {
       const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
+      const pastSubs = Array.isArray(item.previousPlans)
+        ? item.previousPlans.map((p: any) => {
+            const amtNum = Number(String(p.paymentAmount || '0').replace(/[^\d]/g, '') || 0);
+            const val =
+              p.startDate && p.endDate
+                ? `${p.startDate} to ${p.endDate}`
+                : p.startDate || 'Prior Cycle';
+            return {
+              planName: p.name || 'Meal Plan',
+              validityDisplay: val,
+              amountPaid: amtNum > 0 ? amtNum : undefined,
+              status: p.status || 'Completed',
+            };
+          })
+        : [];
       return {
         key: item.customerKey || `${item.name}-${cleanMob}`,
         name: item.name,
@@ -1892,6 +1907,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         paymentAmount: item.currentPlan?.paymentAmount || '',
         hasInsulatedLunchBox: Boolean(item.currentPlan?.hasInsulatedLunchBox),
         lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+        pastSubscriptions: pastSubs,
       };
     });
   }, [allPlansDirectory]);

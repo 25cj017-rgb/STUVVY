@@ -10,6 +10,7 @@ import {
   signOfficialReceipt,
   saveIssuedReceiptToLedger,
 } from '@/lib/paymentReceiptStorage';
+import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
@@ -62,6 +63,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const continuity = await resolveSubscriberContinuityHistory({
+      mobile: cleanMobile,
+      customerName,
+      excludeReceiptId: body?.receiptId,
+      providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
+        ? body.pastSubscriptions
+        : undefined,
+      providedPastReceipts: Array.isArray(body?.pastReceipts) ? body.pastReceipts : undefined,
+    });
+
     const unsignedReceipt = buildPaymentReceiptData({
       customerName,
       customerMobile: cleanMobile,
@@ -81,6 +92,8 @@ export async function POST(request: NextRequest) {
       paymentReference: body?.paymentReference || 'Cash Settlement',
       receiptDateIso: body?.receiptDateIso,
       notes: body?.notes,
+      pastSubscriptions: continuity.pastSubscriptions,
+      pastReceipts: continuity.pastReceipts,
     });
 
     const signed = signOfficialReceipt(unsignedReceipt);

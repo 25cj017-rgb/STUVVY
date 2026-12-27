@@ -4,7 +4,11 @@ import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from './gistClient';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
-import type { StuvvyPaymentReceiptData } from '@/utils/paymentReceiptUtils';
+import type {
+  StuvvyPaymentReceiptData,
+  PastSubscriptionReceiptItem,
+  PastPaymentReceiptReference,
+} from '@/utils/paymentReceiptUtils';
 
 export interface SignedReceiptLedgerEntry {
   receiptId: string;
@@ -26,6 +30,8 @@ export interface SignedReceiptLedgerEntry {
   paymentReference: string;
   receiptDateDisplay: string;
   notes?: string;
+  pastSubscriptions?: PastSubscriptionReceiptItem[];
+  pastReceipts?: PastPaymentReceiptReference[];
   securityCode: string;
   signature: string;
   issuedAt: string;
@@ -206,6 +212,14 @@ export async function saveIssuedReceiptToLedger(
     paymentReference: receipt.paymentReference,
     receiptDateDisplay: receipt.receiptDateDisplay,
     notes: receipt.notes || undefined,
+    pastSubscriptions:
+      Array.isArray(receipt.pastSubscriptions) && receipt.pastSubscriptions.length > 0
+        ? receipt.pastSubscriptions
+        : undefined,
+    pastReceipts:
+      Array.isArray(receipt.pastReceipts) && receipt.pastReceipts.length > 0
+        ? receipt.pastReceipts
+        : undefined,
     securityCode: signed.securityCode,
     signature: signed.signature,
     issuedAt: new Date().toISOString(),
@@ -303,6 +317,8 @@ export async function getCustomerReceiptsByMobile(
         'Thank you for choosing Stuvvy.in for fresh home-style meals in Coimbatore.',
       securityCode: entry.securityCode,
       verificationUrl,
+      pastSubscriptions: Array.isArray(entry.pastSubscriptions) ? entry.pastSubscriptions : [],
+      pastReceipts: Array.isArray(entry.pastReceipts) ? entry.pastReceipts : [],
     };
 
     return {

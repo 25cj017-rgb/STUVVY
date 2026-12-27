@@ -4,6 +4,7 @@ import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession'
 import { getCustomerReceiptsByMobile } from '@/lib/paymentReceiptStorage';
 import { getNotificationsForCustomer } from '@/lib/notificationStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { resolveSubscriberContinuityHistory } from '@/lib/paymentReceiptHistory';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import { buildPaymentReceiptData } from '@/utils/paymentReceiptUtils';
 
@@ -13,7 +14,8 @@ export const revalidate = 0;
 /**
  * GET /api/customer/receipts
  * Returns verified, HMAC-signed payment receipts belonging to the logged-in customer
- * plus any earlier issued RCPT notifications recorded prior to the signing ledger rollout.
+ * plus any earlier issued RCPT notifications recorded prior to the signing ledger rollout,
+ * enriched with past subscription cycles and prior receipt IDs.
  */
 export async function GET(request: NextRequest) {
   try {
@@ -41,6 +43,11 @@ export async function GET(request: NextRequest) {
       return !nameParam || areCustomerNamesMatching(c.name || '', nameParam);
     });
 
+    const continuity = await resolveSubscriberContinuityHistory({
+      mobile: cleanMobile,
+      customerName: nameParam || matchedCust?.name || '',
+    });
+
     const seenIds = new Set<string>(ledgerRecords.map((r) => r.receipt.receiptId.toUpperCase()));
 
     const hydratedLedger = await Promise.all(
@@ -53,15 +60,32 @@ export async function GET(request: NextRequest) {
             color: { dark: '#0B261A', light: '#FFFFFF' },
           });
         } catch {}
+
+        const pastRecs =
+          item.receipt.pastReceipts && item.receipt.pastReceipts.length > 0
+            ? item.receipt.pastReceipts
+            : continuity.pastReceipts.filter(
+                (pr) => pr.receiptId.toUpperCase() !== item.receipt.receiptId.toUpperCase()
+              );
+
+        const pastSubs =
+          item.receipt.pastSubscriptions && item.receipt.pastSubscriptions.length > 0
+            ? item.receipt.pastSubscriptions
+            : continuity.pastSubscriptions;
+
         return {
           ...item,
+          receipt: {
+            ...item.receipt,
+            pastSubscriptions: pastSubs,
+            pastReceipts: pastRecs,
+          },
           isLedgerSigned: true,
           qrDataUri,
         };
       })
     );
 
-    // Fallback hydration for official RCPT notifications issued before ledger storage
     const legacyFromNotifs: Array<{
       receipt: ReturnType<typeof buildPaymentReceiptData>;
       securityCode: string;
@@ -79,9 +103,10 @@ export async function GET(request: NextRequest) {
       seenIds.add(receiptId);
 
       const amtMatch = `${n.title} ${n.message}`.match(/₹\s*([\d,]+)/);
-      const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : Number(matchedCust?.paymentAmount || 0);
+      const parsedPaid = amtMatch
+        ? Math.round(Number(amtMatch[1].replace(/,/g, '')))
+        : Number(matchedCust?.paymentAmount || 0);
 
-      // Parse message format: "issued for PLAN (START to END) via MODE (Ref: REF)" or "payment of ₹X for PLAN (START to END) via MODE (Ref: REF)"
       const forMatch = (n.message || '').match(/for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\)/i);
       const planName = (forMatch?.[1] || matchedCust?.plan || 'Meal Subscription').trim();
       const validityRaw = (forMatch?.[2] || '').trim();
@@ -95,7 +120,9 @@ export async function GET(request: NextRequest) {
         customerAddress: matchedCust?.address || 'Coimbatore, Tamil Nadu',
         receiptId,
         planName,
-        requestedMeals: Array.isArray(matchedCust?.requestedMeals) ? matchedCust.requestedMeals : ['Breakfast', 'Lunch', 'Dinner'],
+        requestedMeals: Array.isArray(matchedCust?.requestedMeals)
+          ? matchedCust.requestedMeals
+          : ['Breakfast', 'Lunch', 'Dinner'],
         startDate: startStr || matchedCust?.startDate,
         endDate: endStr || undefined,
         planAmount: parsedPaid > 0 ? parsedPaid : 0,
@@ -103,6 +130,10 @@ export async function GET(request: NextRequest) {
         paymentMode,
         paymentReference,
         receiptDateIso: n.createdAt ? n.createdAt.slice(0, 10) : undefined,
+        pastSubscriptions: continuity.pastSubscriptions,
+        pastReceipts: continuity.pastReceipts.filter(
+          (pr) => pr.receiptId.toUpperCase() !== receiptId
+        ),
       });
 
       legacyFromNotifs.push({
@@ -124,6 +155,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       receipts: combined,
+      pastSubscriptions: continuity.pastSubscriptions,
+      pastReceipts: continuity.pastReceipts,
       count: combined.length,
     });
   } catch (err: any) {

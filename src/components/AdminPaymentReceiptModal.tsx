@@ -25,6 +25,8 @@ import {
   validateReceiptHardChecks,
   ReceiptPaymentMode,
   StuvvyPaymentReceiptData,
+  PastSubscriptionReceiptItem,
+  PastPaymentReceiptReference,
 } from '@/utils/paymentReceiptUtils';
 import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
@@ -44,6 +46,7 @@ export interface PaymentReceiptCustomerOption {
   lunchBoxDeposit?: number;
   paymentReference?: string;
   sourceTag?: string;
+  pastSubscriptions?: PastSubscriptionReceiptItem[];
 }
 
 export interface PaymentReceiptDraft {
@@ -63,6 +66,8 @@ export interface PaymentReceiptDraft {
   paymentMode?: ReceiptPaymentMode | string;
   paymentReference?: string;
   notes?: string;
+  pastSubscriptions?: PastSubscriptionReceiptItem[];
+  pastReceipts?: PastPaymentReceiptReference[];
 }
 
 interface AdminPaymentReceiptModalProps {
@@ -156,6 +161,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [paymentMode, setPaymentMode] = useState<ReceiptPaymentMode | string>('GPay');
   const [paymentReference, setPaymentReference] = useState('');
   const [notes, setNotes] = useState('');
+  const [includePastHistory, setIncludePastHistory] = useState(true);
+  const [pastSubscriptions, setPastSubscriptions] = useState<PastSubscriptionReceiptItem[]>([]);
+  const [pastReceipts, setPastReceipts] = useState<PastPaymentReceiptReference[]>([]);
 
   // Searchable dropdown state
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -212,8 +220,43 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPaymentMode(d.paymentMode || 'GPay');
     setPaymentReference(d.paymentReference || '');
     setNotes(d.notes || '');
+    setIncludePastHistory(true);
+    setPastSubscriptions(Array.isArray(d.pastSubscriptions) ? d.pastSubscriptions : []);
+    setPastReceipts(Array.isArray(d.pastReceipts) ? d.pastReceipts : []);
     setSelectedCustomerKey('');
   }, [isOpen, initialDraft]);
+
+  // Auto-fetch customer's past subscriptions & prior receipt IDs (RCPT-...) whenever mobile changes
+  useEffect(() => {
+    if (!isOpen) return;
+    const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
+    if (cleanMob.length !== 10) return;
+
+    let cancelled = false;
+    fetch(`/api/customer/receipts?mobile=${cleanMob}&name=${encodeURIComponent(customerName || '')}`, {
+      cache: 'no-store',
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled || !data?.success) return;
+        const recs: PastPaymentReceiptReference[] = (data.receipts || []).map((it: any) => ({
+          receiptId: it.receipt?.receiptId || '',
+          receiptDateDisplay: it.receipt?.receiptDateDisplay || '',
+          planName: it.receipt?.planName || '',
+          totalPaid: Number(it.receipt?.totalPaid || 0),
+          paymentMode: it.receipt?.paymentMode || '',
+          securityCode: it.securityCode && it.securityCode !== 'ISSUED-ARCHIVE' ? it.securityCode : undefined,
+        }));
+        setPastReceipts(recs.filter((r) => Boolean(r.receiptId)));
+        if (Array.isArray(data.pastSubscriptions) && data.pastSubscriptions.length > 0) {
+          setPastSubscriptions((prev) => (prev.length > 0 ? prev : data.pastSubscriptions));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, customerMobile]);
 
   const filteredCustomers = useMemo(() => {
     const q = pickerSearch.trim().toLowerCase();
@@ -250,12 +293,17 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPlanAmount(String(resolvedPlanAmt));
     setLunchBoxDeposit(String(boxDep));
     setPaymentReference(opt.paymentReference || '');
+    setPastSubscriptions(Array.isArray(opt.pastSubscriptions) ? opt.pastSubscriptions : []);
+    setIncludePastHistory(true);
     setPickerSearch(`${opt.name} (${opt.stuvvyId})`);
     setDropdownOpen(false);
     setResultState(null);
   };
 
   const liveReceipt: StuvvyPaymentReceiptData = useMemo(() => {
+    const filteredPastRecs = includePastHistory
+      ? pastReceipts.filter((r) => r.receiptId.toUpperCase() !== (receiptId || '').trim().toUpperCase())
+      : [];
     const base = buildPaymentReceiptData({
       customerName: customerName || 'Customer Name',
       customerMobile: customerMobile || '0000000000',
@@ -273,6 +321,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       paymentMode,
       paymentReference,
       notes,
+      pastSubscriptions: includePastHistory ? pastSubscriptions : [],
+      pastReceipts: filteredPastRecs,
     });
     if (signedSecurity) {
       return {
@@ -299,6 +349,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       paymentMode,
       paymentReference,
       notes,
+      includePastHistory,
+      pastSubscriptions,
+      pastReceipts,
       signedSecurity,
     ]
   );
@@ -379,6 +432,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           paymentMode,
           paymentReference: paymentReference.trim(),
           notes: notes.trim(),
+          pastSubscriptions: includePastHistory ? liveReceipt.pastSubscriptions : [],
+          pastReceipts: includePastHistory ? liveReceipt.pastReceipts : [],
           sendEmail: true,
         }),
       });
@@ -810,6 +865,34 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               />
             </div>
 
+            {(pastSubscriptions.length > 0 || (liveReceipt.pastReceipts && liveReceipt.pastReceipts.length > 0)) && (
+              <div className="p-2.5 rounded-xl bg-[#FAF8F2] border border-[#D8C79D] space-y-1.5">
+                <label className="flex items-center justify-between gap-2 text-[10px] font-black uppercase text-[#6E470A] cursor-pointer">
+                  <span>Include Past Subscriptions &amp; Prior Receipt IDs</span>
+                  <input
+                    type="checkbox"
+                    checked={includePastHistory}
+                    onChange={(e) => setIncludePastHistory(e.target.checked)}
+                    className="rounded border-[#82CAA0] text-[#144D2E]"
+                  />
+                </label>
+                {includePastHistory && (
+                  <div className="text-[10px] text-[#456352] space-y-0.5 font-mono">
+                    {pastSubscriptions.length > 0 && (
+                      <div>
+                        Past Plans: {pastSubscriptions.map((p) => p.planName).join(', ')}
+                      </div>
+                    )}
+                    {liveReceipt.pastReceipts && liveReceipt.pastReceipts.length > 0 && (
+                      <div>
+                        Prior Receipt IDs: {liveReceipt.pastReceipts.map((r) => r.receiptId).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {hardCheckError && (
               <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] font-bold text-red-700 flex items-start gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -889,6 +972,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   </div>
                 ))}
               </div>
+              <div className="h-1 bg-gradient-to-r from-[#D49B35] via-[#144D2E] to-[#D49B35] relative z-20" />
               <div className="bg-[#0B261A] text-white px-5 py-4 relative z-20">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -913,59 +997,79 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 </div>
               </div>
 
-              <div className="p-4 sm:p-5 space-y-3.5 text-xs">
-                <div className="flex items-center justify-between text-[11px] text-[#5A6D61] font-mono border-b border-[#EFE7D8] pb-2">
-                  <span>
-                    Receipt No: <strong className="text-[#0B261A]">{liveReceipt.receiptId}</strong>
-                  </span>
-                  <span>Date: {liveReceipt.receiptDateDisplay}</span>
+              <div className="p-4 sm:p-5 space-y-3 text-xs relative z-20">
+                {/* Metadata Ribbon */}
+                <div className="grid grid-cols-3 gap-2 bg-[#EEF6F0] border border-[#B8DEC5] rounded-xl p-2.5">
+                  <div>
+                    <div className="text-[9px] font-black uppercase text-[#456352]">Receipt No</div>
+                    <div className="font-mono font-black text-[#0B261A] text-[11px] truncate">{liveReceipt.receiptId}</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] font-black uppercase text-[#456352]">Stuvvy Pass ID</div>
+                    <div className="font-mono font-black text-[#144D2E] text-[11px] truncate">{liveReceipt.stuvvyPassId}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[9px] font-black uppercase text-[#456352]">Issue Date</div>
+                    <div className="font-bold text-[#0B261A] text-[11px]">{liveReceipt.receiptDateDisplay}</div>
+                  </div>
                 </div>
 
-                <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl p-3 space-y-1.5">
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Subscriber Name</span>
-                    <strong className="text-[#0B261A] text-right">{liveReceipt.customerName}</strong>
+                {/* Two-Column Billed To vs Issued By */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl p-3">
+                  <div className="space-y-0.5">
+                    <div className="text-[9px] font-black uppercase text-[#6E470A] tracking-wider">Billed To / Subscriber</div>
+                    <div className="font-black text-[#0B261A] text-xs">{liveReceipt.customerName}</div>
+                    <div className="font-mono font-bold text-[#2B3E33] text-[11px]">+91 {liveReceipt.customerMobile}</div>
+                    {liveReceipt.customerEmail && (
+                      <div className="text-[10px] text-[#456352] break-all">{liveReceipt.customerEmail}</div>
+                    )}
+                    {liveReceipt.customerAddress && (
+                      <div className="text-[10px] text-[#5A6D61] leading-snug">{liveReceipt.customerAddress}</div>
+                    )}
                   </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Customer Stuvvy ID</span>
-                    <strong className="font-mono text-[#144D2E] text-right">{liveReceipt.stuvvyPassId}</strong>
+                  <div className="space-y-0.5 sm:border-l sm:border-[#E4D9C5] sm:pl-3">
+                    <div className="text-[9px] font-black uppercase text-[#144D2E] tracking-wider">Issued By / Merchant</div>
+                    <div className="font-bold text-[#0B261A] text-[11px]">{liveReceipt.companyName} ({liveReceipt.companySubTitle})</div>
+                    <div className="text-[10px] text-[#456352]">{liveReceipt.companyLocation}</div>
+                    <div className="text-[10px] text-[#456352]">FSSAI: <strong>{liveReceipt.fssaiNumber}</strong></div>
+                    <div className="text-[10px] text-[#456352]">Desk: {liveReceipt.supportPhone}</div>
                   </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Mobile</span>
-                    <span className="font-mono font-bold text-[#0B261A] text-right">+91 {liveReceipt.customerMobile}</span>
-                  </div>
-                  {liveReceipt.customerEmail && (
-                    <div className="flex justify-between gap-2">
-                      <span className="text-[#5A6D61]">Email</span>
-                      <span className="font-semibold text-right break-all">{liveReceipt.customerEmail}</span>
-                    </div>
-                  )}
+                </div>
+
+                {/* Active Coverage */}
+                <div className="bg-white border border-[#E4D9C5] rounded-xl p-2.5 space-y-1">
+                  <div className="text-[9px] font-black uppercase text-[#144D2E] tracking-wider">Current Subscription Coverage</div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[#5A6D61]">Plan &amp; Meals</span>
-                    <strong className="text-right">
+                    <strong className="text-right text-[#0B261A]">
                       {liveReceipt.planName} ({liveReceipt.mealsDisplay})
                     </strong>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Validity</span>
+                    <span className="text-[#5A6D61]">Validity Window</span>
                     <span className="font-semibold text-right">{liveReceipt.validityDisplay}</span>
                   </div>
                 </div>
 
+                {/* Itemized Particulars Table */}
                 <div className="border border-[#E4D9C5] rounded-xl overflow-hidden">
+                  <div className="bg-[#0B261A] text-white px-3 py-1.5 text-[10px] font-black uppercase tracking-wider flex justify-between">
+                    <span>Particulars</span>
+                    <span>Amount (INR)</span>
+                  </div>
                   <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
-                    <span>{liveReceipt.planName}</span>
+                    <span>01 &bull; {liveReceipt.planName} Subscription</span>
                     <strong>{formatInr(liveReceipt.planAmount)}</strong>
                   </div>
                   {liveReceipt.lunchBoxDeposit > 0 && (
                     <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
-                      <span>Insulated Lunch Box Deposit (Refundable)</span>
+                      <span>02 &bull; Insulated Lunch Box Deposit (Refundable)</span>
                       <strong>{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
                     </div>
                   )}
                   {liveReceipt.referralDiscount > 0 && (
                     <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0] text-[#144D2E]">
-                      <span>Refer &amp; Eat Discount</span>
+                      <span>Refer &amp; Eat Credit Discount</span>
                       <strong>- {formatInr(liveReceipt.referralDiscount)}</strong>
                     </div>
                   )}
@@ -973,12 +1077,53 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                     <div>
                       <div className="font-black text-[#144D2E]">Total Amount Paid</div>
                       <div className="text-[10px] text-[#2B4E3A] font-mono">
-                        {liveReceipt.paymentMode} • Ref: {liveReceipt.paymentReference}
+                        {liveReceipt.paymentMode} • UTR / Ref: {liveReceipt.paymentReference}
                       </div>
                     </div>
                     <div className="text-lg font-black text-[#0B261A]">{formatInr(liveReceipt.totalPaid)}</div>
                   </div>
                 </div>
+
+                {/* Past Subscriptions & Prior Payment Receipt IDs */}
+                {((liveReceipt.pastSubscriptions && liveReceipt.pastSubscriptions.length > 0) ||
+                  (liveReceipt.pastReceipts && liveReceipt.pastReceipts.length > 0)) && (
+                  <div className="bg-[#FAF8F2] border border-[#D8CCB6] rounded-xl overflow-hidden">
+                    <div className="bg-[#F2E9D5] px-3 py-1.5 text-[9.5px] font-black uppercase tracking-wider text-[#6E470A] border-b border-[#D8CCB6]">
+                      Subscriber Continuity &bull; Past Subscriptions &amp; Prior Receipt IDs
+                    </div>
+                    <div className="p-2.5 space-y-1.5 text-[10.5px]">
+                      {(liveReceipt.pastSubscriptions || []).map((ps, idx) => (
+                        <div key={idx} className="flex items-center justify-between gap-2 border-b border-[#EDE5D5] last:border-b-0 pb-1 last:pb-0">
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0B261A]">{ps.planName}</span>{' '}
+                            <span className="text-[#5A6D61]">({ps.validityDisplay || 'Prior Cycle'})</span>
+                            {ps.pastReceiptId && (
+                              <span className="ml-1.5 font-mono text-[10px] font-bold text-[#144D2E]">
+                                [{ps.pastReceiptId}]
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-bold text-[#144D2E] shrink-0">
+                            {ps.amountPaid ? formatInr(ps.amountPaid) : ps.status || 'Paid'}
+                          </span>
+                        </div>
+                      ))}
+                      {(liveReceipt.pastReceipts || []).length > 0 && (
+                        <div className="pt-1 border-t border-[#E4D9C5] space-y-0.5">
+                          <div className="text-[9px] font-black uppercase text-[#144D2E]">Prior Receipt IDs on File</div>
+                          {(liveReceipt.pastReceipts || []).map((pr) => (
+                            <div key={pr.receiptId} className="font-mono text-[10px] text-[#2B3E33] flex items-center justify-between gap-2">
+                              <span className="truncate">
+                                <strong>{pr.receiptId}</strong> ({pr.receiptDateDisplay}) &bull; {pr.planName}
+                              </span>
+                              <span className="font-bold shrink-0">{formatInr(pr.totalPaid)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Anti-Tamper Security Stamp + QR */}
                 <div className="bg-[#FAF8F2] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">

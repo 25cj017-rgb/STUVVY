@@ -56,8 +56,29 @@ export async function exportReceiptAsWatermarkedPng(params: {
   qrDataUri?: string;
 }): Promise<void> {
   const { receipt, qrDataUri } = params;
-  const width = 920;
-  const height = 1040;
+  const pastSubs = Array.isArray(receipt.pastSubscriptions) ? receipt.pastSubscriptions : [];
+  const pastRecs = Array.isArray(receipt.pastReceipts)
+    ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
+    : [];
+
+  const lineItems: Array<[string, string]> = [
+    [`${receipt.planName} Subscription Charge`, formatInr(receipt.planAmount)],
+    ...(receipt.lunchBoxDeposit > 0
+      ? ([['Insulated Lunch Box Deposit (Refundable)', formatInr(receipt.lunchBoxDeposit)]] as Array<[string, string]>)
+      : []),
+    ...(receipt.referralDiscount > 0
+      ? ([['Refer & Eat Credit Discount', `- ${formatInr(receipt.referralDiscount)}`]] as Array<[string, string]>)
+      : []),
+  ];
+
+  const hasPastBlock = pastSubs.length > 0 || pastRecs.length > 0;
+  const pastHeight = hasPastBlock
+    ? 48 + pastSubs.length * 30 + (pastRecs.length > 0 ? 34 + pastRecs.length * 24 : 0) + 18
+    : 0;
+  const extraItemsHeight = Math.max(0, lineItems.length - 1) * 42;
+
+  const width = 940;
+  const height = 1090 + extraItemsHeight + pastHeight;
   const scale = 2;
 
   const canvas = document.createElement('canvas');
@@ -76,35 +97,37 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillRect(28, 28, width - 56, height - 56);
   ctx.strokeRect(28, 28, width - 56, height - 56);
 
-  // Dark green brand header
+  // Gold accent bar + Dark green brand header
+  ctx.fillStyle = '#D49B35';
+  ctx.fillRect(28, 28, width - 56, 6);
   ctx.fillStyle = '#0B261A';
-  ctx.fillRect(28, 28, width - 56, 128);
+  ctx.fillRect(28, 34, width - 56, 124);
 
   const logoImg = await loadImageSafe(`${window.location.origin}/stuvvy-full-logo.png`);
   if (logoImg) {
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(54, 48, 84, 84);
-    ctx.drawImage(logoImg, 60, 54, 72, 72);
+    ctx.fillRect(54, 54, 84, 84);
+    ctx.drawImage(logoImg, 60, 60, 72, 72);
   }
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 28px Arial, sans-serif';
-  ctx.fillText(receipt.companyName, 156, 82);
+  ctx.fillText(receipt.companyName, 156, 86);
   ctx.fillStyle = '#E6BE68';
   ctx.font = '600 14px Arial, sans-serif';
-  ctx.fillText('Sit back and relax, let Stuvvy serve you.', 156, 106);
+  ctx.fillText('Sit back and relax, let Stuvvy serve you.', 156, 110);
   ctx.fillStyle = '#CFE2D5';
   ctx.font = '600 13px Arial, sans-serif';
-  ctx.fillText(`${receipt.companyLocation} • FSSAI Reg. No: ${receipt.fssaiNumber}`, 156, 130);
+  ctx.fillText(`${receipt.companyLocation} • FSSAI Reg. No: ${receipt.fssaiNumber}`, 156, 134);
 
   // Status badge on top-right
   ctx.fillStyle = '#DCF2E3';
-  ctx.fillRect(width - 235, 62, 180, 36);
+  ctx.fillRect(width - 235, 68, 180, 36);
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 13px Arial, sans-serif';
-  ctx.fillText(receipt.statusLabel, width - 208, 85);
+  ctx.fillText(receipt.statusLabel, width - 208, 91);
 
-  // Tiled Diagonal Anti-Tamper Watermark across card body
+  // Tiled Diagonal Anti-Tamper Watermark across full card body
   drawTiledWatermark(
     ctx,
     width,
@@ -112,101 +135,187 @@ export async function exportReceiptAsWatermarkedPng(params: {
     `STUVVY.IN • VERIFIED • ${receipt.receiptId} • ${receipt.securityCode || 'OFFICIAL'}`
   );
 
-  let y = 192;
-  ctx.fillStyle = '#144D2E';
-  ctx.font = '800 15px Arial, sans-serif';
-  ctx.fillText(`OFFICIAL PAYMENT RECEIPT`, 54, y);
-  ctx.fillStyle = '#5A6D61';
-  ctx.font = '700 14px monospace';
-  ctx.fillText(`Receipt No: ${receipt.receiptId}   |   Date: ${receipt.receiptDateDisplay}`, 54, y + 26);
+  // Metadata Ribbon (Receipt No | Customer Stuvvy ID | Date)
+  let y = 180;
+  ctx.fillStyle = '#EEF6F0';
+  ctx.strokeStyle = '#B8DEC5';
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(54, y, width - 108, 66);
+  ctx.strokeRect(54, y, width - 108, 66);
 
-  // Customer info box
-  y = 242;
+  ctx.fillStyle = '#456352';
+  ctx.font = '800 11px Arial, sans-serif';
+  ctx.fillText('OFFICIAL RECEIPT NO', 74, y + 24);
+  ctx.fillText('CUSTOMER STUVVY ID', 370, y + 24);
+  ctx.textAlign = 'right';
+  ctx.fillText('RECEIPT DATE', width - 74, y + 24);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#0B261A';
+  ctx.font = '900 16px monospace';
+  ctx.fillText(receipt.receiptId, 74, y + 48);
+  ctx.fillStyle = '#144D2E';
+  ctx.fillText(receipt.stuvvyPassId, 370, y + 48);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0B261A';
+  ctx.font = '800 15px Arial, sans-serif';
+  ctx.fillText(receipt.receiptDateDisplay, width - 74, y + 48);
+  ctx.textAlign = 'left';
+
+  // Two-column Party Box: BILLED TO vs ISSUED BY
+  y = 264;
+  const colMid = 510;
   ctx.fillStyle = 'rgba(250, 248, 242, 0.92)';
   ctx.strokeStyle = '#E4D9C5';
   ctx.lineWidth = 1.5;
-  ctx.fillRect(54, y, width - 108, 210);
-  ctx.strokeRect(54, y, width - 108, 210);
+  ctx.fillRect(54, y, width - 108, 134);
+  ctx.strokeRect(54, y, width - 108, 134);
+  ctx.beginPath();
+  ctx.moveTo(colMid, y);
+  ctx.lineTo(colMid, y + 134);
+  ctx.stroke();
 
-  const infoRows: Array<[string, string]> = [
-    ['Subscriber Name', receipt.customerName],
-    ['Customer Stuvvy ID', receipt.stuvvyPassId],
-    ['Mobile Number', `+91 ${receipt.customerMobile}`],
-    ...(receipt.customerEmail ? ([['Customer Email', receipt.customerEmail]] as Array<[string, string]>) : []),
-    ['Subscription Plan', `${receipt.planName} (${receipt.mealsDisplay})`],
-    ['Validity Period', receipt.validityDisplay],
-  ];
+  ctx.fillStyle = '#6E470A';
+  ctx.font = '800 11px Arial, sans-serif';
+  ctx.fillText('BILLED TO / SUBSCRIBER', 74, y + 24);
+  ctx.fillStyle = '#0B261A';
+  ctx.font = '800 16px Arial, sans-serif';
+  ctx.fillText(receipt.customerName.slice(0, 34), 74, y + 50);
+  ctx.fillStyle = '#2B3E33';
+  ctx.font = '700 13px monospace';
+  ctx.fillText(`+91 ${receipt.customerMobile}`, 74, y + 74);
+  ctx.font = '600 12px Arial, sans-serif';
+  ctx.fillStyle = '#456352';
+  if (receipt.customerEmail) ctx.fillText(receipt.customerEmail.slice(0, 42), 74, y + 96);
+  if (receipt.customerAddress) ctx.fillText(receipt.customerAddress.slice(0, 46), 74, y + 116);
 
-  let ry = y + 32;
-  for (const [k, v] of infoRows) {
-    ctx.fillStyle = '#5A6D61';
-    ctx.font = '700 14px Arial, sans-serif';
-    ctx.fillText(k, 74, ry);
-    ctx.fillStyle = k === 'Customer Stuvvy ID' ? '#144D2E' : '#0B261A';
-    ctx.font = '800 14px Arial, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(v.slice(0, 56), width - 74, ry);
-    ctx.textAlign = 'left';
-    ry += 30;
-  }
+  ctx.fillStyle = '#144D2E';
+  ctx.font = '800 11px Arial, sans-serif';
+  ctx.fillText('ISSUED BY / MERCHANT', colMid + 20, y + 24);
+  ctx.fillStyle = '#0B261A';
+  ctx.font = '800 15px Arial, sans-serif';
+  ctx.fillText(`${receipt.companyName} (${receipt.companySubTitle})`, colMid + 20, y + 50);
+  ctx.fillStyle = '#456352';
+  ctx.font = '600 12.5px Arial, sans-serif';
+  ctx.fillText(receipt.companyLocation, colMid + 20, y + 74);
+  ctx.fillText(`FSSAI Reg: ${receipt.fssaiNumber}`, colMid + 20, y + 96);
+  ctx.fillText(`Desk: ${receipt.supportPhone}`, colMid + 20, y + 116);
+
+  // Active Subscription Coverage Band
+  y = 416;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#E4D9C5';
+  ctx.fillRect(54, y, width - 108, 86);
+  ctx.strokeRect(54, y, width - 108, 86);
+  ctx.fillStyle = '#144D2E';
+  ctx.font = '800 11px Arial, sans-serif';
+  ctx.fillText('ACTIVE SUBSCRIPTION COVERAGE', 74, y + 24);
+  ctx.fillStyle = '#0B261A';
+  ctx.font = '800 15px Arial, sans-serif';
+  ctx.fillText(`${receipt.planName} (${receipt.mealsDisplay})`, 74, y + 50);
+  ctx.fillStyle = '#5A6D61';
+  ctx.font = '700 13px Arial, sans-serif';
+  ctx.fillText(`Validity Period: ${receipt.validityDisplay}`, 74, y + 72);
 
   // Billing Table
-  y = 480;
-  ctx.fillStyle = '#EEF6F0';
+  y = 520;
+  ctx.fillStyle = '#0B261A';
   ctx.fillRect(54, y, width - 108, 38);
-  ctx.strokeRect(54, y, width - 108, 38);
-  ctx.fillStyle = '#144D2E';
-  ctx.font = '800 13px Arial, sans-serif';
-  ctx.fillText('PARTICULARS', 74, y + 24);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 12px Arial, sans-serif';
+  ctx.fillText('#   PARTICULARS / DESCRIPTION', 74, y + 24);
   ctx.textAlign = 'right';
   ctx.fillText('AMOUNT (INR)', width - 74, y + 24);
   ctx.textAlign = 'left';
 
   y += 38;
-  const lineItems: Array<[string, string]> = [
-    [`${receipt.planName} Subscription`, formatInr(receipt.planAmount)],
-    ...(receipt.lunchBoxDeposit > 0
-      ? ([['Insulated Lunch Box Deposit (Refundable)', formatInr(receipt.lunchBoxDeposit)]] as Array<[string, string]>)
-      : []),
-    ...(receipt.referralDiscount > 0
-      ? ([['Refer & Eat Discount', `- ${formatInr(receipt.referralDiscount)}`]] as Array<[string, string]>)
-      : []),
-  ];
-
-  for (const [label, amt] of lineItems) {
+  lineItems.forEach(([label, amt], idx) => {
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = '#E4D9C5';
     ctx.fillRect(54, y, width - 108, 42);
     ctx.strokeRect(54, y, width - 108, 42);
     ctx.fillStyle = '#16231C';
     ctx.font = '600 14px Arial, sans-serif';
-    ctx.fillText(label, 74, y + 26);
+    ctx.fillText(`0${idx + 1}   ${label}`, 74, y + 26);
     ctx.textAlign = 'right';
     ctx.font = '800 14px Arial, sans-serif';
     ctx.fillText(amt, width - 74, y + 26);
     ctx.textAlign = 'left';
     y += 42;
-  }
+  });
 
   // Grand Total row
   ctx.fillStyle = '#DCF2E3';
   ctx.strokeStyle = '#227347';
   ctx.lineWidth = 2;
-  ctx.fillRect(54, y, width - 108, 64);
-  ctx.strokeRect(54, y, width - 108, 64);
+  ctx.fillRect(54, y, width - 108, 66);
+  ctx.strokeRect(54, y, width - 108, 66);
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 16px Arial, sans-serif';
   ctx.fillText('TOTAL AMOUNT RECEIVED (PAID)', 74, y + 28);
   ctx.fillStyle = '#2B4E3A';
   ctx.font = '700 13px monospace';
-  ctx.fillText(`${receipt.paymentMode} • Ref: ${receipt.paymentReference}`, 74, y + 50);
+  ctx.fillText(`${receipt.paymentMode} • UTR / Ref: ${receipt.paymentReference}`, 74, y + 51);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0B261A';
   ctx.font = '900 24px Arial, sans-serif';
-  ctx.fillText(formatInr(receipt.totalPaid), width - 74, y + 40);
+  ctx.fillText(formatInr(receipt.totalPaid), width - 74, y + 41);
   ctx.textAlign = 'left';
 
+  y += 86;
+
+  // Subscriber Continuity: Past Subscriptions & Prior Receipt IDs
+  if (hasPastBlock) {
+    ctx.fillStyle = '#FAF8F2';
+    ctx.strokeStyle = '#D8CCB6';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(54, y, width - 108, pastHeight - 16);
+    ctx.strokeRect(54, y, width - 108, pastHeight - 16);
+
+    ctx.fillStyle = '#F2E9D5';
+    ctx.fillRect(54, y, width - 108, 32);
+    ctx.fillStyle = '#6E470A';
+    ctx.font = '800 11.5px Arial, sans-serif';
+    ctx.fillText('SUBSCRIBER CONTINUITY • PAST SUBSCRIPTIONS & PRIOR RECEIPT IDS', 74, y + 20);
+
+    let py = y + 54;
+    for (const ps of pastSubs) {
+      ctx.fillStyle = '#0B261A';
+      ctx.font = '800 13px Arial, sans-serif';
+      const leftText = `${ps.planName} (${ps.validityDisplay || 'Prior Cycle'})`;
+      ctx.fillText(leftText.slice(0, 48), 74, py);
+
+      ctx.fillStyle = '#144D2E';
+      ctx.font = '700 12px monospace';
+      const midText = `${ps.status || 'Completed'}${ps.pastReceiptId ? ` • ${ps.pastReceiptId}` : ''}`;
+      ctx.fillText(midText.slice(0, 34), 485, py);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0B261A';
+      ctx.font = '800 13px Arial, sans-serif';
+      ctx.fillText(ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid', width - 74, py);
+      ctx.textAlign = 'left';
+      py += 30;
+    }
+
+    if (pastRecs.length > 0) {
+      ctx.fillStyle = '#144D2E';
+      ctx.font = '800 11px Arial, sans-serif';
+      ctx.fillText('EARLIER PAYMENT RECEIPT IDS ON FILE:', 74, py + 4);
+      py += 24;
+      for (const pr of pastRecs) {
+        ctx.fillStyle = '#2B3E33';
+        ctx.font = '700 12px monospace';
+        const line = `• ${pr.receiptId} (${pr.receiptDateDisplay}) — ${pr.planName} — ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`;
+        ctx.fillText(line.slice(0, 88), 74, py);
+        py += 24;
+      }
+    }
+
+    y += pastHeight;
+  }
+
   // Verification QR & Security Stamp block
-  y += 90;
   ctx.fillStyle = '#FAF8F2';
   ctx.strokeStyle = '#D8C79D';
   ctx.lineWidth = 1.5;
@@ -222,14 +331,14 @@ export async function exportReceiptAsWatermarkedPng(params: {
 
   ctx.fillStyle = '#144D2E';
   ctx.font = '800 13px Arial, sans-serif';
-  ctx.fillText('ANTI-TAMPER VERIFICATION SEAL', 74, y + 30);
+  ctx.fillText('ANTI-TAMPER VERIFICATION SEAL & AUTHORISED SIGNATORY', 74, y + 30);
   ctx.fillStyle = '#0B261A';
   ctx.font = '800 16px monospace';
   ctx.fillText(`Security Code: ${receipt.securityCode || 'ISSUE ON SERVER FOR CHECKSUM'}`, 74, y + 58);
   ctx.fillStyle = '#4D6155';
   ctx.font = '600 12px Arial, sans-serif';
   ctx.fillText('Scan QR or verify at https://stuvvy.in/verify-receipt before accepting.', 74, y + 84);
-  ctx.fillText('Altering any figure invalidates this official document.', 74, y + 104);
+  ctx.fillText('Digitally Authenticated • Stuvvy.in Cloud Kitchen • Tampering invalidates document.', 74, y + 104);
 
   // Footer
   ctx.fillStyle = '#5A6D61';
@@ -237,7 +346,7 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillText(
     `Kitchen & Orders Desk: ${receipt.supportPhone} • ${receipt.supportEmail} • Coimbatore, Tamil Nadu`,
     54,
-    height - 56
+    height - 54
   );
 
   const pngUrl = canvas.toDataURL('image/png');
