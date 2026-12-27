@@ -213,7 +213,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       <div className="min-h-dvh w-full lg:pl-60 xl:pl-64 flex flex-col bg-[#FAF8F2]">
         {/* CLEAN TOP BAR (MOBILE-SAFE 2-ROW STACK SO TITLE NEVER OVERLAPS ACTIONS) */}
         {(headerTitle || topRightActions) && (
-          <header className="sticky top-0 z-20 bg-[#FAF8F2]/95 backdrop-blur-md border-b border-[#E6DEC8] px-3 sm:px-6 lg:px-8 pt-[calc(10px+env(safe-area-inset-top))] pb-3 lg:py-3 pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]">
+          <header className="sticky top-0 z-30 bg-[#FAF8F2]/95 backdrop-blur-md border-b border-[#E6DEC8] px-3 sm:px-6 lg:px-8 pt-[calc(10px+env(safe-area-inset-top))] pb-3 lg:py-3 pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))]">
             <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0 w-full lg:w-auto">
                 <button
@@ -241,7 +241,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto lg:justify-end">
                 <Link
                   href="/"
-                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#E4DCCB] text-xs font-bold text-[#1A3B2A] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  onClick={() => {
+                    onLogoClick?.();
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#E4DCCB] text-xs font-bold text-[#1A3B2A] inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                   title="Open Public Stuvvy Website"
                 >
                   <Home className="w-3.5 h-3.5 text-[#2D7D50]" />

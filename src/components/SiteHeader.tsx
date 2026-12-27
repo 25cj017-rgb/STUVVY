@@ -213,10 +213,17 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
           {user?.isVerified ? (
             <div className="flex items-center gap-1.5 sm:gap-2" ref={dropdownRef}>
               {isSubscriberActive && user.activeTillDisplay && (
-                <span className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
+                <Link
+                  href="/#subscription-logs"
+                  onClick={() => {
+                    setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
+                  }}
+                  className="hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] hover:bg-[#DCF2E3] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors"
+                  title="View Subscription Ledger & Receipts"
+                >
                   <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Active till {user.activeTillDisplay}</span>
-                </span>
+                </Link>
               )}
 
               <CustomerNotificationBell

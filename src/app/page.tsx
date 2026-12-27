@@ -842,6 +842,13 @@ export default function Home() {
             onLogoClick={() => {
               setStaffModalMode(null);
               setActiveTab('landing');
+              try {
+                sessionStorage.removeItem('stuvvy_tab');
+                sessionStorage.removeItem('stuvvy_customer_subscreen');
+                if (typeof window !== 'undefined' && window.location.hash) {
+                  window.history.replaceState({}, '', '/');
+                }
+              } catch {}
             }}
             topRightActions={
               <>
@@ -857,14 +864,29 @@ export default function Home() {
                 ) : (
                   <div className="flex items-center gap-2">
                     {(auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay) && (
-                      <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomerSubScreen('subscription-logs');
+                          setAccountNavTick((t) => t + 1);
+                          setActiveTab('dashboard');
+                          if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] hover:bg-[#DCF2E3] border border-[#BBF7D0] text-[#0F4F2B] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors"
+                        title="View Plans & Payment Receipts"
+                      >
                         Active till {auth.user?.activeTillDisplay || (user as any)?.activeTillDisplay}
-                      </span>
+                      </button>
                     )}
                     <button
                       type="button"
-                      onClick={() => setActiveTab('dashboard')}
-                      className="px-2 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer"
+                      onClick={() => {
+                        setCustomerSubScreen('menu');
+                        setAccountNavTick((t) => t + 1);
+                        setActiveTab('dashboard');
+                        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="px-2 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#EAE6DF] text-xs font-black text-[#181A18] flex items-center gap-1.5 cursor-pointer transition-colors"
                       title={user?.fullName || 'Account'}
                     >
                       <span className="w-5 h-5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] flex items-center justify-center font-black shrink-0">
