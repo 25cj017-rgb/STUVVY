@@ -905,8 +905,257 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             <p className="text-xs text-zinc-500">Use the form above to add your first delivery executive.</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {executives.map((exec) => {
+          <>
+            {/* DESKTOP ALIGNED EXECUTIVES TABLE */}
+            <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white pb-16">
+              <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[22%]">Executive &amp; Areas</th>
+                    <th className="py-3 px-3 w-[17%]">Access Code</th>
+                    <th className="py-3 px-3 w-[12%]">Customers</th>
+                    <th className="py-3 px-3 w-[14%]">Deliveries</th>
+                    <th className="py-3 px-3 w-[15%]">Attendance</th>
+                    <th className="py-3 px-4 w-[20%] text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {executives.map((exec, execIdx) => {
+                    const isRevealed = !!revealedCodes[exec.id];
+                    const attLabel = exec.attendance
+                      ? exec.attendance.status === 'present'
+                        ? exec.attendance.checkOutTime
+                          ? `Checked Out (${exec.attendance.checkOutTime})`
+                          : `Present (${exec.attendance.checkInTime || ''})`
+                        : exec.attendance.status === 'half_day'
+                        ? 'Half Day'
+                        : 'Absent'
+                      : 'Not Marked';
+                    const prof = payrollProfiles.find((p) => p.executiveId === exec.id);
+                    const openMenuUpwards = executives.length >= 2 && execIdx >= executives.length - 1;
+
+                    return (
+                      <tr
+                        key={exec.id}
+                        className={`align-top transition-colors ${
+                          exec.active ? 'bg-white hover:bg-[#FBF7EE]/60' : 'bg-zinc-100/70 opacity-85'
+                        }`}
+                      >
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-black font-heading text-zinc-950">{exec.name}</span>
+                            <span
+                              className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                                exec.active
+                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                  : 'bg-red-100 text-red-900 border-red-200'
+                              }`}
+                            >
+                              {exec.active ? 'Active' : 'Deactivated'}
+                            </span>
+                          </div>
+                          <div className="text-[11px] font-mono font-bold text-zinc-600 mt-1 whitespace-nowrap tabular-nums">
+                            +91 {exec.mobile}
+                          </div>
+                          <div className="text-[11px] text-zinc-500 mt-0.5 flex items-start gap-1">
+                            <MapPin className="w-3 h-3 text-[#134E26] shrink-0 mt-0.5" />
+                            <span>{exec.areas.length > 0 ? exec.areas.join(', ') : 'No areas tagged yet'}</span>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <code className="px-2.5 py-1 bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] rounded-lg font-mono text-[11px] font-black tracking-wider whitespace-nowrap">
+                              {isRevealed ? exec.accessCode : 'STV-••••••'}
+                            </code>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setRevealedCodes((p) => ({ ...p, [exec.id]: !isRevealed }))}
+                                className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 cursor-pointer"
+                                title={isRevealed ? 'Hide access code' : 'View access code'}
+                              >
+                                {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyCode(exec.id, exec.accessCode)}
+                                className="px-2 py-1 rounded-lg bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-[10.5px] font-black flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              >
+                                {copiedId === exec.id ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
+                                <span>{copiedId === exec.id ? 'Copied' : 'Copy'}</span>
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3 tabular-nums">
+                          <button
+                            type="button"
+                            onClick={() => setViewingExecCustomers(exec)}
+                            className="font-black text-[#134E26] underline cursor-pointer whitespace-nowrap"
+                          >
+                            {exec.assignedCustomersCount} Assigned
+                          </button>
+                        </td>
+
+                        <td className="py-3.5 px-3 tabular-nums">
+                          <div className="font-black text-zinc-900 whitespace-nowrap">
+                            {exec.dailyPerformance.delivered}/{exec.dailyPerformance.totalDeliveries} Done
+                          </div>
+                          {exec.dailyPerformance.pending > 0 && (
+                            <div className="text-[10px] text-amber-700 font-bold whitespace-nowrap">
+                              {exec.dailyPerformance.pending} Pending
+                            </div>
+                          )}
+                          <div className="text-[10px] text-zinc-400 whitespace-nowrap">{selectedDate}</div>
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          <div
+                            className={`font-black text-[11px] ${
+                              exec.attendance?.status === 'present'
+                                ? 'text-emerald-800'
+                                : exec.attendance?.status === 'half_day'
+                                ? 'text-amber-800'
+                                : exec.attendance?.status === 'absent'
+                                ? 'text-red-700'
+                                : 'text-zinc-500'
+                            }`}
+                          >
+                            {attLabel}
+                          </div>
+                          {prof && (
+                            <span
+                              className={`inline-block mt-1 text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                                prof.selectedMonthSalary?.status === 'processed'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}
+                            >
+                              {prof.selectedMonthSalary?.monthLabel}:{' '}
+                              {prof.selectedMonthSalary?.status === 'processed' ? 'Processed' : 'Pending'}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right relative">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingExec(exec);
+                                setEditName(exec.name);
+                                setEditMobile(exec.mobile);
+                                setEditAreas(exec.areas.join(', '));
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (prof) {
+                                  setDossierInitialTab('personal');
+                                  setDossierModalProfile(prof);
+                                }
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <Landmark className="w-3 h-3 text-[#134E26]" />
+                              <span>{prof?.baseSalary ? `₹${prof.baseSalary.toLocaleString('en-IN')}` : 'Profile'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleActive(exec)}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1 cursor-pointer border whitespace-nowrap ${
+                                exec.active
+                                  ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                              }`}
+                            >
+                              <Power className="w-3 h-3" />
+                              <span>{exec.active ? 'Deactivate' : 'Activate'}</span>
+                            </button>
+                            <div className="relative">
+                              <button
+                                type="button"
+                                aria-label={`More actions for ${exec.name}`}
+                                onClick={() => setOpenExecKebabId(openExecKebabId === exec.id ? null : exec.id)}
+                                className="min-h-[30px] min-w-[30px] inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 cursor-pointer"
+                              >
+                                <MoreVertical className="w-3.5 h-3.5" />
+                              </button>
+                              {openExecKebabId === exec.id && (
+                                <div
+                                  className={`absolute right-0 z-30 w-48 bg-white border border-zinc-200 rounded-xl shadow-xl py-1.5 text-left text-xs font-semibold ${
+                                    openMenuUpwards ? 'bottom-full mb-1.5' : 'mt-1.5'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenExecKebabId(null);
+                                      setViewingExecCustomers(exec);
+                                    }}
+                                    className="w-full px-3.5 py-2 hover:bg-[#EAF7EE] text-[#144D2E] flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Users className="w-3.5 h-3.5" />
+                                    <span>Assigned ({exec.assignedCustomersCount})</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenExecKebabId(null);
+                                      handleResetCode(exec);
+                                    }}
+                                    className="w-full px-3.5 py-2 hover:bg-amber-50 text-amber-900 flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <RefreshCw className="w-3.5 h-3.5" />
+                                    <span>Reset Access Code</span>
+                                  </button>
+                                  {exec.assignedCustomersCount > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenExecKebabId(null);
+                                        setReassignFromExec(exec);
+                                      }}
+                                      className="w-full px-3.5 py-2 hover:bg-blue-50 text-blue-900 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <ArrowRightLeft className="w-3.5 h-3.5" />
+                                      <span>Reassign Customers</span>
+                                    </button>
+                                  )}
+                                  <div className="border-t border-zinc-100 my-1" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenExecKebabId(null);
+                                      setConfirmDeleteExec(exec);
+                                    }}
+                                    className="w-full px-3.5 py-2 hover:bg-red-50 text-red-700 font-bold flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <span>Delete Executive</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* MOBILE / TABLET EXECUTIVES CARDS */}
+            <div className="xl:hidden space-y-3">
+              {executives.map((exec) => {
               const isRevealed = !!revealedCodes[exec.id];
               const attLabel = exec.attendance
                 ? exec.attendance.status === 'present'
@@ -1171,7 +1420,8 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                 </div>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
 
@@ -1265,54 +1515,127 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           </div>
         </div>
 
-        {/* Customer Assignment List */}
-        <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+        {/* Customer Assignment List — Desktop Aligned Table */}
+        <div className="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-[#EAE6DF] bg-white">
+          <table className="w-full border-collapse text-left table-fixed min-w-[900px]">
+            <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+              <tr>
+                <th className="py-3 px-4 w-[22%]">Customer &amp; Mobile</th>
+                <th className="py-3 px-3 w-[32%]">Area &amp; Delivery Address</th>
+                <th className="py-3 px-3 w-[16%]">Plan &amp; Status</th>
+                <th className="py-3 px-3 w-[15%]">Assigned Executive</th>
+                <th className="py-3 px-4 w-[15%] text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F2E9D5] text-xs">
+              {filteredCustomers.map((cust) => (
+                <tr key={cust.customerKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                  <td className="py-3 px-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAssignModal(cust)}
+                      className="font-black text-sm text-zinc-950 font-heading hover:text-[#134E26] underline decoration-dotted cursor-pointer text-left block truncate max-w-full"
+                    >
+                      {cust.name}
+                    </button>
+                    <div className="font-mono text-[11px] text-zinc-500 mt-0.5 whitespace-nowrap tabular-nums">
+                      +91 {cust.mobile}
+                    </div>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <span className="inline-block text-[10px] font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
+                      {cust.area}
+                    </span>
+                    <p className="text-[11px] text-zinc-600 mt-1 line-clamp-2">{cust.address}</p>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    <span
+                      className={`inline-block text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full whitespace-nowrap ${
+                        cust.isActive
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-zinc-100 text-zinc-500 border border-zinc-200'
+                      }`}
+                    >
+                      {cust.plan} {cust.isActive ? '• Active' : '• Inactive'}
+                    </span>
+                  </td>
+
+                  <td className="py-3 px-3">
+                    {cust.assignedExecutiveName ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-black bg-emerald-100 text-emerald-950 border border-emerald-200 px-2.5 py-1 rounded-xl whitespace-nowrap">
+                        <Truck className="w-3 h-3 text-emerald-700 shrink-0" />
+                        <span className="truncate max-w-[115px]">{cust.assignedExecutiveName}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-block text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl whitespace-nowrap">
+                        Unassigned
+                      </span>
+                    )}
+                  </td>
+
+                  <td className="py-3 px-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAssignModal(cust)}
+                      className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer whitespace-nowrap"
+                    >
+                      {cust.assignedExecutiveName ? 'Change / Override' : 'Assign Executive'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Customer Assignment List — Mobile Cards */}
+        <div className="md:hidden space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
           {filteredCustomers.map((cust) => (
             <div
-              key={cust.customerKey}
-              className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-white hover:bg-zinc-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              key={`mob-${cust.customerKey}`}
+              className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-white space-y-2 text-xs"
             >
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
                   <button
                     type="button"
                     onClick={() => onOpenAssignModal(cust)}
-                    className="font-black text-sm text-zinc-950 font-heading hover:text-[#134E26] underline decoration-dotted cursor-pointer"
+                    className="font-black text-sm text-zinc-950 font-heading hover:text-[#134E26] underline decoration-dotted cursor-pointer text-left block truncate max-w-full"
                   >
                     {cust.name}
                   </button>
-                  <span className="font-mono text-[11px] text-zinc-500">+91 {cust.mobile}</span>
-                  <span className="text-[10px] font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
-                    {cust.area}
-                  </span>
-                  <span
-                    className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full ${
-                      cust.isActive
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-zinc-100 text-zinc-500'
-                    }`}
-                  >
-                    {cust.plan} {cust.isActive ? '• Active' : '• Inactive'}
-                  </span>
+                  <div className="font-mono text-[11px] text-zinc-500 tabular-nums">+91 {cust.mobile}</div>
                 </div>
-                <p className="text-[11px] text-zinc-500 line-clamp-1">{cust.address}</p>
+                <span
+                  className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                    cust.isActive
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-zinc-100 text-zinc-500'
+                  }`}
+                >
+                  {cust.plan} {cust.isActive ? '• Active' : '• Inactive'}
+                </span>
               </div>
-
-              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <div className="text-[11px] text-zinc-600">
+                <span className="font-bold text-zinc-800">{cust.area}</span> • {cust.address}
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100">
                 {cust.assignedExecutiveName ? (
-                  <span className="text-[11px] font-black bg-emerald-100 text-emerald-950 border border-emerald-200 px-3 py-1 rounded-xl flex items-center gap-1">
+                  <span className="text-[11px] font-black bg-emerald-100 text-emerald-950 border border-emerald-200 px-2.5 py-1 rounded-xl inline-flex items-center gap-1">
                     <Truck className="w-3 h-3 text-emerald-700" />
                     <span>{cust.assignedExecutiveName}</span>
                   </span>
                 ) : (
-                  <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-xl">
+                  <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-xl">
                     Unassigned
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => onOpenAssignModal(cust)}
-                  className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer"
+                  className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-[11px] px-3 py-1.5 rounded-xl cursor-pointer whitespace-nowrap"
                 >
                   {cust.assignedExecutiveName ? 'Change / Override' : 'Assign Executive'}
                 </button>
@@ -1327,10 +1650,51 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500 block">
               Active Date / Delivery Overrides ({overrides.length})
             </span>
-            <div className="space-y-1.5">
+            <div className="hidden md:block overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/40">
+              <table className="w-full border-collapse text-left table-fixed min-w-[680px] text-xs">
+                <thead className="bg-amber-100/70 border-b border-amber-200 text-[10px] font-black uppercase tracking-wider text-amber-950">
+                  <tr>
+                    <th className="py-2 px-3 w-[25%]">Customer</th>
+                    <th className="py-2 px-3 w-[23%]">Date &amp; Session</th>
+                    <th className="py-2 px-3 w-[34%]">Override Executive &amp; Reason</th>
+                    <th className="py-2 px-3 w-[18%] text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-amber-200/70">
+                  {overrides.map((ov: any) => (
+                    <tr key={ov.id} className="align-top">
+                      <td className="py-2 px-3 font-black text-zinc-950">{ov.customerName}</td>
+                      <td className="py-2 px-3 whitespace-nowrap text-zinc-700 font-semibold tabular-nums">
+                        {ov.date} • {ov.mealSession}
+                      </td>
+                      <td className="py-2 px-3">
+                        <strong className="text-[#144D2E]">{ov.executiveName}</strong>
+                        {ov.reason && <span className="text-zinc-500 italic ml-1.5">({ov.reason})</span>}
+                      </td>
+                      <td className="py-2 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await adminCall({ action: 'clear_override', overrideId: ov.id });
+                            if (res.success) {
+                              onShowToast(res.message);
+                              await onRefreshData();
+                            }
+                          }}
+                          className="text-[11px] font-bold text-red-700 hover:underline cursor-pointer whitespace-nowrap"
+                        >
+                          Remove Override
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="md:hidden space-y-1.5">
               {overrides.map((ov: any) => (
                 <div
-                  key={ov.id}
+                  key={`mob-${ov.id}`}
                   className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2 text-xs flex-wrap"
                 >
                   <div>

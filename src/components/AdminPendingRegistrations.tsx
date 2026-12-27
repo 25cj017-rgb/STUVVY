@@ -256,194 +256,377 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
             <p className="text-xs text-zinc-500">All customer registrations in this filter have been verified or settled.</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filtered.map((item) => {
-              const payPill = PAYMENT_BADGE[item.paymentState] || PAYMENT_BADGE.payment_pending;
-              const subPill = SUB_BADGE[item.subscriptionState] || SUB_BADGE.inactive;
-              return (
-                <div
-                  key={`${item.customerKey}-${item.plan}`}
-                  className="p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] bg-white space-y-3"
-                >
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div className="space-y-1">
+          <>
+            {/* Desktop Aligned Registrations Table */}
+            <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[1000px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[24%]">Applicant</th>
+                    <th className="py-3 px-3 w-[22%]">Plan &amp; Schedule</th>
+                    <th className="py-3 px-3 w-[11%] text-right">Amount</th>
+                    <th className="py-3 px-3 w-[19%]">Verification Status</th>
+                    <th className="py-3 px-4 w-[24%] text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {filtered.map((item) => {
+                    const payPill = PAYMENT_BADGE[item.paymentState] || PAYMENT_BADGE.payment_pending;
+                    const subPill = SUB_BADGE[item.subscriptionState] || SUB_BADGE.inactive;
+                    const amt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                    return (
+                      <tr key={`${item.customerKey}-${item.plan}`} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                        <td className="py-3.5 px-4 space-y-1">
+                          <div className="text-sm font-black font-heading text-zinc-950">{item.name}</div>
+                          <div className="font-mono font-bold text-zinc-700 whitespace-nowrap tabular-nums">
+                            +91 {item.mobile}
+                          </div>
+                          {item.address && <p className="text-[11px] text-zinc-500 line-clamp-2">{item.address}</p>}
+                          {(item.paymentReference || item.receiptNote) && (
+                            <p className="text-[10.5px] font-semibold text-[#134E26] break-all">
+                              Ref: {item.paymentReference || ''} {item.receiptNote || ''}
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3 space-y-1 tabular-nums">
+                          <div className="font-black text-[#0B261A]">{item.plan}</div>
+                          <div className="text-[11px] text-zinc-700">{item.requestedMeals.join(', ')}</div>
+                          <div className="text-[11px] text-zinc-500 whitespace-nowrap">
+                            Reg: <strong className="text-zinc-800">{formatStandardDate(item.registrationDate)}</strong>
+                          </div>
+                          <div className="text-[11px] text-zinc-500 whitespace-nowrap">
+                            Start: <strong className="text-zinc-800">{formatStandardDate(item.startDate)}</strong>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3 text-right font-black text-sm text-zinc-950 whitespace-nowrap tabular-nums">
+                          ₹{amt.toLocaleString('en-IN')}
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${payPill.cls}`}>
+                              {payPill.label}
+                            </span>
+                            <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${subPill.cls}`}>
+                              {subPill.label}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            {item.paymentState !== 'payment_verified' ? (
+                              <button
+                                type="button"
+                                disabled={actioningKey === item.mobile}
+                                onClick={() => {
+                                  setVerifyItem(item);
+                                  setPayAmountInput(item.paymentAmount || '2499');
+                                  setPayRefInput(item.paymentReference || '');
+                                  setStartDateInput(item.startDate || selectedDate);
+                                  setActivateOnVerify(true);
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                              >
+                                <FileCheck2 className="w-3 h-3" />
+                                <span>Verify</span>
+                              </button>
+                            ) : (
+                              item.subscriptionState !== 'active' && (
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() =>
+                                    callRegistrationAction({
+                                      action: 'activate_subscription',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                      startDate: item.startDate,
+                                      paymentAmount: item.paymentAmount,
+                                      paymentState: 'payment_verified',
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Activate</span>
+                                </button>
+                              )
+                            )}
+                            {item.subscriptionState !== 'rejected' && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() =>
+                                    callRegistrationAction({
+                                      action: 'mark_payment_failed',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                                >
+                                  Failed
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() =>
+                                    callRegistrationAction({
+                                      action: 'reject_registration',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                      paymentState: item.paymentState,
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                >
+                                  <XCircle className="w-3 h-3" />
+                                  <span>Reject</span>
+                                </button>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const split = splitReceiptPlanAndBoxDeposit({
+                                  planName: item.plan,
+                                  requestedMeals: item.requestedMeals,
+                                  totalPaid: amt,
+                                  hasInsulatedLunchBox: item.hasInsulatedLunchBox,
+                                  lunchBoxDeposit: item.lunchBoxDeposit,
+                                });
+                                setReceiptDraft({
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  customerEmail: item.email,
+                                  customerAddress: item.address,
+                                  planName: item.plan,
+                                  requestedMeals: item.requestedMeals,
+                                  startDate: item.startDate,
+                                  planAmount: split.planAmount,
+                                  lunchBoxDeposit: split.lunchBoxDeposit,
+                                  paymentReference: item.paymentReference || item.receiptNote,
+                                });
+                                setReceiptModalOpen(true);
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <Receipt className="w-3 h-3 text-[#144D2E]" />
+                              <span>Receipt</span>
+                            </button>
+                            <a
+                              href={`tel:+91${item.mobile}`}
+                              className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <Phone className="w-3 h-3 text-[#134E26]" />
+                              <span>Call</span>
+                            </a>
+                            <a
+                              href={`https://wa.me/91${item.mobile}?text=${encodeURIComponent(
+                                `Hi ${item.name}, this is Stuvvy Kitchen Desk regarding your ${item.plan} registration payment verification. Let us know if you need payment assistance.`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-[11px] font-black inline-flex items-center gap-1 whitespace-nowrap"
+                            >
+                              <MessageSquare className="w-3 h-3" />
+                              <span>WA</span>
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Stacked Cards */}
+            <div className="lg:hidden space-y-3">
+              {filtered.map((item) => {
+                const payPill = PAYMENT_BADGE[item.paymentState] || PAYMENT_BADGE.payment_pending;
+                const subPill = SUB_BADGE[item.subscriptionState] || SUB_BADGE.inactive;
+                return (
+                  <div
+                    key={`mob-${item.customerKey}-${item.plan}`}
+                    className="p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] bg-white space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-base font-black font-heading text-zinc-950">
+                            {item.name}
+                          </span>
+                          <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${payPill.cls}`}>
+                            {payPill.label}
+                          </span>
+                          <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${subPill.cls}`}>
+                            {subPill.label}
+                          </span>
+                        </div>
+                        <div className="text-xs text-zinc-600 flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
+                          <span className="font-mono font-bold text-zinc-800">+91 {item.mobile}</span>
+                          <span>Plan: <strong>{item.plan}</strong></span>
+                          <span>Meals: <strong>{item.requestedMeals.join(', ')}</strong></span>
+                          <span>Reg: <strong>{formatStandardDate(item.registrationDate)}</strong></span>
+                          <span>Start: <strong>{formatStandardDate(item.startDate)}</strong></span>
+                        </div>
+                        {item.address && <p className="text-[11px] text-zinc-500">{item.address}</p>}
+                        {(item.paymentReference || item.receiptNote) && (
+                          <p className="text-[11px] font-semibold text-[#134E26]">
+                            Receipt / Ref: {item.paymentReference || ''} {item.receiptNote || ''}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-left sm:text-right shrink-0 tabular-nums">
+                        <span className="text-[10px] font-black uppercase text-zinc-400 block">Expected Amount</span>
+                        <span className="text-lg font-black text-zinc-950">
+                          ₹{Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-base font-black font-heading text-zinc-950">
-                          {item.name}
-                        </span>
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
-                          Registration Submitted
-                        </span>
-                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${payPill.cls}`}>
-                          {payPill.label}
-                        </span>
-                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${subPill.cls}`}>
-                          {subPill.label}
-                        </span>
+                        {item.paymentState !== 'payment_verified' ? (
+                          <button
+                            type="button"
+                            disabled={actioningKey === item.mobile}
+                            onClick={() => {
+                              setVerifyItem(item);
+                              setPayAmountInput(item.paymentAmount || '2499');
+                              setPayRefInput(item.paymentReference || '');
+                              setStartDateInput(item.startDate || selectedDate);
+                              setActivateOnVerify(true);
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" />
+                            <span>Verify Payment</span>
+                          </button>
+                        ) : (
+                          item.subscriptionState !== 'active' && (
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() =>
+                                callRegistrationAction({
+                                  action: 'activate_subscription',
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  planName: item.plan,
+                                  startDate: item.startDate,
+                                  paymentAmount: item.paymentAmount,
+                                  paymentState: 'payment_verified',
+                                })
+                              }
+                              className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Activate Subscription</span>
+                            </button>
+                          )
+                        )}
+                        {item.subscriptionState !== 'rejected' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() =>
+                                callRegistrationAction({
+                                  action: 'mark_payment_failed',
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  planName: item.plan,
+                                })
+                              }
+                              className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"
+                            >
+                              Mark Failed
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() =>
+                                callRegistrationAction({
+                                  action: 'reject_registration',
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  planName: item.plan,
+                                  paymentState: item.paymentState,
+                                })
+                              }
+                              className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
                       </div>
-                      <div className="text-xs text-zinc-600 flex flex-wrap gap-x-3 gap-y-1">
-                        <span className="font-mono font-bold text-zinc-800">+91 {item.mobile}</span>
-                        <span>Plan: <strong>{item.plan}</strong></span>
-                        <span>Meals: <strong>{item.requestedMeals.join(', ')}</strong></span>
-                        <span>Reg Date: <strong>{formatStandardDate(item.registrationDate)}</strong></span>
-                        <span>Start: <strong>{formatStandardDate(item.startDate)}</strong></span>
-                      </div>
-                      {item.address && (
-                        <p className="text-[11px] text-zinc-500">{item.address}</p>
-                      )}
-                      {(item.paymentReference || item.receiptNote) && (
-                        <p className="text-[11px] font-semibold text-[#134E26]">
-                          Receipt / Ref: {item.paymentReference || ''} {item.receiptNote || ''}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="text-left lg:text-right shrink-0">
-                      <span className="text-[10px] font-black uppercase text-zinc-400 block">
-                        Expected Amount
-                      </span>
-                      <span className="text-lg font-black text-zinc-950">
-                        ₹{Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0).toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {item.paymentState !== 'payment_verified' ? (
+                      <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
-                          disabled={actioningKey === item.mobile}
                           onClick={() => {
-                            setVerifyItem(item);
-                            setPayAmountInput(item.paymentAmount || '2499');
-                            setPayRefInput(item.paymentReference || '');
-                            setStartDateInput(item.startDate || selectedDate);
-                            setActivateOnVerify(true);
+                            const totalAmt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                            const split = splitReceiptPlanAndBoxDeposit({
+                              planName: item.plan,
+                              requestedMeals: item.requestedMeals,
+                              totalPaid: totalAmt,
+                              hasInsulatedLunchBox: item.hasInsulatedLunchBox,
+                              lunchBoxDeposit: item.lunchBoxDeposit,
+                            });
+                            setReceiptDraft({
+                              customerName: item.name,
+                              customerMobile: item.mobile,
+                              customerEmail: item.email,
+                              customerAddress: item.address,
+                              planName: item.plan,
+                              requestedMeals: item.requestedMeals,
+                              startDate: item.startDate,
+                              planAmount: split.planAmount,
+                              lunchBoxDeposit: split.lunchBoxDeposit,
+                              paymentReference: item.paymentReference || item.receiptNote,
+                            });
+                            setReceiptModalOpen(true);
                           }}
-                          className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold flex items-center gap-1 cursor-pointer"
                         >
-                          <FileCheck2 className="w-3.5 h-3.5" />
-                          <span>Verify Payment</span>
+                          <Receipt className="w-3.5 h-3.5 text-[#144D2E]" />
+                          <span>Receipt</span>
                         </button>
-                      ) : (
-                        item.subscriptionState !== 'active' && (
-                          <button
-                            type="button"
-                            disabled={actioningKey === item.mobile}
-                            onClick={() =>
-                              callRegistrationAction({
-                                action: 'activate_subscription',
-                                customerName: item.name,
-                                customerMobile: item.mobile,
-                                planName: item.plan,
-                                startDate: item.startDate,
-                                paymentAmount: item.paymentAmount,
-                                paymentState: 'payment_verified',
-                              })
-                            }
-                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Activate Subscription</span>
-                          </button>
-                        )
-                      )}
-
-                      {item.subscriptionState !== 'rejected' && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={actioningKey === item.mobile}
-                            onClick={() =>
-                              callRegistrationAction({
-                                action: 'mark_payment_failed',
-                                customerName: item.name,
-                                customerMobile: item.mobile,
-                                planName: item.plan,
-                              })
-                            }
-                            className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"
-                          >
-                            Mark Failed
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={actioningKey === item.mobile}
-                            onClick={() =>
-                              callRegistrationAction({
-                                action: 'reject_registration',
-                                customerName: item.name,
-                                customerMobile: item.mobile,
-                                planName: item.plan,
-                                paymentState: item.paymentState,
-                              })
-                            }
-                            className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>Reject</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const totalAmt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                          const split = splitReceiptPlanAndBoxDeposit({
-                            planName: item.plan,
-                            requestedMeals: item.requestedMeals,
-                            totalPaid: totalAmt,
-                            hasInsulatedLunchBox: item.hasInsulatedLunchBox,
-                            lunchBoxDeposit: item.lunchBoxDeposit,
-                          });
-                          setReceiptDraft({
-                            customerName: item.name,
-                            customerMobile: item.mobile,
-                            customerEmail: item.email,
-                            customerAddress: item.address,
-                            planName: item.plan,
-                            requestedMeals: item.requestedMeals,
-                            startDate: item.startDate,
-                            planAmount: split.planAmount,
-                            lunchBoxDeposit: split.lunchBoxDeposit,
-                            paymentReference: item.paymentReference || item.receiptNote,
-                          });
-                          setReceiptModalOpen(true);
-                        }}
-                        className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold flex items-center gap-1 cursor-pointer"
-                      >
-                        <Receipt className="w-3.5 h-3.5 text-[#144D2E]" />
-                        <span>Receipt</span>
-                      </button>
-                      <a
-                        href={`tel:+91${item.mobile}`}
-                        className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1"
-                      >
-                        <Phone className="w-3.5 h-3.5 text-[#134E26]" />
-                        <span>Call</span>
-                      </a>
-                      <a
-                        href={`https://wa.me/91${item.mobile}?text=${encodeURIComponent(
-                          `Hi ${item.name}, this is Stuvvy Kitchen Desk regarding your ${item.plan} registration payment verification. Let us know if you need payment assistance.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black flex items-center gap-1"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>WhatsApp</span>
-                      </a>
+                        <a
+                          href={`tel:+91${item.mobile}`}
+                          className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-[#134E26]" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/91${item.mobile}?text=${encodeURIComponent(
+                            `Hi ${item.name}, this is Stuvvy Kitchen Desk regarding your ${item.plan} registration payment verification. Let us know if you need payment assistance.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-2 rounded-xl bg-[#EAF7EE] hover:bg-[#DCF1E3] text-[#134E26] border border-[#C9E7D2] text-xs font-black flex items-center gap-1"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 

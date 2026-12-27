@@ -444,68 +444,84 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                 <span className="text-[11px] font-black uppercase tracking-wider text-zinc-500 block">
                   Month-End Salary Status Schedule
                 </span>
-                {profile.salarySchedule.map((row) => {
-                  const isProc = row.status === 'processed';
-                  return (
-                    <div
-                      key={row.monthKey}
-                      className="p-3 rounded-xl border border-[#EAE6DF] bg-zinc-50 flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div>
-                        <div className="font-black text-zinc-950 flex items-center gap-2">
-                          <span>{row.monthLabel}</span>
-                          <span className="text-[10px] font-bold text-zinc-500 flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            Salary Day: {row.salaryDayDisplay}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-zinc-600">
-                          Net Salary: <strong>₹{row.netSalaryAmount.toLocaleString('en-IN')}</strong>
-                          {row.status === 'processed' && (
-                            <span className="text-emerald-800 font-bold">
-                              {' '}• Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via{' '}
-                              {formatPayoutMethodLabel(row.payoutMethod)}
-                            </span>
-                          )}
-                          {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
-                        </div>
-                        {row.breakdown && (
-                          <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
-                            {row.breakdown.summaryText}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setPreviewPayslipMonthKey(row.monthKey)}
-                          className="px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border bg-white hover:bg-[#FAF8F2] text-[#0B261A] border-[#D8C79D] inline-flex items-center gap-1"
-                          title={`View/Download ${row.monthLabel} Payslip`}
-                        >
-                          <FileText className="w-3 h-3" />
-                          <span>Payslip</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleToggleMonthStatus(
-                              row.monthKey,
-                              row.status,
-                              row.breakdown?.suggestedPayableSalary ?? row.netSalaryAmount
-                            )
-                          }
-                          className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer border ${
-                            isProc
-                              ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                              : 'bg-amber-50 text-amber-900 border-amber-200'
-                          }`}
-                        >
-                          {isProc ? 'Processed ✓' : 'Not Processed'}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
+                  <table className="w-full border-collapse text-left table-fixed min-w-[540px] text-xs">
+                    <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                      <tr>
+                        <th className="py-2.5 px-3 w-[30%]">Month &amp; Salary Day</th>
+                        <th className="py-2.5 px-3 w-[20%] text-right">Net Pay</th>
+                        <th className="py-2.5 px-3 w-[22%]">Settlement</th>
+                        <th className="py-2.5 px-3 w-[28%] text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F2E9D5]">
+                      {profile.salarySchedule.map((row) => {
+                        const isProc = row.status === 'processed';
+                        return (
+                          <tr key={row.monthKey} className="align-top hover:bg-[#FBF7EE]/65">
+                            <td className="py-2.5 px-3">
+                              <div className="font-black text-zinc-950">{row.monthLabel}</div>
+                              <div className="text-[10px] font-bold text-zinc-500 flex items-center gap-1 whitespace-nowrap tabular-nums">
+                                <Calendar className="w-3 h-3 shrink-0" />
+                                <span>{row.salaryDayDisplay}</span>
+                              </div>
+                              {row.breakdown && (
+                                <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
+                                  {row.breakdown.summaryText}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-black text-zinc-950 whitespace-nowrap tabular-nums">
+                              ₹{row.netSalaryAmount.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-2.5 px-3 text-[10.5px] text-zinc-600">
+                              {row.status === 'processed' ? (
+                                <span className="text-emerald-800 font-bold">
+                                  {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : 'Processed'} • {formatPayoutMethodLabel(row.payoutMethod)}
+                                </span>
+                              ) : (
+                                <span className="text-zinc-400">Pending</span>
+                              )}
+                              {row.paymentReference && (
+                                <div className="font-mono text-[10px] text-zinc-500 truncate">Ref: {row.paymentReference}</div>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 text-right">
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewPayslipMonthKey(row.monthKey)}
+                                  className="px-2 py-1 rounded-lg text-[10.5px] font-black cursor-pointer border bg-white hover:bg-[#FAF8F2] text-[#0B261A] border-[#D8C79D] inline-flex items-center gap-1 whitespace-nowrap"
+                                  title={`View/Download ${row.monthLabel} Payslip`}
+                                >
+                                  <FileText className="w-3 h-3" />
+                                  <span>Payslip</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleMonthStatus(
+                                      row.monthKey,
+                                      row.status,
+                                      row.breakdown?.suggestedPayableSalary ?? row.netSalaryAmount
+                                    )
+                                  }
+                                  className={`px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer border whitespace-nowrap ${
+                                    isProc
+                                      ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                      : 'bg-amber-50 text-amber-900 border-amber-200'
+                                  }`}
+                                >
+                                  {isProc ? 'Processed ✓' : 'Pending'}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
@@ -552,25 +568,42 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                     No petrol bills claimed by {profile.executiveName} yet.
                   </p>
                 ) : (
-                  profile.petrolClaims.map((c) => (
-                    <div
-                      key={c.id}
-                      className="p-3 rounded-xl border border-[#EAE6DF] bg-zinc-50 flex items-center justify-between gap-2 text-xs"
-                    >
-                      <div>
-                        <div className="font-black text-zinc-950">
-                          {formatIsoToDisplayDate(c.claimDate)} • Claimed ₹{c.claimAmount} (Bill ₹{c.totalBillAmount})
-                        </div>
-                        <div className="text-[11px] text-zinc-600">
-                          {c.payoutMode.toUpperCase()}: {c.payoutMode === 'upi' ? c.upiId : `${c.accountNumber} (${c.ifscCode})`}
-                          {c.adminRemarks ? ` • ${c.adminRemarks}` : ''}
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-white border border-zinc-200 text-zinc-800">
-                        {c.status}
-                      </span>
-                    </div>
-                  ))
+                  <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
+                    <table className="w-full border-collapse text-left table-fixed min-w-[500px] text-xs">
+                      <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                        <tr>
+                          <th className="py-2.5 px-3 w-[24%]">Claim Date</th>
+                          <th className="py-2.5 px-3 w-[26%] text-right">Bill / Claimed</th>
+                          <th className="py-2.5 px-3 w-[32%]">Payout &amp; Remarks</th>
+                          <th className="py-2.5 px-3 w-[18%] text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F2E9D5] tabular-nums">
+                        {profile.petrolClaims.map((c) => (
+                          <tr key={c.id} className="align-top hover:bg-[#FBF7EE]/65">
+                            <td className="py-2.5 px-3 font-black text-zinc-950 whitespace-nowrap">
+                              {formatIsoToDisplayDate(c.claimDate)}
+                            </td>
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                              <div className="font-bold text-zinc-950">Claim ₹{c.claimAmount}</div>
+                              <div className="text-[10px] text-zinc-500">Bill ₹{c.totalBillAmount}</div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[11px] text-zinc-600 break-all">
+                              <div>
+                                {c.payoutMode.toUpperCase()}: {c.payoutMode === 'upi' ? c.upiId : `${c.accountNumber} (${c.ifscCode})`}
+                              </div>
+                              {c.adminRemarks && <div className="text-[10px] italic text-zinc-500">{c.adminRemarks}</div>}
+                            </td>
+                            <td className="py-2.5 px-3 text-right">
+                              <span className="inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-800 whitespace-nowrap">
+                                {c.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             </div>

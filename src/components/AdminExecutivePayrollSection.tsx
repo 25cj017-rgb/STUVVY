@@ -524,8 +524,183 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               No delivery executives found matching your search.
             </div>
           ) : (
-            <div className="space-y-3">
-              {filteredProfiles.map((p) => {
+            <>
+              {/* Desktop Aligned Executive Payroll Table */}
+              <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+                <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
+                  <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                    <tr>
+                      <th className="py-3 px-4 w-[27%]">Executive &amp; Payout Account</th>
+                      <th className="py-3 px-3 w-[22%]">Attendance &amp; Earned</th>
+                      <th className="py-3 px-3 w-[13%] text-right">Salary</th>
+                      <th className="py-3 px-3 w-[18%]">Salary Day &amp; Process</th>
+                      <th className="py-3 px-4 w-[20%] text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                    {filteredProfiles.map((p) => {
+                      const isProcessed = p.selectedMonthSalary?.status === 'processed';
+                      const hasBank = !!(p.bankUpiDetails?.accountNumber && p.bankUpiDetails?.ifscCode);
+                      const hasUpi = !!p.bankUpiDetails?.upiId;
+
+                      return (
+                        <tr key={p.executiveId} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                          <td className="py-3.5 px-4 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-sm font-black font-heading text-zinc-950">{p.executiveName}</span>
+                              <span
+                                className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                                  isProcessed
+                                    ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                    : 'bg-amber-50 text-amber-900 border-amber-200'
+                                }`}
+                              >
+                                {isProcessed ? 'Processed' : 'Pending'}
+                              </span>
+                              {p.pendingClaimsCount > 0 && (
+                                <span className="text-[9.5px] font-black uppercase bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                  {p.pendingClaimsCount} Claim Due
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-mono text-zinc-600 flex flex-wrap gap-x-2 gap-y-0.5 tabular-nums">
+                              <span className="whitespace-nowrap">+91 {p.executiveMobile}</span>
+                              {p.personalDetails?.joiningDate && (
+                                <span className="font-sans font-bold text-[#134E26]">
+                                  Joined {formatIsoToDisplayDate(p.personalDetails.joiningDate)}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-zinc-600 space-y-0.5">
+                              <div className="truncate">
+                                UPI:{' '}
+                                <strong className={hasUpi ? 'text-[#134E26] font-mono' : 'text-zinc-400'}>
+                                  {p.bankUpiDetails?.upiId || 'Not set'}
+                                </strong>
+                              </div>
+                              <div className="truncate">
+                                Bank:{' '}
+                                <strong className={hasBank ? 'text-zinc-800 font-mono' : 'text-zinc-400'}>
+                                  {hasBank
+                                    ? `${p.bankUpiDetails.bankName || 'A/C'} ••${p.bankUpiDetails.accountNumber?.slice(-4)} (${p.bankUpiDetails.ifscCode})`
+                                    : 'Not set'}
+                                </strong>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-3 tabular-nums">
+                            {p.selectedMonthSalary?.breakdown ? (
+                              p.selectedMonthSalary.breakdown.isPreJoining ? (
+                                <span className="text-red-700 font-black">
+                                  Pre-Joining ({p.selectedMonthSalary.breakdown.summaryText})
+                                </span>
+                              ) : (
+                                <div className="space-y-1 text-[11px] text-zinc-700">
+                                  <div className="font-bold text-zinc-950 whitespace-nowrap">
+                                    {p.selectedMonthSalary.breakdown.presentDays}P /{' '}
+                                    {p.selectedMonthSalary.breakdown.halfDays}H /{' '}
+                                    {p.selectedMonthSalary.breakdown.absentDays}A
+                                  </div>
+                                  <div className="whitespace-nowrap">
+                                    Eligible: <strong>{p.selectedMonthSalary.breakdown.eligibleDaysInMonth}/{p.selectedMonthSalary.breakdown.daysInMonth}d</strong>
+                                  </div>
+                                  <div className="whitespace-nowrap">
+                                    Earned:{' '}
+                                    <strong className="text-[#134E26]">
+                                      ₹{p.selectedMonthSalary.breakdown.checkInEarnedSalary.toLocaleString('en-IN')}
+                                    </strong>
+                                  </div>
+                                </div>
+                              )
+                            ) : (
+                              <span className="text-zinc-400">—</span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-3 text-right tabular-nums">
+                            <div className="font-black text-sm text-zinc-950 whitespace-nowrap">
+                              ₹{Number(p.selectedMonthSalary?.netSalaryAmount || 0).toLocaleString('en-IN')}
+                            </div>
+                            <div className="text-[10px] text-zinc-500 font-bold whitespace-nowrap">
+                              Base ₹{Number(p.selectedMonthSalary?.baseSalaryAmount || p.baseSalary || 0).toLocaleString('en-IN')}
+                            </div>
+                            {isProcessed &&
+                              p.selectedMonthSalary?.breakdown?.isPartialJoiningMonth &&
+                              Number(p.selectedMonthSalary.netSalaryAmount) >
+                                p.selectedMonthSalary.breakdown.proRataFullPotentialSalary && (
+                                <span className="text-[9.5px] font-black text-red-700 block mt-0.5">
+                                  &gt; pro-rata ₹{p.selectedMonthSalary.breakdown.proRataFullPotentialSalary}
+                                </span>
+                              )}
+                          </td>
+
+                          <td className="py-3.5 px-3 tabular-nums">
+                            <div className="font-black text-zinc-900 whitespace-nowrap">
+                              {p.selectedMonthSalary?.salaryDayDisplay || salaryDayDisplay}
+                            </div>
+                            <div className="text-[11px] font-semibold text-zinc-600 mt-0.5">
+                              {isProcessed
+                                ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
+                                : 'Awaiting release'}
+                            </div>
+                            {p.selectedMonthSalary?.paymentReference && (
+                              <div className="text-[10px] font-mono text-zinc-500 truncate">
+                                Ref: {p.selectedMonthSalary.paymentReference}
+                              </div>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleQuickToggleSalaryStatus(p)}
+                                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black inline-flex items-center gap-1 cursor-pointer border whitespace-nowrap ${
+                                  isProcessed
+                                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                                    : 'bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E]'
+                                }`}
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>{isProcessed ? 'Revert' : 'Process'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openSalaryModal(p)}
+                                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              >
+                                <Edit3 className="w-3 h-3" />
+                                <span>Modify</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenProfileModal(p, 'personal')}
+                                className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              >
+                                <User className="w-3 h-3 text-[#134E26]" />
+                                <span>Profile</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenProfileModal(p, 'bank')}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#EAF7EE] hover:bg-[#DCF1E3] border border-[#C9E7D2] text-[#134E26] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              >
+                                <Landmark className="w-3 h-3" />
+                                <span>Bank</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile / Tablet Stacked Payroll Cards */}
+              <div className="xl:hidden space-y-3">
+                {filteredProfiles.map((p) => {
                 const isProcessed = p.selectedMonthSalary?.status === 'processed';
                 const hasBank = !!(p.bankUpiDetails?.accountNumber && p.bankUpiDetails?.ifscCode);
                 const hasUpi = !!p.bankUpiDetails?.upiId;
@@ -727,7 +902,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   </div>
                 );
               })}
-            </div>
+              </div>
+            </>
           )}
         </div>
 
@@ -1112,8 +1288,122 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredClaims.map((c) => {
+          <>
+            {/* Desktop Aligned Petrol Claims Queue Table */}
+            <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[1020px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[21%]">Claim &amp; Executive</th>
+                    <th className="py-3 px-3 w-[27%]">Period &amp; Payout Account</th>
+                    <th className="py-3 px-3 w-[20%] text-right">Bill / Claimed / Approved</th>
+                    <th className="py-3 px-3 w-[16%]">Status &amp; Process Date</th>
+                    <th className="py-3 px-4 w-[16%] text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {filteredClaims.map((c) => {
+                    const badge = CLAIM_STATUS_BADGE[c.status] || CLAIM_STATUS_BADGE.submitted;
+                    return (
+                      <tr key={c.id} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                        <td className="py-3.5 px-4 space-y-1">
+                          <div className="font-mono text-[10.5px] font-bold text-zinc-400">{c.id}</div>
+                          <div className="text-sm font-black font-heading text-zinc-950">{c.executiveName}</div>
+                          <div className="text-[11px] text-zinc-600 tabular-nums whitespace-nowrap">
+                            Claimed: <strong>{formatIsoToDisplayDate(c.claimDate)}</strong>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3 space-y-1">
+                          {c.periodStart && c.periodEnd && (
+                            <div className="text-[11px] font-semibold text-zinc-700 whitespace-nowrap tabular-nums">
+                              {formatIsoToDisplayDate(c.periodStart)} – {formatIsoToDisplayDate(c.periodEnd)}
+                            </div>
+                          )}
+                          <div className="text-[11px] font-bold text-zinc-800 break-all">
+                            {formatPayoutMethodLabel(c.payoutMode)}:{' '}
+                            <span className="font-mono text-[#134E26]">
+                              {c.payoutMode === 'cash'
+                                ? 'Cash Payout'
+                                : isUpiAppMode(c.payoutMode)
+                                ? c.upiId || 'Number / UPI on file'
+                                : `${c.accountHolderName || ''} • ${c.accountNumber || ''} (${c.ifscCode || ''}) ${c.bankName || ''}`}
+                            </span>
+                          </div>
+                          {c.billNote && <div className="text-[10.5px] text-zinc-500 italic">{c.billNote}</div>}
+                          {c.adminRemarks && (
+                            <div className="text-[10.5px] text-[#134E26] font-bold">Admin: {c.adminRemarks}</div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3 text-right tabular-nums space-y-0.5 whitespace-nowrap">
+                          <div className="text-[11px] text-zinc-600">
+                            Bill: <strong className="text-zinc-950">₹{Number(c.totalBillAmount || 0).toLocaleString('en-IN')}</strong>
+                          </div>
+                          <div className="text-[11px] text-amber-800">
+                            Claimed: <strong>₹{Number(c.claimAmount || 0).toLocaleString('en-IN')}</strong>
+                          </div>
+                          <div className="text-xs font-black text-[#144D2E]">
+                            Approved:{' '}
+                            {c.approvedAmount !== undefined
+                              ? `₹${Number(c.approvedAmount).toLocaleString('en-IN')}`
+                              : 'Pending'}
+                          </div>
+                        </td>
+
+                        <td className="py-3.5 px-3 space-y-1.5">
+                          <span className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${badge.cls}`}>
+                            {badge.label}
+                          </span>
+                          {(c.processedDate || c.paidAt) && (
+                            <div className="text-[10.5px] font-bold text-[#134E26] whitespace-nowrap tabular-nums">
+                              Processed: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                            </div>
+                          )}
+                          {c.paymentReference && (
+                            <div className="text-[10px] font-mono text-zinc-600 truncate">Ref: {c.paymentReference}</div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openClaimReviewModal(c)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <FileCheck2 className="w-3 h-3" />
+                              <span>Verify</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await adminPayrollRequest({
+                                  action: 'delete_petrol_claim',
+                                  claimId: c.id,
+                                });
+                                if (res.success) {
+                                  onShowToast('Removed petrol claim record.');
+                                  await onRefreshPayroll();
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                              title="Delete claim record"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile / Tablet Stacked Petrol Claims Cards */}
+            <div className="xl:hidden space-y-3">
+              {filteredClaims.map((c) => {
               const badge = CLAIM_STATUS_BADGE[c.status] || CLAIM_STATUS_BADGE.submitted;
               return (
                 <div
@@ -1238,7 +1528,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 </div>
               );
             })}
-          </div>
+            </div>
+          </>
         )}
       </div>
 

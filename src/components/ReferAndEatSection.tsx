@@ -291,57 +291,117 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {referrals.map((ref) => {
-              const pct = Math.min(
-                100,
-                Math.round((ref.completedServiceDays / (ref.requiredServiceDays || 30)) * 100)
-              );
-              return (
-                <div
-                  key={ref.id}
-                  className="p-4 rounded-2xl border border-[#E4D9C5] bg-[#FBF7EE] space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="text-sm font-black text-[#0B261A]">
-                        {ref.friendName}{' '}
-                        <span className="text-xs font-semibold text-[#525B55]">
-                          (+91 {ref.friendMobile})
+          <>
+            {/* Desktop Aligned Referral Tracking Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[680px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[28%]">Referred Friend</th>
+                    <th className="py-3 px-3 w-[24%]">Plan &amp; Payment</th>
+                    <th className="py-3 px-3 w-[28%]">30-Day Progress</th>
+                    <th className="py-3 px-4 w-[20%] text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {referrals.map((ref) => {
+                    const pct = Math.min(
+                      100,
+                      Math.round((ref.completedServiceDays / (ref.requiredServiceDays || 30)) * 100)
+                    );
+                    return (
+                      <tr key={ref.id} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="text-sm font-black text-[#0B261A]">{ref.friendName}</div>
+                          <div className="text-[11px] font-mono text-[#525B55] tabular-nums whitespace-nowrap">
+                            +91 {ref.friendMobile}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <div className="font-bold text-[#0B261A]">{ref.friendPlanName}</div>
+                          <div className="text-[11px] text-[#525B55]">
+                            Payment: <strong>{ref.paymentStatus}</strong>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-3 space-y-1.5 tabular-nums">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-[#0B261A]">
+                            <span>Service Days</span>
+                            <span>
+                              {Math.min(ref.completedServiceDays, ref.requiredServiceDays)} / {ref.requiredServiceDays} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-[#F2E9D5] overflow-hidden">
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className={`h-full rounded-full transition-all ${
+                                ref.status === 'approved_available' || ref.status === 'redeemed'
+                                  ? 'bg-emerald-600'
+                                  : ref.status === 'cancelled' || ref.status === 'rejected'
+                                  ? 'bg-red-400'
+                                  : 'bg-[#D49B35]'
+                              }`}
+                            />
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">{renderStatusPill(ref.status)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-3">
+              {referrals.map((ref) => {
+                const pct = Math.min(
+                  100,
+                  Math.round((ref.completedServiceDays / (ref.requiredServiceDays || 30)) * 100)
+                );
+                return (
+                  <div
+                    key={`mob-${ref.id}`}
+                    className="p-4 rounded-2xl border border-[#E4D9C5] bg-[#FBF7EE] space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-black text-[#0B261A]">
+                          {ref.friendName}{' '}
+                          <span className="text-xs font-semibold text-[#525B55] whitespace-nowrap">
+                            (+91 {ref.friendMobile})
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-semibold text-[#525B55]">
+                          Plan: <strong>{ref.friendPlanName}</strong> • Payment: <strong>{ref.paymentStatus}</strong>
+                        </div>
+                      </div>
+                      {renderStatusPill(ref.status)}
+                    </div>
+                    <div className="space-y-1 tabular-nums">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0B261A]">
+                        <span>Active Service Days Progress</span>
+                        <span>
+                          {Math.min(ref.completedServiceDays, ref.requiredServiceDays)} / {ref.requiredServiceDays} days ({pct}%)
                         </span>
                       </div>
-                      <div className="text-[11px] font-semibold text-[#525B55]">
-                        Plan: <strong>{ref.friendPlanName}</strong> • Payment: <strong>{ref.paymentStatus}</strong>
+                      <div className="h-2 rounded-full bg-white border border-[#E4D9C5] overflow-hidden">
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className={`h-full rounded-full transition-all ${
+                            ref.status === 'approved_available' || ref.status === 'redeemed'
+                              ? 'bg-emerald-600'
+                              : ref.status === 'cancelled' || ref.status === 'rejected'
+                              ? 'bg-red-400'
+                              : 'bg-[#D49B35]'
+                          }`}
+                        />
                       </div>
                     </div>
-                    {renderStatusPill(ref.status)}
                   </div>
-
-                  {/* 30-Day Service Progress Bar */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#0B261A]">
-                      <span>Active Service Days Progress</span>
-                      <span>
-                        {Math.min(ref.completedServiceDays, ref.requiredServiceDays)} / {ref.requiredServiceDays} days ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-white border border-[#E4D9C5] overflow-hidden">
-                      <div
-                        style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full transition-all ${
-                          ref.status === 'approved_available' || ref.status === 'redeemed'
-                            ? 'bg-emerald-600'
-                            : ref.status === 'cancelled' || ref.status === 'rejected'
-                            ? 'bg-red-400'
-                            : 'bg-[#D49B35]'
-                        }`}
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>

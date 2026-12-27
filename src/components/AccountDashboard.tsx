@@ -2448,28 +2448,99 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2.5">
-                {pauseState.events.map((evt: MealPauseEvent, eIdx) => {
-                  const isByCustomer = evt.performedBy === 'customer';
-                  const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
-                  return (
-                    <div
-                      key={evt.id || eIdx}
-                      className="p-3.5 sm:p-4 rounded-2xl border border-[#E4D9C5] bg-white hover:bg-zinc-50/60 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="space-y-1 min-w-0 md:min-w-[200px]">
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E9D5] text-[#0B261A]'
-                            }`}>
+              <>
+                {/* DESKTOP ALIGNED SCHEDULE EXTENSION TABLE */}
+                <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
+                  <table className="w-full border-collapse text-left table-fixed min-w-[780px]">
+                    <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                      <tr>
+                        <th className="py-3 px-4 w-[24%]">Action &amp; Timestamp</th>
+                        <th className="py-3 px-3 w-[23%]">Meals Paused / Resumed</th>
+                        <th className="py-3 px-3 w-[18%]">Performed By</th>
+                        <th className="py-3 px-3 w-[19%]">Validity Adjustment</th>
+                        <th className="py-3 px-4 w-[16%]">Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                      {pauseState.events.map((evt: MealPauseEvent, eIdx) => {
+                        const isByCustomer = evt.performedBy === 'customer';
+                        const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
+                        return (
+                          <tr key={evt.id || eIdx} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                            <td className="py-3.5 px-4 space-y-1">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase whitespace-nowrap ${
+                                  isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E9D5] text-[#0B261A]'
+                                }`}
+                              >
+                                {evt.actionType.replace(/_/g, ' ')}
+                              </span>
+                              <div className="text-[11px] text-zinc-500 font-mono whitespace-nowrap tabular-nums">
+                                {new Date(evt.createdAt).toLocaleString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-3 font-mono text-[#102A18] font-bold leading-relaxed break-words">
+                              {formatStandardDatesInText(evt.mealsSummary) ||
+                                (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
+                            </td>
+
+                            <td className="py-3.5 px-3">
+                              <div className="font-bold text-zinc-800 flex items-center gap-1.5">
+                                <span className={`w-2 h-2 rounded-full shrink-0 ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
+                                <span>{evt.performerName || (isByCustomer ? 'Customer (You)' : 'Stuvvy Admin')}</span>
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-3 font-mono text-zinc-700 font-bold whitespace-nowrap tabular-nums">
+                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'}{' '}
+                              <span className="text-zinc-400">➔</span>{' '}
+                              <span className="text-[#0B261A] font-black">
+                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-4 text-zinc-500 italic text-[11px] break-words">
+                              {evt.reason ? `“${evt.reason}”` : <span className="text-zinc-300">—</span>}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* MOBILE STACKED SCHEDULE EXTENSION CARDS */}
+                <div className="md:hidden space-y-2.5">
+                  {pauseState.events.map((evt: MealPauseEvent, eIdx) => {
+                    const isByCustomer = evt.performedBy === 'customer';
+                    const isResume = evt.actionType === 'meals_resumed' || evt.actionType === 'pause_cancelled';
+                    return (
+                      <div
+                        key={`mob-ext-${evt.id || eIdx}`}
+                        className="p-3.5 rounded-2xl border border-[#E4D9C5] bg-white space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span
+                            className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${
+                              isResume ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E9D5] text-[#0B261A]'
+                            }`}
+                          >
                             {evt.actionType.replace(/_/g, ' ')}
                           </span>
-                          <span className="text-[10px] text-zinc-400 font-mono">
+                          <span className="text-[10px] text-zinc-400 font-mono whitespace-nowrap tabular-nums">
                             {new Date(evt.createdAt).toLocaleString('en-IN', {
                               day: 'numeric',
                               month: 'short',
                               year: 'numeric',
                               hour: '2-digit',
-                              minute: '2-digit'
+                              minute: '2-digit',
                             })}
                           </span>
                         </div>
@@ -2480,39 +2551,38 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               (evt.pausedDates || []).map((d) => formatDisplayDate(parseDateFlexible(d))).join(', ')}
                           </span>
                         </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-zinc-100">
+                          <div>
+                            <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
+                              Action Performed By
+                            </div>
+                            <div className="font-bold text-zinc-800 flex items-center gap-1.5 mt-0.5">
+                              <span className={`w-2 h-2 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
+                              <span>{evt.performerName || (isByCustomer ? 'Customer (You)' : 'Stuvvy Admin')}</span>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
+                              Validity Adjustment
+                            </div>
+                            <div className="font-mono text-zinc-700 font-bold mt-0.5 whitespace-nowrap tabular-nums">
+                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                              <span className="text-[#0B261A]">
+                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        {evt.reason && (
+                          <div className="text-zinc-500 italic text-[11px] pt-1 border-t border-zinc-100">
+                            &quot;{evt.reason}&quot;
+                          </div>
+                        )}
                       </div>
-
-                      <div className="min-w-0 md:min-w-[170px] space-y-0.5">
-                        <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                          Action Performed By
-                        </div>
-                        <div className="font-bold text-zinc-800 flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full ${isByCustomer ? 'bg-blue-600' : 'bg-[#48A670]'}`} />
-                          <span>{evt.performerName || (isByCustomer ? 'Customer (You)' : 'Stuvvy Admin')}</span>
-                        </div>
-                      </div>
-
-                      <div className="min-w-0 md:min-w-[190px] space-y-0.5">
-                        <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">
-                          Validity Adjustment
-                        </div>
-                        <div className="font-mono text-zinc-700 font-bold">
-                          {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
-                          <span className="text-[#0B261A]">
-                            {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {evt.reason && (
-                        <div className="text-zinc-500 italic text-[11px] max-w-xs">
-                          &quot;{evt.reason}&quot;
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>

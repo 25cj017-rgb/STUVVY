@@ -498,7 +498,91 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Desktop Aligned Monthly Salary Schedule Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[740px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[24%]">Month &amp; Attendance</th>
+                    <th className="py-3 px-3 w-[28%]">Salary Day &amp; Settlement</th>
+                    <th className="py-3 px-3 w-[14%] text-right">Net Pay</th>
+                    <th className="py-3 px-3 w-[15%]">Status</th>
+                    <th className="py-3 px-4 w-[19%] text-right">Payslip</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {data.salarySchedule.map((row) => {
+                    const proc = row.status === 'processed';
+                    const avail = getPayslipAvailabilityStatus({
+                      monthKey: row.monthKey,
+                      todayIst: data.todayIst,
+                      isPreJoining: row.breakdown?.isPreJoining,
+                    });
+                    return (
+                      <tr key={row.monthKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                        <td className="py-3 px-4">
+                          <div className="font-black text-zinc-950">{row.monthLabel}</div>
+                          {row.breakdown && (
+                            <div className="text-[10.5px] font-bold text-[#134E26] mt-0.5">
+                              {row.breakdown.summaryText}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-[11px] text-zinc-600 font-semibold tabular-nums">
+                          <div>Salary Day: {row.salaryDayDisplay}</div>
+                          {proc && (
+                            <div className="text-zinc-700 mt-0.5">
+                              Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via {formatPayoutMethodLabel(row.payoutMethod)}
+                            </div>
+                          )}
+                          {row.paymentReference && (
+                            <div className="font-mono text-[10px] text-zinc-500">Ref: {row.paymentReference}</div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-right font-black text-sm text-zinc-950 whitespace-nowrap tabular-nums">
+                          ₹{row.netSalaryAmount.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
+                              proc
+                                ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                : 'bg-amber-50 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            {proc ? 'Processed' : 'Not Processed'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openPayslip(row.monthKey, 'combined')}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black inline-flex items-center gap-1 border cursor-pointer whitespace-nowrap ${
+                              avail.isReleased
+                                ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                                : 'bg-zinc-50 text-zinc-400 border-zinc-200'
+                            }`}
+                            title={
+                              avail.isPreJoining
+                                ? 'Pre-joining'
+                                : avail.isReleased
+                                ? `Payslip released ${avail.releaseDateDisplay}`
+                                : `Unlocks ${avail.releaseDateDisplay}`
+                            }
+                          >
+                            {avail.isReleased ? <Download className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                            <span>{avail.isReleased ? 'Payslip' : 'Locked'}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Salary Cards */}
+            <div className="md:hidden grid grid-cols-1 gap-2.5">
               {data.salarySchedule.map((row) => {
                 const proc = row.status === 'processed';
                 const avail = getPayslipAvailabilityStatus({
@@ -508,7 +592,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 });
                 return (
                   <div
-                    key={row.monthKey}
+                    key={`mob-${row.monthKey}`}
                     className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col justify-between gap-2.5 text-xs"
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -1140,107 +1224,205 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             No petrol claims submitted yet. Fill the form above to submit your first claim.
           </div>
         ) : (
-          <div className="space-y-3">
-            {petrolClaims.map((c) => {
-              const stepIdx = getStepIndex(c.status);
-              const isRejected = c.status === 'rejected';
-              return (
-                <div
-                  key={c.id}
-                  className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 space-y-3"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[11px] font-bold text-zinc-500">{c.id}</span>
-                        <span className="text-sm font-black text-zinc-950">
-                          {formatIsoToDisplayDate(c.claimDate)}
-                        </span>
-                        <span
-                          className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
-                            isRejected
-                              ? 'bg-red-50 text-red-800 border-red-200'
-                              : c.status === 'paid'
-                              ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
-                              : 'bg-amber-50 text-amber-900 border-amber-200'
-                          }`}
-                        >
-                          {c.status === 'submitted' ? 'Submitted for Verification' : c.status}
-                        </span>
-                      </div>
-                      <div className="text-xs text-zinc-600 mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                        <span>
-                          Total Bill: <strong>₹{c.totalBillAmount}</strong>
-                        </span>
-                        <span>
-                          Claimed: <strong>₹{c.claimAmount}</strong>
-                        </span>
-                        {c.approvedAmount !== undefined && (
-                          <span className="text-[#134E26]">
-                            Approved: <strong>₹{c.approvedAmount}</strong>
+          <>
+            {/* Desktop Aligned Petrol Claims Verification Table */}
+            <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+              <table className="w-full border-collapse text-left table-fixed min-w-[820px]">
+                <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                  <tr>
+                    <th className="py-3 px-4 w-[19%]">Claim &amp; Date</th>
+                    <th className="py-3 px-3 w-[23%]">Bill / Claimed / Approved</th>
+                    <th className="py-3 px-3 w-[25%]">Payout &amp; Ref</th>
+                    <th className="py-3 px-3 w-[15%]">Status</th>
+                    <th className="py-3 px-4 w-[18%]">Stage Progress</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                  {petrolClaims.map((c) => {
+                    const stepIdx = getStepIndex(c.status);
+                    const isRejected = c.status === 'rejected';
+                    return (
+                      <tr key={c.id} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                        <td className="py-3.5 px-4 tabular-nums">
+                          <div className="font-mono text-[10.5px] font-bold text-zinc-400">{c.id}</div>
+                          <div className="font-black text-zinc-950 whitespace-nowrap mt-0.5">
+                            {formatIsoToDisplayDate(c.claimDate)}
+                          </div>
+                          {(c.processedDate || c.paidAt) && (
+                            <div className="text-[10px] font-bold text-[#134E26] mt-0.5 whitespace-nowrap">
+                              Processed: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3 tabular-nums space-y-0.5 whitespace-nowrap">
+                          <div className="text-zinc-600">
+                            Total Bill: <strong className="text-zinc-950">₹{c.totalBillAmount}</strong>
+                          </div>
+                          <div className="text-zinc-700">
+                            Claimed: <strong className="text-zinc-950">₹{c.claimAmount}</strong>
+                          </div>
+                          {c.approvedAmount !== undefined && (
+                            <div className="text-[#134E26] font-bold">
+                              Approved: <strong>₹{c.approvedAmount}</strong>
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3 space-y-1">
+                          <div className="font-mono text-[11px] text-zinc-700 break-all">
+                            Via {formatPayoutMethodLabel(c.payoutMode)}:{' '}
+                            {c.payoutMode === 'cash'
+                              ? 'Cash Payout'
+                              : isUpiAppMode(c.payoutMode)
+                              ? c.upiId || 'Number / UPI'
+                              : `${c.accountNumber} (${c.ifscCode})`}
+                          </div>
+                          {c.paymentReference && (
+                            <div className="text-[10.5px] font-mono font-bold text-zinc-600">
+                              Ref: {c.paymentReference}
+                            </div>
+                          )}
+                          {c.adminRemarks && (
+                            <div className={`text-[10.5px] font-bold ${isRejected ? 'text-red-700' : 'text-[#134E26]'}`}>
+                              {isRejected ? `Rejected: ${c.adminRemarks}` : `Remarks: ${c.adminRemarks}`}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          <span
+                            className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
+                              isRejected
+                                ? 'bg-red-50 text-red-800 border-red-200'
+                                : c.status === 'paid'
+                                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
+                                : 'bg-amber-50 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            {c.status === 'submitted' ? 'Submitted' : c.status}
                           </span>
-                        )}
-                        <span className="font-mono text-zinc-700">
-                          Via {formatPayoutMethodLabel(c.payoutMode)}:{' '}
-                          {c.payoutMode === 'cash'
-                            ? 'Cash Payout'
-                            : isUpiAppMode(c.payoutMode)
-                            ? c.upiId || 'Number / UPI'
-                            : `${c.accountNumber} (${c.ifscCode})`}
-                        </span>
-                        {(c.processedDate || c.paidAt) && (
-                          <span className="text-[11px] font-black bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full">
-                            Date of Process: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                        </td>
+
+                        <td className="py-3.5 px-4">
+                          {!isRejected ? (
+                            <div className="grid grid-cols-4 gap-1 pt-1">
+                              {TRACKER_STEPS.map((st, idx) => {
+                                const done = idx <= stepIdx;
+                                return (
+                                  <div key={st.key} className="space-y-1">
+                                    <div className={`h-1.5 rounded-full ${done ? 'bg-[#48A670]' : 'bg-zinc-200'}`} />
+                                    <span className={`block text-[9px] font-black text-center ${done ? 'text-[#134E26]' : 'text-zinc-400'}`}>
+                                      {st.label}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <span className="text-[11px] font-bold text-red-700">Rejected</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Stacked Claim Cards */}
+            <div className="lg:hidden space-y-3">
+              {petrolClaims.map((c) => {
+                const stepIdx = getStepIndex(c.status);
+                const isRejected = c.status === 'rejected';
+                return (
+                  <div
+                    key={`mob-${c.id}`}
+                    className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-[11px] font-bold text-zinc-500">{c.id}</span>
+                          <span className="text-sm font-black text-zinc-950">
+                            {formatIsoToDisplayDate(c.claimDate)}
                           </span>
-                        )}
+                          <span
+                            className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
+                              isRejected
+                                ? 'bg-red-50 text-red-800 border-red-200'
+                                : c.status === 'paid'
+                                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
+                                : 'bg-amber-50 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            {c.status === 'submitted' ? 'Submitted for Verification' : c.status}
+                          </span>
+                        </div>
+                        <div className="text-xs text-zinc-600 mt-1 flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
+                          <span>
+                            Total Bill: <strong>₹{c.totalBillAmount}</strong>
+                          </span>
+                          <span>
+                            Claimed: <strong>₹{c.claimAmount}</strong>
+                          </span>
+                          {c.approvedAmount !== undefined && (
+                            <span className="text-[#134E26]">
+                              Approved: <strong>₹{c.approvedAmount}</strong>
+                            </span>
+                          )}
+                          <span className="font-mono text-zinc-700">
+                            Via {formatPayoutMethodLabel(c.payoutMode)}:{' '}
+                            {c.payoutMode === 'cash'
+                              ? 'Cash Payout'
+                              : isUpiAppMode(c.payoutMode)
+                              ? c.upiId || 'Number / UPI'
+                              : `${c.accountNumber} (${c.ifscCode})`}
+                          </span>
+                          {(c.processedDate || c.paidAt) && (
+                            <span className="text-[11px] font-black bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] px-2 py-0.5 rounded-full">
+                              Date of Process: {formatIsoToDisplayDate(c.processedDate || c.paidAt?.slice(0, 10))}
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      {c.paymentReference && (
+                        <span className="text-[11px] font-mono font-bold bg-white border border-zinc-200 px-2.5 py-1 rounded-lg self-start">
+                          Ref: {c.paymentReference}
+                        </span>
+                      )}
                     </div>
 
-                    {c.paymentReference && (
-                      <span className="text-[11px] font-mono font-bold bg-white border border-zinc-200 px-2.5 py-1 rounded-lg self-start">
-                        Ref: {c.paymentReference}
-                      </span>
+                    {!isRejected ? (
+                      <div className="grid grid-cols-4 gap-1.5 pt-1">
+                        {TRACKER_STEPS.map((st, idx) => {
+                          const done = idx <= stepIdx;
+                          return (
+                            <div key={st.key} className="space-y-1">
+                              <div className={`h-1.5 rounded-full ${done ? 'bg-[#48A670]' : 'bg-zinc-200'}`} />
+                              <span className={`block text-[10px] font-black text-center ${done ? 'text-[#134E26]' : 'text-zinc-400'}`}>
+                                {st.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800">
+                        Claim Rejected by Admin{c.adminRemarks ? `: ${c.adminRemarks}` : ''}
+                      </div>
+                    )}
+
+                    {c.adminRemarks && !isRejected && (
+                      <div className="text-[11px] text-[#134E26] font-bold bg-[#EAF7EE] px-3 py-2 rounded-xl border border-[#C9E7D2]">
+                        Admin Remarks: {c.adminRemarks}
+                      </div>
                     )}
                   </div>
-
-                  {/* Stepper */}
-                  {!isRejected ? (
-                    <div className="grid grid-cols-4 gap-1.5 pt-1">
-                      {TRACKER_STEPS.map((st, idx) => {
-                        const done = idx <= stepIdx;
-                        return (
-                          <div key={st.key} className="space-y-1">
-                            <div
-                              className={`h-1.5 rounded-full ${
-                                done ? 'bg-[#48A670]' : 'bg-zinc-200'
-                              }`}
-                            />
-                            <span
-                              className={`block text-[10px] font-black text-center ${
-                                done ? 'text-[#134E26]' : 'text-zinc-400'
-                              }`}
-                            >
-                              {st.label}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800">
-                      Claim Rejected by Admin{c.adminRemarks ? `: ${c.adminRemarks}` : ''}
-                    </div>
-                  )}
-
-                  {c.adminRemarks && !isRejected && (
-                    <div className="text-[11px] text-[#134E26] font-bold bg-[#EAF7EE] px-3 py-2 rounded-xl border border-[#C9E7D2]">
-                      Admin Remarks: {c.adminRemarks}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 
