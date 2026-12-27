@@ -1,7 +1,7 @@
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { formatStandardDate } from './subscriptionUtils';
 
-export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 'Cash';
+export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 'Split Payments' | 'Cash';
 
 export type ReceiptSubscriptionStatus = 'active' | 'cancelled' | 'closed';
 
@@ -241,8 +241,6 @@ export function validateReceiptHardChecks(input: {
   const name = (input.customerName || '').trim();
   const cleanDigits = (input.customerMobile || '').replace(/\D/g, '').slice(-10);
   const stuvvyId = (input.customerStuvvyId || '').trim().toUpperCase();
-  const mode = (input.paymentMode || 'UPI').trim();
-  const ref = (input.paymentReference || '').trim();
   const planAmt = Number(input.planAmount || 0);
   const boxDep = Number(input.lunchBoxDeposit || 0);
   const refDisc = Number(input.referralDiscount || 0);
@@ -269,15 +267,6 @@ export function validateReceiptHardChecks(input: {
   }
   if (totalPaid <= 0 || totalPaid > 150000) {
     errors.push('Total Paid amount must be between ₹1 and ₹1,50,000.');
-  }
-  const requiresElectronicRef = mode.toLowerCase() !== 'cash';
-  if (requiresElectronicRef) {
-    const alnumRef = ref.replace(/[^A-Za-z0-9]/g, '');
-    if (alnumRef.length < 4 || /^verifiedmanually$/i.test(alnumRef)) {
-      errors.push(
-        `Valid UTR / Transaction Reference (min 4 characters) is mandatory for ${mode} payments. Select "Cash" only for cash settlements.`
-      );
-    }
   }
 
   return {
@@ -397,7 +386,11 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     referralDiscount: refDisc,
     totalPaid,
     paymentMode: (input.paymentMode || 'UPI').trim(),
-    paymentReference: (input.paymentReference || '').trim() || 'Cash Settlement',
+    paymentReference:
+      (input.paymentReference || '').trim() ||
+      ((input.paymentMode || '').trim().toLowerCase() === 'cash'
+        ? 'Cash Settlement'
+        : 'Verified Settlement'),
     subscriptionStatus,
     refundedAmount,
     statusLabel,

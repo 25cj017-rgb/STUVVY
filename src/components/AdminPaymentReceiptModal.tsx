@@ -962,7 +962,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   onChange={(e) => setPaymentMode(e.target.value)}
                   className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
                 >
-                  {['GPay', 'PhonePe', 'UPI', 'Bank Transfer', 'Cash'].map((m) => (
+                  {['GPay', 'PhonePe', 'UPI', 'Bank Transfer', 'Split Payments', 'Cash'].map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
@@ -971,13 +971,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               </div>
               <div>
                 <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
-                  UTR / Reference No
+                  UTR / Reference No (Optional)
                 </label>
                 <input
                   type="text"
                   value={paymentReference}
                   onChange={(e) => setPaymentReference(e.target.value)}
-                  placeholder="UTR / UPI ref"
+                  placeholder="Optional (or multi-payment refs)"
                   className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
                 />
               </div>

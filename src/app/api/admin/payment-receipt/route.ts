@@ -125,7 +125,11 @@ export async function POST(request: NextRequest) {
       referralDiscount: Number(body?.referralDiscount || 0),
       totalPaid: totalPaidNum,
       paymentMode: body?.paymentMode || 'UPI',
-      paymentReference: body?.paymentReference || 'Cash Settlement',
+      paymentReference:
+        String(body?.paymentReference || '').trim() ||
+        (String(body?.paymentMode || '').trim().toLowerCase() === 'cash'
+          ? 'Cash Settlement'
+          : 'Verified Settlement'),
       receiptDateIso: body?.receiptDateIso,
       subscriptionStatus: body?.subscriptionStatus || lifecycle.subscriptionStatus,
       refundedAmount:
