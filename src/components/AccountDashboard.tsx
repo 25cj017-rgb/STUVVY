@@ -118,6 +118,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       verificationUrl: string;
       qrDataUri?: string;
       issuedAt: string;
+      isLedgerSigned?: boolean;
     }>
   >([]);
   const [loadingReceipts, setLoadingReceipts] = useState(false);
@@ -421,7 +422,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     if (!cleanMob) return;
     setLoadingReceipts(true);
     try {
-      const res = await fetch(`/api/customer/receipts?mobile=${cleanMob}&t=${Date.now()}`, {
+      const custName = encodeURIComponent(currentUser?.fullName || user?.fullName || '');
+      const res = await fetch(`/api/customer/receipts?mobile=${cleanMob}&name=${custName}&t=${Date.now()}`, {
         cache: 'no-store',
       });
       const data = await res.json();
@@ -2591,15 +2593,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           <Printer className="w-3.5 h-3.5" />
                           <span>Print / PDF</span>
                         </button>
-                        <a
-                          href={item.verificationUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-2 rounded-xl bg-white hover:bg-[#EDF7F0] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Verify</span>
-                        </a>
+                        {item.verificationUrl && item.isLedgerSigned !== false && (
+                          <a
+                            href={item.verificationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-2 rounded-xl bg-white hover:bg-[#EDF7F0] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Verify</span>
+                          </a>
+                        )}
                       </div>
                     </div>
                   );
