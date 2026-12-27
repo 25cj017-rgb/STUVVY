@@ -51,6 +51,8 @@ export async function POST(request: NextRequest) {
     const receipt = buildPaymentReceiptData({
       customerName,
       customerMobile: cleanMobile,
+      customerStuvvyId: body?.customerStuvvyId,
+      receiptId: body?.receiptId,
       customerEmail: body?.customerEmail,
       customerAddress: body?.customerAddress,
       planName: body?.planName || 'Monthly Plan',

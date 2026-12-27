@@ -14,7 +14,11 @@ import {
   Receipt,
 } from 'lucide-react';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
-import { AdminPaymentReceiptModal, PaymentReceiptDraft } from './AdminPaymentReceiptModal';
+import {
+  AdminPaymentReceiptModal,
+  PaymentReceiptCustomerOption,
+  PaymentReceiptDraft,
+} from './AdminPaymentReceiptModal';
 
 export interface PendingRegistrationRow {
   customerKey: string;
@@ -42,6 +46,7 @@ export interface PendingRegistrationRow {
 
 interface AdminPendingRegistrationsProps {
   selectedDate: string;
+  customerOptions?: PaymentReceiptCustomerOption[];
   onRefreshOperationalData: () => Promise<void>;
   onShowToast: (msg: string) => void;
 }
@@ -65,6 +70,7 @@ const SUB_BADGE: Record<string, { label: string; cls: string }> = {
 
 export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps> = ({
   selectedDate,
+  customerOptions = [],
   onRefreshOperationalData,
   onShowToast,
 }) => {
@@ -539,6 +545,29 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
       <AdminPaymentReceiptModal
         isOpen={receiptModalOpen}
         initialDraft={receiptDraft}
+        customerOptions={[
+          ...items.map((it) => {
+            const cleanMob = (it.mobile || '').replace(/\D/g, '').slice(-10);
+            return {
+              key: `pend-${it.customerKey || cleanMob}`,
+              name: it.name,
+              mobile: cleanMob,
+              stuvvyId: `STV-2026-${cleanMob.slice(-4) || '0000'}`,
+              email: it.email,
+              address: it.address,
+              planName: it.plan,
+              requestedMeals: it.requestedMeals,
+              startDate: it.startDate,
+              paymentAmount: it.paymentAmount,
+              hasInsulatedLunchBox: it.hasInsulatedLunchBox,
+              lunchBoxDeposit: it.lunchBoxDeposit,
+              paymentReference: it.paymentReference || it.receiptNote,
+            };
+          }),
+          ...customerOptions.filter(
+            (co) => !items.some((it) => it.mobile === co.mobile && it.name.toUpperCase() === co.name.toUpperCase())
+          ),
+        ]}
         onClose={() => {
           setReceiptModalOpen(false);
           setReceiptDraft(null);

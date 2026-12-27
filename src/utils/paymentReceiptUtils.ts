@@ -6,6 +6,8 @@ export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 
 export interface PaymentReceiptInput {
   customerName: string;
   customerMobile: string;
+  customerStuvvyId?: string;
+  receiptId?: string;
   customerEmail?: string;
   customerAddress?: string;
   planName: string;
@@ -83,8 +85,18 @@ function getTodayIstCompactAndDisplay(): { compactYmd: string; display: string }
 
 /**
  * Builds the canonical Stuvvy Payment Receipt payload cleanly with Coimbatore branding,
- * FSSAI compliance number, Pass ID, meal schedule, itemized billing breakdown, and UTR reference.
+ * FSSAI compliance number, registered Customer Stuvvy ID (STV-2026-XXXX), distinct Receipt No (RCPT-...),
+ * meal schedule, itemized billing breakdown, and UTR reference.
  */
+export function generateDistinctReceiptId(compactDate?: string): string {
+  const datePart =
+    compactDate && /^\d{8}$/.test(compactDate)
+      ? compactDate
+      : getTodayIstCompactAndDisplay().compactYmd;
+  const rand4 = String(Math.floor(1000 + Math.random() * 9000));
+  return `RCPT-${datePart}-${rand4}`;
+}
+
 export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPaymentReceiptData {
   const cleanDigits = (input.customerMobile || '').replace(/\D/g, '').slice(-10);
   const last4 = cleanDigits.slice(-4) || '0000';
@@ -97,6 +109,15 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
   const compactDate = input.receiptDateIso && /^\d{4}-\d{2}-\d{2}$/.test(input.receiptDateIso)
     ? input.receiptDateIso.replace(/-/g, '')
     : todayInfo.compactYmd;
+
+  const customStuvvyId = (input.customerStuvvyId || '').trim().toUpperCase();
+  const stuvvyPassId = customStuvvyId || `STV-2026-${last4}`;
+
+  const customReceiptId = (input.receiptId || '').trim().toUpperCase();
+  const receiptId =
+    customReceiptId && customReceiptId !== stuvvyPassId
+      ? customReceiptId
+      : `RCPT-${compactDate}-${String(((Number(last4) || 1024) * 7 + 317) % 9000 + 1000)}`;
 
   const planAmt = Math.max(0, Math.round(Number(input.planAmount || 0)));
   const boxDep = Math.max(0, Math.round(Number(input.lunchBoxDeposit || 0)));
@@ -117,8 +138,8 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
   const validityDisplay = endDateDisplay ? `${startDateDisplay} to ${endDateDisplay}` : `Starts ${startDateDisplay}`;
 
   return {
-    receiptId: `STV-REC-${compactDate}-${last4}`,
-    stuvvyPassId: `STV-2026-${last4}`,
+    receiptId,
+    stuvvyPassId,
     receiptDateDisplay,
     companyName: 'Stuvvy.in',
     companySubTitle: 'Stuvvy Cloud Kitchen',

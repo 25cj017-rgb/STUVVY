@@ -26,7 +26,11 @@ import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
-import { AdminPaymentReceiptModal, PaymentReceiptDraft } from './AdminPaymentReceiptModal';
+import {
+  AdminPaymentReceiptModal,
+  PaymentReceiptCustomerOption,
+  PaymentReceiptDraft,
+} from './AdminPaymentReceiptModal';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   computeCyclePauseExtension,
@@ -1871,6 +1875,27 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     return result;
   }, [rawSubmissions, customerDetailsMap, cancellationRecords, customerPauseStates]);
 
+  const receiptCustomerOptions = useMemo<PaymentReceiptCustomerOption[]>(() => {
+    return allPlansDirectory.map((item: any) => {
+      const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
+      return {
+        key: item.customerKey || `${item.name}-${cleanMob}`,
+        name: item.name,
+        mobile: cleanMob,
+        stuvvyId: `STV-2026-${cleanMob.slice(-4) || '0000'}`,
+        email: item.email || '',
+        address: item.address || '',
+        planName: item.currentPlan?.name || 'Monthly Plan',
+        requestedMeals: item.currentPlan?.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+        startDate: item.currentPlan?.startDate || '',
+        endDate: item.currentPlan?.endDate || '',
+        paymentAmount: item.currentPlan?.paymentAmount || '',
+        hasInsulatedLunchBox: Boolean(item.currentPlan?.hasInsulatedLunchBox),
+        lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+      };
+    });
+  }, [allPlansDirectory]);
+
   const filteredDirectory = useMemo(() => {
     return allPlansDirectory.filter((item: any) => {
       const cleanMob = (item.mobile || '').replace(/\D/g, '').slice(-10);
@@ -2456,6 +2481,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             {adminNavScreen === 'pending-registrations' ? (
               <AdminPendingRegistrations
                 selectedDate={selectedDate}
+                customerOptions={receiptCustomerOptions}
                 onRefreshOperationalData={async () => {
                   await Promise.all([fetchLogs(), fetchExecutivesData(), fetchPendingRegistrationsSummary()]);
                 }}
@@ -4936,6 +4962,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         <AdminPaymentReceiptModal
           isOpen={showReceiptModal}
           initialDraft={receiptModalDraft}
+          customerOptions={receiptCustomerOptions}
           onClose={() => {
             setShowReceiptModal(false);
             setReceiptModalDraft(null);

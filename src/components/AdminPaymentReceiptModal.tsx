@@ -11,18 +11,42 @@ import {
   CheckCircle2,
   Send,
   AlertCircle,
+  Search,
+  ChevronDown,
+  UserCheck,
 } from 'lucide-react';
 import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
+  generateDistinctReceiptId,
   ReceiptPaymentMode,
   StuvvyPaymentReceiptData,
 } from '@/utils/paymentReceiptUtils';
 
+export interface PaymentReceiptCustomerOption {
+  key: string;
+  name: string;
+  mobile: string;
+  stuvvyId: string;
+  email?: string;
+  address?: string;
+  planName?: string;
+  requestedMeals?: string[];
+  startDate?: string;
+  endDate?: string;
+  paymentAmount?: string | number;
+  hasInsulatedLunchBox?: boolean;
+  lunchBoxDeposit?: number;
+  paymentReference?: string;
+  sourceTag?: string;
+}
+
 export interface PaymentReceiptDraft {
   customerName?: string;
   customerMobile?: string;
+  customerStuvvyId?: string;
+  receiptId?: string;
   customerEmail?: string;
   customerAddress?: string;
   planName?: string;
@@ -40,6 +64,7 @@ export interface PaymentReceiptDraft {
 interface AdminPaymentReceiptModalProps {
   isOpen: boolean;
   initialDraft?: PaymentReceiptDraft | null;
+  customerOptions?: PaymentReceiptCustomerOption[];
   onClose: () => void;
   onShowToast?: (msg: string, isError?: boolean) => void;
 }
@@ -51,11 +76,14 @@ function formatInr(n: number): string {
 export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> = ({
   isOpen,
   initialDraft,
+  customerOptions = [],
   onClose,
   onShowToast,
 }) => {
   const [customerName, setCustomerName] = useState('');
   const [customerMobile, setCustomerMobile] = useState('');
+  const [customerStuvvyId, setCustomerStuvvyId] = useState('');
+  const [receiptId, setReceiptId] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [planName, setPlanName] = useState('Monthly Plan');
@@ -69,6 +97,11 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [paymentReference, setPaymentReference] = useState('');
   const [notes, setNotes] = useState('');
 
+  // Searchable dropdown state
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState('');
+  const [selectedCustomerKey, setSelectedCustomerKey] = useState<string>('');
+
   const [submitting, setSubmitting] = useState(false);
   const [resultState, setResultState] = useState<{
     emailStatus: 'sent' | 'not_configured' | 'no_email' | 'failed';
@@ -81,9 +114,17 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   useEffect(() => {
     if (!isOpen) return;
     setResultState(null);
+    setDropdownOpen(false);
+    setPickerSearch('');
     const d = initialDraft || {};
+    const digits = (d.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const derivedStuvvyId =
+      d.customerStuvvyId || (digits.length >= 4 ? `STV-2026-${digits.slice(-4)}` : '');
+
     setCustomerName(d.customerName || '');
-    setCustomerMobile((d.customerMobile || '').replace(/\D/g, '').slice(-10));
+    setCustomerMobile(digits);
+    setCustomerStuvvyId(derivedStuvvyId);
+    setReceiptId(d.receiptId || generateDistinctReceiptId());
     setCustomerEmail(d.customerEmail || '');
     setCustomerAddress(d.customerAddress || '');
     setPlanName(d.planName || 'Monthly Plan');
@@ -101,13 +142,54 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setPaymentMode(d.paymentMode || 'GPay');
     setPaymentReference(d.paymentReference || '');
     setNotes(d.notes || '');
+    setSelectedCustomerKey('');
   }, [isOpen, initialDraft]);
+
+  const filteredCustomers = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    if (!q) return customerOptions;
+    return customerOptions.filter((c) => {
+      const hay = `${c.name} ${c.stuvvyId} ${c.mobile} ${c.planName || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [customerOptions, pickerSearch]);
+
+  const handleSelectCustomerOption = (opt: PaymentReceiptCustomerOption) => {
+    const digits = (opt.mobile || '').replace(/\D/g, '').slice(-10);
+    const totalAmt = Number(String(opt.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+    const boxDep = opt.hasInsulatedLunchBox ? Number(opt.lunchBoxDeposit || 699) : 0;
+    const resolvedPlanAmt = totalAmt > 0 ? Math.max(0, totalAmt - boxDep) || totalAmt : 2499;
+
+    setSelectedCustomerKey(opt.key);
+    setCustomerName(opt.name);
+    setCustomerMobile(digits);
+    setCustomerStuvvyId(opt.stuvvyId || `STV-2026-${digits.slice(-4) || '0000'}`);
+    setReceiptId(generateDistinctReceiptId());
+    setCustomerEmail(opt.email || '');
+    setCustomerAddress(opt.address || '');
+    setPlanName(opt.planName || 'Monthly Plan');
+    setMeals(
+      Array.isArray(opt.requestedMeals) && opt.requestedMeals.length > 0
+        ? opt.requestedMeals
+        : ['Breakfast', 'Lunch', 'Dinner']
+    );
+    if (opt.startDate) setStartDate(opt.startDate);
+    if (opt.endDate) setEndDate(opt.endDate);
+    setPlanAmount(String(resolvedPlanAmt));
+    setLunchBoxDeposit(String(boxDep));
+    setPaymentReference(opt.paymentReference || '');
+    setPickerSearch(`${opt.name} (${opt.stuvvyId})`);
+    setDropdownOpen(false);
+    setResultState(null);
+  };
 
   const liveReceipt: StuvvyPaymentReceiptData = useMemo(
     () =>
       buildPaymentReceiptData({
         customerName: customerName || 'Customer Name',
         customerMobile: customerMobile || '0000000000',
+        customerStuvvyId: customerStuvvyId || undefined,
+        receiptId: receiptId || undefined,
         customerEmail,
         customerAddress,
         planName,
@@ -124,6 +206,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     [
       customerName,
       customerMobile,
+      customerStuvvyId,
+      receiptId,
       customerEmail,
       customerAddress,
       planName,
@@ -150,6 +234,14 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     );
   };
 
+  const handleMobileChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, 10);
+    setCustomerMobile(digits);
+    if (digits.length >= 4 && (!customerStuvvyId || /^STV-2026-\d{0,4}$/.test(customerStuvvyId))) {
+      setCustomerStuvvyId(`STV-2026-${digits.slice(-4)}`);
+    }
+  };
+
   const handleIssueReceipt = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
@@ -173,6 +265,8 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
         body: JSON.stringify({
           customerName: customerName.trim(),
           customerMobile: cleanMob,
+          customerStuvvyId: customerStuvvyId.trim() || liveReceipt.stuvvyPassId,
+          receiptId: liveReceipt.receiptId,
           customerEmail: customerEmail.trim(),
           customerAddress: customerAddress.trim(),
           planName: planName.trim(),
@@ -263,7 +357,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 Issue &amp; Send Payment Receipt
               </h2>
               <p className="text-[11px] text-[#525B55]">
-                Enter payment details below to send an official Stuvvy receipt by Email, WhatsApp, In-App Alert, or PDF.
+                Search a registered customer by Name / Stuvvy ID / Mobile or enter details manually to send their official receipt.
               </p>
             </div>
           </div>
@@ -280,6 +374,91 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* LEFT: Form Details */}
           <form onSubmit={handleIssueReceipt} className="lg:col-span-6 space-y-3 text-xs bg-white p-4 sm:p-5 rounded-2xl border border-[#E4D9C5]">
+            {/* Searchable Registered Customer Dropdown */}
+            {customerOptions.length > 0 && (
+              <div className="relative space-y-1 pb-2 border-b border-[#EFE7D8]">
+                <label className="text-[10px] font-black uppercase tracking-wider text-[#144D2E] flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1">
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Select Registered Customer ({customerOptions.length})</span>
+                  </span>
+                  {selectedCustomerKey && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomerKey('');
+                        setPickerSearch('');
+                        setDropdownOpen(false);
+                      }}
+                      className="text-[10px] text-[#8C5B12] hover:underline font-bold cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </label>
+
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={pickerSearch}
+                    onFocus={() => setDropdownOpen(true)}
+                    onChange={(e) => {
+                      setPickerSearch(e.target.value);
+                      setDropdownOpen(true);
+                    }}
+                    placeholder="Type Customer Name, Stuvvy ID (STV-2026-...), or Mobile..."
+                    className="w-full pl-8 pr-8 py-2 bg-[#FAF8F2] border border-[#D8C79D] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#227347]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setDropdownOpen((v) => !v)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-zinc-500 cursor-pointer"
+                    aria-label="Toggle customer list"
+                  >
+                    <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
+
+                {dropdownOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setDropdownOpen(false)}
+                    />
+                    <div className="relative z-20 mt-1 w-full bg-white border border-[#D8C79D] rounded-xl shadow-lg max-h-52 overflow-y-auto divide-y divide-[#F3EDE0]">
+                      {filteredCustomers.length === 0 ? (
+                        <div className="p-3 text-center text-[11px] text-zinc-500">
+                          No matching customer found. Enter details below manually.
+                        </div>
+                      ) : (
+                        filteredCustomers.slice(0, 40).map((opt) => (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            onClick={() => handleSelectCustomerOption(opt)}
+                            className={`w-full px-3 py-2 text-left hover:bg-[#EAF7EE] transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                              selectedCustomerKey === opt.key ? 'bg-[#DCF2E3]' : ''
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="font-bold text-[#0B261A] truncate">{opt.name}</div>
+                              <div className="text-[10px] text-[#5A6D61] font-mono truncate">
+                                +91 {opt.mobile} • {opt.planName || 'Subscriber'}
+                              </div>
+                            </div>
+                            <span className="shrink-0 text-[10px] font-mono font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#D8C79D] text-[#144D2E]">
+                              {opt.stuvvyId}
+                            </span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
@@ -302,9 +481,37 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                   type="tel"
                   required
                   value={customerMobile}
-                  onChange={(e) => setCustomerMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  onChange={(e) => handleMobileChange(e.target.value)}
                   placeholder="10-digit mobile"
                   className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+                />
+              </div>
+            </div>
+
+            {/* Distinct Customer Stuvvy ID vs Receipt ID */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#144D2E] mb-1">
+                  Customer Stuvvy ID (Registered ID)
+                </label>
+                <input
+                  type="text"
+                  value={customerStuvvyId}
+                  onChange={(e) => setCustomerStuvvyId(e.target.value.toUpperCase())}
+                  placeholder="STV-2026-1680"
+                  className="w-full px-3 py-2 bg-[#EBF7EF] border border-[#96D4AE] rounded-xl font-mono font-black text-[#144D2E]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#8C5B12] mb-1">
+                  Receipt No (Separate Reference)
+                </label>
+                <input
+                  type="text"
+                  value={receiptId}
+                  onChange={(e) => setReceiptId(e.target.value.toUpperCase())}
+                  placeholder="RCPT-20261227-4821"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#D8C79D] rounded-xl font-mono font-black text-[#0B261A]"
                 />
               </div>
             </div>
@@ -546,21 +753,23 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
               <div className="p-4 sm:p-5 space-y-3.5 text-xs">
                 <div className="flex items-center justify-between text-[11px] text-[#5A6D61] font-mono border-b border-[#EFE7D8] pb-2">
                   <span>
-                    Receipt: <strong className="text-[#0B261A]">{liveReceipt.receiptId}</strong>
+                    Receipt No: <strong className="text-[#0B261A]">{liveReceipt.receiptId}</strong>
                   </span>
                   <span>Date: {liveReceipt.receiptDateDisplay}</span>
                 </div>
 
                 <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl p-3 space-y-1.5">
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Subscriber</span>
+                    <span className="text-[#5A6D61]">Subscriber Name</span>
                     <strong className="text-[#0B261A] text-right">{liveReceipt.customerName}</strong>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-[#5A6D61]">Pass ID &amp; Mobile</span>
-                    <strong className="font-mono text-[#144D2E] text-right">
-                      {liveReceipt.stuvvyPassId} • +91 {liveReceipt.customerMobile}
-                    </strong>
+                    <span className="text-[#5A6D61]">Customer Stuvvy ID</span>
+                    <strong className="font-mono text-[#144D2E] text-right">{liveReceipt.stuvvyPassId}</strong>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#5A6D61]">Mobile</span>
+                    <span className="font-mono font-bold text-[#0B261A] text-right">+91 {liveReceipt.customerMobile}</span>
                   </div>
                   {liveReceipt.customerEmail && (
                     <div className="flex justify-between gap-2">
