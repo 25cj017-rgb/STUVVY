@@ -8,13 +8,11 @@ import {
   XCircle,
   RefreshCw,
   ArrowRight,
-  Sparkles,
   Lock,
   Ban,
   ShieldCheck,
   Download,
   Printer,
-  PartyPopper,
   ExternalLink,
   X,
 } from 'lucide-react';
@@ -286,14 +284,25 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
 
   return (
     <div
-      className={`relative overflow-hidden bg-white border-2 rounded-3xl p-5 sm:p-7 shadow-xl text-center space-y-5 transition-all ${
+      className={`relative overflow-hidden bg-white border rounded-[24px] p-6 sm:p-8 shadow-[0_18px_48px_-14px_rgba(11,38,26,0.12)] text-center space-y-6 transition-all ${
         canDownloadReceipt
-          ? 'border-[#227347] bg-gradient-to-b from-[#EDF9F1] via-[#FAFDFB] to-white'
+          ? 'border-[#D8E5DC]'
           : isFailed || isRejected
-          ? 'border-red-300 bg-gradient-to-b from-red-50/40 to-white'
-          : 'border-[#D8C79D] bg-gradient-to-b from-[#FFFDF7] to-white'
+          ? 'border-red-200'
+          : 'border-[#E6DCC9]'
       }`}
     >
+      {/* REFINED TOP ACCENT HAIRLINE BAR */}
+      <div
+        className={`absolute inset-x-0 top-0 h-1 ${
+          canDownloadReceipt
+            ? 'bg-gradient-to-r from-[#144D2E] via-[#C8963E] to-[#144D2E]'
+            : isFailed || isRejected
+            ? 'bg-gradient-to-r from-red-500 via-rose-400 to-red-500'
+            : 'bg-gradient-to-r from-[#C8963E] via-[#E3C17B] to-[#C8963E]'
+        }`}
+      />
+
       {/* CLOSE BUTTON WHEN WAITING / SIMPLY CHECKING OUT */}
       {!canDownloadReceipt && onBrowsePlans && (
         <button
@@ -301,40 +310,28 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           onClick={onBrowsePlans}
           title="Close and return to Plans"
           aria-label="Close"
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] flex items-center justify-center cursor-pointer transition-colors"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FCF9F3] hover:bg-[#F3ECE0] border border-[#E6DCC9] text-[#0B261A] flex items-center justify-center cursor-pointer transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
       )}
 
-      {/* CELEBRATORY PARTY POPPER BURST (ADMIN VERIFIED OR PROVISIONAL CHECKOUT WELCOME!) */}
+      {/* SUBTLE CHAMPAGNE-GOLD & EMERALD MICRO-CONFETTI (STRICTLY CONFINED TO HEADER AURA) */}
       {showPoppers && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 overflow-hidden z-0" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden z-0 opacity-75" aria-hidden="true">
           {[
-            { left: '4%', color: '#22C55E', delay: '0s', drift: '18px', shape: 'ribbon' },
-            { left: '9%', color: '#D49B35', delay: '0.35s', drift: '-14px', shape: 'dot' },
-            { left: '14%', color: '#144D2E', delay: '0.15s', drift: '22px', shape: 'ribbon' },
-            { left: '19%', color: '#FB7185', delay: '0.6s', drift: '-18px', shape: 'dot' },
-            { left: '24%', color: '#F59E0B', delay: '0.25s', drift: '12px', shape: 'ribbon' },
-            { left: '29%', color: '#38BDF8', delay: '0.8s', drift: '-20px', shape: 'dot' },
-            { left: '34%', color: '#22C55E', delay: '0.45s', drift: '16px', shape: 'ribbon' },
-            { left: '39%', color: '#D49B35', delay: '0.1s', drift: '-12px', shape: 'dot' },
-            { left: '44%', color: '#10B981', delay: '0.7s', drift: '20px', shape: 'ribbon' },
-            { left: '49%', color: '#F59E0B', delay: '0.3s', drift: '-16px', shape: 'dot' },
-            { left: '54%', color: '#FB7185', delay: '0.55s', drift: '14px', shape: 'ribbon' },
-            { left: '59%', color: '#144D2E', delay: '0.2s', drift: '-22px', shape: 'dot' },
-            { left: '64%', color: '#38BDF8', delay: '0.85s', drift: '18px', shape: 'ribbon' },
-            { left: '69%', color: '#D49B35', delay: '0.4s', drift: '-14px', shape: 'dot' },
-            { left: '74%', color: '#22C55E', delay: '0.65s', drift: '20px', shape: 'ribbon' },
-            { left: '79%', color: '#F59E0B', delay: '0.12s', drift: '-18px', shape: 'ribbon' },
-            { left: '84%', color: '#10B981', delay: '0.5s', drift: '14px', shape: 'dot' },
-            { left: '89%', color: '#FB7185', delay: '0.28s', drift: '-16px', shape: 'ribbon' },
-            { left: '94%', color: '#D49B35', delay: '0.72s', drift: '-12px', shape: 'dot' },
-            { left: '12%', color: '#38BDF8', delay: '1.1s', drift: '15px', shape: 'ribbon' },
-            { left: '27%', color: '#22C55E', delay: '1.35s', drift: '-15px', shape: 'dot' },
-            { left: '47%', color: '#D49B35', delay: '1.2s', drift: '18px', shape: 'ribbon' },
-            { left: '66%', color: '#FB7185', delay: '1.45s', drift: '-16px', shape: 'dot' },
-            { left: '86%', color: '#144D2E', delay: '1.25s', drift: '-18px', shape: 'ribbon' },
+            { left: '7%', color: '#C8963E', delay: '0s', drift: '12px', shape: 'ribbon' },
+            { left: '14%', color: '#144D2E', delay: '0.45s', drift: '-10px', shape: 'dot' },
+            { left: '22%', color: '#E3BE76', delay: '0.2s', drift: '14px', shape: 'ribbon' },
+            { left: '30%', color: '#227347', delay: '0.7s', drift: '-12px', shape: 'dot' },
+            { left: '38%', color: '#C8963E', delay: '0.35s', drift: '10px', shape: 'ribbon' },
+            { left: '47%', color: '#144D2E', delay: '0.85s', drift: '-14px', shape: 'dot' },
+            { left: '55%', color: '#E3BE76', delay: '0.15s', drift: '12px', shape: 'ribbon' },
+            { left: '64%', color: '#227347', delay: '0.6s', drift: '-10px', shape: 'dot' },
+            { left: '72%', color: '#C8963E', delay: '0.3s', drift: '14px', shape: 'ribbon' },
+            { left: '81%', color: '#144D2E', delay: '0.75s', drift: '-12px', shape: 'dot' },
+            { left: '89%', color: '#E3BE76', delay: '0.5s', drift: '10px', shape: 'ribbon' },
+            { left: '94%', color: '#227347', delay: '0.9s', drift: '-10px', shape: 'dot' },
           ].map((c, idx) => (
             <span
               key={idx}
@@ -347,208 +344,203 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
                 } as React.CSSProperties
               }
               className={`absolute top-1 animate-popper-burst ${
-                c.shape === 'ribbon' ? 'w-2 h-4 rounded-xs' : 'w-2.5 h-2.5 rounded-full'
+                c.shape === 'ribbon' ? 'w-1.5 h-3 rounded-[1px]' : 'w-1.5 h-1.5 rounded-full'
               }`}
             />
           ))}
         </div>
       )}
 
-      {/* 1. STATUS ICON + HEADING */}
+      {/* 1. STATUS SEAL + EDITORIAL HEADING */}
       {canDownloadReceipt ? (
-        <div className="space-y-2.5 pt-2 relative z-10">
-          <div className="flex items-center justify-center gap-3.5">
-            <span className="text-2xl sm:text-3xl animate-cannon-pop select-none" aria-hidden="true">
-              🎉
-            </span>
-            <div className="relative w-14 h-14 flex items-center justify-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center shadow-sm">
-                <PartyPopper className="w-7 h-7 text-[#144D2E] animate-cannon-pop" />
-              </div>
-              <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-[#227347] text-white flex items-center justify-center border-2 border-white shadow-xs">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <span
-              className="text-2xl sm:text-3xl animate-cannon-pop select-none inline-block -scale-x-100"
-              aria-hidden="true"
-            >
-              🎉
-            </span>
+        <div className="space-y-3 pt-1 relative z-10">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F4FAF6] border border-[#C6E1CF] ring-4 ring-[#FAFDFB] text-[#144D2E] flex items-center justify-center shadow-xs">
+            <CheckCircle2 className="w-6 h-6 text-[#144D2E]" />
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3 h-3" />
-            Payment Approved &amp; Received by Admin
-          </span>
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5FAF7] border border-[#CBE4D4] text-[#144D2E] text-[10px] font-bold uppercase tracking-[0.14em]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#144D2E]" />
+              <span>Payment Verified &amp; Approved</span>
+            </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A] tracking-tight leading-tight">
-            Thanks for Subscribing with Stuvvy.in!
-          </h1>
-          <p className="text-xs sm:text-sm font-black text-[#144D2E]">
-            ✅ Payment Successfully Received — Your {planName} is Officially Active!
-          </p>
-
-          <div className="max-w-2xl mx-auto px-4 py-2.5 rounded-2xl bg-[#EDF7F0] border border-[#96D4AE] text-[#144D2E]">
-            <p className="text-xs sm:text-sm font-bold">
-              “{FOODIE_BLESSING_QUOTES[quoteIdx]}”
+            <h1 className="text-2xl sm:text-[28px] font-black font-heading text-[#0B261A] tracking-tight leading-snug">
+              Thank You for Subscribing with Stuvvy.in
+            </h1>
+            <p className="text-xs sm:text-sm font-medium text-[#455A4D]">
+              Payment received — your <strong className="font-bold text-[#0B261A]">{planName}</strong> is now officially active.
             </p>
+          </div>
+
+          <div className="max-w-xl mx-auto pt-1">
+            <div className="flex items-center justify-center gap-3 text-[11px] sm:text-xs italic text-[#5B5242] font-medium">
+              <span className="h-px w-8 bg-[#DFD2B8]" />
+              <span>“{FOODIE_BLESSING_QUOTES[quoteIdx]}”</span>
+              <span className="h-px w-8 bg-[#DFD2B8]" />
+            </div>
           </div>
         </div>
       ) : isRejected ? (
-        <div className="space-y-2.5">
-          <div className="w-16 h-16 rounded-full bg-red-100 border-2 border-red-300 text-red-700 flex items-center justify-center mx-auto">
-            <Ban className="w-8 h-8" />
+        <div className="space-y-2.5 pt-1">
+          <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto">
+            <Ban className="w-6 h-6" />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 border border-red-200 text-red-800 text-[10px] font-black uppercase">
-            Subscription Rejected / Cancelled • No Active Plan
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 text-[10px] font-bold uppercase tracking-[0.12em]">
+            Subscription Cancelled • No Active Plan
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-red-900">
-            Payment Rejected — Subscription Cancelled
+          <h1 className="text-xl sm:text-2xl font-black font-heading text-red-950">
+            Payment Rejected — Request Closed
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 max-w-lg mx-auto">
-            Admin could not verify payment, so your subscription request was closed with <strong>zero active plans</strong> and instant receipt download disabled.
+            Admin could not confirm payment, so this subscription request was closed with <strong>zero active plans</strong> and receipt generation disabled.
             {adminRemarks ? ` Note: ${adminRemarks}` : ''}
           </p>
         </div>
       ) : isFailed ? (
-        <div className="space-y-2.5">
-          <div className="w-16 h-16 rounded-full bg-red-100 border-2 border-red-300 text-red-700 flex items-center justify-center mx-auto">
-            <AlertTriangle className="w-8 h-8" />
+        <div className="space-y-2.5 pt-1">
+          <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto">
+            <AlertTriangle className="w-6 h-6" />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 border border-red-300 text-red-800 text-[10px] font-black uppercase">
-            Admin Verification: Payment Failed / Not Received
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 text-[10px] font-bold uppercase tracking-[0.12em]">
+            Payment Not Received
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-red-900">
-            Payment Not Received — Verification Failed
+          <h1 className="text-xl sm:text-2xl font-black font-heading text-red-950">
+            Settlement Not Confirmed Yet
           </h1>
           <p className="text-xs sm:text-sm text-red-800/90 max-w-xl mx-auto font-medium">
             {adminRemarks ||
-              'Our Admin reviewed your request and did not receive the settlement yet. You have NO active plan until payment is approved.'}
+              'Our Admin reviewed your request and has not received the bank settlement yet. Your subscription remains inactive until payment is verified.'}
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          <div className="w-16 h-16 rounded-full bg-amber-100 border-2 border-[#D49B35] text-[#8C520D] flex items-center justify-center mx-auto">
-            <Clock className="w-8 h-8 animate-pulse" />
+        <div className="space-y-2.5 pt-1">
+          <div className="w-12 h-12 rounded-2xl bg-[#FCF8EE] border border-[#E5D4AD] text-[#8C6218] flex items-center justify-center mx-auto">
+            <Clock className="w-6 h-6" />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCF8EE] border border-[#E5D4AD] text-[#7D5714] text-[10px] font-bold uppercase tracking-[0.12em]">
             <ShieldCheck className="w-3.5 h-3.5" />
-            {isAdminMarkedPending ? 'Payment Pending • Admin Rechecking' : 'Wait for Admin Approval for Payment'}
+            {isAdminMarkedPending ? 'Payment Pending • Verification Underway' : 'Awaiting Admin Payment Confirmation'}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A]">
+          <h1 className="text-xl sm:text-2xl font-black font-heading text-[#0B261A]">
             {isAdminMarkedPending
-              ? 'Payment Pending — Waiting for Admin Verification'
+              ? 'Payment Pending — Under Review'
               : 'Waiting for Admin Payment Approval'}
           </h1>
           <p className="text-xs sm:text-sm text-[#4D6155] max-w-xl mx-auto leading-relaxed">
-            Your UPI payment request (<strong>{orderId}</strong> • <strong>₹{Number(amount || 0).toLocaleString('en-IN')}</strong>) for <strong>{planName}</strong> has been sent to Stuvvy Kitchen Admin. Confirmation, party poppers &amp; your official signed receipt unlock strictly once Admin confirms payment received in bank &amp; sheets!
+            Your UPI payment reference (<strong className="text-[#0B261A]">{orderId}</strong> • <strong className="text-[#0B261A]">₹{Number(amount || 0).toLocaleString('en-IN')}</strong>) for <strong className="text-[#0B261A]">{planName}</strong> has been submitted to Stuvvy Kitchen Admin. Confirmation and your official signed receipt will unlock as soon as Admin verifies settlement.
           </p>
           {adminRemarks && (
-            <div className="max-w-lg mx-auto px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
-              Admin Status Note: {adminRemarks}
+            <div className="max-w-lg mx-auto px-3.5 py-2 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-semibold text-amber-950">
+              Admin Note: {adminRemarks}
             </div>
           )}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-600">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF8F4] border border-[#E7E1D6] text-[11px] font-medium text-[#525E57]">
             <RefreshCw className={`w-3 h-3 text-[#144D2E] ${checking ? 'animate-spin' : ''}`} />
             <span>
-              Live waiting for Admin payment verification{lastCheckedLabel ? ` • Checked ${lastCheckedLabel}` : '...'}
+              Live verification active{lastCheckedLabel ? ` • Updated ${lastCheckedLabel}` : ''}
             </span>
           </div>
         </div>
       )}
 
-      {/* 2 & 3. BALANCED 2-COLUMN SUMMARY + INSTANT OFFICIAL RECEIPT (WHEN APPROVED) */}
+      {/* 2 & 3. ARCHITECTURAL 2-COLUMN LEDGER + OFFICIAL RECEIPT */}
       <div
         className={`relative z-10 grid gap-4 text-left ${
           canDownloadReceipt ? 'grid-cols-1 md:grid-cols-12 items-stretch' : 'grid-cols-1'
         }`}
       >
         <div
-          className={`bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 text-xs flex flex-col justify-between ${
+          className={`bg-[#FCF9F3] border border-[#EAE0CE] rounded-2xl p-5 text-xs flex flex-col justify-between ${
             canDownloadReceipt ? 'md:col-span-7' : ''
           }`}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="flex items-center justify-between border-b border-[#EAE0CE] pb-2.5 mb-3.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8A6826]">
+              Subscription Ledger
+            </span>
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider ${
+                canDownloadReceipt
+                  ? 'text-[#144D2E]'
+                  : isFailed || isRejected
+                  ? 'text-red-700'
+                  : 'text-[#8C6218]'
+              }`}
+            >
+              {canDownloadReceipt
+                ? 'Approved & Paid'
+                : isRejected
+                ? 'Cancelled'
+                : isFailed
+                ? 'Payment Failed'
+                : isAdminMarkedPending
+                ? 'Pending Check'
+                : 'Awaiting Approval'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5">
             <div>
-              <span className="text-[10px] font-black uppercase text-[#6E470A] block">Lead / Subscriber</span>
-              <span className="font-black text-[#0B261A] text-sm">{customerName || 'Guest'}</span>
-              {cleanMob && <div className="font-mono text-[11px] text-zinc-600">+91 {cleanMob}</div>}
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7B7262] block">Subscriber</span>
+              <span className="font-bold text-[#0B261A] text-sm block mt-0.5">{customerName || 'Guest'}</span>
+              {cleanMob && <div className="font-mono text-[11px] text-[#5B645E]">+91 {cleanMob}</div>}
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-[#6E470A] block">Plan &amp; Meals</span>
-              <span className="font-black text-[#144D2E] text-sm">{planName}</span>
-              {mealsSummary && <div className="text-[11px] text-zinc-600">{mealsSummary}</div>}
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7B7262] block">Plan &amp; Coverage</span>
+              <span className="font-bold text-[#144D2E] text-sm block mt-0.5">{planName}</span>
+              {mealsSummary && <div className="text-[11px] text-[#5B645E]">{mealsSummary}</div>}
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-[#6E470A] block">Order Ref &amp; Amount</span>
-              <span className="font-mono font-black text-[#0B261A] text-sm tabular-nums">
-                {orderId} • ₹{Number(amount || 0).toLocaleString('en-IN')}
-              </span>
-              <div className="font-mono text-[11px] text-zinc-600 truncate">
-                {upiVpa}{utrReference && utrReference !== orderId ? ` • UTR: ${utrReference}` : ''}
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7B7262] block">Order Reference</span>
+              <span className="font-mono font-bold text-[#0B261A] text-[13px] block mt-0.5">{orderId}</span>
+              <div className="font-mono text-[11px] text-[#5B645E] truncate">
+                {upiVpa}{utrReference && utrReference !== orderId ? ` • UTR ${utrReference}` : ''}
               </div>
             </div>
-            <div className="flex flex-col gap-2">
-              {startDate && (
-                <div>
-                  <span className="text-[10px] font-black uppercase text-[#6E470A] block">Start Date</span>
-                  <span className="font-bold text-zinc-800 tabular-nums">{formattedStartDate}</span>
-                </div>
-              )}
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-[10px] font-black uppercase text-[#6E470A] block">Admin Approval Status</span>
-                <span
-                  className={`font-black uppercase text-[11px] ${
-                    canDownloadReceipt
-                      ? 'text-[#144D2E]'
-                      : isFailed || isRejected
-                      ? 'text-red-700'
-                      : 'text-amber-800'
-                  }`}
-                >
-                  {canDownloadReceipt
-                    ? '✓ Approved • Paid'
-                    : isRejected
-                    ? 'Rejected / Cancelled'
-                    : isFailed
-                    ? 'Payment Failed / Not Received'
-                    : isAdminMarkedPending
-                    ? 'Payment Pending'
-                    : 'Waiting Admin Approval'}
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7B7262] block">Total Paid</span>
+                <span className="font-mono font-bold text-[#0B261A] text-sm tabular-nums block mt-0.5">
+                  ₹{Number(amount || 0).toLocaleString('en-IN')}
                 </span>
               </div>
+              {startDate && (
+                <div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#7B7262] block">Start Date</span>
+                  <span className="font-semibold text-[#0B261A] text-[12px] tabular-nums block mt-0.5">{formattedStartDate}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
         {/* 3. INSTANT OFFICIAL RECEIPT DOWNLOAD (STRICTLY ONLY IF ADMIN APPROVED & PAID!) */}
         {canDownloadReceipt && (
-          <div className="md:col-span-5 bg-[#EDF7F0] border-2 border-[#82CAA0] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-                  Instant Receipt Unlocked
+          <div className="md:col-span-5 bg-[#F6FAF7] border border-[#CFE4D6] rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#DCECE1] pb-2.5">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#144D2E]">
+                  Official Receipt
                 </span>
                 {approvedReceipt?.verificationUrl && (
                   <a
                     href={approvedReceipt.verificationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] font-black text-[#144D2E] hover:underline inline-flex items-center gap-1"
+                    className="text-[11px] font-bold text-[#144D2E] hover:underline inline-flex items-center gap-1"
                   >
-                    <ExternalLink className="w-3 h-3" />
                     <span>Verify QR</span>
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
               </div>
-              <h3 className="text-sm sm:text-base font-black font-heading text-[#0B261A] break-all">
+              <div className="font-mono text-sm sm:text-base font-bold text-[#0B261A] tracking-tight break-all pt-0.5">
                 {approvedReceipt
                   ? approvedReceipt.receipt.receiptId
-                  : 'Preparing Official Signed Receipt...'}
-              </h3>
-              <p className="text-[11px] text-[#2A5D41] font-medium">
-                HMAC-signed watermarked official Stuvvy receipt.
+                  : 'Preparing signed receipt...'}
+              </div>
+              <p className="text-[11px] text-[#51675A] leading-snug">
+                Digitally signed (HMAC-SHA256) &amp; watermarked settlement document.
               </p>
             </div>
 
@@ -559,31 +551,31 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
                   id="instant-download-receipt-png-btn"
                   onClick={handleDownloadInstantReceiptPng}
                   disabled={downloadingPng}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>{downloadingPng ? 'Preparing PNG...' : 'Download Instant Receipt (PNG)'}</span>
+                  <span>{downloadingPng ? 'Preparing PNG...' : 'Download Official Receipt (PNG)'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handlePrintInstantReceiptPdf}
-                  className="w-full px-4 py-2 rounded-xl bg-white hover:bg-[#FBF7EE] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full px-4 py-2 rounded-xl bg-white hover:bg-[#FCF9F3] border border-[#CFE4D6] text-[#144D2E] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print / Save PDF Receipt</span>
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-xs font-bold text-[#144D2E]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#144D2E]">
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingReceipt ? 'animate-spin' : ''}`} />
-                <span>{loadingReceipt ? 'Fetching watermarked receipt...' : 'Loading signed receipt...'}</span>
+                <span>{loadingReceipt ? 'Loading receipt...' : 'Preparing receipt...'}</span>
                 {!loadingReceipt && (
                   <button
                     type="button"
                     onClick={fetchApprovedReceipt}
-                    className="underline font-black cursor-pointer ml-1"
+                    className="underline font-bold cursor-pointer ml-1"
                   >
-                    Load Receipt
+                    Retry
                   </button>
                 )}
               </div>
@@ -592,17 +584,17 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         )}
       </div>
 
-      {/* 4. GATEWAY ACTIONS */}
+      {/* 4. EXECUTIVE ACTION BAR */}
       {canDownloadReceipt ? (
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 relative z-10">
           {onApprovedProceed && (
             <button
               type="button"
               id="approved-proceed-next-btn"
               onClick={onApprovedProceed}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
             >
-              <span>Continue to Next Page — Open My Plan Dashboard</span>
+              <span>Open My Plan Dashboard</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -610,9 +602,9 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
             <button
               type="button"
               onClick={onBrowsePlans}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-black cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#FCF9F3] hover:bg-[#F3ECE0] border border-[#E6DCC9] text-[#0B261A] text-xs font-bold cursor-pointer transition-colors"
             >
-              Browse Meal Plans
+              Explore Meal Plans
             </button>
           )}
         </div>

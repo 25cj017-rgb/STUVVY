@@ -600,7 +600,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         : `${activeFoodDays} Delivery Days`;
 
     return (
-      <div className="py-6 sm:py-10 w-full max-w-3xl mx-auto space-y-5">
+      <div className="pt-4 pb-10 w-full max-w-4xl mx-auto space-y-5">
         <LivePaymentVerificationCard
           customerName={fullName || user?.fullName || 'Subscriber'}
           customerMobile={mobileNumber.replace(/\D/g, '').slice(-10)}
