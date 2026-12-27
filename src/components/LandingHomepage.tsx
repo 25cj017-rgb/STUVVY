@@ -1043,7 +1043,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E4D9C5]/60 flex items-center justify-between text-xs font-extrabold text-[#0B261A]">
+              <div className="pt-2 border-t border-[#E4D9C5]/60 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#0B261A]">
                 <span className="text-[#525B55] font-semibold">Mon–Sat: All 3 Meals • Sun: Lunch Only</span>
                 <Link href="/delivery-areas" className="inline-flex items-center gap-1 hover:text-[#7A1F28] transition-colors shrink-0">
                   <span>View Delivery Timings</span>

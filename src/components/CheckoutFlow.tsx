@@ -1729,26 +1729,26 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             <div className="space-y-3 text-xs">
               {is3Plus1 ? (
                 <>
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Three-Month Package (90 Days • {selectedMeals.length} Meal{selectedMeals.length > 1 ? 's' : ''}/Day)</span>
-                    <span className="font-mono font-bold text-[#144D2E]">₹{pricing3Plus1.packagePrice.toLocaleString('en-IN')}</span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">Three-Month Package (90 Days • {selectedMeals.length} Meal{selectedMeals.length > 1 ? 's' : ''}/Day)</span>
+                    <span className="font-mono font-bold text-[#144D2E] shrink-0 text-right">₹{pricing3Plus1.packagePrice.toLocaleString('en-IN')}</span>
                   </div>
 
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Fourth Month Benefit (30 Days)</span>
-                    <span className="text-[#1F7A47] font-black uppercase">100% FREE (₹0)</span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">Fourth Month Benefit (30 Days)</span>
+                    <span className="text-[#1F7A47] font-black uppercase shrink-0 text-right">100% FREE (₹0)</span>
                   </div>
 
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Selected Meals</span>
-                    <span className="text-[#1A5936] font-bold text-right">
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="shrink-0">Selected Meals</span>
+                    <span className="text-[#1A5936] font-bold text-right min-w-0">
                       {selectedMeals.join(' + ')}
                     </span>
                   </div>
 
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Total Service Coverage</span>
-                    <span className="text-[#144D2E] font-mono font-bold">120 Days (4 Months)</span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">Total Service Coverage</span>
+                    <span className="text-[#144D2E] font-mono font-bold shrink-0 text-right">120 Days (4 Months)</span>
                   </div>
 
                   <div className="p-3 bg-white border border-[#D4E6DA] rounded-xl text-[11px] text-[#3C5647] leading-snug">
@@ -1757,8 +1757,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">
                       {currentMode === 'cart'
                         ? 'Food Items Subtotal'
                         : isProteinBowl
@@ -1767,40 +1767,40 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
                             : `Active Meal Days (${activeFoodDays} days)`}
                     </span>
-                    <span className="font-black text-[#144D2E]">₹{finalAmount.toLocaleString('en-IN')}</span>
+                    <span className="font-black text-[#144D2E] shrink-0 text-right">₹{finalAmount.toLocaleString('en-IN')}</span>
                   </div>
 
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Delivery & Logistics</span>
-                    <span className="text-[#1F7A47] font-black">FREE (₹0)</span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">Delivery & Logistics</span>
+                    <span className="text-[#1F7A47] font-black shrink-0 text-right">FREE (₹0)</span>
                   </div>
 
-                  <div className="flex justify-between text-[#3C5647]">
-                    <span>Subsidized Meal Fund Contribution</span>
-                    <span className="text-[#1F7A47] font-black">Included (₹0)</span>
+                  <div className="flex items-start justify-between gap-3 text-[#3C5647]">
+                    <span className="min-w-0">Subsidized Meal Fund Contribution</span>
+                    <span className="text-[#1F7A47] font-black shrink-0 text-right">Included (₹0)</span>
                   </div>
                 </>
               )}
 
               {/* INSULATED LUNCH BOX LINE ITEM */}
               {isEligibleForDeposit && includeLunchBoxDeposit && (
-                <div className="flex justify-between text-[#8C520D] pt-1 border-t border-[#D7E8DD]">
-                  <span className="flex items-center gap-1.5 font-bold">
+                <div className="flex items-start justify-between gap-3 text-[#8C520D] pt-1 border-t border-[#D7E8DD]">
+                  <span className="flex items-center gap-1.5 font-bold min-w-0">
                     <Package className="w-3.5 h-3.5 text-[#B86E14] shrink-0" />
                     <span>Insulated Lunch Box Deposit (Refundable)</span>
                   </span>
-                  <span className="font-mono font-black text-[#9A5B12]">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
+                  <span className="font-mono font-black text-[#9A5B12] shrink-0 text-right">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
                 </div>
               )}
 
               {/* REFER & EAT DISCOUNT LINE ITEM */}
               {referralDiscountApplied > 0 && (
-                <div className="flex justify-between text-[#1F7A47] pt-1 border-t border-[#D7E8DD]">
-                  <span className="flex items-center gap-1.5 font-bold">
+                <div className="flex items-start justify-between gap-3 text-[#1F7A47] pt-1 border-t border-[#D7E8DD]">
+                  <span className="flex items-center gap-1.5 font-bold min-w-0">
                     <Gift className="w-3.5 h-3.5 text-[#1F7A47] shrink-0" />
                     <span>Refer &amp; Eat Approved Discount</span>
                   </span>
-                  <span className="font-mono font-black text-[#14532D]">-₹{referralDiscountApplied}</span>
+                  <span className="font-mono font-black text-[#14532D] shrink-0 text-right">-₹{referralDiscountApplied}</span>
                 </div>
               )}
 
@@ -1931,41 +1931,41 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
             {/* ORDER SUMMARY BOX */}
             <div className="bg-zinc-50 border border-[#EAE6DF] rounded-2xl p-4 space-y-2.5 text-xs">
-              <div className="flex justify-between items-center text-zinc-600">
-                <span>Selected Service:</span>
-                <span className="font-black text-zinc-950">
+              <div className="flex justify-between items-start gap-3 text-zinc-600">
+                <span className="shrink-0">Selected Service:</span>
+                <span className="font-black text-zinc-950 text-right min-w-0">
                   {currentMode === 'cart' ? 'Homely Meals Tray' : currentPlan.name}
                 </span>
               </div>
-              <div className="flex justify-between items-center text-zinc-600">
-                <span>Coverage / Quantity:</span>
-                <span className="font-black text-zinc-950">
+              <div className="flex justify-between items-start gap-3 text-zinc-600">
+                <span className="shrink-0">Coverage / Quantity:</span>
+                <span className="font-black text-zinc-950 text-right min-w-0">
                   {currentMode === 'cart'
                     ? `${cart.reduce((a, b) => a + b.quantity, 0)} Meals`
                     : `${activeFoodDays} Active Food Days`}
                 </span>
               </div>
-              <div className="flex justify-between items-center text-zinc-600">
-                <span>Subscriber:</span>
-                <span className="font-black text-zinc-950">{fullName} ({mobileNumber})</span>
+              <div className="flex justify-between items-start gap-3 text-zinc-600">
+                <span className="shrink-0">Subscriber:</span>
+                <span className="font-black text-zinc-950 text-right min-w-0 break-words">{fullName} ({mobileNumber})</span>
               </div>
               {isEligibleForDeposit && (
-                <div className="flex justify-between items-center text-zinc-600">
-                  <span>Packaging Option:</span>
-                  <span className="font-black text-zinc-950">
+                <div className="flex justify-between items-start gap-3 text-zinc-600">
+                  <span className="shrink-0">Packaging Option:</span>
+                  <span className="font-black text-zinc-950 text-right min-w-0">
                     {includeLunchBoxDeposit ? 'Insulated Lunch Box' : 'Regular Packaging'}
                   </span>
                 </div>
               )}
               {isEligibleForDeposit && includeLunchBoxDeposit && (
-                <div className="flex justify-between items-center text-orange-700 font-bold">
-                  <span>Refundable Lunch Box Deposit:</span>
-                  <span className="font-mono font-black">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
+                <div className="flex justify-between items-start gap-3 text-orange-700 font-bold">
+                  <span className="min-w-0">Refundable Lunch Box Deposit:</span>
+                  <span className="font-mono font-black shrink-0 text-right">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
                 </div>
               )}
-              <div className="pt-2 border-t border-zinc-200 flex justify-between items-center">
+              <div className="pt-2 border-t border-zinc-200 flex justify-between items-center gap-3">
                 <span className="font-bold text-zinc-800">Total Payable Amount:</span>
-                <span className="text-xl font-black text-orange-600 font-heading">₹{finalPayableTotal}</span>
+                <span className="text-xl font-black text-orange-600 font-heading shrink-0">₹{finalPayableTotal}</span>
               </div>
             </div>
 

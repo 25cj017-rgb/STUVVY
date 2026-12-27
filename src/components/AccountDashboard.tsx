@@ -1088,7 +1088,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="text-[10px] text-[#456352] font-mono flex items-center justify-between pt-1">
+                <div className="text-[10px] text-[#456352] font-mono flex flex-wrap items-center justify-between gap-1.5 pt-1">
                   <span>{freeMonthInfo.label}</span>
                   {freeMonthInfo.status === 'UPCOMING' && (
                     <span className="text-[#8C5B12] font-bold">{freeMonthInfo.daysUntilFree} days until 4th month unlocks</span>
@@ -1627,7 +1627,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
           {/* SUBSCRIBED DATES LOGS LIST */}
           <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-8 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 text-left">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
                   Daily Delivery Timeline
@@ -2222,9 +2222,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* PROGRESS BAR */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-bold text-zinc-600">
-                <span>Cycle Progress ({schedule.elapsedDays} of {schedule.durationDays} days completed)</span>
-                <span className="text-zinc-900 font-black">{schedule.progressPercent}%</span>
+              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-zinc-600">
+                <span className="min-w-0">Cycle Progress ({schedule.elapsedDays} of {schedule.durationDays} days completed)</span>
+                <span className="text-zinc-900 font-black shrink-0">{schedule.progressPercent}%</span>
               </div>
               <div className="w-full rounded-full h-2.5 overflow-hidden bg-zinc-100 border border-zinc-200">
                 <div

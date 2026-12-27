@@ -79,23 +79,23 @@ function VerifyReceiptContent() {
   }, [searchParams]);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6 text-left">
-      <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]">
+    <div className="max-w-2xl mx-auto px-3.5 sm:px-4 py-5 sm:py-10 space-y-5 text-left">
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-sm space-y-4 sm:space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
+            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] inline-block">
               Anti-Tamper Hard Check
             </span>
-            <h1 className="text-2xl font-black font-heading text-[#0B261A] mt-2">
+            <h1 className="text-xl sm:text-2xl font-black font-heading text-[#0B261A] mt-2 leading-tight">
               Verify Stuvvy Payment Receipt
             </h1>
-            <p className="text-xs text-[#525B55] mt-1">
+            <p className="text-xs text-[#525B55] mt-1 leading-relaxed">
               Enter the Receipt No and Security Code (`CHK-...`) printed on your receipt to confirm it was issued by Stuvvy.in and has not been edited.
             </p>
           </div>
           <Link
             href="/"
-            className="px-3 py-2 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1 shrink-0"
+            className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-bold text-[#0B261A] inline-flex items-center gap-1 shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Home</span>
@@ -166,50 +166,52 @@ function VerifyReceiptContent() {
             <p className="text-xs font-semibold">{result.message}</p>
 
             {result.verified && result.receipt && (
-              <div className="bg-white rounded-xl border border-[#C6E4D0] p-4 space-y-2.5 text-xs">
-                <div className="bg-[#DCF2E3] border border-[#82CAA0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <div>
+              <div className="bg-white rounded-xl border border-[#C6E4D0] p-3.5 sm:p-4 space-y-2 text-xs">
+                <div className="bg-[#DCF2E3] border border-[#82CAA0] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 mb-1">
+                  <div className="min-w-0">
                     <div className="text-[9px] font-black uppercase tracking-wider text-[#144D2E]">
                       Admin Security ID (Verified QR Scan)
                     </div>
-                    <div className="font-mono text-base font-black text-[#0B261A] tracking-wide">
+                    <div className="font-mono text-sm sm:text-base font-black text-[#0B261A] tracking-wide truncate">
                       {result.receipt.securityCode}
                     </div>
                   </div>
                   <CheckCircle2 className="w-5 h-5 text-[#144D2E] shrink-0" />
                 </div>
 
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Receipt No</span>
-                  <strong className="font-mono">{result.receipt.receiptId}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Customer Stuvvy ID</span>
-                  <strong className="font-mono text-[#144D2E]">{result.receipt.stuvvyPassId}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Subscriber</span>
-                  <strong>
-                    {result.receipt.customerName} ({result.receipt.customerMobileMasked})
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Plan &amp; Validity</span>
-                  <strong>
-                    {result.receipt.planName} ({result.receipt.validityDisplay})
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Amount Verified Paid</span>
-                  <strong className="text-sm font-black text-[#144D2E]">
-                    ₹{Number(result.receipt.totalPaid || 0).toLocaleString('en-IN')}
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5A6D61]">Mode / UTR Reference</span>
-                  <strong className="font-mono">
-                    {result.receipt.paymentMode} • {result.receipt.paymentReference}
-                  </strong>
+                <div className="divide-y divide-[#EFE7D8]">
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-[#5A6D61] shrink-0">Receipt No</span>
+                    <strong className="font-mono text-right break-all">{result.receipt.receiptId}</strong>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-[#5A6D61] shrink-0">Customer Stuvvy ID</span>
+                    <strong className="font-mono text-[#144D2E] text-right">{result.receipt.stuvvyPassId}</strong>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2">
+                    <span className="text-[#5A6D61] shrink-0">Subscriber</span>
+                    <strong className="sm:text-right break-words">
+                      {result.receipt.customerName} ({result.receipt.customerMobileMasked})
+                    </strong>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-2">
+                    <span className="text-[#5A6D61] shrink-0">Plan &amp; Validity</span>
+                    <strong className="sm:text-right break-words">
+                      {result.receipt.planName} ({result.receipt.validityDisplay})
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-[#5A6D61] shrink-0">Amount Verified Paid</span>
+                    <strong className="text-sm font-black text-[#144D2E] text-right shrink-0">
+                      ₹{Number(result.receipt.totalPaid || 0).toLocaleString('en-IN')}
+                    </strong>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 pt-2 pb-0.5">
+                    <span className="text-[#5A6D61] shrink-0">Mode / UTR Reference</span>
+                    <strong className="font-mono sm:text-right break-words">
+                      {result.receipt.paymentMode} • {result.receipt.paymentReference}
+                    </strong>
+                  </div>
                 </div>
               </div>
             )}
@@ -222,7 +224,7 @@ function VerifyReceiptContent() {
 
 export default function VerifyReceiptPage() {
   return (
-    <div className="min-h-dvh bg-[#FBF7EE] text-[#1A1F1C] flex flex-col pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0 safe-x">
+    <div className="min-h-dvh bg-[#FBF7EE] text-[#1A1F1C] flex flex-col pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0 safe-x">
       <SiteHeader activePath="/verify-receipt" />
       <main className="flex-1">
         <Suspense fallback={<div className="p-10 text-center text-xs font-bold">Loading verifier...</div>}>
