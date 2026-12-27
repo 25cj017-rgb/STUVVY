@@ -13,7 +13,7 @@ import {
   Search,
   Receipt,
 } from 'lucide-react';
-import { formatStandardDate } from '@/utils/subscriptionUtils';
+import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
 import type { GatewayPaymentEventRecord } from '@/utils/operationalEligibility';
 import {
@@ -81,6 +81,12 @@ const SUB_BADGE: Record<string, { label: string; cls: string }> = {
   active: { label: 'Subscription Active', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
   rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-800 border-red-200' },
 };
+
+function toIsoInputDate(raw: string | undefined, fallbackIso: string): string {
+  const d = parseDateFlexible(raw || fallbackIso);
+  if (Number.isNaN(d.getTime())) return fallbackIso;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps> = ({
   selectedDate,
@@ -484,21 +490,44 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                         <td className="py-3.5 px-4 text-right">
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {item.paymentState !== 'payment_verified' ? (
-                              <button
-                                type="button"
-                                disabled={actioningKey === item.mobile}
-                                onClick={() => {
-                                  setVerifyItem(item);
-                                  setPayAmountInput(item.paymentAmount || '2499');
-                                  setPayRefInput(item.paymentReference || '');
-                                  setStartDateInput(item.startDate || selectedDate);
-                                  setActivateOnVerify(true);
-                                }}
-                                className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                              >
-                                <FileCheck2 className="w-3 h-3" />
-                                <span>Verify</span>
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() =>
+                                    callRegistrationAction({
+                                      action: 'verify_payment',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                      requestedMeals: item.requestedMeals,
+                                      paymentAmount: item.paymentAmount || '2499',
+                                      paymentReference: item.paymentReference || '',
+                                      startDate: toIsoInputDate(item.startDate, selectedDate),
+                                      activateNow: true,
+                                    })
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap shadow-2xs"
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Approve</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() => {
+                                    setVerifyItem(item);
+                                    setPayAmountInput(item.paymentAmount || '2499');
+                                    setPayRefInput(item.paymentReference || '');
+                                    setStartDateInput(toIsoInputDate(item.startDate, selectedDate));
+                                    setActivateOnVerify(true);
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                                >
+                                  <FileCheck2 className="w-3 h-3" />
+                                  <span>Verify</span>
+                                </button>
+                              </>
                             ) : (
                               item.subscriptionState !== 'active' && (
                                 <button
@@ -689,21 +718,44 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
                       <div className="flex items-center gap-2 flex-wrap">
                         {item.paymentState !== 'payment_verified' ? (
-                          <button
-                            type="button"
-                            disabled={actioningKey === item.mobile}
-                            onClick={() => {
-                              setVerifyItem(item);
-                              setPayAmountInput(item.paymentAmount || '2499');
-                              setPayRefInput(item.paymentReference || '');
-                              setStartDateInput(item.startDate || selectedDate);
-                              setActivateOnVerify(true);
-                            }}
-                            className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                          >
-                            <FileCheck2 className="w-3.5 h-3.5" />
-                            <span>Verify Payment</span>
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() =>
+                                callRegistrationAction({
+                                  action: 'verify_payment',
+                                  customerName: item.name,
+                                  customerMobile: item.mobile,
+                                  planName: item.plan,
+                                  requestedMeals: item.requestedMeals,
+                                  paymentAmount: item.paymentAmount || '2499',
+                                  paymentReference: item.paymentReference || '',
+                                  startDate: toIsoInputDate(item.startDate, selectedDate),
+                                  activateNow: true,
+                                })
+                              }
+                              className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Quick Approve &amp; Notify</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actioningKey === item.mobile}
+                              onClick={() => {
+                                setVerifyItem(item);
+                                setPayAmountInput(item.paymentAmount || '2499');
+                                setPayRefInput(item.paymentReference || '');
+                                setStartDateInput(toIsoInputDate(item.startDate, selectedDate));
+                                setActivateOnVerify(true);
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              <FileCheck2 className="w-3.5 h-3.5" />
+                              <span>Verify &amp; Edit Receipt</span>
+                            </button>
+                          </>
                         ) : (
                           item.subscriptionState !== 'active' && (
                             <button

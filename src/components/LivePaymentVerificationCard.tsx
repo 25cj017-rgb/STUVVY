@@ -52,6 +52,7 @@ export interface LivePaymentVerificationCardProps {
   initialSubscriptionState?: string;
   initialAdminRemarks?: string;
   onApprovedProceed?: () => void;
+  onContinueImmediately?: () => void;
   onBrowsePlans?: () => void;
   onRetryPayment?: () => void;
   onCancelledSubscription?: () => void;
@@ -71,6 +72,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
   initialSubscriptionState = 'inactive',
   initialAdminRemarks,
   onApprovedProceed,
+  onContinueImmediately,
   onBrowsePlans,
   onRetryPayment,
   onCancelledSubscription,
@@ -276,10 +278,13 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
     }
   };
 
-  const isRejected = subscriptionState === 'rejected';
+  const isRejected = subscriptionState === 'rejected' || subscriptionState === 'cancelled';
   const isFailed = !isApproved && !isRejected && paymentState === 'payment_failed';
   const isAdminMarkedPending = !isApproved && !isRejected && paymentState === 'payment_pending';
+  const isProvisionalPending =
+    !isApproved && !isRejected && !isFailed && paymentState === 'payment_verification_pending';
   const canDownloadReceipt = isApproved && paymentState === 'payment_verified' && !isRejected;
+  const showPoppers = canDownloadReceipt || isProvisionalPending;
 
   return (
     <div
@@ -304,8 +309,8 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         </button>
       )}
 
-      {/* CELEBRATORY PARTY POPPER BURST (ONLY WHEN ADMIN APPROVED & PAID!) */}
-      {canDownloadReceipt && (
+      {/* CELEBRATORY PARTY POPPER BURST (ADMIN VERIFIED OR PROVISIONAL CHECKOUT WELCOME!) */}
+      {showPoppers && (
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 overflow-hidden z-0" aria-hidden="true">
           {[
             { left: '4%', color: '#22C55E', delay: '0s', drift: '18px', shape: 'ribbon' },
@@ -428,22 +433,49 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          <div className="w-16 h-16 rounded-full bg-amber-100 border-2 border-[#D49B35] text-[#8C520D] flex items-center justify-center mx-auto">
-            <Clock className="w-8 h-8 animate-pulse" />
+        <div className="space-y-3 relative z-10">
+          <div className="flex items-center justify-center gap-4">
+            <span className="text-3xl sm:text-4xl animate-cannon-pop select-none" aria-hidden="true">
+              🎉
+            </span>
+            <div className="relative w-18 h-18 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[#DCF2E3] border-2 border-[#227347] text-[#144D2E] flex items-center justify-center shadow-md">
+                <PartyPopper className="w-8 h-8 text-[#144D2E] animate-cannon-pop" />
+              </div>
+              <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#227347] text-white flex items-center justify-center border-2 border-white shadow-xs">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            </div>
+            <span
+              className="text-3xl sm:text-4xl animate-cannon-pop select-none inline-block -scale-x-100"
+              aria-hidden="true"
+            >
+              🎉
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            {isAdminMarkedPending ? 'Payment Pending • Admin Rechecking' : 'Wait for Admin Approval for Payment'}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A]">
+
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5" />
             {isAdminMarkedPending
-              ? 'Payment Pending — Waiting for Admin Verification'
-              : 'Waiting for Admin Payment Approval'}
+              ? 'Payment Pending • Kitchen Onboarding Ready'
+              : 'Payment Confirmation Received • Welcome to Stuvvy!'}
+          </span>
+
+          <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0B261A] tracking-tight">
+            Thanks for Subscribing with Stuvvy.in!
           </h1>
-          <p className="text-xs sm:text-sm text-[#4D6155] max-w-xl mx-auto leading-relaxed">
-            Your payment notification for <strong>{planName}</strong> has been sent to Stuvvy Admin. Please wait for Admin approval — once verified &amp; approved, your confirmation page and instant receipt will unlock automatically!
+          <p className="text-sm font-black text-[#144D2E]">
+            {isAdminMarkedPending
+              ? '⏳ Your order is queued — enter your account freely while Admin finishes bank check.'
+              : '🎉 Onboarding Started! You can explore your account immediately while Admin completes quick verification.'}
           </p>
+
+          <div className="max-w-xl mx-auto p-4 rounded-2xl bg-[#EDF7F0] border border-[#96D4AE] text-[#144D2E]">
+            <p className="text-sm font-bold leading-relaxed">
+              No need to stay waiting on this screen — tap below to enter your <strong>My Stuvvy Account</strong> &amp; Daily Menu right away! As soon as Kitchen Admin confirms your UPI receipt, your <strong>Official Signed Receipt</strong> will unlock automatically in your Alerts &amp; Plans tab.
+            </p>
+          </div>
+
           {adminRemarks && (
             <div className="max-w-lg mx-auto px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-950">
               Admin Status Note: {adminRemarks}
@@ -452,7 +484,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-[11px] font-semibold text-zinc-600">
             <RefreshCw className={`w-3 h-3 text-[#144D2E] ${checking ? 'animate-spin' : ''}`} />
             <span>
-              Live waiting for Admin approval{lastCheckedLabel ? ` • Checked ${lastCheckedLabel}` : '...'}
+              Live syncing Admin receipt confirmation{lastCheckedLabel ? ` • Checked ${lastCheckedLabel}` : '...'}
             </span>
           </div>
         </div>
@@ -624,11 +656,34 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           )}
         </div>
       ) : (
-        <div className="space-y-3 pt-1">
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-500 bg-zinc-100 px-3.5 py-2 rounded-xl border border-zinc-200">
-            <Lock className="w-3.5 h-3.5 text-amber-700" />
+        <div className="space-y-3 pt-1 relative z-10">
+          {(onContinueImmediately || onApprovedProceed) && (
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                type="button"
+                id="provisional-enter-account-btn"
+                onClick={onContinueImmediately || onApprovedProceed}
+                className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              >
+                <span>Open My Stuvvy Account &amp; Meal Schedule</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              {onBrowsePlans && (
+                <button
+                  type="button"
+                  onClick={onBrowsePlans}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-bold cursor-pointer"
+                >
+                  Browse Meal Plans
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4D6155] bg-[#FBF7EE] px-3.5 py-2 rounded-xl border border-[#E4D9C5]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#144D2E]" />
             <span>
-              Next page &amp; instant receipt download unlock strictly after Stuvvy Admin approves payment.
+              Official Signed Receipt unlocks automatically in My Account → Plans &amp; Receipts once Admin verifies bank settlement.
             </span>
           </div>
 
@@ -637,17 +692,17 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               type="button"
               onClick={() => pollStatus(false)}
               disabled={checking}
-              className="px-4 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
-              <span>{checking ? 'Checking...' : 'Check Admin Approval Status'}</span>
+              <span>{checking ? 'Checking...' : 'Check Official Receipt Status'}</span>
             </button>
 
             {onRetryPayment && (
               <button
                 type="button"
                 onClick={onRetryPayment}
-                className="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black cursor-pointer"
               >
                 Retry / Update UPI Payment
               </button>
@@ -657,21 +712,11 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               type="button"
               disabled={cancelling}
               onClick={handleCancelSubscription}
-              className="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <XCircle className="w-3.5 h-3.5" />
-              <span>{cancelling ? 'Cancelling...' : 'Cancel Entire Subscription'}</span>
+              <span>{cancelling ? 'Cancelling...' : 'Cancel Subscription'}</span>
             </button>
-
-            {onBrowsePlans && (
-              <button
-                type="button"
-                onClick={onBrowsePlans}
-                className="px-4 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#D8C79D] text-[#0B261A] text-xs font-bold cursor-pointer"
-              >
-                Close
-              </button>
-            )}
           </div>
         </div>
       )}

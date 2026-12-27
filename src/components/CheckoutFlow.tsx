@@ -637,6 +637,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               }
             );
           }}
+          onContinueImmediately={() => {
+            onCompleteCheckout(
+              currentMode === 'subscription' ? calendarDays : undefined,
+              {
+                insulatedLunchBox: isEligibleForDeposit && includeLunchBoxDeposit,
+                depositAmount: depositAmount,
+                totalPaid: finalPayableTotal,
+                selectedMeals: isProteinBowl || isMonthlyStandard ? selectedMeals : undefined,
+                subscriptionMonths: isProteinBowl || isMonthlyStandard ? monthsMultiplier : undefined,
+                paymentVerified: false,
+              }
+            );
+          }}
           onBrowsePlans={onBack}
           onRetryPayment={() => {
             setIsSuccess(false);

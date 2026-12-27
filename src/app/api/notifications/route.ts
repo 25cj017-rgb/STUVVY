@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
+import { getRegistrationStatusStore, findRegistrationOverrideForCustomer } from '@/lib/registrationStatusStorage';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   dispatchCustomerNotification,
@@ -33,8 +34,20 @@ async function resolveCustomerAuth(request: NextRequest, mobileInput?: string, n
     return true;
   });
 
-  if (!matched) return null;
-  return { mobile, name: matched.name || name };
+  if (matched) {
+    return { mobile, name: matched.name || name };
+  }
+
+  // Fallback to checkout / registration overrides so brand-new web subscribers receive notifications before Sheet sync
+  const regStore = await getRegistrationStatusStore().catch(() => null);
+  const matchedOverride = regStore
+    ? findRegistrationOverrideForCustomer(regStore.records, name, mobile)
+    : null;
+  if (matchedOverride) {
+    return { mobile, name: matchedOverride.customerName || name };
+  }
+
+  return null;
 }
 
 export async function GET(request: NextRequest) {

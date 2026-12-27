@@ -556,6 +556,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     };
   }, [user?.mobileNumber, user?.fullName]);
 
+  const [showApprovalPopperBanner, setShowApprovalPopperBanner] = useState(false);
+  const prevIsApprovedRef = React.useRef<boolean | null>(null);
+
   // Poll live Admin payment approval state so unapproved plans NEVER appear active in Customer Dashboard
   const fetchLiveRegStatus = React.useCallback(async () => {
     const cleanMob = (currentUser?.mobileNumber || user?.mobileNumber || '').replace(/\D/g, '').slice(-10);
@@ -567,18 +570,27 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       });
       const json = await res.json();
       if (res.ok && json?.success) {
+        const nextApproved = Boolean(json.isApproved);
+        if (prevIsApprovedRef.current === false && nextApproved) {
+          setShowApprovalPopperBanner(true);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('stuvvy-customer-notifications-refresh'));
+          }
+        }
+        prevIsApprovedRef.current = nextApproved;
+
         setLiveRegStatus({
           found: Boolean(json.found),
           paymentState: json.paymentState || 'none',
           subscriptionState: json.subscriptionState || 'none',
-          isApproved: Boolean(json.isApproved),
+          isApproved: nextApproved,
           adminRemarks: json.record?.adminRemarks,
           paymentReference: json.record?.paymentReference || json.orderId,
           upiVpa: json.record?.upiVpa,
           paymentAmount: json.record?.paymentAmount,
           planName: json.record?.planName,
         });
-        if (json.isApproved && currentUser?.paymentStatus && currentUser.paymentStatus !== 'PAID') {
+        if (nextApproved && currentUser?.paymentStatus && currentUser.paymentStatus !== 'PAID') {
           try {
             const raw = localStorage.getItem('stuvvy_user');
             if (raw) {
@@ -597,6 +609,31 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       fetchLiveRegStatus();
     }
   }, [isGuestUser, fetchLiveRegStatus]);
+
+  useEffect(() => {
+    if (isGuestUser) return;
+    const isPendingVerification =
+      (liveRegStatus?.found && !liveRegStatus.isApproved && liveRegStatus.subscriptionState !== 'rejected') ||
+      (!liveRegStatus?.found &&
+        ['VERIFICATION_PENDING', 'PENDING'].includes(String(currentUser.paymentStatus || '').toUpperCase()));
+    if (!isPendingVerification) return;
+
+    const timer = window.setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchLiveRegStatus();
+      }
+    }, 4000);
+    const onFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchLiveRegStatus();
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [isGuestUser, liveRegStatus?.found, liveRegStatus?.isApproved, liveRegStatus?.subscriptionState, currentUser.paymentStatus, fetchLiveRegStatus]);
 
   // Fetch meal pause state, extensions & cancellation status for this subscriber (two-way synced)
   useEffect(() => {
@@ -1092,6 +1129,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs inline-flex items-center gap-1 ${
                         liveRegStatus.subscriptionState === 'rejected' || liveRegStatus.paymentState === 'payment_failed'
                           ? 'bg-red-50 text-red-800 border-red-300'
+                          : liveRegStatus.paymentState === 'payment_verification_pending'
+                          ? 'bg-[#EBF7EF] text-[#144D2E] border-[#82CAA0]'
                           : 'bg-amber-50 text-amber-900 border-amber-300'
                       }`}
                     >
@@ -1100,9 +1139,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                           ? '🚫 No Active Plan • Cancelled'
                           : liveRegStatus.paymentState === 'payment_failed'
                           ? '❌ Payment Failed • No Active Plan'
+                          : liveRegStatus.paymentState === 'payment_verification_pending'
+                          ? '✓ Onboarding Active • Verifying Receipt'
                           : liveRegStatus.paymentState === 'payment_pending'
-                          ? '⏳ Payment Pending • No Active Plan'
-                          : '⏳ Verification Pending • No Active Plan'}
+                          ? '⏳ Payment Pending • Finish UPI'
+                          : '✓ Payment Submitted • Verifying'}
                       </span>
                     </span>
                   </>
@@ -1110,8 +1151,18 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
                       String(currentUser.paymentStatus || '').toUpperCase()
                     )) ? (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs inline-flex items-center gap-1">
-                    <span>⏳ No Active Plan • Awaiting Admin Approval</span>
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs inline-flex items-center gap-1 ${
+                      String(currentUser.paymentStatus || '').toUpperCase() === 'VERIFICATION_PENDING'
+                        ? 'bg-[#EBF7EF] text-[#144D2E] border-[#82CAA0]'
+                        : 'bg-amber-50 text-amber-900 border-amber-300'
+                    }`}
+                  >
+                    <span>
+                      {String(currentUser.paymentStatus || '').toUpperCase() === 'VERIFICATION_PENDING'
+                        ? '✓ Onboarding Active • Verifying Receipt'
+                        : '⏳ Payment Pending'}
+                    </span>
                   </span>
                 ) : (
                   <>
@@ -1296,6 +1347,44 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         </div>
       </div>
 
+      {showApprovalPopperBanner && (
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#DCF2E3] via-[#EDF9F1] to-[#F7EEDB] border-2 border-[#227347] rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-left">
+            <span className="text-3xl animate-cannon-pop select-none shrink-0" aria-hidden="true">🎉</span>
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                Payment Approved &amp; Received!
+              </div>
+              <h3 className="text-sm sm:text-base font-black font-heading text-[#0B261A]">
+                Thanks for Subscribing with Stuvvy.in! Official Receipt Unlocked
+              </h3>
+              <p className="text-xs text-[#2B4635] font-medium">
+                Admin has verified your payment. Download your watermarked signed receipt anytime in Plans &amp; Receipts.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setShowApprovalPopperBanner(false);
+                setActiveScreen('subscription-logs');
+              }}
+              className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black cursor-pointer shadow-xs"
+            >
+              Download Receipt →
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowApprovalPopperBanner(false)}
+              className="px-3 py-2 rounded-xl bg-white/80 hover:bg-white border border-[#82CAA0] text-[#144D2E] text-xs font-bold cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {statusMessage && (
         <div className="bg-emerald-600 text-white px-5 py-3 rounded-2xl text-xs font-black shadow-md flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-white" />
@@ -1361,7 +1450,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               initialAdminRemarks={liveRegStatus?.adminRemarks}
               onApprovedProceed={() => {
                 fetchLiveRegStatus();
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('stuvvy-customer-notifications-refresh'));
+                }
                 setStatusMessage('Payment approved! Happy Fooding — your subscription is now active!');
+              }}
+              onContinueImmediately={() => {
+                setActiveScreen('stuvvy-cards');
+                setStatusMessage('Onboarding active! Your Official Receipt will notify you & unlock once Admin verifies.');
+                setTimeout(() => setStatusMessage(''), 4500);
               }}
               onBrowsePlans={onNavigateToPlans}
               onRetryPayment={() => setShowCustomerPaymentGateway(true)}

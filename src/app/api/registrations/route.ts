@@ -31,10 +31,13 @@ import {
 } from '@/utils/referralEngine';
 import {
   buildPaymentReceiptData,
+  buildPaymentReceiptEmailPayload,
   findMatchingSentReceiptForCustomer,
   generateDistinctReceiptId,
   splitReceiptPlanAndBoxDeposit,
 } from '@/utils/paymentReceiptUtils';
+import QRCode from 'qrcode';
+import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
 import {
   getCustomerReceiptsByMobile,
   saveIssuedReceiptToLedger,
@@ -633,6 +636,8 @@ export async function POST(request: NextRequest) {
 
       // Auto-issue signed official payment receipt upon Admin approval so Customer can download immediately
       let autoIssuedReceiptId: string | undefined;
+      let issuedReceiptFullPayload: ReturnType<typeof buildPaymentReceiptData> | null = null;
+      let issuedSignedVerificationUrl: string | undefined;
       try {
         const existingReceipts = await getCustomerReceiptsByMobile(
           customerMobile,
@@ -698,8 +703,48 @@ export async function POST(request: NextRequest) {
           const signed = signOfficialReceipt(receiptPayload);
           const savedReceipt = await saveIssuedReceiptToLedger(receiptPayload, signed);
           autoIssuedReceiptId = savedReceipt.receiptId;
+          issuedReceiptFullPayload = {
+            ...receiptPayload,
+            securityCode: signed.securityCode,
+            verificationUrl: signed.verificationUrl,
+          };
+          issuedSignedVerificationUrl = signed.verificationUrl;
         }
       } catch {}
+
+      const customerEmailPromise =
+        issuedReceiptFullPayload && isRealCustomerEmail(issuedReceiptFullPayload.customerEmail)
+          ? (async () => {
+              let qrDataUri: string | undefined;
+              try {
+                if (issuedSignedVerificationUrl) {
+                  qrDataUri = await QRCode.toDataURL(issuedSignedVerificationUrl, {
+                    width: 160,
+                    margin: 1,
+                    color: { dark: '#0B261A', light: '#FFFFFF' },
+                  });
+                }
+              } catch {}
+              const emailPayload = buildPaymentReceiptEmailPayload(
+                issuedReceiptFullPayload!,
+                'https://stuvvy.in/stuvvy-full-logo.png',
+                qrDataUri
+              );
+              return sendStuvvyTransactionalEmail({
+                to: issuedReceiptFullPayload!.customerEmail!,
+                toName: issuedReceiptFullPayload!.customerName,
+                subject: emailPayload.subject,
+                text: emailPayload.text,
+                html: emailPayload.html,
+                eventType: 'stuvvy_payment_receipt',
+                metadata: {
+                  receiptId: issuedReceiptFullPayload!.receiptId,
+                  customerMobile,
+                  planName,
+                },
+              });
+            })().catch(() => null)
+          : Promise.resolve(null);
 
       await Promise.allSettled([
         dispatchAdminNotification({
@@ -707,8 +752,8 @@ export async function POST(request: NextRequest) {
           priority: 'high',
           createdBy: 'admin',
           title: `Payment Verified: ${customerName}`,
-          message: `Admin verified payment (₹${record.paymentAmount || '0'}) for ${customerName} (+91 ${customerMobile}). Subscription ${activateNow ? 'Activated' : 'ready for activation'}.`,
-          dedupeKey: `adm-ver-${customerMobile}-${activateNow}`,
+          message: `Admin verified payment (₹${record.paymentAmount || '0'}) for ${customerName} (+91 ${customerMobile}).${autoIssuedReceiptId ? ` Receipt ${autoIssuedReceiptId} issued.` : ''} Subscription ${activateNow ? 'Activated' : 'ready for activation'}.`,
+          dedupeKey: `adm-ver-${customerMobile}-${activateNow}-${autoIssuedReceiptId || Date.now()}`,
           metadata: {
             customerName,
             customerMobile,
@@ -716,19 +761,17 @@ export async function POST(request: NextRequest) {
             targetScreen: activateNow ? 'customer-plans' : 'pending-registrations',
           },
         }),
-        ...(activateNow
-          ? [
-              dispatchCustomerNotification({
-                customerMobile,
-                customerName,
-                category: 'announcement',
-                title: '✅ Payment Verified & Subscription Active',
-                message: `Your ${planName} payment has been verified and your Stuvvy meal deliveries are scheduled from ${record.startDate || 'your start date'}.`,
-                actionUrl: '/#calendar-schedule',
-                createdBy: 'admin',
-              }),
-            ]
-          : []),
+        dispatchCustomerNotification({
+          customerMobile,
+          customerName: record.customerName || customerName,
+          category: 'announcement',
+          title: `🎉 Payment Approved & Verified!${autoIssuedReceiptId ? ` (${autoIssuedReceiptId})` : ''}`,
+          message: `Thank you for subscribing with Stuvvy.in! Your ₹${record.paymentAmount || '0'} payment for ${planName} is verified${autoIssuedReceiptId ? ` and your official signed receipt (${autoIssuedReceiptId}) is ready to download` : ''}. Happy Fooding!`,
+          actionUrl: '/#subscription-logs',
+          createdBy: 'admin',
+          dedupeKey: `cust-ver-${customerMobile}-${autoIssuedReceiptId || record.paymentReference || Date.now()}`,
+        }),
+        customerEmailPromise,
       ]);
 
       return NextResponse.json({

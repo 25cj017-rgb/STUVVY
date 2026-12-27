@@ -102,6 +102,19 @@ export const CustomerNotificationCenterView: React.FC<CustomerNotificationCenter
 
   useEffect(() => {
     fetchNotifications();
+    const timer = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchNotifications();
+      }
+    }, 10000);
+    const onRefresh = () => fetchNotifications();
+    window.addEventListener('stuvvy-customer-notifications-refresh', onRefresh);
+    window.addEventListener('focus', onRefresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('stuvvy-customer-notifications-refresh', onRefresh);
+      window.removeEventListener('focus', onRefresh);
+    };
   }, [cleanMob, customerName]);
 
   const readSet = useMemo(() => new Set(localReadIds), [localReadIds]);

@@ -144,8 +144,15 @@ export const CustomerNotificationBell: React.FC<CustomerNotificationBellProps> =
       if (typeof document === 'undefined' || !document.hidden) {
         fetchNotifications();
       }
-    }, 12000);
-    return () => clearInterval(timer);
+    }, 10000);
+    const onRefresh = () => fetchNotifications();
+    window.addEventListener('stuvvy-customer-notifications-refresh', onRefresh);
+    window.addEventListener('focus', onRefresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('stuvvy-customer-notifications-refresh', onRefresh);
+      window.removeEventListener('focus', onRefresh);
+    };
   }, [cleanMob, customerName]);
 
   const updatePopoverPosition = useCallback(() => {

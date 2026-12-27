@@ -72,6 +72,7 @@ function PayPageContent() {
             initialPaymentState="payment_verification_pending"
             initialSubscriptionState="inactive"
             onApprovedProceed={() => router.push('/app')}
+            onContinueImmediately={() => router.push('/app')}
             onBrowsePlans={() => router.push('/plans')}
             onRetryPayment={() => setPaidResult(null)}
             onCancelledSubscription={() => router.push('/plans')}
