@@ -17,6 +17,7 @@ import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
 import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
+import { StuvvyPaymentGatewayModal } from './StuvvyPaymentGatewayModal';
 import { mapHashToDashboardSubScreen } from '../utils/notificationLinks';
 import {
   buildPaymentReceiptEmailPayload,
@@ -98,6 +99,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const router = useRouter();
   const [statusMessage, setStatusMessage] = useState('');
+  const [showCustomerPaymentGateway, setShowCustomerPaymentGateway] = useState(false);
+  const [customerGatewayOrderId] = useState(() => `STV-${Math.floor(100000 + Math.random() * 900000)}`);
 
   // Live synced user profile updated from customer database
   const [syncedUser, setSyncedUser] = useState<UserProfile | null>(null);
@@ -2606,14 +2609,24 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={onNavigateToPlans}
-              className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer self-start sm:self-center shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Upgrade / Renew Plan</span>
-            </button>
+            <div className="flex items-center gap-2 flex-wrap self-start sm:self-center shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowCustomerPaymentGateway(true)}
+                className="bg-[#144D2E] hover:bg-[#0B261A] text-white font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#8EE6B4]" />
+                <span>Pay / Check Payment Page</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNavigateToPlans}
+                className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>Upgrade / Renew Plan</span>
+              </button>
+            </div>
           </div>
 
           {/* OFFICIAL SIGNED PAYMENT RECEIPTS SECTION */}
@@ -3239,6 +3252,53 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           });
           setStatusMessage(message);
           setTimeout(() => setStatusMessage(''), 6000);
+        }}
+      />
+
+      {/* CUSTOMER PORTAL REAL-TIME STUVVY PAYMENT PAGE */}
+      <StuvvyPaymentGatewayModal
+        isOpen={showCustomerPaymentGateway}
+        orderId={customerGatewayOrderId}
+        customerName={currentUser.fullName || 'Stuvvy Subscriber'}
+        customerMobile={(currentUser.mobileNumber || '').replace(/\D/g, '').slice(-10)}
+        customerEmail={currentUser.email}
+        customerAddress={activeAddress || currentUser.address}
+        planName={optedPlanName}
+        mealsSummary={`${(currentUser.requestedMeals || ['Breakfast', 'Lunch', 'Dinner']).join(', ')} • ${schedule.durationDays} Days`}
+        startDate={currentUser.startDate || schedule.startDateStr}
+        amount={userPaidAmountNumber || optedPlanPrice || 2499}
+        requestedMeals={currentUser.requestedMeals || ['Breakfast', 'Lunch', 'Dinner']}
+        hasInsulatedLunchBox={currentUser.hasInsulatedLunchBox}
+        lunchBoxDeposit={currentUser.lunchBoxDeposit}
+        onClose={() => setShowCustomerPaymentGateway(false)}
+        onPaymentSubmitted={async (res) => {
+          const cleanMob = (currentUser.mobileNumber || '').replace(/\D/g, '').slice(-10);
+          if (cleanMob.length === 10) {
+            await fetch('/api/registrations', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'report_payment_status',
+                orderId: res.orderId,
+                customerName: currentUser.fullName || 'Subscriber',
+                customerMobile: cleanMob,
+                planName: optedPlanName,
+                requestedMeals: currentUser.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+                startDate: currentUser.startDate || schedule.startDateStr,
+                paymentAmount: String(res.amount),
+                paymentMethod: res.paymentMethod,
+                upiVpa: res.upiVpa,
+                paymentState: 'payment_verification_pending',
+                paymentReference: res.utrReference,
+                receiptNote: res.note,
+              }),
+            });
+          }
+          setShowCustomerPaymentGateway(false);
+          setStatusMessage(
+            `Payment update (₹${res.amount.toLocaleString('en-IN')} • Ref: ${res.utrReference}) sent to Stuvvy Admin. Thank you for subscribing!`
+          );
+          setTimeout(() => setStatusMessage(''), 7000);
         }}
       />
 

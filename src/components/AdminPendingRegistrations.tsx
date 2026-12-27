@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
+import type { GatewayPaymentEventRecord } from '@/utils/operationalEligibility';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
@@ -38,12 +39,24 @@ export interface PendingRegistrationRow {
   paymentState: string;
   subscriptionState: string;
   registrationSubmitted: boolean;
+  paymentMethod?: string;
+  upiVpa?: string;
   paymentReference?: string;
   receiptNote?: string;
   adminRemarks?: string;
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  updatedAt?: string;
 }
+
+const GATEWAY_STAGE_BADGE: Record<string, { label: string; cls: string }> = {
+  gateway_opened: { label: 'Gateway Opened', cls: 'bg-zinc-100 text-zinc-700 border-zinc-200' },
+  upi_qr_started: { label: 'UPI QR 60s Active', cls: 'bg-sky-50 text-sky-900 border-sky-200' },
+  upi_timer_expired: { label: '60s Timer Expired', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
+  payment_submitted: { label: 'Paid • Verification Pending', cls: 'bg-blue-50 text-blue-900 border-blue-200' },
+  payment_verified: { label: 'Verified & Settled', cls: 'bg-emerald-50 text-emerald-900 border-emerald-200' },
+  payment_failed: { label: 'Payment Failed', cls: 'bg-red-50 text-red-800 border-red-200' },
+};
 
 interface AdminPendingRegistrationsProps {
   selectedDate: string;
@@ -76,10 +89,11 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
   onShowToast,
 }) => {
   const [items, setItems] = useState<PendingRegistrationRow[]>([]);
-  const [counts, setCounts] = useState({ pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0 });
+  const [gatewayEvents, setGatewayEvents] = useState<GatewayPaymentEventRecord[]>([]);
+  const [counts, setCounts] = useState({ pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'rejected' | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'gateway' | 'rejected' | 'all'>('pending');
   const [actioningKey, setActioningKey] = useState<string | null>(null);
 
   // Payment Verification Modal state
@@ -103,7 +117,8 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
       const json = await res.json();
       if (json.success) {
         setItems(json.pendingItems || []);
-        setCounts(json.counts || { pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0 });
+        setGatewayEvents(Array.isArray(json.gatewayEvents) ? json.gatewayEvents : []);
+        setCounts(json.counts || { pendingTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
       }
     } catch {
       onShowToast('Could not load pending registrations.');
@@ -227,25 +242,142 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               className="w-full pl-9 pr-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold outline-none focus:border-[#82CAA0]"
             />
           </div>
-          <div className="flex items-center gap-1.5">
-            {(['pending', 'rejected', 'all'] as const).map((f) => (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(
+              [
+                { id: 'pending', label: 'Pending' },
+                { id: 'gateway', label: `Gateway Tracker (${gatewayEvents.length})` },
+                { id: 'rejected', label: 'Rejected' },
+                { id: 'all', label: 'All' },
+              ] as const
+            ).map((f) => (
               <button
-                key={f}
+                key={f.id}
                 type="button"
-                onClick={() => setStatusFilter(f)}
-                className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase border cursor-pointer ${
-                  statusFilter === f
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
+                onClick={() => setStatusFilter(f.id)}
+                className={`px-3 py-2 rounded-xl text-[11px] font-black uppercase border cursor-pointer whitespace-nowrap ${
+                  statusFilter === f.id
+                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
                     : 'bg-zinc-50 text-zinc-600 border-zinc-200'
                 }`}
               >
-                {f}
+                {f.label}
               </button>
             ))}
           </div>
         </div>
 
-        {loading ? (
+        {statusFilter === 'gateway' ? (
+          gatewayEvents.length === 0 ? (
+            <div className="py-10 text-center space-y-2">
+              <Clock className="w-8 h-8 text-zinc-300 mx-auto" />
+              <p className="text-sm font-black text-zinc-800">No Live Gateway Payment Sessions Yet</p>
+              <p className="text-xs text-zinc-500">
+                When a customer opens the Stuvvy Payment Page, scans the UPI QR, or marks a payment as Paid, it appears here live.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+                <table className="w-full border-collapse text-left table-fixed min-w-[960px]">
+                  <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                    <tr>
+                      <th className="py-3 px-4 w-[18%]">Order &amp; Timestamp</th>
+                      <th className="py-3 px-3 w-[22%]">Subscriber</th>
+                      <th className="py-3 px-3 w-[17%]">Plan &amp; Amount</th>
+                      <th className="py-3 px-3 w-[24%]">Method, UPI VPA &amp; UTR</th>
+                      <th className="py-3 px-4 w-[19%] text-right">Gateway Stage</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2E9D5] text-xs">
+                    {gatewayEvents
+                      .filter((ge) => {
+                        if (!search.trim()) return true;
+                        const q = search.toLowerCase().trim();
+                        return (
+                          ge.customerName.toLowerCase().includes(q) ||
+                          ge.customerMobile.includes(q) ||
+                          ge.orderId.toLowerCase().includes(q) ||
+                          (ge.utrReference || '').toLowerCase().includes(q)
+                        );
+                      })
+                      .map((ge) => {
+                        const badge = GATEWAY_STAGE_BADGE[ge.stage] || GATEWAY_STAGE_BADGE.gateway_opened;
+                        return (
+                          <tr key={ge.id} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                            <td className="py-3 px-4 tabular-nums">
+                              <div className="font-mono font-black text-[#144D2E]">{ge.orderId}</div>
+                              <div className="text-[10.5px] text-zinc-500 whitespace-nowrap mt-0.5">
+                                {new Date(ge.createdAt).toLocaleString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3">
+                              <div className="font-black text-zinc-950">{ge.customerName}</div>
+                              <div className="font-mono text-[11px] text-zinc-600 tabular-nums whitespace-nowrap">
+                                +91 {ge.customerMobile}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 tabular-nums">
+                              <div className="font-bold text-[#0B261A]">{ge.planName}</div>
+                              <div className="font-black text-sm text-[#144D2E]">
+                                ₹{Number(String(ge.amount || '0').replace(/[^0-9.]/g, '') || 0).toLocaleString('en-IN')}
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 space-y-0.5">
+                              <div className="font-bold text-zinc-900">
+                                {ge.paymentMethod} • <span className="font-mono text-[11px] text-[#144D2E]">{ge.upiVpa || 'dustinty1126@okhdfcbank'}</span>
+                              </div>
+                              {ge.utrReference && (
+                                <div className="font-mono text-[11px] font-bold text-zinc-700">Ref/UTR: {ge.utrReference}</div>
+                              )}
+                              {ge.note && <div className="text-[10.5px] text-zinc-500 italic">{ge.note}</div>}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <span className={`inline-block text-[10px] font-black uppercase px-2.5 py-1 rounded-full border whitespace-nowrap ${badge.cls}`}>
+                                {badge.label}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="lg:hidden space-y-2.5">
+                {gatewayEvents.map((ge) => {
+                  const badge = GATEWAY_STAGE_BADGE[ge.stage] || GATEWAY_STAGE_BADGE.gateway_opened;
+                  return (
+                    <div key={`mob-${ge.id}`} className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-white space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="font-mono font-black text-[#144D2E]">{ge.orderId}</span>
+                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${badge.cls}`}>
+                          {badge.label}
+                        </span>
+                      </div>
+                      <div className="font-black text-zinc-950">
+                        {ge.customerName} (+91 {ge.customerMobile})
+                      </div>
+                      <div className="text-zinc-700 tabular-nums">
+                        <strong>{ge.planName}</strong> • ₹{Number(String(ge.amount || '0').replace(/[^0-9.]/g, '') || 0).toLocaleString('en-IN')} • {ge.paymentMethod}
+                      </div>
+                      {ge.utrReference && (
+                        <div className="font-mono text-[11px] text-zinc-600">Ref/UTR: {ge.utrReference}</div>
+                      )}
+                      {ge.note && <div className="text-[11px] text-zinc-500 italic">{ge.note}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )
+        ) : loading ? (
           <div className="py-10 text-center text-xs font-bold text-zinc-500">
             Checking Google Sheet &amp; web checkout payment statuses...
           </div>

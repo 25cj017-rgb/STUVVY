@@ -17,6 +17,29 @@ export type SubscriptionActivationState =
   | 'cancelled'
   | 'rejected';
 
+export type GatewayPaymentStage =
+  | 'gateway_opened'
+  | 'upi_qr_started'
+  | 'upi_timer_expired'
+  | 'payment_submitted'
+  | 'payment_verified'
+  | 'payment_failed';
+
+export interface GatewayPaymentEventRecord {
+  id: string;
+  orderId: string;
+  customerName: string;
+  customerMobile: string;
+  planName: string;
+  amount: string;
+  paymentMethod: string;
+  upiVpa?: string;
+  utrReference?: string;
+  stage: GatewayPaymentStage;
+  note?: string;
+  createdAt: string;
+}
+
 export interface RegistrationStatusOverride {
   id: string;
   customerKey: string;
@@ -35,6 +58,8 @@ export interface RegistrationStatusOverride {
   registrationSubmitted: boolean;
   paymentState: PaymentVerificationState;
   subscriptionState: SubscriptionActivationState;
+  paymentMethod?: string;
+  upiVpa?: string;
   paymentReference?: string;
   receiptNote?: string;
   adminRemarks?: string;

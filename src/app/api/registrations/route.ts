@@ -3,10 +3,12 @@ import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/custom
 import {
   getRegistrationStatusStore,
   upsertRegistrationStatus,
+  recordGatewayPaymentEvent,
 } from '@/lib/registrationStatusStorage';
 import {
   evaluateOperationalEligibility,
   RegistrationStatusOverride,
+  GatewayPaymentStage,
 } from '@/utils/operationalEligibility';
 import { getSavedPauseStore, normalizeMobile } from '@/lib/pauseStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
@@ -69,14 +71,18 @@ export async function GET(request: NextRequest) {
       paymentState: string;
       subscriptionState: string;
       registrationSubmitted: boolean;
+      paymentMethod?: string;
+      upiVpa?: string;
       paymentReference?: string;
       receiptNote?: string;
       adminRemarks?: string;
       hasInsulatedLunchBox?: boolean;
       lunchBoxDeposit?: number;
+      updatedAt?: string;
     }> = [];
 
     const seenKeys = new Set<string>();
+    const seenMobilePlan = new Set<string>();
     let verifiedActiveCount = 0;
     let rejectedCount = 0;
 
@@ -107,6 +113,9 @@ export async function GET(request: NextRequest) {
         rejectedCount++;
       }
 
+      const planLower = (row.plan || override?.planName || '').toLowerCase();
+      seenMobilePlan.add(`${cleanMob}__${planLower}`);
+
       if (elig.isPendingQueueItem || elig.subscriptionState === 'rejected') {
         const dedupeKey = `${key}__${(row.plan || '').toLowerCase()}`;
         if (seenKeys.has(dedupeKey)) continue;
@@ -129,24 +138,90 @@ export async function GET(request: NextRequest) {
           paymentState: elig.paymentState,
           subscriptionState: elig.subscriptionState,
           registrationSubmitted: elig.registrationSubmitted,
+          paymentMethod: override?.paymentMethod,
+          upiVpa: override?.upiVpa,
           paymentReference: override?.paymentReference,
           receiptNote: override?.receiptNote,
           adminRemarks: override?.adminRemarks,
           hasInsulatedLunchBox: row.hasInsulatedLunchBox || override?.hasInsulatedLunchBox,
           lunchBoxDeposit: row.lunchBoxDeposit || override?.lunchBoxDeposit,
+          updatedAt: override?.updatedAt,
         });
       }
     }
+
+    // Merge website/payment-gateway submissions not yet reflected in Google Sheet CSV
+    for (const override of Object.values(regStore.records || {})) {
+      if (isCustomerDeleted(deletedStore.deleted, override.customerName, override.customerMobile)) continue;
+      const cleanMob = normalizeMobile(override.customerMobile || '');
+      if (!cleanMob) continue;
+      const key = override.customerKey || makeCustomerKey(override.customerName, cleanMob);
+      const dedupeKey = `${key}__${(override.planName || '').toLowerCase()}`;
+      const mobPlanKey = `${cleanMob}__${(override.planName || '').toLowerCase()}`;
+      if (seenKeys.has(dedupeKey) || seenMobilePlan.has(mobPlanKey)) continue;
+      seenKeys.add(dedupeKey);
+
+      const isActiveVerified =
+        override.paymentState === 'payment_verified' && override.subscriptionState === 'active';
+      if (isActiveVerified) continue;
+
+      if (override.subscriptionState === 'rejected') {
+        rejectedCount++;
+      }
+
+      pendingItems.push({
+        customerKey: key,
+        name: override.customerName,
+        mobile: cleanMob,
+        email: override.email,
+        address: override.address,
+        locality: override.locality,
+        plan: override.planName || 'Monthly Plan',
+        requestedMeals: override.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+        registrationDate: override.purchaseDate || override.startDate || targetDate,
+        startDate: override.startDate || targetDate,
+        paymentAmount: override.paymentAmount || '0',
+        rawPaymentStatus:
+          override.paymentState === 'payment_verification_pending'
+            ? 'VERIFICATION PENDING'
+            : override.paymentState === 'payment_failed'
+            ? 'FAILED'
+            : override.paymentState === 'payment_verified'
+            ? 'PAID'
+            : 'PENDING',
+        rawOrderStatus:
+          override.subscriptionState === 'rejected'
+            ? 'Rejected'
+            : override.paymentMethod
+            ? `Gateway (${override.paymentMethod})`
+            : 'Website Checkout',
+        paymentState: override.paymentState,
+        subscriptionState: override.subscriptionState,
+        registrationSubmitted: Boolean(override.registrationSubmitted),
+        paymentMethod: override.paymentMethod,
+        upiVpa: override.upiVpa,
+        paymentReference: override.paymentReference,
+        receiptNote: override.receiptNote,
+        adminRemarks: override.adminRemarks,
+        hasInsulatedLunchBox: override.hasInsulatedLunchBox,
+        lunchBoxDeposit: override.lunchBoxDeposit,
+        updatedAt: override.updatedAt,
+      });
+    }
+
+    const gatewayEvents = (regStore.paymentEvents || []).slice(0, 120);
 
     return NextResponse.json(
       {
         success: true,
         targetDate,
         pendingItems,
+        gatewayEvents,
         counts: {
           pendingTotal: pendingItems.filter((i) => i.subscriptionState !== 'rejected').length,
           rejectedTotal: rejectedCount,
           verifiedActiveCount,
+          gatewayEventsCount: gatewayEvents.length,
         },
         overrides: regStore.records,
       },
@@ -165,6 +240,60 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { action } = body || {};
 
+    // Lightweight telemetry event from the Stuvvy Payment Gateway (opened, UPI QR 60s timer, expired)
+    if (action === 'gateway_event') {
+      const customerName = String(body.customerName || 'Guest Customer').trim();
+      const customerMobile = normalizeMobile(body.customerMobile || '');
+      const planName = String(body.planName || 'Monthly Plan').trim();
+      const paymentAmount = String(body.paymentAmount || '0').trim();
+      const stage = (body.stage || 'gateway_opened') as GatewayPaymentStage;
+      const orderId = String(body.orderId || body.paymentReference || '').trim() || `STV-${Date.now().toString().slice(-6)}`;
+      const upiVpa = body.upiVpa ? String(body.upiVpa).trim() : 'dustinty1126@okhdfcbank';
+
+      if (!customerMobile) {
+        return NextResponse.json({ success: true, skipped: true });
+      }
+
+      const evt = await recordGatewayPaymentEvent({
+        orderId,
+        customerName,
+        customerMobile,
+        planName,
+        amount: paymentAmount,
+        paymentMethod: body.paymentMethod || 'UPI QR',
+        upiVpa,
+        utrReference: body.utrReference ? String(body.utrReference).trim() : undefined,
+        stage,
+        note: body.note ? String(body.note).trim() : undefined,
+      });
+
+      if (stage === 'upi_qr_started' || stage === 'gateway_opened') {
+        await upsertRegistrationStatus({
+          customerName,
+          customerMobile,
+          email: body.email,
+          address: body.address,
+          locality: body.locality,
+          planName,
+          requestedMeals: Array.isArray(body.requestedMeals) ? body.requestedMeals : undefined,
+          startDate: body.startDate,
+          paymentAmount,
+          hasInsulatedLunchBox: body.hasInsulatedLunchBox,
+          lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
+          paymentMethod: body.paymentMethod || 'UPI QR',
+          upiVpa,
+          paymentReference: orderId,
+          receiptNote:
+            stage === 'upi_qr_started'
+              ? `Opened UPI QR (${upiVpa}) • 60s payment session active`
+              : 'Opened Stuvvy Payment Gateway',
+          source: 'checkout',
+        });
+      }
+
+      return NextResponse.json({ success: true, event: evt });
+    }
+
     // Public customer registration / checkout payment state capture
     if (action === 'submit_registration' || action === 'report_payment_status') {
       const customerName = String(body.customerName || '').trim();
@@ -176,6 +305,8 @@ export async function POST(request: NextRequest) {
       const paymentState = (body.paymentState || 'payment_pending') as RegistrationStatusOverride['paymentState'];
       const paymentReference = body.paymentReference ? String(body.paymentReference).trim() : undefined;
       const receiptNote = body.receiptNote ? String(body.receiptNote).trim() : undefined;
+      const paymentMethod = body.paymentMethod ? String(body.paymentMethod).trim() : 'UPI QR';
+      const upiVpa = body.upiVpa ? String(body.upiVpa).trim() : 'dustinty1126@okhdfcbank';
 
       if (!customerName || customerMobile.length < 10) {
         return NextResponse.json(
@@ -203,10 +334,27 @@ export async function POST(request: NextRequest) {
         lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
         paymentState,
         subscriptionState,
+        paymentMethod,
+        upiVpa,
         paymentReference,
         receiptNote,
         source: 'checkout',
       });
+
+      if (action === 'report_payment_status') {
+        await recordGatewayPaymentEvent({
+          orderId: body.orderId || paymentReference || record.id,
+          customerName,
+          customerMobile,
+          planName,
+          amount: paymentAmount,
+          paymentMethod,
+          upiVpa,
+          utrReference: paymentReference,
+          stage: paymentState === 'payment_failed' ? 'payment_failed' : 'payment_submitted',
+          note: receiptNote || `Submitted via Stuvvy Payment Gateway (${paymentMethod})`,
+        }).catch(() => {});
+      }
 
       // Attach friend's Referrer Stuvvy ID if supplied on a Monthly plan checkout
       const referralCodeInput = String(body.referralCode || '').trim();
@@ -407,6 +555,19 @@ export async function POST(request: NextRequest) {
         source: 'admin',
         actorName: 'Stuvvy Admin',
       });
+
+      await recordGatewayPaymentEvent({
+        orderId: body.paymentReference || record.id,
+        customerName,
+        customerMobile,
+        planName,
+        amount: String(record.paymentAmount || body.paymentAmount || '0'),
+        paymentMethod: record.paymentMethod || 'UPI QR',
+        upiVpa: record.upiVpa || 'dustinty1126@okhdfcbank',
+        utrReference: body.paymentReference || record.paymentReference,
+        stage: 'payment_verified',
+        note: `Verified by Stuvvy Admin${activateNow ? ' & Subscription Activated' : ''}`,
+      }).catch(() => {});
 
       await Promise.allSettled([
         dispatchAdminNotification({

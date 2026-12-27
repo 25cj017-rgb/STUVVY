@@ -6,11 +6,14 @@ import {
   RegistrationStatusOverride,
   PaymentVerificationState,
   SubscriptionActivationState,
+  GatewayPaymentEventRecord,
+  GatewayPaymentStage,
 } from '@/utils/operationalEligibility';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 
 export interface RegistrationStatusStoreData {
   records: Record<string, RegistrationStatusOverride>; // keyed by customerKey or registration id
+  paymentEvents?: GatewayPaymentEventRecord[];
   updatedAt: string;
 }
 
@@ -26,12 +29,13 @@ declare global {
 }
 
 function emptyStore(): RegistrationStatusStoreData {
-  return { records: {}, updatedAt: new Date().toISOString() };
+  return { records: {}, paymentEvents: [], updatedAt: new Date().toISOString() };
 }
 
 function normalizeStore(raw: any): RegistrationStatusStoreData {
   return {
     records: raw && typeof raw.records === 'object' && raw.records ? raw.records : {},
+    paymentEvents: Array.isArray(raw?.paymentEvents) ? raw.paymentEvents : [],
     updatedAt: raw?.updatedAt || new Date().toISOString(),
   };
 }
@@ -134,6 +138,8 @@ export async function upsertRegistrationStatus(input: {
   lunchBoxDeposit?: number;
   paymentState?: PaymentVerificationState;
   subscriptionState?: SubscriptionActivationState;
+  paymentMethod?: string;
+  upiVpa?: string;
   paymentReference?: string;
   receiptNote?: string;
   adminRemarks?: string;
@@ -170,6 +176,8 @@ export async function upsertRegistrationStatus(input: {
     registrationSubmitted: true,
     paymentState: nextPaymentState,
     subscriptionState: nextSubState,
+    paymentMethod: input.paymentMethod ?? existing?.paymentMethod,
+    upiVpa: input.upiVpa ?? existing?.upiVpa,
     paymentReference: input.paymentReference ?? existing?.paymentReference,
     receiptNote: input.receiptNote ?? existing?.receiptNote,
     adminRemarks: input.adminRemarks ?? existing?.adminRemarks,
@@ -195,4 +203,42 @@ export async function upsertRegistrationStatus(input: {
   store.records[record.customerKey] = record;
   await saveRegistrationStatusStore(store);
   return record;
+}
+
+export async function recordGatewayPaymentEvent(input: {
+  orderId: string;
+  customerName: string;
+  customerMobile: string;
+  planName: string;
+  amount: string;
+  paymentMethod?: string;
+  upiVpa?: string;
+  utrReference?: string;
+  stage: GatewayPaymentStage;
+  note?: string;
+}): Promise<GatewayPaymentEventRecord> {
+  const store = await getRegistrationStatusStore();
+  const cleanMob = String(input.customerMobile || '').replace(/\D/g, '').slice(-10);
+  const cleanName = String(input.customerName || 'CUSTOMER').trim().toUpperCase();
+  const nowIso = new Date().toISOString();
+
+  const event: GatewayPaymentEventRecord = {
+    id: `PAYEVT-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
+    orderId: String(input.orderId || '').trim() || `STV-${cleanMob.slice(-4) || '0000'}`,
+    customerName: cleanName,
+    customerMobile: cleanMob,
+    planName: String(input.planName || 'Monthly Plan').trim(),
+    amount: String(input.amount || '0').trim(),
+    paymentMethod: String(input.paymentMethod || 'UPI QR').trim(),
+    upiVpa: input.upiVpa ? String(input.upiVpa).trim() : undefined,
+    utrReference: input.utrReference ? String(input.utrReference).trim() : undefined,
+    stage: input.stage,
+    note: input.note ? String(input.note).trim() : undefined,
+    createdAt: nowIso,
+  };
+
+  const existing = Array.isArray(store.paymentEvents) ? store.paymentEvents : [];
+  store.paymentEvents = [event, ...existing].slice(0, 250);
+  await saveRegistrationStatusStore(store);
+  return event;
 }
