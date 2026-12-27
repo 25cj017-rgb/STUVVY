@@ -1173,16 +1173,16 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
                       <div>
                         <h3 className="text-xs sm:text-sm font-black font-heading text-zinc-950 uppercase tracking-wide">
-                          Insulated Lunch Box Option
+                          Insulated Tiffin Box
                         </h3>
-                        <p className="text-[10px] text-zinc-400 font-medium">Keep your food steaming hot &amp; fresh</p>
+                        <p className="text-[10px] text-zinc-500 font-medium">Plastic-free meals delivered piping hot</p>
                       </div>
                     </div>
                     <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${includeLunchBoxDeposit
                       ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
                       : 'bg-zinc-100 text-zinc-600 border-zinc-200'
                       }`}>
-                      {includeLunchBoxDeposit ? '+₹699 Deposit Selected' : 'Optional Choice'}
+                      {includeLunchBoxDeposit ? '+₹699 Refundable' : 'Optional'}
                     </span>
                   </div>
 
@@ -1202,10 +1202,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     />
                     <div className="space-y-1 flex-1">
                       <div className="text-xs sm:text-sm font-black text-zinc-950 leading-snug group-hover:text-orange-600 transition-colors">
-                        I want my lunch delivered in an insulated lunch box (₹699 refundable deposit).
+                        Deliver my meals in an insulated stainless-steel box (₹699 refundable deposit).
                       </div>
-                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed bg-zinc-50 p-2 rounded-xl border border-zinc-100">
-                        Collected separately and refundable subject to returning the tiffin box in acceptable condition.
+                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed bg-zinc-50 px-2.5 py-1.5 rounded-xl border border-zinc-100">
+                        100% refundable upon returning the tiffin box in good condition.
                       </p>
                     </div>
                   </label>
