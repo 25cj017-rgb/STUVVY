@@ -11,8 +11,10 @@ import {
   FileCheck2,
   Clock,
   Search,
+  Receipt,
 } from 'lucide-react';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
+import { AdminPaymentReceiptModal, PaymentReceiptDraft } from './AdminPaymentReceiptModal';
 
 export interface PendingRegistrationRow {
   customerKey: string;
@@ -79,6 +81,10 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
   const [payRefInput, setPayRefInput] = useState('');
   const [startDateInput, setStartDateInput] = useState('');
   const [activateOnVerify, setActivateOnVerify] = useState(true);
+
+  // Payment Receipt Modal state
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [receiptDraft, setReceiptDraft] = useState<PaymentReceiptDraft | null>(null);
 
   const loadPending = useCallback(async () => {
     setLoading(true);
@@ -153,14 +159,27 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               Unpaid, payment-pending, failed, and unverified registrations are kept here and strictly excluded from Kitchen Prep, Active Counts, and Delivery Dispatches until verified &amp; activated.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={loadPending}
-            className="self-start md:self-center px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh Queue</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap self-start md:self-center">
+            <button
+              type="button"
+              onClick={() => {
+                setReceiptDraft({ startDate: selectedDate });
+                setReceiptModalOpen(true);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Send Payment Receipt</span>
+            </button>
+            <button
+              type="button"
+              onClick={loadPending}
+              className="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh Queue</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
@@ -363,7 +382,31 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const totalAmt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                          const boxDep = item.hasInsulatedLunchBox ? Number(item.lunchBoxDeposit || 699) : 0;
+                          setReceiptDraft({
+                            customerName: item.name,
+                            customerMobile: item.mobile,
+                            customerEmail: item.email,
+                            customerAddress: item.address,
+                            planName: item.plan,
+                            requestedMeals: item.requestedMeals,
+                            startDate: item.startDate,
+                            planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
+                            lunchBoxDeposit: boxDep,
+                            paymentReference: item.paymentReference || item.receiptNote,
+                          });
+                          setReceiptModalOpen(true);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Receipt className="w-3.5 h-3.5 text-[#144D2E]" />
+                        <span>Receipt</span>
+                      </button>
                       <a
                         href={`tel:+91${item.mobile}`}
                         className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold flex items-center gap-1"
@@ -468,15 +511,40 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     startDate: startDateInput,
                     activateNow: activateOnVerify,
                   });
+                  const totalAmt = Number(String(payAmountInput || '0').replace(/[^0-9.]/g, '') || 0);
+                  const boxDep = target.hasInsulatedLunchBox ? Number(target.lunchBoxDeposit || 699) : 0;
+                  setReceiptDraft({
+                    customerName: target.name,
+                    customerMobile: target.mobile,
+                    customerEmail: target.email,
+                    customerAddress: target.address,
+                    planName: target.plan,
+                    requestedMeals: target.requestedMeals,
+                    startDate: startDateInput,
+                    planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
+                    lunchBoxDeposit: boxDep,
+                    paymentReference: payRefInput || target.paymentReference,
+                  });
+                  setReceiptModalOpen(true);
                 }}
                 className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer"
               >
-                Confirm Verification
+                Confirm &amp; Issue Receipt
               </button>
             </div>
           </div>
         </div>
       )}
+
+      <AdminPaymentReceiptModal
+        isOpen={receiptModalOpen}
+        initialDraft={receiptDraft}
+        onClose={() => {
+          setReceiptModalOpen(false);
+          setReceiptDraft(null);
+        }}
+        onShowToast={onShowToast}
+      />
     </div>
   );
 };

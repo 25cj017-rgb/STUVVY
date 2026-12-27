@@ -1,0 +1,653 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  X,
+  Receipt,
+  Mail,
+  MessageSquare,
+  Printer,
+  Download,
+  CheckCircle2,
+  Send,
+  AlertCircle,
+} from 'lucide-react';
+import {
+  buildPaymentReceiptData,
+  buildPaymentReceiptEmailPayload,
+  buildWhatsAppReceiptUrl,
+  ReceiptPaymentMode,
+  StuvvyPaymentReceiptData,
+} from '@/utils/paymentReceiptUtils';
+
+export interface PaymentReceiptDraft {
+  customerName?: string;
+  customerMobile?: string;
+  customerEmail?: string;
+  customerAddress?: string;
+  planName?: string;
+  requestedMeals?: string[];
+  startDate?: string;
+  endDate?: string;
+  planAmount?: string | number;
+  lunchBoxDeposit?: number;
+  referralDiscount?: number;
+  paymentMode?: ReceiptPaymentMode | string;
+  paymentReference?: string;
+  notes?: string;
+}
+
+interface AdminPaymentReceiptModalProps {
+  isOpen: boolean;
+  initialDraft?: PaymentReceiptDraft | null;
+  onClose: () => void;
+  onShowToast?: (msg: string, isError?: boolean) => void;
+}
+
+function formatInr(n: number): string {
+  return `₹${Math.max(0, Math.round(Number(n || 0))).toLocaleString('en-IN')}`;
+}
+
+export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> = ({
+  isOpen,
+  initialDraft,
+  onClose,
+  onShowToast,
+}) => {
+  const [customerName, setCustomerName] = useState('');
+  const [customerMobile, setCustomerMobile] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [planName, setPlanName] = useState('Monthly Plan');
+  const [meals, setMeals] = useState<string[]>(['Breakfast', 'Lunch', 'Dinner']);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [planAmount, setPlanAmount] = useState('2499');
+  const [lunchBoxDeposit, setLunchBoxDeposit] = useState('0');
+  const [referralDiscount, setReferralDiscount] = useState('0');
+  const [paymentMode, setPaymentMode] = useState<ReceiptPaymentMode | string>('GPay');
+  const [paymentReference, setPaymentReference] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const [submitting, setSubmitting] = useState(false);
+  const [resultState, setResultState] = useState<{
+    emailStatus: 'sent' | 'not_configured' | 'no_email' | 'failed';
+    emailProvider: string | null;
+    mailtoUrl: string;
+    whatsappUrl: string;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setResultState(null);
+    const d = initialDraft || {};
+    setCustomerName(d.customerName || '');
+    setCustomerMobile((d.customerMobile || '').replace(/\D/g, '').slice(-10));
+    setCustomerEmail(d.customerEmail || '');
+    setCustomerAddress(d.customerAddress || '');
+    setPlanName(d.planName || 'Monthly Plan');
+    setMeals(
+      Array.isArray(d.requestedMeals) && d.requestedMeals.length > 0
+        ? d.requestedMeals
+        : ['Breakfast', 'Lunch', 'Dinner']
+    );
+    setStartDate(d.startDate || '');
+    setEndDate(d.endDate || '');
+    const numericAmt = String(d.planAmount ?? '2499').replace(/[^\d]/g, '') || '2499';
+    setPlanAmount(numericAmt);
+    setLunchBoxDeposit(String(d.lunchBoxDeposit || 0));
+    setReferralDiscount(String(d.referralDiscount || 0));
+    setPaymentMode(d.paymentMode || 'GPay');
+    setPaymentReference(d.paymentReference || '');
+    setNotes(d.notes || '');
+  }, [isOpen, initialDraft]);
+
+  const liveReceipt: StuvvyPaymentReceiptData = useMemo(
+    () =>
+      buildPaymentReceiptData({
+        customerName: customerName || 'Customer Name',
+        customerMobile: customerMobile || '0000000000',
+        customerEmail,
+        customerAddress,
+        planName,
+        requestedMeals: meals,
+        startDate,
+        endDate,
+        planAmount: Number(planAmount || 0),
+        lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+        referralDiscount: Number(referralDiscount || 0),
+        paymentMode,
+        paymentReference,
+        notes,
+      }),
+    [
+      customerName,
+      customerMobile,
+      customerEmail,
+      customerAddress,
+      planName,
+      meals,
+      startDate,
+      endDate,
+      planAmount,
+      lunchBoxDeposit,
+      referralDiscount,
+      paymentMode,
+      paymentReference,
+      notes,
+    ]
+  );
+
+  const liveEmailPayload = useMemo(() => buildPaymentReceiptEmailPayload(liveReceipt), [liveReceipt]);
+  const liveWhatsappUrl = useMemo(() => buildWhatsAppReceiptUrl(liveReceipt), [liveReceipt]);
+
+  if (!isOpen) return null;
+
+  const toggleMeal = (meal: string) => {
+    setMeals((prev) =>
+      prev.includes(meal) ? (prev.length > 1 ? prev.filter((m) => m !== meal) : prev) : [...prev, meal]
+    );
+  };
+
+  const handleIssueReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanMob = customerMobile.replace(/\D/g, '').slice(-10);
+    if (!customerName.trim() || cleanMob.length < 10) {
+      onShowToast?.('Please enter Customer Name and valid 10-digit mobile number.', true);
+      return;
+    }
+    if (liveReceipt.totalPaid <= 0) {
+      onShowToast?.('Total paid amount must be greater than ₹0.', true);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/payment-receipt', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': '8825',
+        },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerMobile: cleanMob,
+          customerEmail: customerEmail.trim(),
+          customerAddress: customerAddress.trim(),
+          planName: planName.trim(),
+          requestedMeals: meals,
+          startDate: startDate.trim(),
+          endDate: endDate.trim(),
+          planAmount: Number(planAmount || 0),
+          lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+          referralDiscount: Number(referralDiscount || 0),
+          totalPaid: liveReceipt.totalPaid,
+          paymentMode,
+          paymentReference: paymentReference.trim() || 'Verified Manually',
+          notes: notes.trim(),
+          sendEmail: true,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setResultState({
+          emailStatus: json.emailStatus,
+          emailProvider: json.emailProvider,
+          mailtoUrl: json.mailtoUrl || liveEmailPayload.mailtoUrl,
+          whatsappUrl: json.whatsappUrl || liveWhatsappUrl,
+          message: json.message,
+        });
+        onShowToast?.(json.message);
+      } else {
+        onShowToast?.(json.error || 'Could not issue payment receipt', true);
+      }
+    } catch (err: any) {
+      onShowToast?.(err?.message || 'Network error issuing payment receipt', true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePrintPdf = async () => {
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow?.document;
+    if (!doc || !iframe.contentWindow) {
+      iframe.remove();
+      return;
+    }
+    doc.open();
+    doc.write(liveEmailPayload.html);
+    doc.close();
+    await new Promise((r) => setTimeout(r, 300));
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+    setTimeout(() => {
+      try {
+        iframe.remove();
+      } catch {}
+    }, 2000);
+  };
+
+  const handleDownloadHtml = () => {
+    const blob = new Blob([liveEmailPayload.html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const safeName = (customerName || 'Customer').replace(/[^A-Za-z0-9]+/g, '_');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Stuvvy_Receipt_${liveReceipt.receiptId}_${safeName}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+      <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-left">
+        {/* Header */}
+        <div className="bg-white border-b border-[#E4D9C5] px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
+              <Receipt className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-base font-black font-heading text-[#0B261A]">
+                Issue &amp; Send Payment Receipt
+              </h2>
+              <p className="text-[11px] text-[#525B55]">
+                Enter payment details below to send an official Stuvvy receipt by Email, WhatsApp, In-App Alert, or PDF.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl bg-white hover:bg-red-50 text-zinc-500 hover:text-red-700 border border-[#E4D9C5] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* LEFT: Form Details */}
+          <form onSubmit={handleIssueReceipt} className="lg:col-span-6 space-y-3 text-xs bg-white p-4 sm:p-5 rounded-2xl border border-[#E4D9C5]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Customer Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="e.g. Yamuna J N"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Mobile Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={customerMobile}
+                  onChange={(e) => setCustomerMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-digit mobile"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                Customer Email (for Email Receipt)
+              </label>
+              <input
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="customer@gmail.com"
+                className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-semibold"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Subscription Plan
+                </label>
+                <input
+                  type="text"
+                  value={planName}
+                  onChange={(e) => setPlanName(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Meals Included
+                </label>
+                <div className="flex items-center gap-1.5 pt-0.5">
+                  {['Breakfast', 'Lunch', 'Dinner'].map((m) => {
+                    const active = meals.includes(m);
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => toggleMeal(m)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                          active
+                            ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                            : 'bg-[#FAF8F2] border-[#E4D9C5] text-zinc-600'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Start Date
+                </label>
+                <input
+                  type="text"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  placeholder="27 Dec 2026"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  End Date
+                </label>
+                <input
+                  type="text"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  placeholder="25 Jan 2027"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Plan Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={planAmount}
+                  onChange={(e) => setPlanAmount(e.target.value)}
+                  className="w-full px-2.5 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-black"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Box Deposit (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={lunchBoxDeposit}
+                  onChange={(e) => setLunchBoxDeposit(e.target.value)}
+                  className="w-full px-2.5 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Discount (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={referralDiscount}
+                  onChange={(e) => setReferralDiscount(e.target.value)}
+                  className="w-full px-2.5 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  Payment Mode
+                </label>
+                <select
+                  value={paymentMode}
+                  onChange={(e) => setPaymentMode(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-bold"
+                >
+                  {['GPay', 'PhonePe', 'UPI', 'Bank Transfer', 'Cash'].map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                  UTR / Reference No
+                </label>
+                <input
+                  type="text"
+                  value={paymentReference}
+                  onChange={(e) => setPaymentReference(e.target.value)}
+                  placeholder="UTR / UPI ref"
+                  className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-mono font-bold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold uppercase text-[#5A6D61] mb-1">
+                Receipt Note (Optional)
+              </label>
+              <input
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="e.g. Received via GPay QR"
+                className="w-full px-3 py-2 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl font-semibold"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>
+                {submitting
+                  ? 'Issuing Receipt...'
+                  : customerEmail.trim()
+                  ? 'Issue Receipt & Send Email'
+                  : 'Issue Receipt & Notify App'}
+              </span>
+            </button>
+
+            {resultState && (
+              <div
+                className={`p-3 rounded-xl border text-[11px] space-y-2 ${
+                  resultState.emailStatus === 'sent'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                    : 'bg-amber-50 border-amber-200 text-amber-950'
+                }`}
+              >
+                <div className="font-bold flex items-start gap-1.5">
+                  {resultState.emailStatus === 'sent' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  )}
+                  <span>{resultState.message}</span>
+                </div>
+                {resultState.emailStatus !== 'sent' && (
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={resultState.mailtoUrl}
+                      className="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 font-bold inline-flex items-center gap-1 hover:bg-amber-100"
+                    >
+                      <Mail className="w-3 h-3" />
+                      <span>Open Email App</span>
+                    </a>
+                    <a
+                      href={resultState.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] font-bold inline-flex items-center gap-1 hover:bg-[#CBEAD5]"
+                    >
+                      <MessageSquare className="w-3 h-3" />
+                      <span>Send on WhatsApp</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+          </form>
+
+          {/* RIGHT: Live Official Receipt Preview */}
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-3">
+            <div className="bg-white border border-[#D8CCB6] rounded-2xl overflow-hidden shadow-xs">
+              <div className="bg-[#0B261A] text-white px-5 py-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-base font-black tracking-wide">{liveReceipt.companyName}</div>
+                    <div className="text-[11px] text-[#E6BE68]">Sit back and relax, let Stuvvy serve you.</div>
+                    <div className="text-[10px] text-[#CFE2D5] mt-1">
+                      {liveReceipt.companyLocation} • FSSAI Reg: {liveReceipt.fssaiNumber}
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase">
+                    {liveReceipt.statusLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 space-y-3.5 text-xs">
+                <div className="flex items-center justify-between text-[11px] text-[#5A6D61] font-mono border-b border-[#EFE7D8] pb-2">
+                  <span>
+                    Receipt: <strong className="text-[#0B261A]">{liveReceipt.receiptId}</strong>
+                  </span>
+                  <span>Date: {liveReceipt.receiptDateDisplay}</span>
+                </div>
+
+                <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl p-3 space-y-1.5">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#5A6D61]">Subscriber</span>
+                    <strong className="text-[#0B261A] text-right">{liveReceipt.customerName}</strong>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#5A6D61]">Pass ID &amp; Mobile</span>
+                    <strong className="font-mono text-[#144D2E] text-right">
+                      {liveReceipt.stuvvyPassId} • +91 {liveReceipt.customerMobile}
+                    </strong>
+                  </div>
+                  {liveReceipt.customerEmail && (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#5A6D61]">Email</span>
+                      <span className="font-semibold text-right break-all">{liveReceipt.customerEmail}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#5A6D61]">Plan &amp; Meals</span>
+                    <strong className="text-right">
+                      {liveReceipt.planName} ({liveReceipt.mealsDisplay})
+                    </strong>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#5A6D61]">Validity</span>
+                    <span className="font-semibold text-right">{liveReceipt.validityDisplay}</span>
+                  </div>
+                </div>
+
+                <div className="border border-[#E4D9C5] rounded-xl overflow-hidden">
+                  <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
+                    <span>{liveReceipt.planName}</span>
+                    <strong>{formatInr(liveReceipt.planAmount)}</strong>
+                  </div>
+                  {liveReceipt.lunchBoxDeposit > 0 && (
+                    <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0]">
+                      <span>Insulated Lunch Box Deposit (Refundable)</span>
+                      <strong>{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
+                    </div>
+                  )}
+                  {liveReceipt.referralDiscount > 0 && (
+                    <div className="px-3 py-2 flex justify-between border-b border-[#F0EAE0] text-[#144D2E]">
+                      <span>Refer &amp; Eat Discount</span>
+                      <strong>- {formatInr(liveReceipt.referralDiscount)}</strong>
+                    </div>
+                  )}
+                  <div className="px-3 py-2.5 bg-[#DCF2E3] flex items-center justify-between">
+                    <div>
+                      <div className="font-black text-[#144D2E]">Total Amount Paid</div>
+                      <div className="text-[10px] text-[#2B4E3A] font-mono">
+                        {liveReceipt.paymentMode} • Ref: {liveReceipt.paymentReference}
+                      </div>
+                    </div>
+                    <div className="text-lg font-black text-[#0B261A]">{formatInr(liveReceipt.totalPaid)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Share / Download Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <a
+                href={liveWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black inline-flex items-center justify-center gap-1.5"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={liveEmailPayload.mailtoUrl}
+                className="px-3 py-2.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#D8C79D] text-[#0B261A] font-bold inline-flex items-center justify-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Mail App</span>
+              </a>
+              <button
+                type="button"
+                onClick={handlePrintPdf}
+                className="px-3 py-2.5 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#E4D9C5] text-[#0B261A] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>PDF / Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadHtml}
+                className="px-3 py-2.5 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Save File</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

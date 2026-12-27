@@ -169,14 +169,31 @@ function buildOtpEmailContent(otpCode: string, mobile: string, customerName?: st
   return { subject, text, html };
 }
 
-async function sendViaEmailProviders(
-  email: string,
-  otpCode: string,
-  mobile: string,
-  customerName?: string
-): Promise<string | null> {
-  if (!isRealCustomerEmail(email)) return null;
-  const { subject, text, html } = buildOtpEmailContent(otpCode, mobile, customerName);
+export interface TransactionalEmailParams {
+  to: string;
+  toName?: string;
+  subject: string;
+  text: string;
+  html: string;
+  eventType?: string;
+  metadata?: Record<string, unknown>;
+}
+
+/**
+ * Dispatches a transactional email using zero-cost / configured providers:
+ * 1) Resend Free Tier (`RESEND_API_KEY`)
+ * 2) Brevo Free Tier (`BREVO_API_KEY`)
+ * 3) Free Google Apps Script Gmail Mailer (`OTP_EMAIL_WEBHOOK_URL` / `ADMIN_EMAIL_WEBHOOK_URL` / `CONTACT_WEBHOOK_URL` / `GOOGLE_APPS_SCRIPT_WEBHOOK_URL`)
+ */
+export async function sendStuvvyTransactionalEmail(
+  params: TransactionalEmailParams
+): Promise<{ sent: boolean; provider: string | null; reason?: string }> {
+  if (!isRealCustomerEmail(params.to)) {
+    return { sent: false, provider: null, reason: 'Invalid or placeholder email address' };
+  }
+
+  const cleanEmail = params.to.trim();
+  const cleanName = (params.toName || '').trim();
 
   // 1. Resend (Free tier: 3,000 emails/month)
   const resendKey = process.env.RESEND_API_KEY || '';
@@ -191,13 +208,13 @@ async function sendViaEmailProviders(
         },
         body: JSON.stringify({
           from: fromAddr,
-          to: [email.trim()],
-          subject,
-          text,
-          html,
+          to: [cleanEmail],
+          subject: params.subject,
+          text: params.text,
+          html: params.html,
         }),
       });
-      if (res.ok) return 'Resend Email';
+      if (res.ok) return { sent: true, provider: 'Resend Email' };
     } catch {}
   }
 
@@ -214,13 +231,13 @@ async function sendViaEmailProviders(
         },
         body: JSON.stringify({
           sender: { name: 'Stuvvy Home Kitchen', email: senderEmail },
-          to: [{ email: email.trim(), name: customerName || 'Stuvvy Guest' }],
-          subject,
-          textContent: text,
-          htmlContent: html,
+          to: [{ email: cleanEmail, name: cleanName || 'Stuvvy Customer' }],
+          subject: params.subject,
+          textContent: params.text,
+          htmlContent: params.html,
         }),
       });
-      if (res.ok) return 'Brevo Email';
+      if (res.ok) return { sent: true, provider: 'Brevo Email' };
     } catch {}
   }
 
@@ -238,22 +255,43 @@ async function sendViaEmailProviders(
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'stuvvy_otp_email',
-          to: email.trim(),
-          recipients: [email.trim()],
-          subject,
-          text,
-          html,
-          otpCode,
-          mobile,
-          customerName: customerName || '',
+          type: params.eventType || 'stuvvy_transactional_email',
+          to: cleanEmail,
+          recipients: [cleanEmail],
+          subject: params.subject,
+          text: params.text,
+          html: params.html,
+          customerName: cleanName,
+          ...(params.metadata || {}),
         }),
       });
-      if (res.ok) return 'Gmail Apps Script';
-    } catch {}
+      if (res.ok) return { sent: true, provider: 'Gmail Apps Script' };
+      return { sent: false, provider: null, reason: 'Email webhook returned an error' };
+    } catch {
+      return { sent: false, provider: null, reason: 'Network error calling email webhook' };
+    }
   }
 
-  return null;
+  return { sent: false, provider: null, reason: 'No email provider configured on server' };
+}
+
+async function sendViaEmailProviders(
+  email: string,
+  otpCode: string,
+  mobile: string,
+  customerName?: string
+): Promise<string | null> {
+  const { subject, text, html } = buildOtpEmailContent(otpCode, mobile, customerName);
+  const res = await sendStuvvyTransactionalEmail({
+    to: email,
+    toName: customerName,
+    subject,
+    text,
+    html,
+    eventType: 'stuvvy_otp_email',
+    metadata: { otpCode, mobile },
+  });
+  return res.sent ? res.provider : null;
 }
 
 export async function dispatchRealOtp(params: DispatchOtpParams): Promise<DispatchOtpResult> {

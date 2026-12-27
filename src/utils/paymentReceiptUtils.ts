@@ -1,0 +1,348 @@
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { formatStandardDate } from './subscriptionUtils';
+
+export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 'Cash';
+
+export interface PaymentReceiptInput {
+  customerName: string;
+  customerMobile: string;
+  customerEmail?: string;
+  customerAddress?: string;
+  planName: string;
+  requestedMeals?: string[];
+  startDate?: string;
+  endDate?: string;
+  planAmount: number;
+  lunchBoxDeposit?: number;
+  referralDiscount?: number;
+  totalPaid?: number;
+  paymentMode?: ReceiptPaymentMode | string;
+  paymentReference?: string;
+  receiptDateIso?: string;
+  notes?: string;
+}
+
+export interface StuvvyPaymentReceiptData {
+  receiptId: string;
+  stuvvyPassId: string;
+  receiptDateDisplay: string;
+  companyName: string;
+  companySubTitle: string;
+  companyLocation: string;
+  fssaiNumber: string;
+  supportPhone: string;
+  supportEmail: string;
+  customerName: string;
+  customerMobile: string;
+  customerEmail: string;
+  customerAddress: string;
+  planName: string;
+  mealsDisplay: string;
+  startDateDisplay: string;
+  endDateDisplay: string;
+  validityDisplay: string;
+  planAmount: number;
+  lunchBoxDeposit: number;
+  referralDiscount: number;
+  totalPaid: number;
+  paymentMode: string;
+  paymentReference: string;
+  statusLabel: string;
+  notes: string;
+}
+
+function escapeHtml(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatInr(amount: number): string {
+  return `₹${Math.max(0, Math.round(Number(amount || 0))).toLocaleString('en-IN')}`;
+}
+
+function getTodayIstCompactAndDisplay(): { compactYmd: string; display: string } {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const y = parts.find((p) => p.type === 'year')?.value || '2026';
+  const m = parts.find((p) => p.type === 'month')?.value || '12';
+  const d = parts.find((p) => p.type === 'day')?.value || '27';
+  const iso = `${y}-${m}-${d}`;
+  return {
+    compactYmd: `${y}${m}${d}`,
+    display: formatStandardDate(iso),
+  };
+}
+
+/**
+ * Builds the canonical Stuvvy Payment Receipt payload cleanly with Coimbatore branding,
+ * FSSAI compliance number, Pass ID, meal schedule, itemized billing breakdown, and UTR reference.
+ */
+export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPaymentReceiptData {
+  const cleanDigits = (input.customerMobile || '').replace(/\D/g, '').slice(-10);
+  const last4 = cleanDigits.slice(-4) || '0000';
+  const todayInfo = getTodayIstCompactAndDisplay();
+
+  const receiptDateDisplay = input.receiptDateIso
+    ? formatStandardDate(input.receiptDateIso)
+    : todayInfo.display;
+
+  const compactDate = input.receiptDateIso && /^\d{4}-\d{2}-\d{2}$/.test(input.receiptDateIso)
+    ? input.receiptDateIso.replace(/-/g, '')
+    : todayInfo.compactYmd;
+
+  const planAmt = Math.max(0, Math.round(Number(input.planAmount || 0)));
+  const boxDep = Math.max(0, Math.round(Number(input.lunchBoxDeposit || 0)));
+  const refDisc = Math.max(0, Math.round(Number(input.referralDiscount || 0)));
+  const computedTotal = Math.max(0, planAmt + boxDep - refDisc);
+  const totalPaid =
+    typeof input.totalPaid === 'number' && input.totalPaid > 0
+      ? Math.round(input.totalPaid)
+      : computedTotal;
+
+  const meals =
+    Array.isArray(input.requestedMeals) && input.requestedMeals.length > 0
+      ? input.requestedMeals
+      : ['Breakfast', 'Lunch', 'Dinner'];
+
+  const startDateDisplay = input.startDate ? formatStandardDate(input.startDate) : todayInfo.display;
+  const endDateDisplay = input.endDate ? formatStandardDate(input.endDate) : '';
+  const validityDisplay = endDateDisplay ? `${startDateDisplay} to ${endDateDisplay}` : `Starts ${startDateDisplay}`;
+
+  return {
+    receiptId: `STV-REC-${compactDate}-${last4}`,
+    stuvvyPassId: `STV-2026-${last4}`,
+    receiptDateDisplay,
+    companyName: 'Stuvvy.in',
+    companySubTitle: 'Stuvvy Cloud Kitchen',
+    companyLocation: 'Coimbatore, Tamil Nadu',
+    fssaiNumber: STUVVY_CORPORATE.fssai.registrationNumber,
+    supportPhone: STUVVY_CORPORATE.departments.kitchen.phoneDisplay,
+    supportEmail: STUVVY_CORPORATE.departments.kitchen.email,
+    customerName: (input.customerName || '').trim() || 'Valued Subscriber',
+    customerMobile: cleanDigits,
+    customerEmail: (input.customerEmail || '').trim(),
+    customerAddress: (input.customerAddress || '').trim(),
+    planName: (input.planName || 'Monthly Plan').trim(),
+    mealsDisplay: meals.join(', '),
+    startDateDisplay,
+    endDateDisplay,
+    validityDisplay,
+    planAmount: planAmt > 0 ? planAmt : totalPaid,
+    lunchBoxDeposit: boxDep,
+    referralDiscount: refDisc,
+    totalPaid,
+    paymentMode: (input.paymentMode || 'UPI').trim(),
+    paymentReference: (input.paymentReference || 'Verified Manually').trim(),
+    statusLabel: 'PAID & VERIFIED',
+    notes: (input.notes || '').trim(),
+  };
+}
+
+/**
+ * Generates Email Subject, Plain Text, Mailto URL, and branded HTML email body for a Payment Receipt.
+ */
+export function buildPaymentReceiptEmailPayload(receipt: StuvvyPaymentReceiptData): {
+  subject: string;
+  text: string;
+  html: string;
+  mailtoUrl: string;
+} {
+  const subject = `Payment Receipt - ${formatInr(receipt.totalPaid)} Paid for ${receipt.planName} | Stuvvy.in (${receipt.receiptId})`;
+
+  const lines = [
+    `STUVVY.IN - OFFICIAL PAYMENT RECEIPT`,
+    `${receipt.companySubTitle} | ${receipt.companyLocation} | FSSAI Reg: ${receipt.fssaiNumber}`,
+    ``,
+    `Status: ${receipt.statusLabel}`,
+    `Receipt No: ${receipt.receiptId}`,
+    `Receipt Date: ${receipt.receiptDateDisplay}`,
+    ``,
+    `Customer Name: ${receipt.customerName}`,
+    `Stuvvy Pass ID: ${receipt.stuvvyPassId}`,
+    `Mobile: +91 ${receipt.customerMobile}`,
+    ...(receipt.customerEmail ? [`Email: ${receipt.customerEmail}`] : []),
+    ...(receipt.customerAddress ? [`Delivery Address: ${receipt.customerAddress}`] : []),
+    ``,
+    `Plan: ${receipt.planName}`,
+    `Meals Included: ${receipt.mealsDisplay} (Mon-Sat all selected meals | Sun Lunch Only)`,
+    `Validity: ${receipt.validityDisplay}`,
+    ``,
+    `Subscription Plan Charge: ${formatInr(receipt.planAmount)}`,
+    ...(receipt.lunchBoxDeposit > 0
+      ? [`Insulated Lunch Box Deposit (Refundable): ${formatInr(receipt.lunchBoxDeposit)}`]
+      : []),
+    ...(receipt.referralDiscount > 0
+      ? [`Refer & Eat Discount: - ${formatInr(receipt.referralDiscount)}`]
+      : []),
+    `TOTAL PAID: ${formatInr(receipt.totalPaid)}`,
+    ``,
+    `Payment Mode: ${receipt.paymentMode}`,
+    `Transaction / UTR Ref: ${receipt.paymentReference}`,
+    ...(receipt.notes ? [`Note: ${receipt.notes}`] : []),
+    ``,
+    `Track live deliveries, pause meals before 6 AM, and view your Stuvvy Card at https://stuvvy.in`,
+    `Kitchen & Orders Desk: ${receipt.supportPhone} | ${receipt.supportEmail}`,
+  ];
+
+  const text = lines.join('\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /></head>
+<body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#16231C;">
+  <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1.5px solid #D8CCB6;border-radius:16px;overflow:hidden;">
+    <div style="background:#0B261A;color:#FFFFFF;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;">${escapeHtml(receipt.companyName)}</div>
+        <div style="font-size:11px;color:#E6BE68;margin-top:3px;">Sit back and relax, let Stuvvy serve you.</div>
+        <div style="font-size:11px;color:#CFE2D5;margin-top:4px;">${escapeHtml(receipt.companyLocation)} • FSSAI Reg: ${escapeHtml(receipt.fssaiNumber)}</div>
+      </div>
+    </div>
+
+    <div style="padding:20px 24px;space-y:16px;">
+      <div style="background:#DCF2E3;border:1px solid #82CAA0;border-radius:10px;padding:10px 14px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.6px;">
+          Official Payment Receipt • ${escapeHtml(receipt.statusLabel)}
+        </div>
+        <div style="font-size:12px;color:#1A3B2A;margin-top:3px;">
+          Receipt No: <strong>${escapeHtml(receipt.receiptId)}</strong> • Date: <strong>${escapeHtml(receipt.receiptDateDisplay)}</strong>
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;background:#FAF8F2;border:1px solid #E4D9C5;border-radius:10px;">
+        <tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #EDE5D5;">Subscriber Name</td>
+          <td style="padding:8px 12px;font-weight:800;color:#0B261A;text-align:right;border-bottom:1px solid #EDE5D5;">${escapeHtml(receipt.customerName)}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #EDE5D5;">Stuvvy Pass ID</td>
+          <td style="padding:8px 12px;font-family:monospace;font-weight:800;color:#144D2E;text-align:right;border-bottom:1px solid #EDE5D5;">${escapeHtml(receipt.stuvvyPassId)}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #EDE5D5;">Mobile</td>
+          <td style="padding:8px 12px;font-family:monospace;font-weight:700;text-align:right;border-bottom:1px solid #EDE5D5;">+91 ${escapeHtml(receipt.customerMobile)}</td>
+        </tr>
+        ${
+          receipt.customerEmail
+            ? `<tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #EDE5D5;">Email</td>
+          <td style="padding:8px 12px;font-weight:700;text-align:right;border-bottom:1px solid #EDE5D5;">${escapeHtml(receipt.customerEmail)}</td>
+        </tr>`
+            : ''
+        }
+        <tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #EDE5D5;">Meal Plan &amp; Schedule</td>
+          <td style="padding:8px 12px;font-weight:700;text-align:right;border-bottom:1px solid #EDE5D5;">${escapeHtml(receipt.planName)} (${escapeHtml(receipt.mealsDisplay)})</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;">Subscription Validity</td>
+          <td style="padding:8px 12px;font-weight:700;text-align:right;">${escapeHtml(receipt.validityDisplay)}</td>
+        </tr>
+      </table>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #E4D9C5;">
+        <thead>
+          <tr style="background:#EEF6F0;color:#144D2E;">
+            <th style="padding:8px 12px;text-align:left;border-bottom:1px solid #E4D9C5;">Particulars</th>
+            <th style="padding:8px 12px;text-align:right;border-bottom:1px solid #E4D9C5;">Amount (INR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;">${escapeHtml(receipt.planName)} Subscription</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:700;border-bottom:1px solid #F0EAE0;">${formatInr(receipt.planAmount)}</td>
+          </tr>
+          ${
+            receipt.lunchBoxDeposit > 0
+              ? `<tr>
+            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;">Insulated Lunch Box Deposit (Refundable)</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:700;border-bottom:1px solid #F0EAE0;">${formatInr(receipt.lunchBoxDeposit)}</td>
+          </tr>`
+              : ''
+          }
+          ${
+            receipt.referralDiscount > 0
+              ? `<tr>
+            <td style="padding:8px 12px;border-bottom:1px solid #F0EAE0;color:#144D2E;">Refer &amp; Eat Discount</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:700;color:#144D2E;border-bottom:1px solid #F0EAE0;">- ${formatInr(receipt.referralDiscount)}</td>
+          </tr>`
+              : ''
+          }
+          <tr style="background:#DCF2E3;">
+            <td style="padding:10px 12px;font-weight:800;color:#144D2E;">Total Amount Received (${escapeHtml(receipt.paymentMode)} • Ref: ${escapeHtml(receipt.paymentReference)})</td>
+            <td style="padding:10px 12px;text-align:right;font-size:15px;font-weight:900;color:#0B261A;">${formatInr(receipt.totalPaid)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      ${
+        receipt.notes
+          ? `<div style="font-size:11px;color:#456352;background:#FAF8F2;border:1px solid #E4D9C5;padding:9px 12px;border-radius:8px;margin-bottom:14px;"><strong>Note:</strong> ${escapeHtml(receipt.notes)}</div>`
+          : ''
+      }
+
+      <p style="font-size:12px;color:#4D6155;line-height:1.5;margin:0 0 12px;">
+        Thank you for choosing <strong>Stuvvy.in</strong>! Manage meal pauses before 6 AM, track live deliveries, and view your Stuvvy Card anytime at <a href="https://stuvvy.in" style="color:#144D2E;font-weight:700;">https://stuvvy.in</a>.
+      </p>
+      <div style="font-size:11px;color:#6B7280;border-top:1px dashed #D8CCB6;padding-top:10px;">
+        Kitchen &amp; Orders Desk: ${escapeHtml(receipt.supportPhone)} • ${escapeHtml(receipt.supportEmail)}
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+`.trim();
+
+  const mailtoRecipient = receipt.customerEmail || '';
+  const mailtoUrl = `mailto:${encodeURIComponent(mailtoRecipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+
+  return { subject, text, html, mailtoUrl };
+}
+
+/**
+ * Generates clean formatted WhatsApp receipt message & click-to-chat URL.
+ */
+export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptData): string {
+  const lines = [
+    `*STUVVY.IN - PAYMENT RECEIPT*`,
+    `${receipt.companyLocation} | FSSAI: ${receipt.fssaiNumber}`,
+    ``,
+    `*Status:* ${receipt.statusLabel}`,
+    `*Receipt No:* ${receipt.receiptId}`,
+    `*Date:* ${receipt.receiptDateDisplay}`,
+    ``,
+    `*Customer:* ${receipt.customerName} (+91 ${receipt.customerMobile})`,
+    `*Stuvvy Pass ID:* ${receipt.stuvvyPassId}`,
+    ``,
+    `*Plan:* ${receipt.planName} (${receipt.mealsDisplay})`,
+    `*Validity:* ${receipt.validityDisplay}`,
+    ...(receipt.lunchBoxDeposit > 0
+      ? [`*Box Deposit (Refundable):* ${formatInr(receipt.lunchBoxDeposit)}`]
+      : []),
+    ...(receipt.referralDiscount > 0
+      ? [`*Refer & Eat Discount:* - ${formatInr(receipt.referralDiscount)}`]
+      : []),
+    `*Amount Paid:* ${formatInr(receipt.totalPaid)}`,
+    `*Mode / UTR Ref:* ${receipt.paymentMode} • ${receipt.paymentReference}`,
+    ...(receipt.notes ? [`*Note:* ${receipt.notes}`] : []),
+    ``,
+    `Thank you! Track deliveries & pause meals anytime at https://stuvvy.in`,
+    `Orders Desk: ${receipt.supportPhone}`,
+  ];
+  return lines.join('\n');
+}
+
+export function buildWhatsAppReceiptUrl(receipt: StuvvyPaymentReceiptData): string {
+  const digits = receipt.customerMobile.replace(/\D/g, '').slice(-10);
+  const msg = buildPaymentReceiptWhatsAppText(receipt);
+  return `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`;
+}

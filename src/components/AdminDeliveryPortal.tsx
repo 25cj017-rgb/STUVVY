@@ -26,6 +26,7 @@ import { AdminSubscriberTable } from './AdminSubscriberTable';
 import { AdminNotificationCenterCard } from './AdminNotificationCenterCard';
 import { AdminNotificationBell, AdminCentralNotificationCentre } from './AdminCentralNotificationCentre';
 import { AdminPendingRegistrations } from './AdminPendingRegistrations';
+import { AdminPaymentReceiptModal, PaymentReceiptDraft } from './AdminPaymentReceiptModal';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   computeCyclePauseExtension,
@@ -416,6 +417,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   // Feedback toast (green for confirmed writes, red for rejected/network errors)
   const [toastMessage, setToastMessage] = useState('');
   const [toastIsError, setToastIsError] = useState(false);
+
+  // Payment Receipt Modal state
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [receiptModalDraft, setReceiptModalDraft] = useState<PaymentReceiptDraft | null>(null);
 
   const showToast = (msg: string, isError = false) => {
     setToastMessage(msg);
@@ -2485,6 +2490,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 self-start md:self-center flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReceiptModalDraft({ startDate: selectedDate });
+                          setShowReceiptModal(true);
+                        }}
+                        className="bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border border-[#82CAA0] font-black text-xs px-3.5 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>Send Payment Receipt</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -4734,6 +4750,33 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+                            const boxDep = item.currentPlan.hasInsulatedLunchBox
+                              ? Number(item.currentPlan.lunchBoxDeposit || 699)
+                              : 0;
+                            setReceiptModalDraft({
+                              customerName: item.name,
+                              customerMobile: item.mobile,
+                              customerEmail: item.email,
+                              customerAddress: item.address,
+                              planName: item.currentPlan.name,
+                              requestedMeals: item.currentPlan.requestedMeals,
+                              startDate: item.currentPlan.startDate,
+                              endDate: revisedEndDate,
+                              planAmount: Math.max(0, totalAmt - boxDep) || totalAmt,
+                              lunchBoxDeposit: boxDep,
+                            });
+                            setShowReceiptModal(true);
+                          }}
+                          className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-4 h-4 text-[#144D2E]" />
+                          <span>Payment Receipt</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
                             const custToCancel = {
                               name: item.name,
                               mobile: item.mobile,
@@ -4885,6 +4928,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             showToast(msg);
             await fetchExecutivesData();
           }}
+        />
+
+        {/* ========================================================================= */}
+        {/* 10. ADMIN PAYMENT RECEIPT GENERATOR & EMAIL / WHATSAPP DISPATCH MODAL     */}
+        {/* ========================================================================= */}
+        <AdminPaymentReceiptModal
+          isOpen={showReceiptModal}
+          initialDraft={receiptModalDraft}
+          onClose={() => {
+            setShowReceiptModal(false);
+            setReceiptModalDraft(null);
+          }}
+          onShowToast={showToast}
         />
 
       </StuvvySidebarShell>
