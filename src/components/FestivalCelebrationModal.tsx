@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkles, X, ArrowRight } from 'lucide-react';
 import {
   FestivalTheme,
@@ -213,21 +213,22 @@ const FLOATING_PARTICLES: Array<{ left: string; dur: string; delay: string; colo
 ];
 
 export const FestivalCelebrationModal: React.FC = () => {
-  const { festival: todayFestival, istIsoDate, formattedDate } = useMemo(
-    () => getDailyThirukkural(),
-    []
-  );
-
+  const [istIsoDate, setIstIsoDate] = useState('');
+  const [formattedDate, setFormattedDate] = useState('');
   const [activeFestival, setActiveFestival] = useState<FestivalWish | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const daily = getDailyThirukkural();
+    setIstIsoDate(daily.istIsoDate);
+    setFormattedDate(daily.formattedDate);
+
     const params = new URLSearchParams(window.location.search);
     const previewKey = params.get('festivalPreview');
     const chosenFestival = previewKey
       ? getFestivalByMonthDayOrDate(previewKey)
-      : todayFestival;
+      : daily.festival;
 
     if (!chosenFestival) return;
 
@@ -239,14 +240,14 @@ export const FestivalCelebrationModal: React.FC = () => {
 
     try {
       const seen = sessionStorage.getItem(FESTIVAL_MODAL_SEEN_KEY);
-      if (seen !== istIsoDate) {
+      if (seen !== daily.istIsoDate) {
         const t = setTimeout(() => setIsOpen(true), 250);
         return () => clearTimeout(t);
       }
     } catch {
       setIsOpen(true);
     }
-  }, [todayFestival, istIsoDate]);
+  }, []);
 
   const handleClose = () => {
     setIsOpen(false);

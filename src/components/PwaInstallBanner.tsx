@@ -21,6 +21,36 @@ export const PwaInstallBanner: React.FC = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
+    // Auto-recover seamlessly if an open tab hits a stale Next.js deploy chunk error
+    const handleStaleChunkRecover = (msg: string) => {
+      if (
+        !msg.includes('ChunkLoadError') &&
+        !msg.includes('Loading chunk') &&
+        !msg.includes('Failed to load chunk') &&
+        !msg.includes('Failed to fetch dynamically imported module') &&
+        !msg.includes('Importing a module script failed')
+      ) {
+        return;
+      }
+      try {
+        const lastAt = Number(sessionStorage.getItem('stuvvy_chunk_reload_at') || '0');
+        if (Date.now() - lastAt < 12000) return;
+        sessionStorage.setItem('stuvvy_chunk_reload_at', String(Date.now()));
+      } catch {}
+      if (typeof caches !== 'undefined') {
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => {
+          window.location.reload();
+        });
+      } else {
+        window.location.reload();
+      }
+    };
+    const onWinError = (ev: ErrorEvent) => handleStaleChunkRecover(String(ev?.message || ''));
+    const onUnhandledRej = (ev: PromiseRejectionEvent) =>
+      handleStaleChunkRecover(String((ev?.reason && (ev.reason.message || ev.reason)) || ''));
+    window.addEventListener('error', onWinError);
+    window.addEventListener('unhandledrejection', onUnhandledRej);
+
     const syncHash = () => {
       const h = (window.location.hash || '').toLowerCase();
       setIsLandingHash(!h || h === '#hero');
@@ -30,7 +60,11 @@ export const PwaInstallBanner: React.FC = () => {
 
     try {
       if (sessionStorage.getItem('stuvvy_pwa_dismissed') === 'true') {
-        return () => window.removeEventListener('hashchange', syncHash);
+        return () => {
+          window.removeEventListener('hashchange', syncHash);
+          window.removeEventListener('error', onWinError);
+          window.removeEventListener('unhandledrejection', onUnhandledRej);
+        };
       }
     } catch {}
 
@@ -44,6 +78,8 @@ export const PwaInstallBanner: React.FC = () => {
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('error', onWinError);
+      window.removeEventListener('unhandledrejection', onUnhandledRej);
     };
   }, []);
 

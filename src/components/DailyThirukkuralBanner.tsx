@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sun, BookOpen, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { getDailyThirukkural } from '@/data/dailyTamilWisdom';
 import { SwiggyLogo } from './SwiggyLogo';
@@ -8,34 +8,35 @@ import { SwiggyLogo } from './SwiggyLogo';
 const WELCOME_MODAL_SEEN_KEY = 'stuvvy_daily_kural_dismissed';
 
 export const DailyThirukkuralBanner: React.FC = () => {
-  const { entry, festival, istIsoDate, formattedDate } = useMemo(
-    () => getDailyThirukkural(),
-    []
-  );
-
+  const [dailyData, setDailyData] = useState<ReturnType<typeof getDailyThirukkural> | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const resolved = getDailyThirukkural();
+    setDailyData(resolved);
+
     // On an actual Festival/Holiday day, the separate Festival Celebration Popper opens first without colliding
     const params = new URLSearchParams(window.location.search);
-    if (festival || params.get('festivalPreview')) return;
+    if (resolved.festival || params.get('festivalPreview')) return;
 
     try {
       const seenDate = sessionStorage.getItem(WELCOME_MODAL_SEEN_KEY);
-      if (seenDate !== istIsoDate) {
+      if (seenDate !== resolved.istIsoDate) {
         const timer = setTimeout(() => setIsOpen(true), 250);
         return () => clearTimeout(timer);
       }
     } catch {
       setIsOpen(true);
     }
-  }, [istIsoDate, festival]);
+  }, []);
 
   const handleClose = () => {
     setIsOpen(false);
     try {
-      sessionStorage.setItem(WELCOME_MODAL_SEEN_KEY, istIsoDate);
+      if (dailyData?.istIsoDate) {
+        sessionStorage.setItem(WELCOME_MODAL_SEEN_KEY, dailyData.istIsoDate);
+      }
     } catch {}
   };
 
@@ -48,7 +49,8 @@ export const DailyThirukkuralBanner: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !dailyData) return null;
+  const { entry, formattedDate } = dailyData;
 
   return (
     <div

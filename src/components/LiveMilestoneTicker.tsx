@@ -27,8 +27,10 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
   className = '',
 }) => {
   const [stats, setStats] = useState<StuvvyPublicMilestones | null>(null);
+  const [fallbackDays, setFallbackDays] = useState<number | null>(null);
 
   useEffect(() => {
+    setFallbackDays(computeDaysSinceKitchenLaunch());
     let active = true;
     try {
       const cached = sessionStorage.getItem('stuvvy_public_milestones_v2');
@@ -56,13 +58,13 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
     };
   }, []);
 
-  const daysCooking = stats?.daysCookingSinceLaunch ?? computeDaysSinceKitchenLaunch();
+  const daysCooking = stats?.daysCookingSinceLaunch ?? fallbackDays;
 
   const pillItems = stats
     ? [
         {
           icon: Flame,
-          label: `${daysCooking} Days Cooking Fresh`,
+          label: `${daysCooking ?? 46} Days Cooking Fresh`,
           sub: `Since ${stats.kitchenStartDisplay}`,
           tone: 'bg-[#FEF7E4] border-[#E6C26B]/70 text-[#6E470A]',
         },
@@ -128,7 +130,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
     : [
         {
           icon: Flame,
-          label: `${daysCooking} Days Cooking Fresh`,
+          label: daysCooking ? `${daysCooking} Days Cooking Fresh` : 'Cooking Fresh Daily Since Launch',
           sub: 'Since 12 Nov 2026',
           tone: 'bg-[#FEF7E4] border-[#E6C26B]/70 text-[#6E470A]',
         },
