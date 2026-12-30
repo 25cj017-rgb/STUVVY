@@ -6,6 +6,7 @@ import {
   toIsoDateOnly,
 } from '@/utils/subscriptionUtils';
 import { getPausedMealsForDate, isSundayDate } from '@/utils/mealScheduleUtils';
+import { resolveDishImage } from '@/utils/dishMediaResolver';
 import type { StuvvySessionPayload } from '@/lib/authSession';
 
 export interface AuthorizedMealEntry {
@@ -62,8 +63,14 @@ export interface AuthorizedMenuResponse {
 const JS_DAY_TO_KEY: DayOfWeek[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const JS_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function resolveLocalDishImage(mealTime: MealTime, dayKey: DayOfWeek, isVeg: boolean): string {
-  if (dayKey === 'Sun' && !isVeg) return '/dishes/south_thali.jpg';
+function resolveLocalDishImage(mealTime: MealTime, dayKey: DayOfWeek, isVeg: boolean, dishName?: string): string {
+  if (dishName) {
+    return resolveDishImage(
+      dishName,
+      mealTime === 'breakfast' ? 'breakfast' : mealTime === 'lunch' ? 'meals' : 'meals'
+    );
+  }
+  if (dayKey === 'Sun' && !isVeg) return '/dishes/sunday_nonveg_feast.jpg';
   if (mealTime === 'breakfast') {
     if (dayKey === 'Mon' || dayKey === 'Wed') return '/dishes/ven_pongal.jpg';
     if (dayKey === 'Tue' || dayKey === 'Fri') return '/dishes/rava_upma.jpg';
@@ -105,7 +112,7 @@ function buildDayMeals(
       isVeg: matched.isVeg,
       calories: matched.nutritionalInfo?.calories || 420,
       protein: matched.nutritionalInfo?.protein || '12g',
-      image: resolveLocalDishImage(session, dayKey, matched.isVeg),
+      image: resolveLocalDishImage(session, dayKey, matched.isVeg, matched.name),
       tags: matched.tags.slice(0, 3),
       isPaused,
     });

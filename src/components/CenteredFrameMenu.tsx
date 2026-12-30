@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { MenuItem, DayOfWeek, MealTime, UserProfile, CartItem } from '../types';
 import { calculateSubscriptionSchedule, isDateWithinSubscription, formatDisplayDate } from '../utils/subscriptionUtils';
+import { resolveDishImage } from '../utils/dishMediaResolver';
 
 interface CenteredFrameMenuProps {
   items: MenuItem[];
@@ -517,7 +518,7 @@ export const CenteredFrameMenu: React.FC<CenteredFrameMenuProps> = ({
                     className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-zinc-100 shrink-0 cursor-pointer border border-zinc-100 relative"
                   >
                     <img
-                      src={item.image}
+                      src={resolveDishImage(item.name)}
                       alt={item.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />

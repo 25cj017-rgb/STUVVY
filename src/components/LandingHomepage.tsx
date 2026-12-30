@@ -18,6 +18,7 @@ import { SwiggyLogo } from './SwiggyLogo';
 import { LiveMilestoneTicker } from './LiveMilestoneTicker';
 import { MealPlansSlideStage } from './MealPlansSlideStage';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
+import { resolveDishImage, resolveCategoryVideo } from '@/utils/dishMediaResolver';
 import type { CustomerTestimonialItem } from '@/app/api/testimonials/route';
 
 interface LandingHomepageProps {
@@ -436,7 +437,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     {/* Large Primary Bento Food Tile */}
                     <button
                       type="button"
-                      onClick={() => setActiveCategoryId('healthy-meals')}
+                      onClick={() => setActiveCategoryId('meals')}
                       className="col-span-12 sm:col-span-7 sm:row-span-2 relative group rounded-[1.55rem] overflow-hidden aspect-[16/10] sm:aspect-auto sm:h-full bg-[#144D2E] text-left cursor-pointer"
                     >
                       <img
@@ -581,22 +582,34 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             {/* Asymmetric Featured Category + Quick Bento Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-              {/* Featured Large Photo Stage Inside Double-Bezel */}
+              {/* Featured Large Video & Photo Stage Inside Double-Bezel */}
               <div className="lg:col-span-7 bento-bezel flex flex-col">
                 <button
                   type="button"
                   onClick={() => setActiveCategoryId(featuredCategory.id)}
                   className="relative flex-1 min-h-[280px] sm:min-h-[380px] w-full rounded-[1.55rem] overflow-hidden bg-[#144D2E] group text-left cursor-pointer"
                 >
-                  <img
-                    src={featuredCategory.image}
-                    alt={featuredCategory.title}
+                  <video
+                    key={featuredCategory.id}
+                    src={resolveCategoryVideo(featuredCategory.id)}
+                    poster={featuredCategory.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-luxe"
                   />
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-[#081C11]/85 via-[#081C11]/15 to-transparent"
                   />
+                  <div className="absolute top-3.5 left-3.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[9.5px] font-bold uppercase tracking-wider text-white">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F7D774] animate-pulse" />
+                      <span>Kitchen Video Reel</span>
+                    </span>
+                  </div>
                   <div className="absolute bottom-4 left-4 right-4 luxe-glass-photo-caption rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -793,26 +806,66 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     ))}
                   </div>
 
-                  {/* Modal Body: Hairline Editorial List Instead of Nested Boxes */}
-                  <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y divide-[#EDE4D2]">
+                  {/* Modal Body: Medium Visual Reel + Crisp Medium Dish Thumbnails */}
+                  <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
+                    {/* Medium Category Video & Overview Banner */}
+                    <div className="flex flex-col sm:flex-row gap-4 items-center p-3.5 rounded-2xl bg-[#FAF8F2] border border-[#E4D9C5]">
+                      <div className="relative w-full sm:w-52 h-36 sm:h-32 rounded-xl overflow-hidden bg-[#144D2E] border border-[#D4C8AF] shrink-0">
+                        <video
+                          key={activeCategory.id}
+                          src={resolveCategoryVideo(activeCategory.id)}
+                          poster={activeCategory.image}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xs text-[9px] font-bold uppercase tracking-wider text-[#F7D774]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#F7D774] animate-pulse" />
+                          <span>Reel</span>
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1.5 text-left">
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#8C5B12]">
+                          Freshly Ground &amp; Prepared Daily
+                        </div>
+                        <p className="text-xs sm:text-sm text-[#1A3B2A] font-medium leading-relaxed">
+                          {activeCategory.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Varieties Grid with Medium Dish Thumbnails */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       {activeCategory.varieties.map((v) => (
-                        <div key={v.name} className="py-3 space-y-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="text-xs sm:text-sm font-bold text-[#0B261A]">
-                              {v.name}
+                        <div
+                          key={v.name}
+                          className="p-3 rounded-2xl bg-[#FFFEFA] border border-[#EAE1CE] hover:border-[#C5D9CB] transition-colors flex items-start gap-3"
+                        >
+                          <img
+                            src={resolveDishImage(v.name, activeCategory.id)}
+                            alt={v.name}
+                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-[#E4D9C5] shrink-0 bg-[#F5EFE2]"
+                          />
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="text-xs sm:text-[13px] font-bold text-[#0B261A] leading-snug">
+                                {v.name}
+                              </div>
+                              <span
+                                className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                                  v.isVeg === false
+                                    ? 'bg-red-50 text-red-700 border border-red-200'
+                                    : 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
+                                }`}
+                              >
+                                {v.isVeg === false ? 'Non-Veg' : 'Pure Veg'}
+                              </span>
                             </div>
-                            <span
-                              className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${
-                                v.isVeg === false
-                                  ? 'bg-red-50 text-red-700 border border-red-200'
-                                  : 'bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]'
-                              }`}
-                            >
-                              {v.isVeg === false ? 'Non-Veg' : 'Pure Veg'}
-                            </span>
+                            <p className="text-[11px] text-[#525B55] leading-relaxed">{v.detail}</p>
                           </div>
-                          <p className="text-[11px] text-[#525B55] leading-relaxed">{v.detail}</p>
                         </div>
                       ))}
                     </div>
@@ -828,12 +881,19 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                               key={combo.id}
                               className="py-2.5 flex items-center justify-between gap-3"
                             >
-                              <div className="space-y-0.5 min-w-0">
-                                <div className="text-xs font-bold text-[#0B261A] leading-snug">
-                                  {combo.name}
-                                </div>
-                                <div className="text-[10px] font-semibold text-[#525B55] uppercase">
-                                  {combo.mealTimes.join(', ')} • {combo.days.join(', ')}
+                              <div className="flex items-center gap-3 min-w-0">
+                                <img
+                                  src={resolveDishImage(combo.name, activeCategory.id)}
+                                  alt={combo.name}
+                                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-[#E4D9C5] shrink-0 bg-[#F5EFE2]"
+                                />
+                                <div className="space-y-0.5 min-w-0">
+                                  <div className="text-xs font-bold text-[#0B261A] leading-snug">
+                                    {combo.name}
+                                  </div>
+                                  <div className="text-[10px] font-semibold text-[#525B55] uppercase">
+                                    {combo.mealTimes.join(', ')} • {combo.days.join(', ')}
+                                  </div>
                                 </div>
                               </div>
                               <span className="font-mono text-xs font-bold text-[#0F4F2B] shrink-0">

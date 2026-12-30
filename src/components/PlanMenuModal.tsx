@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { MenuItem, DayOfWeek, UserProfile, CartItem } from '../types';
 import { MOCK_MENU_ITEMS, DAYS_OF_WEEK } from '../data/mockData';
+import { resolveDishImage } from '../utils/dishMediaResolver';
 
 interface PlanMenuModalProps {
   isOpen: boolean;
@@ -239,11 +240,11 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
                     key={item.id}
                     className="bg-white border border-zinc-200/90 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-zinc-400 transition-all flex flex-col sm:flex-row gap-4 items-stretch group"
                   >
-                    <div className="relative w-full sm:w-48 h-40 sm:h-auto min-h-[140px] rounded-xl overflow-hidden bg-white border border-zinc-200 shrink-0">
+                    <div className="relative w-full sm:w-28 h-32 sm:h-28 rounded-xl overflow-hidden bg-[#FAF8F2] border border-zinc-200 shrink-0">
                       <img
-                        src={item.image}
+                        src={resolveDishImage(item.name)}
                         alt={item.name}
-                        className="w-full h-full object-cover grayscale contrast-110 group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
 

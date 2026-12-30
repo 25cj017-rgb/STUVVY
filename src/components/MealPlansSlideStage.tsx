@@ -71,6 +71,23 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
   const formatDuration = (days: number) => (days === 1 ? '1 Day' : `${days} Days`);
   const isHeroDark = currentPlan.id === '3plus1';
 
+  const getPlanDishVideo = (planId: string) => {
+    switch (planId) {
+      case 'daily':
+        return '/videos/heritage-rice-meals.mp4';
+      case 'weekly':
+        return '/videos/kolambu-poriyal-kitchen.mp4';
+      case 'monthly':
+        return '/videos/morning-tiffin-steamed.mp4';
+      case 'protein-bowl':
+        return '/videos/stuvvy-protein-salads.mp4';
+      case '3plus1':
+        return '/videos/fresh-fruits-beverages.mp4';
+      default:
+        return '/videos/heritage-rice-meals.mp4';
+    }
+  };
+
   const getPlanDishImage = (planId: string) => {
     switch (planId) {
       case 'daily':
@@ -158,9 +175,15 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               {/* Top Dish Strip + Badge Header */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center pb-5 border-b border-[#ECE4D3]">
                 <div className="sm:col-span-4 relative rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] bg-[#144D2E]">
-                  <img
-                    src={getPlanDishImage(currentPlan.id)}
-                    alt={currentPlan.name}
+                  <video
+                    key={currentPlan.id}
+                    src={getPlanDishVideo(currentPlan.id)}
+                    poster={getPlanDishImage(currentPlan.id)}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/70 via-transparent to-transparent" />
