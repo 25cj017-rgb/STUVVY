@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { X, ArrowRight } from 'lucide-react';
 import {
   FestivalTheme,
   FestivalWish,
@@ -13,19 +13,19 @@ import {
 const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v4';
 
 const STUVVY_SCATTER_OFFSETS: Array<{ sx: string; sy: string; sr: string; delay: string; color: string }> = [
-  { sx: '-40vw', sy: '-32vh', sr: '-32deg', delay: '40ms', color: 'text-[#144D2E]' },
-  { sx: '38vw', sy: '-34vh', sr: '26deg', delay: '140ms', color: 'text-[#B87A14]' },
-  { sx: '-36vw', sy: '30vh', sr: '-24deg', delay: '240ms', color: 'text-[#B91C1C]' },
-  { sx: '-10vw', sy: '-40vh', sr: '20deg', delay: '340ms', color: 'text-[#0B261A]' },
-  { sx: '36vw', sy: '30vh', sr: '-26deg', delay: '440ms', color: 'text-[#1E8E3E]' },
-  { sx: '42vw', sy: '-6vh', sr: '30deg', delay: '540ms', color: 'text-[#D97706]' },
+  { sx: '-34vw', sy: '-26vh', sr: '-16deg', delay: '40ms', color: 'text-[#0B261A]' },
+  { sx: '32vw', sy: '-28vh', sr: '14deg', delay: '120ms', color: 'text-[#9E6B15]' },
+  { sx: '-30vw', sy: '24vh', sr: '-12deg', delay: '200ms', color: 'text-[#0B261A]' },
+  { sx: '-8vw', sy: '-32vh', sr: '10deg', delay: '280ms', color: 'text-[#9E6B15]' },
+  { sx: '28vw', sy: '24vh', sr: '-14deg', delay: '360ms', color: 'text-[#0B261A]' },
+  { sx: '36vw', sy: '-6vh', sr: '16deg', delay: '440ms', color: 'text-[#9E6B15]' },
 ];
 
 const AssemblingStuvvyWordmark: React.FC = () => {
   const letters = ['S', 'T', 'U', 'V', 'V', 'Y'];
   return (
     <div
-      className="py-1 flex items-center justify-center gap-1 sm:gap-1.5 font-heading font-black text-3xl sm:text-5xl tracking-[0.14em] overflow-visible relative z-30"
+      className="flex items-center gap-1 sm:gap-1.5 font-heading font-semibold text-2xl sm:text-3xl tracking-[0.24em] overflow-visible relative z-30"
       aria-label="STUVVY"
     >
       {letters.map((ch, idx) => {
@@ -39,7 +39,7 @@ const AssemblingStuvvyWordmark: React.FC = () => {
               ['--sr' as any]: cfg.sr,
               ['--letter-delay' as any]: cfg.delay,
             }}
-            className={`fest-letter-gather drop-shadow-[0_4px_14px_rgba(212,155,53,0.35)] ${cfg.color}`}
+            className={`fest-letter-gather ${cfg.color}`}
           >
             {ch}
           </span>
@@ -48,65 +48,6 @@ const AssemblingStuvvyWordmark: React.FC = () => {
     </div>
   );
 };
-
-const NewYear2027Artwork: React.FC = () => (
-  <svg viewBox="0 0 360 120" className="w-full max-w-[330px] h-auto mx-auto overflow-visible" fill="none" aria-hidden="true">
-    {/* Warm Radiant Celebration Arc */}
-    <ellipse cx="180" cy="108" rx="130" ry="9" fill="#0B261A" fillOpacity="0.1" />
-    <circle cx="180" cy="56" r="44" fill="#FEF0C7" fillOpacity="0.7" stroke="#D49B35" strokeOpacity="0.45" strokeDasharray="4 4" />
-
-    {/* Left Golden Party Popper Shooting Ribbons */}
-    <g transform="translate(36, 44) rotate(-25)">
-      <path d="M0 44 L22 0 L38 14 Z" fill="#D49B35" stroke="#8C5B12" strokeWidth="1.6" />
-      <path d="M12 20 L29 7" stroke="#144D2E" strokeWidth="2.5" />
-      <path d="M26 4 Q42 -12 58 -2" stroke="#E53935" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M32 8 Q52 -2 62 12" stroke="#1E8E3E" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="52" cy="-10" r="3" fill="#F5C451" />
-      <circle cx="64" cy="4" r="2.5" fill="#E53935" />
-    </g>
-
-    {/* Right Emerald/Gold Party Popper Shooting Ribbons */}
-    <g transform="translate(324, 44) scale(-1, 1) rotate(-25)">
-      <path d="M0 44 L22 0 L38 14 Z" fill="#144D2E" stroke="#0B261A" strokeWidth="1.6" />
-      <path d="M12 20 L29 7" stroke="#F5C451" strokeWidth="2.5" />
-      <path d="M26 4 Q42 -12 58 -2" stroke="#D49B35" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M32 8 Q52 -2 62 12" stroke="#E53935" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="52" cy="-10" r="3" fill="#F5C451" />
-      <circle cx="64" cy="4" r="2.5" fill="#1E8E3E" />
-    </g>
-
-    {/* Center 2027 Royal Numeral Crest */}
-    <text
-      x="180"
-      y="68"
-      textAnchor="middle"
-      fill="#144D2E"
-      fontSize="42"
-      fontWeight="800"
-      fontFamily="Georgia, serif"
-      letterSpacing="3"
-    >
-      2027
-    </text>
-    <text
-      x="180"
-      y="86"
-      textAnchor="middle"
-      fill="#8C5B12"
-      fontSize="10"
-      fontWeight="800"
-      letterSpacing="3.2"
-    >
-      NEW YEAR CELEBRATION
-    </text>
-
-    {/* Golden Star Bursts */}
-    <path d="M112 24 L115 30 L121 31 L116 35 L117 41 L112 38 L107 41 L108 35 L103 31 L109 30 Z" fill="#D49B35" />
-    <path d="M248 22 L251 28 L257 29 L252 33 L253 39 L248 36 L243 39 L244 33 L239 29 L245 28 Z" fill="#E53935" />
-    <circle cx="144" cy="22" r="2.5" fill="#1E8E3E" />
-    <circle cx="218" cy="22" r="2.5" fill="#D49B35" />
-  </svg>
-);
 
 const PongalCowAndPotArtwork: React.FC = () => (
   <svg viewBox="0 0 360 155" className="w-full max-w-[330px] h-auto mx-auto" fill="none" aria-hidden="true">
@@ -344,211 +285,188 @@ export const FestivalCelebrationModal: React.FC = () => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      {/* Screen-wide Celebration Floating Balloons & Falling Poppers */}
+      {/* Refined Ambient Gold Silk Confetti & Corner Shimmer Bursts (Zero Cartoon Balloons / Emojis) */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
         {FLOATING_PARTICLES.map((p, idx) => (
           <React.Fragment key={idx}>
-            {/* Rising Balloons / Lanterns */}
             <div
               style={{
-                left: p.left,
-                ['--dur' as any]: p.dur,
-                ['--delay' as any]: p.delay,
-              }}
-              className="fest-float-balloon absolute -bottom-16"
-            >
-              <svg width="34" height="48" viewBox="0 0 34 48" fill="none">
-                <ellipse
-                  cx="17"
-                  cy="17"
-                  rx="13"
-                  ry="16"
-                  fill={
-                    theme === 'national'
-                      ? ['#FF9933', '#FFFFFF', '#138808'][idx % 3]
-                      : theme === 'pongal'
-                      ? ['#F5C451', '#1E8E3E', '#EA7317'][idx % 3]
-                      : p.color
-                  }
-                  fillOpacity="0.92"
-                />
-                <path d="M17 33 Q14 40 18 47" stroke="#FBF7EE" strokeWidth="1.4" />
-              </svg>
-            </div>
-
-            {/* Falling Confetti / Flower Petals */}
-            <div
-              style={{
-                left: `${(idx * 12 + 7) % 94}%`,
-                ['--dur' as any]: `${4.2 + (idx % 3) * 0.8}s`,
-                ['--delay' as any]: `${(idx % 4) * 0.35}s`,
+                left: `${(idx * 12 + 6) % 94}%`,
+                ['--dur' as any]: `${5.5 + (idx % 3) * 1.1}s`,
+                ['--delay' as any]: `${(idx % 4) * 0.45}s`,
                 backgroundColor:
                   theme === 'christmas'
-                    ? ['#E53935', '#0F4F2B', '#F5C451', '#FFFFFF'][idx % 4]
-                    : theme === 'pongal'
-                    ? ['#F5C451', '#EA7317', '#1E8E3E', '#D49B35'][idx % 4]
-                    : p.color,
+                    ? ['#B91C1C', '#144D2E', '#D49B35', '#F7D774'][idx % 4]
+                    : ['#D49B35', '#F7D774', '#144D2E', '#E6BE68'][idx % 4],
               }}
-              className="fest-fall-confetti absolute -top-6 w-3 h-3 rounded-sm shadow-xs"
+              className="fest-fall-confetti absolute -top-6 w-1.5 h-3.5 rounded-full opacity-75"
             />
-
-            {/* Drifting Festive Snowflakes & Star Sparkles */}
-            <div
-              style={{
-                left: `${(idx * 13 + 3) % 96}%`,
-                ['--dur' as any]: `${5.2 + (idx % 4) * 0.9}s`,
-                ['--delay' as any]: `${(idx % 5) * 0.4}s`,
-              }}
-              className="fest-snow-drop absolute -top-6 text-[#FBF7EE] text-sm sm:text-base drop-shadow"
-            >
-              {theme === 'christmas' ? (idx % 2 === 0 ? '❄' : '✨') : '✨'}
-            </div>
           </React.Fragment>
         ))}
 
-        {/* Bottom-Left & Bottom-Right Screen-Wide Party Popper Cones & Confetti Bursts */}
-        <div className="fixed bottom-4 left-4 text-3xl sm:text-4xl pointer-events-none select-none opacity-90 drop-shadow">
-          🎉
-        </div>
-        <div className="fixed bottom-4 right-4 text-3xl sm:text-4xl pointer-events-none select-none opacity-90 drop-shadow scale-x-[-1]">
-          🎉
-        </div>
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
+        {/* Subtle Corner Champagne Popper Streamers */}
+        {[0, 1, 2, 3, 4, 5].map((b) => (
           <React.Fragment key={`burst-${b}`}>
             <span
               style={{
-                left: `${16 + b * 10}px`,
-                bottom: `${24 + (b % 4) * 14}px`,
-                ['--dur' as any]: `${2.2 + (b % 3) * 0.45}s`,
-                ['--delay' as any]: `${b * 0.16}s`,
-                backgroundColor: ['#E53935', '#F5C451', '#1E8E3E', '#D49B35', '#EA7317', '#144D2E'][b % 6],
+                left: `${20 + b * 10}px`,
+                bottom: `${20 + (b % 3) * 12}px`,
+                ['--dur' as any]: `${2.8 + (b % 3) * 0.5}s`,
+                ['--delay' as any]: `${b * 0.25}s`,
+                backgroundColor: ['#D49B35', '#F7D774', '#144D2E', '#8C5B12'][b % 4],
               }}
-              className={`fest-popper-left absolute ${b % 2 === 0 ? 'w-3.5 h-3.5 rounded-full' : 'w-2 h-4 rounded-sm'} shadow-sm`}
+              className="fest-popper-left absolute w-1.5 h-3 rounded-full opacity-80"
             />
             <span
               style={{
-                right: `${16 + b * 10}px`,
-                bottom: `${24 + (b % 4) * 14}px`,
-                ['--dur' as any]: `${2.2 + (b % 3) * 0.45}s`,
-                ['--delay' as any]: `${b * 0.16}s`,
-                backgroundColor: ['#F5C451', '#E53935', '#144D2E', '#EA7317', '#1E8E3E', '#D49B35'][b % 6],
+                right: `${20 + b * 10}px`,
+                bottom: `${20 + (b % 3) * 12}px`,
+                ['--dur' as any]: `${2.8 + (b % 3) * 0.5}s`,
+                ['--delay' as any]: `${b * 0.25}s`,
+                backgroundColor: ['#F7D774', '#D49B35', '#144D2E', '#8C5B12'][b % 4],
               }}
-              className={`fest-popper-right absolute ${b % 2 === 0 ? 'w-3.5 h-3.5 rounded-full' : 'w-2 h-4 rounded-sm'} shadow-sm`}
+              className="fest-popper-right absolute w-1.5 h-3 rounded-full opacity-80"
             />
           </React.Fragment>
         ))}
       </div>
 
-      {/* Main Centered Festival Celebration Window (100% Light Colors, Overflow Visible for Flying STUVVY Letters) */}
-      <div className="relative z-10 w-full max-w-2xl overflow-visible my-auto bento-bezel !p-1.5 shadow-2xl text-center">
-        <div className="bento-core bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] overflow-visible relative">
-        {/* Top Close X Mark */}
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label="Close festival wishes"
-          className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white hover:bg-[#FEF0C7] border border-[#E6C26B] text-[#1A3B2A] shadow-sm flex items-center justify-center transition-colors cursor-pointer z-20"
-        >
-          <X className="w-4 h-4 stroke-[2.5]" />
-        </button>
+      {/* Editorial Luxury Split Gala Window (Zero Clip-Art / Zero Clutter) */}
+      <div className="relative z-10 w-full max-w-4xl overflow-visible my-auto bento-bezel !p-1.5 shadow-2xl text-left">
+        <div className="bento-core bg-[#FFFEFA] overflow-visible grid grid-cols-1 md:grid-cols-12 relative">
+          {/* Close X Mark Top-Right */}
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close festival wishes"
+            className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/95 hover:bg-[#DCF2E3] border border-[#D8CCB4] text-[#0B261A] shadow-xs flex items-center justify-center transition-colors cursor-pointer z-30"
+          >
+            <X className="w-4 h-4 stroke-[2.2]" />
+          </button>
 
-        {/* Traditional Visual Stage */}
-        <div className="bg-[#FAF8F2] rounded-t-[1.5rem] px-5 pt-6 pb-4 border-b border-[#D49B35]/50">
-          {theme === 'pongal' ? (
-            <PongalCowAndPotArtwork />
-          ) : theme === 'christmas' ? (
-            <ChristmasTreeArtwork />
-          ) : theme === 'diwali' ? (
-            <DiwaliDiyasArtwork />
-          ) : theme === 'newyear' ? (
-            <NewYear2027Artwork />
-          ) : (
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FEF0C7] text-[#8C5B12] flex items-center justify-center shadow-sm border border-[#E6C26B]">
-              <Sparkles className="w-8 h-8" />
-            </div>
-          )}
-        </div>
-
-        <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
-
-        {/* Greeting Copy: STUVVY letters fly in from corners & wave into place, then show wishes + New Year Health Bowl Plan */}
-        <div className="p-5 sm:p-7 space-y-3 overflow-visible">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black uppercase tracking-wider">
-            <Sparkles className="w-3 h-3" />
-            <span>{activeFestival.badge} • {formattedDate}</span>
-          </div>
-
-          <AssemblingStuvvyWordmark />
-
-          <div className="fest-wishes-reveal space-y-3">
-            <div className="space-y-1">
-              <div className="text-xl sm:text-2xl font-extrabold font-heading text-[#8C5B12] tracking-tight">
-                {activeFestival.titleEn}
+          {/* LEFT SPLIT: ATMOSPHERIC CULINARY SHOWCASE OR TRADITIONAL ARTWORK */}
+          <div className="md:col-span-5 relative overflow-hidden rounded-t-[1.5rem] md:rounded-tr-none md:rounded-l-[1.5rem] bg-[#144D2E] min-h-[220px] md:min-h-[430px] flex flex-col justify-between p-5 sm:p-6">
+            {theme === 'pongal' || theme === 'christmas' || theme === 'diwali' ? (
+              <div className="flex-1 flex flex-col items-center justify-center bg-[#FAF8F2] -m-5 sm:-m-6 p-5 border-b md:border-b-0 md:border-r border-[#D49B35]/40">
+                {theme === 'pongal' ? (
+                  <PongalCowAndPotArtwork />
+                ) : theme === 'christmas' ? (
+                  <ChristmasTreeArtwork />
+                ) : (
+                  <DiwaliDiyasArtwork />
+                )}
               </div>
-
-              <h2 className="text-base sm:text-lg font-extrabold font-heading text-[#144D2E] leading-snug">
-                {activeFestival.titleTa}
-              </h2>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed font-medium max-w-lg mx-auto">
-              {activeFestival.wishTa}
-            </p>
-            <p className="text-[11.5px] text-[#5A6D61] leading-relaxed max-w-lg mx-auto">
-              {activeFestival.wishEn}
-            </p>
-
-            {/* NEW YEAR RESOLUTION HIGHLIGHT: START YOUR HEALTH BOWL PLAN */}
-            {theme === 'newyear' && (
-              <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-white/95 border border-[#D49B35]/55 shadow-sm text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex -space-x-2.5 shrink-0">
-                    <img
-                      src="/bowls/sprouted-moong-kosambari.jpg"
-                      alt="Stuvvy Health Protein Bowl"
-                      className="w-12 h-12 rounded-full object-cover border-2 border-white ring-1 ring-[#82CAA0]"
-                    />
-                    <img
-                      src="/bowls/paneer-bell-pepper.jpg"
-                      alt="Paneer Protein Bowl"
-                      className="w-12 h-12 rounded-full object-cover border-2 border-white ring-1 ring-[#D49B35]/60"
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-[#144D2E] bg-[#DCF2E3] px-2 py-0.5 rounded-full">
-                      <CheckCircle2 className="w-2.5 h-2.5" />
-                      <span>2027 Wellness Goal</span>
-                    </span>
-                    <div className="font-heading text-sm sm:text-base font-bold text-[#0B261A] leading-tight">
-                      Start Your Health Bowl Plan
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#525B55]">
-                      Protein Bowl Plan • ₹3,499 / 30 Days • Swiggy Live Jan 01
-                    </div>
-                  </div>
+            ) : (
+              <>
+                <img
+                  src="/dishes/south_thali.jpg"
+                  alt="Stuvvy South Indian Feast Celebration"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#081C11]/95 via-[#0B261A]/55 to-[#0B261A]/35"
+                />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F7D774]">
+                    {activeFestival.badge}
+                  </span>
                 </div>
 
-                <Link
-                  href="/plans?plan=protein-bowl"
-                  onClick={handleClose}
-                  className="px-4 py-2.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors shadow-xs"
-                >
-                  <span>Start Health Bowl Plan</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#F7D774]" />
-                </Link>
-              </div>
+                <div className="relative z-10 space-y-1.5 pt-8">
+                  <div className="font-heading text-5xl sm:text-6xl font-light tracking-tight text-[#F7D774] tabular-nums leading-none">
+                    2027
+                  </div>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/90">
+                    {formattedDate} • Coimbatore
+                  </div>
+                  <p className="text-xs text-white/75 leading-relaxed pt-1">
+                    Sit back and relax, let Stuvvy serve you.
+                  </p>
+                </div>
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={handleClose}
-              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
-            >
-              <span>Celebrate &amp; Continue to Stuvvy</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+
+          {/* RIGHT SPLIT: CORNER-GATHERING MONOGRAM + WISHES + HEALTH BOWL PLAN */}
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-visible">
+            <div className="space-y-4 overflow-visible">
+              <div className="flex flex-col gap-2 overflow-visible pr-8">
+                <AssemblingStuvvyWordmark />
+                <div className="h-[1px] w-16 bg-[#D49B35]/60" />
+              </div>
+
+              <div className="fest-wishes-reveal space-y-2.5">
+                <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-[#0B261A] leading-tight">
+                  {activeFestival.titleEn}
+                </h2>
+                <div className="text-sm sm:text-base font-bold text-[#144D2E] leading-snug">
+                  {activeFestival.titleTa}
+                </div>
+                <p className="text-xs sm:text-sm text-[#4D5A52] leading-relaxed">
+                  {activeFestival.wishTa}
+                </p>
+                <p className="text-xs text-[#6B7065] leading-relaxed">
+                  {activeFestival.wishEn}
+                </p>
+              </div>
+            </div>
+
+            {/* NEW YEAR RESOLUTION: START YOUR HEALTH BOWL PLAN */}
+            <div className="fest-wishes-reveal space-y-4 pt-4 border-t border-[#ECE4D3]">
+              {theme === 'newyear' && (
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF8F2] border border-[#DFD4BE] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex -space-x-2.5 shrink-0">
+                      <img
+                        src="/bowls/sprouted-moong-kosambari.jpg"
+                        alt="Stuvvy Health Protein Bowl"
+                        className="w-11 h-11 rounded-full object-cover border-2 border-white ring-1 ring-[#82CAA0]"
+                      />
+                      <img
+                        src="/bowls/paneer-bell-pepper.jpg"
+                        alt="Paneer Protein Bowl"
+                        className="w-11 h-11 rounded-full object-cover border-2 border-white ring-1 ring-[#D49B35]/60"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[9.5px] font-bold uppercase tracking-widest text-[#8C5B12]">
+                        New Year Resolution
+                      </div>
+                      <div className="font-heading text-sm sm:text-base font-semibold text-[#0B261A] leading-tight">
+                        Start Your Health Bowl Plan
+                      </div>
+                      <div className="text-[11px] font-medium text-[#525B55]">
+                        Protein Bowl • ₹3,499 / 30 Days • Swiggy Live Jan 01
+                      </div>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/plans?plan=protein-bowl"
+                    onClick={handleClose}
+                    className="group pl-4 pr-1.5 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+                  >
+                    <span>Start Plan</span>
+                    <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                      <ArrowRight className="w-3.5 h-3.5 text-[#F7D774]" />
+                    </span>
+                  </Link>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-[#F5EFE2] hover:bg-[#EBE2CE] border border-[#D8CCB4] text-[#0B261A] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <span>Continue to Stuvvy.in</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#144D2E]" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

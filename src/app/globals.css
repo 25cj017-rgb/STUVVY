@@ -325,18 +325,14 @@ html {
 
 @keyframes festLetterGather {
   0% {
-    transform: translate3d(var(--sx, 0vw), var(--sy, -30vh), 0) rotate(var(--sr, -22deg)) scale(1.65);
+    transform: translate3d(var(--sx, 0vw), var(--sy, -26vh), 0) rotate(var(--sr, -14deg)) scale(1.35);
     opacity: 0;
   }
-  18% {
+  25% {
     opacity: 1;
   }
-  52% {
-    transform: translate3d(calc(var(--sx, 0vw) * 0.25), calc(var(--sy, 0vh) * -0.15 - 18px), 0) rotate(calc(var(--sr, 0deg) * -0.35)) scale(1.22);
-    opacity: 1;
-  }
-  82% {
-    transform: translate3d(0px, -6px, 0) rotate(3deg) scale(1.08);
+  75% {
+    transform: translate3d(0px, -2px, 0) rotate(0deg) scale(1.02);
     opacity: 1;
   }
   100% {
@@ -345,77 +341,59 @@ html {
   }
 }
 
-@keyframes festLetterWave {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  40% {
-    transform: translateY(-5px) rotate(-3deg);
-  }
-  70% {
-    transform: translateY(1px) rotate(2deg);
-  }
-}
-
 @keyframes festWishesReveal {
   0% {
-    transform: translateY(14px) scale(0.96);
+    transform: translateY(12px);
     opacity: 0;
   }
   100% {
-    transform: translateY(0px) scale(1);
+    transform: translateY(0px);
     opacity: 1;
   }
 }
 
 @keyframes festSnowFall {
   0% {
-    transform: translateY(-10vh) translateX(0px);
+    transform: translateY(-8vh) translateX(0px) rotate(0deg);
     opacity: 0;
   }
-  15% {
-    opacity: 0.9;
+  18% {
+    opacity: 0.78;
   }
-  50% {
-    transform: translateY(48vh) translateX(18px);
-    opacity: 0.85;
+  55% {
+    transform: translateY(50vh) translateX(14px) rotate(140deg);
+    opacity: 0.68;
   }
   100% {
-    transform: translateY(105vh) translateX(-12px);
+    transform: translateY(104vh) translateX(-10px) rotate(280deg);
     opacity: 0;
   }
 }
 
 @keyframes festPopperShootLeft {
   0% {
-    transform: translate(0, 0) scale(0.35) rotate(0deg);
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
     opacity: 0;
   }
-  12% {
-    opacity: 1;
-  }
-  65% {
-    opacity: 0.95;
+  15% {
+    opacity: 0.85;
   }
   100% {
-    transform: translate(340px, -420px) scale(1.25) rotate(420deg);
+    transform: translate(240px, -320px) scale(0.95) rotate(260deg);
     opacity: 0;
   }
 }
 
 @keyframes festPopperShootRight {
   0% {
-    transform: translate(0, 0) scale(0.35) rotate(0deg);
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
     opacity: 0;
   }
-  12% {
-    opacity: 1;
-  }
-  65% {
-    opacity: 0.95;
+  15% {
+    opacity: 0.85;
   }
   100% {
-    transform: translate(-340px, -420px) scale(1.25) rotate(-420deg);
+    transform: translate(-240px, -320px) scale(0.95) rotate(-260deg);
     opacity: 0;
   }
 }
@@ -423,10 +401,8 @@ html {
 .fest-letter-gather {
   display: inline-block;
   opacity: 0;
-  animation:
-    festLetterGather 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    festLetterWave 2.8s ease-in-out infinite;
-  animation-delay: var(--letter-delay, 0ms), calc(1.55s + var(--letter-delay, 0ms));
+  animation: festLetterGather 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--letter-delay, 0ms);
   will-change: transform, opacity;
 }
 
