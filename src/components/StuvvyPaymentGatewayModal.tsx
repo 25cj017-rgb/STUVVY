@@ -281,8 +281,8 @@ export const StuvvyPaymentGatewayModal: React.FC<StuvvyPaymentGatewayModalProps>
       {/* OFFICIAL STUVVY GATEWAY TOP BAR */}
       <div className="bg-gradient-to-r from-[#144D2E] via-[#175B37] to-[#1D6D42] text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white p-1 shrink-0 shadow-sm flex items-center justify-center">
-            <img src="/stuvvy-logo.png" alt="Stuvvy.in" className="w-full h-full object-contain" />
+          <div className="w-10 h-10 rounded-xl bg-white p-0.5 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">
+            <img src="/STUVVY-LOGO.jpeg" alt="Stuvvy.in" className="w-full h-full object-cover rounded-lg" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
