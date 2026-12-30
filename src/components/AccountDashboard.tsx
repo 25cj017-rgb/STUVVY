@@ -1957,7 +1957,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
             {/* DESKTOP ALIGNED TABLE */}
             <div className="hidden md:block overflow-x-auto border border-[#E4D9C5] rounded-2xl bg-white">
-              <table className="w-full border-collapse text-left table-auto min-w-[760px]">
+              <table className="w-full border-collapse text-left table-auto">
                 <thead>
                   <tr className="bg-[#F2E9D5] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <th className="py-3 px-4 w-[200px]">Schedule Date</th>
@@ -2707,7 +2707,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <>
                 {/* DESKTOP ALIGNED SCHEDULE EXTENSION TABLE */}
                 <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
-                  <table className="w-full border-collapse text-left table-auto min-w-[920px]">
+                  <table className="w-full border-collapse text-left table-auto">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
                         <th className="py-3 px-4 w-[22%]">Action &amp; Timestamp</th>

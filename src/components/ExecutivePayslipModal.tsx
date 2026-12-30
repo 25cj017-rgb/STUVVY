@@ -647,7 +647,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                     </span>
                   </div>
                   <div className="overflow-x-auto rounded-xl border border-[#E4D9C5]">
-                    <table className="w-full text-xs border-collapse min-w-[520px]">
+                    <table className="w-full text-xs border-collapse table-auto">
                       <thead className="bg-[#EEF6F0] text-[#144D2E] text-[10px] uppercase">
                         <tr>
                           <th className="p-2.5 text-left font-black w-[36%]">Component</th>
@@ -708,7 +708,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                   </span>
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-[#E4D9C5]">
-                  <table className="w-full text-xs border-collapse min-w-[640px]">
+                  <table className="w-full text-xs border-collapse table-auto">
                     <thead className="bg-[#EEF6F0] text-[#144D2E] text-[10px] uppercase">
                       <tr>
                         <th className="p-2.5 text-left font-black w-[28%]">Date &amp; Period</th>

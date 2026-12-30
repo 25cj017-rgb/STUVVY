@@ -702,14 +702,14 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
           </div>
 
           <div className="hidden md:block w-full overflow-x-auto pb-10">
-            <table className="w-full border-collapse text-left table-auto min-w-[960px]">
-              <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
+            <table className="w-full border-collapse text-left table-auto">
+              <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
-                  <th className="py-3.5 px-4 w-[24%]">Subscriber</th>
-                  <th className="py-3.5 px-3 w-[20%]">Subscription</th>
-                  <th className="py-3.5 px-3 w-[22%]">Validity</th>
-                  <th className="py-3.5 px-3 w-[17%]">Journey</th>
-                  <th className="py-3.5 px-4 w-[17%] text-right">Actions</th>
+                  <th className="py-2.5 px-2.5">Subscriber</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Subscription</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Validity</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Journey</th>
+                  <th className="py-2.5 px-2.5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F2E9D5] text-xs">

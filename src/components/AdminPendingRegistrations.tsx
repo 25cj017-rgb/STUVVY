@@ -334,14 +334,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           ) : (
             <>
               <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                <table className="w-full border-collapse text-left table-auto min-w-[960px]">
+                <table className="w-full border-collapse text-left table-auto">
                   <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <tr>
-                      <th className="py-2.5 px-3 whitespace-nowrap">Order &amp; Timestamp</th>
-                      <th className="py-2.5 px-2.5 min-w-[170px]">Subscriber</th>
-                      <th className="py-2.5 px-2.5 whitespace-nowrap">Plan &amp; Amount</th>
-                      <th className="py-2.5 px-2.5 min-w-[210px]">Method, UPI VPA &amp; UTR</th>
-                      <th className="py-2.5 px-3 text-right whitespace-nowrap">Gateway Stage</th>
+                      <th className="py-2 px-2.5 whitespace-nowrap">Order &amp; Timestamp</th>
+                      <th className="py-2 px-2">Subscriber</th>
+                      <th className="py-2 px-2 whitespace-nowrap">Plan &amp; Amount</th>
+                      <th className="py-2 px-2">Method, UPI VPA &amp; UTR</th>
+                      <th className="py-2 px-2.5 text-right whitespace-nowrap">Gateway Stage</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -446,14 +446,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <>
             {/* Desktop Aligned Registrations Table */}
             <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-              <table className="w-full border-collapse text-left table-auto min-w-[960px]">
+              <table className="w-full border-collapse text-left table-auto">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-2.5 px-3 min-w-[220px] max-w-[280px]">Applicant</th>
-                    <th className="py-2.5 px-2.5 min-w-[165px]">Plan &amp; Schedule</th>
-                    <th className="py-2.5 px-2 whitespace-nowrap">Amount</th>
-                    <th className="py-2.5 px-2 whitespace-nowrap">Status</th>
-                    <th className="py-2.5 px-3 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-2 px-2.5">Applicant</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Plan &amp; Schedule</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Amount</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Status</th>
+                    <th className="py-2 px-2.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">

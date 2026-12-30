@@ -908,15 +908,15 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           <>
             {/* DESKTOP ALIGNED EXECUTIVES TABLE */}
             <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white pb-16">
-              <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
+              <table className="w-full border-collapse text-left table-auto">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-3 px-4 w-[22%]">Executive &amp; Areas</th>
-                    <th className="py-3 px-3 w-[17%]">Access Code</th>
-                    <th className="py-3 px-3 w-[12%]">Customers</th>
-                    <th className="py-3 px-3 w-[14%]">Deliveries</th>
-                    <th className="py-3 px-3 w-[15%]">Attendance</th>
-                    <th className="py-3 px-4 w-[20%] text-right">Actions</th>
+                    <th className="py-2 px-2.5">Executive &amp; Areas</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Access Code</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Customers</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Deliveries</th>
+                    <th className="py-2 px-2 whitespace-nowrap">Attendance</th>
+                    <th className="py-2 px-2.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -1517,14 +1517,14 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
         {/* Customer Assignment List — Desktop Aligned Table */}
         <div className="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-[#EAE6DF] bg-white">
-          <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
+          <table className="w-full border-collapse text-left table-auto">
             <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
               <tr>
-                <th className="py-3 px-4 w-[21%]">Customer &amp; Mobile</th>
-                <th className="py-3 px-3 w-[26%]">Area &amp; Delivery Address</th>
-                <th className="py-3 px-3 w-[19%]">Plan &amp; Status</th>
-                <th className="py-3 px-3 w-[18%]">Assigned Executive</th>
-                <th className="py-3 px-4 w-[16%] text-right">Action</th>
+                <th className="py-2 px-2.5">Customer &amp; Mobile</th>
+                <th className="py-2 px-2">Area &amp; Delivery Address</th>
+                <th className="py-2 px-2 whitespace-nowrap">Plan &amp; Status</th>
+                <th className="py-2 px-2 whitespace-nowrap">Assigned Executive</th>
+                <th className="py-2 px-2.5 text-right whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -1655,7 +1655,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               Active Date / Delivery Overrides ({overrides.length})
             </span>
             <div className="hidden md:block overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/40">
-              <table className="w-full border-collapse text-left table-auto min-w-[680px] text-xs">
+              <table className="w-full border-collapse text-left table-auto text-xs">
                 <thead className="bg-amber-100/70 border-b border-amber-200 text-[10px] font-black uppercase tracking-wider text-amber-950">
                   <tr>
                     <th className="py-2 px-3 w-[25%]">Customer</th>

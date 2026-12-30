@@ -349,7 +349,7 @@ export const AdminKitchenPrepReport: React.FC<AdminKitchenPrepReportProps> = ({
         ) : (
           <>
             <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl">
-              <table className="w-full text-xs text-left border-collapse table-auto min-w-[880px]">
+              <table className="w-full text-xs text-left border-collapse table-auto">
                 <thead className="bg-[#FAF9F6] text-[10px] font-black uppercase tracking-wider text-zinc-600 border-b border-[#EAE6DF]">
                   <tr>
                     <th className="py-3 px-4 w-[11%]">Meal</th>

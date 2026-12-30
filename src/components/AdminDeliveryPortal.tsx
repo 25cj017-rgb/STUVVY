@@ -2843,14 +2843,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <>
                         {/* DESKTOP ALIGNED LEDGER TABLE */}
                         <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                          <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
+                          <table className="w-full border-collapse text-left table-auto">
                             <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                               <tr>
-                                <th className="py-3 px-4 w-[23%]">Event &amp; Subscriber</th>
-                                <th className="py-3 px-3.5 w-[24%]">Meals / 5-Day Window</th>
-                                <th className="py-3 px-3.5 w-[17%]">Performed By</th>
-                                <th className="py-3 px-3.5 w-[21%]">Validity Shift</th>
-                                <th className="py-3 px-4 w-[15%]">Reason</th>
+                                <th className="py-2 px-2.5">Event &amp; Subscriber</th>
+                                <th className="py-2 px-2">Meals / 5-Day Window</th>
+                                <th className="py-2 px-2 whitespace-nowrap">Performed By</th>
+                                <th className="py-2 px-2 whitespace-nowrap">Validity Shift</th>
+                                <th className="py-2 px-2.5">Reason</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-[#EAE6DF] text-xs">

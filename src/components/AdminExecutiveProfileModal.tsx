@@ -445,7 +445,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                   Month-End Salary Status Schedule
                 </span>
                 <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
-                  <table className="w-full border-collapse text-left table-auto min-w-[540px] text-xs">
+                  <table className="w-full border-collapse text-left table-auto text-xs">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
                         <th className="py-2.5 px-3 w-[30%]">Month &amp; Salary Day</th>
@@ -569,7 +569,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                   </p>
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
-                    <table className="w-full border-collapse text-left table-auto min-w-[500px] text-xs">
+                    <table className="w-full border-collapse text-left table-auto text-xs">
                       <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                         <tr>
                           <th className="py-2.5 px-3 w-[24%]">Claim Date</th>

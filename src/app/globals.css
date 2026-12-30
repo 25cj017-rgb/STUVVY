@@ -99,6 +99,12 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
+/* Compact table spacing across Admin, Executive & Customer portals: reduces wide column gaps while preserving crisp 19px gutters */
+.overflow-x-auto > table.table-auto th,
+.overflow-x-auto > table.table-auto td {
+  padding: 0.48rem 0.6rem;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -117,7 +117,7 @@ export const PlansPageClient: React.FC = () => {
         </div>
 
         <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5]">
-          <table className="w-full text-left border-collapse table-auto min-w-[760px] text-xs">
+          <table className="w-full text-left border-collapse table-auto text-xs">
             <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
               <tr>
                 <th className="py-3.5 px-4 w-[20%]">Feature</th>
