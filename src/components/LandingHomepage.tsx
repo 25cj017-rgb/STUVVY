@@ -387,10 +387,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 </div>
               </div>
 
-              {/* Right Editorial Asymmetric Photographic Composition */}
+              {/* Right Editorial Asymmetric Arch & Circular Plate Composition */}
               <div className="lg:col-span-6 relative">
-                <div className="relative lg:pl-8">
-                  <div className="relative rounded-[28px] overflow-hidden border border-[#D8CCB4] bg-[#F2E9D5] shadow-[0_20px_50px_-20px_rgba(11,38,26,0.22)] aspect-[4/3.2] sm:aspect-[16/12]">
+                <div className="relative lg:pl-8 pb-6 sm:pb-10">
+                  <div className="relative rounded-t-[180px] rounded-b-[36px] overflow-hidden border border-[#D8CCB4] bg-[#F2E9D5] shadow-[0_24px_54px_-22px_rgba(11,38,26,0.24)] aspect-[4/3.6] sm:aspect-[4/3.5]">
                     <img
                       src="/dishes/south_thali.jpg"
                       alt="Authentic South Indian home-style meal thali"
@@ -399,9 +399,9 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     />
                   </div>
 
-                  {/* Staggered Secondary Dish Frame */}
-                  <div className="hidden sm:grid grid-cols-2 gap-3 w-[78%] -mt-14 ml-auto mr-4 relative z-10 bg-[#FAF8F2] p-2.5 rounded-2xl border border-[#DFD4BE] shadow-lg">
-                    <div className="rounded-xl overflow-hidden aspect-[4/3] bg-[#F2E9D5]">
+                  {/* Overlapping Circular Plated Dish Medallions */}
+                  <div className="hidden sm:flex items-center gap-4 -mt-16 ml-auto mr-2 relative z-10 justify-end">
+                    <div className="w-32 h-32 lg:w-36 lg:h-36 rounded-full overflow-hidden border-4 border-[#FBF7EE] ring-1 ring-[#D49B35]/55 bg-[#F2E9D5] shadow-xl">
                       <img
                         src="/dishes/steamed_idli.jpg"
                         alt="Steamed home-style South Indian idli breakfast"
@@ -409,7 +409,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <div className="rounded-xl overflow-hidden aspect-[4/3] bg-[#F2E9D5]">
+                    <div className="w-28 h-28 lg:w-32 lg:h-32 -mt-6 rounded-full overflow-hidden border-4 border-[#FBF7EE] ring-1 ring-[#D49B35]/55 bg-[#F2E9D5] shadow-xl">
                       <img
                         src="/dishes/ven_pongal.jpg"
                         alt="Freshly prepared traditional pongal"
@@ -502,14 +502,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                 })}
               </div>
 
-              {/* Right Featured Photo Stage */}
-              <div className="lg:col-span-7 space-y-4">
+              {/* Right Featured Curved Leaf/Arch Photo Stage */}
+              <div className="lg:col-span-7 space-y-5 lg:sticky lg:top-24">
                 <button
                   type="button"
                   onClick={() => setActiveCategoryId(featuredCategory.id)}
                   className="w-full group block text-left cursor-pointer focus:outline-none"
                 >
-                  <div className="relative rounded-3xl overflow-hidden border border-[#D8CCB4] bg-[#F2E9D5] aspect-[16/10] sm:aspect-[16/9]">
+                  <div className="relative rounded-[140px] rounded-tr-[32px] rounded-bl-[32px] overflow-hidden border border-[#D8CCB4] bg-[#F2E9D5] aspect-[16/10] sm:aspect-[16/9.5] shadow-[0_18px_42px_-22px_rgba(11,38,26,0.2)]">
                     <img
                       src={featuredCategory.image}
                       alt={featuredCategory.title}
@@ -563,22 +563,24 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5 sm:gap-6">
               {TAMIL_NADU_HERITAGE.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveCategoryId(item.categoryId)}
-                  className="group text-left cursor-pointer space-y-2.5 focus:outline-none"
+                  className="group text-center cursor-pointer space-y-3 focus:outline-none"
                 >
-                  <div className="aspect-[4/4.6] w-full rounded-2xl overflow-hidden border border-[#DFD4BE] bg-[#F2E9D5]">
-                    <img
-                      src={item.image}
-                      alt={`${item.place}: ${item.dishTitle}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                  <div className="aspect-square w-full max-w-[175px] mx-auto rounded-full p-1 bg-white border border-[#D8CCB4] group-hover:border-[#D49B35] shadow-xs transition-colors">
+                    <div className="w-full h-full rounded-full overflow-hidden bg-[#F2E9D5]">
+                      <img
+                        src={item.image}
+                        alt={`${item.place}: ${item.dishTitle}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-0.5 px-0.5">
+                  <div className="space-y-0.5 px-1">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8C5B12]">
                       {item.place}
                     </span>
@@ -647,14 +649,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     ))}
                   </div>
 
-                  {/* Modal Body */}
-                  <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Modal Body: Hairline Editorial List Instead of Nested Boxes */}
+                  <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 divide-y divide-[#EDE4D2]">
                       {activeCategory.varieties.map((v) => (
-                        <div
-                          key={v.name}
-                          className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1"
-                        >
+                        <div key={v.name} className="py-3 space-y-1">
                           <div className="flex items-start justify-between gap-2">
                             <div className="text-xs sm:text-sm font-bold text-[#0B261A]">
                               {v.name}
@@ -675,15 +674,15 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     </div>
 
                     {matchedCombos.length > 0 && (
-                      <div className="space-y-2.5 pt-2 border-t border-[#F2E9D5]">
+                      <div className="space-y-2.5 pt-3 border-t border-[#E4D9C5]">
                         <div className="text-[11px] font-bold uppercase tracking-wider text-[#7A1F28]">
                           Served In Weekly Meal Boxes
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="divide-y divide-[#EDE4D2] border-y border-[#EDE4D2]">
                           {matchedCombos.map((combo) => (
                             <div
                               key={combo.id}
-                              className="p-3 rounded-xl bg-white border border-[#E4D9C5] flex items-start justify-between gap-2"
+                              className="py-2.5 flex items-center justify-between gap-3"
                             >
                               <div className="space-y-0.5 min-w-0">
                                 <div className="text-xs font-bold text-[#0B261A] leading-snug">
@@ -708,14 +707,14 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId(null)}
-                      className="px-4 py-2 rounded-xl bg-white border border-[#D4CEBF] text-xs font-bold text-[#525B55] hover:text-[#0B261A] cursor-pointer"
+                      className="px-5 py-2 rounded-full bg-white border border-[#D4CEBF] text-xs font-bold text-[#525B55] hover:text-[#0B261A] cursor-pointer"
                     >
                       Close
                     </button>
                     <Link
                       href="/plans"
                       onClick={() => setActiveCategoryId(null)}
-                      className="px-4 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-bold inline-flex items-center gap-1.5"
+                      className="px-5 py-2 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5"
                     >
                       <span>View Meal Plans</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -982,7 +981,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </div>
 
               <div className="flex items-center gap-3.5">
-                <div className="inline-flex items-center px-3 py-1.5 rounded-xl bg-[#FFF6EE] border border-[#FC8019]/30 shrink-0">
+                <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFF6EE] border border-[#FC8019]/30 shrink-0">
                   <SwiggyLogo />
                 </div>
                 <div>

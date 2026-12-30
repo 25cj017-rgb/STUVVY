@@ -80,7 +80,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
       <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0 group">
-          <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#D49B35]/50 bg-white shrink-0">
+          <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/50 bg-white shrink-0">
             <img
               src="/STUVVY-LOGO.jpeg"
               alt="Stuvvy Logo"
@@ -129,7 +129,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
               onClick={() => setPortalsOpen((o) => !o)}
               aria-expanded={portalsOpen}
               aria-haspopup="menu"
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[13px] font-semibold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[13px] font-semibold text-[#0B261A] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ShieldCheck className="w-4 h-4 text-[#D49B35]" />
               <span>Portals</span>

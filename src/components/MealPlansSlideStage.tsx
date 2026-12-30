@@ -119,15 +119,13 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
         </div>
       </div>
 
-      {/* Next-to-Next Slide Stage (100% Light Colors) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Active Spotlight Slide */}
+      {/* Open Hairline Editorial Spread (Zero Boxed Card Towers) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2D8C4] border-y border-[#E2D8C4]">
+        {/* Active Spotlight Plan */}
         <div
           key={currentPlan.id}
-          className={`lg:col-span-8 rounded-3xl p-6 sm:p-8 border transition-all flex flex-col justify-between gap-6 ${
-            isHeroDark
-              ? 'bg-gradient-to-br from-[#FFF9E6] via-[#FAF7EE] to-[#EDF7F0] text-[#1A3B2A] border-[#D49B35]/65 shadow-sm'
-              : 'bg-white text-[#1A2B21] border-[#E4DCCB] shadow-sm'
+          className={`lg:col-span-8 py-7 sm:py-9 lg:pr-10 flex flex-col justify-between gap-6 ${
+            isHeroDark ? 'bg-[#FFFDF5]/70' : ''
           }`}
         >
           <div className="space-y-5">
@@ -159,7 +157,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               </span>
             </div>
 
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-[#E4DCCB]">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-[#E2D8C4]">
               <div className="space-y-1.5">
                 <h3 className="font-heading text-2xl sm:text-3xl leading-tight text-[#144D2E]">
                   {currentPlan.name}
@@ -182,11 +180,11 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             </div>
 
             {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C3B2B]">
-                  Preview Meal Tier Price
+                  Select Meal Tier
                 </span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {[
                     {
                       tier: 1 as const,
@@ -210,16 +208,16 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                         key={opt.tier}
                         type="button"
                         onClick={() => setSlideMealTier(opt.tier)}
-                        className={`px-3 py-2 rounded-xl text-left transition-all cursor-pointer border ${
+                        className={`px-4 py-2 rounded-full text-left transition-all cursor-pointer border inline-flex items-baseline gap-2 ${
                           activeTier
                             ? isHeroDark
                               ? 'bg-[#FEF0C7] text-[#6E470A] border-[#DFB53E] shadow-2xs'
-                              : 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
-                            : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#E4DCCB] hover:border-[#D49B35]'
+                              : 'bg-[#144D2E] text-white border-[#144D2E] shadow-2xs'
+                            : 'bg-white text-[#1A3B2A] border-[#DFD4BE] hover:border-[#D49B35]'
                         }`}
                       >
-                        <div className="text-[10px] font-bold uppercase opacity-80">{opt.label}</div>
-                        <div className="text-sm font-black tabular-nums">{opt.price}</div>
+                        <span className="text-[11px] font-bold opacity-85">{opt.label}</span>
+                        <span className="text-sm font-black tabular-nums">{opt.price}</span>
                       </button>
                     );
                   })}
@@ -228,7 +226,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             )}
 
             {currentPlan.id === 'protein-bowl' && (
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-3.5 py-2 rounded-xl border border-[#D49B35]/45 self-start">
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#D49B35]/45 self-start">
                 <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
               </div>
@@ -248,10 +246,10 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             <button
               type="button"
               onClick={() => onSelectPlan(currentPlan)}
-              className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-xl text-sm font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
+              className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-full text-sm font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
                 isHeroDark
                   ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
-                  : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
+                  : 'bg-[#144D2E] hover:bg-[#0F3B22] text-white'
               }`}
             >
               <span>Choose {currentPlan.name}</span>
@@ -268,7 +266,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                       : 'monthly'
                   )
                 }
-                className="w-full sm:w-auto py-3.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#C6E1CF] bg-white text-[#144D2E] hover:bg-[#EFF7F1]"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#C6E1CF] bg-white text-[#144D2E] hover:bg-[#EFF7F1]"
               >
                 <Eye className="w-3.5 h-3.5 text-[#227347]" />
                 <span>View Menu</span>
@@ -278,7 +276,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             <button
               type="button"
               onClick={() => setActivePlanIdx(nextIdx)}
-              className="w-full sm:w-auto py-3.5 px-5 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#E4DCCB] bg-[#FAF8F2] text-[#1A3B2A] hover:border-[#82CAA0]"
+              className="w-full sm:w-auto py-3.5 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#DFD4BE] bg-[#F5EFE2] text-[#1A3B2A] hover:border-[#82CAA0]"
             >
               <span>Next: {nextPlan.name}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -286,7 +284,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
           </div>
         </div>
 
-        {/* Next-to-Next Adjacent Peek Slide */}
+        {/* Open Adjacent "Up Next" Editorial Peek */}
         <div
           role="button"
           tabIndex={0}
@@ -297,11 +295,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               setActivePlanIdx(nextIdx);
             }
           }}
-          className={`lg:col-span-4 rounded-3xl p-6 border cursor-pointer transition-all flex flex-col justify-between gap-5 group ${
-            nextPlan.id === '3plus1'
-              ? 'bg-gradient-to-br from-[#FFF9E6] to-[#EDF7F0] text-[#1A3B2A] border-[#D49B35]/65 hover:border-[#D49B35]'
-              : 'bg-[#F5F2E8] hover:bg-white text-[#1A2B21] border-[#E4DCCB] hover:border-[#82CAA0]'
-          }`}
+          className="lg:col-span-4 py-7 sm:py-9 lg:pl-10 cursor-pointer transition-colors flex flex-col justify-between gap-6 group"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -327,7 +321,9 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               <span className="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white text-[#144D2E] border border-[#D8E8DD]">
                 {formatDuration(nextPlan.defaultDays)}
               </span>
-              <h4 className="font-heading text-xl pt-1 text-[#144D2E]">{nextPlan.name}</h4>
+              <h4 className="font-heading text-xl pt-1 text-[#144D2E] group-hover:text-[#7A1F28] transition-colors">
+                {nextPlan.name}
+              </h4>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-black font-heading tabular-nums text-[#144D2E]">
                   ₹
@@ -350,14 +346,13 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             <p className="text-xs leading-relaxed text-[#4D6155]">{nextPlan.description}</p>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[#DFD7C5]">
-            <div className="flex items-center justify-between text-xs font-extrabold">
+          <div className="space-y-3 pt-3 border-t border-[#E2D8C4]">
+            <div className="flex items-center justify-between text-xs font-bold">
               <span className={nextPlan.id === '3plus1' ? 'text-[#8C5B12]' : 'text-[#144D2E]'}>
-                Slide to view plan
+                View this plan
               </span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </div>
-            {/* Visual Progress Dots */}
             <div className="flex items-center gap-1.5">
               {safePlans.map((p, dotIdx) => (
                 <span

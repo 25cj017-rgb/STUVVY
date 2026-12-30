@@ -138,11 +138,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           {/* 1. BRAND IDENTITY & FSSAI */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border border-[#D49B35]/50">
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-white p-0.5 shrink-0 border border-[#D49B35]/50">
                 <img
                   src="/STUVVY-LOGO.jpeg"
                   alt="Stuvvy Logo"
-                  className="w-full h-full object-cover rounded-md"
+                  className="w-full h-full object-cover rounded-full"
                 />
               </div>
               <div>

@@ -104,28 +104,28 @@ export const DailyThirukkuralBanner: React.FC = () => {
         {/* Kanjeevaram Zari Silk Border Accent */}
         <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
 
-        {/* Modal Body: Strict 2-Line Tamil Thirukkural + Tamil Meaning Only */}
-        <div className="p-4 sm:p-6 space-y-4">
-          <div className="space-y-3">
-            <blockquote className="px-3 py-3 rounded-2xl bg-white/90 border border-[#D49B35]/35 font-extrabold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.7rem,2.7vw,1.06rem)] overflow-x-auto no-scrollbar">
+        {/* Modal Body: Open Hairline Flow (Zero Stacked Inner Boxes) */}
+        <div className="p-5 sm:p-7 space-y-5">
+          <div className="divide-y divide-[#E4D9C5]">
+            <blockquote className="pb-4 font-heading font-semibold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.75rem,2.7vw,1.1rem)] overflow-x-auto no-scrollbar">
               <div className="whitespace-nowrap">“{entry.line1}</div>
               <div className="pl-2 whitespace-nowrap">{entry.line2}”</div>
             </blockquote>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-[#E4D9C5] text-xs sm:text-[13px] text-[#252820] leading-relaxed font-medium">
-              <strong className="text-[#7A1F28] font-extrabold block mb-0.5">
+            <div className="py-4 text-xs sm:text-[13px] text-[#252820] leading-relaxed font-medium">
+              <strong className="text-[#7A1F28] font-extrabold block mb-1">
                 திருக்குறள் விளக்கம்:
               </strong>
               {entry.tamilMeaning}
             </div>
 
             {/* Compact Swiggy Official Partner Notice */}
-            <div className="px-3.5 py-2.5 rounded-2xl bg-[#FFF6EE] border border-[#FC8019]/35 flex items-center gap-3">
+            <div className="pt-4 flex items-center gap-3">
               <SwiggyLogo compact />
               <div className="min-w-0 flex-1 text-[11px] leading-snug text-[#252820]">
                 <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#0B261A]">
                   <span>Partnered with Swiggy</span>
-                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]">
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0]">
                     <CheckCircle2 className="w-2.5 h-2.5" />
                     Official Partner
                   </span>
@@ -140,10 +140,10 @@ export const DailyThirukkuralBanner: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
           >
             <span>வணக்கம் • Continue to Stuvvy</span>
-            <ArrowRight className="w-4 h-4 text-[#D49B35]" />
+            <ArrowRight className="w-4 h-4 text-[#F7D774]" />
           </button>
         </div>
       </div>
