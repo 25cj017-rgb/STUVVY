@@ -557,7 +557,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             {/* Glassmorphic Floating Category Selector Tray */}
-            <div className="luxe-glass-pill rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border border-[#DFD4BE]">
+            <div className="luxe-glass-pill rounded-full p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar border border-[#DFD4BE]">
               {FOOD_CATEGORIES.map((cat, idx) => {
                 const isActive = idx === featuredCatIndex;
                 return (
@@ -565,7 +565,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setFeaturedCatIndex(idx)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all duration-300 ease-luxe shrink-0 inline-flex items-center gap-1.5 ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all duration-300 ease-luxe shrink-0 inline-flex items-center gap-1 ${
                       isActive
                         ? 'bg-[#144D2E] text-white shadow-xs'
                         : 'text-[#3C4B42] hover:text-[#0B261A] hover:bg-white/80'

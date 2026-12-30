@@ -5,16 +5,22 @@
 
 export function resolveDishImage(dishName: string, categoryId?: string): string {
   const lower = (dishName || '').toLowerCase();
+  const isComboMeal = lower.includes('+');
 
-  // Orchard fruit bowls & cut fruit portions
-  if (lower.includes('apple') || lower.includes('orange') || lower.includes('citrus')) {
-    return '/dishes/morning_fruit_bowl.jpg';
-  }
-  if (lower.includes('nendram') || lower.includes('banana') || lower.includes('guava') || lower.includes('papaya')) {
-    return '/dishes/nendram_pomegranate_fruits.jpg';
-  }
-  if (lower.includes('pomegranate') || lower.includes('fruit')) {
-    return '/dishes/fresh_fruit_bowls.jpg';
+  // Standalone orchard fruit bowls & cut fruit portions (do not override multi-dish "+" thali/tiffin combos)
+  if (!isComboMeal) {
+    if (lower.includes('nendram') || lower.includes('banana')) {
+      return '/dishes/nendram_pomegranate_fruits.jpg';
+    }
+    if (lower.includes('guava') || lower.includes('papaya')) {
+      return '/dishes/nendram_pomegranate_fruits.jpg';
+    }
+    if (/\bapple\b/.test(lower) || lower.includes('orange') || lower.includes('citrus')) {
+      return '/dishes/morning_fruit_bowl.jpg';
+    }
+    if (lower.includes('pomegranate') || lower.includes('fruit')) {
+      return '/dishes/fresh_fruit_bowls.jpg';
+    }
   }
 
   // Beverages, buttermilk, payasam & coffee
