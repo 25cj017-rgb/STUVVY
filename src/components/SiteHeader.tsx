@@ -76,7 +76,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
 
   return (
     <header className="no-print sticky top-0 z-40 pt-[calc(8px+env(safe-area-inset-top))] pb-2 px-3 sm:px-6 pointer-events-none">
-      <div className="max-w-7xl mx-auto luxe-glass-pill rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 pointer-events-auto border border-[#DFD4BE]/85">
+      <div className="max-w-7xl mx-auto bg-[#FFFEFA]/96 backdrop-blur-lg shadow-[0_10px_30px_-10px_rgba(11,38,26,0.14)] rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 pointer-events-auto border border-[#DFD4BE]">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0 group pl-0.5">
           <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/60 bg-white shrink-0 shadow-2xs">
