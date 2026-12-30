@@ -622,7 +622,12 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     };
   }, [calendarMonth, normalizedPayments]);
 
-  const effectiveSelectedDay = selectedPaymentDay || paymentCalendarData.latestActiveDate;
+  const todayIso = useMemo(() => toIsoDate(anchorDate), [anchorDate]);
+  const isAnchorMonth =
+    calendarMonth.year === anchorDate.getFullYear() &&
+    calendarMonth.month === anchorDate.getMonth();
+  const effectiveSelectedDay =
+    selectedPaymentDay ?? (isAnchorMonth ? todayIso : null);
   const selectedDayDetails = effectiveSelectedDay
     ? paymentCalendarData.byDate.get(effectiveSelectedDay) || []
     : [];
@@ -2077,14 +2082,17 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               }
               const hasPayments = cell.payments.length > 0;
               const isSelected = effectiveSelectedDay === cell.iso;
+              const isToday = cell.iso === todayIso;
               return (
                 <button
                   key={cell.iso}
                   type="button"
                   onClick={() => setSelectedPaymentDay(cell.iso)}
-                  className={`h-11 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
+                  className={`h-11 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer relative ${
                     isSelected
-                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0] shadow-sm'
+                      ? 'bg-[#DCF2E3] border-[#144D2E] ring-1 ring-[#144D2E] text-[#0B261A] shadow-sm'
+                      : isToday
+                      ? 'bg-[#FEF4D6] border-[#D49B35] text-[#0B261A]'
                       : hasPayments
                       ? 'bg-[#EAF7EE] border-[#C9E7D2] hover:border-[#82CAA0] text-[#102A18]'
                       : 'bg-[#FBF7EE]/70 border-[#EAE6DF]/70 text-[#777B70]'
@@ -2094,7 +2102,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   {hasPayments && (
                     <span
                       className={`text-[9px] font-mono font-bold mt-0.5 leading-none ${
-                        isSelected ? 'text-[#FDE68A]' : 'text-[#134E26]'
+                        isSelected ? 'text-[#0F4F2B]' : 'text-[#134E26]'
                       }`}
                     >
                       {formatCompactRupee(cell.dayTotal)}
