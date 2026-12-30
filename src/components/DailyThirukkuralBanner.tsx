@@ -86,19 +86,19 @@ export const DailyThirukkuralBanner: React.FC = () => {
         </div>
 
         {/* Thiruvalluvar Heritage Header Image */}
-        <div className="relative h-30 sm:h-36 w-full overflow-hidden bg-[#F2E9D5] border-b border-[#D49B35]/45">
+        <div className="relative min-h-[146px] sm:min-h-[154px] w-full overflow-hidden bg-[#F2E9D5] border-b border-[#D49B35]/45 flex items-center">
           <img
             src="/images/thiruvalluvar-heritage.jpg"
             alt="Thiruvalluvar & Tamil Cultural Heritage"
-            className="w-full h-full object-cover object-right"
+            className="absolute inset-0 w-full h-full object-cover object-right"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#FBF7EE]/96 via-[#FBF7EE]/60 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#FBF7EE]/96 via-[#FBF7EE]/70 to-transparent"
           />
 
           {/* Warm Tamil Greeting Overlay Left */}
-          <div className="absolute inset-y-0 left-0 p-4 sm:p-5 flex flex-col justify-center max-w-[66%] space-y-1.5">
+          <div className="relative z-10 p-4 sm:p-5 flex flex-col justify-center max-w-[68%] space-y-1.5">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black tracking-wide self-start">
               <BookOpen className="w-3 h-3 text-[#8C5B12]" />
               <span>இன்றைய திருக்குறள் • #{entry.number}</span>
@@ -119,7 +119,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
         {/* Modal Body: Open Hairline Flow (Zero Stacked Inner Boxes) */}
         <div className="p-5 sm:p-7 space-y-5">
           <div className="divide-y divide-[#E4D9C5]">
-            <blockquote className="pb-4 font-heading font-semibold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.75rem,2.7vw,1.1rem)] overflow-x-auto no-scrollbar">
+            <blockquote className="pb-4 font-heading font-semibold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.68rem,2.6vw,1.08rem)] overflow-x-auto no-scrollbar">
               <div className="whitespace-nowrap">“{entry.line1}</div>
               <div className="pl-2 whitespace-nowrap">{entry.line2}”</div>
             </blockquote>
