@@ -87,10 +87,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
             </div>
 
             {/* Bottom 11:11 Wish & Kural Metadata */}
-            <div className="relative z-10 space-y-2.5 pt-14">
-              <div className="font-heading text-3xl sm:text-4xl font-light tracking-tight text-[#F7D774] tabular-nums leading-none">
-                11:11
-              </div>
+            <div className="relative z-10 space-y-2.5 pt-20 md:pt-28">
               <p className="font-heading italic text-sm sm:text-[15px] text-white leading-relaxed">
                 “{manifestWish.wishEn}”
               </p>
