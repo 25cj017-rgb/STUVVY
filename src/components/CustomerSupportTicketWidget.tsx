@@ -377,7 +377,11 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
       )}
 
       {/* Main Layout */}
-      <div className={`grid grid-cols-1 ${compact ? '' : 'lg:grid-cols-12'} gap-4 items-start`}>
+      <div
+        className={`grid grid-cols-1 ${
+          tickets.length > 0 && !compact ? 'lg:grid-cols-12' : ''
+        } gap-4 items-start`}
+      >
         {/* Tickets List (shown when not compact OR alongside desktop chat) */}
         {tickets.length > 0 && (
           <div className={`${compact ? 'w-full' : 'lg:col-span-5'} space-y-2`}>
@@ -436,7 +440,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
         {/* Right Panel: Either Raise New Ticket Form OR Live Chat Thread */}
         <div
           className={`${
-            tickets.length > 0 && !compact ? 'lg:col-span-7' : 'w-full'
+            tickets.length > 0 && !compact ? 'lg:col-span-7' : 'col-span-full w-full'
           } bg-white border border-[#E4D9C5] rounded-2xl overflow-hidden shadow-2xs`}
         >
           {showCreateView ? (
