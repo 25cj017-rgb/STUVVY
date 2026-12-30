@@ -12,6 +12,58 @@ export interface ThirukkuralEntry {
   welcomeNote: string;
 }
 
+export interface ManifestWishEntry {
+  wishEn: string;
+  wishTa: string;
+}
+
+export const DAILY_MANIFEST_WISHES: ManifestWishEntry[] = [
+  {
+    wishEn: 'Pause at 11:11 and set one pure wish — may peace, good health, and quiet abundance flow into your home today.',
+    wishTa: 'இன்று உங்கள் இல்லத்தில் அமைதி, நலம் மற்றும் நிறைவு பெருகட்டும்.',
+  },
+  {
+    wishEn: 'At 11:11, trust the steps you are taking — everything meant for your growth and joy is aligning in your favour.',
+    wishTa: 'நல்ல எண்ணங்கள் எல்லாம் நல்வழியில் கைகூடட்டும்.',
+  },
+  {
+    wishEn: 'Make a gentle 11:11 wish — may your table stay warm, your heart stay calm, and every effort bring steady grace.',
+    wishTa: 'மனம் மகிழ்ச்சியுடனும் உடல் ஆரோக்கியத்துடனும் வாழ வாழ்த்துகள்.',
+  },
+  {
+    wishEn: '11:11 reminder — breathe out worry and welcome clarity, strength, and blessed beginnings into your day.',
+    wishTa: 'புதிய நம்பிக்கையும் தெளிவும் உங்கள் நாளை ஒளிரச் செய்யட்டும்.',
+  },
+  {
+    wishEn: 'Hold one heartfelt wish at 11:11 — may kindness, prosperity, and wholesome energy surround you and your family.',
+    wishTa: 'உங்கள் குடும்பத்தில் அன்பும் செல்வமும் என்றும் நிலைத்திருக்கட்டும்.',
+  },
+  {
+    wishEn: 'At 11:11, affirm gratitude for today — what you nurture with care and patience will bloom beautifully.',
+    wishTa: 'பொறுமையோடு செய்யும் முயற்சிகள் அனைத்தும் வெற்றியாகட்டும்.',
+  },
+  {
+    wishEn: 'A quiet 11:11 wish for you — may every meal nourish your body and every hour bring peaceful progress.',
+    wishTa: 'நலமான உணவும் நிம்மதியான மனமும் உங்களுக்குத் துணை நிற்கட்டும்.',
+  },
+  {
+    wishEn: 'Look at 11:11 with an open heart — good news, steady wins, and warm moments are on their way to you.',
+    wishTa: 'இனிய செய்திகளும் மகிழ்ச்சியான தருணங்களும் உங்களைத் தேடி வரட்டும்.',
+  },
+  {
+    wishEn: '11:11 intention — stay grounded, stay hopeful, and let today unfold with effortless harmony and health.',
+    wishTa: 'நல்லிணக்கமும் நல்வாழ்வும் உங்கள் இல்லத்தில் பொங்கட்டும்.',
+  },
+  {
+    wishEn: 'Whisper one wish at 11:11 — may doors of opportunity open gently and your spirit feel light and supported.',
+    wishTa: 'நல்வாய்ப்புகள் அனைத்தும் உங்கள் வாசல் தேடி வரட்டும்.',
+  },
+  {
+    wishEn: 'At 11:11, manifest balance and joy — may your work feel purposeful and your evenings feel restful like home.',
+    wishTa: 'உழைப்பிற்கு உயரிய பலனும் மனதிற்கு நிறைந்த அமைதியும் கிடைக்கட்டும்.',
+  },
+];
+
 export type FestivalTheme =
   | 'christmas'
   | 'newyear'
@@ -453,6 +505,7 @@ export function getTodayIstIso(now = new Date()): string {
 
 export function getDailyThirukkural(now = new Date()): {
   entry: ThirukkuralEntry;
+  manifestWish: ManifestWishEntry;
   festival: FestivalWish | null;
   istIsoDate: string;
   formattedDate: string;
@@ -467,6 +520,8 @@ export function getDailyThirukkural(now = new Date()): {
   const daySeed = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
   const idx = Math.abs(daySeed) % DAILY_THIRUKKURAL_LIST.length;
   const entry = DAILY_THIRUKKURAL_LIST[idx];
+  const manifestWish =
+    DAILY_MANIFEST_WISHES[Math.abs(daySeed) % DAILY_MANIFEST_WISHES.length];
 
   const monthDay = `${mStr}-${dStr}`;
   const festival =
@@ -483,6 +538,7 @@ export function getDailyThirukkural(now = new Date()): {
 
   return {
     entry,
+    manifestWish,
     festival,
     istIsoDate,
     formattedDate,
