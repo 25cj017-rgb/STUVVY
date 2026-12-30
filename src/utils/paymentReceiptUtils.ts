@@ -509,7 +509,7 @@ export function buildPaymentReceiptEmailPayload(
           `PRIOR PAYMENT RECEIPT IDS:`,
           ...pastRecs.map(
             (pr) =>
-              `• ${pr.receiptId} (${pr.receiptDateDisplay}) — ${pr.planName} — ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`
+              `• ${pr.receiptId} (${pr.receiptDateDisplay}) | ${pr.planName} | ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`
           ),
         ]
       : []),
@@ -565,7 +565,7 @@ export function buildPaymentReceiptEmailPayload(
                   <div style="font-size:10px;font-weight:800;color:#144D2E;text-transform:uppercase;margin-bottom:4px;">Earlier Payment Receipt IDs on File</div>
                   ${pastRecs
                     .map(
-                      (pr) => `<div style="margin-top:2px;font-family:monospace;font-size:10.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) — ${escapeHtml(pr.planName)} — <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}</div>`
+                      (pr) => `<div style="margin-top:2px;font-family:monospace;font-size:10.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) | ${escapeHtml(pr.planName)} | <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}</div>`
                     )
                     .join('')}
                 </div>`

@@ -1488,7 +1488,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 if (typeof window !== 'undefined') {
                   window.dispatchEvent(new CustomEvent('stuvvy-customer-notifications-refresh'));
                 }
-                setStatusMessage('Payment approved! Happy Fooding — your subscription is now active!');
+                setStatusMessage('Payment approved! Happy Fooding, your subscription is now active!');
               }}
               onContinueImmediately={() => {
                 onNavigateToPlans();
@@ -2755,15 +2755,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                             </td>
 
                             <td className="py-3.5 px-3 font-mono text-zinc-700 font-bold whitespace-nowrap tabular-nums">
-                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'}{' '}
+                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '-'}{' '}
                               <span className="text-zinc-400">➔</span>{' '}
                               <span className="text-[#0B261A] font-black">
-                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '-'}
                               </span>
                             </td>
 
                             <td className="py-3.5 px-4 text-zinc-500 italic text-[11px] break-words">
-                              {evt.reason ? `“${evt.reason}”` : <span className="text-zinc-300">—</span>}
+                              {evt.reason ? `“${evt.reason}”` : <span className="text-zinc-300">-</span>}
                             </td>
                           </tr>
                         );
@@ -2822,9 +2822,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               Validity Adjustment
                             </div>
                             <div className="font-mono text-zinc-700 font-bold mt-0.5 whitespace-nowrap tabular-nums">
-                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                              {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '-'} ➔{' '}
                               <span className="text-[#0B261A]">
-                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '-'}
                               </span>
                             </div>
                           </div>

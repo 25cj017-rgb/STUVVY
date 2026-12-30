@@ -32,7 +32,7 @@ interface AdminReferralsManagerProps {
 const ADMIN_PIN = '8825';
 
 function formatDisplayDate(iso?: string): string {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString('en-IN', {

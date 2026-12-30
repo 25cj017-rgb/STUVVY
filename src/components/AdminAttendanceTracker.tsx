@@ -665,8 +665,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
                   {rec && (
                     <div className="text-[11px] text-zinc-600 font-medium bg-white px-3 py-2 rounded-xl border border-zinc-200/70 flex items-center justify-between gap-2">
-                      <span>In: <strong>{rec.checkInTime || '—'}</strong></span>
-                      <span>Out: <strong>{rec.checkOutTime || '—'}</strong></span>
+                      <span>In: <strong>{rec.checkInTime || '-'}</strong></span>
+                      <span>Out: <strong>{rec.checkOutTime || '-'}</strong></span>
                       <span className="text-[10px] text-zinc-400">{rec.shift}</span>
                     </div>
                   )}
@@ -892,10 +892,10 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                             </div>
                           </td>
                           <td className="py-3 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap">
-                            {rec.checkInTime || '—'}
+                            {rec.checkInTime || '-'}
                           </td>
                           <td className="py-3 px-3 font-mono font-bold text-blue-800 whitespace-nowrap">
-                            {rec.checkOutTime || '—'}
+                            {rec.checkOutTime || '-'}
                           </td>
                           <td className="py-3 px-3.5 min-w-0">
                             <div className="font-bold text-zinc-800">{rec.shift}</div>
@@ -1007,11 +1007,11 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                       <div className="grid grid-cols-3 gap-2 bg-zinc-50 rounded-xl p-2.5 border border-zinc-200/70">
                         <div>
                           <span className="text-[9px] uppercase font-black text-zinc-400 block">Check In</span>
-                          <span className="font-mono font-bold text-emerald-800">{rec.checkInTime || '—'}</span>
+                          <span className="font-mono font-bold text-emerald-800">{rec.checkInTime || '-'}</span>
                         </div>
                         <div>
                           <span className="text-[9px] uppercase font-black text-zinc-400 block">Check Out</span>
-                          <span className="font-mono font-bold text-blue-800">{rec.checkOutTime || '—'}</span>
+                          <span className="font-mono font-bold text-blue-800">{rec.checkOutTime || '-'}</span>
                         </div>
                         <div>
                           <span className="text-[9px] uppercase font-black text-zinc-400 block">Shift</span>
@@ -1098,7 +1098,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                           {evt.loggedBy === 'admin' ? 'By Admin' : 'By Executive'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3.5 text-[11px] text-zinc-500 italic truncate">{evt.note || '—'}</td>
+                      <td className="py-2.5 px-3.5 text-[11px] text-zinc-500 italic truncate">{evt.note || '-'}</td>
                     </tr>
                   ))}
                 </tbody>

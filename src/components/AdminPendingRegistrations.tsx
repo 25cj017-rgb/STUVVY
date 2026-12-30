@@ -552,7 +552,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                       customerName: item.name,
                                       customerMobile: item.mobile,
                                       planName: item.plan,
-                                      adminRemarks: 'Payment pending bank confirmation — reviewed by Admin',
+                                      adminRemarks: 'Payment pending bank confirmation (reviewed by Admin)',
                                     })
                                   }
                                   className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
@@ -568,7 +568,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                       customerName: item.name,
                                       customerMobile: item.mobile,
                                       planName: item.plan,
-                                      adminRemarks: 'Payment not received yet — marked Payment Failed by Admin',
+                                      adminRemarks: 'Payment not received yet (marked Payment Failed by Admin)',
                                     })
                                   }
                                   className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold cursor-pointer whitespace-nowrap"
@@ -756,7 +756,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                   customerName: item.name,
                                   customerMobile: item.mobile,
                                   planName: item.plan,
-                                  adminRemarks: 'Payment pending bank confirmation — reviewed by Admin',
+                                  adminRemarks: 'Payment pending bank confirmation (reviewed by Admin)',
                                 })
                               }
                               className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 text-xs font-bold cursor-pointer"
@@ -772,7 +772,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                   customerName: item.name,
                                   customerMobile: item.mobile,
                                   planName: item.plan,
-                                  adminRemarks: 'Payment not received yet — marked Payment Failed by Admin',
+                                  adminRemarks: 'Payment not received yet (marked Payment Failed by Admin)',
                                 })
                               }
                               className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"

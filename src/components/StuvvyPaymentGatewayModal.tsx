@@ -234,7 +234,7 @@ export const StuvvyPaymentGatewayModal: React.FC<StuvvyPaymentGatewayModalProps>
     setTimerActive(true);
     expiryTrackedRef.current = false;
     emitGatewayTrack('upi_qr_started', {
-      note: `Selected UPI QR (${STUVVY_OFFICIAL_UPI_VPA}) — 60s timer started for ₹${amount}`,
+      note: `Selected UPI QR (${STUVVY_OFFICIAL_UPI_VPA}): 60s timer started for ₹${amount}`,
     });
   };
 
@@ -412,7 +412,7 @@ export const StuvvyPaymentGatewayModal: React.FC<StuvvyPaymentGatewayModalProps>
                   Select Payment Method
                 </h3>
                 <p className="text-[11px] text-zinc-500">
-                  Cards, NetBanking &amp; EMI are currently disabled — click <strong>UPI</strong> below to pay instantly.
+                  Cards, NetBanking &amp; EMI are currently disabled. Click <strong>UPI</strong> below to pay instantly.
                 </p>
               </div>
               <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
@@ -506,7 +506,7 @@ export const StuvvyPaymentGatewayModal: React.FC<StuvvyPaymentGatewayModalProps>
                     <div className={`relative rounded-2xl border border-[#E4D9C5] bg-white p-2 shadow-xs max-w-[200px] w-full ${sessionExpired ? 'opacity-40 grayscale' : ''}`}>
                       <img
                         src={STUVVY_OFFICIAL_UPI_QR_PATH}
-                        alt="STUVVY.IN Official UPI QR Code — dustinty1126@okhdfcbank"
+                        alt="STUVVY.IN Official UPI QR Code (dustinty1126@okhdfcbank)"
                         className="w-full h-auto rounded-xl object-contain"
                       />
                     </div>

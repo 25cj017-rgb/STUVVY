@@ -57,7 +57,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
       'Breakfast, Lunch & Dinner home-style delivery',
       '100% fresh daily South Indian preparation',
       'Live GPS executive delivery tracking',
-      'Upgrade seamlessly to Weekly or Monthly anytime'
+      'Upgrade smoothly to Weekly or Monthly anytime'
     ]
   },
   {

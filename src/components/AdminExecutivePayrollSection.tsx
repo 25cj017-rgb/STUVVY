@@ -614,7 +614,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                 </div>
                               )
                             ) : (
-                              <span className="text-zinc-400">—</span>
+                              <span className="text-zinc-400">-</span>
                             )}
                           </td>
 

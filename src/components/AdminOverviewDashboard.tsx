@@ -1251,7 +1251,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 </div>
                 <div className="flex items-baseline gap-2 mt-0.5">
                   <span className="text-2xl font-black font-heading text-[#0B261A] tabular-nums">
-                    {slot.disabled ? '—' : slot.deliver}
+                    {slot.disabled ? '-' : slot.deliver}
                   </span>
                   <span className="text-[11px] font-semibold text-[#525B55]">
                     {slot.disabled

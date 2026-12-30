@@ -482,7 +482,7 @@ export async function exportReceiptAsWatermarkedPng(params: {
       for (const pr of pastRecs) {
         ctx.fillStyle = '#2B3E33';
         ctx.font = '700 11.5px monospace';
-        const line = `• ${pr.receiptId} (${pr.receiptDateDisplay}) — ${pr.planName} — ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`;
+        const line = `• ${pr.receiptId} (${pr.receiptDateDisplay}) | ${pr.planName} | ${formatInr(pr.totalPaid)}${pr.paymentMode ? ` via ${pr.paymentMode}` : ''}`;
         ctx.fillText(line.slice(0, 88), 74, py + 14);
         py += 24;
       }

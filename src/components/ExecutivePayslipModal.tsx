@@ -68,8 +68,8 @@ function buildStandalonePayslipHtml(
 ): string {
   const isPetrolOnly = focus === 'petrol';
   const docTitle = isPetrolOnly
-    ? `MONTHLY PETROL CLAIMS STATEMENT — ${payslip.monthLabel.toUpperCase()}`
-    : `MONTHLY EXECUTIVE PAYSLIP — ${payslip.monthLabel.toUpperCase()}`;
+    ? `MONTHLY PETROL CLAIMS STATEMENT (${payslip.monthLabel.toUpperCase()})`
+    : `MONTHLY EXECUTIVE PAYSLIP (${payslip.monthLabel.toUpperCase()})`;
 
   const bk = payslip.salary.breakdown;
 
@@ -145,7 +145,7 @@ function buildStandalonePayslipHtml(
             <td style="text-align:right;font-size:11px;">Settled via ${escapeHtml(
               payslip.salary.payoutMethodLabel
             )}${
-              payslip.salary.paymentReference !== '—'
+              payslip.salary.paymentReference !== '-'
                 ? ` • Ref: ${escapeHtml(payslip.salary.paymentReference)}`
                 : ''
             }</td>
@@ -303,7 +303,7 @@ function buildStandalonePayslipHtml(
     <div class="section">
       <div class="section-title">Monthly Petrol Claims Summary (${escapeHtml(
         payslip.monthLabel
-      )}) — ${payslip.petrol.totalClaimsCount} Claim(s)</div>
+      )}) • ${payslip.petrol.totalClaimsCount} Claim(s)</div>
       <table>
         <thead>
           <tr>
@@ -685,7 +685,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                           </td>
                           <td className="p-2.5 text-right text-[11px] text-[#456352]">
                             Via {payslip.salary.payoutMethodLabel}
-                            {payslip.salary.paymentReference !== '—'
+                            {payslip.salary.paymentReference !== '-'
                               ? ` • Ref: ${payslip.salary.paymentReference}`
                               : ''}
                           </td>
@@ -704,7 +704,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                 <h3 className="text-[11px] font-black uppercase tracking-wider text-[#0B261A] flex items-center gap-1.5">
                   <Fuel className="w-3.5 h-3.5 text-[#144D2E]" />
                   <span>
-                    Monthly Petrol Claims Summary ({payslip.monthLabel}) — {payslip.petrol.totalClaimsCount} Claim(s)
+                    Monthly Petrol Claims Summary ({payslip.monthLabel}) • {payslip.petrol.totalClaimsCount} Claim(s)
                   </span>
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-[#E4D9C5]">

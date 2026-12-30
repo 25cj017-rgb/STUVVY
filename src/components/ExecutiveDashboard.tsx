@@ -1777,7 +1777,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                                 {(h.recipientNote || h.issueReason) ? (
                                   <div>{h.recipientNote || h.issueReason}</div>
                                 ) : (
-                                  !h.deliveredAt && <span className="text-zinc-400">—</span>
+                                  !h.deliveredAt && <span className="text-zinc-400">-</span>
                                 )}
                               </td>
                               <td className="py-3 px-4 text-right">
@@ -2316,13 +2316,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                                 )}
                               </td>
                               <td className="py-3 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap tabular-nums">
-                                {r.checkInTime || '—'}
+                                {r.checkInTime || '-'}
                               </td>
                               <td className="py-3 px-3 font-mono font-bold text-blue-800 whitespace-nowrap tabular-nums">
-                                {r.checkOutTime || '—'}
+                                {r.checkOutTime || '-'}
                               </td>
                               <td className="py-3 px-3 text-[11px] text-zinc-600 break-words">
-                                {r.note || <span className="text-zinc-400">—</span>}
+                                {r.note || <span className="text-zinc-400">-</span>}
                               </td>
                               <td className="py-3 px-3.5 text-right">
                                 <span className="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-zinc-50 border border-zinc-200 whitespace-nowrap">

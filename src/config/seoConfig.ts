@@ -106,7 +106,7 @@ export function buildPageMetadata({
           url: '/stuvvy-logo-horizontal.png',
           width: 1200,
           height: 630,
-          alt: 'Stuvvy.in — Traditional South Indian Home-Style Meal Subscriptions in Coimbatore',
+          alt: 'Stuvvy.in: Traditional South Indian Home-Style Meal Subscriptions in Coimbatore',
         },
       ],
     },
@@ -226,7 +226,7 @@ export function getOrganizationFoodSchema() {
         url: SEO_BASE_URL,
         name: 'Stuvvy.in',
         description:
-          'Coimbatore Home-Style Meal Subscriptions — Daily, Weekly, Monthly, Protein Bowl & 3+1 Meal Pass',
+          'Coimbatore Home-Style Meal Subscriptions: Daily, Weekly, Monthly, Protein Bowl & 3+1 Meal Pass',
         publisher: {
           '@id': `${SEO_BASE_URL}/#organization`,
         },

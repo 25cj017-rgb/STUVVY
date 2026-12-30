@@ -675,25 +675,25 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               <div className="flex justify-between py-1.5 border-b border-zinc-100">
                 <span className="text-zinc-500 font-bold">Joining Date</span>
                 <span className="font-bold text-zinc-900">
-                  {pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '—'}
+                  {pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '-'}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-zinc-100">
                 <span className="text-zinc-500 font-bold">Vehicle Number</span>
-                <span className="font-mono font-black text-zinc-900">{pd.vehicleNumber || '—'}</span>
+                <span className="font-mono font-black text-zinc-900">{pd.vehicleNumber || '-'}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-zinc-100">
                 <span className="text-zinc-500 font-bold">License No</span>
-                <span className="font-mono font-bold text-zinc-900">{pd.drivingLicenseNo || '—'}</span>
+                <span className="font-mono font-bold text-zinc-900">{pd.drivingLicenseNo || '-'}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-zinc-100">
                 <span className="text-zinc-500 font-bold">Blood Group</span>
-                <span className="font-bold text-zinc-900">{pd.bloodGroup || '—'}</span>
+                <span className="font-bold text-zinc-900">{pd.bloodGroup || '-'}</span>
               </div>
               <div className="flex justify-between gap-3 py-1.5 border-b border-zinc-100">
                 <span className="text-zinc-500 font-bold shrink-0">Emergency Contact</span>
                 <span className="font-bold text-zinc-900 text-right">
-                  {pd.emergencyContactName || '—'}
+                  {pd.emergencyContactName || '-'}
                   {pd.emergencyContactPhone ? ` (+91 ${pd.emergencyContactPhone})` : ''}
                 </span>
               </div>
@@ -814,19 +814,19 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-zinc-100">
                   <span className="text-zinc-500 font-bold">Account Holder</span>
-                  <span className="font-bold text-zinc-900">{bd.accountHolderName || '—'}</span>
+                  <span className="font-bold text-zinc-900">{bd.accountHolderName || '-'}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-zinc-100">
                   <span className="text-zinc-500 font-bold">Bank Name</span>
-                  <span className="font-bold text-zinc-900">{bd.bankName || '—'}</span>
+                  <span className="font-bold text-zinc-900">{bd.bankName || '-'}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-zinc-100">
                   <span className="text-zinc-500 font-bold">Account Number</span>
-                  <span className="font-mono font-bold text-zinc-900">{bd.accountNumber || '—'}</span>
+                  <span className="font-mono font-bold text-zinc-900">{bd.accountNumber || '-'}</span>
                 </div>
                 <div className="flex justify-between py-1.5">
                   <span className="text-zinc-500 font-bold">IFSC Code</span>
-                  <span className="font-mono font-bold text-zinc-900">{bd.ifscCode || '—'}</span>
+                  <span className="font-mono font-bold text-zinc-900">{bd.ifscCode || '-'}</span>
                 </div>
               </div>
             )}

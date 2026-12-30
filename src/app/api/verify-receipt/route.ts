@@ -196,7 +196,7 @@ export async function GET(request: NextRequest) {
       },
       message:
         lifecycle.subscriptionStatus !== 'active'
-          ? `Verified authentic Stuvvy receipt (${entry.receiptId}) — Subscription ${lifecycle.subscriptionStatus.toUpperCase()}${lifecycle.refundedAmount > 0 ? ` • Refunded ₹${lifecycle.refundedAmount.toLocaleString('en-IN')}` : ''}.`
+          ? `Verified authentic Stuvvy receipt (${entry.receiptId}): Subscription ${lifecycle.subscriptionStatus.toUpperCase()}${lifecycle.refundedAmount > 0 ? ` • Refunded ₹${lifecycle.refundedAmount.toLocaleString('en-IN')}` : ''}.`
           : `Verified authentic Stuvvy payment receipt (${entry.receiptId}).`,
     });
   } catch (err: any) {

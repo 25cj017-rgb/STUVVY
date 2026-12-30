@@ -164,7 +164,7 @@ export const PlansPageClient: React.FC = () => {
               </tr>
               <tr>
                 <td className="py-3 px-4 font-bold text-[#0B261A]">Max Pause Days</td>
-                <td className="py-3 px-3 text-[#525B55]">—</td>
+                <td className="py-3 px-3 text-[#525B55]">-</td>
                 <td className="py-3 px-3">Up to 2 days</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">Max 5 days / cycle</td>
                 <td className="py-3 px-3 bg-[#FFFBEB]/40 font-semibold">Max 5 days / cycle</td>

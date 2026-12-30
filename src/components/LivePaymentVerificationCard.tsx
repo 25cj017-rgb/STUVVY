@@ -25,7 +25,7 @@ import { exportReceiptAsWatermarkedPng } from '@/utils/canvasWatermarkExport';
 
 const FOODIE_BLESSING_QUOTES = [
   'Happy Fooding! May every homemade Stuvvy meal bring warmth, health, and joy to your table.',
-  'Sit back, relax, and happy fooding — freshly ground South Indian flavours are on their way!',
+  'Sit back, relax, and happy fooding. Freshly ground South Indian flavours are on their way!',
   'Wishing you delicious, wholesome mornings & joyful meals every day with Stuvvy Kitchen!',
 ];
 
@@ -368,7 +368,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
               Thank You for Subscribing with Stuvvy.in
             </h1>
             <p className="text-xs sm:text-sm font-medium text-[#455A4D]">
-              Payment received — your <strong className="font-bold text-[#0B261A]">{planName}</strong> is now officially active.
+              Payment received. Your <strong className="font-bold text-[#0B261A]">{planName}</strong> is now officially active.
             </p>
           </div>
 
@@ -389,7 +389,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
             Subscription Cancelled • No Active Plan
           </span>
           <h1 className="text-xl sm:text-2xl font-black font-heading text-red-950">
-            Payment Rejected — Request Closed
+            Payment Rejected (Request Closed)
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 max-w-lg mx-auto">
             Admin could not confirm payment, so this subscription request was closed with <strong>zero active plans</strong> and receipt generation disabled.
@@ -423,7 +423,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
           </span>
           <h1 className="text-xl sm:text-2xl font-black font-heading text-[#0B261A]">
             {isAdminMarkedPending
-              ? 'Payment Pending — Under Review'
+              ? 'Payment Pending (Under Review)'
               : 'Waiting for Admin Payment Approval'}
           </h1>
           <p className="text-xs sm:text-sm text-[#4D6155] max-w-xl mx-auto leading-relaxed">

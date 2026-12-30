@@ -638,7 +638,7 @@ export function summarizePetrolClaimsForMonth<
         ? 'Cash Payout'
         : isUpiAppMode(c.payoutMode)
         ? c.upiId || 'Registered UPI'
-        : `${c.accountNumber || '—'}${c.ifscCode ? ` (${c.ifscCode})` : ''}`;
+        : `${c.accountNumber || '-'}${c.ifscCode ? ` (${c.ifscCode})` : ''}`;
 
     const procIso = c.processedDate || (c.paidAt ? c.paidAt.slice(0, 10) : '');
 
@@ -653,8 +653,8 @@ export function summarizePetrolClaimsForMonth<
       status: c.status,
       payoutModeLabel: formatPayoutMethodLabel(c.payoutMode),
       payoutTarget,
-      paymentReference: c.paymentReference || '—',
-      processedDateDisplay: procIso ? formatIsoToDisplayDate(procIso) : '—',
+      paymentReference: c.paymentReference || '-',
+      processedDateDisplay: procIso ? formatIsoToDisplayDate(procIso) : '-',
       billNote: c.billNote || '',
     };
   });
@@ -772,17 +772,17 @@ export function buildExecutiveMonthlyPayslipData(params: {
     executiveId: params.executiveId,
     executiveName: params.executiveName,
     executiveMobile: params.executiveMobile,
-    joiningDateDisplay: pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '—',
-    vehicleNumber: pd.vehicleNumber || '—',
-    drivingLicenseNo: pd.drivingLicenseNo || '—',
+    joiningDateDisplay: pd.joiningDate ? formatIsoToDisplayDate(pd.joiningDate) : '-',
+    vehicleNumber: pd.vehicleNumber || '-',
+    drivingLicenseNo: pd.drivingLicenseNo || '-',
     areasLabel: params.areas && params.areas.length > 0 ? params.areas.join(', ') : 'Coimbatore Zones',
     bankUpiDetails: {
       preferredPayoutModeLabel: formatPayoutMethodLabel(bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank')),
-      upiId: bd.upiId || '—',
-      accountHolderName: bd.accountHolderName || params.executiveName || '—',
-      bankName: bd.bankName || '—',
-      accountNumber: bd.accountNumber || '—',
-      ifscCode: bd.ifscCode || '—',
+      upiId: bd.upiId || '-',
+      accountHolderName: bd.accountHolderName || params.executiveName || '-',
+      bankName: bd.bankName || '-',
+      accountNumber: bd.accountNumber || '-',
+      ifscCode: bd.ifscCode || '-',
     },
     salary: {
       baseSalaryAmount: Math.max(0, Number(salaryMonth.baseSalaryAmount || 0)),
@@ -793,11 +793,11 @@ export function buildExecutiveMonthlyPayslipData(params: {
       salaryDayDisplay: salaryMonth.salaryDayDisplay,
       processedAtDisplay: salaryMonth.processedAt
         ? formatIsoToDisplayDate(salaryMonth.processedAt)
-        : '—',
+        : '-',
       payoutMethodLabel: formatPayoutMethodLabel(
         salaryMonth.payoutMethod || bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank')
       ),
-      paymentReference: salaryMonth.paymentReference || '—',
+      paymentReference: salaryMonth.paymentReference || '-',
       adminNote: salaryMonth.adminNote || '',
       breakdown: fallbackBreakdown,
     },

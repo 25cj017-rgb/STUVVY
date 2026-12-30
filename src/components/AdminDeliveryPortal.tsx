@@ -2965,10 +2965,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                                     <td className="py-3.5 px-3.5">
                                       <div className="font-mono text-[11px] text-zinc-700 font-bold whitespace-nowrap tabular-nums">
-                                        {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'}
+                                        {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '-'}
                                         <span className="mx-1 text-zinc-400">➔</span>
                                         <span className="text-[#102A18] font-black">
-                                          {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                          {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '-'}
                                         </span>
                                       </div>
                                     </td>
@@ -3083,9 +3083,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                                   <div className="sm:col-span-2">
                                     <div className="text-[10px] uppercase font-black tracking-wider text-zinc-400">End Date Adjustment</div>
                                     <div className="font-mono text-zinc-700 font-bold mt-0.5 whitespace-nowrap tabular-nums">
-                                      {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '—'} ➔{' '}
+                                      {evt.previousEndDate ? formatDisplayDate(parseDateFlexible(evt.previousEndDate)) : '-'} ➔{' '}
                                       <span className="text-[#102A18] font-black">
-                                        {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '—'}
+                                        {evt.revisedEndDate ? formatDisplayDate(parseDateFlexible(evt.revisedEndDate)) : '-'}
                                       </span>
                                     </div>
                                   </div>
@@ -4414,7 +4414,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         onChange={(e) => setManualSelectedSubscriberKey(e.target.value)}
                         className="w-full px-3 py-2.5 rounded-xl border border-[#D4CEBF] bg-white font-bold text-[#0B261A] outline-none focus:border-[#82CAA0]"
                       >
-                        <option value="">-- Select Subscriber Name --</option>
+                        <option value="">Select Subscriber Name</option>
                         {filteredSubs.map((sub: any) => (
                           <option key={sub.customerKey} value={sub.customerKey}>
                             {sub.name} (+91 {sub.mobile}) • {sub.currentPlan?.name} [{sub.currentPlan?.status}]
@@ -4896,7 +4896,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                           <div className="space-y-0.5">
                             <div className="font-black text-zinc-950">{prev.name}</div>
                             <div className="text-[11px] text-zinc-600">
-                              {prev.startDate ? formatDisplayDate(parseDateFlexible(prev.startDate)) : '—'}
+                              {prev.startDate ? formatDisplayDate(parseDateFlexible(prev.startDate)) : '-'}
                               {prev.endDate ? ` ➔ ${prev.endDate}` : ''}
                             </div>
                           </div>

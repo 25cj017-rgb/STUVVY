@@ -135,7 +135,7 @@ export function formatDisplayDate(date: Date): string {
 }
 
 export function formatStandardDate(dateInput?: string | Date): string {
-  if (!dateInput) return '—';
+  if (!dateInput) return '-';
   const parsed = parseDateFlexible(dateInput);
   return formatDisplayDate(parsed);
 }
