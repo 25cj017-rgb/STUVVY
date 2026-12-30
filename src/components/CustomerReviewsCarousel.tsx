@@ -170,13 +170,13 @@ export const CustomerReviewsCarousel: React.FC<CustomerReviewsCarouselProps> = (
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Open Editorial Pull-Quote (Zero Box Enclosure) */}
+        {/* RIGHT COLUMN: Double-Bezel Luxe Review Showcase */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="lg:col-span-7 w-full max-w-2xl lg:ml-auto border-l-2 border-[#D49B35] pl-5 sm:pl-8 py-1 space-y-4"
+          className="lg:col-span-7 w-full max-w-2xl lg:ml-auto bento-bezel"
         >
-          <div className="space-y-3">
+          <div className="bento-core p-5 sm:p-6 space-y-4">
             {/* Top Metadata: Stars + Badges */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-0.5" aria-label={`${safeRating} out of 5 stars`}>
@@ -206,7 +206,7 @@ export const CustomerReviewsCarousel: React.FC<CustomerReviewsCarouselProps> = (
                     Upgraded Subscriber
                   </span>
                 )}
-                <span className="text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white border border-[#E4D9C5] text-[#144D2E] inline-flex items-center gap-1">
+                <span className="text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[#144D2E] inline-flex items-center gap-1">
                   <CheckCircle2 className="w-2.5 h-2.5 text-[#227347]" />
                   <span>Verified</span>
                 </span>
@@ -214,21 +214,23 @@ export const CustomerReviewsCarousel: React.FC<CustomerReviewsCarouselProps> = (
             </div>
 
             {/* Quote Body */}
-            <div className="flex items-start gap-2.5">
-              <Quote className="w-4 h-4 text-[#D49B35] shrink-0 mt-1" />
+            <div className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-full bg-[#F5EFE2] border border-[#DFD4BE] flex items-center justify-center shrink-0 mt-0.5">
+                <Quote className="w-3.5 h-3.5 text-[#8C5B12]" />
+              </span>
               <blockquote className="font-heading italic text-base sm:text-lg text-[#0B261A] leading-relaxed">
                 “{current.review}”
               </blockquote>
             </div>
 
             {/* Footer: Author + Locality + Journey */}
-            <div className="pt-3 border-t border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <span className="text-xs font-bold text-[#0B261A] tracking-wide">
                   {current.name}
                 </span>
                 {current.locality && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#525B55]">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#525B55] bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-0.5 rounded-full">
                     <MapPin className="w-2.5 h-2.5 text-[#8C3B2B] shrink-0" />
                     <span>{current.locality}</span>
                   </span>

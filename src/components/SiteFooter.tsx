@@ -244,43 +244,51 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           </div>
 
           {/* 4. KITCHEN DESK */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#7A5214] whitespace-nowrap">
-              Coimbatore Kitchen Desk
-            </h3>
-            <div className="space-y-2.5 text-xs text-[#2F4437] border-l-2 border-[#D49B35]/50 pl-4">
-              <div className="flex items-start gap-2 min-w-0">
-                <Phone className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-[#59685F]">Orders:</span>
-                  <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-semibold text-[#0B261A] hover:underline whitespace-nowrap">
-                    {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}
-                  </a>
-                  <span className="text-[#B8B09E]">•</span>
-                  <a href={STUVVY_CORPORATE.departments.corporate.phoneHref} className="font-semibold text-[#0B261A] hover:underline whitespace-nowrap">
-                    {STUVVY_CORPORATE.departments.corporate.phoneDisplay}
-                  </a>
-                </div>
-              </div>
+          <div className="sm:col-span-2 lg:col-span-4">
+            <div className="bento-bezel">
+              <div className="bento-core p-4 sm:p-5 space-y-3 text-xs text-[#2F4437]">
+                <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#7A5214] whitespace-nowrap">
+                  Coimbatore Kitchen Desk
+                </h3>
 
-              <div className="flex items-start gap-2 min-w-0">
-                <Mail className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
-                    {STUVVY_CORPORATE.departments.kitchen.email}
-                  </a>
-                  <span className="text-[#B8B09E]">•</span>
-                  <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
-                    {STUVVY_CORPORATE.departments.corporate.email}
-                  </a>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-full bg-[#F5EFE2] border border-[#DFD4BE] flex items-center justify-center shrink-0">
+                    <Phone className="w-3.5 h-3.5 text-[#7A5214]" />
+                  </span>
+                  <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
+                    <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-bold text-[#0B261A] hover:underline whitespace-nowrap">
+                      {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}
+                    </a>
+                    <span className="text-[#B8B09E]">•</span>
+                    <a href={STUVVY_CORPORATE.departments.corporate.phoneHref} className="font-bold text-[#0B261A] hover:underline whitespace-nowrap">
+                      {STUVVY_CORPORATE.departments.corporate.phoneDisplay}
+                    </a>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-2 pt-1">
-                <MapPin className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
-                <p className="text-[11px] text-[#4B584F] leading-relaxed">
-                  {STUVVY_CORPORATE.address.singleLine}
-                </p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-full bg-[#EFF7F1] border border-[#CBE0D2] flex items-center justify-center shrink-0">
+                    <Mail className="w-3.5 h-3.5 text-[#144D2E]" />
+                  </span>
+                  <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
+                    <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
+                      {STUVVY_CORPORATE.departments.kitchen.email}
+                    </a>
+                    <span className="text-[#B8B09E]">•</span>
+                    <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
+                      {STUVVY_CORPORATE.departments.corporate.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 pt-2 border-t border-[#ECE4D3]">
+                  <span className="w-7 h-7 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] flex items-center justify-center shrink-0 mt-0.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#8C3B2B]" />
+                  </span>
+                  <p className="text-[11px] text-[#4B584F] leading-relaxed">
+                    {STUVVY_CORPORATE.address.singleLine}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

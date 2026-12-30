@@ -75,12 +75,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   );
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#FAF8F2]/94 backdrop-blur-md border-b border-[#E2D8C4] pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="bg-si-kanjeevaram-border w-full opacity-60" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+    <header className="no-print sticky top-0 z-40 pt-[calc(8px+env(safe-area-inset-top))] pb-2 px-3 sm:px-6 pointer-events-none">
+      <div className="max-w-7xl mx-auto luxe-glass-pill rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 pointer-events-auto border border-[#DFD4BE]/85">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0 group">
-          <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/50 bg-white shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0 group pl-0.5">
+          <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/60 bg-white shrink-0 shadow-2xs">
             <img
               src="/STUVVY-LOGO.jpeg"
               alt="Stuvvy Logo"
@@ -91,7 +90,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
             <div className="font-heading text-lg sm:text-xl font-semibold tracking-tight text-[#0B261A] leading-none">
               Stuvvy.in
             </div>
-            <div className="text-[11px] font-medium text-[#6B7065] mt-0.5 hidden 2xl:block truncate">
+            <div className="text-[10.5px] font-medium text-[#6B7065] mt-0.5 hidden 2xl:block truncate">
               Sit back and relax, let Stuvvy serve you.
             </div>
           </div>
@@ -100,7 +99,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
         {/* Desktop Nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-1 xl:gap-2 overflow-x-auto no-scrollbar px-2"
+          className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-1 bg-[#F5EFE2]/70 border border-[#E5DAC3]/80 rounded-full p-1 max-w-fit mx-auto"
         >
           {NAV_ITEMS.map((item) => {
             const active = currentPath === item.href;
@@ -108,10 +107,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-2.5 xl:px-3 py-1.5 text-[13px] transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-[12.5px] transition-all duration-300 ease-luxe whitespace-nowrap shrink-0 ${
                   active
-                    ? 'text-[#0B261A] font-bold after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2px] after:bg-[#1C5B38] after:rounded-full'
-                    : 'font-medium text-[#46524B] hover:text-[#0B261A]'
+                    ? 'bg-[#144D2E] text-white font-bold shadow-xs'
+                    : 'font-semibold text-[#3C4B42] hover:text-[#0B261A] hover:bg-white/70'
                 }`}
               >
                 {item.label}

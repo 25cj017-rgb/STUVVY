@@ -62,7 +62,8 @@ export const DailyThirukkuralBanner: React.FC = () => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="relative w-full max-w-xl sm:max-w-2xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto rounded-3xl border-2 border-[#D49B35]/75 bg-[#FBF7EE] shadow-2xl animate-in zoom-in-95 duration-150 text-left">
+      <div className="relative w-full max-w-xl sm:max-w-2xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto bento-bezel !p-1.5 shadow-2xl animate-in zoom-in-95 duration-150 text-left">
+        <div className="bento-core overflow-hidden bg-[#FBF7EE]">
         {/* Top Thiruvalluvar Heritage Header Image with X Close Button */}
         <div className="relative h-32 sm:h-40 w-full overflow-hidden bg-[#F2E9D5] border-b border-[#D49B35]/45">
           <img
@@ -145,6 +146,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
             <span>வணக்கம் • Continue to Stuvvy</span>
             <ArrowRight className="w-4 h-4 text-[#F7D774]" />
           </button>
+        </div>
         </div>
       </div>
     </div>

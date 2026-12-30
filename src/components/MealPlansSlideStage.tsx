@@ -65,11 +65,28 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
   const formatDuration = (days: number) => (days === 1 ? '1 Day' : `${days} Days`);
   const isHeroDark = currentPlan.id === '3plus1';
 
+  const getPlanDishImage = (planId: string) => {
+    switch (planId) {
+      case 'daily':
+        return '/dishes/south_thali.jpg';
+      case 'weekly':
+        return '/dishes/masala_dosa.jpg';
+      case 'monthly':
+        return '/dishes/steamed_idli.jpg';
+      case 'protein-bowl':
+        return '/bowls/paneer-bell-pepper.jpg';
+      case '3plus1':
+        return '/dishes/ven_pongal.jpg';
+      default:
+        return '/dishes/south_thali.jpg';
+    }
+  };
+
   return (
     <div className="space-y-5 text-left">
-      {/* Clean Wrap Stepper & Arrow Controls */}
+      {/* Glassmorphic Floating Plan Selector Bar & Arrow Controls */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="luxe-glass-pill rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar border border-[#DFD4BE]">
           {safePlans.map((plan, idx) => {
             const isActive = idx === boundedIdx;
             return (
@@ -77,15 +94,15 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                 key={plan.id}
                 type="button"
                 onClick={() => setActivePlanIdx(idx)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer border ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-300 ease-luxe cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
-                    : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#D49B35] hover:text-[#1A3B2A]'
+                    ? 'bg-[#144D2E] text-white shadow-xs'
+                    : 'text-[#3C4B42] hover:text-[#0B261A] hover:bg-white/80'
                 }`}
               >
                 <span
-                  className={`text-[10px] font-black tabular-nums ${
-                    isActive ? 'text-[#227347]' : 'text-[#8C3B2B]'
+                  className={`font-mono text-[10px] font-black tabular-nums ${
+                    isActive ? 'text-[#F7D774]' : 'text-[#8C5B12]'
                   }`}
                 >
                   0{idx + 1}
@@ -112,179 +129,193 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             type="button"
             aria-label="Next plan slide"
             onClick={() => setActivePlanIdx(nextIdx)}
-            className="w-9 h-9 rounded-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
           >
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Open Hairline Editorial Spread (Zero Boxed Card Towers) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2D8C4] border-y border-[#E2D8C4]">
-        {/* Active Spotlight Plan */}
+      {/* Modern Luxe Bento Plan Stage */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Active Spotlight Plan Inside Double-Bezel */}
         <div
           key={currentPlan.id}
-          className={`lg:col-span-8 py-7 sm:py-9 lg:pr-10 flex flex-col justify-between gap-6 ${
-            isHeroDark ? 'bg-[#FFFDF5]/70' : ''
-          }`}
+          className="lg:col-span-8 bento-bezel flex flex-col"
         >
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
-                    isHeroDark
-                      ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]'
-                      : 'bg-[#EFF7F1] text-[#144D2E] border border-[#C6E1CF]'
-                  }`}
-                >
-                  {formatDuration(currentPlan.defaultDays)}
-                </span>
-                {currentPlan.savingsBadge && (
-                  <span
-                    className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
-                      isHeroDark
-                        ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#8AD0A6]'
-                        : 'bg-[#FFF5EC] text-[#8C3B2B] border border-[#D49B35]/35'
-                    }`}
-                  >
-                    {currentPlan.savingsBadge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5A6D61]">
-                {currentPlan.billingText}
-              </span>
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b pb-5 border-[#E2D8C4]">
-              <div className="space-y-1.5">
-                <h3 className="font-heading text-2xl sm:text-3xl leading-tight text-[#144D2E]">
-                  {currentPlan.name}
-                </h3>
-                <p className="text-sm leading-relaxed max-w-xl text-[#4D6155]">
-                  {currentPlan.description}
-                </p>
-              </div>
-
-              <div className="shrink-0 md:text-right">
-                <div className="flex items-baseline md:justify-end gap-1.5">
-                  <span className="text-3xl sm:text-4xl font-black font-heading tabular-nums text-[#144D2E]">
-                    ₹{formatPlanPrice(currentPlan)}
+          <div
+            className={`bento-core p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6 ${
+              isHeroDark ? 'bg-gradient-to-br from-[#FFFDF5] via-[#FFFEFA] to-[#EFF7F1]' : ''
+            }`}
+          >
+            <div className="space-y-5">
+              {/* Top Dish Strip + Badge Header */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center pb-5 border-b border-[#ECE4D3]">
+                <div className="sm:col-span-4 relative rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] bg-[#144D2E]">
+                  <img
+                    src={getPlanDishImage(currentPlan.id)}
+                    alt={currentPlan.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/70 via-transparent to-transparent" />
+                  <span className="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[9.5px] font-bold uppercase text-[#F7D774]">
+                    {formatDuration(currentPlan.defaultDays)}
                   </span>
                 </div>
-                <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#8C5B12]' : 'text-[#5A6D61]'}`}>
-                  {formatPlanPeriod(currentPlan)}
-                </span>
+
+                <div className="sm:col-span-8 flex flex-col justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {currentPlan.savingsBadge && (
+                        <span
+                          className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
+                            isHeroDark
+                              ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]'
+                              : 'bg-[#EFF7F1] text-[#144D2E] border border-[#C6E1CF]'
+                          }`}
+                        >
+                          {currentPlan.savingsBadge}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A6D61]">
+                      {currentPlan.billingText}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div className="space-y-1">
+                      <h3 className="font-heading text-2xl sm:text-3xl leading-tight text-[#0B261A]">
+                        {currentPlan.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm leading-relaxed text-[#4D6155]">
+                        {currentPlan.description}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 sm:text-right">
+                      <div className="text-3xl sm:text-4xl font-black font-heading tabular-nums text-[#144D2E]">
+                        ₹{formatPlanPrice(currentPlan)}
+                      </div>
+                      <span className={`text-xs font-semibold ${isHeroDark ? 'text-[#8C5B12]' : 'text-[#5A6D61]'}`}>
+                        {formatPlanPeriod(currentPlan)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
+                <div className="space-y-2.5">
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#8C3B2B]">
+                    Select Meal Tier
+                  </span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {[
+                      {
+                        tier: 1 as const,
+                        label: '1 Meal / Day',
+                        price: currentPlan.id === 'monthly' ? '₹1,399' : '₹4,197',
+                      },
+                      {
+                        tier: 2 as const,
+                        label: 'Any 2 Meals',
+                        price: currentPlan.id === 'monthly' ? '₹1,899' : '₹5,697',
+                      },
+                      {
+                        tier: 3 as const,
+                        label: 'All 3 Meals',
+                        price: currentPlan.id === 'monthly' ? '₹2,499' : '₹7,999',
+                      },
+                    ].map((opt) => {
+                      const activeTier = slideMealTier === opt.tier;
+                      return (
+                        <button
+                          key={opt.tier}
+                          type="button"
+                          onClick={() => setSlideMealTier(opt.tier)}
+                          className={`px-4 py-2 rounded-full text-left transition-all cursor-pointer border inline-flex items-baseline gap-2 ${
+                            activeTier
+                              ? isHeroDark
+                                ? 'bg-[#FEF0C7] text-[#6E470A] border-[#DFB53E] shadow-2xs'
+                                : 'bg-[#144D2E] text-white border-[#144D2E] shadow-2xs'
+                              : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#DFD4BE] hover:border-[#D49B35]'
+                          }`}
+                        >
+                          <span className="text-[11px] font-bold opacity-85">{opt.label}</span>
+                          <span className="text-sm font-black tabular-nums">{opt.price}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {currentPlan.id === 'protein-bowl' && (
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7A1F28] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#D49B35]/45 self-start">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentPlan.features.slice(0, 4).map((feat, fIdx) => (
+                  <div key={fIdx} className="flex items-start gap-2 text-xs leading-snug text-[#43594C]">
+                    <span className="w-5 h-5 rounded-full bg-[#EFF7F1] border border-[#C6E1CF] flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-3 h-3 text-[#227347]" />
+                    </span>
+                    <span>{feat}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {(currentPlan.id === 'monthly' || currentPlan.id === '3plus1') && (
-              <div className="space-y-2.5">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8C3B2B]">
-                  Select Meal Tier
-                </span>
-                <div className="flex flex-wrap gap-2.5">
-                  {[
-                    {
-                      tier: 1 as const,
-                      label: '1 Meal / Day',
-                      price: currentPlan.id === 'monthly' ? '₹1,399' : '₹4,197',
-                    },
-                    {
-                      tier: 2 as const,
-                      label: 'Any 2 Meals',
-                      price: currentPlan.id === 'monthly' ? '₹1,899' : '₹5,697',
-                    },
-                    {
-                      tier: 3 as const,
-                      label: 'All 3 Meals',
-                      price: currentPlan.id === 'monthly' ? '₹2,499' : '₹7,999',
-                    },
-                  ].map((opt) => {
-                    const activeTier = slideMealTier === opt.tier;
-                    return (
-                      <button
-                        key={opt.tier}
-                        type="button"
-                        onClick={() => setSlideMealTier(opt.tier)}
-                        className={`px-4 py-2 rounded-full text-left transition-all cursor-pointer border inline-flex items-baseline gap-2 ${
-                          activeTier
-                            ? isHeroDark
-                              ? 'bg-[#FEF0C7] text-[#6E470A] border-[#DFB53E] shadow-2xs'
-                              : 'bg-[#144D2E] text-white border-[#144D2E] shadow-2xs'
-                            : 'bg-white text-[#1A3B2A] border-[#DFD4BE] hover:border-[#D49B35]'
-                        }`}
-                      >
-                        <span className="text-[11px] font-bold opacity-85">{opt.label}</span>
-                        <span className="text-sm font-black tabular-nums">{opt.price}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {currentPlan.id === 'protein-bowl' && (
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7A1F28] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#D49B35]/45 self-start">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              {currentPlan.features.slice(0, 4).map((feat, fIdx) => (
-                <div key={fIdx} className="flex items-start gap-2 text-xs leading-snug text-[#43594C]">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#227347]" />
-                  <span>{feat}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => onSelectPlan(currentPlan)}
-              className={`w-full sm:w-auto flex-1 py-3.5 px-6 rounded-full text-sm font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-2 ${
-                isHeroDark
-                  ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
-                  : 'bg-[#144D2E] hover:bg-[#0F3B22] text-white'
-              }`}
-            >
-              <span>Choose {currentPlan.name}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            {onViewMenu && (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
               <button
                 type="button"
-                onClick={() =>
-                  onViewMenu(
-                    currentPlan.id === 'daily' || currentPlan.id === 'weekly'
-                      ? currentPlan.id
-                      : 'monthly'
-                  )
-                }
-                className="w-full sm:w-auto py-3.5 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#C6E1CF] bg-white text-[#144D2E] hover:bg-[#EFF7F1]"
+                onClick={() => onSelectPlan(currentPlan)}
+                className={`group w-full sm:w-auto flex-1 py-2 pl-6 pr-2 rounded-full text-sm font-bold cursor-pointer transition-all inline-flex items-center justify-between gap-3 min-h-[48px] ${
+                  isHeroDark
+                    ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
+                    : 'bg-[#144D2E] hover:bg-[#0F3B22] text-white'
+                }`}
               >
-                <Eye className="w-3.5 h-3.5 text-[#227347]" />
-                <span>View Menu</span>
+                <span>Choose {currentPlan.name}</span>
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 ${isHeroDark ? 'bg-[#1A3B2A]/10' : 'bg-white/15'}`}>
+                  <ArrowRight className="w-4 h-4" />
+                </span>
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={() => setActivePlanIdx(nextIdx)}
-              className="w-full sm:w-auto py-3.5 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#DFD4BE] bg-[#F5EFE2] text-[#1A3B2A] hover:border-[#82CAA0]"
-            >
-              <span>Next: {nextPlan.name}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              {onViewMenu && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onViewMenu(
+                      currentPlan.id === 'daily' || currentPlan.id === 'weekly'
+                        ? currentPlan.id
+                        : 'monthly'
+                    )
+                  }
+                  className="w-full sm:w-auto py-3 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#C6E1CF] bg-white text-[#144D2E] hover:bg-[#EFF7F1]"
+                >
+                  <Eye className="w-3.5 h-3.5 text-[#227347]" />
+                  <span>View Menu</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setActivePlanIdx(nextIdx)}
+                className="w-full sm:w-auto py-3 px-5 rounded-full text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 border border-[#DFD4BE] bg-[#F5EFE2] text-[#1A3B2A] hover:border-[#82CAA0]"
+              >
+                <span>Next: {nextPlan.name}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Open Adjacent "Up Next" Editorial Peek */}
+        {/* Adjacent Up Next Bento Tile */}
         <div
           role="button"
           tabIndex={0}
@@ -295,73 +326,72 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               setActivePlanIdx(nextIdx);
             }
           }}
-          className="lg:col-span-4 py-7 sm:py-9 lg:pl-10 cursor-pointer transition-colors flex flex-col justify-between gap-6 group"
+          className="lg:col-span-4 bento-bezel cursor-pointer group flex flex-col"
         >
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`text-[10px] font-black uppercase tracking-widest ${
-                  nextPlan.id === '3plus1' ? 'text-[#8C5B12]' : 'text-[#8C3B2B]'
-                }`}
-              >
-                Up Next • 0{nextIdx + 1}
-              </span>
-              <span
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform group-hover:translate-x-0.5 ${
-                  nextPlan.id === '3plus1'
-                    ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]'
-                    : 'bg-white text-[#144D2E] border border-[#C6E1CF]'
-                }`}
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              <span className="inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white text-[#144D2E] border border-[#D8E8DD]">
-                {formatDuration(nextPlan.defaultDays)}
-              </span>
-              <h4 className="font-heading text-xl pt-1 text-[#144D2E] group-hover:text-[#7A1F28] transition-colors">
-                {nextPlan.name}
-              </h4>
-              <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-black font-heading tabular-nums text-[#144D2E]">
-                  ₹
-                  {nextPlan.id === 'monthly'
-                    ? '1,399'
-                    : nextPlan.id === '3plus1'
-                    ? '4,197'
-                    : nextPlan.price.toLocaleString('en-IN')}
+          <div className="bento-core p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]/80">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#8C3B2B]">
+                  Up Next • 0{nextIdx + 1}
                 </span>
-                <span className="text-xs text-[#5A6D61]">
-                  {nextPlan.id === 'monthly'
-                    ? '/ mo onwards'
-                    : nextPlan.id === '3plus1'
-                    ? '/ 4 mos onwards'
-                    : nextPlan.period}
+                <span className="w-8 h-8 rounded-full bg-white text-[#144D2E] border border-[#C6E1CF] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-            </div>
 
-            <p className="text-xs leading-relaxed text-[#4D6155]">{nextPlan.description}</p>
-          </div>
-
-          <div className="space-y-3 pt-3 border-t border-[#E2D8C4]">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className={nextPlan.id === '3plus1' ? 'text-[#8C5B12]' : 'text-[#144D2E]'}>
-                View this plan
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              {safePlans.map((p, dotIdx) => (
-                <span
-                  key={p.id}
-                  className={`h-1.5 rounded-full transition-all ${
-                    dotIdx === boundedIdx ? 'w-6 bg-[#48A670]' : 'w-1.5 bg-[#48A670]/25'
-                  }`}
+              <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#144D2E]">
+                <img
+                  src={getPlanDishImage(nextPlan.id)}
+                  alt={nextPlan.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-luxe"
                 />
-              ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/75 via-transparent to-transparent" />
+                <span className="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[9.5px] font-bold uppercase text-white">
+                  {formatDuration(nextPlan.defaultDays)}
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <h4 className="font-heading text-xl text-[#0B261A] group-hover:text-[#144D2E] transition-colors">
+                  {nextPlan.name}
+                </h4>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-2xl font-black font-heading tabular-nums text-[#144D2E]">
+                    ₹
+                    {nextPlan.id === 'monthly'
+                      ? '1,399'
+                      : nextPlan.id === '3plus1'
+                      ? '4,197'
+                      : nextPlan.price.toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-xs text-[#5A6D61]">
+                    {nextPlan.id === 'monthly'
+                      ? '/ mo onwards'
+                      : nextPlan.id === '3plus1'
+                      ? '/ 4 mos onwards'
+                      : nextPlan.period}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[#4D6155]">{nextPlan.description}</p>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#E2D8C4]">
+              <div className="flex items-center justify-between text-xs font-bold text-[#144D2E]">
+                <span>Preview plan</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {safePlans.map((p, dotIdx) => (
+                  <span
+                    key={p.id}
+                    className={`h-1.5 rounded-full transition-all ${
+                      dotIdx === boundedIdx ? 'w-6 bg-[#48A670]' : 'w-1.5 bg-[#48A670]/25'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
