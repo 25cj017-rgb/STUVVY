@@ -94,6 +94,9 @@ export function getNotificationActionLabel(
   if (url.includes('subscription-logs') || category === 'cancellation') {
     return 'View Subscription';
   }
+  if (url.includes('support') || url.includes('ticket') || url.includes('helpline')) {
+    return 'Open Support Chat';
+  }
   if (url.includes('/menu')) {
     return 'Explore Menu';
   }

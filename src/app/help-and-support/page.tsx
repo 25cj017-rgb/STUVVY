@@ -4,6 +4,7 @@ import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { Phone, Mail, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
+import { HelpSupportInteractiveSection } from '@/components/HelpSupportInteractiveSection';
 import { buildPageMetadata, buildBreadcrumbSchema } from '@/config/seoConfig';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -31,9 +32,11 @@ export default function HelpAndSupportPage() {
           </div>
           <h1 className="text-3xl font-black font-heading text-zinc-950">Customer Care</h1>
           <p className="text-sm text-zinc-600 font-medium">
-            Need help with your meal delivery, meal-wise pause calendar, subscription plan, or business enquiry? Choose the right team below.
+            Raise a support ticket, chat live with Stuvvy Kitchen Admin, or connect directly for delivery, meal pause, and subscription assistance.
           </p>
         </div>
+
+        <HelpSupportInteractiveSection />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 space-y-4">

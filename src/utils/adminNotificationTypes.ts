@@ -24,6 +24,7 @@ export type AdminTargetScreen =
   | 'referrals'
   | 'website-profile'
   | 'partner-applications'
+  | 'support-tickets'
   | 'notifications';
 
 export interface AdminNotificationMetadata {
@@ -39,6 +40,7 @@ export interface AdminNotificationMetadata {
   targetScreen?: AdminTargetScreen;
   targetDate?: string;
   enquiryId?: string;
+  ticketId?: string;
   department?: string;
   fullMessage?: string;
   amount?: number;

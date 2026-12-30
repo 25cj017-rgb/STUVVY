@@ -11,8 +11,12 @@ import {
   Radio,
   Truck,
   ExternalLink,
+  MessageSquare,
+  Ticket,
+  X,
 } from 'lucide-react';
 import { LiveTrackingMap, MapPinItem } from './LiveTrackingMap';
+import { CustomerSupportTicketWidget } from './CustomerSupportTicketWidget';
 
 interface TrackDeliveryResponse {
   success: boolean;
@@ -73,6 +77,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
   const [data, setData] = useState<TrackDeliveryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showLiveSupportModal, setShowLiveSupportModal] = useState(false);
 
   const cleanMob = (customerMobile || '').replace(/\D/g, '').slice(-10);
 
@@ -330,6 +335,77 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                   ))}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* LIVE DELIVERY SUPPORT & TICKET STRIP */}
+      <div className="pt-3 border-t border-[#F2E9D5] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="text-[11px] font-semibold text-[#525B55]">
+          Need delivery updates, missing item help, or quick gate instructions?
+        </div>
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setShowLiveSupportModal(true)}
+            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-[#F7D774]" />
+            <span>Live Admin Chat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowLiveSupportModal(true)}
+            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[#FAF8F2] hover:bg-[#FEF0C7] border border-[#E4D9C5] text-[#6E470A] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Ticket className="w-3.5 h-3.5" />
+            <span>Raise Ticket</span>
+          </button>
+        </div>
+      </div>
+
+      {/* LIVE TRACKING SUPPORT & ADMIN CHAT MODAL */}
+      {showLiveSupportModal && (
+        <div
+          className="fixed inset-0 z-[75] bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Live delivery support chat"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowLiveSupportModal(false);
+          }}
+        >
+          <div className="bg-white border border-[#D49B35]/60 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+            <div className="px-5 py-3.5 bg-[#FAF8F2] border-b border-[#E4D9C5] flex items-center justify-between gap-2 shrink-0">
+              <div className="text-xs font-black uppercase tracking-wider text-[#144D2E]">
+                Live Delivery Tracking Support
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLiveSupportModal(false)}
+                aria-label="Close delivery support chat"
+                className="w-8 h-8 rounded-full bg-white border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-5 overflow-y-auto">
+              <CustomerSupportTicketWidget
+                compact
+                customerName={customerName}
+                customerMobile={cleanMob}
+                initialCategory="delivery_delay"
+                deliveryContext={{
+                  mealSession: data.mealSession,
+                  deliveryStatus: statusLabel,
+                  executiveName: data.executive?.name,
+                  executiveMobile: data.executive?.mobile,
+                  etaMinutes: data.etaMinutes,
+                  distanceKm: data.distanceKm,
+                  zoneLabel: data.destinationZone?.label,
+                }}
+              />
             </div>
           </div>
         </div>

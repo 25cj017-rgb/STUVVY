@@ -14,6 +14,7 @@ import { TransferSubscriptionModal } from './TransferSubscriptionModal';
 import { ReferAndEatSection } from './ReferAndEatSection';
 import { TrainRouteTimeline } from './TrainRouteTimeline';
 import { CustomerLiveTrackCard } from './CustomerLiveTrackCard';
+import { CustomerSupportTicketWidget } from './CustomerSupportTicketWidget';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
 import { CustomerNotificationCenterView } from './CustomerNotificationCenterView';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
@@ -3316,7 +3317,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CustomerSupportTicketWidget
+            customerName={currentUser.fullName}
+            customerMobile={currentUser.mobileNumber}
+            planName={optedPlanName}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#F2E9D5]">
             {/* STUVVY KITCHEN TEAM */}
             <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -3428,35 +3435,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </div>
             </div>
           </div>
-
-          <form onSubmit={handleSendAdminSupport} className="space-y-3 pt-3 border-t border-zinc-100">
-            <label className="block text-xs font-bold text-zinc-800">
-              Submit Direct Note to Kitchen Admin:
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={adminNote}
-              onChange={(e) => setAdminNote(e.target.value)}
-              placeholder="e.g. Please add extra sambar tomorrow, or pause delivery on Friday..."
-              className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-[#0B261A] resize-none"
-            />
-
-            {requestSent ? (
-              <div className="bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-xs">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Message Received! Admin will call or WhatsApp you shortly.</span>
-              </div>
-            ) : (
-              <button
-                type="submit"
-                className="w-full sm:w-auto px-6 bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-extrabold py-3 rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Send Note to Kitchen Admin</span>
-              </button>
-            )}
-          </form>
         </div>
       )}
 
