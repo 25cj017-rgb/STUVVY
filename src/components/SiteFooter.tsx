@@ -132,180 +132,153 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
   }
 
   return (
-    <footer className="w-full bg-tn-athangudi-tile text-[#1E3B2B] border-t border-[#CBE0D2] select-text relative overflow-hidden">
-      <div className="bg-tn-temple-frieze w-full" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-[#D2E2D7] text-left items-start">
+    <footer className="w-full bg-[#F5EFE2] text-[#1E3B2B] border-t border-[#DFD4BE] select-text relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-[#DFD4BE] text-left items-start">
           {/* 1. BRAND IDENTITY & FSSAI */}
-          <div className="sm:col-span-2 lg:col-span-3 space-y-3.5">
+          <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl overflow-hidden bg-white p-0.5 shrink-0 border border-[#D49B35]/60 shadow-xs">
+              <div className="w-10 h-10 rounded-lg overflow-hidden bg-white p-0.5 shrink-0 border border-[#D49B35]/50">
                 <img
                   src="/STUVVY-LOGO.jpeg"
                   alt="Stuvvy Logo"
-                  className="w-full h-full object-cover rounded-lg"
+                  className="w-full h-full object-cover rounded-md"
                 />
               </div>
               <div>
-                <div className="font-heading text-xl font-bold text-[#144D2E] leading-none">
+                <div className="font-heading text-xl font-semibold text-[#0B261A] leading-none">
                   {STUVVY_CORPORATE.cloudKitchenName}
                 </div>
-                <div className="text-[11px] font-semibold text-[#8C5B12] mt-1">
+                <div className="text-[11px] font-medium text-[#7A5214] mt-1">
                   Sit back and relax, let Stuvvy serve you.
                 </div>
               </div>
             </Link>
 
-            <p className="text-xs text-[#3C5849] leading-relaxed max-w-sm">
-              Authentic traditional South Indian home-style meals and flexible daily, weekly, and monthly food subscriptions across Coimbatore, Tamil Nadu.
+            <p className="text-xs text-[#4B584F] leading-relaxed max-w-sm">
+              Daily South Indian home-style meal subscriptions in Coimbatore, Tamil Nadu.
             </p>
 
-            <div className="flex flex-wrap gap-2">
-              <div className="inline-flex items-center gap-2 bg-white/85 border border-[#C8DFD0] rounded-xl px-3 py-1.5 text-[11px] font-bold text-[#1C4D32]">
-                <ShieldCheck className="w-4 h-4 text-[#2D7D50] shrink-0" />
-                <span>Cloud Kitchen: {STUVVY_CORPORATE.cloudKitchenName} • FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
-              </div>
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#234C35] pt-1">
+              <ShieldCheck className="w-4 h-4 text-[#2D7D50] shrink-0" />
+              <span>FSSAI Reg. No: {STUVVY_CORPORATE.fssai.registrationNumber}</span>
             </div>
           </div>
 
-          {/* 2. EXPLORE STUVVY */}
+          {/* 2. EXPLORE */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#8C5B12] whitespace-nowrap">
-              Explore Stuvvy
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#7A5214] whitespace-nowrap">
+              Explore
             </h3>
-            <ul className="space-y-2 text-xs font-semibold text-[#314E3D]">
+            <ul className="space-y-2 text-xs font-medium text-[#2F4437]">
               <li>
-                <Link href="/menu" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/menu" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Daily Menu
                 </Link>
               </li>
               <li>
-                <Link href="/plans" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/plans" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Meal Plans
                 </Link>
               </li>
               <li>
-                <Link href="/delivery-areas" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/delivery-areas" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Delivery Areas
                 </Link>
               </li>
               <li>
-                <Link href="/partner-with-us" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/partner-with-us" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Partner / Franchise
                 </Link>
               </li>
               <li>
-                <Link href="/about-us" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
-                  About Us
+                <Link href="/about-us" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
+                  About &amp; Team
                 </Link>
               </li>
               <li>
-                <Link href="/our-team" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
-                  Our Team
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact-us" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/app" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
-                  Get Mobile App
+                <Link href="/app" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
+                  Mobile App
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* 3. HELP & POLICIES */}
+          {/* 3. POLICIES */}
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#8C5B12] whitespace-nowrap">
-              Support Policies
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#7A5214] whitespace-nowrap">
+              Support
             </h3>
-            <ul className="space-y-2 text-xs font-semibold text-[#314E3D]">
+            <ul className="space-y-2 text-xs font-medium text-[#2F4437]">
               <li>
-                <Link href="/help-and-support" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/help-and-support" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Customer Care
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/faq" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   FAQs
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/privacy-policy" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms-and-conditions" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/terms-and-conditions" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/cancellation-and-refund-policy" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/cancellation-and-refund-policy" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Refund Policy
                 </Link>
               </li>
               <li>
-                <Link href="/shipping-and-delivery-policy" className="hover:text-[#144D2E] hover:underline transition-colors whitespace-nowrap">
+                <Link href="/shipping-and-delivery-policy" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Delivery Policy
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* 4. REACH OUR KITCHEN */}
-          <div className="sm:col-span-2 lg:col-span-5 space-y-3">
-            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#8C5B12] whitespace-nowrap">
-              Reach Our Kitchen
+          {/* 4. KITCHEN DESK */}
+          <div className="sm:col-span-2 lg:col-span-4 space-y-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#7A5214] whitespace-nowrap">
+              Coimbatore Kitchen Desk
             </h3>
-            <div className="grid grid-cols-1 gap-2.5 text-xs text-[#2E483A] bg-white/85 border border-[#CEE2D5] rounded-2xl p-4 shadow-2xs">
-              <div className="flex items-start gap-2.5 min-w-0">
-                <Phone className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
+            <div className="space-y-2.5 text-xs text-[#2F4437] border-l-2 border-[#D49B35]/50 pl-4">
+              <div className="flex items-start gap-2 min-w-0">
+                <Phone className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-[#4E6959] font-semibold">Management &amp; Partnerships:</span>
-                  <a href={STUVVY_CORPORATE.departments.corporate.phoneHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
+                  <span className="text-[#59685F]">Orders:</span>
+                  <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-semibold text-[#0B261A] hover:underline whitespace-nowrap">
+                    {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}
+                  </a>
+                  <span className="text-[#B8B09E]">•</span>
+                  <a href={STUVVY_CORPORATE.departments.corporate.phoneHref} className="font-semibold text-[#0B261A] hover:underline whitespace-nowrap">
                     {STUVVY_CORPORATE.departments.corporate.phoneDisplay}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 min-w-0">
-                <Phone className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-[#4E6959] font-semibold">Kitchen &amp; Orders Care:</span>
-                  <a href={STUVVY_CORPORATE.departments.kitchen.phoneHref} className="font-bold text-[#144D2E] hover:underline whitespace-nowrap">
-                    {STUVVY_CORPORATE.departments.kitchen.phoneDisplay}
+                  <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
+                    {STUVVY_CORPORATE.departments.kitchen.email}
                   </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 min-w-0">
-                <Mail className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-[#4E6959] font-semibold">Support Email:</span>
-                  <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-bold text-[#144D2E] hover:underline [overflow-wrap:anywhere]">
+                  <span className="text-[#B8B09E]">•</span>
+                  <a href={STUVVY_CORPORATE.departments.corporate.emailHref} className="font-semibold text-[#0B261A] hover:underline [overflow-wrap:anywhere]">
                     {STUVVY_CORPORATE.departments.corporate.email}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 min-w-0">
-                <Mail className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-[#4E6959] font-semibold">Orders Desk:</span>
-                  <a href={STUVVY_CORPORATE.departments.kitchen.emailHref} className="font-bold text-[#144D2E] hover:underline [overflow-wrap:anywhere]">
-                    {STUVVY_CORPORATE.departments.kitchen.email}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 pt-2 border-t border-[#E2ECE5]">
-                <MapPin className="w-3.5 h-3.5 text-[#8C5B12] shrink-0 mt-0.5" />
-                <p className="text-[11px] text-[#3B5647] leading-relaxed">
-                  <span className="font-bold text-[#144D2E]">Kitchen &amp; Office: </span>
+              <div className="flex items-start gap-2 pt-1">
+                <MapPin className="w-3.5 h-3.5 text-[#7A5214] shrink-0 mt-0.5" />
+                <p className="text-[11px] text-[#4B584F] leading-relaxed">
                   {STUVVY_CORPORATE.address.singleLine}
                 </p>
               </div>
