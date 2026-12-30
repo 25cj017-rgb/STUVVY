@@ -137,9 +137,9 @@ export const DailyThirukkuralBanner: React.FC = () => {
 
             {/* Center Couplet & Explanation */}
             <div className="space-y-4 my-auto">
-              <blockquote className="pl-3.5 border-l-2 border-[#D49B35] font-heading font-semibold text-[#0B261A] leading-relaxed tracking-tight text-[clamp(0.74rem,1.45vw,1.08rem)] overflow-x-auto no-scrollbar">
-                <div className="whitespace-nowrap">“{entry.line1}</div>
-                <div className="pl-2 whitespace-nowrap">{entry.line2}”</div>
+              <blockquote className="pl-3.5 border-l-2 border-[#D49B35] font-heading font-semibold text-[#0B261A] leading-relaxed tracking-tight text-[13.5px] sm:text-[15.5px]">
+                <div>“{entry.line1}</div>
+                <div className="pl-2">{entry.line2}”</div>
               </blockquote>
 
               <div className="text-xs sm:text-[13px] text-[#35443C] leading-relaxed font-medium">
