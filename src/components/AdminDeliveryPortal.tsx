@@ -2843,7 +2843,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <>
                         {/* DESKTOP ALIGNED LEDGER TABLE */}
                         <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                          <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
+                          <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
                             <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                               <tr>
                                 <th className="py-3 px-4 w-[23%]">Event &amp; Subscriber</th>

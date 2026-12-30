@@ -1288,13 +1288,13 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-[#EAE6DF]">
-                <table className="w-full text-left border-collapse table-fixed min-w-[700px] text-xs">
+                <table className="w-full text-left border-collapse table-auto min-w-[780px] text-xs">
                   <thead>
                     <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
-                      <th className="py-2.5 px-3 w-[24%]">Subscriber</th>
-                      <th className="py-2.5 px-3 w-[21%]">Plan &amp; Started</th>
-                      <th className="py-2.5 px-3 w-[35%]">Tomorrow&apos;s Meals</th>
-                      <th className="py-2.5 px-3 w-[20%]">Executive</th>
+                      <th className="py-2.5 px-3 min-w-[160px]">Subscriber</th>
+                      <th className="py-2.5 px-3 min-w-[140px]">Plan &amp; Started</th>
+                      <th className="py-2.5 px-3">Tomorrow&apos;s Meals</th>
+                      <th className="py-2.5 px-3 min-w-[120px]">Executive</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2EFE9]">
@@ -1501,17 +1501,17 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-              <table className="w-full text-left border-collapse table-fixed text-xs min-w-[980px]">
+              <table className="w-full text-left border-collapse table-auto text-xs min-w-[1020px]">
                 <thead>
                   <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
-                    <th className="py-2.5 px-3 w-[17%]">Subscriber</th>
-                    <th className="py-2.5 px-3 w-[13%]">Plan &amp; Paid</th>
-                    <th className="py-2.5 px-3 w-[11%] whitespace-nowrap">Start Date</th>
-                    <th className="py-2.5 px-3 w-[11%] whitespace-nowrap">Base End Date</th>
-                    <th className="py-2.5 px-3 w-[16%]">Paused Dates</th>
-                    <th className="py-2.5 px-3 w-[14%] whitespace-nowrap">Extended / Final End</th>
-                    <th className="py-2.5 px-3 w-[9%] whitespace-nowrap">Time Left</th>
-                    <th className="py-2.5 px-3 w-[9%] text-right">Details</th>
+                    <th className="py-2.5 px-3 min-w-[165px]">Subscriber</th>
+                    <th className="py-2.5 px-3 min-w-[120px]">Plan &amp; Paid</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Start Date</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Base End Date</th>
+                    <th className="py-2.5 px-3 min-w-[130px]">Paused Dates</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Extended / Final End</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Time Left</th>
+                    <th className="py-2.5 px-3 text-right whitespace-nowrap">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2EFE9]">
@@ -2445,14 +2445,14 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-            <table className="w-full text-xs text-left table-fixed border-collapse min-w-[640px]">
+            <table className="w-full text-xs text-left table-auto border-collapse min-w-[680px]">
               <thead className="bg-[#FBF7EE]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
-                  <th className="py-2.5 pl-3 pr-2 font-black w-[22%]">Customer</th>
-                  <th className="py-2.5 px-2 font-black w-[18%]">Plan</th>
-                  <th className="py-2.5 px-2 font-black w-[19%]">Start</th>
-                  <th className="py-2.5 px-2 font-black w-[24%]">Executive</th>
-                  <th className="py-2.5 pl-2 pr-3 font-black w-[17%] text-right">Status</th>
+                  <th className="py-2.5 pl-3 pr-2 font-black min-w-[140px]">Customer</th>
+                  <th className="py-2.5 px-2 font-black min-w-[110px]">Plan</th>
+                  <th className="py-2.5 px-2 font-black whitespace-nowrap">Start</th>
+                  <th className="py-2.5 px-2 font-black min-w-[130px]">Executive</th>
+                  <th className="py-2.5 pl-2 pr-3 font-black text-right whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F3F0EA]">

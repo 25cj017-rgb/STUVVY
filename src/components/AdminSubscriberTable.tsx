@@ -702,7 +702,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
           </div>
 
           <div className="hidden md:block w-full overflow-x-auto pb-10">
-            <table className="w-full border-collapse text-left table-fixed min-w-[960px]">
+            <table className="w-full border-collapse text-left table-auto min-w-[960px]">
               <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[11px] font-extrabold uppercase tracking-wider text-[#525B55]">
                 <tr>
                   <th className="py-3.5 px-4 w-[24%]">Subscriber</th>

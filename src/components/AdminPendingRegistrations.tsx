@@ -334,14 +334,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           ) : (
             <>
               <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                <table className="w-full border-collapse text-left table-fixed">
+                <table className="w-full border-collapse text-left table-auto min-w-[960px]">
                   <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <tr>
-                      <th className="py-2.5 px-3 w-[18%]">Order &amp; Timestamp</th>
-                      <th className="py-2.5 px-2.5 w-[21%]">Subscriber</th>
-                      <th className="py-2.5 px-2.5 w-[18%]">Plan &amp; Amount</th>
-                      <th className="py-2.5 px-2.5 w-[24%]">Method, UPI VPA &amp; UTR</th>
-                      <th className="py-2.5 px-3 w-[19%] text-right">Gateway Stage</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">Order &amp; Timestamp</th>
+                      <th className="py-2.5 px-2.5 min-w-[170px]">Subscriber</th>
+                      <th className="py-2.5 px-2.5 whitespace-nowrap">Plan &amp; Amount</th>
+                      <th className="py-2.5 px-2.5 min-w-[210px]">Method, UPI VPA &amp; UTR</th>
+                      <th className="py-2.5 px-3 text-right whitespace-nowrap">Gateway Stage</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -446,14 +446,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <>
             {/* Desktop Aligned Registrations Table */}
             <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-              <table className="w-full border-collapse text-left table-fixed">
+              <table className="w-full border-collapse text-left table-auto min-w-[960px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-2.5 px-3 w-[24%]">Applicant</th>
-                    <th className="py-2.5 px-2.5 w-[19%]">Plan &amp; Schedule</th>
-                    <th className="py-2.5 px-2 w-[9%]">Amount</th>
-                    <th className="py-2.5 px-2 w-[18%]">Status</th>
-                    <th className="py-2.5 px-3 w-[30%] text-right">Actions</th>
+                    <th className="py-2.5 px-3 min-w-[220px] max-w-[280px]">Applicant</th>
+                    <th className="py-2.5 px-2.5 min-w-[165px]">Plan &amp; Schedule</th>
+                    <th className="py-2.5 px-2 whitespace-nowrap">Amount</th>
+                    <th className="py-2.5 px-2 whitespace-nowrap">Status</th>
+                    <th className="py-2.5 px-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -463,7 +463,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     const amt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
                     return (
                       <tr key={`${item.customerKey}-${item.plan}`} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                        <td className="py-3 px-3 space-y-1">
+                        <td className="py-3 px-3 space-y-1 max-w-[280px]">
                           <div className="text-sm font-black font-heading text-zinc-950">{item.name}</div>
                           <div className="font-mono font-bold text-zinc-700 whitespace-nowrap tabular-nums">
                             +91 {item.mobile}

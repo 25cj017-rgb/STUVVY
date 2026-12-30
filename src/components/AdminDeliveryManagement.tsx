@@ -908,7 +908,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           <>
             {/* DESKTOP ALIGNED EXECUTIVES TABLE */}
             <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white pb-16">
-              <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
+              <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-3 px-4 w-[22%]">Executive &amp; Areas</th>
@@ -1517,7 +1517,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
         {/* Customer Assignment List — Desktop Aligned Table */}
         <div className="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-[#EAE6DF] bg-white">
-          <table className="w-full border-collapse text-left table-fixed min-w-[1040px]">
+          <table className="w-full border-collapse text-left table-auto min-w-[1040px]">
             <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
               <tr>
                 <th className="py-3 px-4 w-[21%]">Customer &amp; Mobile</th>
@@ -1530,7 +1530,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             <tbody className="divide-y divide-[#F2E9D5] text-xs">
               {filteredCustomers.map((cust) => (
                 <tr key={cust.customerKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                  <td className="py-3 px-4 overflow-hidden">
+                  <td className="py-3 px-4 max-w-[210px]">
                     <button
                       type="button"
                       onClick={() => onOpenAssignModal(cust)}
@@ -1543,7 +1543,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
                     </div>
                   </td>
 
-                  <td className="py-3 px-3 overflow-hidden">
+                  <td className="py-3 px-3 max-w-[260px]">
                     <span className="inline-block max-w-full truncate text-[10px] font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">
                       {cust.area}
                     </span>
@@ -1655,7 +1655,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               Active Date / Delivery Overrides ({overrides.length})
             </span>
             <div className="hidden md:block overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/40">
-              <table className="w-full border-collapse text-left table-fixed min-w-[680px] text-xs">
+              <table className="w-full border-collapse text-left table-auto min-w-[680px] text-xs">
                 <thead className="bg-amber-100/70 border-b border-amber-200 text-[10px] font-black uppercase tracking-wider text-amber-950">
                   <tr>
                     <th className="py-2 px-3 w-[25%]">Customer</th>

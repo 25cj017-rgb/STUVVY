@@ -832,7 +832,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <>
               {/* DESKTOP FIXED-COLUMN TABLE */}
               <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl bg-white">
-                <table className="w-full border-collapse text-left table-fixed min-w-[980px]">
+                <table className="w-full border-collapse text-left table-auto min-w-[980px]">
                   <thead>
                     <tr className="bg-[#F2E9D5] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <th className="py-3 px-3.5 w-[118px]">Date</th>
@@ -1059,7 +1059,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         ) : (
           <>
             <div className="hidden md:block overflow-x-auto border border-[#EAE6DF] rounded-2xl bg-white">
-              <table className="w-full border-collapse text-left table-fixed min-w-[900px]">
+              <table className="w-full border-collapse text-left table-auto min-w-[900px]">
                 <thead>
                   <tr className="bg-[#F2E9D5] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <th className="py-2.5 px-3.5 w-[115px]">Action</th>

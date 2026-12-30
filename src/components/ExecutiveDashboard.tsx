@@ -1750,7 +1750,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : (
                   <>
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                      <table className="w-full border-collapse text-left table-fixed min-w-[680px]">
+                      <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                         <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                           <tr>
                             <th className="py-3 px-4 w-[28%]">Customer &amp; Meal</th>
@@ -1947,7 +1947,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             ) : (
               <>
                 <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                  <table className="w-full border-collapse text-left table-fixed min-w-[900px]">
+                  <table className="w-full border-collapse text-left table-auto min-w-[900px]">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
                         <th className="py-3 px-4 w-[21%]">Subscriber &amp; Zone</th>
@@ -2294,7 +2294,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : (
                   <>
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                      <table className="w-full border-collapse text-left table-fixed min-w-[640px]">
+                      <table className="w-full border-collapse text-left table-auto min-w-[640px]">
                         <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                           <tr>
                             <th className="py-2.5 px-3.5 w-[22%]">Date</th>

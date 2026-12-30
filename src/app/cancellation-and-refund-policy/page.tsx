@@ -61,7 +61,7 @@ export default function CancellationRefundPolicyPage() {
               </div>
             </div>
             <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5]">
-              <table className="w-full text-left border-collapse table-fixed min-w-[540px] text-xs">
+              <table className="w-full text-left border-collapse table-auto min-w-[540px] text-xs">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-3 px-4 w-[28%]">Cancellation Timing</th>
