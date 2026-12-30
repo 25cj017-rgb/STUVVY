@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Sparkles, X, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import {
   FestivalTheme,
   FestivalWish,
@@ -12,19 +13,19 @@ import {
 const FESTIVAL_MODAL_SEEN_KEY = 'stuvvy_festival_popper_dismissed_v4';
 
 const STUVVY_SCATTER_OFFSETS: Array<{ sx: string; sy: string; sr: string; delay: string; color: string }> = [
-  { sx: '-115px', sy: '-78px', sr: '-28deg', delay: '60ms', color: 'text-[#F5C451]' },
-  { sx: '-58px', sy: '86px', sr: '22deg', delay: '160ms', color: 'text-white' },
-  { sx: '-18px', sy: '-95px', sr: '-16deg', delay: '260ms', color: 'text-[#6FD18E]' },
-  { sx: '28px', sy: '92px', sr: '24deg', delay: '360ms', color: 'text-[#F5C451]' },
-  { sx: '76px', sy: '-84px', sr: '-22deg', delay: '460ms', color: 'text-white' },
-  { sx: '122px', sy: '68px', sr: '30deg', delay: '560ms', color: 'text-[#E53935]' },
+  { sx: '-40vw', sy: '-32vh', sr: '-32deg', delay: '40ms', color: 'text-[#144D2E]' },
+  { sx: '38vw', sy: '-34vh', sr: '26deg', delay: '140ms', color: 'text-[#B87A14]' },
+  { sx: '-36vw', sy: '30vh', sr: '-24deg', delay: '240ms', color: 'text-[#B91C1C]' },
+  { sx: '-10vw', sy: '-40vh', sr: '20deg', delay: '340ms', color: 'text-[#0B261A]' },
+  { sx: '36vw', sy: '30vh', sr: '-26deg', delay: '440ms', color: 'text-[#1E8E3E]' },
+  { sx: '42vw', sy: '-6vh', sr: '30deg', delay: '540ms', color: 'text-[#D97706]' },
 ];
 
 const AssemblingStuvvyWordmark: React.FC = () => {
   const letters = ['S', 'T', 'U', 'V', 'V', 'Y'];
   return (
     <div
-      className="py-1 flex items-center justify-center gap-0.5 sm:gap-1 font-heading font-extrabold text-3xl sm:text-4xl tracking-[0.14em]"
+      className="py-1 flex items-center justify-center gap-1 sm:gap-1.5 font-heading font-black text-3xl sm:text-5xl tracking-[0.14em] overflow-visible relative z-30"
       aria-label="STUVVY"
     >
       {letters.map((ch, idx) => {
@@ -38,7 +39,7 @@ const AssemblingStuvvyWordmark: React.FC = () => {
               ['--sr' as any]: cfg.sr,
               ['--letter-delay' as any]: cfg.delay,
             }}
-            className={`fest-letter-gather drop-shadow-[0_2px_10px_rgba(248,194,92,0.35)] ${cfg.color}`}
+            className={`fest-letter-gather drop-shadow-[0_4px_14px_rgba(212,155,53,0.35)] ${cfg.color}`}
           >
             {ch}
           </span>
@@ -47,6 +48,65 @@ const AssemblingStuvvyWordmark: React.FC = () => {
     </div>
   );
 };
+
+const NewYear2027Artwork: React.FC = () => (
+  <svg viewBox="0 0 360 120" className="w-full max-w-[330px] h-auto mx-auto overflow-visible" fill="none" aria-hidden="true">
+    {/* Warm Radiant Celebration Arc */}
+    <ellipse cx="180" cy="108" rx="130" ry="9" fill="#0B261A" fillOpacity="0.1" />
+    <circle cx="180" cy="56" r="44" fill="#FEF0C7" fillOpacity="0.7" stroke="#D49B35" strokeOpacity="0.45" strokeDasharray="4 4" />
+
+    {/* Left Golden Party Popper Shooting Ribbons */}
+    <g transform="translate(36, 44) rotate(-25)">
+      <path d="M0 44 L22 0 L38 14 Z" fill="#D49B35" stroke="#8C5B12" strokeWidth="1.6" />
+      <path d="M12 20 L29 7" stroke="#144D2E" strokeWidth="2.5" />
+      <path d="M26 4 Q42 -12 58 -2" stroke="#E53935" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M32 8 Q52 -2 62 12" stroke="#1E8E3E" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="52" cy="-10" r="3" fill="#F5C451" />
+      <circle cx="64" cy="4" r="2.5" fill="#E53935" />
+    </g>
+
+    {/* Right Emerald/Gold Party Popper Shooting Ribbons */}
+    <g transform="translate(324, 44) scale(-1, 1) rotate(-25)">
+      <path d="M0 44 L22 0 L38 14 Z" fill="#144D2E" stroke="#0B261A" strokeWidth="1.6" />
+      <path d="M12 20 L29 7" stroke="#F5C451" strokeWidth="2.5" />
+      <path d="M26 4 Q42 -12 58 -2" stroke="#D49B35" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M32 8 Q52 -2 62 12" stroke="#E53935" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="52" cy="-10" r="3" fill="#F5C451" />
+      <circle cx="64" cy="4" r="2.5" fill="#1E8E3E" />
+    </g>
+
+    {/* Center 2027 Royal Numeral Crest */}
+    <text
+      x="180"
+      y="68"
+      textAnchor="middle"
+      fill="#144D2E"
+      fontSize="42"
+      fontWeight="800"
+      fontFamily="Georgia, serif"
+      letterSpacing="3"
+    >
+      2027
+    </text>
+    <text
+      x="180"
+      y="86"
+      textAnchor="middle"
+      fill="#8C5B12"
+      fontSize="10"
+      fontWeight="800"
+      letterSpacing="3.2"
+    >
+      NEW YEAR CELEBRATION
+    </text>
+
+    {/* Golden Star Bursts */}
+    <path d="M112 24 L115 30 L121 31 L116 35 L117 41 L112 38 L107 41 L108 35 L103 31 L109 30 Z" fill="#D49B35" />
+    <path d="M248 22 L251 28 L257 29 L252 33 L253 39 L248 36 L243 39 L244 33 L239 29 L245 28 Z" fill="#E53935" />
+    <circle cx="144" cy="22" r="2.5" fill="#1E8E3E" />
+    <circle cx="218" cy="22" r="2.5" fill="#D49B35" />
+  </svg>
+);
 
 const PongalCowAndPotArtwork: React.FC = () => (
   <svg viewBox="0 0 360 155" className="w-full max-w-[330px] h-auto mx-auto" fill="none" aria-hidden="true">
@@ -222,13 +282,18 @@ export const FestivalCelebrationModal: React.FC = () => {
     if (typeof window === 'undefined') return;
     const daily = getDailyThirukkural();
     setIstIsoDate(daily.istIsoDate);
-    setFormattedDate(daily.formattedDate);
 
     const params = new URLSearchParams(window.location.search);
     const previewKey = params.get('festivalPreview');
     const chosenFestival = previewKey
       ? getFestivalByMonthDayOrDate(previewKey)
       : daily.festival;
+
+    if (previewKey === '01-01') {
+      setFormattedDate('01 Jan 2027');
+    } else {
+      setFormattedDate(daily.formattedDate);
+    }
 
     if (!chosenFestival) return;
 
@@ -341,35 +406,42 @@ export const FestivalCelebrationModal: React.FC = () => {
           </React.Fragment>
         ))}
 
-        {/* Bottom-Left & Bottom-Right Party Popper Confetti Bursts */}
-        {[0, 1, 2, 3, 4, 5].map((b) => (
+        {/* Bottom-Left & Bottom-Right Screen-Wide Party Popper Cones & Confetti Bursts */}
+        <div className="fixed bottom-4 left-4 text-3xl sm:text-4xl pointer-events-none select-none opacity-90 drop-shadow">
+          🎉
+        </div>
+        <div className="fixed bottom-4 right-4 text-3xl sm:text-4xl pointer-events-none select-none opacity-90 drop-shadow scale-x-[-1]">
+          🎉
+        </div>
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => (
           <React.Fragment key={`burst-${b}`}>
             <span
               style={{
-                left: `${12 + b * 14}px`,
-                bottom: `${18 + (b % 3) * 14}px`,
-                ['--dur' as any]: `${2.5 + (b % 3) * 0.45}s`,
-                ['--delay' as any]: `${b * 0.22}s`,
-                backgroundColor: ['#E53935', '#F5C451', '#4CAF6E', '#FFFFFF', '#EA7317', '#F5C451'][b],
+                left: `${16 + b * 10}px`,
+                bottom: `${24 + (b % 4) * 14}px`,
+                ['--dur' as any]: `${2.2 + (b % 3) * 0.45}s`,
+                ['--delay' as any]: `${b * 0.16}s`,
+                backgroundColor: ['#E53935', '#F5C451', '#1E8E3E', '#D49B35', '#EA7317', '#144D2E'][b % 6],
               }}
-              className="fest-popper-left absolute w-3 h-3 rounded-full shadow-sm"
+              className={`fest-popper-left absolute ${b % 2 === 0 ? 'w-3.5 h-3.5 rounded-full' : 'w-2 h-4 rounded-sm'} shadow-sm`}
             />
             <span
               style={{
-                right: `${12 + b * 14}px`,
-                bottom: `${18 + (b % 3) * 14}px`,
-                ['--dur' as any]: `${2.5 + (b % 3) * 0.45}s`,
-                ['--delay' as any]: `${b * 0.22}s`,
-                backgroundColor: ['#F5C451', '#E53935', '#FFFFFF', '#4CAF6E', '#EA7317', '#E53935'][b],
+                right: `${16 + b * 10}px`,
+                bottom: `${24 + (b % 4) * 14}px`,
+                ['--dur' as any]: `${2.2 + (b % 3) * 0.45}s`,
+                ['--delay' as any]: `${b * 0.16}s`,
+                backgroundColor: ['#F5C451', '#E53935', '#144D2E', '#EA7317', '#1E8E3E', '#D49B35'][b % 6],
               }}
-              className="fest-popper-right absolute w-3 h-3 rounded-full shadow-sm"
+              className={`fest-popper-right absolute ${b % 2 === 0 ? 'w-3.5 h-3.5 rounded-full' : 'w-2 h-4 rounded-sm'} shadow-sm`}
             />
           </React.Fragment>
         ))}
       </div>
 
-      {/* Main Centered Festival Celebration Window (100% Light Colors) */}
-      <div className="relative z-10 w-full max-w-lg max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto rounded-3xl border-2 border-[#D49B35] bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] shadow-2xl animate-in zoom-in-95 duration-200 text-center">
+      {/* Main Centered Festival Celebration Window (100% Light Colors, Overflow Visible for Flying STUVVY Letters) */}
+      <div className="relative z-10 w-full max-w-2xl overflow-visible my-auto bento-bezel !p-1.5 shadow-2xl text-center">
+        <div className="bento-core bg-gradient-to-b from-[#FAF8F2] to-[#EEF7F0] text-[#1A3B2A] overflow-visible relative">
         {/* Top Close X Mark */}
         <button
           type="button"
@@ -381,13 +453,15 @@ export const FestivalCelebrationModal: React.FC = () => {
         </button>
 
         {/* Traditional Visual Stage */}
-        <div className="bg-[#FAF8F2] px-5 pt-6 pb-4 border-b border-[#D49B35]/50">
+        <div className="bg-[#FAF8F2] rounded-t-[1.5rem] px-5 pt-6 pb-4 border-b border-[#D49B35]/50">
           {theme === 'pongal' ? (
             <PongalCowAndPotArtwork />
           ) : theme === 'christmas' ? (
             <ChristmasTreeArtwork />
           ) : theme === 'diwali' ? (
             <DiwaliDiyasArtwork />
+          ) : theme === 'newyear' ? (
+            <NewYear2027Artwork />
           ) : (
             <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FEF0C7] text-[#8C5B12] flex items-center justify-center shadow-sm border border-[#E6C26B]">
               <Sparkles className="w-8 h-8" />
@@ -397,8 +471,8 @@ export const FestivalCelebrationModal: React.FC = () => {
 
         <div className="bg-si-kanjeevaram-border w-full" aria-hidden="true" />
 
-        {/* Greeting Copy: Single STUVVY letters fly together into one place, then show wishes */}
-        <div className="p-6 space-y-3 overflow-hidden">
+        {/* Greeting Copy: STUVVY letters fly in from corners & wave into place, then show wishes + New Year Health Bowl Plan */}
+        <div className="p-5 sm:p-7 space-y-3 overflow-visible">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-black uppercase tracking-wider">
             <Sparkles className="w-3 h-3" />
             <span>{activeFestival.badge} • {formattedDate}</span>
@@ -406,31 +480,75 @@ export const FestivalCelebrationModal: React.FC = () => {
 
           <AssemblingStuvvyWordmark />
 
-          <div className="fest-wishes-reveal space-y-2.5">
-            <div className="text-lg sm:text-xl font-extrabold font-heading text-[#8C5B12] tracking-tight">
-              {activeFestival.titleEn}
+          <div className="fest-wishes-reveal space-y-3">
+            <div className="space-y-1">
+              <div className="text-xl sm:text-2xl font-extrabold font-heading text-[#8C5B12] tracking-tight">
+                {activeFestival.titleEn}
+              </div>
+
+              <h2 className="text-base sm:text-lg font-extrabold font-heading text-[#144D2E] leading-snug">
+                {activeFestival.titleTa}
+              </h2>
             </div>
 
-            <h2 className="text-base sm:text-lg font-extrabold font-heading text-[#144D2E] leading-snug">
-              {activeFestival.titleTa}
-            </h2>
-
-            <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-[#3F5C4B] leading-relaxed font-medium max-w-lg mx-auto">
               {activeFestival.wishTa}
             </p>
-            <p className="text-[11px] text-[#5A6D61] leading-relaxed">
+            <p className="text-[11.5px] text-[#5A6D61] leading-relaxed max-w-lg mx-auto">
               {activeFestival.wishEn}
             </p>
+
+            {/* NEW YEAR RESOLUTION HIGHLIGHT: START YOUR HEALTH BOWL PLAN */}
+            {theme === 'newyear' && (
+              <div className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-white/95 border border-[#D49B35]/55 shadow-sm text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex -space-x-2.5 shrink-0">
+                    <img
+                      src="/bowls/sprouted-moong-kosambari.jpg"
+                      alt="Stuvvy Health Protein Bowl"
+                      className="w-12 h-12 rounded-full object-cover border-2 border-white ring-1 ring-[#82CAA0]"
+                    />
+                    <img
+                      src="/bowls/paneer-bell-pepper.jpg"
+                      alt="Paneer Protein Bowl"
+                      className="w-12 h-12 rounded-full object-cover border-2 border-white ring-1 ring-[#D49B35]/60"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-[#144D2E] bg-[#DCF2E3] px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-2.5 h-2.5" />
+                      <span>2027 Wellness Goal</span>
+                    </span>
+                    <div className="font-heading text-sm sm:text-base font-bold text-[#0B261A] leading-tight">
+                      Start Your Health Bowl Plan
+                    </div>
+                    <div className="text-[11px] font-semibold text-[#525B55]">
+                      Protein Bowl Plan • ₹3,499 / 30 Days • Swiggy Live Jan 01
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  href="/plans?plan=protein-bowl"
+                  onClick={handleClose}
+                  className="px-4 py-2.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors shadow-xs"
+                >
+                  <span>Start Health Bowl Plan</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#F7D774]" />
+                </Link>
+              </div>
+            )}
 
             <button
               type="button"
               onClick={handleClose}
-              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+              className="mt-2 w-full min-h-[44px] px-5 py-2.5 rounded-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
             >
               <span>Celebrate &amp; Continue to Stuvvy</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>

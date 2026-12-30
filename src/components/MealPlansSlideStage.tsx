@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, Sparkles } from 'lucide-react';
 import type { PlanOption } from './PricingSection';
 
@@ -24,6 +24,12 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
 
   const [activePlanIdx, setActivePlanIdx] = useState<number>(defaultIdx);
   const [slideMealTier, setSlideMealTier] = useState<1 | 2 | 3>(1);
+
+  useEffect(() => {
+    if (!initialPlanId) return;
+    const found = safePlans.findIndex((p) => p.id === initialPlanId);
+    if (found >= 0) setActivePlanIdx(found);
+  }, [initialPlanId, safePlans.length]);
 
   if (safePlans.length === 0) return null;
 

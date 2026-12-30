@@ -325,21 +325,35 @@ html {
 
 @keyframes festLetterGather {
   0% {
-    transform: translate3d(var(--sx, 0px), var(--sy, -40px), 0) rotate(var(--sr, -18deg)) scale(1.25);
+    transform: translate3d(var(--sx, 0vw), var(--sy, -30vh), 0) rotate(var(--sr, -22deg)) scale(1.65);
     opacity: 0;
-    filter: blur(2px);
   }
-  20% {
+  18% {
     opacity: 1;
-    filter: blur(0px);
   }
-  72% {
-    transform: translate3d(0px, -5px, 0) rotate(0deg) scale(1.06);
+  52% {
+    transform: translate3d(calc(var(--sx, 0vw) * 0.25), calc(var(--sy, 0vh) * -0.15 - 18px), 0) rotate(calc(var(--sr, 0deg) * -0.35)) scale(1.22);
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(0px, -6px, 0) rotate(3deg) scale(1.08);
     opacity: 1;
   }
   100% {
     transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
     opacity: 1;
+  }
+}
+
+@keyframes festLetterWave {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(2deg);
   }
 }
 
@@ -374,28 +388,34 @@ html {
 
 @keyframes festPopperShootLeft {
   0% {
-    transform: translate(0, 0) scale(0.3) rotate(0deg);
+    transform: translate(0, 0) scale(0.35) rotate(0deg);
     opacity: 0;
   }
-  15% {
+  12% {
     opacity: 1;
   }
+  65% {
+    opacity: 0.95;
+  }
   100% {
-    transform: translate(160px, -190px) scale(1.1) rotate(320deg);
+    transform: translate(340px, -420px) scale(1.25) rotate(420deg);
     opacity: 0;
   }
 }
 
 @keyframes festPopperShootRight {
   0% {
-    transform: translate(0, 0) scale(0.3) rotate(0deg);
+    transform: translate(0, 0) scale(0.35) rotate(0deg);
     opacity: 0;
   }
-  15% {
+  12% {
     opacity: 1;
   }
+  65% {
+    opacity: 0.95;
+  }
   100% {
-    transform: translate(-160px, -190px) scale(1.1) rotate(-320deg);
+    transform: translate(-340px, -420px) scale(1.25) rotate(-420deg);
     opacity: 0;
   }
 }
@@ -403,8 +423,10 @@ html {
 .fest-letter-gather {
   display: inline-block;
   opacity: 0;
-  animation: festLetterGather 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--letter-delay, 0ms);
+  animation:
+    festLetterGather 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    festLetterWave 2.8s ease-in-out infinite;
+  animation-delay: var(--letter-delay, 0ms), calc(1.55s + var(--letter-delay, 0ms));
   will-change: transform, opacity;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Sparkles, ArrowRight, ShieldCheck, PauseCircle } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
@@ -10,6 +10,13 @@ import { useAuth } from '@/context/AuthContext';
 export const PlansPageClient: React.FC = () => {
   const { user, openLogin } = useAuth();
   const router = useRouter();
+  const [initialPlanId, setInitialPlanId] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const planParam = new URLSearchParams(window.location.search).get('plan');
+    if (planParam) setInitialPlanId(planParam);
+  }, []);
 
   const handleSubscribe = (plan: PlanOption) => {
     if (!user?.isVerified) {
@@ -35,7 +42,11 @@ export const PlansPageClient: React.FC = () => {
       </section>
 
       <section>
-        <MealPlansSlideStage plans={SUBSCRIPTION_PLANS} onSelectPlan={handleSubscribe} />
+        <MealPlansSlideStage
+          plans={SUBSCRIPTION_PLANS}
+          onSelectPlan={handleSubscribe}
+          initialPlanId={initialPlanId}
+        />
       </section>
 
       {/* Structured Plan Comparison Matrix */}
