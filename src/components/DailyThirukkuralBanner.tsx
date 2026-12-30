@@ -71,11 +71,11 @@ export const DailyThirukkuralBanner: React.FC = () => {
             <img
               src="/images/thiruvalluvar-heritage.jpg"
               alt="Thiruvalluvar & Tamil Cultural Heritage"
-              className="absolute inset-0 w-full h-full object-cover object-top sm:object-center"
+              className="absolute inset-0 w-full h-full object-cover object-right"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#07180F]/96 via-[#0B261A]/65 to-[#0B261A]/30"
+              className="absolute inset-0 bg-gradient-to-t from-[#07180F]/95 via-[#0B261A]/60 to-[#0B261A]/25"
             />
 
             {/* Top Frosted 11:11 Badge */}
