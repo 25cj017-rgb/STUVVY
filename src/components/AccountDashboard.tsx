@@ -340,9 +340,15 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       .then(res => res.json())
       .then(data => {
         if (data.success) {
+          const userEmail = (user.email || '').trim().toLowerCase();
+          const hasRealUserEmail = Boolean(userEmail && userEmail.includes('@') && !userEmail.endsWith('@stuvvy.in'));
           const matchedCust = (data.customers || []).find((c: any) => {
             const cMob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
             if (cMob !== cleanMobile) return false;
+            const cEmail = (c.email || '').trim().toLowerCase();
+            if (hasRealUserEmail && cEmail && cEmail.includes('@') && !cEmail.endsWith('@stuvvy.in') && cEmail !== userEmail) {
+              return false;
+            }
             return (
               !user.fullName ||
               areCustomerNamesMatching(c.name, user.fullName) ||
@@ -365,8 +371,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               orderStatus: matchedCust.orderStatus || prev?.orderStatus || user.orderStatus,
               startDate: matchedCust.startDate || prev?.startDate || user.startDate,
               purchaseDate: matchedCust.purchaseDate || prev?.purchaseDate || user.purchaseDate,
-              subscriberType: matchedCust.subscriberType || prev?.subscriberType || user.subscriberType,
-              previousPlan: matchedCust.previousPlan || prev?.previousPlan || user.previousPlan,
+              subscriberType: matchedCust.subscriberType || 'New',
+              previousPlan: matchedCust.previousPlan ?? undefined,
+              hasInsulatedLunchBox: matchedCust.hasInsulatedLunchBox ?? false,
+              lunchBoxDeposit: matchedCust.lunchBoxDeposit ?? undefined,
+              email: matchedCust.email || prev?.email || user.email,
               address: addrs[0] || matchedCust.address || prev?.address || user.address,
               addresses: addrs.length > 0 ? addrs : (prev?.addresses || user.addresses),
               selectedAddress: addrs[0] || prev?.selectedAddress || user.selectedAddress,

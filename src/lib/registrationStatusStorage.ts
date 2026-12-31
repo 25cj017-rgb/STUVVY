@@ -118,12 +118,15 @@ export function findRegistrationOverrideForCustomer(
 ): RegistrationStatusOverride | null {
   const cleanMob = String(mobile || '').replace(/\D/g, '').slice(-10);
   if (!cleanMob) return null;
-  const key = makeCustomerKey(name || '', cleanMob);
+  const cleanName = String(name || '').trim();
+  const key = makeCustomerKey(cleanName, cleanMob);
   if (records[key]) return records[key];
   const byMatch = Object.values(records).find(
-    (r) => r.customerMobile === cleanMob && (!name || areCustomerNamesMatching(r.customerName, name))
+    (r) => r.customerMobile === cleanMob && (!cleanName || areCustomerNamesMatching(r.customerName, cleanName))
   );
   if (byMatch) return byMatch;
+  // Never leak another person's override on a shared mobile when caller provided a distinct name
+  if (cleanName) return null;
   return Object.values(records).find((r) => r.customerMobile === cleanMob) || null;
 }
 

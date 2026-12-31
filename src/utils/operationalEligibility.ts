@@ -1,4 +1,9 @@
-import { getPlanDurationDays, parseDateFlexible, formatDisplayDate } from '@/utils/subscriptionUtils';
+import {
+  getPlanDurationDays,
+  getPlanPauseLimit,
+  parseDateFlexible,
+  formatDisplayDate,
+} from '@/utils/subscriptionUtils';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate, isWholeDatePaused, MealSession } from '@/utils/mealScheduleUtils';
 import type { CustomerPauseState } from '@/lib/pauseStorage';
@@ -142,6 +147,7 @@ export function isSubscriptionTransitionClosedStatus(orderStatus?: string): bool
 export function computeCyclePauseExtension(params: {
   startDateObj: Date;
   durationDays: number;
+  planName?: string;
   pauseState?: CustomerPauseState | null;
   requestedMeals?: string[];
 }): {
@@ -161,6 +167,9 @@ export function computeCyclePauseExtension(params: {
   );
   const startIso = toIsoDate(startMidnight);
   const dur = Math.max(1, params.durationDays || 1);
+  const maxExtensionCap = getPlanPauseLimit(
+    params.planName || (dur >= 100 ? '3+1 Pass' : dur >= 28 ? 'Monthly Plan' : dur >= 7 ? 'Weekly Plan' : 'Daily Plan')
+  );
   const nominalEndObj = new Date(
     startMidnight.getFullYear(),
     startMidnight.getMonth(),
@@ -168,6 +177,13 @@ export function computeCyclePauseExtension(params: {
   );
   nominalEndObj.setHours(0, 0, 0, 0);
   const nominalEndIso = toIsoDate(nominalEndObj);
+  const maxAllowedEndObj = new Date(
+    nominalEndObj.getFullYear(),
+    nominalEndObj.getMonth(),
+    nominalEndObj.getDate() + Math.max(0, maxExtensionCap)
+  );
+  maxAllowedEndObj.setHours(0, 0, 0, 0);
+  const maxAllowedEndIso = toIsoDate(maxAllowedEndObj);
 
   let effectiveEndMidnight = new Date(nominalEndObj.getTime());
   const pState = params.pauseState;
@@ -185,23 +201,24 @@ export function computeCyclePauseExtension(params: {
     let cycleFullPauses = 0;
 
     for (const dateStr of sorted) {
-      if (dateStr > runningIso) break;
+      if (dateStr > runningIso || cycleFullPauses >= maxExtensionCap) break;
       if (isWholeDatePaused(pState, dateStr, params.requestedMeals || pState.requestedMeals)) {
         cycleFullPauses++;
         const nextExt = new Date(
           nominalEndObj.getFullYear(),
           nominalEndObj.getMonth(),
-          nominalEndObj.getDate() + cycleFullPauses
+          nominalEndObj.getDate() + Math.min(cycleFullPauses, maxExtensionCap)
         );
         runningIso = toIsoDate(nextExt);
       }
     }
 
-    if (cycleFullPauses > 0) {
+    const cappedFullPauses = Math.min(cycleFullPauses, maxExtensionCap);
+    if (cappedFullPauses > 0) {
       effectiveEndMidnight = new Date(
         nominalEndObj.getFullYear(),
         nominalEndObj.getMonth(),
-        nominalEndObj.getDate() + cycleFullPauses
+        nominalEndObj.getDate() + cappedFullPauses
       );
     }
 
@@ -211,11 +228,16 @@ export function computeCyclePauseExtension(params: {
       const parsedPauseEnd = parseDateFlexible(pState.currentEndDate);
       if (!Number.isNaN(parsedPauseEnd.getTime())) {
         parsedPauseEnd.setHours(0, 0, 0, 0);
-        if (parsedPauseEnd.getTime() > effectiveEndMidnight.getTime()) {
-          effectiveEndMidnight = parsedPauseEnd;
+        const clampedPauseTime = Math.min(parsedPauseEnd.getTime(), maxAllowedEndObj.getTime());
+        if (clampedPauseTime > effectiveEndMidnight.getTime()) {
+          effectiveEndMidnight = new Date(clampedPauseTime);
         }
       }
     }
+    if (effectiveEndMidnight.getTime() > maxAllowedEndObj.getTime()) {
+      effectiveEndMidnight = new Date(maxAllowedEndObj.getTime());
+    }
+    void maxAllowedEndIso;
   }
 
   const msPerDay = 24 * 60 * 60 * 1000;
@@ -318,6 +340,7 @@ export function evaluateOperationalEligibility(params: {
   const extInfo = computeCyclePauseExtension({
     startDateObj: validStart,
     durationDays: dur,
+    planName,
     pauseState,
     requestedMeals: meals,
   });

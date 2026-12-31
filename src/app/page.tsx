@@ -223,9 +223,15 @@ export default function Home() {
             if (prevUser?.isVerified && prevUser?.mobileNumber) {
               const userDigits = prevUser.mobileNumber.replace(/\D/g, '').slice(-10);
               const userNormName = (prevUser.fullName || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+              const userEmail = (prevUser.email || '').trim().toLowerCase();
+              const hasRealUserEmail = Boolean(userEmail && userEmail.includes('@') && !userEmail.endsWith('@stuvvy.in'));
               const matched = data.customers.find((c: any) => {
                 const cDigits = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
                 if (cDigits !== userDigits) return false;
+                const cEmail = (c.email || '').trim().toLowerCase();
+                if (hasRealUserEmail && cEmail && cEmail.includes('@') && !cEmail.endsWith('@stuvvy.in') && cEmail !== userEmail) {
+                  return false;
+                }
                 return (
                   !userNormName ||
                   areCustomerNamesMatching(c.name, prevUser.fullName) ||
@@ -274,12 +280,12 @@ export default function Home() {
                   paymentAmount: matched.paymentAmount || prevUser.paymentAmount,
                   orderStatus: matched.orderStatus || (prevUser as any).orderStatus,
                   requestedMeals: matched.requestedMeals || (prevUser as any).requestedMeals,
-                  hasInsulatedLunchBox: (matched as any).hasInsulatedLunchBox ?? prevUser.hasInsulatedLunchBox,
-                  lunchBoxDeposit: (matched as any).lunchBoxDeposit ?? prevUser.lunchBoxDeposit,
-                  subscriberType: matched.subscriberType || (prevUser as any).subscriberType,
-                  previousPlan: matched.previousPlan || (prevUser as any).previousPlan,
-                  consecutiveMonths: (matched as any).consecutiveMonths || prevUser.consecutiveMonths || 1,
-                  subscriptionHistory: (matched as any).subscriptionHistory || prevUser.subscriptionHistory,
+                  hasInsulatedLunchBox: (matched as any).hasInsulatedLunchBox ?? false,
+                  lunchBoxDeposit: (matched as any).lunchBoxDeposit ?? undefined,
+                  subscriberType: matched.subscriberType || 'New',
+                  previousPlan: matched.previousPlan ?? undefined,
+                  consecutiveMonths: (matched as any).consecutiveMonths || 1,
+                  subscriptionHistory: (matched as any).subscriptionHistory || [],
                   starsEarned: prevUser.starsEarned || 1
                 };
               }
@@ -474,13 +480,18 @@ export default function Home() {
   useEffect(() => {
     if (auth.user?.isVerified) {
       setIsGuestUser(false);
-      setUser((prev) => ({
-        ...prev,
-        ...auth.user,
-        fullName: auth.user!.fullName,
-        mobileNumber: auth.user!.mobileNumber,
-        isVerified: true,
-      } as UserProfile));
+      setUser((prev) => {
+        const samePerson =
+          prev?.mobileNumber?.replace(/\D/g, '').slice(-10) ===
+          auth.user!.mobileNumber?.replace(/\D/g, '').slice(-10);
+        return {
+          ...(samePerson ? prev : INITIAL_USER),
+          ...auth.user,
+          fullName: auth.user!.fullName,
+          mobileNumber: auth.user!.mobileNumber,
+          isVerified: true,
+        } as UserProfile;
+      });
     }
   }, [auth.user]);
 

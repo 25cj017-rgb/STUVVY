@@ -225,8 +225,14 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
 
     let matchedCluster: CustomerCluster | undefined;
     if (cleanMobile) {
+      const rowEmail = (row.email || '').trim().toLowerCase();
       matchedCluster = clusters.find((c) => {
         if (c.mobile !== cleanMobile) return false;
+        const clusterEmail = (c.submissions[0]?.email || '').trim().toLowerCase();
+        // Never merge two customers with distinct real email addresses
+        if (rowEmail && clusterEmail && rowEmail.includes('@') && clusterEmail.includes('@') && rowEmail !== clusterEmail) {
+          return false;
+        }
         // Check if names match phonetically, via tokens, or prefix
         if (areCustomerNamesMatching(c.primaryName, rowName)) return true;
         if (c.aliases.some((a) => areCustomerNamesMatching(a, rowName))) return true;

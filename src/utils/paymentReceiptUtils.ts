@@ -1,5 +1,5 @@
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
-import { formatStandardDate } from './subscriptionUtils';
+import { formatStandardDate, parseDateFlexible } from './subscriptionUtils';
 
 export type ReceiptPaymentMode = 'GPay' | 'PhonePe' | 'UPI' | 'Bank Transfer' | 'Split Payments' | 'Cash';
 
@@ -1072,9 +1072,27 @@ export function findMatchingSentReceiptForCustomer(params: {
       if (targetStartFormatted) {
         const valLow = (r.validityDisplay || '').toLowerCase();
         if (valLow.includes(targetStartFormatted)) return true;
-        // If receipt has a concrete different start date window (dd mmm yyyy), treat as prior cycle rather than blocking new cycle
-        if (/\d{1,2}\s+[a-z]{3}\s+\d{4}/.test(valLow) && !valLow.startsWith('starts ')) {
-          return false;
+        // If Admin shifted Start Date slightly (±7 days) on the exact same plan + paid amount, treat as same cycle to prevent duplicate receipts
+        const matchDateInVal = valLow.match(/(\d{1,2}\s+[a-z]{3}\s+\d{4})/);
+        if (matchDateInVal) {
+          const tStartDt = parseDateFlexible(params.startDate!);
+          const rStartDt = parseDateFlexible(matchDateInVal[1]);
+          const dayDiff = Math.abs(
+            Math.round((tStartDt.getTime() - rStartDt.getTime()) / (24 * 60 * 60 * 1000))
+          );
+          if (
+            dayDiff <= 7 &&
+            typeof params.totalPaid === 'number' &&
+            params.totalPaid > 0 &&
+            r.totalPaid > 0 &&
+            Math.abs(r.totalPaid - Math.round(params.totalPaid)) <= 2
+          ) {
+            return true;
+          }
+          // Otherwise receipt has a concrete different cycle window -> treat as prior cycle
+          if (!valLow.startsWith('starts ')) {
+            return false;
+          }
         }
       }
 

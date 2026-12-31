@@ -39,6 +39,7 @@ import {
   formatDisplayDate,
   formatTitleCase,
   getPlanDurationDays,
+  getPlanPauseLimit,
   isProteinBowlPlanName,
   parseDateFlexible,
   resolveMonthlyMealPricing,
@@ -88,6 +89,8 @@ interface AdminOverviewDashboardProps {
     requestedMeals?: string[];
     hasInsulatedLunchBox?: boolean;
     lunchBoxDeposit?: number;
+    subscriberType?: string;
+    previousPlan?: string;
     referralSource?: string;
     rawReferral?: string;
   }>;
@@ -228,10 +231,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const deliveredPct = total > 0 ? Math.round((delivered / total) * 100) : 0;
 
   // Normalize payment & submission entries for Period Charts & Payment Calendar
-  // Guarantee: subscriptionFee + insulatedBoxFee === amount for every paid record!
-  // Excludes synthetic Active (Transferred) rows so a transfer never double-counts the same payment.
+  // Captures Google Sheet direct fills, copy-pasted renewals (fixing stale copied timestamps), and Admin-verified registration overrides!
   const normalizedPayments = useMemo(() => {
-    const sourceList =
+    const ovEntries = Object.values(registrationOverrides || {}) as Array<any>;
+    const rawEntries =
       rawSubmissions.length > 0
         ? rawSubmissions
             .filter(
@@ -241,19 +244,55 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                   String(s.orderStatus || '').toLowerCase().includes('active (transferred)')
                 )
             )
-            .map((s) => ({
-            name: s.name || 'Customer',
-            mobile: (s.mobileNo || '').replace(/\D/g, '').slice(-10),
-            plan: s.plan || 'Monthly',
-            amount: parsePaymentNumber(s.paymentAmount),
-            paymentStatus: (s.paymentStatus || 'Paid').toLowerCase(),
-            orderStatus: (s.orderStatus || 'Active').toLowerCase(),
-            dateRaw: s.purchaseDate || s.startDate || selectedDate,
-            requestedMeals: s.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
-            hasBox: Boolean(s.hasInsulatedLunchBox),
-            boxDeposit: s.lunchBoxDeposit,
-            referral: inferReferralChannel(s.rawReferral, s.referralSource),
-          }))
+            .map((s) => {
+              const cleanMob = (s.mobileNo || '').replace(/\D/g, '').slice(-10);
+              const amtNum = parsePaymentNumber(s.paymentAmount);
+              const matchedOv = ovEntries.find(
+                (ov) =>
+                  ov &&
+                  ov.customerMobile === cleanMob &&
+                  (!ov.customerName || areCustomerNamesMatching(ov.customerName, s.name))
+              );
+
+              // Detect stale copy-pasted Timestamp on direct/copied renewal rows:
+              // If purchaseDate is >21 days older than startDate on a renewal row, use verifiedAt/startDate instead of old copied Timestamp.
+              let resolvedDateRaw = (s.purchaseDate || '').trim();
+              const startRaw = (s.startDate || '').trim();
+              if (resolvedDateRaw && startRaw) {
+                const pDt = parseDateFlexible(resolvedDateRaw);
+                const sDt = parseDateFlexible(startRaw);
+                const diffDays = (sDt.getTime() - pDt.getTime()) / (24 * 60 * 60 * 1000);
+                const subLow = String(s.subscriberType || '').toLowerCase();
+                if (
+                  diffDays > 21 &&
+                  (subLow.includes('renew') || subLow.includes('reactivat') || Boolean(s.previousPlan))
+                ) {
+                  resolvedDateRaw = matchedOv?.verifiedAt?.slice(0, 10) || matchedOv?.purchaseDate || startRaw;
+                }
+              }
+              if (!resolvedDateRaw) {
+                resolvedDateRaw =
+                  matchedOv?.verifiedAt?.slice(0, 10) ||
+                  matchedOv?.purchaseDate ||
+                  startRaw ||
+                  selectedDate;
+              }
+
+              return {
+                name: s.name || 'Customer',
+                mobile: cleanMob,
+                plan: s.plan || 'Monthly',
+                amount: amtNum,
+                paymentStatus: s.paymentStatus || (matchedOv?.paymentState === 'payment_verified' ? 'PAID' : 'Paid'),
+                orderStatus: (s.orderStatus || 'Active').toLowerCase(),
+                dateRaw: resolvedDateRaw,
+                startDateRaw: startRaw,
+                requestedMeals: s.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+                hasBox: Boolean(s.hasInsulatedLunchBox),
+                boxDeposit: s.lunchBoxDeposit,
+                referral: inferReferralChannel(s.rawReferral, s.referralSource),
+              };
+            })
         : plansDirectory.map((p) => ({
             name: p.name,
             mobile: (p.mobile || '').replace(/\D/g, '').slice(-10),
@@ -262,11 +301,49 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             paymentStatus: 'paid',
             orderStatus: (p.currentPlan.status || 'active').toLowerCase(),
             dateRaw: p.currentPlan.startDate || selectedDate,
+            startDateRaw: p.currentPlan.startDate || '',
             requestedMeals: p.currentPlan.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
             hasBox: Boolean(p.currentPlan.hasInsulatedLunchBox),
             boxDeposit: p.currentPlan.lunchBoxDeposit,
             referral: 'Direct / Other',
           }));
+
+    // Include Admin-verified / direct checkout payments stored in registrationOverrides if not yet in Sheet rows
+    const mergedSource = [...rawEntries];
+    for (const ov of ovEntries) {
+      if (!ov || ov.paymentState !== 'payment_verified') continue;
+      const ovMob = String(ov.customerMobile || '').replace(/\D/g, '').slice(-10);
+      const ovAmt = parsePaymentNumber(ov.paymentAmount);
+      if (!ovMob || ovAmt <= 0) continue;
+
+      const ovDateRaw = ov.verifiedAt?.slice(0, 10) || ov.purchaseDate || ov.startDate || selectedDate;
+      const ovDateIso = toIsoDate(parseDateFlexible(ovDateRaw));
+      const alreadyInRaw = mergedSource.some((r) => {
+        if (r.mobile !== ovMob || !areCustomerNamesMatching(r.name, ov.customerName)) return false;
+        const rIso = toIsoDate(parseDateFlexible(r.dateRaw));
+        const rStartIso = r.startDateRaw ? toIsoDate(parseDateFlexible(r.startDateRaw)) : rIso;
+        const ovStartIso = ov.startDate ? toIsoDate(parseDateFlexible(ov.startDate)) : ovDateIso;
+        return rIso === ovDateIso || rStartIso === ovStartIso || Math.abs(r.amount - ovAmt) <= 2;
+      });
+      if (alreadyInRaw) continue;
+
+      mergedSource.push({
+        name: ov.customerName || 'Customer',
+        mobile: ovMob,
+        plan: ov.planName || 'Monthly',
+        amount: ovAmt,
+        paymentStatus: 'PAID',
+        orderStatus: ov.subscriptionState === 'cancelled' ? 'cancelled' : 'active',
+        dateRaw: ovDateRaw,
+        startDateRaw: ov.startDate || '',
+        requestedMeals: ov.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+        hasBox: Boolean(ov.hasInsulatedLunchBox),
+        boxDeposit: ov.lunchBoxDeposit,
+        referral: 'Direct / Other',
+      });
+    }
+
+    const sourceList = mergedSource;
 
     return sourceList.map((entry) => {
       const parsedD = parseDateFlexible(entry.dateRaw);
@@ -318,7 +395,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         isMonthly,
       };
     });
-  }, [rawSubmissions, plansDirectory, selectedDate, anchorDate]);
+  }, [rawSubmissions, plansDirectory, selectedDate, anchorDate, registrationOverrides]);
 
   // Filter payment records to current Period Preset
   const periodPayments = useMemo(() => {
@@ -742,11 +819,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           return shortDate;
         });
 
-        const pausedDaysCount = pauseState?.fullPausedDays ?? pauseState?.totalPausedDays ?? 0;
+        const rawPausedDaysCount = pauseState?.fullPausedDays ?? pauseState?.totalPausedDays ?? 0;
+        const pausedDaysCount = Math.min(rawPausedDaysCount, getPlanPauseLimit(sub.currentPlan.name));
         const computedExtended = calculateServiceEndDate(startObj, duration, pausedDaysCount);
         const effectiveEnd =
-          pauseState?.currentEndDate ||
-          (pausedDaysCount > 0 ? formatDisplayDate(computedExtended) : sub.currentPlan.endDate);
+          pausedDaysCount > 0 ? formatDisplayDate(computedExtended) : sub.currentPlan.endDate;
 
         const expiry = evaluateSubscriptionExpiryWindow({
           endDateInput: effectiveEnd,

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { parseDateFlexible, formatDisplayDate } from '@/utils/subscriptionUtils';
+import { parseDateFlexible, formatDisplayDate, getPlanPauseLimit } from '@/utils/subscriptionUtils';
 import { mutateDeliveryLogs, upsertDeliveryLogRecord } from '@/lib/deliveryStorage';
 import { fetchCustomersFromSource } from '@/lib/customerSheets';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
@@ -206,14 +206,16 @@ export function normalizeCustomerPauseState(
   }
 
   const baseEnd = state.originalEndDate || state.currentEndDate;
-  const revisedEnd = baseEnd ? calculateExtendedEndDate(baseEnd, fullPausedDays) : state.currentEndDate;
+  const maxExtDays = getPlanPauseLimit(state.planName);
+  const cappedFullPausedDays = Math.min(Math.max(0, fullPausedDays), Math.max(0, maxExtDays));
+  const revisedEnd = baseEnd ? calculateExtendedEndDate(baseEnd, cappedFullPausedDays) : state.currentEndDate;
   const limitMeta = computePauseLimitStatus({
     planName: state.planName,
     originalStartDate: state.originalStartDate,
     originalEndDate: baseEnd,
     originalDurationDays: state.originalDurationDays,
     activePausedDates,
-    fullPausedDays,
+    fullPausedDays: cappedFullPausedDays,
   });
 
   return {
@@ -696,7 +698,10 @@ export function applyPauseMutationOnStore(
 
   const baseEnd = existingState.originalEndDate || originalEndDate;
   const previousEnd = existingState.currentEndDate || baseEnd;
-  const revisedEndDate = calculateExtendedEndDate(baseEnd, fullPausedDays);
+  const effectivePlanName = existingState.planName || planName;
+  const maxExtDays = getPlanPauseLimit(effectivePlanName);
+  const cappedExtDays = Math.min(Math.max(0, fullPausedDays), Math.max(0, maxExtDays));
+  const revisedEndDate = calculateExtendedEndDate(baseEnd, cappedExtDays);
 
   const summaryParts = changedDates.map(
     (d) => `${d}: ${formatPausedMealsSummary(changedByDate[d], d, resolvedRequestedMeals)}`
@@ -732,7 +737,7 @@ export function applyPauseMutationOnStore(
     originalEndDate: baseEnd,
     originalDurationDays: existingState.originalDurationDays || originalDurationDays,
     activePausedDates: updatedActiveDates,
-    fullPausedDays,
+    fullPausedDays: cappedExtDays,
   });
 
   const updatedCustomerState: CustomerPauseState = {
@@ -922,7 +927,7 @@ export async function bulkRecordAdminMealPause(params: {
     reason = 'Admin Bulk Pause',
     note,
     allowCutoffOverride = true,
-    allowLimitOverride = true,
+    allowLimitOverride = false,
   } = params;
 
   const cleanDate = (pauseDate || '').trim();
@@ -1219,7 +1224,9 @@ export async function cancelMealPause(params: {
 
   const baseEnd = existingState.originalEndDate;
   const previousEnd = existingState.currentEndDate;
-  const revisedEndDate = calculateExtendedEndDate(baseEnd, fullPausedDays);
+  const maxExtDays = getPlanPauseLimit(existingState.planName);
+  const cappedExtDays = Math.min(Math.max(0, fullPausedDays), Math.max(0, maxExtDays));
+  const revisedEndDate = calculateExtendedEndDate(baseEnd, cappedExtDays);
 
   const summaryParts = resumedDates.map(
     (d) => `${d}: ${formatPausedMealsSummary(resumedByDateRecord[d], d, existingState.requestedMeals)}`

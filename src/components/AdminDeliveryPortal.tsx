@@ -817,6 +817,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         const cycleExt = computeCyclePauseExtension({
           startDateObj,
           durationDays: duration,
+          planName: c.plan,
           pauseState: pStateForCustomer,
           requestedMeals: c.requestedMeals,
         });
@@ -1713,7 +1714,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           performerName: 'Stuvvy Kitchen Admin',
           reason: bulkPauseReason.trim() || 'Admin Bulk Pause',
           allowCutoffOverride: true,
-          allowLimitOverride: true,
+          allowLimitOverride: false,
         }),
       });
       const data = await res.json();

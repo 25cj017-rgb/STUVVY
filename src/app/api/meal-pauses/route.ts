@@ -158,7 +158,7 @@ export async function POST(request: Request) {
         reason: body?.reason || 'Admin Bulk Pause',
         note: body?.note,
         allowCutoffOverride: true,
-        allowLimitOverride: body?.allowLimitOverride !== false,
+        allowLimitOverride: body?.allowLimitOverride === true,
       });
 
       if (!batchRes.success && batchRes.statusCode === 400) {
