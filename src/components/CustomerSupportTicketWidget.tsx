@@ -403,7 +403,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
             </div>
             <div className="text-[11px] text-[#525B55]">
               {tickets.length > 0
-                ? `${tickets.length} saved ticket${tickets.length > 1 ? 's' : ''} in history. Reopen or ask AI / Live Admin anytime.`
+                ? `${tickets.length} ticket${tickets.length > 1 ? 's' : ''} in history. Reopen or message AI / Live Admin anytime.`
                 : 'Need help with a meal order or delivery? Open support anytime.'}
             </div>
           </div>
@@ -605,14 +605,14 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                   <h5 className="text-sm font-black text-[#0B261A]">Raise a Support Ticket</h5>
                 </div>
                 <span className="text-[10px] font-bold text-[#144D2E] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#BBF7D0]">
-                  Saved AI Answers + Live Admin Connect
+                  Instant AI + Live Admin Support
                 </span>
               </div>
 
-              {/* 1-Tap Instant Questions */}
+              {/* Quick Questions */}
               <div className="space-y-1.5">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E470A]">
-                  Instant Answers (1-Tap Saved Questions)
+                  Quick Questions
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {visibleQuickQuestions.map((qp) => (

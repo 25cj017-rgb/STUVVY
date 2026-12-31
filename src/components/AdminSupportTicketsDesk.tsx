@@ -260,7 +260,7 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
               <span>
                 {agentOnline
                   ? 'Live Agent Active • Customers See You Online'
-                  : 'Away Mode • AI Auto-Resolves Saved Questions'}
+                  : 'Away Mode • AI Handles & Resolves Queries Live'}
               </span>
             </span>
           </div>
@@ -441,7 +441,7 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
                       </span>
                       {activeTicket.resolvedBy === 'ai_assistant' && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A]">
-                          Auto-Resolved by Saved AI
+                          Auto-Resolved by Stuvvy AI
                         </span>
                       )}
                     </div>

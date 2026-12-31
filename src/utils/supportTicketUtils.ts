@@ -306,7 +306,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
       canAutoResolve: !/(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
       needsLiveAgent: /(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
       replyText:
-        'Saved Policy Answer: You can pause meals anytime before 6:00 AM IST inside My Account > Meal Scheduler. Every paused day automatically extends your subscription end date cleanly (up to 5 pause days per Monthly cycle). Need manual help? Click "Connect Live Agent" below.',
+        'You can pause meals anytime before 6:00 AM IST inside My Account > Meal Scheduler. Every paused day automatically extends your subscription end date cleanly (up to 5 pause days per Monthly cycle). Need manual help? Tap "Connect to Live Agent Now" below.',
     };
   }
 
@@ -323,7 +323,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
       needsLiveAgent: isRefundOrProblem,
       replyText: isRefundOrProblem
         ? 'I have forwarded your payment/refund check to Live Stuvvy Admin so our billing desk can verify your UTR and settle this quickly (eligible refunds settle in 5 to 7 working days).'
-        : 'Saved Receipt Guide: Once Admin verifies your UPI payment, your official watermarked receipt (PNG & PDF with QR) unlocks inside My Account > Subscription Ledger. Need Admin to check a pending UTR? Click "Connect Live Agent" below.',
+        : 'Once Admin verifies your UPI payment, your official watermarked receipt (PNG & PDF with QR) unlocks inside My Account > Subscription Ledger. Want Admin to check a pending UTR? Tap "Connect to Live Agent Now" below.',
     };
   }
 
