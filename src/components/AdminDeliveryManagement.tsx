@@ -684,121 +684,102 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
   const unassignedCount = customers.filter((c) => c.isActive && !c.assignedExecutiveId).length;
 
   return (
-    <div className="space-y-6 text-left">
-      {/* 1. SECTION HEADER & SUMMARY */}
-      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-              Fleet Operations Control
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
-              <Truck className="w-6 h-6 text-[#134E26]" />
-              <span>Delivery Fleet Management</span>
-            </h2>
-            <p className="text-xs text-zinc-500 font-medium mt-0.5">
-              Create executive login codes, track daily delivery workload &amp; attendance, and assign customers by delivery area.
-            </p>
+    <div className="space-y-4 text-left">
+      {/* 1. COMPACT FLEET METRICS STRIP + SEGMENTED SUB-TABS (Eliminates heavy nested header box) */}
+      <div className="bg-white border border-[#DFD4BE] rounded-2xl shadow-2xs overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#FAF7EE]/80 border-b border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setExecSectionTab('directory')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+                execSectionTab === 'directory'
+                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
+                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span>Fleet Directory</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExecSectionTab('payroll')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+                execSectionTab === 'payroll'
+                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
+                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+              }`}
+            >
+              <Wallet className="w-3.5 h-3.5 shrink-0" />
+              <span>Executive Payroll</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExecSectionTab('petrol')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+                execSectionTab === 'petrol'
+                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
+                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+              }`}
+            >
+              <Fuel className="w-3.5 h-3.5 shrink-0" />
+              <span>Petrol Claims</span>
+              {pendingPetrolClaimsTotal > 0 && (
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    execSectionTab === 'petrol' ? 'bg-[#D99B26] text-[#0D2F22]' : 'bg-amber-100 text-amber-900'
+                  }`}
+                >
+                  {pendingPetrolClaimsTotal}
+                </span>
+              )}
+            </button>
           </div>
 
           <button
             type="button"
             onClick={handleRefreshAll}
-            className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer self-start md:self-center"
+            className="bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#DFD4BE] font-semibold text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#134E26]" />
-            <span>Refresh Delivery Management</span>
+            <RefreshCw className="w-3.5 h-3.5 text-[#144D2E]" />
+            <span>Refresh</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
-            <span className="text-[10px] font-black uppercase text-zinc-500 block">
-              Total Executives
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3]">
+          <div className="px-4 py-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+              Executives
             </span>
-            <span className="text-2xl font-black font-heading text-zinc-950 mt-1 block">
-              {executives.length}
-            </span>
-            <span className="text-[10px] text-emerald-700 font-bold">
-              {activeExecs.length} Active Accounts
+            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
+              {executives.length}{' '}
+              <span className="text-[11px] font-semibold text-[#144D2E]">({activeExecs.length} active)</span>
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
-            <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
-              Assigned Customers
+          <div className="px-4 py-3 bg-[#F4FBF6]/50">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+              Assigned Routes
             </span>
-            <span className="text-2xl font-black font-heading text-[#102A18] mt-1 block">
+            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
               {customers.filter((c) => !!c.assignedExecutiveId).length}
             </span>
-            <span className="text-[10px] text-[#134E26] font-bold">Mapped to routes</span>
           </div>
-          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-            <span className="text-[10px] font-black uppercase text-amber-800 block">
+          <div className="px-4 py-3 bg-[#FFFDF7]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12] block">
               Unassigned Active
             </span>
-            <span className="text-2xl font-black font-heading text-amber-950 mt-1 block">
+            <span className="text-lg font-black font-heading text-[#8C5B12] tabular-nums">
               {unassignedCount}
             </span>
-            <span className="text-[10px] text-amber-700 font-bold">Need executive mapping</span>
           </div>
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80">
-            <span className="text-[10px] font-black uppercase text-blue-800 block">
+          <div className="px-4 py-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
               Petrol Pending
             </span>
-            <span className="text-2xl font-black font-heading text-blue-950 mt-1 block">
+            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
               {pendingPetrolClaimsTotal}
             </span>
-            <span className="text-[10px] text-blue-700 font-bold">Awaiting verification</span>
           </div>
-        </div>
-
-        {/* Sub-navigation Tabs */}
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-100">
-          <button
-            type="button"
-            onClick={() => setExecSectionTab('directory')}
-            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              execSectionTab === 'directory'
-                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            <Users className="w-4 h-4 shrink-0" />
-            <span>Fleet Directory</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setExecSectionTab('payroll')}
-            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              execSectionTab === 'payroll'
-                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            <Wallet className="w-4 h-4 shrink-0" />
-            <span>Executive Payroll</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setExecSectionTab('petrol')}
-            className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
-              execSectionTab === 'petrol'
-                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-sm'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            <Fuel className="w-4 h-4 shrink-0" />
-            <span>Petrol Claims</span>
-            {pendingPetrolClaimsTotal > 0 && (
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-                  execSectionTab === 'petrol' ? 'bg-amber-400 text-zinc-950' : 'bg-red-600 text-white'
-                }`}
-              >
-                {pendingPetrolClaimsTotal}
-              </span>
-            )}
-          </button>
         </div>
       </div>
 

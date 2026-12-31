@@ -444,25 +444,21 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
   if (mode === 'payroll') {
     return (
-      <div className="space-y-6 text-left">
-        {/* Payroll Header + Month Selector */}
-        <div className="bg-white border border-[#EAE6DF] rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+      <div className="space-y-4 text-left">
+        {/* Compact Payroll Header + Month Selector & Unified KPI Strip */}
+        <div className="bg-white border border-[#DFD4BE] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                Month-End Payroll Register
-              </span>
-              <h3 className="text-xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-[#134E26]" />
-                <span>Executive Payroll</span>
+              <h3 className="text-lg font-bold font-heading text-[#0B261A] flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-[#144D2E]" />
+                <span>{monthLabel} Salary Register</span>
               </h3>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Monthly salary payouts always fall on month-end (30th or 31st based on calendar month). Current month salary day:{' '}
-                <strong className="text-zinc-900">{salaryDayDisplay}</strong>.
+              <p className="text-xs text-[#5E645C] mt-0.5">
+                Salary day: <strong className="text-[#0B261A]">{salaryDayDisplay}</strong>
               </p>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {[
                 { key: '2026-11', label: 'Nov 2026' },
                 { key: '2026-12', label: 'Dec 2026' },
@@ -472,17 +468,17 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   key={m.key}
                   type="button"
                   onClick={() => onChangeMonthKey(m.key)}
-                  className={`px-3 py-2 rounded-xl text-xs font-black border cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
                     selectedMonthKey === m.key
-                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
-                      : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200'
+                      ? 'bg-[#144D2E] border-[#144D2E] text-white'
+                      : 'bg-[#FAF7EE] hover:bg-[#F2E9D5] text-[#3C4B42] border-[#DFD4BE]'
                   }`}
                 >
                   {m.label}
                 </button>
               ))}
-              <div className="flex items-center gap-2 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
-                <Calendar className="w-4 h-4 text-[#134E26]" />
+              <div className="flex items-center gap-1.5 bg-[#FAF7EE] border border-[#DFD4BE] rounded-full px-3 py-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#144D2E]" />
                 <input
                   type="month"
                   min={KITCHEN_START_MONTH_KEY}
@@ -491,56 +487,54 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   onChange={(e) => {
                     if (e.target.value) onChangeMonthKey(e.target.value);
                   }}
-                  className="bg-transparent text-xs font-black text-zinc-950 outline-none cursor-pointer"
+                  className="bg-transparent text-xs font-bold text-[#0B261A] outline-none cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
-          {/* 4 Summary Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
-              <span className="text-[10px] font-black uppercase text-zinc-500 block">
+          {/* Unified 4-Metric Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3] rounded-xl border border-[#ECE4D3] bg-[#FAF7EE]/60">
+            <div className="px-4 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
                 {monthLabel} Salary Day
               </span>
-              <span className="text-xl font-black font-heading text-zinc-950 mt-1 block">
+              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
                 {salaryDayDisplay}
               </span>
-              <span className="text-[10px] text-zinc-500 font-bold">Month-end payout schedule</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
-              <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
-                Monthly Payroll Total
+            <div className="px-4 py-2.5 bg-[#F4FBF6]/60">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+                Payroll Total
               </span>
-              <span className="text-xl font-black font-heading text-[#102A18] mt-1 block">
-                ₹{payrollTotals.totalPayable.toLocaleString('en-IN')}
+              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
+                ₹{payrollTotals.totalPayable.toLocaleString('en-IN')}{' '}
+                <span className="text-[11px] font-semibold text-[#5E645C]">({profiles.length})</span>
               </span>
-              <span className="text-[10px] text-[#134E26] font-bold">{profiles.length} executives</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-              <span className="text-[10px] font-black uppercase text-emerald-800 block">
-                Processed / Credited
+            <div className="px-4 py-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+                Processed / Approved
               </span>
-              <span className="text-xl font-black font-heading text-emerald-950 mt-1 block">
+              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
                 {payrollTotals.processedCount}
-              </span>
-              <span className="text-[10px] text-emerald-700 font-bold">
-                {payrollTotals.approvedCount > 0
-                  ? `${payrollTotals.approvedCount} approved (credit in 24h)`
-                  : 'Settled by Admin'}
+                {payrollTotals.approvedCount > 0 && (
+                  <span className="text-[11px] font-bold text-[#8C5B12] ml-1.5">
+                    • {payrollTotals.approvedCount} in 24h
+                  </span>
+                )}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-              <span className="text-[10px] font-black uppercase text-amber-800 block">
+            <div className="px-4 py-2.5 bg-[#FFFDF7]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12] block">
                 Not Processed
               </span>
-              <span className="text-xl font-black font-heading text-amber-950 mt-1 block">
+              <span className="text-lg font-black font-heading text-[#8C5B12] block tabular-nums">
                 {payrollTotals.notProcessedCount}
               </span>
-              <span className="text-[10px] text-amber-700 font-bold">Awaiting approval</span>
             </div>
           </div>
 
@@ -591,7 +585,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                   isProcessed
                                     ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
                                     : isApproved
-                                    ? 'bg-blue-50 text-blue-900 border-blue-200'
+                                    ? 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]'
                                     : 'bg-amber-50 text-amber-900 border-amber-200'
                                 }`}
                               >
@@ -778,7 +772,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                               isProcessed
                                 ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
                                 : isApproved
-                                ? 'bg-blue-50 text-blue-900 border-blue-200'
+                                ? 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]'
                                 : 'bg-amber-50 text-amber-900 border-amber-200'
                             }`}
                           >
@@ -1152,7 +1146,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 </div>
 
                 {salStatus === 'approved' && (
-                  <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-900">
+                  <div className="p-2.5 rounded-xl bg-[#FDF6E7] border border-[#E6C26B] text-[11px] font-bold text-[#8C5B12]">
                     Salary process begins: Executive will see status as Approved and that salary will be credited in the next 24 hours.
                   </div>
                 )}

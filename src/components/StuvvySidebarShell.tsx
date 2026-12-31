@@ -121,22 +121,24 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
             })}
           </nav>
 
-          {/* Right Utilities: Clean Website Pill + Mobile Menu */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Utilities: Clean Website Pill + Role/Logout + Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/"
               onClick={() => onLogoClick?.()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-semibold text-[#0B261A] transition-colors cursor-pointer shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-semibold text-[#0B261A] transition-colors cursor-pointer shrink-0"
               title="Open Public Stuvvy Website"
             >
               <Home className="w-3.5 h-3.5 text-[#144D2E]" />
               <span>Website</span>
             </Link>
 
+            {bottomAction && <div className="hidden lg:flex items-center gap-1.5">{bottomAction}</div>}
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden w-10 h-10 rounded-full bg-[#EEF6F1] hover:bg-[#DCF2E3] border border-[#C4DFCF] text-[#144D2E] flex items-center justify-center shrink-0 cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-full bg-[#EEF6F1] hover:bg-[#DCF2E3] border border-[#C4DFCF] text-[#144D2E] flex items-center justify-center shrink-0 cursor-pointer"
               aria-label="Open portal navigation"
             >
               <Menu className="w-4 h-4" />
@@ -247,83 +249,40 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
         </div>
       )}
 
-      {/* MAIN HOME-STYLE BENTO WORKSPACE */}
-      <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-8">
-        <div className="max-w-7xl mx-auto space-y-5">
-          {/* DEEP FOREST EDITORIAL HERO COMMAND CARD (Matching Landing & Customer Care Signature Format) */}
+      {/* MAIN CLEAN LIGHTWEIGHT WORKSPACE */}
+      <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 pt-1.5 sm:pt-3 pb-8">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {/* SLIM EDITORIAL PAGE BAR (Replaces heavy dark banner; saves vertical height & removes duplicate chrome) */}
           {(headerTitle || topRightActions) && (
-            <section className="relative overflow-hidden rounded-[1.85rem] border border-[#1E4E3A] bg-[#0D2F22] p-5 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.42)]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#D99B26]/20 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-12 -bottom-20 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl"
-              />
-
-              <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-                <div className="space-y-2.5 max-w-2xl text-left">
-                  <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3.5 py-1 text-[10.5px] sm:text-[11px] font-bold tracking-[0.08em] uppercase text-[#F7D774]">
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                      <MapPin className="h-3.5 w-3.5 shrink-0" />
-                      <span>Coimbatore</span>
-                    </span>
-                    <span className="opacity-50">•</span>
-                    <span className="whitespace-nowrap">நம்ம வீட்டுச் சமையல்</span>
-                    <span className="opacity-50">•</span>
-                    <span className="text-white/95 whitespace-nowrap">{subtitle}</span>
-                  </div>
-
+            <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5 border-b border-[#E5DAC3]/80">
+              <div className="min-w-0 text-left space-y-0.5">
+                <div className="flex items-center gap-2 flex-wrap">
                   {headerTitle && (
-                    <h1 className="font-heading text-2xl sm:text-4xl font-semibold tracking-tight text-white leading-[1.12]">
+                    <h1 className="font-heading text-xl sm:text-2xl font-semibold tracking-tight text-[#0B261A] leading-tight">
                       {headerTitle}
                     </h1>
                   )}
-                  {headerSubtitle && (
-                    <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
-                      {headerSubtitle}
-                    </p>
-                  )}
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#EEF6F1] border border-[#C4DFCF] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#144D2E]">
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span>{subtitle}</span>
+                  </span>
                 </div>
-
-                {/* Right Operational Controls Strip + Portal Switcher */}
-                <div className="flex flex-col lg:items-end gap-2.5 shrink-0">
-                  {topRightActions && (
-                    <div className="flex flex-wrap items-center lg:justify-end gap-1.5 text-[#0B261A]">
-                      {topRightActions}
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Link
-                      href="/"
-                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
-                    >
-                      Website
-                    </Link>
-                    <Link
-                      href="/#dashboard"
-                      onClick={() => setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80)}
-                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
-                    >
-                      Customer
-                    </Link>
-                    <Link
-                      href="/#executive"
-                      onClick={() => setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80)}
-                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
-                    >
-                      Rider
-                    </Link>
-                    {bottomAction && <div className="hidden lg:flex items-center">{bottomAction}</div>}
-                  </div>
-                </div>
+                {headerSubtitle && (
+                  <p className="text-xs text-[#5E645C] leading-snug max-w-2xl truncate sm:whitespace-normal">
+                    {headerSubtitle}
+                  </p>
+                )}
               </div>
+
+              {topRightActions && (
+                <div className="flex flex-wrap items-center md:justify-end gap-1.5 shrink-0 text-[#0B261A]">
+                  {topRightActions}
+                </div>
+              )}
             </section>
           )}
 
-          {/* MOBILE / TABLET HORIZONTAL PILL TABS (Matches Home Page / Menu Strip cleanly without sidebar) */}
+          {/* MOBILE / TABLET HORIZONTAL PILL TABS (Matches Home Page / Menu Strip cleanly right above content) */}
           <nav
             aria-label="Mobile portal tabs"
             className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
@@ -335,7 +294,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                   key={`mob-${item.id}`}
                   type="button"
                   onClick={() => onSelect(item.id)}
-                  className={`px-3.5 py-2 rounded-full text-xs whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border transition cursor-pointer ${
                     isActive
                       ? 'bg-[#144D2E] text-white border-[#144D2E] font-bold shadow-xs'
                       : 'bg-white text-[#314E3D] border-[#DFD4BE] font-semibold hover:bg-[#EEF6F1]'

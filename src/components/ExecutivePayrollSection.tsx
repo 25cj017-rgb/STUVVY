@@ -317,31 +317,27 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
     return (
       <div className="space-y-5 text-left">
         {/* Current Month Salary Status Card */}
-        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+        <div className="bg-white rounded-2xl border border-[#DFD4BE] p-4 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#ECE4D3] pb-3.5">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-1 rounded-full border border-[#C9E7D2]">
-                Month-End Salary Schedule
-              </span>
-              <h2 className="text-xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-[#134E26]" />
-                <span>Executive Payroll</span>
+              <h2 className="text-lg font-bold font-heading text-[#0B261A] flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-[#144D2E]" />
+                <span>Executive Payroll — {curSal.monthLabel}</span>
               </h2>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                Salary is settled at month-end (30th or 31st based on the month) and updated directly by Admin.
+              <p className="text-xs text-[#5E645C] mt-0.5">
+                Salary is settled at month-end (30th or 31st) and updated directly by Admin.
               </p>
             </div>
 
             <span
-              className={`self-start sm:self-center text-xs font-black uppercase px-3.5 py-2 rounded-xl border ${
+              className={`self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-full border ${
                 isProcessed
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                  ? 'bg-[#EEF6F1] text-[#144D2E] border-[#82CAA0]'
                   : isApproved
-                  ? 'bg-blue-50 text-blue-900 border-blue-200'
-                  : 'bg-amber-50 text-amber-900 border-amber-200'
+                  ? 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]'
+                  : 'bg-[#FAF7EE] text-[#6B7065] border-[#DFD4BE]'
               }`}
             >
-              {curSal.monthLabel}:{' '}
               {isProcessed
                 ? 'Salary Processed ✓'
                 : isApproved
@@ -351,55 +347,50 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           </div>
 
           {isApproved && (
-            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-blue-950 space-y-0.5">
-                <div className="font-black uppercase tracking-wider text-blue-800">
-                  Salary Approved • Processing Begun
-                </div>
-                <p className="font-semibold">
-                  Your {curSal.monthLabel} salary (₹{curSal.netSalaryAmount.toLocaleString('en-IN')}) has been approved and will be credited to your account within the next 24 hours.
-                </p>
+            <div className="p-3.5 rounded-xl bg-[#FDF6E7] border border-[#E6C26B] flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-[#B87D14] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#5C3D0C]">
+                <strong>Salary Approved • Processing Begun:</strong> Your {curSal.monthLabel} salary (₹{curSal.netSalaryAmount.toLocaleString('en-IN')}) will be credited within the next 24 hours.
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
-              <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
-                {isProcessed ? `${curSal.monthLabel} Processed Salary` : `${curSal.monthLabel} Calculated Payable`}
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE4D3] rounded-xl border border-[#ECE4D3] bg-[#FAF7EE]/60">
+            <div className="p-3.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+                {isProcessed ? `${curSal.monthLabel} Processed` : `${curSal.monthLabel} Payable`}
               </span>
-              <span className="text-2xl font-black font-heading text-[#102A18] mt-1 block">
+              <span className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 block tabular-nums">
                 {curSal.netSalaryAmount > 0 || curSal.breakdown?.isPreJoining
                   ? `₹${curSal.netSalaryAmount.toLocaleString('en-IN')}`
                   : data.baseSalary > 0
                   ? `₹${data.baseSalary.toLocaleString('en-IN')}`
-                  : 'Not Set Yet'}
+                  : 'Not Set'}
               </span>
-              <span className="text-[11px] font-bold text-[#134E26] block mt-0.5">
-                Monthly Base: ₹{Number(curSal.baseSalaryAmount || data.baseSalary || 0).toLocaleString('en-IN')}
+              <span className="text-[11px] font-semibold text-[#5E645C] block mt-0.5 tabular-nums">
+                Base: ₹{Number(curSal.baseSalaryAmount || data.baseSalary || 0).toLocaleString('en-IN')}
                 {curSal.bonusOrAdjustment !== 0 ? ` • Adj: ₹${curSal.bonusOrAdjustment}` : ''}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
-              <span className="text-[10px] font-black uppercase text-zinc-500 block">
-                Salary Day (Month End)
+            <div className="p-3.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+                Salary Day
               </span>
-              <span className="text-xl font-black font-heading text-zinc-950 mt-1 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[#134E26]" />
+              <span className="text-lg font-black font-heading text-[#0B261A] mt-1 flex items-center gap-1.5 tabular-nums">
+                <Calendar className="w-4 h-4 text-[#144D2E]" />
                 <span>{curSal.salaryDayDisplay}</span>
               </span>
-              <span className="text-[10px] text-zinc-500 font-bold">30th / 31st monthly payout date</span>
+              <span className="text-[11px] text-[#5E645C]">Month-end payout date</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
-              <span className="text-[10px] font-black uppercase text-zinc-500 block">
-                Next Salary Status
+            <div className="p-3.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+                Status
               </span>
               <span
-                className={`text-lg font-black font-heading mt-1 block ${
-                  isProcessed ? 'text-emerald-800' : isApproved ? 'text-blue-800' : 'text-amber-800'
+                className={`text-base font-black font-heading mt-1 block ${
+                  isProcessed ? 'text-[#144D2E]' : isApproved ? 'text-[#8C5B12]' : 'text-[#5E645C]'
                 }`}
               >
                 {isProcessed
@@ -408,11 +399,11 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   ? 'Approved • Credit in 24 hrs'
                   : 'Not Processed'}
               </span>
-              <span className="text-[11px] text-zinc-600 font-semibold block">
+              <span className="text-[11px] text-[#5E645C] block">
                 {isProcessed
                   ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
                   : isApproved
-                  ? 'Salary process started — will get credited within next 24 hours.'
+                  ? 'Will get credited within next 24 hours.'
                   : curSal.adminNote || 'Updated by Stuvvy Admin'}
               </span>
             </div>
@@ -569,7 +560,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                               Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via {formatPayoutMethodLabel(row.payoutMethod)}
                             </div>
                           ) : appr ? (
-                            <div className="text-blue-800 font-bold mt-0.5">
+                            <div className="text-[#8C5B12] font-bold mt-0.5">
                               Approved • Will get credited in next 24 hours
                             </div>
                           ) : null}
@@ -586,7 +577,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                               proc
                                 ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
                                 : appr
-                                ? 'bg-blue-50 text-blue-900 border-blue-200'
+                                ? 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]'
                                 : 'bg-amber-50 text-amber-900 border-amber-200'
                             }`}
                           >
@@ -661,7 +652,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           proc
                             ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
                             : appr
-                            ? 'bg-blue-50 text-blue-900 border-blue-200'
+                            ? 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]'
                             : 'bg-amber-50 text-amber-900 border-amber-200'
                         }`}
                       >

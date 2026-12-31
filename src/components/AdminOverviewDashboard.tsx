@@ -985,24 +985,22 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   }, [anchorDate, rawSubmissions, plansDirectory, cancellationRecords, customerPauseStates, registrationOverrides, getAssignedExecName]);
 
   return (
-    <div className="space-y-5 text-left">
-      {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR (HOME PAGE BENTO BEZEL) */}
-      <div className="bento-bezel !rounded-2xl !p-1.5">
-        <div className="bento-core !rounded-xl px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0">
+    <div className="space-y-4 text-left">
+      {/* 0. SLIM ANALYTICS PERIOD BAR (Removes heavy nested bezel & uppercase eyebrow clutter) */}
+      <div className="bg-white rounded-2xl border border-[#DFD4BE] px-4 sm:px-5 py-3 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-full bg-[#FDF6E7] border border-[#E6C26B] text-[#8C5B12] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] sm:text-xs font-black text-[#0B261A] uppercase tracking-wider flex items-center gap-2 flex-wrap">
-              <span>Operations &amp; Revenue Analytics</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] text-[10px]">
+            <div className="text-xs font-bold text-[#0B261A] flex items-center gap-2 flex-wrap">
+              <span>{formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)}</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EEF6F1] text-[#144D2E] border border-[#C4DFCF] text-[10px] font-bold">
                 {paidPeriodRecords.length} Paid Orders
               </span>
-            </div>
-            <div className="text-[11px] font-medium text-[#6B726C] leading-snug mt-0.5">
-              {formatDisplayDate(periodRange.start)} – {formatDisplayDate(periodRange.end)} •{' '}
-              <span className="font-black text-[#0B261A]">₹{totalPeriodRevenue.toLocaleString('en-IN')}</span> collected
+              <span className="font-black text-[#144D2E] tabular-nums">
+                ₹{totalPeriodRevenue.toLocaleString('en-IN')} collected
+              </span>
             </div>
           </div>
         </div>
@@ -1019,10 +1017,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setPeriodPreset(opt.id)}
-                className={`min-h-[36px] px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap ${
+                className={`min-h-[34px] px-2 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer text-center whitespace-nowrap border ${
                   periodPreset === opt.id
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
-                    : 'bg-[#FBF7EE] text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
+                    ? 'bg-[#144D2E] border-[#144D2E] text-white'
+                    : 'bg-[#FAF7EE] text-[#4D5D53] border-[#E4D9C5] hover:bg-[#F2E9D5]'
                 }`}
               >
                 {opt.label}
@@ -1037,19 +1035,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 value={customFrom}
                 onChange={(e) => setCustomFrom(e.target.value)}
                 aria-label="Custom range start date"
-                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[34px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FAF7EE] text-xs font-semibold text-[#0B261A]"
               />
-              <span className="text-xs text-[#6B726C] font-bold">to</span>
+              <span className="text-xs text-[#5E645C] font-bold">to</span>
               <input
                 type="date"
                 value={customTo}
                 onChange={(e) => setCustomTo(e.target.value)}
                 aria-label="Custom range end date"
-                className="flex-1 sm:flex-none min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FBF7EE] text-xs font-semibold text-[#181A18]"
+                className="flex-1 sm:flex-none min-h-[34px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-[#FAF7EE] text-xs font-semibold text-[#0B261A]"
               />
             </div>
           )}
-        </div>
         </div>
       </div>
 
