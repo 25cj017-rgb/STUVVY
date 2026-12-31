@@ -2129,6 +2129,30 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
     });
   }, [allPlansDirectory, directorySearch, mergedPlanFilter, customerPauseStates]);
 
+  const sidebarActiveId = useMemo(() => {
+    if (
+      adminNavScreen === 'customer-plans' ||
+      adminNavScreen === 'meal-pauses' ||
+      adminNavScreen === 'pending-registrations' ||
+      adminNavScreen === 'loyalty' ||
+      adminNavScreen === 'referrals'
+    ) {
+      return 'customer-plans';
+    }
+    if (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') {
+      return 'delivery-management';
+    }
+    if (
+      adminNavScreen === 'notifications' ||
+      adminNavScreen === 'website-profile' ||
+      adminNavScreen === 'partner-applications' ||
+      adminNavScreen === 'support-tickets'
+    ) {
+      return 'notifications';
+    }
+    return adminNavScreen;
+  }, [adminNavScreen]);
+
   // =========================================================================
   // 1. PIN AUTHENTICATION & 3-OPTION LOGIN GATE (ADMIN | EXECUTIVE | CUSTOMER)
   // =========================================================================
@@ -2401,25 +2425,6 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       badgeColor: adminUnreadCount + supportUnreadCount > 0 ? 'orange' : 'neutral',
     },
   ];
-
-  const sidebarActiveId = useMemo(() => {
-    if (
-      adminNavScreen === 'customer-plans' ||
-      adminNavScreen === 'meal-pauses' ||
-      adminNavScreen === 'pending-registrations' ||
-      adminNavScreen === 'loyalty' ||
-      adminNavScreen === 'referrals'
-    ) {
-      return 'customer-plans';
-    }
-    if (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') {
-      return 'delivery-management';
-    }
-    if (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile' || adminNavScreen === 'partner-applications' || adminNavScreen === 'support-tickets') {
-      return 'notifications';
-    }
-    return adminNavScreen;
-  }, [adminNavScreen]);
 
   const screenMeta: Record<string, { title: string; subtitle: string }> = {
     overview: {
