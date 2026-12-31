@@ -121,7 +121,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
             })}
           </nav>
 
-          {/* Right Utilities: Clean Home Link + Desktop Logout/Action + Mobile Menu */}
+          {/* Right Utilities: Clean Website Pill + Mobile Menu */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
@@ -132,8 +132,6 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               <Home className="w-3.5 h-3.5 text-[#144D2E]" />
               <span>Website</span>
             </Link>
-
-            {bottomAction && <div className="hidden lg:block shrink-0">{bottomAction}</div>}
 
             <button
               type="button"
@@ -318,6 +316,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                     >
                       Rider
                     </Link>
+                    {bottomAction && <div className="hidden lg:flex items-center">{bottomAction}</div>}
                   </div>
                 </div>
               </div>
