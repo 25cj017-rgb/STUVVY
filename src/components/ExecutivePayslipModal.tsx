@@ -91,6 +91,9 @@ function buildStandalonePayslipHtml(
         <td style="font-weight:700;color:#144d2e;">${
           c.status === 'approved' || c.status === 'paid' ? formatInr(c.approvedAmount) : 'Pending'
         }</td>
+        <td style="font-weight:800;color:#0b261a;">${
+          c.status === 'paid' ? formatInr(c.paidAmount) : '-'
+        }</td>
         <td style="text-transform:uppercase;font-size:10px;font-weight:700;">${escapeHtml(c.status)}</td>
         <td style="font-size:10px;">${escapeHtml(c.payoutModeLabel)}: ${escapeHtml(
           c.payoutTarget
@@ -312,6 +315,7 @@ function buildStandalonePayslipHtml(
             <th>Bill</th>
             <th>Claimed</th>
             <th>Approved</th>
+            <th>Paid</th>
             <th>Status</th>
             <th>Payout / Reference</th>
           </tr>
@@ -322,8 +326,11 @@ function buildStandalonePayslipHtml(
             <td colspan="2"><strong>Monthly Total Petrol Claims</strong></td>
             <td><strong>${formatInr(payslip.petrol.totalBillAmount)}</strong></td>
             <td><strong>${formatInr(payslip.petrol.totalClaimedAmount)}</strong></td>
+            <td style="color:#1a5d30;"><strong>${formatInr(
+              payslip.petrol.totalApprovedAmount
+            )}</strong></td>
             <td style="color:#144d2e;"><strong>${formatInr(
-              payslip.petrol.totalApprovedOrPaidPetrol
+              payslip.petrol.totalPaidPetrolOnly
             )}</strong></td>
             <td colspan="2">${payslip.petrol.approvedOrPaidCount} Approved/Paid${
               payslip.petrol.pendingCount > 0
@@ -711,17 +718,18 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                   <table className="w-full text-xs border-collapse table-auto">
                     <thead className="bg-[#EEF6F0] text-[#144D2E] text-[10px] uppercase">
                       <tr>
-                        <th className="p-2.5 text-left font-black w-[28%]">Date &amp; Period</th>
-                        <th className="p-2.5 text-right font-black w-[12%]">Bill</th>
-                        <th className="p-2.5 text-right font-black w-[13%]">Claimed</th>
-                        <th className="p-2.5 text-right font-black w-[14%]">Approved</th>
-                        <th className="p-2.5 text-left font-black w-[33%]">Status &amp; Reference</th>
+                        <th className="p-2.5 text-left font-black w-[24%]">Date &amp; Period</th>
+                        <th className="p-2.5 text-right font-black w-[10%]">Bill</th>
+                        <th className="p-2.5 text-right font-black w-[11%]">Claimed</th>
+                        <th className="p-2.5 text-right font-black w-[12%]">Approved</th>
+                        <th className="p-2.5 text-right font-black w-[12%]">Paid</th>
+                        <th className="p-2.5 text-left font-black w-[31%]">Status &amp; Reference</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EFE7D8] tabular-nums">
                       {payslip.petrol.claims.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="p-4 text-center text-[#5A6D61]">
+                          <td colSpan={6} className="p-4 text-center text-[#5A6D61]">
                             No petrol claims filed in {payslip.monthLabel}.
                           </td>
                         </tr>
@@ -734,10 +742,13 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                             </td>
                             <td className="p-2.5 text-right whitespace-nowrap">{formatInr(c.totalBillAmount)}</td>
                             <td className="p-2.5 text-right font-semibold whitespace-nowrap">{formatInr(c.claimAmount)}</td>
-                            <td className="p-2.5 text-right font-black text-[#144D2E] whitespace-nowrap">
+                            <td className="p-2.5 text-right font-bold text-[#1A5D30] whitespace-nowrap">
                               {c.status === 'approved' || c.status === 'paid'
                                 ? formatInr(c.approvedAmount)
                                 : 'Pending'}
+                            </td>
+                            <td className="p-2.5 text-right font-black text-[#0B261A] whitespace-nowrap">
+                              {c.status === 'paid' ? formatInr(c.paidAmount) : '-'}
                             </td>
                             <td className="p-2.5 text-[11px]">
                               <span className="font-black uppercase text-[#144D2E]">{c.status}</span>
@@ -752,8 +763,11 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                         <td className="p-2.5 font-black text-[#144D2E]">Monthly Total Petrol Claims</td>
                         <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.petrol.totalBillAmount)}</td>
                         <td className="p-2.5 text-right font-bold whitespace-nowrap">{formatInr(payslip.petrol.totalClaimedAmount)}</td>
-                        <td className="p-2.5 text-right font-black text-[#144D2E] whitespace-nowrap">
-                          {formatInr(payslip.petrol.totalApprovedOrPaidPetrol)}
+                        <td className="p-2.5 text-right font-bold text-[#1A5D30] whitespace-nowrap">
+                          {formatInr(payslip.petrol.totalApprovedAmount)}
+                        </td>
+                        <td className="p-2.5 text-right font-black text-[#0B261A] whitespace-nowrap">
+                          {formatInr(payslip.petrol.totalPaidPetrolOnly)}
                         </td>
                         <td className="p-2.5 text-[11px] font-semibold text-[#456352]">
                           {payslip.petrol.approvedOrPaidCount} Approved/Paid

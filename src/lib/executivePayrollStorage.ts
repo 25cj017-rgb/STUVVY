@@ -75,6 +75,7 @@ export interface PetrolClaimRecord {
   bankName?: string;
   status: PetrolClaimStatus;
   approvedAmount?: number;
+  paidAmount?: number;
   adminRemarks?: string;
   paymentReference?: string;
   processedDate?: string; // YYYY-MM-DD Date of Process

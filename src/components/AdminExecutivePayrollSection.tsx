@@ -135,6 +135,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [reviewClaim, setReviewClaim] = useState<PetrolClaimRecord | null>(null);
   const [claimStatus, setClaimStatus] = useState<PetrolClaimStatus>('verified');
   const [claimApprovedAmt, setClaimApprovedAmt] = useState('');
+  const [claimPaidAmt, setClaimPaidAmt] = useState('');
   const [claimPayMode, setClaimPayMode] = useState<PayoutMethod>('gpay');
   const [claimProcessedDate, setClaimProcessedDate] = useState('');
   const [claimAdminRemarks, setClaimAdminRemarks] = useState('');
@@ -150,6 +151,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [oldProcessedDate, setOldProcessedDate] = useState('2026-11-30');
   const [oldTotalBill, setOldTotalBill] = useState('');
   const [oldClaimAmt, setOldClaimAmt] = useState('');
+  const [oldApprovedAmt, setOldApprovedAmt] = useState('');
+  const [oldPaidAmt, setOldPaidAmt] = useState('');
   const [oldPayMode, setOldPayMode] = useState<PayoutMethod>('gpay');
   const [oldUpiId, setOldUpiId] = useState('');
   const [oldStatus, setOldStatus] = useState<PetrolClaimStatus>('paid');
@@ -213,16 +216,18 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const petrolTotals = useMemo(() => {
     let pendingCount = 0;
     let pendingAmount = 0;
+    let paidCount = 0;
     let paidAmount = 0;
     for (const c of petrolClaims) {
       if (c.status === 'submitted' || c.status === 'verified') {
         pendingCount++;
         pendingAmount += Number(c.claimAmount || 0);
       } else if (c.status === 'paid') {
-        paidAmount += Number(c.approvedAmount ?? c.claimAmount ?? 0);
+        paidCount++;
+        paidAmount += Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0);
       }
     }
-    return { pendingCount, pendingAmount, paidAmount };
+    return { pendingCount, pendingAmount, paidCount, paidAmount };
   }, [petrolClaims]);
 
   const openSalaryModal = (p: AdminExecPayrollProfileView) => {
@@ -313,6 +318,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     setReviewClaim(claim);
     setClaimStatus(claim.status === 'submitted' ? 'verified' : claim.status);
     setClaimApprovedAmt(String(claim.approvedAmount ?? claim.claimAmount));
+    setClaimPaidAmt(String(claim.paidAmount ?? claim.approvedAmount ?? claim.claimAmount));
     setClaimPayMode(claim.payoutMode || 'gpay');
     setClaimProcessedDate(claim.processedDate || claim.paidAt?.slice(0, 10) || getTodayIstIsoDate());
     setClaimAdminRemarks(claim.adminRemarks || '');
@@ -331,6 +337,14 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         claimId: reviewClaim.id,
         status: claimStatus,
         approvedAmount: claimApprovedAmt !== '' ? Number(claimApprovedAmt) : reviewClaim.claimAmount,
+        paidAmount:
+          claimStatus === 'paid'
+            ? claimPaidAmt !== ''
+              ? Number(claimPaidAmt)
+              : claimApprovedAmt !== ''
+              ? Number(claimApprovedAmt)
+              : reviewClaim.claimAmount
+            : undefined,
         payoutMode: claimPayMode,
         processedDate: claimProcessedDate,
         adminRemarks: claimAdminRemarks,
@@ -365,6 +379,15 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         processedDate: oldProcessedDate,
         totalBillAmount: Number(oldTotalBill || oldClaimAmt || 0),
         claimAmount: Number(oldClaimAmt || oldTotalBill || 0),
+        approvedAmount: oldApprovedAmt !== '' ? Number(oldApprovedAmt) : Number(oldClaimAmt || oldTotalBill || 0),
+        paidAmount:
+          oldStatus === 'paid'
+            ? oldPaidAmt !== ''
+              ? Number(oldPaidAmt)
+              : oldApprovedAmt !== ''
+              ? Number(oldApprovedAmt)
+              : Number(oldClaimAmt || oldTotalBill || 0)
+            : undefined,
         payoutMode: oldPayMode,
         upiId: oldUpiId,
         status: oldStatus,
@@ -376,6 +399,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         setShowAddOldClaim(false);
         setOldTotalBill('');
         setOldClaimAmt('');
+        setOldApprovedAmt('');
+        setOldPaidAmt('');
         setOldPayRef('');
         setOldNote('');
         await onRefreshPayroll();
@@ -1190,6 +1215,9 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             <span className="text-xl font-black font-heading text-[#102A18] mt-1 block">
               ₹{petrolTotals.paidAmount.toLocaleString('en-IN')}
             </span>
+            <span className="text-[10px] text-[#1A5D30] font-bold">
+              {petrolTotals.paidCount} paid claim(s)
+            </span>
           </div>
           <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
             <span className="text-[10px] font-black uppercase text-blue-800 block">
@@ -1295,8 +1323,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-3 px-4 w-[21%]">Claim &amp; Executive</th>
-                    <th className="py-3 px-3 w-[27%]">Period &amp; Payout Account</th>
-                    <th className="py-3 px-3 w-[20%] text-right">Bill / Claimed / Approved</th>
+                    <th className="py-3 px-3 w-[25%]">Period &amp; Payout Account</th>
+                    <th className="py-3 px-3 w-[22%] text-right">Bill / Claimed / Approved / Paid</th>
                     <th className="py-3 px-3 w-[16%]">Status &amp; Process Date</th>
                     <th className="py-3 px-4 w-[16%] text-right">Actions</th>
                   </tr>
@@ -1343,12 +1371,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           <div className="text-[11px] text-amber-800">
                             Claimed: <strong>₹{Number(c.claimAmount || 0).toLocaleString('en-IN')}</strong>
                           </div>
-                          <div className="text-xs font-black text-[#144D2E]">
+                          <div className="text-xs font-bold text-[#1A5D30]">
                             Approved:{' '}
                             {c.approvedAmount !== undefined
                               ? `₹${Number(c.approvedAmount).toLocaleString('en-IN')}`
                               : 'Pending'}
                           </div>
+                          {(c.status === 'paid' || c.paidAmount !== undefined) && (
+                            <div className="text-xs font-black text-[#0B261A]">
+                              Paid:{' '}
+                              <span className="bg-[#DCF2E3] border border-[#82CAA0] px-1.5 py-0.5 rounded">
+                                ₹{Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0).toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                          )}
                         </td>
 
                         <td className="py-3.5 px-3 space-y-1.5">
@@ -1459,7 +1495,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-xs shrink-0">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs shrink-0">
                       <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-[#EAE6DF]">
                         <span className="text-[9.5px] font-black uppercase text-zinc-400 block">
                           Total Bill
@@ -1484,6 +1520,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           {c.approvedAmount !== undefined
                             ? `₹${Number(c.approvedAmount).toLocaleString('en-IN')}`
                             : 'Pending'}
+                        </span>
+                      </div>
+                      <div className="px-3 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0]">
+                        <span className="text-[9.5px] font-black uppercase text-[#144D2E] block">
+                          Paid Out
+                        </span>
+                        <span className="font-black text-[#0B261A]">
+                          {c.status === 'paid' || c.paidAmount !== undefined
+                            ? `₹${Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0).toLocaleString('en-IN')}`
+                            : 'Unpaid'}
                         </span>
                       </div>
                     </div>
@@ -1560,14 +1606,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             </div>
 
             <form onSubmit={handleSaveClaimReview} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-zinc-600 mb-1">
                     Verification Status
                   </label>
                   <select
                     value={claimStatus}
-                    onChange={(e) => setClaimStatus(e.target.value as PetrolClaimStatus)}
+                    onChange={(e) => {
+                      const next = e.target.value as PetrolClaimStatus;
+                      setClaimStatus(next);
+                      if (next === 'paid' && !claimPaidAmt) {
+                        setClaimPaidAmt(claimApprovedAmt || String(reviewClaim.claimAmount));
+                      }
+                    }}
                     className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
                   >
                     <option value="submitted">Submitted</option>
@@ -1589,7 +1641,29 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
                   />
                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Paid Amount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    disabled={claimStatus !== 'paid'}
+                    value={claimStatus === 'paid' ? claimPaidAmt : ''}
+                    placeholder={claimStatus === 'paid' ? claimApprovedAmt : 'Set Paid status'}
+                    onChange={(e) => setClaimPaidAmt(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#EAF7EE]/70 border border-[#82CAA0] rounded-xl text-xs font-black text-[#144D2E] disabled:opacity-50"
+                  />
+                </div>
               </div>
+              {claimStatus === 'paid' &&
+                claimPaidAmt !== '' &&
+                claimApprovedAmt !== '' &&
+                Number(claimPaidAmt) !== Number(claimApprovedAmt) && (
+                  <p className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+                    Note: Approved (₹{Number(claimApprovedAmt).toLocaleString('en-IN')}) and Paid Out (₹{Number(claimPaidAmt).toLocaleString('en-IN')}) differ and both will be recorded separately.
+                  </p>
+                )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -1837,10 +1911,10 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
                   <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                    Total Petrol Bill (₹) *
+                    Total Bill (₹) *
                   </label>
                   <input
                     type="number"
@@ -1854,7 +1928,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-zinc-600 mb-1">
-                    Processed / Claim Amount (₹) *
+                    Claimed (₹) *
                   </label>
                   <input
                     type="number"
@@ -1864,6 +1938,33 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     onChange={(e) => setOldClaimAmt(e.target.value)}
                     placeholder="e.g. 750"
                     className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Approved (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={oldApprovedAmt}
+                    onChange={(e) => setOldApprovedAmt(e.target.value)}
+                    placeholder={oldClaimAmt || 'Same'}
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    Paid Amount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    disabled={oldStatus !== 'paid'}
+                    value={oldStatus === 'paid' ? oldPaidAmt : ''}
+                    onChange={(e) => setOldPaidAmt(e.target.value)}
+                    placeholder={oldApprovedAmt || oldClaimAmt || 'Paid'}
+                    className="w-full px-3 py-2 bg-[#EAF7EE]/70 border border-[#82CAA0] rounded-xl text-xs font-black text-[#144D2E] disabled:opacity-50"
                   />
                 </div>
               </div>

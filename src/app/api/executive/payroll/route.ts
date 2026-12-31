@@ -89,7 +89,14 @@ export async function GET() {
       .reduce((sum, c) => sum + Number(c.claimAmount || 0), 0);
     const totalApprovedOrPaid = execClaims
       .filter((c) => c.status === 'approved' || c.status === 'paid')
-      .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+      .reduce(
+        (sum, c) =>
+          sum +
+          (c.status === 'paid'
+            ? Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0)
+            : Number(c.approvedAmount ?? c.claimAmount ?? 0)),
+        0
+      );
     const pendingVerificationCount = execClaims.filter(
       (c) => c.status === 'submitted' || c.status === 'verified'
     ).length;

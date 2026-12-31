@@ -447,6 +447,7 @@ export interface MonthlyPetrolClaimsSummary {
     totalBillAmount: number;
     claimAmount: number;
     approvedAmount: number;
+    paidAmount: number;
     status: PetrolClaimStatus;
     payoutModeLabel: string;
     payoutTarget: string;
@@ -459,6 +460,7 @@ export interface MonthlyPetrolClaimsSummary {
   pendingCount: number;
   totalBillAmount: number;
   totalClaimedAmount: number;
+  totalApprovedAmount: number;
   totalApprovedOrPaidPetrol: number;
   totalPaidPetrolOnly: number;
   totalPendingPetrolAmount: number;
@@ -577,6 +579,7 @@ export function summarizePetrolClaimsForMonth<
     totalBillAmount: number;
     claimAmount: number;
     approvedAmount?: number;
+    paidAmount?: number;
     status: PetrolClaimStatus;
     payoutMode: PayoutMethod | string;
     upiId?: string;
@@ -598,6 +601,7 @@ export function summarizePetrolClaimsForMonth<
 
   let totalBillAmount = 0;
   let totalClaimedAmount = 0;
+  let totalApprovedAmount = 0;
   let totalApprovedOrPaidPetrol = 0;
   let totalPaidPetrolOnly = 0;
   let totalPendingPetrolAmount = 0;
@@ -611,15 +615,20 @@ export function summarizePetrolClaimsForMonth<
       c.status === 'approved' || c.status === 'paid'
         ? Math.max(0, Number(c.approvedAmount ?? c.claimAmount ?? 0))
         : 0;
+    const resolvedPaid =
+      c.status === 'paid'
+        ? Math.max(0, Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0))
+        : 0;
 
     totalBillAmount += bill;
     totalClaimedAmount += claimed;
 
     if (c.status === 'approved' || c.status === 'paid') {
       approvedOrPaidCount++;
-      totalApprovedOrPaidPetrol += resolvedApproved;
+      totalApprovedAmount += resolvedApproved;
+      totalApprovedOrPaidPetrol += c.status === 'paid' ? resolvedPaid : resolvedApproved;
       if (c.status === 'paid') {
-        totalPaidPetrolOnly += resolvedApproved;
+        totalPaidPetrolOnly += resolvedPaid;
       }
     } else {
       pendingCount++;
@@ -650,6 +659,7 @@ export function summarizePetrolClaimsForMonth<
       totalBillAmount: bill,
       claimAmount: claimed,
       approvedAmount: resolvedApproved,
+      paidAmount: resolvedPaid,
       status: c.status,
       payoutModeLabel: formatPayoutMethodLabel(c.payoutMode),
       payoutTarget,
@@ -667,6 +677,7 @@ export function summarizePetrolClaimsForMonth<
     pendingCount,
     totalBillAmount,
     totalClaimedAmount,
+    totalApprovedAmount,
     totalApprovedOrPaidPetrol,
     totalPaidPetrolOnly,
     totalPendingPetrolAmount,
@@ -720,6 +731,7 @@ export function buildExecutiveMonthlyPayslipData(params: {
     totalBillAmount: number;
     claimAmount: number;
     approvedAmount?: number;
+    paidAmount?: number;
     status: PetrolClaimStatus;
     payoutMode: PayoutMethod | string;
     upiId?: string;

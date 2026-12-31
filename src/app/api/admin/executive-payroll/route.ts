@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
         .reduce((sum, c) => sum + Number(c.claimAmount || 0), 0);
       const totalPaidPetrolAmount = execClaims
         .filter((c) => c.status === 'paid')
-        .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+        .reduce((sum, c) => sum + Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0), 0);
 
       return {
         executiveId: exec.id,
@@ -359,6 +359,7 @@ export async function POST(request: NextRequest) {
         claimId,
         status,
         approvedAmount,
+        paidAmount,
         adminRemarks,
         paymentReference,
         payoutMode,
@@ -380,6 +381,12 @@ export async function POST(request: NextRequest) {
         const parsed = Number(approvedAmount);
         if (!Number.isNaN(parsed) && parsed >= 0) {
           claim.approvedAmount = Math.round(parsed);
+        }
+      }
+      if (paidAmount !== undefined && paidAmount !== '' && paidAmount !== null) {
+        const parsedPaid = Number(paidAmount);
+        if (!Number.isNaN(parsedPaid) && parsedPaid >= 0) {
+          claim.paidAmount = Math.round(parsedPaid);
         }
       }
       if (payoutMode) {
@@ -407,9 +414,17 @@ export async function POST(request: NextRequest) {
         if (claim.approvedAmount === undefined) {
           claim.approvedAmount = claim.claimAmount;
         }
-      } else if (claim.status === 'submitted') {
-        claim.processedDate = undefined;
-        claim.paidAt = undefined;
+        if (claim.paidAmount === undefined) {
+          claim.paidAmount = claim.approvedAmount ?? claim.claimAmount;
+        }
+      } else if (claim.status === 'submitted' || claim.status === 'rejected') {
+        if (claim.status === 'submitted') {
+          claim.processedDate = undefined;
+          claim.paidAt = undefined;
+        } else {
+          claim.approvedAmount = 0;
+        }
+        claim.paidAmount = undefined;
       }
       claim.updatedAt = nowIso;
 
@@ -442,6 +457,7 @@ export async function POST(request: NextRequest) {
         totalBillAmount,
         claimAmount,
         approvedAmount,
+        paidAmount,
         payoutMode,
         upiId,
         accountHolderName,
@@ -470,6 +486,10 @@ export async function POST(request: NextRequest) {
         approvedAmount !== undefined && approvedAmount !== ''
           ? Math.max(0, Math.round(Number(approvedAmount)))
           : claimAmt;
+      const paidAmt =
+        paidAmount !== undefined && paidAmount !== ''
+          ? Math.max(0, Math.round(Number(paidAmount)))
+          : approvedAmt;
 
       const normMode = normalizePayoutMethod(payoutMode);
       const validStatuses: PetrolClaimStatus[] = ['submitted', 'verified', 'approved', 'paid', 'rejected'];
@@ -507,6 +527,7 @@ export async function POST(request: NextRequest) {
         bankName: String(bankName || profile.bankUpiDetails.bankName || '').trim() || undefined,
         status: claimStatus,
         approvedAmount: claimStatus === 'rejected' ? 0 : approvedAmt,
+        paidAmount: claimStatus === 'paid' ? paidAmt : undefined,
         adminRemarks: String(adminRemarks || '').trim() || undefined,
         paymentReference: String(paymentReference || '').trim() || undefined,
         processedDate: cleanProcessedDate,

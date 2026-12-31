@@ -1230,9 +1230,9 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               <table className="w-full border-collapse text-left table-auto">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-3 px-4 w-[19%]">Claim &amp; Date</th>
-                    <th className="py-3 px-3 w-[23%]">Bill / Claimed / Approved</th>
-                    <th className="py-3 px-3 w-[25%]">Payout &amp; Ref</th>
+                    <th className="py-3 px-4 w-[18%]">Claim &amp; Date</th>
+                    <th className="py-3 px-3 w-[25%]">Bill / Claimed / Approved / Paid</th>
+                    <th className="py-3 px-3 w-[24%]">Payout &amp; Ref</th>
                     <th className="py-3 px-3 w-[15%]">Status</th>
                     <th className="py-3 px-4 w-[18%]">Stage Progress</th>
                   </tr>
@@ -1263,8 +1263,16 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                             Claimed: <strong className="text-zinc-950">₹{c.claimAmount}</strong>
                           </div>
                           {c.approvedAmount !== undefined && (
-                            <div className="text-[#134E26] font-bold">
+                            <div className="text-[#1A5D30] font-bold">
                               Approved: <strong>₹{c.approvedAmount}</strong>
+                            </div>
+                          )}
+                          {(c.status === 'paid' || c.paidAmount !== undefined) && (
+                            <div className="text-[#0B261A] font-black">
+                              Paid:{' '}
+                              <strong className="bg-[#DCF2E3] border border-[#82CAA0] px-1.5 py-0.5 rounded">
+                                ₹{c.paidAmount ?? c.approvedAmount ?? c.claimAmount}
+                              </strong>
                             </div>
                           )}
                         </td>
@@ -1367,8 +1375,13 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                             Claimed: <strong>₹{c.claimAmount}</strong>
                           </span>
                           {c.approvedAmount !== undefined && (
-                            <span className="text-[#134E26]">
+                            <span className="text-[#1A5D30]">
                               Approved: <strong>₹{c.approvedAmount}</strong>
+                            </span>
+                          )}
+                          {(c.status === 'paid' || c.paidAmount !== undefined) && (
+                            <span className="text-[#0B261A] font-black">
+                              Paid: <strong>₹{c.paidAmount ?? c.approvedAmount ?? c.claimAmount}</strong>
                             </span>
                           )}
                           <span className="font-mono text-zinc-700">
