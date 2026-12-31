@@ -128,8 +128,8 @@ interface PricingSectionProps {
   user?: UserProfile;
 }
 
-export const PricingSection: React.FC<PricingSectionProps> = ({ 
-  selectedPlan, 
+export const PricingSection: React.FC<PricingSectionProps> = ({
+  selectedPlan,
   onSelectPlan,
   onViewMenu,
   isCompactView = false,
@@ -137,10 +137,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 }) => {
   // Check if current logged in user has a specific assigned plan from customers.csv
   const userPlanNormalized = (user?.plan || '').trim().toLowerCase();
-  const assignedPlan = userPlanNormalized 
+  const assignedPlan = userPlanNormalized
     ? (userPlanNormalized.includes('protein') || userPlanNormalized.includes('bowl')
-        ? SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || null
-        : SUBSCRIPTION_PLANS.find(p => p.id === userPlanNormalized || userPlanNormalized.includes(p.id) || p.name.toLowerCase().includes(userPlanNormalized)) || null)
+      ? SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || null
+      : SUBSCRIPTION_PLANS.find(p => p.id === userPlanNormalized || userPlanNormalized.includes(p.id) || p.name.toLowerCase().includes(userPlanNormalized)) || null)
     : null;
 
   // Upgrade modal & unlocked plans state
@@ -151,15 +151,15 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   const schedule = user?.startDate ? calculateSubscriptionSchedule(user.startDate, user.purchaseDate, user.plan) : null;
   const isPlanExpired = schedule
     ? schedule.status === 'Expired' || Boolean(user?.orderStatus && (
-        user.orderStatus.toLowerCase().includes('closed') ||
-        user.orderStatus.toLowerCase().includes('expired') ||
-        user.orderStatus.toLowerCase().includes('completed')
-      ))
+      user.orderStatus.toLowerCase().includes('closed') ||
+      user.orderStatus.toLowerCase().includes('expired') ||
+      user.orderStatus.toLowerCase().includes('completed')
+    ))
     : Boolean(user?.orderStatus && (
-        user.orderStatus.toLowerCase().includes('closed') ||
-        user.orderStatus.toLowerCase().includes('expired') ||
-        user.orderStatus.toLowerCase().includes('completed')
-      ));
+      user.orderStatus.toLowerCase().includes('closed') ||
+      user.orderStatus.toLowerCase().includes('expired') ||
+      user.orderStatus.toLowerCase().includes('completed')
+    ));
 
   // Pricing calculation for Stuvvy 3+1 Meal Pass (Unified: Pay ₹7,999 for 3 months, get 4th month FREE)
   const pricing3Plus1 = calculate3Plus1Pricing(user);
@@ -212,7 +212,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
   return (
     <section id="pricing" className={`${isCompactView ? 'p-1' : 'py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6'}`}>
-      
+
       {/* Section Header */}
       {!isCompactView && (
         <div className="text-center max-w-2xl mx-auto mb-10">
@@ -244,7 +244,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       <div className="w-full mb-10 text-left">
         <div className="bg-white text-zinc-950 rounded-2xl sm:rounded-2xl border border-[#EAE6DF] p-5 sm:p-7 md:p-8 lg:p-9 shadow-xl relative overflow-hidden transition-all">
           <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-6 lg:gap-8">
-            
+
             {/* LEFT / CONTENT COLUMN */}
             <div className="space-y-4 flex-1 min-w-0">
               {/* TOP BRAND LOGO & BADGES */}
@@ -309,7 +309,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
             {/* RIGHT / PRICING BREAKDOWN & CTA COLUMN */}
             <div className="lg:w-[380px] shrink-0 bg-zinc-50 border border-zinc-200 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-4">
-              
+
               <div className="space-y-2 text-left">
                 <div className="flex items-center justify-between text-xs text-zinc-600 font-semibold">
                   <span>Three-Month Package (90 Days)</span>
@@ -398,218 +398,213 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           initialPlanId={selectedPlan?.id}
         />
       ) : (
-      <div className={`grid grid-cols-1 max-w-lg mx-auto items-stretch`}>
-        {plansToDisplay.map((plan) => {
-          const isSelected = selectedPlan?.id === plan.id;
-          const currentDays = daysState[plan.id] || plan.defaultDays;
-          const isAssigned = assignedPlan?.id === plan.id;
-          const calculatedPrice = isAssigned && userPaidAmount ? userPaidAmount : getCalculatedPrice(plan);
-          const isSpotlight = Boolean((plan.id === 'monthly' || plan.isPopular) && !isAssigned);
+        <div className={`grid grid-cols-1 max-w-lg mx-auto items-stretch`}>
+          {plansToDisplay.map((plan) => {
+            const isSelected = selectedPlan?.id === plan.id;
+            const currentDays = daysState[plan.id] || plan.defaultDays;
+            const isAssigned = assignedPlan?.id === plan.id;
+            const calculatedPrice = isAssigned && userPaidAmount ? userPaidAmount : getCalculatedPrice(plan);
+            const isSpotlight = Boolean((plan.id === 'monthly' || plan.isPopular) && !isAssigned);
 
-          return (
-            <div
-              key={plan.id}
-              className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${
-                isSpotlight
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${isSpotlight
                   ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-2 border-[#82CAA0] shadow-sm'
                   : plan.isPopular
                     ? 'bg-white border-2 border-[#96D4AE] shadow-sm'
                     : 'bg-white border border-[#EAE6DF] shadow-xs hover:border-[#C9E7D2]'
-              }`}
-            >
-              <div>
-                {/* Clean Inline Top Badge Row (Never clips or overlaps above card border) */}
-                {(isAssigned || plan.savingsBadge) && (
-                  <div className="mb-3">
-                    {isAssigned ? (
-                      isPlanExpired ? (
-                        <span className="bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-red-200 inline-flex items-center gap-1.5">
-                          <AlertCircle className="w-3 h-3 text-red-600" />
-                          <span>Plan Expired • Ended {schedule?.endDateStr || 'Recently'}</span>
+                  }`}
+              >
+                <div>
+                  {/* Clean Inline Top Badge Row (Never clips or overlaps above card border) */}
+                  {(isAssigned || plan.savingsBadge) && (
+                    <div className="mb-3">
+                      {isAssigned ? (
+                        isPlanExpired ? (
+                          <span className="bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-red-200 inline-flex items-center gap-1.5">
+                            <AlertCircle className="w-3 h-3 text-red-600" />
+                            <span>Plan Expired • Ended {schedule?.endDateStr || 'Recently'}</span>
+                          </span>
+                        ) : (
+                          <span className="bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-[#82CAA0] inline-flex items-center gap-1.5">
+                            <Sparkles className="w-3 h-3 text-[#227347]" />
+                            <span>Active Plan • Paid ₹{userPaidAmount || calculatedPrice}</span>
+                          </span>
+                        )
+                      ) : plan.savingsBadge ? (
+                        <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block ${isSpotlight ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
+                          }`}>
+                          {plan.savingsBadge}
                         </span>
-                      ) : (
-                        <span className="bg-[#DCF2E3] text-[#144D2E] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-[#82CAA0] inline-flex items-center gap-1.5">
-                          <Sparkles className="w-3 h-3 text-[#227347]" />
-                          <span>Active Plan • Paid ₹{userPaidAmount || calculatedPrice}</span>
-                        </span>
-                      )
-                    ) : plan.savingsBadge ? (
-                      <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block ${
-                        isSpotlight ? 'bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B]' : 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0]'
-                      }`}>
-                        {plan.savingsBadge}
-                      </span>
-                    ) : null}
-                  </div>
-                )}
-                {/* Plan Header */}
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-lg font-extrabold font-heading text-[#144D2E]">
-                    {plan.name}
-                  </h3>
-                  {plan.id === 'weekly' && (
-                    <span className="text-[10px] font-bold text-[#144D2E] bg-[#EAF7EE] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
-                      Recommended
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs font-medium mt-1 leading-relaxed text-[#4D6155]">
-                  {plan.description}
-                </p>
-
-                {/* DAY INCREASING & DECREASING CONTROL BUTTONS (STATIC WHEN EXPIRED) */}
-                {isAssigned && isPlanExpired ? (
-                  <div className="mt-5 p-3.5 bg-zinc-100/90 border border-zinc-200 rounded-2xl flex items-center justify-between text-xs font-bold text-zinc-700">
-                    <span className="text-[11px] text-zinc-500 font-bold">Subscription Duration:</span>
-                    <span className="text-xs font-black text-zinc-900 bg-white px-3 py-1 rounded-xl border border-zinc-200 shadow-2xs">
-                      {currentDays} {currentDays === 1 ? 'Day' : 'Days'} (Completed)
-                    </span>
-                  </div>
-                ) : (
-                  <div className={`mt-5 p-3.5 rounded-2xl space-y-2 border ${
-                    isSpotlight ? 'bg-white/90 border-[#CBE2D3]' : 'bg-[#FBF7EE] border-[#EAE6DF]'
-                  }`}>
-                    <div className="flex items-center justify-between text-xs font-extrabold text-[#1A3B2A]">
-                      <span className="text-[11px] font-bold text-[#4D6155]">Subscription Days:</span>
-                      <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl border bg-white border-[#D4E6DA] shadow-2xs">
-                        <button
-                          type="button"
-                          onClick={() => handleDecrementDays(plan.id)}
-                          className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
-                          title="Decrease Day"
-                        >
-                          <Minus className="w-3.5 h-3.5 stroke-[3]" />
-                        </button>
-
-                        <span className="text-xs font-black min-w-[50px] text-center text-[#144D2E]">
-                          {currentDays} {currentDays === 1 ? 'Day' : 'Days'}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => handleIncrementDays(plan.id)}
-                          className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
-                          title="Increase Day"
-                        >
-                          <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                        </button>
-                      </div>
+                      ) : null}
                     </div>
+                  )}
+                  {/* Plan Header */}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-extrabold font-heading text-[#144D2E]">
+                      {plan.name}
+                    </h3>
+                    {plan.id === 'weekly' && (
+                      <span className="text-[10px] font-bold text-[#144D2E] bg-[#EAF7EE] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
+                        Recommended
+                      </span>
+                    )}
+                  </div>
 
-                    <p className="text-[10px] font-medium text-right text-[#5A6D61]">
-                      Rate: ₹{plan.ratePerDay.toFixed(2)}/day
+                  <p className="text-xs font-medium mt-1 leading-relaxed text-[#4D6155]">
+                    {plan.description}
+                  </p>
+
+                  {/* DAY INCREASING & DECREASING CONTROL BUTTONS (STATIC WHEN EXPIRED) */}
+                  {isAssigned && isPlanExpired ? (
+                    <div className="mt-5 p-3.5 bg-zinc-100/90 border border-zinc-200 rounded-2xl flex items-center justify-between text-xs font-bold text-zinc-700">
+                      <span className="text-[11px] text-zinc-500 font-bold">Subscription Duration:</span>
+                      <span className="text-xs font-black text-zinc-900 bg-white px-3 py-1 rounded-xl border border-zinc-200 shadow-2xs">
+                        {currentDays} {currentDays === 1 ? 'Day' : 'Days'} (Completed)
+                      </span>
+                    </div>
+                  ) : (
+                    <div className={`mt-5 p-3.5 rounded-2xl space-y-2 border ${isSpotlight ? 'bg-white/90 border-[#CBE2D3]' : 'bg-[#FBF7EE] border-[#EAE6DF]'
+                      }`}>
+                      <div className="flex items-center justify-between text-xs font-extrabold text-[#1A3B2A]">
+                        <span className="text-[11px] font-bold text-[#4D6155]">Subscription Days:</span>
+                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl border bg-white border-[#D4E6DA] shadow-2xs">
+                          <button
+                            type="button"
+                            onClick={() => handleDecrementDays(plan.id)}
+                            className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
+                            title="Decrease Day"
+                          >
+                            <Minus className="w-3.5 h-3.5 stroke-[3]" />
+                          </button>
+
+                          <span className="text-xs font-black min-w-[50px] text-center text-[#144D2E]">
+                            {currentDays} {currentDays === 1 ? 'Day' : 'Days'}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => handleIncrementDays(plan.id)}
+                            className="w-6 h-6 rounded-lg flex items-center justify-center font-black transition-colors cursor-pointer bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E]"
+                            title="Increase Day"
+                          >
+                            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-[10px] font-medium text-right text-[#5A6D61]">
+                        Rate: ₹{plan.ratePerDay.toFixed(2)}/day
+                      </p>
+                    </div>
+                  )}
+
+                  {/* DYNAMIC PRICE DISPLAY */}
+                  <div className="my-5">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-3xl sm:text-4xl font-black font-heading tracking-tight text-[#144D2E]">
+                        ₹{calculatedPrice.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-xs font-bold text-[#4D6155]">
+                        {isAssigned && userPaidAmount ? 'Paid in full' : `for ${currentDays} ${currentDays === 1 ? 'day' : 'days'}`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-medium mt-1 text-[#5A6D61]">
+                      {isAssigned && userPaidAmount ? `Registered & Paid for ${plan.name}` : plan.billingText}
                     </p>
                   </div>
-                )}
 
-                {/* DYNAMIC PRICE DISPLAY */}
-                <div className="my-5">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-black font-heading tracking-tight text-[#144D2E]">
-                      ₹{calculatedPrice.toLocaleString('en-IN')}
-                    </span>
-                    <span className="text-xs font-bold text-[#4D6155]">
-                      {isAssigned && userPaidAmount ? 'Paid in full' : `for ${currentDays} ${currentDays === 1 ? 'day' : 'days'}`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] font-medium mt-1 text-[#5A6D61]">
-                    {isAssigned && userPaidAmount ? `Registered & Paid for ${plan.name}` : plan.billingText}
-                  </p>
+                  {/* CALLOUT BANNER */}
+                  {isAssigned && isPlanExpired ? (
+                    <div className="mb-5 p-2.5 bg-zinc-100 border border-zinc-200 rounded-xl text-[11px] text-zinc-800 flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-zinc-700 shrink-0" />
+                      <span className="font-bold text-[10px]">
+                        Your {plan.name} has ended. Upgrade or renew to continue delicious meals without interruption!
+                      </span>
+                    </div>
+                  ) : isAssigned && userPaidAmount ? (
+                    <div className="mb-5 p-2.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-[11px] text-emerald-900 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <span className="font-bold text-[10px]">
+                        Your subscription is active and verified by kitchen dispatch.
+                      </span>
+                    </div>
+                  ) : plan.id !== 'weekly' ? (
+                    <div className={`mb-5 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2 border ${isSpotlight ? 'bg-white border-[#CBE2D3] text-[#1A3B2A]' : 'bg-[#FBF7EE] border-[#EAE6DF] text-zinc-700'
+                      }`}>
+                      <span className="font-medium text-[10px]">
+                        💡 Tip: Weekly plan (7 days) saves 34%!
+                      </span>
+                      <button
+                        onClick={handleApplyWeeklyPlan}
+                        className="text-[10px] font-black hover:underline shrink-0 cursor-pointer text-[#1F7A47]"
+                      >
+                        Switch Weekly
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mb-5 p-2.5 bg-[#EAF7EE] border border-[#C9E7D2] rounded-xl text-[11px] text-[#144D2E] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#227347] shrink-0" />
+                      <span className="font-bold text-[10px]">
+                        Best Choice! Saves ₹350+ every 7 days.
+                      </span>
+                    </div>
+                  )}
+
+                  <hr className={`my-4 ${isSpotlight ? 'border-[#CBE2D3]' : 'border-[#EAE6DF]'}`} />
+
+                  {/* Feature Bullet List */}
+                  <ul className="space-y-2.5 mb-6">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs font-medium text-[#314E3D]">
+                        <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 border bg-[#EAF7EE] text-[#144D2E] border-[#C9E7D2]">
+                          <Check className="w-3 h-3 stroke-[3]" />
+                        </div>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                {/* CALLOUT BANNER */}
-                {isAssigned && isPlanExpired ? (
-                  <div className="mb-5 p-2.5 bg-zinc-100 border border-zinc-200 rounded-xl text-[11px] text-zinc-800 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-zinc-700 shrink-0" />
-                    <span className="font-bold text-[10px]">
-                      Your {plan.name} has ended. Upgrade or renew to continue delicious meals without interruption!
-                    </span>
-                  </div>
-                ) : isAssigned && userPaidAmount ? (
-                  <div className="mb-5 p-2.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-[11px] text-emerald-900 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                    <span className="font-bold text-[10px]">
-                      Your subscription is active and verified by kitchen dispatch.
-                    </span>
-                  </div>
-                ) : plan.id !== 'weekly' ? (
-                  <div className={`mb-5 p-2.5 rounded-xl text-[11px] flex items-center justify-between gap-2 border ${
-                    isSpotlight ? 'bg-white border-[#CBE2D3] text-[#1A3B2A]' : 'bg-[#FBF7EE] border-[#EAE6DF] text-zinc-700'
-                  }`}>
-                    <span className="font-medium text-[10px]">
-                      💡 Tip: Weekly plan (7 days) saves 34%!
-                    </span>
-                    <button
-                      onClick={handleApplyWeeklyPlan}
-                      className="text-[10px] font-black hover:underline shrink-0 cursor-pointer text-[#1F7A47]"
-                    >
-                      Switch Weekly
-                    </button>
-                  </div>
-                ) : (
-                  <div className="mb-5 p-2.5 bg-[#EAF7EE] border border-[#C9E7D2] rounded-xl text-[11px] text-[#144D2E] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#227347] shrink-0" />
-                    <span className="font-bold text-[10px]">
-                      Best Choice! Saves ₹350+ every 7 days.
-                    </span>
-                  </div>
-                )}
-
-                <hr className={`my-4 ${isSpotlight ? 'border-[#CBE2D3]' : 'border-[#EAE6DF]'}`} />
-
-                {/* Feature Bullet List */}
-                <ul className="space-y-2.5 mb-6">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs font-medium text-[#314E3D]">
-                      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 border bg-[#EAF7EE] text-[#144D2E] border-[#C9E7D2]">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* VIEW MENU & SELECT PLAN BUTTONS */}
-              <div className="space-y-2 mt-2">
-                <button
-                  type="button"
-                  onClick={() => onViewMenu && onViewMenu(plan.id as 'daily' | 'weekly' | 'monthly')}
-                  className="w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all border flex items-center justify-center gap-2 cursor-pointer bg-white hover:bg-[#EFF7F1] text-[#144D2E] border-[#C6E1CF]"
-                >
-                  <Eye className="w-4 h-4 text-[#227347]" />
-                  <span>View Menu ({plan.name})</span>
-                </button>
-
-                {isAssigned && isPlanExpired ? (
+                {/* VIEW MENU & SELECT PLAN BUTTONS */}
+                <div className="space-y-2 mt-2">
                   <button
                     type="button"
-                    onClick={() => setIsUpgradeModalOpen(true)}
-                    className="w-full py-3.5 px-4 rounded-xl font-black text-xs tracking-wide transition-all shadow-xs bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center gap-2 cursor-pointer"
+                    onClick={() => onViewMenu && onViewMenu(plan.id as 'daily' | 'weekly' | 'monthly')}
+                    className="w-full py-3 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all border flex items-center justify-center gap-2 cursor-pointer bg-white hover:bg-[#EFF7F1] text-[#144D2E] border-[#C6E1CF]"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#8C5B12]" />
-                    <span>Upgrade Plan →</span>
+                    <Eye className="w-4 h-4 text-[#227347]" />
+                    <span>View Menu ({plan.name})</span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectPlan(plan, currentDays, calculatedPrice)}
-                    className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer ${
-                      isSpotlight
+
+                  {isAssigned && isPlanExpired ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsUpgradeModalOpen(true)}
+                      className="w-full py-3.5 px-4 rounded-xl font-black text-xs tracking-wide transition-all shadow-xs bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#8C5B12]" />
+                      <span>Upgrade Plan →</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlan(plan, currentDays, calculatedPrice)}
+                      className={`w-full py-3.5 px-4 rounded-xl font-extrabold text-xs tracking-wide transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer ${isSpotlight
                         ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
                         : 'bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E]'
-                    }`}
-                  >
-                    <span>{isAssigned && userPaidAmount ? `Active Plan (₹${userPaidAmount})` : `Select ${plan.name} (₹${calculatedPrice})`}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                        }`}
+                    >
+                      <span>{isAssigned && userPaidAmount ? `Active Plan (₹${userPaidAmount})` : `Select ${plan.name} (₹${calculatedPrice})`}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
       )}
 
       {/* UPGRADE PLAN OPTIONS MODAL */}

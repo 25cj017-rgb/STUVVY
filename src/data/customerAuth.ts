@@ -268,7 +268,7 @@ export const validateCustomerLogin = (
     const nameMatches =
       areCustomerNamesMatching(cust.name, normName) ||
       (cust.aliases && cust.aliases.some((a) => areCustomerNamesMatching(a, normName)));
-    
+
     // Flexible DOB matching that works with YYYY/MM/DD, M/D/YYYY, D/M/YYYY
     const dobMatches = areDobsEqual(cust.dob, dobInput);
 

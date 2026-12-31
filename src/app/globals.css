@@ -555,6 +555,39 @@ html {
   animation: stuvvy-cannon-pop 2.1s ease-in-out infinite;
 }
 
+@keyframes stuvvyTypingBounce {
+  0%, 80%, 100% {
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+.stuvvy-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #D99B26;
+  animation: stuvvyTypingBounce 1.3s infinite ease-in-out both;
+}
+
+.stuvvy-typing-dot-1 {
+  animation-delay: -0.32s;
+}
+
+.stuvvy-typing-dot-2 {
+  animation-delay: -0.16s;
+}
+
+.stuvvy-ticket-active {
+  background: #ffffff;
+  border-color: #c4dfcf;
+  box-shadow: inset 4px 0 0 #0d2f22, 0 10px 26px -12px rgba(13, 47, 34, 0.16);
+}
+
 @media print {
   body {
     background: #ffffff !important;

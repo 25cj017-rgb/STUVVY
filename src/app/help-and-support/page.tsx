@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
-import { Phone, Mail, MessageSquare, HelpCircle, ArrowRight } from 'lucide-react';
+import { Phone, Mail, MessageSquare, ArrowRight } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { HelpSupportInteractiveSection } from '@/components/HelpSupportInteractiveSection';
 import { buildPageMetadata, buildBreadcrumbSchema } from '@/config/seoConfig';
@@ -24,18 +24,7 @@ export default function HelpAndSupportPage() {
           { name: 'Customer Care', path: '/help-and-support' },
         ])}
       />
-      <div className="max-w-4xl mx-auto space-y-6 text-left">
-        <div className="bg-white border border-[#EAE6DF] rounded-3xl p-6 sm:p-10 shadow-sm space-y-3">
-          <div className="inline-flex items-center gap-2 bg-[#EAF7EE] border border-[#C9E7D2] text-[#134E26] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Customer Support</span>
-          </div>
-          <h1 className="text-3xl font-black font-heading text-zinc-950">Customer Care</h1>
-          <p className="text-sm text-zinc-600 font-medium">
-            Raise a support ticket, chat live with Stuvvy Kitchen Admin, or connect directly for delivery, meal pause, and subscription assistance.
-          </p>
-        </div>
-
+      <div className="max-w-7xl mx-auto space-y-6 text-left">
         <HelpSupportInteractiveSection />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
