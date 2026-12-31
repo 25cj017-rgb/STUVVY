@@ -930,9 +930,9 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#8C3B2B] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D99B26] hover:bg-[#e5a833] text-[#0D2F22] text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3 h-3" />
                   <span>Log Out</span>
                 </button>
               ) : (
@@ -1187,20 +1187,37 @@ export default function Home() {
             </div>
           ) : (
             <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
-              <div className="w-full max-w-6xl mx-auto px-3 sm:px-6">
-                <div className="min-h-[75vh] flex items-center justify-center p-4">
-                  <div className="bg-white border border-[#EAE6DF] rounded-[28px] p-6 sm:p-8 max-w-md w-full shadow-lg space-y-4">
-                    <h2 className="text-xl font-black font-heading text-[#181A18] text-center">
-                      Delivery Executive Login
-                    </h2>
-                    <ExecutiveLoginForm
-                      onLoginSuccess={(exec) => setAuthenticatedExecutive(exec)}
-                      onSwitchToCustomer={() => {
-                        setActiveTab('landing');
-                        auth.openLogin({ type: 'none' });
-                      }}
-                      onSwitchToAdmin={() => setActiveTab('admin')}
-                    />
+              <div className="w-full max-w-4xl mx-auto px-3 sm:px-6">
+                <div className="min-h-[75vh] flex items-center justify-center p-2 sm:p-4">
+                  <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                    <div className="md:col-span-5 rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 text-white flex flex-col justify-between gap-5 shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] text-left">
+                      <div className="space-y-3">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-[#F7D774]">
+                          Coimbatore Fleet • நம்ம வீட்டுச் சமையல்
+                        </span>
+                        <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white leading-tight">
+                          Delivery Executive Portal
+                        </h2>
+                        <p className="text-xs text-white/80 leading-relaxed">
+                          View today&apos;s meal route, check in for live GPS tracking, and download your monthly payslips &amp; petrol statements.
+                        </p>
+                      </div>
+                      <p className="font-heading italic text-xs text-white/90 border-t border-white/15 pt-3">
+                        “Sit back and relax, let Stuvvy serve you.”
+                      </p>
+                    </div>
+                    <div className="md:col-span-7 bento-bezel !rounded-[2rem]">
+                      <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col justify-center space-y-4">
+                        <ExecutiveLoginForm
+                          onLoginSuccess={(exec) => setAuthenticatedExecutive(exec)}
+                          onSwitchToCustomer={() => {
+                            setActiveTab('landing');
+                            auth.openLogin({ type: 'none' });
+                          }}
+                          onSwitchToAdmin={() => setActiveTab('admin')}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

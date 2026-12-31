@@ -986,8 +986,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
   return (
     <div className="space-y-5 text-left">
-      {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR */}
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] px-4 sm:px-5 py-3.5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* 0. EXECUTIVE ANALYTICS & COLLECTION PERIOD BAR (HOME PAGE BENTO BEZEL) */}
+      <div className="bento-bezel !rounded-2xl !p-1.5">
+        <div className="bento-core !rounded-xl px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0">
             <CalendarDays className="w-4 h-4" />
@@ -1049,25 +1050,26 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
           )}
         </div>
+        </div>
       </div>
 
-      {/* 1. FIVE EXECUTIVE KPI SUMMARY TILES */}
+      {/* 1. FIVE COHESIVE HOME-PALETTE KPI BENTO TILES */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         <button
           type="button"
           onClick={() => onNavigate('customer-plans')}
-          className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#D4EBD9] hover:border-[#1E8E3E]/40 transition-all text-left cursor-pointer group"
+          className="p-4 rounded-2xl bg-[#EEF6F1] border border-[#C4DFCF] hover:border-[#144D2E]/50 shadow-2xs transition-all text-left cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#1E8E3E] flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-white text-[#144D2E] flex items-center justify-center shadow-2xs">
               <Users className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black text-[#134E26] bg-white/80 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-black text-[#144D2E] bg-white px-2.5 py-0.5 rounded-full border border-[#C4DFCF]">
               {planAnalytics.activePct}% active
             </span>
           </div>
           <div className="text-[11px] font-bold text-[#46634E] mt-3">Active Subscribers</div>
-          <div className="text-2xl font-black font-heading text-[#134E26] mt-0.5 tabular-nums">
+          <div className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
             {activePlansCount}
           </div>
         </button>
@@ -1075,18 +1077,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('dispatches')}
-          className="p-4 rounded-2xl bg-[#FFF4E6] border border-[#FADCB9] hover:border-[#EA7317]/40 transition-all text-left cursor-pointer group"
+          className="p-4 rounded-2xl bg-[#FDF6E7] border border-[#F0D9A8] hover:border-[#D99B26] shadow-2xs transition-all text-left cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#EA7317] flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-white text-[#B87D14] flex items-center justify-center shadow-2xs">
               <Utensils className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black text-[#9A4205] bg-white/80 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-black text-[#8C5B12] bg-white px-2.5 py-0.5 rounded-full border border-[#F0D9A8]">
               {mealStats.map((m) => m.total).join(' / ')}
             </span>
           </div>
           <div className="text-[11px] font-bold text-[#7A5434] mt-3">Today&apos;s Meals</div>
-          <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
+          <div className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
             {total}
           </div>
         </button>
@@ -1094,18 +1096,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('dispatches')}
-          className="p-4 rounded-2xl bg-[#EEF5FF] border border-[#D4E4FA] hover:border-blue-400 transition-all text-left cursor-pointer group"
+          className="p-4 rounded-2xl bg-white border border-[#DFD4BE] hover:border-[#144D2E]/50 shadow-2xs transition-all text-left cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-white/90 text-blue-700 flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-[#EEF6F1] text-[#144D2E] flex items-center justify-center shadow-2xs">
               <Truck className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black text-blue-800 bg-white/80 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-black text-[#144D2E] bg-[#EEF6F1] px-2.5 py-0.5 rounded-full border border-[#C4DFCF]">
               {deliveredPct}% done
             </span>
           </div>
-          <div className="text-[11px] font-bold text-[#3D5578] mt-3">Pending Deliveries</div>
-          <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
+          <div className="text-[11px] font-bold text-[#4D6155] mt-3">Pending Deliveries</div>
+          <div className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
             {pending + outForDelivery}
           </div>
         </button>
@@ -1113,18 +1115,18 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('customer-plans')}
-          className="p-4 rounded-2xl bg-[#F2EEFF] border border-[#E0D6FA] hover:border-purple-400 transition-all text-left cursor-pointer group"
+          className="p-4 rounded-2xl bg-[#FDF3EE] border border-[#EBCAC0] hover:border-[#7A1F28]/45 shadow-2xs transition-all text-left cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-white/90 text-purple-700 flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-white text-[#7A1F28] flex items-center justify-center shadow-2xs">
               <PauseCircle className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black text-purple-800 bg-white/80 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-black text-[#7A1F28] bg-white px-2.5 py-0.5 rounded-full border border-[#EBCAC0]">
               {upcomingRenewals.length} renewing
             </span>
           </div>
-          <div className="text-[11px] font-bold text-[#5A497A] mt-3">Paused Meal Days</div>
-          <div className="text-2xl font-black font-heading text-[#181A18] mt-0.5 tabular-nums">
+          <div className="text-[11px] font-bold text-[#7A1F28]/80 mt-3">Paused Meal Days</div>
+          <div className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
             {totalPausedDays}
           </div>
         </button>
@@ -1132,25 +1134,26 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('attendance')}
-          className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#D4EBD9] hover:border-[#1E8E3E]/40 transition-all text-left cursor-pointer col-span-2 sm:col-span-1"
+          className="p-4 rounded-2xl bg-[#0D2F22] border border-[#1E4E3A] hover:bg-[#144D2E] shadow-sm transition-all text-left cursor-pointer col-span-2 sm:col-span-1 text-white"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-white/90 text-[#134E26] flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-white/15 text-[#F7D774] flex items-center justify-center">
               <UserCheck className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-black text-[#134E26] bg-white/80 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-[#F7D774] bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
               Live Duty
             </span>
           </div>
-          <div className="text-[11px] font-bold text-[#46634E] mt-3">Executives On Duty</div>
-          <div className="text-2xl font-black font-heading text-[#134E26] mt-0.5 tabular-nums">
+          <div className="text-[11px] font-bold text-white/80 mt-3">Executives On Duty</div>
+          <div className="text-2xl font-black font-heading text-white mt-0.5 tabular-nums">
             {executivesOnDuty.presentToday}/{executivesOnDuty.totalExecutives}
           </div>
         </button>
       </div>
 
-      {/* 1B. TOMORROW KITCHEN PREP PLAN (MINIMAL END-OF-DAY FORECAST WITH CLICK-TO-SHOW LISTS) */}
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
+      {/* 1B. TOMORROW KITCHEN PREP PLAN (DOUBLE-BEZEL BENTO) */}
+      <div className="bento-bezel !rounded-2xl !p-1.5">
+      <div className="bento-core !rounded-xl p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] flex items-center justify-center shrink-0">
@@ -1339,6 +1342,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             )}
           </div>
         )}
+      </div>
       </div>
 
       {/* 1C. PLANS COMING TO AN END (CLICKABLE SUBSCRIBER NAMES + DAILY & 2-DAY REMINDERS) */}

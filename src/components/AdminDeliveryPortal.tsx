@@ -2150,122 +2150,188 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center p-4">
-        <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[32px] p-7 sm:p-9 max-w-md w-full shadow-2xl space-y-5 text-center">
-          <div className={`w-16 h-16 rounded-3xl text-white flex items-center justify-center mx-auto shadow-lg ${gateLoginMode === 'executive' ? 'bg-emerald-700' : 'bg-purple-900'
-            }`}>
-            {gateLoginMode === 'executive' ? (
-              <Truck className="w-8 h-8 text-emerald-100" />
-            ) : (
-              <Lock className="w-8 h-8 text-purple-200" />
-            )}
-          </div>
+      <div className="min-h-dvh bg-[#FBF7EE] relative overflow-x-clip flex items-center justify-center p-4 sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed -top-24 right-0 w-[560px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(212,155,53,0.16)_0%,rgba(28,91,56,0.06)_48%,transparent_72%)]"
+        />
 
-          <div>
-            <span className="font-heading text-xl sm:text-2xl font-black text-purple-950 tracking-tight block">
-              STUVVY PORTAL ACCESS
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-              {gateLoginMode === 'executive' ? 'Delivery Executive Login' : 'Admin Dispatch Portal'}
-            </h2>
-          </div>
-
-          {/* THREE LOGIN OPTIONS */}
-          <div className="grid grid-cols-3 gap-1 bg-zinc-100 p-1 rounded-2xl border border-zinc-200">
-            <button
-              type="button"
-              onClick={() => {
-                if (onSwitchToCustomerLogin) {
-                  onSwitchToCustomerLogin();
-                } else if (onBackToApp) {
-                  onBackToApp();
-                } else if (typeof window !== 'undefined') {
-                  window.location.href = '/';
-                }
-              }}
-              className="py-2 px-1 rounded-xl text-[11px] font-black text-zinc-600 hover:text-zinc-950 hover:bg-white transition-all cursor-pointer"
-            >
-              Customer Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setGateLoginMode('admin');
-                setPinError('');
-              }}
-              className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${gateLoginMode === 'admin'
-                ? 'bg-purple-900 text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-            >
-              Admin Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setGateLoginMode('executive');
-                setPinError('');
-              }}
-              className={`py-2 px-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${gateLoginMode === 'executive'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-            >
-              Delivery Exec
-            </button>
-          </div>
-
-          {gateLoginMode === 'executive' ? (
-            <ExecutiveLoginForm
-              compact
-              onLoginSuccess={(exec) => setPortalExecutive(exec)}
+        <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Left Heritage Brand Panel (Same Format as Home Page Forest Bento) */}
+          <div className="lg:col-span-5 relative overflow-hidden rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] flex flex-col justify-between gap-6 text-left">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#D99B26]/20 blur-2xl"
             />
-          ) : (
-            <form onSubmit={handlePinSubmit} className="space-y-4">
-              <p className="text-xs text-zinc-500 font-medium">
-                Authorized access only. Enter your Kitchen Admin PIN to verify delivery logs &amp; executive management.
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3 py-1 text-[10.5px] font-bold tracking-[0.1em] uppercase text-[#F7D774]">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <span>Coimbatore • நம்ம வீட்டுச் சமையல்</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full overflow-hidden border border-[#D99B26]/70 bg-white shrink-0">
+                  <img src="/STUVVY-LOGO.jpeg" alt="Stuvvy Logo" className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <div className="font-heading text-xl font-semibold text-white leading-none">
+                    Stuvvy.in
+                  </div>
+                  <div className="text-[11px] text-white/75 mt-1">
+                    Kitchen Operations &amp; Fleet Desk
+                  </div>
+                </div>
+              </div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
+                {gateLoginMode === 'executive'
+                  ? 'Delivery Partner Command.'
+                  : 'Admin Dispatch & Command.'}
+              </h1>
+              <p className="text-xs sm:text-[13px] text-white/80 leading-relaxed">
+                Real-time Coimbatore meal schedules, pause approvals, subscriber receipts, live GPS fleet routing, and 15-day petrol claims.
               </p>
+            </div>
 
-              <div className="relative">
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  autoFocus
-                  placeholder="Enter 4-Digit Admin PIN"
-                  value={pinInput}
-                  onChange={(e) => {
-                    setPinInput(e.target.value);
-                    setPinError('');
-                  }}
-                  className="w-full text-center tracking-widest placeholder:tracking-normal placeholder:text-sm placeholder:font-sans placeholder:font-semibold font-mono text-lg font-black px-4 py-3.5 bg-zinc-50 border-2 border-zinc-200 rounded-2xl outline-none focus:border-purple-600 focus:bg-white transition-all text-zinc-950"
-                />
+            <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur p-3.5 space-y-1 text-xs">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#F7D774]">
+                Portal Standard
+              </div>
+              <div className="font-heading italic text-white/95">
+                “Sit back and relax, let Stuvvy serve you.”
+              </div>
+            </div>
+          </div>
+
+          {/* Right Double-Bezel Auth Card */}
+          <div className="lg:col-span-7 bento-bezel !rounded-[2rem]">
+            <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col justify-between gap-5 text-center">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-left">
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#8C5B12]">
+                      Stuvvy Portal Access
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-semibold font-heading text-[#0B261A] mt-0.5">
+                      {gateLoginMode === 'executive' ? 'Delivery Executive Login' : 'Admin Dispatch Portal'}
+                    </h2>
+                  </div>
+                  <div className="w-12 h-12 rounded-2xl bg-[#0D2F22] text-[#D99B26] flex items-center justify-center shadow-sm shrink-0">
+                    {gateLoginMode === 'executive' ? (
+                      <Truck className="w-5 h-5" />
+                    ) : (
+                      <Lock className="w-5 h-5" />
+                    )}
+                  </div>
+                </div>
+
+                {/* THREE HOME-STYLE PILL LOGIN SWITCHER */}
+                <div className="grid grid-cols-3 gap-1 bg-[#F5EFE2] p-1 rounded-full border border-[#E5DAC3]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onSwitchToCustomerLogin) {
+                        onSwitchToCustomerLogin();
+                      } else if (onBackToApp) {
+                        onBackToApp();
+                      } else if (typeof window !== 'undefined') {
+                        window.location.href = '/';
+                      }
+                    }}
+                    className="py-2 px-2 rounded-full text-[11px] font-bold text-[#4D6155] hover:text-[#0B261A] hover:bg-white transition-all cursor-pointer"
+                  >
+                    Customer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGateLoginMode('admin');
+                      setPinError('');
+                    }}
+                    className={`py-2 px-2 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                      gateLoginMode === 'admin'
+                        ? 'bg-[#144D2E] text-white shadow-xs'
+                        : 'text-[#4D6155] hover:text-[#0B261A]'
+                    }`}
+                  >
+                    Admin Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGateLoginMode('executive');
+                      setPinError('');
+                    }}
+                    className={`py-2 px-2 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                      gateLoginMode === 'executive'
+                        ? 'bg-[#144D2E] text-white shadow-xs'
+                        : 'text-[#4D6155] hover:text-[#0B261A]'
+                    }`}
+                  >
+                    Delivery Exec
+                  </button>
+                </div>
+
+                {gateLoginMode === 'executive' ? (
+                  <ExecutiveLoginForm
+                    compact
+                    onLoginSuccess={(exec) => setPortalExecutive(exec)}
+                  />
+                ) : (
+                  <form onSubmit={handlePinSubmit} className="space-y-4 text-left">
+                    <p className="text-xs text-[#4F5E56] font-medium">
+                      Authorized kitchen access. Enter your 4-digit Admin PIN to unlock dispatches, subscriptions, and fleet payroll.
+                    </p>
+
+                    <div className="relative">
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        autoFocus
+                        placeholder="Enter 4-Digit Admin PIN"
+                        value={pinInput}
+                        onChange={(e) => {
+                          setPinInput(e.target.value);
+                          setPinError('');
+                        }}
+                        className="w-full text-center tracking-widest placeholder:tracking-normal placeholder:text-sm placeholder:font-sans placeholder:font-semibold font-mono text-lg font-black px-4 py-3.5 bg-[#FAF6EE]/70 border border-[#DFD4BE] rounded-2xl outline-none focus:border-[#144D2E] focus:bg-white transition-all text-[#0B261A]"
+                      />
+                    </div>
+
+                    {pinError && (
+                      <p className="text-xs text-red-700 font-bold bg-red-50 py-2 px-3 rounded-xl border border-red-200">
+                        {pinError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="group w-full min-h-[48px] pl-5 pr-2 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-sm font-bold flex items-center justify-between cursor-pointer transition-all shadow-[0_12px_28px_-10px_rgba(20,77,46,0.42)]"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Key className="w-4 h-4 text-[#F7D774]" />
+                        <span>Unlock Dispatch Portal</span>
+                      </span>
+                      <span className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </button>
+                  </form>
+                )}
               </div>
 
-              {pinError && (
-                <p className="text-xs text-red-600 font-bold bg-red-50 py-2 px-3 rounded-xl border border-red-200">
-                  {pinError}
-                </p>
+              {onBackToApp && (
+                <div className="pt-2 border-t border-[#ECE4D3] flex justify-center">
+                  <button
+                    type="button"
+                    onClick={onBackToApp}
+                    className="text-xs font-bold text-[#4D6155] hover:text-[#144D2E] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Return to Stuvvy Website</span>
+                  </button>
+                </div>
               )}
-
-              <button
-                type="submit"
-                className="w-full bg-purple-900 hover:bg-purple-950 text-white font-black py-3.5 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer text-sm"
-              >
-                <Key className="w-4 h-4 text-purple-300" />
-                <span>Unlock Dispatch Portal</span>
-              </button>
-            </form>
-          )}
-
-          {onBackToApp && (
-            <button
-              type="button"
-              onClick={onBackToApp}
-              className="text-xs font-bold text-zinc-400 hover:text-zinc-600 underline cursor-pointer"
-            >
-              ← Return to Stuvvy Customer App
-            </button>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -2547,14 +2613,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           </>
         }
         bottomAction={
-          <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {onBackToApp && (
               <button
                 type="button"
                 onClick={onBackToApp}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#DFD6C2] text-[#1A3B2A] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition-colors cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#227347]" />
+                <ArrowLeft className="w-3 h-3 text-[#F7D774]" />
                 <span>Customer App</span>
               </button>
             )}
@@ -2569,9 +2635,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 }
                 setIsAuthenticated(false);
               }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#8C3B2B] hover:bg-red-50 text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D99B26] hover:bg-[#e5a833] text-[#0D2F22] text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3 h-3" />
               <span>Logout Admin</span>
             </button>
           </div>

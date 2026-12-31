@@ -42,6 +42,7 @@ import {
   MessageSquare,
   ExternalLink,
   CheckCheck,
+  ArrowRight,
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
 import type { DeliveryLogItem } from '@/app/api/admin/delivery-logs/route';
@@ -114,14 +115,14 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
   };
 
   return (
-    <div className={compact ? 'space-y-3 text-left' : 'space-y-5 text-center'}>
-      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-left">
-        <div className="text-[11px] font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
-          <Truck className="w-3.5 h-3.5 text-emerald-700" />
+    <div className={compact ? 'space-y-4 text-left' : 'space-y-5 text-center'}>
+      <div className="bg-[#EEF6F1] border border-[#C4DFCF] rounded-2xl p-3.5 text-left">
+        <div className="text-[11px] font-black text-[#144D2E] uppercase tracking-wider flex items-center gap-1.5">
+          <Truck className="w-3.5 h-3.5 text-[#144D2E]" />
           <span>Delivery Executive Access</span>
         </div>
-        <p className="text-[11px] text-emerald-800 font-medium mt-0.5">
-          Enter the permanent Access Code assigned to you by Kitchen Admin to view your assigned deliveries &amp; mark attendance.
+        <p className="text-[11px] text-[#355E47] font-medium mt-0.5 leading-relaxed">
+          Enter the permanent Access Code assigned to you by Kitchen Admin to view assigned deliveries, start GPS &amp; download payslips.
         </p>
       </div>
 
@@ -131,13 +132,13 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div className="text-left">
-          <label className="block text-[11px] font-bold text-zinc-700 mb-1 uppercase tracking-wider">
+          <label className="block text-[11px] font-bold text-[#4F5E56] mb-1.5 uppercase tracking-wider">
             Permanent Access Code
           </label>
           <div className="relative">
-            <Key className="w-4 h-4 text-emerald-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Key className="w-4 h-4 text-[#144D2E] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type={showCode ? 'text' : 'password'}
               autoFocus
@@ -148,12 +149,12 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
                 setErrorMsg('');
               }}
               placeholder="e.g. STV-4K9M2B"
-              className="w-full pl-10 pr-10 py-3 bg-white border-2 border-zinc-200 rounded-2xl text-sm font-mono font-black tracking-wider text-zinc-950 uppercase placeholder:text-zinc-400 focus:outline-none focus:border-emerald-600 transition-colors"
+              className="w-full pl-10 pr-10 py-3 bg-[#FAF6EE]/70 border border-[#DFD4BE] rounded-2xl text-sm font-mono font-black tracking-wider text-[#0B261A] uppercase placeholder:text-[#7D8B83] focus:outline-none focus:bg-white focus:border-[#144D2E] transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowCode(!showCode)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7D8B83] hover:text-[#0B261A] cursor-pointer"
               title={showCode ? 'Hide code' : 'Show code'}
             >
               {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -164,20 +165,25 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-black py-3.5 rounded-2xl text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="group w-full min-h-[48px] pl-5 pr-2 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white font-bold text-sm shadow-[0_12px_28px_-10px_rgba(20,77,46,0.42)] transition-all flex items-center justify-between cursor-pointer disabled:opacity-50"
         >
-          <Lock className="w-4 h-4 text-emerald-200" />
-          <span>{loading ? 'Verifying Access Code...' : 'Sign In as Delivery Executive'}</span>
+          <span className="inline-flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[#F7D774]" />
+            <span>{loading ? 'Verifying Access Code...' : 'Sign In as Delivery Executive'}</span>
+          </span>
+          <span className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+            <ArrowRight className="w-4 h-4" />
+          </span>
         </button>
       </form>
 
       {(onSwitchToCustomer || onSwitchToAdmin) && (
-        <div className="flex items-center justify-center gap-4 pt-1 text-[11px] font-bold text-zinc-500">
+        <div className="flex items-center justify-center gap-4 pt-1 text-[11px] font-bold text-[#4D6155]">
           {onSwitchToCustomer && (
             <button
               type="button"
               onClick={onSwitchToCustomer}
-              className="hover:text-zinc-900 underline cursor-pointer"
+              className="hover:text-[#0B261A] underline cursor-pointer"
             >
               Customer Login
             </button>
@@ -186,7 +192,7 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
             <button
               type="button"
               onClick={onSwitchToAdmin}
-              className="hover:text-purple-900 underline cursor-pointer"
+              className="hover:text-[#144D2E] underline cursor-pointer"
             >
               Admin Login
             </button>
@@ -1436,25 +1442,25 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <button
             type="button"
             onClick={handleLogoutClick}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#FEF0D5] hover:bg-[#FDE2B4] border border-[#E6B872] text-[#8C450A] text-xs font-black transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D99B26] hover:bg-[#e5a833] text-[#0D2F22] text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3 h-3" />
             <span>Logout</span>
           </button>
         }
       >
         {/* 15-DAY PETROL REMINDER BANNER (Shown when due) */}
         {petrolDue && (
-          <div className="mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+          <div className="mb-4 bg-[#FDF6E7] border border-[#E6C26B] rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-950 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#D99B26] text-[#0D2F22] flex items-center justify-center shrink-0">
                 <Bell className="w-4 h-4 animate-bounce" />
               </div>
               <div>
-                <div className="text-xs font-black uppercase tracking-wider text-amber-950">
+                <div className="text-xs font-black uppercase tracking-wider text-[#6E470A]">
                   15-Day Petrol Bill Notification
                 </div>
-                <p className="text-xs font-semibold text-amber-900 mt-0.5">
+                <p className="text-xs font-semibold text-[#8C5B12] mt-0.5">
                   {payrollData?.petrolCycle?.reminderMessage}
                 </p>
               </div>
@@ -1465,39 +1471,40 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 setProfileSubSection('petrol');
                 setActiveNav('profile');
               }}
-              className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl shrink-0 cursor-pointer"
+              className="bg-[#144D2E] hover:bg-[#0F3B22] text-white font-bold text-xs px-4 py-2.5 rounded-full shrink-0 cursor-pointer shadow-xs"
             >
               Fill Petrol Bill Now
             </button>
           </div>
         )}
 
-        {/* VIEW 1: DASHBOARD OVERVIEW */}
+        {/* VIEW 1: DASHBOARD OVERVIEW (HOME PAGE BENTO FORMAT) */}
         {activeNav === 'dashboard' && (
           <div className="space-y-5 text-left">
-            {/* Quick Attendance & Live GPS Strip */}
+            {/* Double-Bezel Attendance & Live GPS Strip */}
+            <div className="bento-bezel !rounded-2xl !p-1.5">
             <div
-              className={`bg-white rounded-2xl border p-5 shadow-2xs space-y-4 ${
+              className={`bento-core !rounded-xl p-4 sm:p-5 space-y-4 ${
                 !hasCheckedIn && !attendance?.checkOutTime
-                  ? 'border-amber-300 bg-[#FFFDF7]'
+                  ? 'bg-[#FFFDF7]'
                   : hasCheckedIn && !isSharingLocation
-                  ? 'border-emerald-300 bg-[#F4FBF6]'
-                  : 'border-[#EAE6DF]'
+                  ? 'bg-[#F4FBF6]'
+                  : 'bg-white'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-black uppercase tracking-wider text-[#134E26]">
+                  <div className="text-[10.5px] font-black uppercase tracking-[0.1em] text-[#8C5B12]">
                     Daily Attendance &amp; Live GPS
                   </div>
-                  <div className="text-sm font-black text-zinc-950 mt-0.5">{attendanceLabel}</div>
+                  <div className="text-base font-bold font-heading text-[#0B261A] mt-0.5">{attendanceLabel}</div>
                   {!hasCheckedIn && !attendance?.checkOutTime && (
-                    <p className="text-[11px] font-semibold text-amber-900 mt-1">
+                    <p className="text-xs font-medium text-[#7A5434] mt-1">
                       Mark your Check-In for today to start deliveries and enable Live GPS route tracking.
                     </p>
                   )}
                   {hasCheckedIn && !isSharingLocation && (
-                    <p className="text-[11px] font-semibold text-emerald-800 mt-1">
+                    <p className="text-xs font-medium text-[#144D2E] mt-1">
                       Checked In! Tap <strong>Start Live GPS</strong> so customers &amp; Admin can track your deliveries.
                     </p>
                   )}
@@ -1508,10 +1515,15 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       type="button"
                       disabled={gpsCheckInLoading}
                       onClick={handleCheckInAndStartGps}
-                      className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+                      className="group min-h-[44px] pl-4 pr-2 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white font-bold text-xs flex items-center gap-2.5 cursor-pointer shadow-[0_10px_24px_-10px_rgba(20,77,46,0.45)] disabled:opacity-50"
                     >
-                      <Navigation className="w-3.5 h-3.5" />
-                      <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Check In to Start GPS'}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Navigation className="w-3.5 h-3.5 text-[#F7D774]" />
+                        <span>{gpsCheckInLoading ? 'Checking In & Starting GPS...' : 'Check In to Start GPS'}</span>
+                      </span>
+                      <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
                     </button>
                   ) : (
                     <>
@@ -1519,9 +1531,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelfAttendance('check_out')}
-                          className="bg-blue-700 hover:bg-blue-800 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                          className="bg-[#0D2F22] hover:bg-[#144D2E] text-white font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer"
                         >
-                          <LogOut className="w-3.5 h-3.5" />
+                          <LogOut className="w-3.5 h-3.5 text-[#F7D774]" />
                           <span>Mark Check Out</span>
                         </button>
                       )}
@@ -1529,7 +1541,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => stopLocationSharing(true)}
-                          className="bg-red-600 text-white font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                          className="bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer"
                         >
                           <Radio className="w-3.5 h-3.5 animate-pulse" />
                           <span>Stop Live GPS</span>
@@ -1539,9 +1551,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                           type="button"
                           disabled={gpsStarting}
                           onClick={() => startLocationSharing(false)}
-                          className="bg-[#FAF9F6] hover:bg-zinc-100 border border-[#EAE6DF] text-zinc-900 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                          className="bg-[#EEF6F1] hover:bg-[#DCF2E3] border border-[#C4DFCF] text-[#144D2E] font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Navigation className="w-3.5 h-3.5 text-[#134E26]" />
+                          <Navigation className="w-3.5 h-3.5" />
                           <span>{gpsStarting ? 'Starting GPS...' : 'Start Live GPS'}</span>
                         </button>
                       )}
@@ -1555,18 +1567,19 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 </div>
               )}
             </div>
+            </div>
 
-            {/* Required Delivery Summary KPI Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            {/* Required Delivery Summary Bento Cards (Home Page Palette) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <button
                 type="button"
                 onClick={() => openDeliveryView('all')}
-                className="p-3.5 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] text-left cursor-pointer flex flex-col justify-between min-w-0"
+                className="p-4 rounded-2xl bg-[#0D2F22] border border-[#1E4E3A] hover:bg-[#144D2E] text-white text-left cursor-pointer flex flex-col justify-between min-w-0 shadow-sm transition-colors"
               >
-                <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F7D774] block truncate">
                   Today’s Assigned
                 </span>
-                <span className="text-2xl font-black font-heading text-zinc-950 mt-1 block tabular-nums">
+                <span className="text-2xl font-black font-heading text-white mt-1.5 block tabular-nums">
                   {metrics.totalAssigned}
                 </span>
               </button>
@@ -1574,12 +1587,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('completed')}
-                className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
+                className="p-4 rounded-2xl bg-[#EEF6F1] border border-[#C4DFCF] hover:border-[#144D2E]/50 text-left cursor-pointer flex flex-col justify-between min-w-0 shadow-2xs transition-colors"
               >
-                <span className="text-[10px] font-black uppercase text-emerald-800 block truncate">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E] block truncate">
                   Completed
                 </span>
-                <span className="text-2xl font-black font-heading text-emerald-950 mt-1 block tabular-nums">
+                <span className="text-2xl font-black font-heading text-[#0B261A] mt-1.5 block tabular-nums">
                   {metrics.completed}
                 </span>
               </button>
@@ -1587,12 +1600,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('pending')}
-                className="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
+                className="p-4 rounded-2xl bg-[#FDF6E7] border border-[#F0D9A8] hover:border-[#D99B26] text-left cursor-pointer flex flex-col justify-between min-w-0 shadow-2xs transition-colors"
               >
-                <span className="text-[10px] font-black uppercase text-amber-800 block truncate">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12] block truncate">
                   Pending
                 </span>
-                <span className="text-2xl font-black font-heading text-amber-950 mt-1 block tabular-nums">
+                <span className="text-2xl font-black font-heading text-[#0B261A] mt-1.5 block tabular-nums">
                   {metrics.pending}
                 </span>
               </button>
@@ -1600,66 +1613,68 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => openDeliveryView('failed')}
-                className="p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-left cursor-pointer flex flex-col justify-between min-w-0"
+                className="p-4 rounded-2xl bg-[#FDF3EE] border border-[#EBCAC0] hover:border-[#7A1F28]/50 text-left cursor-pointer flex flex-col justify-between min-w-0 shadow-2xs transition-colors"
               >
-                <span className="text-[10px] font-black uppercase text-red-800 block truncate">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block truncate">
                   Failed Deliveries
                 </span>
-                <span className="text-2xl font-black font-heading text-red-950 mt-1 block tabular-nums">
+                <span className="text-2xl font-black font-heading text-[#0B261A] mt-1.5 block tabular-nums">
                   {metrics.notDelivered}
                 </span>
               </button>
             </div>
 
-            {/* Meal Session Counts: Breakfast | Lunch | Dinner */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => openDeliveryView('breakfast')}
-                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
-              >
-                <div className="text-left min-w-0">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
-                    Breakfast
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
-                    {isSelectedSunday ? 'Sun Off' : mealCounts.Breakfast}
-                  </span>
-                </div>
-                <Coffee className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
-              </button>
+            {/* Meal Session Counts Bento (Breakfast | Lunch | Dinner) */}
+            <div className="bento-bezel !rounded-2xl !p-1.5">
+              <div className="bento-core !rounded-xl grid grid-cols-3 divide-x divide-[#ECE4D3]">
+                <button
+                  type="button"
+                  onClick={() => openDeliveryView('breakfast')}
+                  className="p-3.5 sm:p-4 hover:bg-[#FBF7EE] flex items-center justify-between gap-2 cursor-pointer min-w-0 transition-colors first:rounded-l-xl"
+                >
+                  <div className="text-left min-w-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12] block truncate">
+                      Breakfast
+                    </span>
+                    <span className="text-xl sm:text-2xl font-black font-heading text-[#0B261A] tabular-nums block mt-0.5">
+                      {isSelectedSunday ? 'Sun Off' : mealCounts.Breakfast}
+                    </span>
+                  </div>
+                  <Coffee className="w-5 h-5 sm:w-6 sm:h-6 text-[#144D2E] shrink-0" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => openDeliveryView('lunch')}
-                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
-              >
-                <div className="text-left min-w-0">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
-                    Lunch
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
-                    {mealCounts.Lunch}
-                  </span>
-                </div>
-                <Utensils className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openDeliveryView('lunch')}
+                  className="p-3.5 sm:p-4 hover:bg-[#FBF7EE] flex items-center justify-between gap-2 cursor-pointer min-w-0 transition-colors"
+                >
+                  <div className="text-left min-w-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E] block truncate">
+                      Lunch
+                    </span>
+                    <span className="text-xl sm:text-2xl font-black font-heading text-[#0B261A] tabular-nums block mt-0.5">
+                      {mealCounts.Lunch}
+                    </span>
+                  </div>
+                  <Utensils className="w-5 h-5 sm:w-6 sm:h-6 text-[#144D2E] shrink-0" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => openDeliveryView('dinner')}
-                className="p-3 sm:p-4 rounded-2xl bg-white border border-[#EAE6DF] hover:border-[#82CAA0] flex items-center justify-between gap-2 cursor-pointer min-w-0"
-              >
-                <div className="text-left min-w-0">
-                  <span className="text-[10px] font-black uppercase text-zinc-500 block truncate">
-                    Dinner
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tabular-nums block">
-                    {isSelectedSunday ? 'Sun Off' : mealCounts.Dinner}
-                  </span>
-                </div>
-                <Moon className="w-5 h-5 sm:w-6 sm:h-6 text-[#134E26] shrink-0" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openDeliveryView('dinner')}
+                  className="p-3.5 sm:p-4 hover:bg-[#FBF7EE] flex items-center justify-between gap-2 cursor-pointer min-w-0 transition-colors last:rounded-r-xl"
+                >
+                  <div className="text-left min-w-0">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block truncate">
+                      Dinner
+                    </span>
+                    <span className="text-xl sm:text-2xl font-black font-heading text-[#0B261A] tabular-nums block mt-0.5">
+                      {isSelectedSunday ? 'Sun Off' : mealCounts.Dinner}
+                    </span>
+                  </div>
+                  <Moon className="w-5 h-5 sm:w-6 sm:h-6 text-[#144D2E] shrink-0" />
+                </button>
+              </div>
             </div>
 
             {/* Recent Notifications Preview */}
