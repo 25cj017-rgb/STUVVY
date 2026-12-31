@@ -425,7 +425,7 @@ export async function appendSupportTicketMessage(input: {
 
   if (input.sender === 'customer' && (!adminOnline || !existing.escalatedToAgent)) {
     const aiResult = resolveQuestionWithSavedAiReplies({
-      category: existing.category,
+      category: 'general',
       customerMessage: cleanText,
       deliveryContext: existing.deliveryContext,
       adminOnline,

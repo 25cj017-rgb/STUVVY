@@ -251,11 +251,25 @@ export function resolveQuestionWithSavedAiReplies(params: {
       : '';
   const sessionNote = deliveryContext?.mealSession ? `${deliveryContext.mealSession} ` : '';
 
+  const hasMissingOrComplaint = /(missing|wrong|forgot|spilled|cold|spoiled|bad taste|no salt|extra spicy|complaint)/.test(lower);
+  const hasDeliveryIntent = /(where.*(food|order|meal|rider|lunch|breakfast|dinner)|eta|\blate\b|delay|track|rider|arriving|not delivered|delivery status)/.test(lower);
+  const hasReceiptOrPaymentIntent = /(receipt|invoice|qr|download|upi|approve|verification|utr|bill|refund|payment)/.test(lower);
+  const hasPauseIntent = /(pause|cutoff|6\s*am|extend|validity|calendar|skip meal|resume)/.test(lower);
+  const hasPlansPricingIntent = /(price|pricing|monthly meal plan|protein bowl|3\+1|loyalty|star|refer|200|menu|sunday|timing|box deposit rule|1399|1899|2499|3499)/.test(lower);
+  const hasAddressOrPickupIntent = /(address|location|gate|reception|hostel|pg|pickup|drop off|dropoff)/.test(lower);
+
+  const hasExplicitTextIntent =
+    hasMissingOrComplaint ||
+    hasDeliveryIntent ||
+    hasReceiptOrPaymentIntent ||
+    hasPauseIntent ||
+    hasPlansPricingIntent ||
+    hasAddressOrPickupIntent;
+
   // 1. Missing / Wrong Item or Food Quality Complaint -> Always escalate to Agent
   if (
-    category === 'missing_wrong_item' ||
-    category === 'food_quality' ||
-    /(missing|wrong|forgot|spilled|cold|spoiled|bad taste|no salt|extra spicy|complaint)/.test(lower)
+    hasMissingOrComplaint ||
+    (!hasExplicitTextIntent && (category === 'missing_wrong_item' || category === 'food_quality'))
   ) {
     return {
       matchedTopic: 'complaint_or_missing_item',
@@ -269,10 +283,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
   }
 
   // 2. Delivery ETA / Tracking
-  if (
-    category === 'delivery_delay' ||
-    /(where|eta|late|delay|track|rider|arriving|status|not delivered)/.test(lower)
-  ) {
+  if (hasDeliveryIntent || (!hasExplicitTextIntent && category === 'delivery_delay')) {
     const isUrgentComplaint = /(late|delay|too long|not arrived|haven.?t received|not delivered|1 hour|2 hour)/.test(lower);
     if (!isUrgentComplaint && deliveryContext?.etaMinutes) {
       return {
@@ -295,26 +306,8 @@ export function resolveQuestionWithSavedAiReplies(params: {
     };
   }
 
-  // 3. Meal Pause / Cutoff / Extension Saved Answer
-  if (
-    category === 'pause_plan' ||
-    /(pause|cutoff|6\s*am|extend|validity|calendar|skip meal|resume)/.test(lower)
-  ) {
-    return {
-      matchedTopic: 'pause_rules_saved',
-      confidence: 'high',
-      canAutoResolve: !/(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
-      needsLiveAgent: /(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
-      replyText:
-        'You can pause meals anytime before 6:00 AM IST inside My Account > Meal Scheduler. Every paused day automatically extends your subscription end date cleanly (up to 5 pause days per Monthly cycle). Need manual help? Tap "Connect to Live Agent Now" below.',
-    };
-  }
-
-  // 4. Receipt / Payment Approval / Refund Saved Answer
-  if (
-    category === 'payment_receipt' ||
-    /(receipt|invoice|qr|download|upi|approve|verification|refund|5-7|deposit refund)/.test(lower)
-  ) {
+  // 3. Receipt / Payment Approval / Refund
+  if (hasReceiptOrPaymentIntent || (!hasExplicitTextIntent && category === 'payment_receipt')) {
     const isRefundOrProblem = /(refund|failed|pending long|not approved|deducted|missing receipt)/.test(lower);
     return {
       matchedTopic: isRefundOrProblem ? 'payment_escalation' : 'receipt_saved',
@@ -327,8 +320,20 @@ export function resolveQuestionWithSavedAiReplies(params: {
     };
   }
 
-  // 5. Pricing / Plans / Deposit / Loyalty / Referral Saved Answer
-  if (/(price|plan|1399|1899|2499|3499|protein|3\+1|deposit|699|loyalty|star|refer|200|menu|sunday|timing)/.test(lower)) {
+  // 4. Meal Pause / Cutoff / Extension
+  if (hasPauseIntent || (!hasExplicitTextIntent && category === 'pause_plan')) {
+    return {
+      matchedTopic: 'pause_rules_saved',
+      confidence: 'high',
+      canAutoResolve: !/(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
+      needsLiveAgent: /(manual|didn.?t extend|wrong date|error|failed)/.test(lower),
+      replyText:
+        'You can pause meals anytime before 6:00 AM IST inside My Account > Meal Scheduler. Every paused day automatically extends your subscription end date cleanly (up to 5 pause days per Monthly cycle). Need manual help? Tap "Connect to Live Agent Now" below.',
+    };
+  }
+
+  // 5. Pricing / Plans / Deposit / Loyalty / Referral
+  if (hasPlansPricingIntent) {
     return {
       matchedTopic: 'plans_pricing_saved',
       confidence: 'high',
@@ -340,10 +345,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
   }
 
   // 6. Drop-off / Address / Box Pickup
-  if (
-    category === 'address_box' ||
-    /(address|location|gate|reception|hostel|pg|tiffin|box pickup)/.test(lower)
-  ) {
+  if (hasAddressOrPickupIntent || (!hasExplicitTextIntent && category === 'address_box')) {
     return {
       matchedTopic: 'address_box_saved',
       confidence: 'medium',
