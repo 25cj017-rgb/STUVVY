@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import QRCode from 'qrcode';
 import { fetchCustomersFromSource, type CustomerRow } from './customerSheets';
 import { derivePaymentStateFromRaw } from '@/utils/operationalEligibility';
@@ -20,10 +21,39 @@ import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   findMatchingSentReceiptForCustomer,
-  generateDistinctReceiptId,
   splitReceiptPlanAndBoxDeposit,
   type IssuedReceiptSummary,
 } from '@/utils/paymentReceiptUtils';
+
+function normalizePlanFamilyForAuto(plan?: string): string {
+  const low = (plan || '').trim().toLowerCase();
+  if (low.includes('protein')) return 'protein';
+  if (low.includes('3+1') || low.includes('3plus1') || low.includes('pass')) return '3+1';
+  if (low.includes('month')) return 'monthly';
+  if (low.includes('week')) return 'weekly';
+  if (low.includes('daily') || low.includes('149')) return 'daily';
+  return low || 'plan';
+}
+
+/**
+ * Generates a deterministic Receipt ID per subscriber + plan family + start date so concurrent
+ * serverless workers never produce two different receipt IDs for the same PAID sheet row.
+ */
+export function generateDeterministicAutoReceiptId(params: {
+  mobile: string;
+  planName: string;
+  startIso: string;
+}): string {
+  const cleanMob = (params.mobile || '').replace(/\D/g, '').slice(-10);
+  const compactDate = (params.startIso || '').replace(/[^0-9]/g, '').slice(0, 8) || '20261231';
+  const hash = crypto
+    .createHash('sha1')
+    .update(`${cleanMob}|${normalizePlanFamilyForAuto(params.planName)}|${params.startIso}`)
+    .digest('hex')
+    .toUpperCase()
+    .slice(0, 4);
+  return `RCPT-${compactDate}-${hash}`;
+}
 import {
   formatStandardDate,
   getPlanDurationDays,
@@ -110,10 +140,21 @@ export function buildIssuedReceiptsSummaryList(
     const amtMatch = `${n.title} ${n.message}`.match(/₹\s*([\d,]+)/);
     const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
     const forMatch = String(n.message || '').match(
-      /for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)/i
+      /for\s+(.+?)\s*\(([^)]+)\)(?:\s+via\s+([^(]+))?/i
     );
     const planName = (forMatch?.[1] || 'Meal Subscription').trim();
     const validityDisplay = (forMatch?.[2] || '').trim();
+    if (
+      findMatchingSentReceiptForCustomer({
+        mobile: cleanMob,
+        customerName: n.customerName,
+        planName,
+        totalPaid: parsedPaid,
+        issuedReceipts: list,
+      }).matchedReceipt
+    ) {
+      continue;
+    }
     list.push({
       receiptId: rid,
       stuvvyPassId: `STV-2026-${cleanMob.slice(-4) || '0000'}`,
@@ -300,7 +341,41 @@ export async function syncPaidSheetReceiptsIfNeeded(options?: {
           hasPriorDepositPaid: hasPriorDeposit,
         });
 
-        const receiptId = generateDistinctReceiptId();
+        const receiptId = generateDeterministicAutoReceiptId({
+          mobile: cleanMob,
+          planName,
+          startIso,
+        });
+
+        // Re-check fresh cloud ledger immediately before issuing so concurrent lambdas stay idempotent
+        const freshLedger = await getReceiptLedgerStore(true);
+        if (freshLedger.receipts?.[receiptId] && !freshLedger.receipts[receiptId].revoked) {
+          continue;
+        }
+        const alreadyInFresh = findMatchingSentReceiptForCustomer({
+          mobile: cleanMob,
+          customerName: row.name,
+          planName,
+          startDate: startIso,
+          totalPaid,
+          issuedReceipts: Object.values(freshLedger.receipts || {})
+            .filter((e) => e && !e.revoked)
+            .map((e) => ({
+              receiptId: e.receiptId,
+              stuvvyPassId: e.stuvvyPassId,
+              customerName: e.customerName,
+              customerMobile: e.customerMobile,
+              planName: e.planName,
+              validityDisplay: e.validityDisplay,
+              totalPaid: e.totalPaid,
+              paymentMode: e.paymentMode,
+              paymentReference: e.paymentReference,
+              receiptDateDisplay: e.receiptDateDisplay,
+              issuedAt: e.issuedAt,
+            })),
+        });
+        if (alreadyInFresh.matchedReceipt) continue;
+
         const unsigned = buildPaymentReceiptData({
           customerName: row.name,
           customerMobile: cleanMob,
@@ -402,6 +477,7 @@ export async function syncPaidSheetReceiptsIfNeeded(options?: {
             message: `Verified receipt (${receipt.securityCode}) auto-issued for ${receipt.planName} (${receipt.validityDisplay}).`,
             actionUrl: '/#subscription-logs',
             createdBy: 'system',
+            dedupeKey: `auto-rcpt-cust-${cleanMob}-${startIso}`,
           }),
           dispatchAdminNotification({
             category: 'payment',

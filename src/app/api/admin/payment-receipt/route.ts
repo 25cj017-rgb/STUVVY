@@ -4,6 +4,7 @@ import {
   buildPaymentReceiptData,
   buildPaymentReceiptEmailPayload,
   buildWhatsAppReceiptUrl,
+  findMatchingSentReceiptForCustomer,
   splitReceiptPlanAndBoxDeposit,
   validateReceiptHardChecks,
   type IssuedReceiptSummary,
@@ -13,6 +14,7 @@ import {
   signOfficialReceipt,
   saveIssuedReceiptToLedger,
 } from '@/lib/paymentReceiptStorage';
+import { patchGistJsonFile } from '@/lib/gistClient';
 import {
   resolveReceiptLifecycleStatus,
   resolveSubscriberContinuityHistory,
@@ -114,13 +116,27 @@ export async function GET(request: NextRequest) {
       const amtMatch = `${n.title} ${n.message}`.match(/₹\s*([\d,]+)/);
       const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
       const forMatch = (n.message || '').match(
-        /for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\)/i
+        /for\s+(.+?)\s*\(([^)]+)\)(?:\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\))?/i
       );
       const planName = (forMatch?.[1] || 'Meal Subscription').trim();
       const validityRaw = (forMatch?.[2] || '').trim();
       const [startStr, endStr] = validityRaw.split(/\s+to\s+/i).map((s: string) => s.trim());
       const paymentMode = (forMatch?.[3] || 'UPI').trim();
       const paymentReference = (forMatch?.[4] || 'Verified Settlement').trim();
+
+      // Skip orphaned duplicate notification fallback if a signed ledger receipt already covers this cycle
+      if (
+        findMatchingSentReceiptForCustomer({
+          mobile: cleanMob,
+          customerName: n.customerName,
+          planName,
+          startDate: startStr || undefined,
+          totalPaid: parsedPaid,
+          issuedReceipts: list,
+        }).matchedReceipt
+      ) {
+        continue;
+      }
 
       const built = buildPaymentReceiptData({
         customerName: n.customerName || 'Valued Subscriber',
@@ -459,6 +475,50 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err?.message || 'Could not generate payment receipt' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/admin/payment-receipt
+ * Allows Admin to revoke a duplicate receipt entry cleanly by receiptId.
+ */
+export async function DELETE(request: NextRequest) {
+  try {
+    if (!isAdminAuthorized(request)) {
+      return NextResponse.json({ success: false, error: 'Unauthorized Admin Access' }, { status: 401 });
+    }
+    const { searchParams } = new URL(request.url);
+    const receiptId = String(searchParams.get('receiptId') || '').trim().toUpperCase();
+    if (!receiptId) {
+      return NextResponse.json({ success: false, error: 'receiptId is required' }, { status: 400 });
+    }
+
+    const store = await getReceiptLedgerStore(true);
+    if (!store.receipts[receiptId]) {
+      return NextResponse.json({ success: false, error: `Receipt ${receiptId} not found` }, { status: 404 });
+    }
+    store.receipts[receiptId] = {
+      ...store.receipts[receiptId],
+      revoked: true,
+    };
+    const gistId = process.env.GITHUB_GIST_ID || 'f4540ccbc3ac842cde8a3083213f6293';
+    const token = process.env.GITHUB_STORAGE_TOKEN || '';
+    await patchGistJsonFile({
+      gistId,
+      token,
+      fileName: 'stuvvy_payment_receipts.json',
+      data: store,
+    }).catch(() => false);
+
+    return NextResponse.json({
+      success: true,
+      revokedReceiptId: receiptId,
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, error: err?.message || 'Could not revoke receipt' },
       { status: 500 }
     );
   }

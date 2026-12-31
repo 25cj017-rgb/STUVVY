@@ -16,6 +16,7 @@ import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   buildPaymentReceiptData,
+  findMatchingSentReceiptForCustomer,
   splitReceiptPlanAndBoxDeposit,
 } from '@/utils/paymentReceiptUtils';
 
@@ -180,12 +181,25 @@ export async function GET(request: NextRequest) {
         ? Math.round(Number(amtMatch[1].replace(/,/g, '')))
         : Number(matchedCust?.paymentAmount || 0);
 
-      const forMatch = (n.message || '').match(/for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\)/i);
+      const forMatch = (n.message || '').match(/for\s+(.+?)\s*\(([^)]+)\)(?:\s+via\s+([^(]+)\((?:Ref:\s*)?([^)]+)\))?/i);
       const planName = (forMatch?.[1] || matchedCust?.plan || 'Meal Subscription').trim();
       const validityRaw = (forMatch?.[2] || '').trim();
       const [startStr, endStr] = validityRaw.split(/\s+to\s+/i).map((s: string) => s.trim());
       const paymentMode = (forMatch?.[3] || 'UPI').trim();
       const paymentReference = (forMatch?.[4] || 'Verified Payment').trim();
+
+      if (
+        findMatchingSentReceiptForCustomer({
+          mobile: cleanMobile,
+          customerName: n.customerName || matchedCust?.name || nameParam || '',
+          planName,
+          startDate: startStr || undefined,
+          totalPaid: parsedPaid,
+          issuedReceipts: hydratedLedger.map((hl) => hl.receipt),
+        }).matchedReceipt
+      ) {
+        continue;
+      }
 
       const reqMeals = Array.isArray(matchedCust?.requestedMeals)
         ? matchedCust.requestedMeals
