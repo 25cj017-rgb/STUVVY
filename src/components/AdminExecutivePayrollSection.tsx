@@ -58,6 +58,8 @@ export interface AdminExecPayrollProfileView {
   petrolClaims: PetrolClaimRecord[];
   pendingClaimsCount: number;
   totalClaimedAmount: number;
+  pendingPayoutPetrolAmount?: number;
+  totalApprovedPetrolAmount?: number;
   totalPaidPetrolAmount: number;
   updatedAt: string;
 }
@@ -80,15 +82,15 @@ const CLAIM_STATUS_BADGE: Record<PetrolClaimStatus, { label: string; cls: string
   },
   verified: {
     label: 'Verified',
-    cls: 'bg-blue-50 text-blue-900 border-blue-200',
+    cls: 'bg-[#FDF6E7] text-[#8C5B12] border-[#E6C26B]',
   },
   approved: {
-    label: 'Approved',
-    cls: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    label: 'Approved • Ready to Pay',
+    cls: 'bg-[#EEF6F1] text-[#144D2E] border-[#82CAA0]',
   },
   paid: {
     label: 'Paid',
-    cls: 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]',
+    cls: 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]',
   },
   rejected: {
     label: 'Rejected',
@@ -119,6 +121,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   onOpenProfileModal,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedExecFilter, setSelectedExecFilter] = useState<'ALL' | string>('ALL');
   const [claimFilter, setClaimFilter] = useState<'all' | 'pending' | 'approved' | 'paid' | 'rejected'>('all');
   const [salaryEditTarget, setSalaryEditTarget] = useState<AdminExecPayrollProfileView | null>(null);
   const [salBase, setSalBase] = useState('');
@@ -136,6 +139,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [claimStatus, setClaimStatus] = useState<PetrolClaimStatus>('verified');
   const [claimApprovedAmt, setClaimApprovedAmt] = useState('');
   const [claimPaidAmt, setClaimPaidAmt] = useState('');
+  const [claimPaidManualOverride, setClaimPaidManualOverride] = useState(false);
   const [claimPayMode, setClaimPayMode] = useState<PayoutMethod>('gpay');
   const [claimProcessedDate, setClaimProcessedDate] = useState('');
   const [claimAdminRemarks, setClaimAdminRemarks] = useState('');
@@ -182,10 +186,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     );
   }, [profiles, searchQuery]);
 
+  const execScopedClaims = useMemo(() => {
+    if (selectedExecFilter === 'ALL') return petrolClaims;
+    const matchedProf = profiles.find((p) => p.executiveId === selectedExecFilter);
+    return petrolClaims.filter(
+      (c) =>
+        c.executiveId === selectedExecFilter ||
+        (matchedProf?.executiveMobile && c.executiveMobile === matchedProf.executiveMobile)
+    );
+  }, [petrolClaims, selectedExecFilter, profiles]);
+
   const filteredClaims = useMemo(() => {
-    return petrolClaims.filter((c) => {
+    return execScopedClaims.filter((c) => {
       if (claimFilter === 'pending' && c.status !== 'submitted' && c.status !== 'verified') return false;
-      if (claimFilter === 'approved' && c.status !== 'approved') return false;
+      if (claimFilter === 'approved' && c.status !== 'approved' && !(c.status === 'verified' && c.approvedAmount !== undefined)) return false;
       if (claimFilter === 'paid' && c.status !== 'paid') return false;
       if (claimFilter === 'rejected' && c.status !== 'rejected') return false;
       if (searchQuery.trim()) {
@@ -199,7 +213,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       }
       return true;
     });
-  }, [petrolClaims, claimFilter, searchQuery]);
+  }, [execScopedClaims, claimFilter, searchQuery]);
 
   const payrollTotals = useMemo(() => {
     let totalPayable = 0;
@@ -218,19 +232,24 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const petrolTotals = useMemo(() => {
     let pendingCount = 0;
     let pendingAmount = 0;
+    let approvedReadyCount = 0;
+    let approvedReadyAmount = 0;
     let paidCount = 0;
     let paidAmount = 0;
-    for (const c of petrolClaims) {
-      if (c.status === 'submitted' || c.status === 'verified') {
+    for (const c of execScopedClaims) {
+      if (c.status === 'submitted' || (c.status === 'verified' && c.approvedAmount === undefined)) {
         pendingCount++;
         pendingAmount += Number(c.claimAmount || 0);
+      } else if (c.status === 'approved' || (c.status === 'verified' && c.approvedAmount !== undefined)) {
+        approvedReadyCount++;
+        approvedReadyAmount += Number(c.approvedAmount ?? c.claimAmount ?? 0);
       } else if (c.status === 'paid') {
         paidCount++;
         paidAmount += Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0);
       }
     }
-    return { pendingCount, pendingAmount, paidCount, paidAmount };
-  }, [petrolClaims]);
+    return { pendingCount, pendingAmount, approvedReadyCount, approvedReadyAmount, paidCount, paidAmount };
+  }, [execScopedClaims]);
 
   const openSalaryModal = (p: AdminExecPayrollProfileView) => {
     setSalaryEditTarget(p);
@@ -320,12 +339,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     }
   };
 
-  const openClaimReviewModal = (claim: PetrolClaimRecord) => {
+  const openClaimReviewModal = (claim: PetrolClaimRecord, initialStatusOverride?: PetrolClaimStatus) => {
     const execProfile = profiles.find((p) => p.executiveId === claim.executiveId);
+    const baseApproved = String(claim.approvedAmount ?? claim.claimAmount);
+    const targetStatus: PetrolClaimStatus =
+      initialStatusOverride || (claim.status === 'submitted' ? 'approved' : claim.status);
     setReviewClaim(claim);
-    setClaimStatus(claim.status === 'submitted' ? 'verified' : claim.status);
-    setClaimApprovedAmt(String(claim.approvedAmount ?? claim.claimAmount));
-    setClaimPaidAmt(String(claim.paidAmount ?? claim.approvedAmount ?? claim.claimAmount));
+    setClaimStatus(targetStatus);
+    setClaimApprovedAmt(baseApproved);
+    setClaimPaidAmt(String(claim.paidAmount ?? baseApproved));
+    setClaimPaidManualOverride(false);
     setClaimPayMode(claim.payoutMode || 'gpay');
     setClaimProcessedDate(claim.processedDate || claim.paidAt?.slice(0, 10) || getTodayIstIsoDate());
     setClaimAdminRemarks(claim.adminRemarks || '');
@@ -1250,87 +1273,146 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-4 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
             <span className="text-[10px] font-black uppercase text-zinc-500 block">
-              Total Claims
+              {selectedExecFilter === 'ALL' ? 'Total Claims' : 'Executive Claims'}
             </span>
-            <span className="text-xl font-black font-heading text-zinc-950 mt-1 block">
-              {petrolClaims.length}
+            <span className="text-xl font-black font-heading text-zinc-950 mt-1 block tabular-nums">
+              {execScopedClaims.length}
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
             <span className="text-[10px] font-black uppercase text-amber-800 block">
-              Pending Verification
+              Pending Review
             </span>
-            <span className="text-xl font-black font-heading text-amber-950 mt-1 block">
+            <span className="text-xl font-black font-heading text-amber-950 mt-1 block tabular-nums">
               {petrolTotals.pendingCount}
             </span>
-            <span className="text-[10px] text-amber-700 font-bold">
-              ₹{petrolTotals.pendingAmount.toLocaleString('en-IN')} awaiting review
+            <span className="text-[10px] text-amber-700 font-bold tabular-nums">
+              ₹{petrolTotals.pendingAmount.toLocaleString('en-IN')} awaiting approval
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-[#FDF6E7] border border-[#E6C26B]">
+            <span className="text-[10px] font-black uppercase text-[#8C5B12] block">
+              Approved (To Pay)
+            </span>
+            <span className="text-xl font-black font-heading text-[#0B261A] mt-1 block tabular-nums">
+              ₹{petrolTotals.approvedReadyAmount.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[10px] text-[#8C5B12] font-bold tabular-nums">
+              {petrolTotals.approvedReadyCount} claim(s) payable later
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
             <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
               Paid Out
             </span>
-            <span className="text-xl font-black font-heading text-[#102A18] mt-1 block">
+            <span className="text-xl font-black font-heading text-[#102A18] mt-1 block tabular-nums">
               ₹{petrolTotals.paidAmount.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] text-[#1A5D30] font-bold">
+            <span className="text-[10px] text-[#1A5D30] font-bold tabular-nums">
               {petrolTotals.paidCount} paid claim(s)
             </span>
           </div>
-          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
-            <span className="text-[10px] font-black uppercase text-blue-800 block">
-              15-Day Cycle Due Now
-            </span>
-            <span className="text-xl font-black font-heading text-blue-950 mt-1 block">
-              {profiles.filter((p) => p.petrolCycle?.isReminderDue).length}
-            </span>
-            <span className="text-[10px] text-blue-700 font-bold">Executives reminded</span>
-          </div>
         </div>
 
-        {/* Next Claim Status Shared by Admin per Executive */}
+        {/* Next Claim Status & Independent Petrol Totals per Executive */}
         {profiles.length > 0 && (
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-zinc-500">
-              Executive Petrol Cycle Tracker
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {profiles.map((p) => (
-                <div
-                  key={p.executiveId}
-                  className="p-4 rounded-2xl bg-zinc-50/70 border border-[#EAE6DF] flex items-center justify-between gap-3"
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xs font-black uppercase tracking-wider text-zinc-500">
+                Per-Executive Petrol Ledger &amp; Cycle (Click to Filter)
+              </h4>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setSelectedExecFilter('ALL')}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                    selectedExecFilter === 'ALL'
+                      ? 'bg-[#144D2E] text-white border-[#144D2E]'
+                      : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#FAF7EE]'
+                  }`}
                 >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-black text-zinc-950">{p.executiveName}</span>
-                      {p.petrolCycle.isReminderDue ? (
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                          15-Day Bill Due
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
-                          Next: {p.petrolCycle.effectiveNextDateDisplay}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-zinc-600 line-clamp-2">
-                      {p.petrolCycle.nextClaimStatusText}
-                    </p>
-                  </div>
+                  All Executives ({petrolClaims.length})
+                </button>
+                {profiles.map((p) => (
                   <button
+                    key={`pill-${p.executiveId}`}
                     type="button"
-                    onClick={() => {
-                      setNextStatusExec(p);
-                      setNextDateInput(p.nextPetrolClaimDate || p.petrolCycle.effectiveNextDateIso);
-                      setNextTextInput(p.nextPetrolClaimStatus || '');
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-black text-[#134E26] shrink-0 cursor-pointer"
+                    onClick={() =>
+                      setSelectedExecFilter(
+                        selectedExecFilter === p.executiveId ? 'ALL' : p.executiveId
+                      )
+                    }
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                      selectedExecFilter === p.executiveId
+                        ? 'bg-[#144D2E] text-white border-[#144D2E]'
+                        : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#FAF7EE]'
+                    }`}
                   >
-                    Update Status
+                    {p.executiveName} ({p.petrolClaims.length})
                   </button>
-                </div>
-              ))}
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {profiles.map((p) => {
+                const isSelectedExec = selectedExecFilter === p.executiveId;
+                const unpaidAppr = Number(p.pendingPayoutPetrolAmount || 0);
+                return (
+                  <div
+                    key={p.executiveId}
+                    onClick={() =>
+                      setSelectedExecFilter(isSelectedExec ? 'ALL' : p.executiveId)
+                    }
+                    className={`p-4 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                      isSelectedExec
+                        ? 'bg-[#EEF6F1] border-[#144D2E] ring-1 ring-[#144D2E]/25'
+                        : 'bg-zinc-50/70 border-[#EAE6DF] hover:border-[#C4DFCF]'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-zinc-950">{p.executiveName}</span>
+                        {p.petrolCycle.isReminderDue ? (
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                            15-Day Bill Due
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
+                            Next: {p.petrolCycle.effectiveNextDateDisplay}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-bold tabular-nums">
+                        <span className="text-zinc-600">
+                          Applied: ₹{Number(p.totalClaimedAmount || 0).toLocaleString('en-IN')}
+                        </span>
+                        <span className={unpaidAppr > 0 ? 'text-[#8C5B12]' : 'text-zinc-500'}>
+                          Approved (To Pay): ₹{unpaidAppr.toLocaleString('en-IN')}
+                        </span>
+                        <span className="text-[#144D2E]">
+                          Paid: ₹{Number(p.totalPaidPetrolAmount || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-zinc-600 line-clamp-1">
+                        {p.petrolCycle.nextClaimStatusText}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setNextStatusExec(p);
+                        setNextDateInput(p.nextPetrolClaimDate || p.petrolCycle.effectiveNextDateIso);
+                        setNextTextInput(p.nextPetrolClaimStatus || '');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-black text-[#134E26] shrink-0 cursor-pointer"
+                    >
+                      Update Status
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1461,7 +1543,18 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                         </td>
 
                         <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex items-center justify-end gap-1.5">
+                          <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                            {(c.status === 'approved' || (c.status === 'verified' && c.approvedAmount !== undefined)) && (
+                              <button
+                                type="button"
+                                onClick={() => openClaimReviewModal(c, 'paid')}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0F3B22] text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                title="Settle strictly the Admin-approved amount"
+                              >
+                                <BadgeIndianRupee className="w-3 h-3 text-[#F7D774]" />
+                                <span>Pay Approved ₹{Number(c.approvedAmount ?? c.claimAmount).toLocaleString('en-IN')}</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => openClaimReviewModal(c)}
@@ -1596,6 +1689,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
                   <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-zinc-100">
                     <div className="flex items-center gap-2 flex-wrap">
+                      {(c.status === 'approved' || (c.status === 'verified' && c.approvedAmount !== undefined)) && (
+                        <button
+                          type="button"
+                          onClick={() => openClaimReviewModal(c, 'paid')}
+                          className="px-3.5 py-1.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <BadgeIndianRupee className="w-3.5 h-3.5 text-[#F7D774]" />
+                          <span>Pay Approved ₹{Number(c.approvedAmount ?? c.claimAmount).toLocaleString('en-IN')}</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => openClaimReviewModal(c)}
@@ -1675,16 +1778,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     onChange={(e) => {
                       const next = e.target.value as PetrolClaimStatus;
                       setClaimStatus(next);
-                      if (next === 'paid' && !claimPaidAmt) {
-                        setClaimPaidAmt(claimApprovedAmt || String(reviewClaim.claimAmount));
+                      if (next === 'paid' && !claimPaidManualOverride) {
+                        setClaimPaidAmt(claimApprovedAmt || String(reviewClaim.approvedAmount ?? reviewClaim.claimAmount));
                       }
                     }}
                     className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
                   >
                     <option value="submitted">Submitted</option>
                     <option value="verified">Verified</option>
-                    <option value="approved">Approved</option>
-                    <option value="paid">Paid</option>
+                    <option value="approved">Approved (Pay Approved Amt Later)</option>
+                    <option value="paid">Paid (Settle Approved Amt)</option>
                     <option value="rejected">Rejected</option>
                   </select>
                 </div>
@@ -1696,7 +1799,13 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     type="number"
                     min="0"
                     value={claimApprovedAmt}
-                    onChange={(e) => setClaimApprovedAmt(e.target.value)}
+                    onChange={(e) => {
+                      const nextAppr = e.target.value;
+                      setClaimApprovedAmt(nextAppr);
+                      if (!claimPaidManualOverride) {
+                        setClaimPaidAmt(nextAppr);
+                      }
+                    }}
                     className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-bold"
                   />
                 </div>
@@ -1709,12 +1818,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     min="0"
                     disabled={claimStatus !== 'paid'}
                     value={claimStatus === 'paid' ? claimPaidAmt : ''}
-                    placeholder={claimStatus === 'paid' ? claimApprovedAmt : 'Set Paid status'}
-                    onChange={(e) => setClaimPaidAmt(e.target.value)}
+                    placeholder={claimStatus === 'paid' ? claimApprovedAmt : 'Paid later'}
+                    onChange={(e) => {
+                      setClaimPaidManualOverride(true);
+                      setClaimPaidAmt(e.target.value);
+                    }}
                     className="w-full px-3 py-2 bg-[#EAF7EE]/70 border border-[#82CAA0] rounded-xl text-xs font-black text-[#144D2E] disabled:opacity-50"
                   />
                 </div>
               </div>
+              {claimApprovedAmt !== '' && Number(claimApprovedAmt) < Number(reviewClaim.claimAmount || 0) && (
+                <p className="text-[11px] font-bold text-[#8C5B12] bg-[#FDF6E7] border border-[#E6C26B] rounded-xl px-3 py-1.5">
+                  Applied ₹{Number(reviewClaim.claimAmount).toLocaleString('en-IN')} → Approved ₹{Number(claimApprovedAmt).toLocaleString('en-IN')}. Only the approved ₹{Number(claimApprovedAmt).toLocaleString('en-IN')} will be payable for {reviewClaim.executiveName}.
+                </p>
+              )}
               {claimStatus === 'paid' &&
                 claimPaidAmt !== '' &&
                 claimApprovedAmt !== '' &&

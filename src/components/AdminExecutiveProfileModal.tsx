@@ -605,6 +605,16 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                             <td className="py-2.5 px-3 text-right whitespace-nowrap">
                               <div className="font-bold text-zinc-950">Claim ₹{c.claimAmount}</div>
                               <div className="text-[10px] text-zinc-500">Bill ₹{c.totalBillAmount}</div>
+                              {c.approvedAmount !== undefined && (
+                                <div className="text-[10px] font-bold text-[#1A5D30]">
+                                  Approved ₹{c.approvedAmount}
+                                </div>
+                              )}
+                              {c.status === 'paid' && (
+                                <div className="text-[10px] font-black text-[#0B261A]">
+                                  Paid ₹{c.paidAmount ?? c.approvedAmount ?? c.claimAmount}
+                                </div>
+                              )}
                             </td>
                             <td className="py-2.5 px-3 text-[11px] text-zinc-600 break-all">
                               <div>

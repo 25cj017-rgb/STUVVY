@@ -84,6 +84,12 @@ export async function GET(request: NextRequest) {
       const totalClaimedAmount = execClaims
         .filter((c) => c.status !== 'rejected')
         .reduce((sum, c) => sum + Number(c.claimAmount || 0), 0);
+      const pendingPayoutPetrolAmount = execClaims
+        .filter((c) => c.status === 'approved' || (c.status === 'verified' && c.approvedAmount !== undefined))
+        .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+      const totalApprovedPetrolAmount = execClaims
+        .filter((c) => c.status === 'approved' || c.status === 'paid' || (c.status === 'verified' && c.approvedAmount !== undefined))
+        .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
       const totalPaidPetrolAmount = execClaims
         .filter((c) => c.status === 'paid')
         .reduce((sum, c) => sum + Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0), 0);
@@ -105,6 +111,8 @@ export async function GET(request: NextRequest) {
         petrolClaims: execClaims,
         pendingClaimsCount,
         totalClaimedAmount,
+        pendingPayoutPetrolAmount,
+        totalApprovedPetrolAmount,
         totalPaidPetrolAmount,
         updatedAt: profile.updatedAt,
       };
@@ -457,9 +465,17 @@ export async function POST(request: NextRequest) {
         if (claim.approvedAmount === undefined) {
           claim.approvedAmount = claim.claimAmount;
         }
-        if (claim.paidAmount === undefined) {
+        // Always settle strictly against Admin-approved amount unless an explicit custom paidAmount was passed
+        if (paidAmount === undefined || paidAmount === '' || paidAmount === null) {
           claim.paidAmount = claim.approvedAmount ?? claim.claimAmount;
         }
+      } else if (claim.status === 'verified' || claim.status === 'approved') {
+        if (claim.approvedAmount === undefined) {
+          claim.approvedAmount = claim.claimAmount;
+        }
+        // Not paid yet: keep paidAmount cleared until Admin marks Paid later
+        claim.paidAmount = undefined;
+        claim.paidAt = undefined;
       } else if (claim.status === 'submitted' || claim.status === 'rejected') {
         if (claim.status === 'submitted') {
           claim.processedDate = undefined;
@@ -471,19 +487,71 @@ export async function POST(request: NextRequest) {
       }
       claim.updatedAt = nowIso;
 
+      // Update ONLY this executive's profile & notify ONLY this executive
       const exec = execStore.executives.find((e) => e.id === claim.executiveId);
       if (exec) {
         const profile = ensureExecutivePayrollProfile(payrollStore, exec);
         if (nextPetrolClaimDate !== undefined) {
           profile.nextPetrolClaimDate = String(nextPetrolClaimDate || '').trim();
         }
-        if (nextPetrolClaimStatus !== undefined) {
-          profile.nextPetrolClaimStatus = String(nextPetrolClaimStatus || '').trim();
+        const incomingNextStatus =
+          nextPetrolClaimStatus !== undefined ? String(nextPetrolClaimStatus || '').trim() : undefined;
+        const nextCycleDateDisp = formatIsoToDisplayDate(
+          profile.nextPetrolClaimDate || addDaysToIsoDate(claim.claimDate, 15)
+        );
+        if (claim.status === 'approved' || claim.status === 'verified') {
+          const apprAmt = Number(claim.approvedAmount ?? claim.claimAmount);
+          const autoApprovedMsg = `Claimed ₹${claim.claimAmount.toLocaleString('en-IN')} • Approved ₹${apprAmt.toLocaleString('en-IN')} (Only approved ₹${apprAmt.toLocaleString('en-IN')} will be paid out). Next 15-day cycle: ${nextCycleDateDisp}.`;
+          if (!incomingNextStatus || incomingNextStatus.includes('submitted for Admin verification')) {
+            profile.nextPetrolClaimStatus = autoApprovedMsg;
+          } else {
+            profile.nextPetrolClaimStatus = incomingNextStatus;
+          }
+        } else if (claim.status === 'paid') {
+          const paidVal = Number(claim.paidAmount ?? claim.approvedAmount ?? claim.claimAmount);
+          const autoPaidMsg = `Paid ₹${paidVal.toLocaleString('en-IN')} (Approved ₹${Number(claim.approvedAmount ?? paidVal).toLocaleString('en-IN')}) via ${claim.payoutMode.toUpperCase()}. Next 15-day cycle: ${nextCycleDateDisp}.`;
+          if (!incomingNextStatus || incomingNextStatus.includes('submitted for Admin verification') || incomingNextStatus.includes('will be paid out')) {
+            profile.nextPetrolClaimStatus = autoPaidMsg;
+          } else {
+            profile.nextPetrolClaimStatus = incomingNextStatus;
+          }
+        } else if (incomingNextStatus !== undefined) {
+          profile.nextPetrolClaimStatus = incomingNextStatus;
         }
         profile.updatedAt = nowIso;
       }
 
       await savePayrollStore(payrollStore);
+
+      if (exec && (claim.status === 'approved' || claim.status === 'paid' || claim.status === 'rejected')) {
+        const apprAmt = Number(claim.approvedAmount ?? claim.claimAmount);
+        const paidVal = Number(claim.paidAmount ?? apprAmt);
+        const notifTitle =
+          claim.status === 'paid'
+            ? `Petrol Claim Paid: ₹${paidVal.toLocaleString('en-IN')}`
+            : claim.status === 'approved'
+            ? `Petrol Claim Approved: ₹${apprAmt.toLocaleString('en-IN')}`
+            : `Petrol Claim Rejected (${formatIsoToDisplayDate(claim.claimDate)})`;
+        const notifBody =
+          claim.status === 'paid'
+            ? `Your petrol claim (Applied ₹${claim.claimAmount.toLocaleString('en-IN')}, Approved ₹${apprAmt.toLocaleString('en-IN')}) has been paid as ₹${paidVal.toLocaleString('en-IN')} via ${claim.payoutMode.toUpperCase()}.`
+            : claim.status === 'approved'
+            ? `Admin approved ₹${apprAmt.toLocaleString('en-IN')} against your ₹${claim.claimAmount.toLocaleString('en-IN')} claim. Only the approved ₹${apprAmt.toLocaleString('en-IN')} will be paid out.`
+            : `Your petrol claim for ₹${claim.claimAmount.toLocaleString('en-IN')} was rejected.${claim.adminRemarks ? ` Reason: ${claim.adminRemarks}` : ''}`;
+        after(async () => {
+          try {
+            await dispatchExecutiveNotification({
+              executiveId: exec.id,
+              category: 'petrol_payroll',
+              priority: 'normal',
+              title: notifTitle,
+              message: notifBody,
+              date: claim.claimDate,
+            });
+          } catch {}
+        });
+      }
+
       return NextResponse.json({
         success: true,
         claim,

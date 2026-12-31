@@ -56,6 +56,9 @@ export interface ExecutivePayrollPayload {
   petrolCycle: PetrolClaimCycleSummary;
   petrolSummary: {
     totalClaimed: number;
+    totalApprovedAmount?: number;
+    approvedPendingPayout?: number;
+    totalPaidOut?: number;
     totalApprovedOrPaid: number;
     pendingVerificationCount: number;
     latestClaim: PetrolClaimRecord | null;
@@ -913,38 +916,44 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           </span>
         </div>
 
-        {/* Summary Cards */}
+        {/* Summary Cards (Strictly for this Executive) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
             <span className="text-[10px] font-black uppercase text-zinc-500 block">
-              Total Claimed
+              Applied / Claimed
             </span>
-            <span className="text-xl font-black font-heading text-zinc-950 mt-0.5 block">
+            <span className="text-xl font-black font-heading text-zinc-950 mt-0.5 block tabular-nums">
               ₹{petrolSummary.totalClaimed.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#FDF6E7] border border-[#E6C26B]">
+            <span className="text-[10px] font-black uppercase text-[#8C5B12] block">
+              Approved (To Pay)
+            </span>
+            <span className="text-xl font-black font-heading text-[#0B261A] mt-0.5 block tabular-nums">
+              ₹{(petrolSummary.approvedPendingPayout ?? 0).toLocaleString('en-IN')}
+            </span>
+            <span className="text-[10px] font-semibold text-[#8C5B12] block mt-0.5">
+              Only approved amt is payable
             </span>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
             <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
-              Approved &amp; Paid
+              Paid Out
             </span>
-            <span className="text-xl font-black font-heading text-[#102A18] mt-0.5 block">
-              ₹{petrolSummary.totalApprovedOrPaid.toLocaleString('en-IN')}
-            </span>
-          </div>
-          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
-            <span className="text-[10px] font-black uppercase text-amber-800 block">
-              In Verification
-            </span>
-            <span className="text-xl font-black font-heading text-amber-950 mt-0.5 block">
-              {petrolSummary.pendingVerificationCount}
+            <span className="text-xl font-black font-heading text-[#102A18] mt-0.5 block tabular-nums">
+              ₹{(petrolSummary.totalPaidOut ?? petrolSummary.totalApprovedOrPaid).toLocaleString('en-IN')}
             </span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
-            <span className="text-[10px] font-black uppercase text-blue-800 block">
+          <div className="p-3.5 rounded-2xl bg-white border border-[#DFD4BE]">
+            <span className="text-[10px] font-black uppercase text-[#525B55] block">
               Next Claim Date
             </span>
-            <span className="text-base font-black font-heading text-blue-950 mt-0.5 block">
+            <span className="text-base font-black font-heading text-[#0B261A] mt-0.5 block">
               {petrolCycle.effectiveNextDateDisplay}
+            </span>
+            <span className="text-[10px] text-[#5E645C] font-semibold">
+              {petrolSummary.pendingVerificationCount} pending review
             </span>
           </div>
         </div>
@@ -1300,7 +1309,12 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           </div>
                           {c.approvedAmount !== undefined && (
                             <div className="text-[#1A5D30] font-bold">
-                              Approved: <strong>₹{c.approvedAmount}</strong>
+                              Approved Payable: <strong>₹{c.approvedAmount}</strong>
+                              {c.approvedAmount !== c.claimAmount && (
+                                <span className="block text-[10px] font-semibold text-[#8C5B12]">
+                                  Approved ₹{c.approvedAmount} of ₹{c.claimAmount} applied
+                                </span>
+                              )}
                             </div>
                           )}
                           {(c.status === 'paid' || c.paidAmount !== undefined) && (
@@ -1412,7 +1426,8 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           </span>
                           {c.approvedAmount !== undefined && (
                             <span className="text-[#1A5D30]">
-                              Approved: <strong>₹{c.approvedAmount}</strong>
+                              Approved Payable: <strong>₹{c.approvedAmount}</strong>
+                              {c.approvedAmount !== c.claimAmount ? ` (of ₹${c.claimAmount})` : ''}
                             </span>
                           )}
                           {(c.status === 'paid' || c.paidAmount !== undefined) && (

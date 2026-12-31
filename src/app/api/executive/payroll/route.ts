@@ -87,16 +87,16 @@ export async function GET() {
     const totalClaimed = execClaims
       .filter((c) => c.status !== 'rejected')
       .reduce((sum, c) => sum + Number(c.claimAmount || 0), 0);
-    const totalApprovedOrPaid = execClaims
-      .filter((c) => c.status === 'approved' || c.status === 'paid')
-      .reduce(
-        (sum, c) =>
-          sum +
-          (c.status === 'paid'
-            ? Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0)
-            : Number(c.approvedAmount ?? c.claimAmount ?? 0)),
-        0
-      );
+    const totalApprovedAmount = execClaims
+      .filter((c) => c.status === 'approved' || c.status === 'paid' || (c.status === 'verified' && c.approvedAmount !== undefined))
+      .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+    const approvedPendingPayout = execClaims
+      .filter((c) => c.status === 'approved' || (c.status === 'verified' && c.approvedAmount !== undefined))
+      .reduce((sum, c) => sum + Number(c.approvedAmount ?? c.claimAmount ?? 0), 0);
+    const totalPaidOut = execClaims
+      .filter((c) => c.status === 'paid')
+      .reduce((sum, c) => sum + Number(c.paidAmount ?? c.approvedAmount ?? c.claimAmount ?? 0), 0);
+    const totalApprovedOrPaid = totalPaidOut + approvedPendingPayout;
     const pendingVerificationCount = execClaims.filter(
       (c) => c.status === 'submitted' || c.status === 'verified'
     ).length;
@@ -121,6 +121,9 @@ export async function GET() {
         petrolCycle: cycle,
         petrolSummary: {
           totalClaimed,
+          totalApprovedAmount,
+          approvedPendingPayout,
+          totalPaidOut,
           totalApprovedOrPaid,
           pendingVerificationCount,
           latestClaim: execClaims[0] || null,
