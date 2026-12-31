@@ -3,15 +3,19 @@ import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession'
 import {
   appendSupportTicketMessage,
   createSupportTicket,
+  escalateSupportTicketToAgent,
   getSupportTicketStore,
   getTicketsForCustomer,
   markSupportTicketRead,
+  touchAdminAgentPresence,
   updateSupportTicketStatus,
 } from '@/lib/supportTicketStorage';
-import type {
-  SupportDeliveryContext,
-  SupportTicketCategory,
-  SupportTicketStatus,
+import {
+  isAdminAgentOnline,
+  type SupportAgentMode,
+  type SupportDeliveryContext,
+  type SupportTicketCategory,
+  type SupportTicketStatus,
 } from '@/utils/supportTicketUtils';
 
 export const dynamic = 'force-dynamic';
@@ -34,6 +38,7 @@ export async function GET(request: NextRequest) {
       if (!isAdminAuthorized(request)) {
         return NextResponse.json({ success: false, error: 'Unauthorized Admin PIN' }, { status: 401 });
       }
+      const presence = await touchAdminAgentPresence();
       const store = await getSupportTicketStore();
       const openCount = store.tickets.filter((t) => t.status !== 'resolved').length;
       const unreadAdminTotal = store.tickets.reduce((sum, t) => sum + (t.unreadForAdmin || 0), 0);
@@ -42,14 +47,26 @@ export async function GET(request: NextRequest) {
         tickets: store.tickets,
         openCount,
         unreadAdminTotal,
+        agentOnline: isAdminAgentOnline(presence),
+        agentMode: presence.mode,
         updatedAt: store.updatedAt,
       });
     }
 
     const session = getSessionFromRequest(request);
     const requestedMobile = normalizeIndianMobile(searchParams.get('mobile') || session?.mobile || '');
+    const store = await getSupportTicketStore();
+    const agentOnline = isAdminAgentOnline(store.agentPresence);
+    const agentMode = store.agentPresence?.mode || 'auto';
+
     if (!requestedMobile) {
-      return NextResponse.json({ success: true, tickets: [], unreadCustomerTotal: 0 });
+      return NextResponse.json({
+        success: true,
+        tickets: [],
+        unreadCustomerTotal: 0,
+        agentOnline,
+        agentMode,
+      });
     }
 
     const tickets = await getTicketsForCustomer(requestedMobile);
@@ -59,6 +76,8 @@ export async function GET(request: NextRequest) {
       success: true,
       tickets,
       unreadCustomerTotal,
+      agentOnline,
+      agentMode,
     });
   } catch (err: any) {
     return NextResponse.json(
@@ -72,6 +91,22 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
     const action = String(body?.action || '').trim();
+
+    if (action === 'set_agent_presence') {
+      if (!isAdminAuthorized(request, body?.adminPin)) {
+        return NextResponse.json({ success: false, error: 'Unauthorized Admin PIN' }, { status: 401 });
+      }
+      const mode = String(body?.mode || 'auto').trim() as SupportAgentMode;
+      if (!['auto', 'online', 'away'].includes(mode)) {
+        return NextResponse.json({ success: false, error: 'Invalid presence mode.' }, { status: 400 });
+      }
+      const presence = await touchAdminAgentPresence(mode);
+      return NextResponse.json({
+        success: true,
+        agentOnline: isAdminAgentOnline(presence),
+        agentMode: presence.mode,
+      });
+    }
 
     if (action === 'create_ticket') {
       const session = getSessionFromRequest(request);
@@ -103,7 +138,13 @@ export async function POST(request: NextRequest) {
         includeAssistantGreeting: body?.includeAssistantGreeting !== false,
       });
 
-      return NextResponse.json({ success: true, ticket });
+      const store = await getSupportTicketStore();
+      return NextResponse.json({
+        success: true,
+        ticket,
+        agentOnline: isAdminAgentOnline(store.agentPresence),
+        agentMode: store.agentPresence?.mode || 'auto',
+      });
     }
 
     if (action === 'send_message') {
@@ -122,6 +163,7 @@ export async function POST(request: NextRequest) {
         if (!isAdminAuthorized(request, body?.adminPin)) {
           return NextResponse.json({ success: false, error: 'Unauthorized Admin PIN' }, { status: 401 });
         }
+        await touchAdminAgentPresence();
       } else {
         const session = getSessionFromRequest(request);
         const callerMobile = normalizeIndianMobile(body?.customerMobile || session?.mobile || '');
@@ -140,13 +182,27 @@ export async function POST(request: NextRequest) {
         sender,
         senderName: String(body?.senderName || (sender === 'admin' ? 'Stuvvy Admin' : 'Customer')),
         text,
-        includeAssistantAutoReply: false,
       });
 
       if (!updated) {
         return NextResponse.json({ success: false, error: 'Ticket not found.' }, { status: 404 });
       }
 
+      return NextResponse.json({ success: true, ticket: updated });
+    }
+
+    if (action === 'escalate_to_agent') {
+      const ticketId = String(body?.ticketId || '').trim();
+      if (!ticketId) {
+        return NextResponse.json({ success: false, error: 'ticketId required' }, { status: 400 });
+      }
+      const updated = await escalateSupportTicketToAgent({
+        ticketId,
+        customerName: body?.customerName ? String(body.customerName) : undefined,
+      });
+      if (!updated) {
+        return NextResponse.json({ success: false, error: 'Ticket not found.' }, { status: 404 });
+      }
       return NextResponse.json({ success: true, ticket: updated });
     }
 
@@ -163,7 +219,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Unauthorized Admin PIN' }, { status: 401 });
       }
 
-      const updated = await updateSupportTicketStatus({ ticketId, status, updatedBy });
+      const updated = await updateSupportTicketStatus({
+        ticketId,
+        status,
+        updatedBy,
+        closedByInactivity: Boolean(body?.closedByInactivity),
+      });
       if (!updated) {
         return NextResponse.json({ success: false, error: 'Ticket not found.' }, { status: 404 });
       }

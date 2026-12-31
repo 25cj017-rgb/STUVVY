@@ -13,11 +13,13 @@ import {
   Sparkles,
   ShieldCheck,
   RotateCcw,
-  AlertTriangle,
+  Radio,
+  Bot,
 } from 'lucide-react';
 import {
   ADMIN_SUPPORT_QUICK_REPLIES,
   SUPPORT_CATEGORY_CONFIG,
+  SupportAgentMode,
   SupportTicketRecord,
   SupportTicketStatus,
 } from '@/utils/supportTicketUtils';
@@ -53,6 +55,9 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [sending, setSending] = useState(false);
+  const [agentMode, setAgentMode] = useState<SupportAgentMode>('auto');
+  const [agentOnline, setAgentOnline] = useState<boolean>(true);
+  const [updatingPresence, setUpdatingPresence] = useState(false);
 
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,6 +72,8 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
         const json = await res.json();
         if (json?.success && Array.isArray(json.tickets)) {
           setTickets(json.tickets);
+          if (json.agentMode) setAgentMode(json.agentMode);
+          if (typeof json.agentOnline === 'boolean') setAgentOnline(json.agentOnline);
           onCountsChange?.({
             openCount: Number(json.openCount || 0),
             unreadCount: Number(json.unreadAdminTotal || 0),
@@ -94,11 +101,40 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
     return () => clearInterval(interval);
   }, [fetchAllTickets]);
 
+  const handleToggleAgentMode = async (nextMode: SupportAgentMode) => {
+    setUpdatingPresence(true);
+    try {
+      const res = await fetch('/api/support-tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': ADMIN_PIN },
+        body: JSON.stringify({
+          action: 'set_agent_presence',
+          mode: nextMode,
+          adminPin: ADMIN_PIN,
+        }),
+      });
+      const json = await res.json();
+      if (json?.success) {
+        setAgentMode(json.agentMode);
+        setAgentOnline(Boolean(json.agentOnline));
+        onShowToast?.(
+          nextMode === 'away'
+            ? 'Desk set to Away: AI Assistant will auto-reply & auto-resolve routine FAQs.'
+            : 'Desk set to Live Agent Online: Customers see live human agent availability.'
+        );
+      }
+    } catch {
+      onShowToast?.('Could not update Agent status', true);
+    } finally {
+      setUpdatingPresence(false);
+    }
+  };
+
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return tickets.filter((t) => {
       if (filterMode === 'unread' && !(t.unreadForAdmin > 0)) return false;
-      if (filterMode === 'urgent' && t.priority !== 'urgent' && t.category !== 'delivery_delay' && t.category !== 'missing_wrong_item') {
+      if (filterMode === 'urgent' && !t.escalatedToAgent && t.priority !== 'urgent' && t.category !== 'delivery_delay' && t.category !== 'missing_wrong_item') {
         return false;
       }
       if (filterMode === 'open' && t.status === 'resolved') return false;
@@ -205,55 +241,106 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
 
   return (
     <div className="space-y-4 text-left">
-      {/* Top Toolbar */}
-      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: 'all', label: `All (${tickets.length})` },
-            { id: 'unread', label: `Unread (${tickets.filter((t) => t.unreadForAdmin > 0).length})` },
-            {
-              id: 'urgent',
-              label: `Delivery Urgent (${
-                tickets.filter((t) => t.status !== 'resolved' && (t.priority === 'urgent' || t.category === 'delivery_delay')).length
-              })`,
-            },
-            { id: 'open', label: `Open (${tickets.filter((t) => t.status !== 'resolved').length})` },
-            { id: 'resolved', label: `Resolved (${tickets.filter((t) => t.status === 'resolved').length})` },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilterMode(f.id as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                filterMode === f.id
-                  ? 'bg-[#144D2E] text-white border-[#144D2E]'
-                  : 'bg-[#FAF8F2] text-[#3C4B42] border-[#E4D9C5] hover:border-[#82CAA0]'
+      {/* Top Toolbar + Agent Presence Control */}
+      <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F2E9D5]">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black border ${
+                agentOnline
+                  ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                  : 'bg-[#FEF4D6] border-[#E5C166] text-[#6E470A]'
               }`}
             >
-              {f.label}
-            </button>
-          ))}
+              {agentOnline ? (
+                <Radio className="w-3.5 h-3.5 text-[#1E8E3E]" />
+              ) : (
+                <Bot className="w-3.5 h-3.5 text-[#8C5B12]" />
+              )}
+              <span>
+                {agentOnline
+                  ? 'Live Agent Active • Customers See You Online'
+                  : 'Away Mode • AI Auto-Resolves Saved Questions'}
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 bg-[#FAF8F2] p-1 rounded-xl border border-[#DFD4BE]">
+            {[
+              { id: 'auto' as const, label: 'Auto (Active Tab)' },
+              { id: 'online' as const, label: 'Always Online' },
+              { id: 'away' as const, label: 'Away (AI Auto-Reply)' },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                disabled={updatingPresence}
+                onClick={() => handleToggleAgentMode(m.id)}
+                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold cursor-pointer transition-colors ${
+                  agentMode === m.id
+                    ? 'bg-[#144D2E] text-white'
+                    : 'text-[#525B55] hover:text-[#0B261A]'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Ticket ID, name, mobile..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl border border-[#DFD4BE] bg-[#FAF8F2] text-xs font-semibold outline-none focus:border-[#144D2E]"
-            />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'all', label: `All (${tickets.length})` },
+              { id: 'unread', label: `Unread (${tickets.filter((t) => t.unreadForAdmin > 0).length})` },
+              {
+                id: 'urgent',
+                label: `Escalated & Urgent (${
+                  tickets.filter(
+                    (t) =>
+                      t.status !== 'resolved' &&
+                      (t.escalatedToAgent || t.priority === 'urgent' || t.category === 'delivery_delay')
+                  ).length
+                })`,
+              },
+              { id: 'open', label: `Open (${tickets.filter((t) => t.status !== 'resolved').length})` },
+              { id: 'resolved', label: `Resolved (${tickets.filter((t) => t.status === 'resolved').length})` },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilterMode(f.id as any)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                  filterMode === f.id
+                    ? 'bg-[#144D2E] text-white border-[#144D2E]'
+                    : 'bg-[#FAF8F2] text-[#3C4B42] border-[#E4D9C5] hover:border-[#82CAA0]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
-          <button
-            type="button"
-            onClick={() => fetchAllTickets(false)}
-            className="p-2 rounded-xl bg-[#FAF8F2] border border-[#DFD4BE] hover:border-[#82CAA0] text-[#0B261A] cursor-pointer"
-            title="Refresh Tickets"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Ticket ID, name, mobile..."
+                className="w-full pl-8 pr-3 py-2 rounded-xl border border-[#DFD4BE] bg-[#FAF8F2] text-xs font-semibold outline-none focus:border-[#144D2E]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchAllTickets(false)}
+              className="p-2 rounded-xl bg-[#FAF8F2] border border-[#DFD4BE] hover:border-[#82CAA0] text-[#0B261A] cursor-pointer"
+              title="Refresh Tickets"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -288,14 +375,19 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
                     <span className="font-mono text-[10px] font-black text-[#6E470A]">
                       {t.id}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {t.priority === 'urgent' && t.status !== 'resolved' && (
-                        <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200 text-[9px] font-black uppercase">
-                          Urgent
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {t.escalatedToAgent && t.status !== 'resolved' && (
+                        <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black uppercase">
+                          Agent Requested
+                        </span>
+                      )}
+                      {t.resolvedBy === 'ai_assistant' && t.status === 'resolved' && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A] text-[9px] font-black uppercase">
+                          AI Resolved
                         </span>
                       )}
                       {t.unreadForAdmin > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[9px] font-black">
                           {t.unreadForAdmin} New
                         </span>
                       )}
@@ -347,6 +439,11 @@ export const AdminSupportTicketsDesk: React.FC<AdminSupportTicketsDeskProps> = (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#DFD4BE] text-[#1A3B2A]">
                         {SUPPORT_CATEGORY_CONFIG[activeTicket.category]?.label || activeTicket.category}
                       </span>
+                      {activeTicket.resolvedBy === 'ai_assistant' && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A]">
+                          Auto-Resolved by Saved AI
+                        </span>
+                      )}
                     </div>
                     <h4 className="text-sm sm:text-base font-black text-[#0B261A] mt-0.5">
                       {activeTicket.customerName} (+91 {activeTicket.customerMobile})

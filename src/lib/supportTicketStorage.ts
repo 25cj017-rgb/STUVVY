@@ -7,20 +7,24 @@ import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 import { dispatchBulkCustomerNotifications } from '@/lib/notificationStorage';
 import {
   SUPPORT_CATEGORY_CONFIG,
+  SupportAgentMode,
+  SupportAgentPresence,
   SupportChatMessage,
   SupportDeliveryContext,
   SupportTicketCategory,
   SupportTicketPriority,
   SupportTicketRecord,
   SupportTicketStatus,
-  buildInstantSupportAssistantReply,
   generateSupportTicketId,
   inferSupportCategoryFromText,
+  isAdminAgentOnline,
+  resolveQuestionWithSavedAiReplies,
   sortTicketsForAdmin,
 } from '@/utils/supportTicketUtils';
 
 export interface SupportTicketStoreData {
   tickets: SupportTicketRecord[];
+  agentPresence?: SupportAgentPresence;
   updatedAt: string;
 }
 
@@ -33,6 +37,7 @@ const GITHUB_TOKEN = process.env.GITHUB_STORAGE_TOKEN || '';
 const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || '';
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const UPSTASH_HASH_KEY = 'stuvvy_support_tickets_v1';
+const UPSTASH_PRESENCE_FIELD = '__agent_presence__';
 const MAX_TICKETS = 400;
 
 declare global {
@@ -40,7 +45,10 @@ declare global {
   var __stuvvySupportTicketsStore: SupportTicketStoreData | undefined;
 }
 
-async function fetchTicketsFromUpstash(): Promise<SupportTicketRecord[] | null> {
+async function fetchFromUpstash(): Promise<{
+  tickets: SupportTicketRecord[];
+  agentPresence?: SupportAgentPresence;
+} | null> {
   if (!UPSTASH_URL || !UPSTASH_TOKEN) return null;
   try {
     const res = await fetch(`${UPSTASH_URL}/hgetall/${UPSTASH_HASH_KEY}`, {
@@ -50,31 +58,38 @@ async function fetchTicketsFromUpstash(): Promise<SupportTicketRecord[] | null> 
     if (!res.ok) return null;
     const json = await res.json();
     const raw = json?.result;
-    if (!raw) return [];
+    if (!raw) return { tickets: [] };
     const list: SupportTicketRecord[] = [];
+    let agentPresence: SupportAgentPresence | undefined;
+
+    const handleEntry = (k: string, val: unknown) => {
+      try {
+        const parsed = typeof val === 'string' ? JSON.parse(val) : val;
+        if (k === UPSTASH_PRESENCE_FIELD && parsed?.mode) {
+          agentPresence = parsed as SupportAgentPresence;
+        } else if (parsed && typeof parsed === 'object' && 'id' in parsed) {
+          list.push(parsed as SupportTicketRecord);
+        }
+      } catch {}
+    };
+
     if (Array.isArray(raw)) {
       for (let i = 0; i < raw.length; i += 2) {
-        try {
-          const parsed = JSON.parse(raw[i + 1]);
-          if (parsed?.id) list.push(parsed);
-        } catch {}
+        handleEntry(String(raw[i] || ''), raw[i + 1]);
       }
     } else if (typeof raw === 'object') {
-      for (const val of Object.values(raw)) {
-        try {
-          const parsed = typeof val === 'string' ? JSON.parse(val) : (val as SupportTicketRecord);
-          if (parsed?.id) list.push(parsed);
-        } catch {}
+      for (const [k, val] of Object.entries(raw)) {
+        handleEntry(k, val);
       }
     }
-    return list;
+    return { tickets: list, agentPresence };
   } catch {
     return null;
   }
 }
 
-async function saveSingleTicketToUpstash(ticket: SupportTicketRecord): Promise<boolean> {
-  if (!UPSTASH_URL || !UPSTASH_TOKEN) return false;
+async function saveHashFieldsToUpstash(fields: Record<string, string>): Promise<boolean> {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN || Object.keys(fields).length === 0) return false;
   try {
     const res = await fetch(`${UPSTASH_URL}/hset/${UPSTASH_HASH_KEY}`, {
       method: 'POST',
@@ -82,7 +97,7 @@ async function saveSingleTicketToUpstash(ticket: SupportTicketRecord): Promise<b
         Authorization: `Bearer ${UPSTASH_TOKEN}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ [ticket.id]: JSON.stringify(ticket) }),
+      body: JSON.stringify(fields),
     });
     return res.ok;
   } catch {
@@ -110,12 +125,31 @@ function mergeTicketLists(lists: SupportTicketRecord[][]): SupportTicketRecord[]
   return sortTicketsForAdmin(Array.from(byId.values())).slice(0, MAX_TICKETS);
 }
 
+function pickNewestPresence(candidates: Array<SupportAgentPresence | undefined>): SupportAgentPresence {
+  let best: SupportAgentPresence = {
+    mode: 'auto',
+    lastActiveAt: '',
+  };
+  let bestTs = -1;
+  for (const c of candidates) {
+    if (!c) continue;
+    const ts = Date.parse(c.lastActiveAt || '') || 0;
+    if (ts >= bestTs) {
+      bestTs = ts;
+      best = c;
+    }
+  }
+  return best;
+}
+
 export async function getSupportTicketStore(): Promise<SupportTicketStoreData> {
   const candidates: SupportTicketRecord[][] = [];
+  const presenceCandidates: Array<SupportAgentPresence | undefined> = [];
 
-  const upstashList = await fetchTicketsFromUpstash();
-  if (upstashList) {
-    candidates.push(upstashList);
+  const upstashData = await fetchFromUpstash();
+  if (upstashData) {
+    candidates.push(upstashData.tickets);
+    presenceCandidates.push(upstashData.agentPresence);
   }
 
   if (GIST_ID) {
@@ -126,6 +160,7 @@ export async function getSupportTicketStore(): Promise<SupportTicketStoreData> {
     });
     if (gistStore && Array.isArray(gistStore.tickets)) {
       candidates.push(gistStore.tickets);
+      presenceCandidates.push(gistStore.agentPresence);
     }
   }
 
@@ -135,6 +170,7 @@ export async function getSupportTicketStore(): Promise<SupportTicketStoreData> {
         const parsed = JSON.parse(fs.readFileSync(p, 'utf-8'));
         if (parsed && Array.isArray(parsed.tickets)) {
           candidates.push(parsed.tickets);
+          presenceCandidates.push(parsed.agentPresence);
         }
       }
     } catch {}
@@ -142,11 +178,12 @@ export async function getSupportTicketStore(): Promise<SupportTicketStoreData> {
 
   if (globalThis.__stuvvySupportTicketsStore?.tickets) {
     candidates.push(globalThis.__stuvvySupportTicketsStore.tickets);
+    presenceCandidates.push(globalThis.__stuvvySupportTicketsStore.agentPresence);
   }
 
-  const merged = mergeTicketLists(candidates);
   const store: SupportTicketStoreData = {
-    tickets: merged,
+    tickets: mergeTicketLists(candidates),
+    agentPresence: pickNewestPresence(presenceCandidates),
     updatedAt: new Date().toISOString(),
   };
   globalThis.__stuvvySupportTicketsStore = store;
@@ -155,14 +192,21 @@ export async function getSupportTicketStore(): Promise<SupportTicketStoreData> {
 
 async function persistSupportTicketStore(
   store: SupportTicketStoreData,
-  changedTicket?: SupportTicketRecord
+  changedTicket?: SupportTicketRecord,
+  savePresence?: boolean
 ): Promise<void> {
   globalThis.__stuvvySupportTicketsStore = store;
 
   const ops: Array<Promise<unknown>> = [];
-  if (changedTicket) {
-    ops.push(saveSingleTicketToUpstash(changedTicket));
+  const upstashFields: Record<string, string> = {};
+  if (changedTicket) upstashFields[changedTicket.id] = JSON.stringify(changedTicket);
+  if (savePresence && store.agentPresence) {
+    upstashFields[UPSTASH_PRESENCE_FIELD] = JSON.stringify(store.agentPresence);
   }
+  if (Object.keys(upstashFields).length > 0) {
+    ops.push(saveHashFieldsToUpstash(upstashFields));
+  }
+
   if (GIST_ID) {
     ops.push(
       patchGistJsonFile({
@@ -185,6 +229,22 @@ async function persistSupportTicketStore(
   }
 
   await Promise.allSettled(ops);
+}
+
+export async function touchAdminAgentPresence(mode?: SupportAgentMode): Promise<SupportAgentPresence> {
+  const store = await getSupportTicketStore();
+  const prev = store.agentPresence || { mode: 'auto', lastActiveAt: '' };
+  const nextPresence: SupportAgentPresence = {
+    mode: mode || prev.mode || 'auto',
+    lastActiveAt: new Date().toISOString(),
+  };
+  const nextStore: SupportTicketStoreData = {
+    ...store,
+    agentPresence: nextPresence,
+    updatedAt: nextPresence.lastActiveAt,
+  };
+  await persistSupportTicketStore(nextStore, undefined, true);
+  return nextPresence;
 }
 
 export async function getTicketsForCustomer(mobile: string): Promise<SupportTicketRecord[]> {
@@ -210,6 +270,7 @@ export async function createSupportTicket(input: {
   const store = await getSupportTicketStore();
   const cleanMob = normalizeIndianMobile(input.customerMobile);
   const nowIso = new Date().toISOString();
+  const adminOnline = isAdminAgentOnline(store.agentPresence);
 
   const category: SupportTicketCategory =
     input.category && SUPPORT_CATEGORY_CONFIG[input.category]
@@ -217,7 +278,6 @@ export async function createSupportTicket(input: {
       : inferSupportCategoryFromText(`${input.subject || ''} ${input.message}`);
 
   const cfg = SUPPORT_CATEGORY_CONFIG[category];
-  const priority: SupportTicketPriority = input.priority || cfg.defaultPriority;
   const trimmedMsg = (input.message || '').trim();
   const resolvedSubject =
     (input.subject || '').trim() || `${cfg.label}${input.deliveryContext?.mealSession ? ` (${input.deliveryContext.mealSession})` : ''}`;
@@ -232,18 +292,42 @@ export async function createSupportTicket(input: {
     },
   ];
 
+  let initialStatus: SupportTicketStatus = 'open';
+  let resolvedBy: SupportTicketRecord['resolvedBy'];
+  let resolvedAt: string | undefined;
+  let escalatedToAgent = false;
+  let priority: SupportTicketPriority = input.priority || cfg.defaultPriority;
+
   if (input.includeAssistantGreeting !== false) {
-    const assistantText = buildInstantSupportAssistantReply({
+    const aiResult = resolveQuestionWithSavedAiReplies({
       category,
       customerMessage: trimmedMsg,
-      customerName: input.customerName,
       deliveryContext: input.deliveryContext,
+      adminOnline,
     });
+
+    const autoResolved = !adminOnline && aiResult.canAutoResolve && !aiResult.needsLiveAgent;
+    if (autoResolved) {
+      initialStatus = 'resolved';
+      resolvedBy = 'ai_assistant';
+      resolvedAt = nowIso;
+    } else if (aiResult.needsLiveAgent) {
+      escalatedToAgent = true;
+      if (priority === 'normal') priority = 'high';
+    }
+
     messages.push({
       id: `MSG-${Date.now() + 1}-AST`,
       sender: 'assistant',
-      senderName: 'Stuvvy Kitchen Assistant',
-      text: assistantText,
+      senderName: autoResolved
+        ? 'Stuvvy AI Assistant (Auto-Resolved)'
+        : 'Stuvvy AI Assistant',
+      text: aiResult.replyText,
+      metaTag: autoResolved
+        ? 'ai_auto_resolved'
+        : aiResult.needsLiveAgent
+        ? 'agent_escalated'
+        : 'ai_saved_reply',
       createdAt: new Date(Date.now() + 100).toISOString(),
     });
   }
@@ -256,41 +340,47 @@ export async function createSupportTicket(input: {
     category,
     priority,
     subject: resolvedSubject,
-    status: 'open',
+    status: initialStatus,
     deliveryContext: input.deliveryContext,
     messages,
-    unreadForAdmin: 1,
+    unreadForAdmin: initialStatus === 'resolved' ? 0 : 1,
     unreadForCustomer: 0,
+    resolvedBy,
+    escalatedToAgent,
     createdAt: nowIso,
     updatedAt: nowIso,
+    resolvedAt,
   };
 
   const nextStore: SupportTicketStoreData = {
+    ...store,
     tickets: sortTicketsForAdmin([ticket, ...store.tickets]).slice(0, MAX_TICKETS),
     updatedAt: nowIso,
   };
 
   await persistSupportTicketStore(nextStore, ticket);
 
-  try {
-    await dispatchAdminNotification({
-      category: category === 'delivery_delay' || category === 'missing_wrong_item' ? 'delivery' : 'complaint',
-      priority,
-      title: `New Support Ticket (${ticket.id})`,
-      message: `${ticket.customerName} (+91 ${cleanMob}): ${trimmedMsg.slice(0, 140)}`,
-      createdBy: 'customer',
-      dedupeKey: `ticket-new-${ticket.id}`,
-      metadata: {
-        customerName: ticket.customerName,
-        customerMobile: cleanMob,
-        planName: ticket.planName,
-        ticketId: ticket.id,
-        fullMessage: trimmedMsg,
-        executiveName: input.deliveryContext?.executiveName,
-        targetScreen: 'support-tickets',
-      },
-    });
-  } catch {}
+  if (initialStatus !== 'resolved') {
+    try {
+      await dispatchAdminNotification({
+        category: category === 'delivery_delay' || category === 'missing_wrong_item' ? 'delivery' : 'complaint',
+        priority,
+        title: `${escalatedToAgent ? 'Agent Requested' : 'New Support Ticket'} (${ticket.id})`,
+        message: `${ticket.customerName} (+91 ${cleanMob}): ${trimmedMsg.slice(0, 140)}`,
+        createdBy: 'customer',
+        dedupeKey: `ticket-new-${ticket.id}`,
+        metadata: {
+          customerName: ticket.customerName,
+          customerMobile: cleanMob,
+          planName: ticket.planName,
+          ticketId: ticket.id,
+          fullMessage: trimmedMsg,
+          executiveName: input.deliveryContext?.executiveName,
+          targetScreen: 'support-tickets',
+        },
+      });
+    } catch {}
+  }
 
   return ticket;
 }
@@ -300,7 +390,6 @@ export async function appendSupportTicketMessage(input: {
   sender: 'customer' | 'admin';
   senderName: string;
   text: string;
-  includeAssistantAutoReply?: boolean;
 }): Promise<SupportTicketRecord | null> {
   const store = await getSupportTicketStore();
   const idx = store.tickets.findIndex((t) => t.id === input.ticketId);
@@ -310,6 +399,8 @@ export async function appendSupportTicketMessage(input: {
   const nowIso = new Date().toISOString();
   const cleanText = (input.text || '').trim();
   if (!cleanText) return existing;
+
+  const adminOnline = isAdminAgentOnline(store.agentPresence);
 
   const nextMsg: SupportChatMessage = {
     id: `MSG-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
@@ -321,59 +412,87 @@ export async function appendSupportTicketMessage(input: {
 
   const nextMessages = [...existing.messages, nextMsg];
 
-  if (
-    input.sender === 'customer' &&
-    input.includeAssistantAutoReply &&
-    existing.status !== 'admin_replied'
-  ) {
-    const quickContext = buildInstantSupportAssistantReply({
-      category: existing.category,
-      customerMessage: cleanText,
-      customerName: existing.customerName,
-      deliveryContext: existing.deliveryContext,
-    });
-    nextMessages.push({
-      id: `MSG-${Date.now() + 1}-AST`,
-      sender: 'assistant',
-      senderName: 'Stuvvy Kitchen Assistant',
-      text: quickContext,
-      createdAt: new Date(Date.now() + 80).toISOString(),
-    });
-  }
-
-  const nextStatus: SupportTicketStatus =
+  let nextStatus: SupportTicketStatus =
     input.sender === 'admin'
       ? 'admin_replied'
       : existing.status === 'resolved'
       ? 'open'
       : existing.status;
+  let resolvedBy = input.sender === 'admin' ? undefined : existing.resolvedBy;
+  let resolvedAt: string | undefined;
+  let escalatedToAgent = existing.escalatedToAgent;
+  let priority = existing.priority;
+
+  if (input.sender === 'customer' && (!adminOnline || !existing.escalatedToAgent)) {
+    const aiResult = resolveQuestionWithSavedAiReplies({
+      category: existing.category,
+      customerMessage: cleanText,
+      deliveryContext: existing.deliveryContext,
+      adminOnline,
+    });
+
+    if (!adminOnline && aiResult.canAutoResolve && !aiResult.needsLiveAgent && existing.status !== 'admin_replied') {
+      nextStatus = 'resolved';
+      resolvedBy = 'ai_assistant';
+      resolvedAt = nowIso;
+      nextMessages.push({
+        id: `MSG-${Date.now() + 1}-AST`,
+        sender: 'assistant',
+        senderName: 'Stuvvy AI Assistant (Auto-Resolved)',
+        text: aiResult.replyText,
+        metaTag: 'ai_auto_resolved',
+        createdAt: new Date(Date.now() + 80).toISOString(),
+      });
+    } else if (!adminOnline || aiResult.confidence !== 'low' || aiResult.needsLiveAgent) {
+      if (aiResult.needsLiveAgent) {
+        escalatedToAgent = true;
+        nextStatus = 'open';
+        if (priority === 'normal') priority = 'high';
+      }
+      if (!adminOnline || aiResult.needsLiveAgent || aiResult.confidence === 'high') {
+        nextMessages.push({
+          id: `MSG-${Date.now() + 1}-AST`,
+          sender: 'assistant',
+          senderName: 'Stuvvy AI Assistant',
+          text: aiResult.replyText,
+          metaTag: aiResult.needsLiveAgent ? 'agent_escalated' : 'ai_saved_reply',
+          createdAt: new Date(Date.now() + 80).toISOString(),
+        });
+      }
+    }
+  }
 
   const updated: SupportTicketRecord = {
     ...existing,
+    priority,
     status: nextStatus,
     messages: nextMessages,
-    unreadForAdmin: input.sender === 'customer' ? (existing.unreadForAdmin || 0) + 1 : 0,
+    unreadForAdmin: input.sender === 'customer' && nextStatus !== 'resolved' ? (existing.unreadForAdmin || 0) + 1 : 0,
     unreadForCustomer: input.sender === 'admin' ? (existing.unreadForCustomer || 0) + 1 : 0,
+    escalatedToAgent,
+    closedByInactivity: false,
+    resolvedBy: nextStatus === 'resolved' ? resolvedBy : undefined,
     updatedAt: nowIso,
-    resolvedAt: undefined,
+    resolvedAt: nextStatus === 'resolved' ? resolvedAt : undefined,
   };
 
   const nextTickets = [...store.tickets];
   nextTickets[idx] = updated;
 
   const nextStore: SupportTicketStoreData = {
+    ...store,
     tickets: sortTicketsForAdmin(nextTickets),
     updatedAt: nowIso,
   };
 
   await persistSupportTicketStore(nextStore, updated);
 
-  if (input.sender === 'customer') {
+  if (input.sender === 'customer' && nextStatus !== 'resolved') {
     try {
       await dispatchAdminNotification({
         category: existing.category === 'delivery_delay' || existing.category === 'missing_wrong_item' ? 'delivery' : 'complaint',
-        priority: existing.priority === 'urgent' ? 'urgent' : 'high',
-        title: `Live Chat Message (${existing.id})`,
+        priority: priority === 'urgent' ? 'urgent' : 'high',
+        title: `${escalatedToAgent ? 'Live Agent Escalation' : 'Live Chat Message'} (${existing.id})`,
         message: `${existing.customerName}: ${cleanText.slice(0, 140)}`,
         createdBy: 'customer',
         metadata: {
@@ -385,7 +504,7 @@ export async function appendSupportTicketMessage(input: {
         },
       });
     } catch {}
-  } else {
+  } else if (input.sender === 'admin') {
     try {
       await dispatchBulkCustomerNotifications([
         {
@@ -404,10 +523,73 @@ export async function appendSupportTicketMessage(input: {
   return updated;
 }
 
+export async function escalateSupportTicketToAgent(input: {
+  ticketId: string;
+  customerName?: string;
+}): Promise<SupportTicketRecord | null> {
+  const store = await getSupportTicketStore();
+  const idx = store.tickets.findIndex((t) => t.id === input.ticketId);
+  if (idx < 0) return null;
+
+  const existing = store.tickets[idx];
+  const nowIso = new Date().toISOString();
+  const escalationMsg: SupportChatMessage = {
+    id: `MSG-${Date.now()}-ESC`,
+    sender: 'assistant',
+    senderName: 'Stuvvy AI Assistant',
+    text: 'Escalated straight to a Live Stuvvy Admin Agent. Coimbatore Kitchen Desk (+91 9344795832) has been alerted and will join this chat shortly.',
+    metaTag: 'agent_escalated',
+    createdAt: nowIso,
+  };
+
+  const updated: SupportTicketRecord = {
+    ...existing,
+    status: 'open',
+    priority: 'urgent',
+    escalatedToAgent: true,
+    closedByInactivity: false,
+    resolvedBy: undefined,
+    resolvedAt: undefined,
+    unreadForAdmin: (existing.unreadForAdmin || 0) + 1,
+    messages: [...existing.messages, escalationMsg],
+    updatedAt: nowIso,
+  };
+
+  const nextTickets = [...store.tickets];
+  nextTickets[idx] = updated;
+
+  const nextStore: SupportTicketStoreData = {
+    ...store,
+    tickets: sortTicketsForAdmin(nextTickets),
+    updatedAt: nowIso,
+  };
+
+  await persistSupportTicketStore(nextStore, updated);
+
+  try {
+    await dispatchAdminNotification({
+      category: 'complaint',
+      priority: 'urgent',
+      title: `URGENT Agent Connect (${existing.id})`,
+      message: `${input.customerName || existing.customerName} (+91 ${existing.customerMobile}) requested a live Admin agent.`,
+      createdBy: 'customer',
+      metadata: {
+        customerName: existing.customerName,
+        customerMobile: existing.customerMobile,
+        ticketId: existing.id,
+        targetScreen: 'support-tickets',
+      },
+    });
+  } catch {}
+
+  return updated;
+}
+
 export async function updateSupportTicketStatus(input: {
   ticketId: string;
   status: SupportTicketStatus;
   updatedBy: 'admin' | 'customer';
+  closedByInactivity?: boolean;
 }): Promise<SupportTicketRecord | null> {
   const store = await getSupportTicketStore();
   const idx = store.tickets.findIndex((t) => t.id === input.ticketId);
@@ -416,11 +598,26 @@ export async function updateSupportTicketStatus(input: {
   const existing = store.tickets[idx];
   const nowIso = new Date().toISOString();
 
+  const nextMessages = [...existing.messages];
+  if (input.status === 'resolved' && input.closedByInactivity) {
+    nextMessages.push({
+      id: `MSG-${Date.now()}-IDLE`,
+      sender: 'assistant',
+      senderName: 'Stuvvy Support',
+      text: 'Chat closed after inactivity. You can reopen this thread or raise a new ticket anytime.',
+      metaTag: 'inactivity_closed',
+      createdAt: nowIso,
+    });
+  }
+
   const updated: SupportTicketRecord = {
     ...existing,
     status: input.status,
+    messages: nextMessages,
     updatedAt: nowIso,
     resolvedAt: input.status === 'resolved' ? nowIso : undefined,
+    resolvedBy: input.status === 'resolved' ? input.updatedBy : undefined,
+    closedByInactivity: Boolean(input.closedByInactivity),
     unreadForAdmin: input.updatedBy === 'admin' ? 0 : existing.unreadForAdmin,
     unreadForCustomer: input.updatedBy === 'admin' && input.status === 'resolved' ? (existing.unreadForCustomer || 0) + 1 : 0,
   };
@@ -429,6 +626,7 @@ export async function updateSupportTicketStatus(input: {
   nextTickets[idx] = updated;
 
   const nextStore: SupportTicketStoreData = {
+    ...store,
     tickets: sortTicketsForAdmin(nextTickets),
     updatedAt: nowIso,
   };
@@ -478,6 +676,7 @@ export async function markSupportTicketRead(input: {
   nextTickets[idx] = updated;
 
   const nextStore: SupportTicketStoreData = {
+    ...store,
     tickets: nextTickets,
     updatedAt: store.updatedAt,
   };

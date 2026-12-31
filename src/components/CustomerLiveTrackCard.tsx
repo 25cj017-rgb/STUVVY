@@ -396,6 +396,7 @@ export const CustomerLiveTrackCard: React.FC<CustomerLiveTrackCardProps> = ({
                 customerName={customerName}
                 customerMobile={cleanMob}
                 initialCategory="delivery_delay"
+                onRequestCloseWindow={() => setShowLiveSupportModal(false)}
                 deliveryContext={{
                   mealSession: data.mealSession,
                   deliveryStatus: statusLabel,

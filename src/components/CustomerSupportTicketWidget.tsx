@@ -2,11 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  MessageSquare,
   Send,
   Plus,
   CheckCircle2,
-  Clock,
   Sparkles,
   AlertTriangle,
   Truck,
@@ -14,8 +12,14 @@ import {
   Ticket,
   ShieldCheck,
   RotateCcw,
+  X,
+  Headphones,
+  Bot,
+  Clock,
+  MessageSquare,
 } from 'lucide-react';
 import {
+  CUSTOMER_SAVED_CHAT_QUESTIONS,
   SUPPORT_CATEGORY_CONFIG,
   SupportDeliveryContext,
   SupportTicketCategory,
@@ -30,15 +34,13 @@ interface CustomerSupportTicketWidgetProps {
   deliveryContext?: SupportDeliveryContext;
   initialCategory?: SupportTicketCategory;
   onUnreadChange?: (unreadCount: number) => void;
+  onRequestCloseWindow?: () => void;
   compact?: boolean;
 }
 
-const STATUS_BADGE: Record<
-  SupportTicketStatus,
-  { label: string; className: string }
-> = {
+const STATUS_BADGE: Record<SupportTicketStatus, { label: string; className: string }> = {
   open: {
-    label: 'Open • Waiting Admin',
+    label: 'Open',
     className: 'bg-amber-50 text-amber-900 border-amber-200',
   },
   admin_replied: {
@@ -68,6 +70,9 @@ function formatTimeIst(iso?: string): string {
   });
 }
 
+const INACTIVITY_WARN_MS = 3 * 60 * 1000; // 3 minutes idle shows prompt
+const INACTIVITY_AUTO_CLOSE_MS = 5 * 60 * 1000; // 5 minutes idle auto-closes inactive chat
+
 export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetProps> = ({
   customerName = '',
   customerMobile = '',
@@ -75,6 +80,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
   deliveryContext,
   initialCategory,
   onUnreadChange,
+  onRequestCloseWindow,
   compact = false,
 }) => {
   const [guestName, setGuestName] = useState(customerName);
@@ -90,9 +96,11 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
   const cleanMob = (guestMobile || '').replace(/\D/g, '').slice(-10);
 
   const [tickets, setTickets] = useState<SupportTicketRecord[]>([]);
+  const [agentOnline, setAgentOnline] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [showNewTicketForm, setShowNewTicketForm] = useState<boolean>(false);
+  const [isChatMinimized, setIsChatMinimized] = useState<boolean>(false);
 
   const [category, setCategory] = useState<SupportTicketCategory>(
     initialCategory || (deliveryContext ? 'delivery_delay' : 'general')
@@ -102,9 +110,19 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
   const [chatReplyInput, setChatReplyInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sendingReply, setSendingReply] = useState(false);
+  const [escalating, setEscalating] = useState(false);
   const [errorBanner, setErrorBanner] = useState('');
 
+  // Inactivity monitoring for active non-resolved chat
+  const [lastActivityTs, setLastActivityTs] = useState<number>(() => Date.now());
+  const [idleWarningVisible, setIdleWarningVisible] = useState<boolean>(false);
+
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const touchActivity = () => {
+    setLastActivityTs(Date.now());
+    setIdleWarningVisible(false);
+  };
 
   const activeTicket = useMemo(
     () => tickets.find((t) => t.id === selectedTicketId) || tickets[0] || null,
@@ -113,22 +131,23 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
 
   const fetchTickets = useCallback(
     async (silent = true) => {
-      if (!/^[6-9]\d{9}$/.test(cleanMob)) return;
       if (!silent) setLoading(true);
       try {
-        const res = await fetch(`/api/support-tickets?mobile=${encodeURIComponent(cleanMob)}`, {
-          cache: 'no-store',
-        });
+        const qs = /^[6-9]\d{9}$/.test(cleanMob) ? `?mobile=${encodeURIComponent(cleanMob)}` : '';
+        const res = await fetch(`/api/support-tickets${qs}`, { cache: 'no-store' });
         const json = await res.json();
-        if (json?.success && Array.isArray(json.tickets)) {
-          setTickets(json.tickets);
-          onUnreadChange?.(Number(json.unreadCustomerTotal || 0));
-          setSelectedTicketId((prev) => {
-            if (prev && json.tickets.some((t: SupportTicketRecord) => t.id === prev)) {
-              return prev;
-            }
-            return json.tickets[0]?.id || null;
-          });
+        if (json?.success) {
+          if (typeof json.agentOnline === 'boolean') setAgentOnline(json.agentOnline);
+          if (Array.isArray(json.tickets)) {
+            setTickets(json.tickets);
+            onUnreadChange?.(Number(json.unreadCustomerTotal || 0));
+            setSelectedTicketId((prev) => {
+              if (prev && json.tickets.some((t: SupportTicketRecord) => t.id === prev)) {
+                return prev;
+              }
+              return json.tickets[0]?.id || null;
+            });
+          }
         }
       } catch {
       } finally {
@@ -139,7 +158,6 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
   );
 
   useEffect(() => {
-    if (!/^[6-9]\d{9}$/.test(cleanMob)) return;
     fetchTickets(false);
     const timer = setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) {
@@ -147,7 +165,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
       }
     }, 5000);
     return () => clearInterval(timer);
-  }, [cleanMob, fetchTickets]);
+  }, [fetchTickets]);
 
   useEffect(() => {
     if (!activeTicket || !activeTicket.unreadForCustomer) return;
@@ -174,8 +192,69 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
     }
   }, [activeTicket?.messages?.length]);
 
-  const handleCreateTicket = async (e: React.FormEvent, quickText?: string, quickCat?: SupportTicketCategory) => {
-    e.preventDefault();
+  const handleCloseChatSession = useCallback(
+    async (opts?: { resolveTicket?: boolean; dueToInactivity?: boolean }) => {
+      const resolveTicket = opts?.resolveTicket ?? false;
+      if (resolveTicket && activeTicket && activeTicket.status !== 'resolved') {
+        try {
+          const res = await fetch('/api/support-tickets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'update_status',
+              ticketId: activeTicket.id,
+              status: 'resolved',
+              updatedBy: 'customer',
+              closedByInactivity: Boolean(opts?.dueToInactivity),
+            }),
+          });
+          const json = await res.json();
+          if (json?.success && json?.ticket) {
+            setTickets((prev) => prev.map((t) => (t.id === json.ticket.id ? json.ticket : t)));
+          }
+        } catch {}
+      }
+      setIdleWarningVisible(false);
+      if (onRequestCloseWindow) {
+        onRequestCloseWindow();
+      } else {
+        setIsChatMinimized(true);
+      }
+    },
+    [activeTicket, onRequestCloseWindow]
+  );
+
+  // Automatic inactivity monitor on open live chats
+  useEffect(() => {
+    if (
+      isChatMinimized ||
+      showNewTicketForm ||
+      !activeTicket ||
+      activeTicket.status === 'resolved'
+    ) {
+      setIdleWarningVisible(false);
+      return;
+    }
+
+    const tick = setInterval(() => {
+      const elapsed = Date.now() - lastActivityTs;
+      if (elapsed >= INACTIVITY_AUTO_CLOSE_MS) {
+        handleCloseChatSession({ resolveTicket: true, dueToInactivity: true });
+      } else if (elapsed >= INACTIVITY_WARN_MS) {
+        setIdleWarningVisible(true);
+      }
+    }, 15_000);
+
+    return () => clearInterval(tick);
+  }, [isChatMinimized, showNewTicketForm, activeTicket, lastActivityTs, handleCloseChatSession]);
+
+  const handleCreateTicket = async (
+    e?: React.FormEvent,
+    quickText?: string,
+    quickCat?: SupportTicketCategory
+  ) => {
+    e?.preventDefault();
+    touchActivity();
     setErrorBanner('');
 
     const textToSend = (quickText ?? messageInput).trim();
@@ -213,9 +292,11 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
         return;
       }
 
+      if (typeof json.agentOnline === 'boolean') setAgentOnline(json.agentOnline);
       setTickets((prev) => [json.ticket, ...prev]);
       setSelectedTicketId(json.ticket.id);
       setShowNewTicketForm(false);
+      setIsChatMinimized(false);
       setSubject('');
       setMessageInput('');
     } catch {
@@ -225,12 +306,13 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
     }
   };
 
-  const handleSendChatReply = async (e?: React.FormEvent) => {
+  const handleSendChatReply = async (e?: React.FormEvent, quickText?: string) => {
     e?.preventDefault();
-    if (!activeTicket || !chatReplyInput.trim() || sendingReply) return;
+    const text = (quickText ?? chatReplyInput).trim();
+    if (!activeTicket || !text || sendingReply) return;
 
-    const text = chatReplyInput.trim();
-    setChatReplyInput('');
+    touchActivity();
+    if (!quickText) setChatReplyInput('');
     setSendingReply(true);
     setErrorBanner('');
 
@@ -252,18 +334,44 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
         setTickets((prev) => prev.map((t) => (t.id === json.ticket.id ? json.ticket : t)));
       } else {
         setErrorBanner(json?.error || 'Could not send message.');
-        setChatReplyInput(text);
+        if (!quickText) setChatReplyInput(text);
       }
     } catch {
       setErrorBanner('Network error while sending reply.');
-      setChatReplyInput(text);
+      if (!quickText) setChatReplyInput(text);
     } finally {
       setSendingReply(false);
     }
   };
 
+  const handleEscalateToAgent = async () => {
+    if (!activeTicket || escalating) return;
+    touchActivity();
+    setEscalating(true);
+    try {
+      const res = await fetch('/api/support-tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'escalate_to_agent',
+          ticketId: activeTicket.id,
+          customerName: guestName.trim() || activeTicket.customerName,
+        }),
+      });
+      const json = await res.json();
+      if (json?.success && json?.ticket) {
+        setTickets((prev) => prev.map((t) => (t.id === json.ticket.id ? json.ticket : t)));
+      }
+    } catch {
+      setErrorBanner('Could not escalate right now. Call +91 9344795832 directly.');
+    } finally {
+      setEscalating(false);
+    }
+  };
+
   const handleUpdateTicketStatus = async (status: SupportTicketStatus) => {
     if (!activeTicket) return;
+    touchActivity();
     try {
       const res = await fetch('/api/support-tickets', {
         method: 'POST',
@@ -282,56 +390,84 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
     } catch {}
   };
 
-  const quickPrompts: Array<{ label: string; cat: SupportTicketCategory; text: string }> = deliveryContext
+  if (isChatMinimized) {
+    return (
+      <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-left">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
+            <MessageSquare className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-black text-[#0B261A]">
+              Support Chat Closed
+            </div>
+            <div className="text-[11px] text-[#525B55]">
+              {tickets.length > 0
+                ? `${tickets.length} saved ticket${tickets.length > 1 ? 's' : ''} in history. Reopen or ask AI / Live Admin anytime.`
+                : 'Need help with a meal order or delivery? Open support anytime.'}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setIsChatMinimized(false);
+              setShowNewTicketForm(tickets.length === 0);
+              touchActivity();
+            }}
+            className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Reopen Support Chat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsChatMinimized(false);
+              setShowNewTicketForm(true);
+              touchActivity();
+            }}
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#DFD4BE] text-[#144D2E] text-xs font-bold cursor-pointer"
+          >
+            + New Ticket
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const showCreateView = showNewTicketForm || tickets.length === 0;
+  const visibleQuickQuestions = deliveryContext
     ? [
         {
           label: 'Where is my food right now?',
-          cat: 'delivery_delay',
-          text: `Checking live status for my ${deliveryContext.mealSession || 'meal'} delivery. Please share update from the executive.`,
+          category: 'delivery_delay' as SupportTicketCategory,
+          text: `Checking live status for my ${deliveryContext.mealSession || 'meal'} delivery. What is the ETA?`,
         },
-        {
-          label: 'Missing / wrong item',
-          cat: 'missing_wrong_item',
-          text: `Missing or wrong item in my ${deliveryContext.mealSession || 'today'} delivery box. Need quick kitchen support.`,
-        },
-        {
-          label: 'Drop at gate / call me',
-          cat: 'address_box',
-          text: 'Please ask the delivery executive to call me on arrival or leave at reception/gate.',
-        },
+        ...CUSTOMER_SAVED_CHAT_QUESTIONS.slice(1),
       ]
-    : [
-        {
-          label: 'Check today delivery ETA',
-          cat: 'delivery_delay',
-          text: 'Hi Admin, please check my delivery executive ETA for today.',
-        },
-        {
-          label: 'Help with meal pause',
-          cat: 'pause_plan',
-          text: 'I need help pausing or adjusting my upcoming meal schedule.',
-        },
-        {
-          label: 'Payment / receipt check',
-          cat: 'payment_receipt',
-          text: 'Please verify my recent subscription payment or help unlock my receipt.',
-        },
-      ];
-
-  const showCreateView = showNewTicketForm || tickets.length === 0;
+    : CUSTOMER_SAVED_CHAT_QUESTIONS;
 
   return (
-    <div className="space-y-4 text-left">
-      {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-3.5 sm:p-4">
+    <div className="space-y-3.5 text-left">
+      {/* Structured Presence & Chat Control Bar */}
+      <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1E8E3E] animate-pulse" />
-              <span>Live Admin + Assistant Chat</span>
-            </span>
+            {agentOnline ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E8E3E] animate-pulse" />
+                <span>Live Admin Online</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A] text-[10px] font-black uppercase tracking-wider">
+                <Bot className="w-3 h-3" />
+                <span>AI Instant Desk (Agent Away)</span>
+              </span>
+            )}
             {deliveryContext?.mealSession && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#DFD4BE] text-[#144D2E] text-[10px] font-bold">
                 <Truck className="w-3 h-3" />
                 <span>
                   {deliveryContext.mealSession}
@@ -341,19 +477,22 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
             )}
           </div>
           <h4 className="text-sm sm:text-base font-black font-heading text-[#0B261A]">
-            Raise Support Ticket &amp; Chat Live with Admin
+            Stuvvy Support Tickets &amp; Live Chat
           </h4>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {tickets.length > 0 && (
             <button
               type="button"
-              onClick={() => setShowNewTicketForm((v) => !v)}
-              className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              onClick={() => {
+                setShowNewTicketForm((v) => !v);
+                touchActivity();
+              }}
+              className="px-3 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>{showNewTicketForm ? 'View Live Chat' : 'Raise New Ticket'}</span>
+              <span>{showNewTicketForm ? 'Open Live Chat' : 'Raise New Ticket'}</span>
             </button>
           )}
           {cleanMob && (
@@ -366,6 +505,15 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => handleCloseChatSession({ resolveTicket: false })}
+            className="px-3 py-2 rounded-xl bg-white hover:bg-red-50 border border-[#E4D9C5] hover:border-red-200 text-xs font-bold text-[#525B55] hover:text-red-700 inline-flex items-center gap-1 cursor-pointer"
+            title="Close support chat window"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Close Chat</span>
+          </button>
         </div>
       </div>
 
@@ -376,19 +524,19 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
         </div>
       )}
 
-      {/* Main Layout */}
+      {/* Main Split Frame */}
       <div
         className={`grid grid-cols-1 ${
           tickets.length > 0 && !compact ? 'lg:grid-cols-12' : ''
         } gap-4 items-start`}
       >
-        {/* Tickets List (shown when not compact OR alongside desktop chat) */}
+        {/* Tickets List */}
         {tickets.length > 0 && (
           <div className={`${compact ? 'w-full' : 'lg:col-span-5'} space-y-2`}>
             <div className="text-[10px] font-black uppercase tracking-wider text-[#5A6D61] px-1">
               Your Tickets ({tickets.length})
             </div>
-            <div className={`space-y-2 ${compact ? 'max-h-40 overflow-y-auto pr-1' : 'max-h-[420px] overflow-y-auto pr-1'}`}>
+            <div className={`space-y-2 ${compact ? 'max-h-36 overflow-y-auto pr-1' : 'max-h-[460px] overflow-y-auto pr-1'}`}>
               {tickets.map((t) => {
                 const isSelected = !showCreateView && activeTicket?.id === t.id;
                 const badge = STATUS_BADGE[t.status] || STATUS_BADGE.open;
@@ -399,6 +547,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                     onClick={() => {
                       setShowNewTicketForm(false);
                       setSelectedTicketId(t.id);
+                      touchActivity();
                     }}
                     className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer space-y-1.5 ${
                       isSelected
@@ -410,10 +559,15 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                       <span className="font-mono text-[10px] font-bold text-[#6E470A]">
                         {t.id}
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1 flex-wrap">
                         {t.unreadForCustomer > 0 && (
                           <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black">
                             {t.unreadForCustomer} New
+                          </span>
+                        )}
+                        {t.resolvedBy === 'ai_assistant' && t.status === 'resolved' && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A] text-[9px] font-bold">
+                            AI Solved
                           </span>
                         )}
                         <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${badge.className}`}>
@@ -437,36 +591,36 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
           </div>
         )}
 
-        {/* Right Panel: Either Raise New Ticket Form OR Live Chat Thread */}
+        {/* Right Panel: New Ticket Composer OR Rich Live Chat Window */}
         <div
           className={`${
             tickets.length > 0 && !compact ? 'lg:col-span-7' : 'col-span-full w-full'
-          } bg-white border border-[#E4D9C5] rounded-2xl overflow-hidden shadow-2xs`}
+          } bg-white border border-[#DFD4BE] rounded-3xl overflow-hidden shadow-xs`}
         >
           {showCreateView ? (
-            <form onSubmit={(e) => handleCreateTicket(e)} className="p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D5] pb-2.5">
+            <form onSubmit={(e) => handleCreateTicket(e)} className="p-4 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D5] pb-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <Ticket className="w-4 h-4 text-[#144D2E]" />
                   <h5 className="text-sm font-black text-[#0B261A]">Raise a Support Ticket</h5>
                 </div>
                 <span className="text-[10px] font-bold text-[#144D2E] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#BBF7D0]">
-                  Instant Assistant + Live Admin
+                  Saved AI Answers + Live Admin Connect
                 </span>
               </div>
 
-              {/* 1-Tap Quick Prompts */}
+              {/* 1-Tap Instant Questions */}
               <div className="space-y-1.5">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#6E470A]">
-                  1-Tap Instant Start
+                  Instant Answers (1-Tap Saved Questions)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {quickPrompts.map((qp) => (
+                  {visibleQuickQuestions.map((qp) => (
                     <button
                       key={qp.label}
                       type="button"
                       disabled={submitting}
-                      onClick={(e) => handleCreateTicket(e, qp.text, qp.cat)}
+                      onClick={() => handleCreateTicket(undefined, qp.text, qp.category)}
                       className="px-2.5 py-1.5 rounded-xl bg-[#FAF8F2] hover:bg-[#DCF2E3] border border-[#E4D9C5] hover:border-[#82CAA0] text-[11px] font-bold text-[#1A3B2A] transition-colors cursor-pointer inline-flex items-center gap-1"
                     >
                       <Sparkles className="w-3 h-3 text-[#D49B35]" />
@@ -476,7 +630,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                 </div>
               </div>
 
-              {/* Visitor Name/Mobile inputs only if not passed in auth context */}
+              {/* Visitor Name/Mobile inputs if not signed in */}
               {(!customerMobile || !/^[6-9]\d{9}$/.test(customerMobile.replace(/\D/g, '').slice(-10))) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -549,14 +703,14 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
 
               <div>
                 <label className="text-[10px] font-bold uppercase text-[#525B55] block mb-1">
-                  Describe Your Request
+                  Describe Your Question or Issue
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
-                  placeholder="Type your message for Stuvvy Kitchen Admin..."
+                  placeholder="Ask any question for instant AI resolution, or message Stuvvy Kitchen Admin..."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFD4BE] bg-[#FFFEFA] text-xs font-medium outline-none focus:border-[#144D2E] resize-none"
                 />
               </div>
@@ -568,7 +722,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                   className="px-5 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] disabled:opacity-60 text-white text-xs font-black inline-flex items-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Opening Live Ticket...' : 'Submit Ticket & Open Live Chat'}</span>
+                  <span>{submitting ? 'Opening Chat...' : 'Start Support Chat'}</span>
                 </button>
                 {tickets.length > 0 && (
                   <button
@@ -583,48 +737,55 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
             </form>
           ) : activeTicket ? (
             <div className="flex flex-col">
-              {/* Ticket Chat Top Bar */}
-              <div className="px-4 py-3 bg-[#FAF8F2] border-b border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-[10px] font-black text-[#6E470A]">
-                      {activeTicket.id}
-                    </span>
-                    <span
-                      className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
-                        (STATUS_BADGE[activeTicket.status] || STATUS_BADGE.open).className
-                      }`}
-                    >
-                      {(STATUS_BADGE[activeTicket.status] || STATUS_BADGE.open).label}
-                    </span>
+              {/* Polished Chat Header */}
+              <div className="px-4 py-3 bg-gradient-to-r from-[#EFF7F1] to-[#FAF8F2] border-b border-[#DFD4BE] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-2xl bg-[#144D2E] text-[#F7D774] flex items-center justify-center shrink-0">
+                    {agentOnline ? <Headphones className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                   </div>
-                  <div className="text-xs sm:text-sm font-black text-[#0B261A] truncate">
-                    {activeTicket.subject}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-[10px] font-black text-[#6E470A]">
+                        {activeTicket.id}
+                      </span>
+                      <span
+                        className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
+                          (STATUS_BADGE[activeTicket.status] || STATUS_BADGE.open).className
+                        }`}
+                      >
+                        {(STATUS_BADGE[activeTicket.status] || STATUS_BADGE.open).label}
+                      </span>
+                    </div>
+                    <div className="text-xs sm:text-sm font-black text-[#0B261A] truncate">
+                      {activeTicket.subject}
+                    </div>
                   </div>
                 </div>
 
-                {activeTicket.status !== 'resolved' ? (
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateTicketStatus('resolved')}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#C6E1CF] text-[11px] font-bold text-[#144D2E] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Mark Resolved</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateTicketStatus('open')}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reopen Ticket</span>
-                  </button>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {activeTicket.status !== 'resolved' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleCloseChatSession({ resolveTicket: true })}
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#C6E1CF] text-[11px] font-bold text-[#144D2E] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>End &amp; Close Chat</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateTicketStatus('open')}
+                      className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reopen Chat</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Delivery Tracking Attachment Chip if present */}
+              {/* Delivery Tracking Attachment Bar */}
               {activeTicket.deliveryContext?.mealSession && (
                 <div className="px-4 py-2 bg-[#EFF7F1] border-b border-[#D2E7D8] text-[11px] text-[#144D2E] font-semibold flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
@@ -644,11 +805,38 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                 </div>
               )}
 
+              {/* Inactivity Warning Prompt Bar */}
+              {idleWarningVisible && activeTicket.status !== 'resolved' && (
+                <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#92400E]">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>No recent activity in this chat. Would you like to close it?</span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCloseChatSession({ resolveTicket: true, dueToInactivity: true })}
+                      className="px-2.5 py-1 rounded-lg bg-[#92400E] text-white font-bold cursor-pointer"
+                    >
+                      Close Chat
+                    </button>
+                    <button
+                      type="button"
+                      onClick={touchActivity}
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#FDE68A] text-[#92400E] font-bold cursor-pointer"
+                    >
+                      Keep Open
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Chat Message Feed */}
-              <div className="p-4 space-y-3 bg-[#FFFEFA] max-h-[320px] min-h-[220px] overflow-y-auto">
-                {activeTicket.messages.map((msg) => {
+              <div className="p-4 space-y-3.5 bg-[#FFFEFA] max-h-[340px] min-h-[240px] overflow-y-auto">
+                {activeTicket.messages.map((msg, idx) => {
                   const isCust = msg.sender === 'customer';
                   const isAdmin = msg.sender === 'admin';
+                  const isLatestAssistant = !isCust && !isAdmin && idx === activeTicket.messages.length - 1;
                   return (
                     <div
                       key={msg.id}
@@ -661,7 +849,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                             <span>{msg.senderName}</span>
                           </span>
                         ) : !isCust ? (
-                          <span className="inline-flex items-center gap-1 text-[#8C5B12]">
+                          <span className="inline-flex items-center gap-1 text-[#8C5B12] font-extrabold">
                             <Sparkles className="w-3 h-3" />
                             <span>{msg.senderName}</span>
                           </span>
@@ -683,22 +871,77 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                       >
                         {msg.text}
                       </div>
+
+                      {/* Resolution / Escalation Action Chips under Latest AI Reply */}
+                      {isLatestAssistant && msg.metaTag !== 'inactivity_closed' && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {activeTicket.status !== 'resolved' && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateTicketStatus('resolved')}
+                              className="px-2.5 py-1 rounded-full bg-[#ECFDF5] hover:bg-[#DCF2E3] border border-[#BBF7D0] text-[10.5px] font-bold text-[#144D2E] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>This Solved My Query</span>
+                            </button>
+                          )}
+                          {!activeTicket.escalatedToAgent && (
+                            <button
+                              type="button"
+                              disabled={escalating}
+                              onClick={handleEscalateToAgent}
+                              className="px-2.5 py-1 rounded-full bg-white hover:bg-[#FEF4D6] border border-[#D49B35]/60 text-[10.5px] font-bold text-[#6E470A] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Headphones className="w-3 h-3" />
+                              <span>
+                                {escalating
+                                  ? 'Connecting Agent...'
+                                  : activeTicket.status === 'resolved'
+                                  ? 'Not Resolved? Connect to Live Agent'
+                                  : 'Connect to Live Agent Now'}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Chat Composer */}
+              {/* 1-Tap Saved Questions Strip Inside Active Chat */}
+              <div className="px-3 pt-2.5 pb-1 bg-[#FAF8F2] border-t border-[#E4D9C5] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {visibleQuickQuestions.map((qp) => (
+                  <button
+                    key={qp.label}
+                    type="button"
+                    disabled={sendingReply}
+                    onClick={() => handleSendChatReply(undefined, qp.text)}
+                    className="px-2.5 py-1 rounded-full bg-white hover:bg-[#DCF2E3] border border-[#DFD4BE] hover:border-[#82CAA0] text-[10.5px] font-bold text-[#144D2E] whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    + {qp.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Structured Chat Composer */}
               <form
-                onSubmit={handleSendChatReply}
-                className="p-3 bg-[#FAF8F2] border-t border-[#E4D9C5] flex items-center gap-2"
+                onSubmit={(e) => handleSendChatReply(e)}
+                className="p-3 bg-[#FAF8F2] flex items-center gap-2"
               >
                 <input
                   type="text"
                   value={chatReplyInput}
-                  onChange={(e) => setChatReplyInput(e.target.value)}
-                  placeholder="Write a message to Stuvvy Kitchen Admin..."
+                  onChange={(e) => {
+                    setChatReplyInput(e.target.value);
+                    touchActivity();
+                  }}
+                  placeholder={
+                    agentOnline
+                      ? 'Message Live Stuvvy Admin...'
+                      : 'Ask any question (AI Instant Desk) or request an agent...'
+                  }
                   className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border border-[#DFD4BE] text-xs font-medium text-[#0B261A] outline-none focus:border-[#144D2E]"
                 />
                 <button
