@@ -203,14 +203,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
   const payrollTotals = useMemo(() => {
     let totalPayable = 0;
+    let approvedCount = 0;
     let processedCount = 0;
     let notProcessedCount = 0;
     for (const p of profiles) {
       totalPayable += Number(p.selectedMonthSalary?.netSalaryAmount || 0);
       if (p.selectedMonthSalary?.status === 'processed') processedCount++;
+      else if (p.selectedMonthSalary?.status === 'approved') approvedCount++;
       else notProcessedCount++;
     }
-    return { totalPayable, processedCount, notProcessedCount };
+    return { totalPayable, approvedCount, processedCount, notProcessedCount };
   }, [profiles]);
 
   const petrolTotals = useMemo(() => {
@@ -254,11 +256,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   };
 
   const handleQuickToggleSalaryStatus = async (p: AdminExecPayrollProfileView) => {
+    const curStatus = p.selectedMonthSalary?.status || 'not_processed';
     const nextStatus: SalaryMonthStatus =
-      p.selectedMonthSalary?.status === 'processed' ? 'not_processed' : 'processed';
+      curStatus === 'not_processed'
+        ? 'approved'
+        : curStatus === 'approved'
+        ? 'processed'
+        : 'not_processed';
     const breakdown = p.selectedMonthSalary?.breakdown;
     const calculatedPayable =
-      nextStatus === 'processed'
+      nextStatus !== 'not_processed'
         ? breakdown?.suggestedPayableSalary ?? p.selectedMonthSalary?.netSalaryAmount ?? p.baseSalary ?? 0
         : undefined;
     const data = await adminPayrollRequest({
@@ -514,12 +521,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <span className="text-[10px] font-black uppercase text-emerald-800 block">
-                Processed Salaries
+                Processed / Credited
               </span>
               <span className="text-xl font-black font-heading text-emerald-950 mt-1 block">
                 {payrollTotals.processedCount}
               </span>
-              <span className="text-[10px] text-emerald-700 font-bold">Marked processed by Admin</span>
+              <span className="text-[10px] text-emerald-700 font-bold">
+                {payrollTotals.approvedCount > 0
+                  ? `${payrollTotals.approvedCount} approved (credit in 24h)`
+                  : 'Settled by Admin'}
+              </span>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -529,7 +540,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               <span className="text-xl font-black font-heading text-amber-950 mt-1 block">
                 {payrollTotals.notProcessedCount}
               </span>
-              <span className="text-[10px] text-amber-700 font-bold">Pending release</span>
+              <span className="text-[10px] text-amber-700 font-bold">Awaiting approval</span>
             </div>
           </div>
 
@@ -565,6 +576,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   <tbody className="divide-y divide-[#F2E9D5] text-xs">
                     {filteredProfiles.map((p) => {
                       const isProcessed = p.selectedMonthSalary?.status === 'processed';
+                      const isApproved = p.selectedMonthSalary?.status === 'approved';
+                      const pendingRegCount = p.selectedMonthSalary?.breakdown?.pendingRegularisationDays || 0;
                       const hasBank = !!(p.bankUpiDetails?.accountNumber && p.bankUpiDetails?.ifscCode);
                       const hasUpi = !!p.bankUpiDetails?.upiId;
 
@@ -577,11 +590,22 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                 className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border whitespace-nowrap ${
                                   isProcessed
                                     ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                    : isApproved
+                                    ? 'bg-blue-50 text-blue-900 border-blue-200'
                                     : 'bg-amber-50 text-amber-900 border-amber-200'
                                 }`}
                               >
-                                {isProcessed ? 'Processed' : 'Pending'}
+                                {isProcessed
+                                  ? 'Processed'
+                                  : isApproved
+                                  ? 'Approved • Credit 24h'
+                                  : 'Pending'}
                               </span>
+                              {pendingRegCount > 0 && (
+                                <span className="text-[9.5px] font-black uppercase bg-amber-100 text-amber-950 border border-amber-300 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                  {pendingRegCount} Reg. Pending
+                                </span>
+                              )}
                               {p.pendingClaimsCount > 0 && (
                                 <span className="text-[9.5px] font-black uppercase bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded-full whitespace-nowrap">
                                   {p.pendingClaimsCount} Claim Due
@@ -667,7 +691,9 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             <div className="text-[11px] font-semibold text-zinc-600 mt-0.5">
                               {isProcessed
                                 ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
-                                : 'Awaiting release'}
+                                : isApproved
+                                ? 'Approved • Credit in next 24h'
+                                : 'Awaiting approval'}
                             </div>
                             {p.selectedMonthSalary?.paymentReference && (
                               <div className="text-[10px] font-mono text-zinc-500 truncate">
@@ -684,11 +710,15 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                 className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black inline-flex items-center gap-1 cursor-pointer border whitespace-nowrap ${
                                   isProcessed
                                     ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                                    : isApproved
+                                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700'
                                     : 'bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E]'
                                 }`}
                               >
                                 <CheckCircle2 className="w-3 h-3" />
-                                <span>{isProcessed ? 'Revert' : 'Process'}</span>
+                                <span>
+                                  {isProcessed ? 'Revert' : isApproved ? 'Mark Credited' : 'Approve (24h)'}
+                                </span>
                               </button>
                               <button
                                 type="button"
@@ -727,6 +757,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
               <div className="xl:hidden space-y-3">
                 {filteredProfiles.map((p) => {
                 const isProcessed = p.selectedMonthSalary?.status === 'processed';
+                const isApproved = p.selectedMonthSalary?.status === 'approved';
+                const pendingRegCount = p.selectedMonthSalary?.breakdown?.pendingRegularisationDays || 0;
                 const hasBank = !!(p.bankUpiDetails?.accountNumber && p.bankUpiDetails?.ifscCode);
                 const hasUpi = !!p.bankUpiDetails?.upiId;
 
@@ -745,11 +777,22 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
                               isProcessed
                                 ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                : isApproved
+                                ? 'bg-blue-50 text-blue-900 border-blue-200'
                                 : 'bg-amber-50 text-amber-900 border-amber-200'
                             }`}
                           >
-                            {isProcessed ? 'Salary Processed' : 'Not Processed'}
+                            {isProcessed
+                              ? 'Salary Processed'
+                              : isApproved
+                              ? 'Approved • Credit in 24 hrs'
+                              : 'Not Processed'}
                           </span>
+                          {pendingRegCount > 0 && (
+                            <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-950 border border-amber-300 px-2 py-0.5 rounded-full">
+                              {pendingRegCount} Regularisation Pending
+                            </span>
+                          )}
                           {p.pendingClaimsCount > 0 && (
                             <span className="text-[10px] font-black uppercase bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded-full">
                               {p.pendingClaimsCount} Petrol Claim Due
@@ -869,7 +912,9 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           <span className="font-bold text-zinc-700 block max-w-[180px] truncate">
                             {isProcessed
                               ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
-                              : 'Awaiting release'}
+                              : isApproved
+                              ? 'Approved • Credit in next 24h'
+                              : 'Awaiting approval'}
                           </span>
                           {p.selectedMonthSalary?.paymentReference && (
                             <span className="text-[10px] font-mono text-zinc-500 block truncate max-w-[180px]">
@@ -888,11 +933,19 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer border ${
                             isProcessed
                               ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
-                              : 'bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                              : isApproved
+                              ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700'
+                              : 'bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E]'
                           }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>{isProcessed ? 'Revert to Not Processed' : 'Mark Salary Processed'}</span>
+                          <span>
+                            {isProcessed
+                              ? 'Revert to Not Processed'
+                              : isApproved
+                              ? 'Mark Credited'
+                              : 'Approve Salary (24h)'}
+                          </span>
                         </button>
 
                         <button
@@ -995,6 +1048,11 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           Executive joined on {formatIsoToDisplayDate(bd.joiningDateIso || '')} and was not active in {monthLabel} (Recommended ₹0).
                         </div>
                       )}
+                      {(bd.pendingRegularisationDays || 0) > 0 && (
+                        <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
+                          {bd.pendingRegularisationDays} regularised day(s) awaiting Admin approval in Attendance Monitor (excluded until approved).
+                        </div>
+                      )}
                       {exceedsCap && (
                         <div className="p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950">
                           Partial-month alert: Only {bd.eligibleDaysInMonth}/{bd.daysInMonth} days eligible from joining date (Pro-rata: ₹{liveProRata.toLocaleString('en-IN')}). Do not pay full salary!
@@ -1071,7 +1129,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-black"
                     >
                       <option value="not_processed">Not Processed</option>
-                      <option value="processed">Processed</option>
+                      <option value="approved">Approved (Salary Process • Credit in 24h)</option>
+                      <option value="processed">Processed (Credited)</option>
                     </select>
                   </div>
                   <div>
@@ -1091,6 +1150,12 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                     </select>
                   </div>
                 </div>
+
+                {salStatus === 'approved' && (
+                  <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-900">
+                    Salary process begins: Executive will see status as Approved and that salary will be credited in the next 24 hours.
+                  </div>
+                )}
 
                 {salStatus === 'processed' && (
                   <div>

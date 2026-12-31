@@ -310,6 +310,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
   if (activeView === 'salary') {
     const curSal = data.currentMonthSalary;
     const isProcessed = curSal?.status === 'processed';
+    const isApproved = curSal?.status === 'approved';
     const pd = data.personalDetails || {};
     const bd = data.bankUpiDetails || {};
 
@@ -335,12 +336,33 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               className={`self-start sm:self-center text-xs font-black uppercase px-3.5 py-2 rounded-xl border ${
                 isProcessed
                   ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                  : isApproved
+                  ? 'bg-blue-50 text-blue-900 border-blue-200'
                   : 'bg-amber-50 text-amber-900 border-amber-200'
               }`}
             >
-              {curSal.monthLabel}: {isProcessed ? 'Salary Processed ✓' : 'Not Processed Yet'}
+              {curSal.monthLabel}:{' '}
+              {isProcessed
+                ? 'Salary Processed ✓'
+                : isApproved
+                ? 'Approved • Credit in Next 24 Hours'
+                : 'Not Processed Yet'}
             </span>
           </div>
+
+          {isApproved && (
+            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+              <div className="text-xs text-blue-950 space-y-0.5">
+                <div className="font-black uppercase tracking-wider text-blue-800">
+                  Salary Approved • Processing Begun
+                </div>
+                <p className="font-semibold">
+                  Your {curSal.monthLabel} salary (₹{curSal.netSalaryAmount.toLocaleString('en-IN')}) has been approved and will be credited to your account within the next 24 hours.
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
@@ -377,14 +399,20 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               </span>
               <span
                 className={`text-lg font-black font-heading mt-1 block ${
-                  isProcessed ? 'text-emerald-800' : 'text-amber-800'
+                  isProcessed ? 'text-emerald-800' : isApproved ? 'text-blue-800' : 'text-amber-800'
                 }`}
               >
-                {isProcessed ? 'Processed' : 'Not Processed'}
+                {isProcessed
+                  ? 'Processed'
+                  : isApproved
+                  ? 'Approved • Credit in 24 hrs'
+                  : 'Not Processed'}
               </span>
               <span className="text-[11px] text-zinc-600 font-semibold block">
                 {isProcessed
                   ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
+                  : isApproved
+                  ? 'Salary process started — will get credited within next 24 hours.'
                   : curSal.adminNote || 'Updated by Stuvvy Admin'}
               </span>
             </div>
@@ -442,6 +470,11 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   <span className="text-[10px] text-zinc-500 block">Max eligible payout</span>
                 </div>
               </div>
+              {(curSal.breakdown.pendingRegularisationDays || 0) > 0 && (
+                <div className="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+                  {curSal.breakdown.pendingRegularisationDays} regularised day(s) pending Admin approval — will be included in salary once Admin approves.
+                </div>
+              )}
             </div>
           )}
 
@@ -513,6 +546,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">
                   {data.salarySchedule.map((row) => {
                     const proc = row.status === 'processed';
+                    const appr = row.status === 'approved';
                     const avail = getPayslipAvailabilityStatus({
                       monthKey: row.monthKey,
                       todayIst: data.todayIst,
@@ -530,11 +564,15 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                         </td>
                         <td className="py-3 px-3 text-[11px] text-zinc-600 font-semibold tabular-nums">
                           <div>Salary Day: {row.salaryDayDisplay}</div>
-                          {proc && (
+                          {proc ? (
                             <div className="text-zinc-700 mt-0.5">
                               Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via {formatPayoutMethodLabel(row.payoutMethod)}
                             </div>
-                          )}
+                          ) : appr ? (
+                            <div className="text-blue-800 font-bold mt-0.5">
+                              Approved • Will get credited in next 24 hours
+                            </div>
+                          ) : null}
                           {row.paymentReference && (
                             <div className="font-mono text-[10px] text-zinc-500">Ref: {row.paymentReference}</div>
                           )}
@@ -547,10 +585,12 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                             className={`inline-block text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
                               proc
                                 ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                : appr
+                                ? 'bg-blue-50 text-blue-900 border-blue-200'
                                 : 'bg-amber-50 text-amber-900 border-amber-200'
                             }`}
                           >
-                            {proc ? 'Processed' : 'Not Processed'}
+                            {proc ? 'Processed' : appr ? 'Approved (24h Credit)' : 'Not Processed'}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -585,6 +625,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             <div className="md:hidden grid grid-cols-1 gap-2.5">
               {data.salarySchedule.map((row) => {
                 const proc = row.status === 'processed';
+                const appr = row.status === 'approved';
                 const avail = getPayslipAvailabilityStatus({
                   monthKey: row.monthKey,
                   todayIst: data.todayIst,
@@ -604,6 +645,8 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           Salary Day: {row.salaryDayDisplay}
                           {proc
                             ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}`
+                            : appr
+                            ? ' • Approved (Credit in next 24 hours)'
                             : ''}
                           {row.paymentReference ? ` • Ref: ${row.paymentReference}` : ''}
                         </div>
@@ -617,10 +660,12 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                         className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0 ${
                           proc
                             ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                            : appr
+                            ? 'bg-blue-50 text-blue-900 border-blue-200'
                             : 'bg-amber-50 text-amber-900 border-amber-200'
                         }`}
                       >
-                        {proc ? 'Processed' : 'Not Processed'}
+                        {proc ? 'Processed' : appr ? 'Approved (24h)' : 'Not Processed'}
                       </span>
                     </div>
 

@@ -1,6 +1,6 @@
 import { formatDisplayDate } from './subscriptionUtils';
 
-export type SalaryMonthStatus = 'not_processed' | 'processed';
+export type SalaryMonthStatus = 'not_processed' | 'approved' | 'processed';
 export type PetrolClaimStatus = 'submitted' | 'verified' | 'approved' | 'paid' | 'rejected';
 export type PayoutMethod = 'gpay' | 'phonepe' | 'upi' | 'bank' | 'cash';
 
@@ -58,6 +58,7 @@ export interface ExecutiveSalaryCalculationBreakdown {
   presentDays: number;
   halfDays: number;
   absentDays: number;
+  pendingRegularisationDays: number;
   loggedDaysCount: number;
   unloggedElapsedDays: number;
   checkInWorkedDays: number;
@@ -309,7 +310,12 @@ export function calculateMonthlySalaryBreakdown(params: {
   monthKey: string;
   baseSalary: number;
   joiningDateIso?: string;
-  attendanceRecords: Array<{ date: string; status: 'present' | 'half_day' | 'absent' | string }>;
+  attendanceRecords: Array<{
+    date: string;
+    status: 'present' | 'half_day' | 'absent' | string;
+    isRegularised?: boolean;
+    regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
+  }>;
   todayIso?: string;
 }): ExecutiveSalaryCalculationBreakdown {
   const match = /^(\d{4})-(\d{2})$/.exec((params.monthKey || '').trim());
@@ -342,18 +348,28 @@ export function calculateMonthlySalaryBreakdown(params: {
     eligibleDaysUpToToday = Math.max(0, diffDaysIso(effectiveStartIso, elapsedEnd) + 1);
   }
 
-  // Deduplicate attendance logs per date within [effectiveStartIso .. monthEndIso]
+  // Deduplicate attendance logs per date within [effectiveStartIso .. monthEndIso].
+  // Unapproved regularised records (pending/rejected) are excluded from Present/Half-Day salary until Admin approves.
   const statusByDate = new Map<string, 'present' | 'half_day' | 'absent'>();
+  const pendingRegDates = new Set<string>();
   if (!isPreJoining) {
     for (const rec of params.attendanceRecords || []) {
       const d = (rec.date || '').trim().slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
       if (d < effectiveStartIso || d > monthEndIso) continue;
+      if (rec.isRegularised && rec.regularisationStatus && rec.regularisationStatus !== 'approved') {
+        if (rec.regularisationStatus === 'pending') {
+          pendingRegDates.add(d);
+        }
+        statusByDate.set(d, 'absent');
+        continue;
+      }
       if (rec.status === 'present' || rec.status === 'half_day' || rec.status === 'absent') {
         statusByDate.set(d, rec.status);
       }
     }
   }
+  const pendingRegularisationDays = pendingRegDates.size;
 
   let presentDays = 0;
   let halfDays = 0;
@@ -406,6 +422,7 @@ export function calculateMonthlySalaryBreakdown(params: {
     presentDays,
     halfDays,
     absentDays,
+    pendingRegularisationDays,
     loggedDaysCount,
     unloggedElapsedDays,
     checkInWorkedDays,
@@ -801,7 +818,12 @@ export function buildExecutiveMonthlyPayslipData(params: {
       bonusOrAdjustment: Number(salaryMonth.bonusOrAdjustment || 0),
       netSalaryAmount: netSal,
       status: salaryMonth.status,
-      statusLabel: salaryMonth.status === 'processed' ? 'Paid / Processed' : 'Scheduled / Pending Settlement',
+      statusLabel:
+        salaryMonth.status === 'processed'
+          ? 'Paid / Processed'
+          : salaryMonth.status === 'approved'
+          ? 'Approved • Credit Within 24 Hours'
+          : 'Scheduled / Pending Settlement',
       salaryDayDisplay: salaryMonth.salaryDayDisplay,
       processedAtDisplay: salaryMonth.processedAt
         ? formatIsoToDisplayDate(salaryMonth.processedAt)

@@ -464,13 +464,15 @@ export async function POST(request: Request) {
       });
 
       if (action === 'regularise') {
+        const reqLabel =
+          result.record.regularisedTargetStatus === 'half_day' ? 'Half Day' : 'Present';
         after(async () => {
           await dispatchAdminNotification({
             category: 'delivery',
             priority: 'normal',
             createdBy: 'driver',
-            title: `Attendance Regularised: ${auth.exec.name} (${dateStr})`,
-            message: `${auth.exec.name} regularised attendance for ${dateStr} (${result.record.status === 'half_day' ? 'Half Day' : 'Present'} • In ${result.record.checkInTime || '-'}${result.record.checkOutTime ? ` • Out ${result.record.checkOutTime}` : ''}). ${result.record.note || ''}`,
+            title: `Regularisation Pending Approval: ${auth.exec.name} (${dateStr})`,
+            message: `${auth.exec.name} requested attendance regularisation for ${dateStr} (${reqLabel} • In ${result.record.checkInTime || '-'}${result.record.checkOutTime ? ` • Out ${result.record.checkOutTime}` : ''}). Approve in Attendance Monitor before salary calculation. ${result.record.note || ''}`,
             dedupeKey: `exec-att-reg-${auth.exec.id}-${dateStr}-${result.record.updatedAt}`,
             metadata: {
               executiveId: auth.exec.id,

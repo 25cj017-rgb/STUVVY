@@ -14,6 +14,8 @@ export interface DeliveryExecutive {
   createdAt: string;
 }
 
+export type RegularisationApprovalStatus = 'pending' | 'approved' | 'rejected';
+
 export interface AttendanceLogRecord {
   id: string;
   date: string; // YYYY-MM-DD
@@ -30,6 +32,10 @@ export interface AttendanceLogRecord {
   note?: string;
   loggedBy?: 'executive' | 'admin';
   isRegularised?: boolean;
+  regularisationStatus?: RegularisationApprovalStatus;
+  regularisedTargetStatus?: 'present' | 'half_day';
+  regularisationReviewedBy?: string;
+  regularisationReviewedAt?: string;
   markedAt: string;
   updatedAt: string;
 }
@@ -275,10 +281,16 @@ export async function recordExecutiveAttendance(params: {
   );
   const existing = existingIdx >= 0 ? store.records[existingIdx] : undefined;
 
-  let nextStatus: AttendanceStatus = isRegularise
-    ? params.regulariseStatus === 'half_day'
-      ? 'half_day'
-      : 'present'
+  const needsAdminApproval = isRegularise && params.loggedBy !== 'admin';
+  const requestedTargetStatus: 'present' | 'half_day' =
+    params.regulariseStatus === 'half_day' ? 'half_day' : 'present';
+
+  let nextStatus: AttendanceStatus = needsAdminApproval
+    ? existing?.status === 'present' || existing?.status === 'half_day'
+      ? existing.status
+      : 'absent'
+    : isRegularise
+    ? requestedTargetStatus
     : params.action === 'absent'
     ? 'absent'
     : params.action === 'half_day'
@@ -338,6 +350,14 @@ export async function recordExecutiveAttendance(params: {
     note: resolvedNote,
     loggedBy: params.loggedBy || existing?.loggedBy || 'executive',
     isRegularised: isRegularise || existing?.isRegularised,
+    regularisationStatus: needsAdminApproval
+      ? 'pending'
+      : isRegularise && params.loggedBy === 'admin'
+      ? 'approved'
+      : params.action === 'check_in' || params.action === 'half_day' || params.action === 'absent'
+      ? undefined
+      : existing?.regularisationStatus,
+    regularisedTargetStatus: isRegularise ? requestedTargetStatus : existing?.regularisedTargetStatus,
     markedAt: existing?.markedAt || nowIso,
     updatedAt: nowIso,
   };
@@ -379,7 +399,9 @@ export async function recordExecutiveAttendance(params: {
 
   await saveAttendanceStore(store);
 
-  const actionLabel = isRegularise
+  const actionLabel = needsAdminApproval
+    ? `Regularisation request submitted (${requestedTargetStatus === 'half_day' ? 'Half Day' : 'Present'} • pending Admin approval before salary credit)`
+    : isRegularise
     ? `Regularised (${nextStatus === 'half_day' ? 'Half Day' : 'Present'} • In ${updatedRecord.checkInTime || nowTime}${updatedRecord.checkOutTime ? ` • Out ${updatedRecord.checkOutTime}` : ''})`
     : params.action === 'check_in'
     ? `Checked In at ${nowTime}`
@@ -395,5 +417,93 @@ export async function recordExecutiveAttendance(params: {
     event,
     store,
     message: `${executive.name}: ${actionLabel}`,
+  };
+}
+
+/**
+ * Admin approval or rejection for an executive's regularised attendance request.
+ * Only once Admin approves (`regularisationStatus: 'approved'`) does the day count toward whole salary.
+ */
+export async function reviewExecutiveRegularisation(params: {
+  recordId: string;
+  decision: 'approved' | 'rejected';
+  reviewerName?: string;
+  reviewNote?: string;
+}): Promise<{
+  success: boolean;
+  record: AttendanceLogRecord;
+  event: AttendanceActivityEvent;
+  store: AttendanceStoreData;
+  message: string;
+}> {
+  const store = await getSavedAttendanceStore();
+  const idx = store.records.findIndex((r) => r.id === params.recordId);
+  if (idx < 0) {
+    throw new Error('Attendance regularisation record not found.');
+  }
+
+  const existing = store.records[idx];
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const nowTime = formatIstTime(now);
+  const reviewer = params.reviewerName?.trim() || 'Stuvvy Admin';
+
+  const approvedTarget: AttendanceStatus =
+    existing.regularisedTargetStatus === 'half_day' ? 'half_day' : 'present';
+
+  const updatedStatus: AttendanceStatus =
+    params.decision === 'approved' ? approvedTarget : 'absent';
+
+  const noteSuffix = params.reviewNote?.trim() ? ` (${params.reviewNote.trim()})` : '';
+  const updatedNote =
+    params.decision === 'approved'
+      ? `[Regularisation Approved] ${(existing.note || '').replace(/^\[Regularised\]\s*/i, '')}${noteSuffix}`.trim()
+      : `[Regularisation Rejected] ${(existing.note || '').replace(/^\[Regularised\]\s*/i, '')}${noteSuffix}`.trim();
+
+  const updatedRecord: AttendanceLogRecord = {
+    ...existing,
+    status: updatedStatus,
+    regularisationStatus: params.decision,
+    regularisationReviewedBy: reviewer,
+    regularisationReviewedAt: nowIso,
+    note: updatedNote,
+    updatedAt: nowIso,
+  };
+
+  store.records[idx] = updatedRecord;
+
+  const event: AttendanceActivityEvent = {
+    id: `ATT-EVT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    logId: updatedRecord.id,
+    date: updatedRecord.date,
+    executiveId: updatedRecord.executiveId,
+    executiveName: updatedRecord.executiveName,
+    executiveMobile: updatedRecord.executiveMobile,
+    action: 'updated',
+    timeDisplay: nowTime,
+    shift: updatedRecord.shift,
+    loggedBy: 'admin',
+    note: updatedNote,
+    createdAt: nowIso,
+  };
+
+  store.events.unshift(event);
+  if (store.events.length > 500) {
+    store.events = store.events.slice(0, 500);
+  }
+
+  await saveAttendanceStore(store);
+
+  const label =
+    params.decision === 'approved'
+      ? `Approved regularised attendance (${updatedStatus === 'half_day' ? 'Half Day' : 'Present'}) — now included in whole salary calculation.`
+      : `Rejected regularised attendance request for ${updatedRecord.date}.`;
+
+  return {
+    success: true,
+    record: updatedRecord,
+    event,
+    store,
+    message: `${updatedRecord.executiveName}: ${label}`,
   };
 }

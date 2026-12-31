@@ -120,6 +120,44 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
     };
   }, [records, executives, selectedDate]);
 
+  const pendingRegularisations = useMemo(() => {
+    return records.filter((r) => r.isRegularised && r.regularisationStatus === 'pending');
+  }, [records]);
+
+  const handleReviewRegularisation = async (
+    recordId: string,
+    decision: 'approve_regularisation' | 'reject_regularisation'
+  ) => {
+    try {
+      setSubmitting(true);
+      const res = await fetch('/api/admin/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: decision,
+          recordId,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setRecords(data.records || []);
+        setEvents(data.events || []);
+        onShowToast(
+          data.message ||
+            (decision === 'approve_regularisation'
+              ? 'Regularisation approved & included in salary calculation.'
+              : 'Regularisation request rejected.')
+        );
+      } else {
+        onShowToast(data.error || 'Could not update regularisation request.');
+      }
+    } catch (err: any) {
+      onShowToast(err?.message || 'Network error reviewing regularisation.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   // Submit attendance action (from form or 1-click roster card)
   const handleMarkAttendance = async (
     action: 'check_in' | 'check_out' | 'half_day' | 'absent',
@@ -410,6 +448,76 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
       {viewSection !== 'live' && (
         <div className="space-y-6">
+      {/* PENDING REGULARISATION APPROVALS (EXCLUDED FROM SALARY UNTIL APPROVED BY ADMIN) */}
+      {pendingRegularisations.length > 0 && (
+        <div className="bg-[#FDF6E7] border-2 border-[#E6C26B] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#EFE0BC] pb-3">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider bg-amber-200/80 text-amber-950 px-2.5 py-0.5 rounded-full">
+                Salary Approval Gate
+              </span>
+              <h3 className="text-base font-black font-heading text-[#0B261A] mt-1">
+                Pending Attendance Regularisations ({pendingRegularisations.length})
+              </h3>
+              <p className="text-xs text-[#6E470A] font-semibold">
+                Regularised days stay excluded from whole salary calculation until Admin approves them here.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {pendingRegularisations.map((rec) => {
+              const targetLabel = rec.regularisedTargetStatus === 'half_day' ? 'Half Day' : 'Present';
+              return (
+                <div
+                  key={`pending-reg-${rec.id}`}
+                  className="bg-white rounded-2xl border border-[#E4D9C5] p-4 space-y-2.5 flex flex-col justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-black text-sm text-[#0B261A] font-heading">
+                        {rec.executiveName}
+                      </span>
+                      <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+                        Requested: {targetLabel}
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold text-[#144D2E] tabular-nums">
+                      Date: {formatDisplayDate(parseDateFlexible(rec.date))}
+                      {rec.checkInTime ? ` • In: ${rec.checkInTime}` : ''}
+                      {rec.checkOutTime ? ` • Out: ${rec.checkOutTime}` : ''}
+                    </div>
+                    {rec.note && (
+                      <p className="text-[11px] text-zinc-600 italic">{rec.note}</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleReviewRegularisation(rec.id, 'approve_regularisation')}
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#F7D774]" />
+                      <span>Approve &amp; Include in Salary</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleReviewRegularisation(rec.id, 'reject_regularisation')}
+                      className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs font-black cursor-pointer disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 2. MARK ATTENDANCE FORM (FOR DELIVERY EXECUTIVES) */}
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5 text-left">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 pb-3">
@@ -889,6 +997,21 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                               <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] whitespace-nowrap">
                                 {rec.loggedBy === 'admin' ? 'Logged by Admin' : 'Logged by Executive'}
                               </span>
+                              {rec.isRegularised && rec.regularisationStatus === 'pending' && (
+                                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">
+                                  Reg. Pending Approval
+                                </span>
+                              )}
+                              {rec.isRegularised && rec.regularisationStatus === 'approved' && (
+                                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 whitespace-nowrap">
+                                  Reg. Approved ✓
+                                </span>
+                              )}
+                              {rec.isRegularised && rec.regularisationStatus === 'rejected' && (
+                                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200 whitespace-nowrap">
+                                  Reg. Rejected
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td className="py-3 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap">

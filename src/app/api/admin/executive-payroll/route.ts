@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import crypto from 'crypto';
 import { getSavedExecStore } from '@/lib/deliveryExecutiveStorage';
+import { dispatchExecutiveNotification } from '@/lib/adminNotificationStorage';
 import {
   getSavedPayrollStore,
   savePayrollStore,
@@ -289,7 +290,12 @@ export async function POST(request: NextRequest) {
       const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
       const existing = resolveEffectiveSalaryMonthRecord(profile, monthKey, execAttendance);
-      const nextStatus: SalaryMonthStatus = status === 'processed' ? 'processed' : 'not_processed';
+      const nextStatus: SalaryMonthStatus =
+        status === 'processed'
+          ? 'processed'
+          : status === 'approved'
+          ? 'approved'
+          : 'not_processed';
       const nextBase =
         baseSalaryAmount !== undefined && baseSalaryAmount !== ''
           ? Math.max(0, Math.round(Number(baseSalaryAmount)))
@@ -303,7 +309,7 @@ export async function POST(request: NextRequest) {
         profile.baseSalary = nextBase;
       }
 
-      // Compute final payable: use Admin explicit netSalaryAmount if given, else attendance + joining pro-rata calculated payable
+      // Compute final payable: use Admin explicit netSalaryAmount if given, else attendance (approved regularisations only) + joining pro-rata calculated payable
       const resolvedBreakdown = resolveEffectiveSalaryMonthRecord(
         { ...profile, baseSalary: nextBase },
         monthKey,
@@ -321,6 +327,8 @@ export async function POST(request: NextRequest) {
       const salaryDayIso = getMonthSalaryDayIso(monthKey);
       const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
       const monthLabel = formatMonthKeyLabel(monthKey);
+      const defaultApprovedNote =
+        'Approved — Salary processing has begun and will be credited within the next 24 hours.';
 
       profile.salaryMonths[monthKey] = {
         monthKey,
@@ -336,21 +344,56 @@ export async function POST(request: NextRequest) {
           : existing.payoutMethod || profile.bankUpiDetails.preferredPayoutMode || 'gpay',
         paymentReference:
           paymentReference !== undefined ? String(paymentReference).trim() : existing.paymentReference,
+        approvedAt:
+          nextStatus === 'approved' || nextStatus === 'processed'
+            ? existing.approvedAt || nowIso
+            : undefined,
         processedAt:
           nextStatus === 'processed'
             ? (processedAt && String(processedAt).trim()) || existing.processedAt || salaryDayIso
             : undefined,
-        adminNote: adminNote !== undefined ? String(adminNote).trim() : existing.adminNote,
+        adminNote:
+          adminNote !== undefined && String(adminNote).trim() !== ''
+            ? String(adminNote).trim()
+            : nextStatus === 'approved'
+            ? defaultApprovedNote
+            : existing.adminNote,
         updatedAt: nowIso,
         updatedBy: 'admin',
       };
       profile.updatedAt = nowIso;
 
       await savePayrollStore(payrollStore);
+
+      if (nextStatus === 'approved' || nextStatus === 'processed') {
+        after(async () => {
+          await dispatchExecutiveNotification({
+            executiveId: exec.id,
+            category: 'petrol_payroll',
+            priority: 'normal',
+            title:
+              nextStatus === 'approved'
+                ? `Salary Approved (${monthLabel}) • Credit in Next 24 Hours`
+                : `Salary Processed (${monthLabel})`,
+            message:
+              nextStatus === 'approved'
+                ? `Your ${monthLabel} salary (₹${computedNet.toLocaleString('en-IN')}) is Approved. Salary processing has begun and will be credited in the next 24 hours.`
+                : `Your ${monthLabel} salary (₹${computedNet.toLocaleString('en-IN')}) has been processed${profile.salaryMonths[monthKey].paymentReference ? ` (Ref: ${profile.salaryMonths[monthKey].paymentReference})` : ''}.`,
+          }).catch(() => {});
+        });
+      }
+
+      const statusMsg =
+        nextStatus === 'approved'
+          ? 'Approved (Salary process started • credit in next 24 hours)'
+          : nextStatus === 'processed'
+          ? 'Processed'
+          : 'Not Processed';
+
       return NextResponse.json({
         success: true,
         salaryRecord: profile.salaryMonths[monthKey],
-        message: `${exec.name} • ${monthLabel} salary marked ${nextStatus === 'processed' ? 'Processed' : 'Not Processed'} (Salary Day: ${salaryDayDisplay}).`,
+        message: `${exec.name} • ${monthLabel} salary marked ${statusMsg} (Salary Day: ${salaryDayDisplay}).`,
       });
     }
 

@@ -20,6 +20,7 @@ import {
   formatPayoutMethodLabel,
   buildExecutiveMonthlyPayslipData,
   PayoutMethod,
+  SalaryMonthStatus,
 } from '@/utils/executivePayrollUtils';
 import { ExecutivePayslipModal } from './ExecutivePayslipModal';
 
@@ -138,17 +139,22 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
 
   const handleToggleMonthStatus = async (
     monthKey: string,
-    currentStatus: 'processed' | 'not_processed',
+    currentStatus: SalaryMonthStatus,
     suggestedNet?: number
   ) => {
-    const nextStatus = currentStatus === 'processed' ? 'not_processed' : 'processed';
+    const nextStatus: SalaryMonthStatus =
+      currentStatus === 'not_processed'
+        ? 'approved'
+        : currentStatus === 'approved'
+        ? 'processed'
+        : 'not_processed';
     const data = await adminPayrollRequest({
       action: 'update_salary_month',
       executiveId: profile.executiveId,
       monthKey,
       status: nextStatus,
       baseSalaryAmount: Number(baseSalary || profile.baseSalary || 0),
-      netSalaryAmount: nextStatus === 'processed' ? suggestedNet : undefined,
+      netSalaryAmount: nextStatus !== 'not_processed' ? suggestedNet : undefined,
     });
     if (data.success) {
       onShowToast(data.message);
@@ -457,6 +463,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                     <tbody className="divide-y divide-[#F2E9D5]">
                       {profile.salarySchedule.map((row) => {
                         const isProc = row.status === 'processed';
+                        const isAppr = row.status === 'approved';
                         return (
                           <tr key={row.monthKey} className="align-top hover:bg-[#FBF7EE]/65">
                             <td className="py-2.5 px-3">
@@ -468,6 +475,11 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                               {row.breakdown && (
                                 <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
                                   {row.breakdown.summaryText}
+                                  {row.breakdown.pendingRegularisationDays > 0 && (
+                                    <span className="text-amber-800 ml-1">
+                                      • {row.breakdown.pendingRegularisationDays} reg. pending
+                                    </span>
+                                  )}
                                 </div>
                               )}
                             </td>
@@ -475,9 +487,13 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                               ₹{row.netSalaryAmount.toLocaleString('en-IN')}
                             </td>
                             <td className="py-2.5 px-3 text-[10.5px] text-zinc-600">
-                              {row.status === 'processed' ? (
+                              {isProc ? (
                                 <span className="text-emerald-800 font-bold">
                                   {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : 'Processed'} • {formatPayoutMethodLabel(row.payoutMethod)}
+                                </span>
+                              ) : isAppr ? (
+                                <span className="text-amber-800 font-bold">
+                                  Approved • Credit in 24h
                                 </span>
                               ) : (
                                 <span className="text-zinc-400">Pending</span>
@@ -509,10 +525,12 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                                   className={`px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer border whitespace-nowrap ${
                                     isProc
                                       ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                      : isAppr
+                                      ? 'bg-amber-100 text-amber-900 border-amber-300'
                                       : 'bg-amber-50 text-amber-900 border-amber-200'
                                   }`}
                                 >
-                                  {isProc ? 'Processed ✓' : 'Pending'}
+                                  {isProc ? 'Processed ✓' : isAppr ? 'Approved (24h)' : 'Pending'}
                                 </button>
                               </div>
                             </td>

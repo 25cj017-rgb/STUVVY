@@ -1,11 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import {
   getSavedAttendanceStore,
   saveAttendanceStore,
   recordExecutiveAttendance,
+  reviewExecutiveRegularisation,
   getTodayIstDate,
   AttendanceShift,
 } from '@/lib/attendanceStorage';
+import { dispatchExecutiveNotification } from '@/lib/adminNotificationStorage';
+import { getSavedExecStore } from '@/lib/deliveryExecutiveStorage';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -27,6 +30,9 @@ export async function GET(request: Request) {
     const halfDayCount = dailyRecords.filter((r) => r.status === 'half_day').length;
     const absentCount = dailyRecords.filter((r) => r.status === 'absent').length;
     const checkedOutCount = dailyRecords.filter((r) => !!r.checkOutTime).length;
+    const pendingRegularisationsCount = store.records.filter(
+      (r) => r.isRegularised && r.regularisationStatus === 'pending'
+    ).length;
 
     return NextResponse.json(
       {
@@ -42,6 +48,7 @@ export async function GET(request: Request) {
           halfDayCount,
           absentCount,
           checkedOutCount,
+          pendingRegularisationsCount,
           totalRecords: store.records.length,
         },
       },
@@ -78,7 +85,69 @@ export async function POST(request: Request) {
       route,
       note,
       loggedBy = 'executive',
+      recordId,
+      reviewNote,
     } = body;
+
+    if (action === 'approve_regularisation' || action === 'reject_regularisation') {
+      if (!recordId || typeof recordId !== 'string') {
+        return NextResponse.json(
+          { success: false, error: 'Attendance recordId is required' },
+          { status: 400 }
+        );
+      }
+      const decision: 'approved' | 'rejected' =
+        action === 'approve_regularisation' ? 'approved' : 'rejected';
+
+      const result = await reviewExecutiveRegularisation({
+        recordId,
+        decision,
+        reviewerName: 'Stuvvy Kitchen Admin',
+        reviewNote,
+      });
+
+      const execStore = await getSavedExecStore().catch(() => ({ executives: [] }));
+      const matchedExec = execStore.executives.find(
+        (e: any) =>
+          (e.mobile && result.record.executiveMobile && e.mobile === result.record.executiveMobile) ||
+          (e.name || '').trim().toUpperCase() === result.record.executiveName.trim().toUpperCase()
+      );
+      if (matchedExec?.id) {
+        after(async () => {
+          await dispatchExecutiveNotification({
+            executiveId: matchedExec.id,
+            category: 'petrol_payroll',
+            priority: 'normal',
+            date: result.record.date,
+            title:
+              decision === 'approved'
+                ? `Attendance Regularisation Approved (${result.record.date})`
+                : `Attendance Regularisation Rejected (${result.record.date})`,
+            message:
+              decision === 'approved'
+                ? `Your regularised attendance on ${result.record.date} (${result.record.status === 'half_day' ? 'Half Day' : 'Present'}) has been approved by Admin and included in salary calculation.`
+                : `Your regularisation request for ${result.record.date} was not approved.${reviewNote ? ` Note: ${reviewNote}` : ''}`,
+          }).catch(() => {});
+        });
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          record: result.record,
+          event: result.event,
+          executives: result.store.executives,
+          records: result.store.records,
+          events: result.store.events,
+          message: result.message,
+        },
+        {
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+          },
+        }
+      );
+    }
 
     if (!executiveName || typeof executiveName !== 'string' || !executiveName.trim()) {
       return NextResponse.json(

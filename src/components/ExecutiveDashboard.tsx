@@ -2244,7 +2244,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       disabled={regSubmitting}
                       className="px-4 py-2 rounded-xl text-xs font-black bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] cursor-pointer disabled:opacity-50"
                     >
-                      {regSubmitting ? 'Saving Attendance...' : 'Submit Regularised Attendance'}
+                      {regSubmitting ? 'Submitting Request...' : 'Submit for Admin Approval'}
                     </button>
                   </div>
                 </form>
@@ -2325,8 +2325,20 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                               <td className="py-3 px-3.5 font-black text-zinc-950 whitespace-nowrap tabular-nums">
                                 <div>{formatStandardDate(r.date)}</div>
                                 {(r.isRegularised || (r.note && r.note.includes('[Regularised]'))) && (
-                                  <span className="inline-block mt-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                                    Regularised
+                                  <span
+                                    className={`inline-block mt-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full border ${
+                                      r.regularisationStatus === 'approved'
+                                        ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                        : r.regularisationStatus === 'rejected'
+                                        ? 'bg-red-100 text-red-800 border-red-200'
+                                        : 'bg-amber-100 text-amber-900 border-amber-300'
+                                    }`}
+                                  >
+                                    {r.regularisationStatus === 'approved'
+                                      ? 'Reg. Approved ✓'
+                                      : r.regularisationStatus === 'rejected'
+                                      ? 'Reg. Rejected'
+                                      : 'Pending Admin Approval'}
                                   </span>
                                 )}
                               </td>
@@ -2360,8 +2372,20 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                             <div className="font-black text-zinc-950 flex items-center gap-1.5 flex-wrap">
                               <span>{formatStandardDate(r.date)}</span>
                               {(r.isRegularised || (r.note && r.note.includes('[Regularised]'))) && (
-                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
-                                  Regularised
+                                <span
+                                  className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full border ${
+                                    r.regularisationStatus === 'approved'
+                                      ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                      : r.regularisationStatus === 'rejected'
+                                      ? 'bg-red-100 text-red-800 border-red-200'
+                                      : 'bg-amber-100 text-amber-900 border-amber-300'
+                                  }`}
+                                >
+                                  {r.regularisationStatus === 'approved'
+                                    ? 'Reg. Approved ✓'
+                                    : r.regularisationStatus === 'rejected'
+                                    ? 'Reg. Rejected'
+                                    : 'Pending Admin Approval'}
                                 </span>
                               )}
                             </div>

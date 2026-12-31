@@ -49,6 +49,7 @@ export interface ExecutiveSalaryMonthRecord {
   status: SalaryMonthStatus;
   payoutMethod?: PayoutMethod;
   paymentReference?: string;
+  approvedAt?: string;
   processedAt?: string;
   adminNote?: string;
   updatedAt: string;
@@ -228,9 +229,21 @@ export function ensureExecutivePayrollProfile(
 }
 
 export function filterAttendanceRecordsForExecutive(
-  records: Array<{ date: string; status: string; executiveMobile?: string; executiveName?: string }>,
+  records: Array<{
+    date: string;
+    status: string;
+    executiveMobile?: string;
+    executiveName?: string;
+    isRegularised?: boolean;
+    regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
+  }>,
   exec: { name?: string; mobile?: string }
-): Array<{ date: string; status: 'present' | 'half_day' | 'absent' | string }> {
+): Array<{
+  date: string;
+  status: 'present' | 'half_day' | 'absent' | string;
+  isRegularised?: boolean;
+  regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
+}> {
   const cleanMob = (exec.mobile || '').replace(/\D/g, '').slice(-10);
   const normName = (exec.name || '').trim().toUpperCase();
   return (records || []).filter((r) => {
@@ -249,7 +262,12 @@ export function filterAttendanceRecordsForExecutive(
 export function resolveEffectiveSalaryMonthRecord(
   profile: ExecutivePayrollProfile,
   monthKey: string = getCurrentIstMonthKey(),
-  attendanceRecords: Array<{ date: string; status: string }> = []
+  attendanceRecords: Array<{
+    date: string;
+    status: string;
+    isRegularised?: boolean;
+    regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
+  }> = []
 ): ExecutiveSalaryMonthRecord {
   const salaryDayIso = getMonthSalaryDayIso(monthKey);
   const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
@@ -271,12 +289,18 @@ export function resolveEffectiveSalaryMonthRecord(
     const resolvedBase =
       typeof existing.baseSalaryAmount === 'number' ? existing.baseSalaryAmount : Number(profile.baseSalary || 0);
     const resolvedBonus = typeof existing.bonusOrAdjustment === 'number' ? existing.bonusOrAdjustment : 0;
-    const isAutoUnprocessed = existing.status !== 'processed' && existing.updatedBy === 'auto';
+    const isAutoUnprocessed = existing.status === 'not_processed' && existing.updatedBy === 'auto';
     const resolvedNet = isAutoUnprocessed
       ? Math.max(0, breakdown.suggestedPayableSalary + resolvedBonus)
       : typeof existing.netSalaryAmount === 'number'
       ? existing.netSalaryAmount
       : Math.max(0, resolvedBase + resolvedBonus);
+    const resolvedStatus: SalaryMonthStatus =
+      existing.status === 'processed'
+        ? 'processed'
+        : existing.status === 'approved'
+        ? 'approved'
+        : 'not_processed';
 
     return {
       ...existing,
@@ -287,7 +311,7 @@ export function resolveEffectiveSalaryMonthRecord(
       baseSalaryAmount: resolvedBase,
       bonusOrAdjustment: resolvedBonus,
       netSalaryAmount: resolvedNet,
-      status: existing.status === 'processed' ? 'processed' : 'not_processed',
+      status: resolvedStatus,
       breakdown,
     };
   }
