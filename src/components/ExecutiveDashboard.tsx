@@ -1394,14 +1394,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         onLogoClick={() => setActiveNav('dashboard')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0 hidden sm:inline" />
+              <span className="sm:hidden text-[11px] font-semibold text-slate-800 whitespace-nowrap">
+                {formatStandardDate(selectedDate).slice(0, 6)}
+              </span>
               <input
                 type="date"
                 aria-label="Select executive delivery date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="text-xs font-medium text-slate-800 bg-transparent outline-none cursor-pointer"
+                className="w-4 sm:w-auto text-xs font-medium text-slate-800 bg-transparent outline-none cursor-pointer opacity-70 sm:opacity-100 shrink-0"
               />
             </div>
 

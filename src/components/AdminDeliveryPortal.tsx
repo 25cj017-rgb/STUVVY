@@ -2514,10 +2514,10 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 min-w-0">
-              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0 hidden sm:inline" />
               <span className="text-[11px] sm:text-xs font-semibold text-slate-800 whitespace-nowrap">
-                <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate))}</span>
+                <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate)).slice(0, 6)}</span>
                 <span className="hidden sm:inline">{formattedDateDisplay}</span>
               </span>
               <input
@@ -2525,21 +2525,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 aria-label="Select dispatch date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-5 text-xs font-medium text-slate-700 bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
+                className="w-4 sm:w-5 text-xs font-medium text-slate-700 bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
               />
             </div>
 
             <button
               type="button"
               onClick={() => setAdminNavScreen('attendance')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
+              className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 sm:gap-1.5 border ${adminNavScreen === 'attendance'
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
                 }`}
               title="Delivery Executives: Mark daily attendance & view live GPS tracking"
             >
               <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
-              <span>Attendance</span>
+              <span className="hidden sm:inline">Attendance</span>
               {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-md font-semibold bg-emerald-100 text-emerald-800 tabular-nums">
                   {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}

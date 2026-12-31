@@ -246,8 +246,8 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       <div className="flex-1 min-w-0 flex flex-col">
         {/* SINGLE SLIM TOP BAR (56px height, zero duplicate titles or marketing headers) */}
         <header className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 pt-[env(safe-area-inset-top)]">
-          <div className="h-14 px-3 sm:px-6 max-w-[1440px] mx-auto flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-14 px-3 sm:px-6 max-w-[1440px] mx-auto flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
