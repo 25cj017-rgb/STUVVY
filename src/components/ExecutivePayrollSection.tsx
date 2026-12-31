@@ -358,42 +358,42 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE4D3] rounded-xl border border-[#ECE4D3] bg-[#FAF7EE]/60">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/70">
             <div className="p-3.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+              <span className="text-[11px] font-medium text-emerald-700 block">
                 {isProcessed ? `${curSal.monthLabel} Processed` : `${curSal.monthLabel} Payable`}
               </span>
-              <span className="text-2xl font-black font-heading text-[#0B261A] mt-0.5 block tabular-nums">
+              <span className="text-2xl font-bold text-slate-900 mt-0.5 block tabular-nums">
                 {curSal.netSalaryAmount > 0 || curSal.breakdown?.isPreJoining
                   ? `₹${curSal.netSalaryAmount.toLocaleString('en-IN')}`
                   : data.baseSalary > 0
                   ? `₹${data.baseSalary.toLocaleString('en-IN')}`
                   : 'Not Set'}
               </span>
-              <span className="text-[11px] font-semibold text-[#5E645C] block mt-0.5 tabular-nums">
+              <span className="text-[11px] font-medium text-slate-500 block mt-0.5 tabular-nums">
                 Base: ₹{Number(curSal.baseSalaryAmount || data.baseSalary || 0).toLocaleString('en-IN')}
                 {curSal.bonusOrAdjustment !== 0 ? ` • Adj: ₹${curSal.bonusOrAdjustment}` : ''}
               </span>
             </div>
 
             <div className="p-3.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+              <span className="text-[11px] font-medium text-slate-500 block">
                 Salary Day
               </span>
-              <span className="text-lg font-black font-heading text-[#0B261A] mt-1 flex items-center gap-1.5 tabular-nums">
-                <Calendar className="w-4 h-4 text-[#144D2E]" />
+              <span className="text-lg font-bold text-slate-900 mt-1 flex items-center gap-1.5 tabular-nums">
+                <Calendar className="w-4 h-4 text-emerald-700" />
                 <span>{curSal.salaryDayDisplay}</span>
               </span>
-              <span className="text-[11px] text-[#5E645C]">Month-end payout date</span>
+              <span className="text-[11px] text-slate-500">Month-end payout date</span>
             </div>
 
             <div className="p-3.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+              <span className="text-[11px] font-medium text-slate-500 block">
                 Status
               </span>
               <span
-                className={`text-base font-black font-heading mt-1 block ${
-                  isProcessed ? 'text-[#144D2E]' : isApproved ? 'text-[#8C5B12]' : 'text-[#5E645C]'
+                className={`text-base font-bold mt-1 block ${
+                  isProcessed ? 'text-emerald-700' : isApproved ? 'text-amber-700' : 'text-slate-600'
                 }`}
               >
                 {isProcessed
@@ -402,7 +402,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   ? 'Approved • Credit in 24 hrs'
                   : 'Not Processed'}
               </span>
-              <span className="text-[11px] text-[#5E645C] block">
+              <span className="text-[11px] text-slate-500 block">
                 {isProcessed
                   ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
                   : isApproved
@@ -889,25 +889,25 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
   return (
     <div className="space-y-5 text-left">
       {/* 15-Day Petrol Cycle Status Header */}
-      <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200">
+            <span className="text-[11px] font-semibold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-md border border-amber-200">
               15-Day Petrol Bill Cycle
             </span>
-            <h2 className="text-xl font-black font-heading text-zinc-950 mt-2 flex items-center gap-2">
-              <Fuel className="w-5 h-5 text-[#134E26]" />
+            <h2 className="text-lg font-bold text-slate-900 mt-2 flex items-center gap-2">
+              <Fuel className="w-5 h-5 text-emerald-700" />
               <span>Petrol Claims</span>
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Submit your petrol bill every 15 days with your claim amount and UPI or bank account details for Admin verification.
             </p>
           </div>
           <span
-            className={`self-start sm:self-center text-xs font-black px-3.5 py-2 rounded-xl border ${
+            className={`self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-lg border ${
               petrolCycle.isReminderDue
-                ? 'bg-red-50 text-red-800 border-red-200'
-                : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
             }`}
           >
             {petrolCycle.isReminderDue
@@ -918,41 +918,41 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
 
         {/* Summary Cards (Strictly for this Executive) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-zinc-50 border border-[#EAE6DF]">
-            <span className="text-[10px] font-black uppercase text-zinc-500 block">
+          <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Applied / Claimed
             </span>
-            <span className="text-xl font-black font-heading text-zinc-950 mt-0.5 block tabular-nums">
+            <span className="text-xl font-bold text-slate-900 mt-0.5 block tabular-nums">
               ₹{petrolSummary.totalClaimed.toLocaleString('en-IN')}
             </span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#FDF6E7] border border-[#E6C26B]">
-            <span className="text-[10px] font-black uppercase text-[#8C5B12] block">
+          <div className="p-3.5 rounded-lg bg-amber-50/70 border border-amber-200">
+            <span className="text-[11px] font-medium text-amber-800 block">
               Approved (Payable)
             </span>
-            <span className="text-xl font-black font-heading text-[#0B261A] mt-0.5 block tabular-nums">
+            <span className="text-xl font-bold text-slate-900 mt-0.5 block tabular-nums">
               ₹{(petrolSummary.approvedPendingPayout ?? 0).toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] font-semibold text-[#8C5B12] block mt-0.5">
+            <span className="text-[11px] text-amber-800 block mt-0.5">
               Only approved amt is payable
             </span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#EAF7EE] border border-[#C9E7D2]">
-            <span className="text-[10px] font-black uppercase text-[#1A5D30] block">
+          <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-200">
+            <span className="text-[11px] font-medium text-emerald-800 block">
               Paid Out
             </span>
-            <span className="text-xl font-black font-heading text-[#102A18] mt-0.5 block tabular-nums">
+            <span className="text-xl font-bold text-slate-900 mt-0.5 block tabular-nums">
               ₹{(petrolSummary.totalPaidOut ?? petrolSummary.totalApprovedOrPaid).toLocaleString('en-IN')}
             </span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white border border-[#DFD4BE]">
-            <span className="text-[10px] font-black uppercase text-[#525B55] block">
+          <div className="p-3.5 rounded-lg bg-white border border-slate-200">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Next Claim Date
             </span>
-            <span className="text-base font-black font-heading text-[#0B261A] mt-0.5 block">
+            <span className="text-base font-bold text-slate-900 mt-0.5 block">
               {petrolCycle.effectiveNextDateDisplay}
             </span>
-            <span className="text-[10px] text-[#5E645C] font-semibold">
+            <span className="text-[11px] text-slate-500">
               {petrolSummary.pendingVerificationCount} pending review
             </span>
           </div>

@@ -2514,9 +2514,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs min-w-0">
-              <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
-              <span className="text-[11px] sm:text-xs font-extrabold text-[#0B261A] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="text-[11px] sm:text-xs font-semibold text-slate-800 whitespace-nowrap">
                 <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate))}</span>
                 <span className="hidden sm:inline">{formattedDateDisplay}</span>
               </span>
@@ -2525,24 +2525,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 aria-label="Select dispatch date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-5 text-xs font-bold text-[#181A18] bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
+                className="w-5 text-xs font-medium text-slate-700 bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
               />
             </div>
 
             <button
               type="button"
               onClick={() => setAdminNavScreen('attendance')}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
-                ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] border-[#82CAA0]'
-                : 'bg-[#EAF7EE] hover:bg-[#D4EBD9] text-[#134E26] border-[#C5E4CD]'
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${adminNavScreen === 'attendance'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
                 }`}
               title="Delivery Executives: Mark daily attendance & view live GPS tracking"
             >
-              <UserCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">Attendance</span>
-              <span className="hidden sm:inline">Attendance</span>
+              <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
+              <span>Attendance</span>
               {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-[#1E8E3E] text-white">
+                <span className="text-[10px] px-1.5 py-0.2 rounded-md font-semibold bg-emerald-100 text-emerald-800 tabular-nums">
                   {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
                 </span>
               )}
@@ -2603,23 +2602,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 ]);
               }}
               disabled={refreshing}
-              className="p-2 rounded-full bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#DFD4BE] transition-colors cursor-pointer"
+              className="p-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
               title="Refresh all live admin data"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#144D2E] ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-slate-600 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
           </>
         }
         bottomAction={
-          <div className="flex items-center gap-1.5">
+          <div className="w-full grid grid-cols-2 gap-1.5">
             {onBackToApp && (
               <button
                 type="button"
                 onClick={onBackToApp}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[11px] font-semibold text-[#0B261A] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <ArrowLeft className="w-3 h-3 text-[#144D2E]" />
-                <span>App</span>
+                <ArrowLeft className="w-3 h-3 text-slate-500" />
+                <span>Customer</span>
               </button>
             )}
             <button
@@ -2633,9 +2632,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 }
                 setIsAuthenticated(false);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-[11px] font-bold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
-              <LogOut className="w-3 h-3 text-[#F7D774]" />
+              <LogOut className="w-3 h-3" />
               <span>Logout</span>
             </button>
           </div>
@@ -2690,23 +2689,18 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           adminNavScreen === 'referrals') ? (
           <div className="space-y-4">
             {/* SUBSCRIBERS WORKSPACE SUB-TABS */}
-            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#DFD4BE] shadow-2xs overflow-x-auto no-scrollbar">
+            <div className="inline-flex max-w-full items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('customer-plans')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Package className="w-3.5 h-3.5 shrink-0" />
+                <Package className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Subscriber Registry</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'customer-plans' || adminNavScreen === 'meal-pauses'
-                    ? 'bg-white/20 text-[#F7D774]'
-                    : 'bg-[#FAF7EE] border border-[#E4D9C5] text-[#0B261A]'
-                    }`}
-                >
+                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10.5px] font-semibold tabular-nums">
                   {allPlansDirectory.length}
                 </span>
               </button>
@@ -2714,20 +2708,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('pending-registrations')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'pending-registrations'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'pending-registrations'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-600" />
                 <span>Pending Payments</span>
                 {pendingRegCount > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'pending-registrations'
-                      ? 'bg-[#D99B26] text-[#0D2F22]'
-                      : 'bg-amber-100 text-amber-800'
-                      }`}
-                  >
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10.5px] font-semibold tabular-nums">
                     {pendingRegCount}
                   </span>
                 )}
@@ -2736,23 +2725,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('loyalty')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'loyalty'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'loyalty'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Loyalty Rewards</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('referrals')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'referrals'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'referrals'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Gift className="w-3.5 h-3.5 shrink-0" />
+                <Gift className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Refer &amp; Eat</span>
               </button>
             </div>
@@ -3330,24 +3319,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         ) : (adminNavScreen === 'delivery-management' || adminNavScreen === 'attendance') ? (
           <div className="space-y-4">
             {/* FLEET WORKSPACE SUB-TABS */}
-            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#DFD4BE] shadow-2xs overflow-x-auto no-scrollbar">
+            <div className="inline-flex max-w-full items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('delivery-management')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'delivery-management'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'delivery-management'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Users className="w-3.5 h-3.5 shrink-0" />
+                <Users className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Executives &amp; Routes</span>
                 {executivesList.length > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'delivery-management'
-                      ? 'bg-white/20 text-[#F7D774]'
-                      : 'bg-[#FAF7EE] border border-[#E4D9C5] text-[#0B261A]'
-                      }`}
-                  >
+                  <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10.5px] font-semibold tabular-nums">
                     {executivesList.length}
                   </span>
                 )}
@@ -3356,20 +3340,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('attendance')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'attendance'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'attendance'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                <UserCheck className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Attendance &amp; Live GPS</span>
                 {attendanceBadge && attendanceBadge.totalExecutives > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'attendance'
-                      ? 'bg-white/20 text-[#F7D774]'
-                      : 'bg-[#EEF6F1] text-[#144D2E]'
-                      }`}
-                  >
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10.5px] font-semibold tabular-nums">
                     {attendanceBadge.presentToday}/{attendanceBadge.totalExecutives}
                   </span>
                 )}
@@ -3399,24 +3378,19 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         ) : (adminNavScreen === 'notifications' || adminNavScreen === 'website-profile' || adminNavScreen === 'partner-applications' || adminNavScreen === 'support-tickets') ? (
           <div className="space-y-4">
             {/* INBOX & BRAND WORKSPACE SUB-TABS */}
-            <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-[#DFD4BE] shadow-2xs overflow-x-auto no-scrollbar">
+            <div className="inline-flex max-w-full items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('notifications')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'notifications'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'notifications'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Bell className="w-3.5 h-3.5 shrink-0" />
+                <Bell className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Notification Centre</span>
                 {adminUnreadCount > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${adminNavScreen === 'notifications'
-                      ? 'bg-[#D99B26] text-[#0D2F22]'
-                      : 'bg-amber-100 text-amber-800'
-                      }`}
-                  >
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10.5px] font-semibold tabular-nums">
                     {adminUnreadCount}
                   </span>
                 )}
@@ -3425,15 +3399,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('support-tickets')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'support-tickets'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'support-tickets'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <MessageSquare className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Support Tickets &amp; Live Chat</span>
                 {supportUnreadCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-red-600 text-white">
+                  <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10.5px] font-semibold tabular-nums">
                     {supportUnreadCount}
                   </span>
                 )}
@@ -3442,15 +3416,15 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('partner-applications')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'partner-applications'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'partner-applications'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Store className="w-3.5 h-3.5 shrink-0" />
+                <Store className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Partners &amp; Franchise</span>
                 {partnerPendingCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10.5px] font-semibold tabular-nums">
                     {partnerPendingCount}
                   </span>
                 )}
@@ -3459,12 +3433,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setAdminNavScreen('website-profile')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shrink-0 ${adminNavScreen === 'website-profile'
-                  ? 'bg-[#144D2E] text-white shadow-2xs'
-                  : 'text-[#3C4B42] hover:bg-[#FAF7EE]'
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${adminNavScreen === 'website-profile'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
                   }`}
               >
-                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <Globe className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                 <span>Brand &amp; Enquiries</span>
               </button>
             </div>
@@ -3506,14 +3480,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           <AdminKitchenPosDesk selectedDate={selectedDate} onShowToast={showToast} />
         ) : (
           <>
-            {/* UNIFIED DISPATCH METRIC BAR + QUICK ACTIONS (Replaces stacked double header & 6 heavy boxes) */}
-            <div className="bg-white rounded-2xl border border-[#DFD4BE] shadow-2xs overflow-hidden text-left">
-              <div className="px-4 py-2.5 bg-[#FAF7EE]/80 border-b border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B261A]">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF6F1] border border-[#C4DFCF] text-[#144D2E] text-[11px] font-black">
+            {/* UNIFIED DISPATCH METRIC BAR + QUICK ACTIONS */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden text-left">
+              <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold">
                     {showClosedPlans ? 'Closed Archive' : 'Active Dispatch Queue'}
                   </span>
-                  <span className="text-[11px] text-[#5E645C] hidden sm:inline">
+                  <span className="text-xs text-slate-500 hidden sm:inline tabular-nums">
                     {totalScheduledMealsCount} meals scheduled for {formattedDateDisplay}
                   </span>
                 </div>
@@ -3525,20 +3499,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       setManualSubscriberSearch('');
                       setShowManualDeliveryModal(true);
                     }}
-                    className="bg-[#144D2E] hover:bg-[#0F3B22] text-white font-bold text-xs px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     title="Manually add a delivery for an existing/ended subscriber or walk-in bulk order"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#F7D774]" />
+                    <Plus className="w-3.5 h-3.5" />
                     <span>Manual Add Delivery</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleExportCsv}
-                    className="bg-white hover:bg-[#EEF6F1] text-[#144D2E] border border-[#C4DFCF] font-bold text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                    className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     title="Download Excel / CSV Dispatch Sheet for this date"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
                     <span>Export Excel</span>
                   </button>
 
@@ -3549,92 +3523,92 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       await Promise.all([fetchLogs(), fetchMealPauses()]);
                     }}
                     disabled={refreshing}
-                    className="bg-white hover:bg-[#F5EFE2] text-[#0B261A] border border-[#DFD4BE] font-semibold text-xs px-3 py-1.5 rounded-full transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     title="Refresh logs & meal pauses from server"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 text-[#144D2E] ${refreshing ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${refreshing ? 'animate-spin' : ''}`} />
                     <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-slate-200">
                 <div className="px-4 py-3 flex flex-col justify-between min-w-0">
-                  <span className="text-[10px] font-bold text-[#6B7065] uppercase tracking-wider truncate">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
                     Scheduled
                   </span>
-                  <div className="text-xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
+                  <div className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">
                     {showClosedPlans ? closedPlansCount : activePlansCount}{' '}
-                    <span className="text-[11px] text-[#6B7065] font-semibold">({totalScheduledMealsCount}m)</span>
-                  </div>
-                </div>
-
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0 bg-[#F4FBF6]/60">
-                  <span className="text-[10px] font-bold text-[#144D2E] uppercase tracking-wider truncate">
-                    Delivered
-                  </span>
-                  <div className="text-xl font-black font-heading text-[#144D2E] mt-0.5 flex items-baseline gap-1.5 tabular-nums">
-                    <span>{deliveredCount}</span>
-                    <span className="text-xs font-bold text-[#2D7A4F]">({deliveredPercent}%)</span>
+                    <span className="text-xs text-slate-400 font-normal">({totalScheduledMealsCount}m)</span>
                   </div>
                 </div>
 
                 <div className="px-4 py-3 flex flex-col justify-between min-w-0">
-                  <span className="text-[10px] font-bold text-[#144D2E] uppercase tracking-wider truncate">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
+                    Delivered
+                  </span>
+                  <div className="text-xl font-bold text-emerald-700 mt-0.5 flex items-baseline gap-1.5 tabular-nums">
+                    <span>{deliveredCount}</span>
+                    <span className="text-xs font-medium text-emerald-600">({deliveredPercent}%)</span>
+                  </div>
+                </div>
+
+                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
                     Out for Delivery
                   </span>
-                  <div className="text-xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
+                  <div className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">
                     {outForDeliveryCount}
                   </div>
                 </div>
 
                 <div className="px-4 py-3 flex flex-col justify-between min-w-0">
-                  <span className="text-[10px] font-bold text-[#6B7065] uppercase tracking-wider truncate">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
                     Pending Prep
                   </span>
-                  <div className="text-xl font-black font-heading text-[#0B261A] mt-0.5 tabular-nums">
+                  <div className="text-xl font-bold text-slate-900 mt-0.5 tabular-nums">
                     {pendingCount}
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0 bg-[#FFFDF7]">
-                  <span className="text-[10px] font-bold text-[#8C5B12] uppercase tracking-wider truncate">
+                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                  <span className="text-[11px] font-medium text-slate-500 truncate">
                     Paused
                   </span>
-                  <div className="text-xl font-black font-heading text-[#8C5B12] mt-0.5 tabular-nums">
+                  <div className="text-xl font-bold text-amber-700 mt-0.5 tabular-nums">
                     {canceledCount}
                   </div>
                 </div>
 
-                <div className={`px-4 py-3 flex flex-col justify-between min-w-0 ${notReceivedCount > 0 ? 'bg-red-50/80' : ''}`}>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider truncate ${notReceivedCount > 0 ? 'text-red-700' : 'text-[#6B7065]'}`}>
+                <div className={`px-4 py-3 flex flex-col justify-between min-w-0 ${notReceivedCount > 0 ? 'bg-red-50/70' : ''}`}>
+                  <span className={`text-[11px] font-medium truncate ${notReceivedCount > 0 ? 'text-red-700' : 'text-slate-500'}`}>
                     Issues
                   </span>
-                  <div className={`text-xl font-black font-heading mt-0.5 tabular-nums ${notReceivedCount > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
+                  <div className={`text-xl font-bold mt-0.5 tabular-nums ${notReceivedCount > 0 ? 'text-red-700' : 'text-slate-900'}`}>
                     {notReceivedCount}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* CLEAN UNCLUTTERED FILTER & SEARCH BAR */}
-            <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#DFD4BE] shadow-2xs space-y-3">
+            {/* CLEAN SAAS FILTER & SEARCH BAR */}
+            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
               <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
 
                 {/* SEARCH INPUT */}
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#6B7065] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search customer, mobile, plan, meal, or address..."
-                    className="w-full pl-9 pr-4 py-2 bg-[#FAF7EE] border border-[#E4D9C5] rounded-xl text-xs font-semibold outline-none focus:border-[#144D2E] focus:bg-white transition-all text-[#0B261A]"
+                    className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-emerald-600 focus:bg-white transition-colors text-slate-900"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7065] hover:text-[#0B261A]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -3643,23 +3617,23 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
                 {/* DATE PICKER & MEAL SESSION */}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center gap-1 bg-[#FAF7EE] border border-[#E4D9C5] rounded-xl p-1">
+                  <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
                     <button
                       type="button"
                       onClick={handlePrevDay}
                       title="Previous Day"
-                      className="w-7 h-7 rounded-lg hover:bg-white text-[#3C4B42] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-md hover:bg-white text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
 
                     <div className="flex items-center gap-1.5 px-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#144D2E]" />
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
                       <input
                         type="date"
                         value={selectedDate}
                         onChange={(e) => setSelectedDate(e.target.value)}
-                        className="text-xs font-bold text-[#0B261A] bg-transparent outline-none cursor-pointer"
+                        className="text-xs font-medium text-slate-900 bg-transparent outline-none cursor-pointer"
                       />
                     </div>
 
@@ -3667,7 +3641,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       type="button"
                       onClick={handleNextDay}
                       title="Next Day"
-                      className="w-7 h-7 rounded-lg hover:bg-white text-[#3C4B42] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-md hover:bg-white text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -3675,7 +3649,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <button
                       type="button"
                       onClick={handleToday}
-                      className="text-[10px] font-black uppercase px-2 py-1 rounded-lg bg-[#EEF6F1] hover:bg-[#DCF2E3] text-[#144D2E] transition-colors cursor-pointer"
+                      className="text-[11px] font-semibold px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors cursor-pointer"
                     >
                       Today
                     </button>
@@ -3684,11 +3658,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   {/* Session buttons (Sunday automatically shows Lunch Only) */}
                   <div className="flex items-center gap-2 flex-wrap">
                     {isSundayDate(selectedDate) && (
-                      <span className="text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full">
+                      <span className="text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-md">
                         Sunday • Lunch Only
                       </span>
                     )}
-                    <div className="flex items-center bg-[#FAF7EE] p-1 rounded-full border border-[#E4D9C5] text-xs font-bold">
+                    <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200/80 text-xs font-medium">
                       {(isSundayDate(selectedDate)
                         ? (['All', 'Lunch'] as const)
                         : (['All', 'Breakfast', 'Lunch', 'Dinner'] as const)
@@ -3696,9 +3670,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <button
                           key={session}
                           onClick={() => setSelectedMealSession(session)}
-                          className={`px-3 py-1 rounded-full transition-all cursor-pointer ${selectedMealSession === session
-                            ? 'bg-[#144D2E] text-white shadow-2xs'
-                            : 'text-[#4D5D53] hover:text-[#0B261A]'
+                          className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${selectedMealSession === session
+                            ? 'bg-white text-slate-900 font-semibold shadow-2xs ring-1 ring-slate-200/80'
+                            : 'text-slate-600 hover:text-slate-900'
                             }`}
                         >
                           {session}
@@ -3710,7 +3684,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
 
               {/* STATUS FILTER PILLS & ACTIVE/CLOSED TOGGLE */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2.5 border-t border-[#ECE4D3] text-xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80 text-xs">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {[
                     { id: 'All', label: `All (${targetQueueLogs.length})` },
@@ -3723,9 +3697,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     <button
                       key={pill.id}
                       onClick={() => setSelectedStatusFilter(pill.id as any)}
-                      className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer border ${selectedStatusFilter === pill.id
-                        ? 'bg-[#EEF6F1] border-[#82CAA0] text-[#144D2E]'
-                        : 'bg-[#FAF7EE] border-transparent text-[#525B55] hover:border-[#DFD4BE]'
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium shrink-0 transition-colors cursor-pointer border ${selectedStatusFilter === pill.id
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold'
+                        : 'bg-slate-50 border-slate-200/80 text-slate-600 hover:bg-slate-100'
                         }`}
                     >
                       {pill.label}
@@ -3734,16 +3708,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 </div>
 
                 {/* ACTIVE DISPATCHES VS CLOSED PLANS TOGGLE */}
-                <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80 shrink-0 self-start sm:self-center">
                   <button
                     type="button"
                     onClick={() => {
                       setShowClosedPlans(false);
                       setSelectedStatusFilter('All');
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${!showClosedPlans
-                      ? 'bg-[#144D2E] border-[#144D2E] text-white'
-                      : 'bg-[#FAF7EE] border-[#E4D9C5] text-[#525B55] hover:text-[#0B261A]'
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${!showClosedPlans
+                      ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                      : 'text-slate-600 hover:text-slate-900'
                       }`}
                   >
                     Active Queue ({activePlansCount})
@@ -3754,9 +3728,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       setShowClosedPlans(true);
                       setSelectedStatusFilter('All');
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${showClosedPlans
-                      ? 'bg-[#0B261A] border-[#0B261A] text-white'
-                      : 'bg-[#FAF7EE] border-[#E4D9C5] text-[#525B55] hover:text-[#0B261A]'
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${showClosedPlans
+                      ? 'bg-slate-900 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
                       }`}
                   >
                     Closed Plans ({closedPlansCount})

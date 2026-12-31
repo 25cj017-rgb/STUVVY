@@ -1394,14 +1394,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         onLogoClick={() => setActiveNav('dashboard')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1.5 bg-white border border-[#EAE6DF] rounded-xl px-2.5 py-1.5 shadow-2xs">
-              <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <input
                 type="date"
                 aria-label="Select executive delivery date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="text-xs font-bold text-[#0B261A] bg-transparent outline-none cursor-pointer"
+                className="text-xs font-medium text-slate-800 bg-transparent outline-none cursor-pointer"
               />
             </div>
 
@@ -1411,12 +1411,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 setProfileSubSection('notifications');
                 setActiveNav('profile');
               }}
-              className="relative px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F3F0EA] border border-[#EAE6DF] flex items-center gap-1.5 cursor-pointer"
+              className="relative px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 flex items-center gap-1.5 cursor-pointer"
               title="Notifications"
             >
-              <Bell className={`w-4 h-4 ${execUnreadCount > 0 ? 'text-[#EA7317]' : 'text-[#134E26]'}`} />
+              <Bell className={`w-4 h-4 ${execUnreadCount > 0 ? 'text-amber-600' : 'text-slate-600'}`} />
               {execUnreadCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#EA7317] text-white text-[10px] font-black flex items-center justify-center">
+                <span className="min-w-[18px] h-[18px] px-1 rounded-md bg-amber-500 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                   {execUnreadCount}
                 </span>
               )}
@@ -1428,10 +1428,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 setRefreshing(true);
                 Promise.all([fetchDashboard(), fetchPayroll(), fetchExecNotifications()]);
               }}
-              className="p-2 rounded-xl bg-white hover:bg-[#F3F0EA] border border-[#EAE6DF] cursor-pointer"
+              className="p-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 cursor-pointer"
               title="Refresh executive data"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#134E26] ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-slate-600 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
           </>
         }
@@ -1439,9 +1439,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           <button
             type="button"
             onClick={handleLogoutClick}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
           >
-            <LogOut className="w-3 h-3 text-[#F7D774]" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
           </button>
         }
@@ -1475,30 +1475,30 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </div>
         )}
 
-        {/* VIEW 1: DASHBOARD OVERVIEW (CALM LIGHTWEIGHT RIDER HOME) */}
+        {/* VIEW 1: DASHBOARD OVERVIEW (Universal SaaS & Courier App Layout) */}
         {activeNav === 'dashboard' && (
           <div className="space-y-4 text-left">
             {/* Compact Attendance & Live GPS Bar */}
             <div
-              className={`rounded-2xl border p-4 sm:p-5 shadow-2xs space-y-3 ${
+              className={`rounded-xl border p-4 sm:p-5 shadow-2xs space-y-3 bg-white ${
                 !hasCheckedIn && !attendance?.checkOutTime
-                  ? 'bg-[#FFFDF7] border-[#E6C26B]'
-                  : 'bg-white border-[#DFD4BE]'
+                  ? 'border-amber-300 ring-1 ring-amber-200/70'
+                  : 'border-slate-200'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     Daily Attendance &amp; Live GPS
                   </span>
-                  <div className="text-base font-bold font-heading text-[#0B261A] mt-0.5">{attendanceLabel}</div>
+                  <div className="text-base font-semibold text-slate-900 mt-0.5">{attendanceLabel}</div>
                   {!hasCheckedIn && !attendance?.checkOutTime && (
-                    <p className="text-xs text-[#5E645C] mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Mark Check-In to start today&apos;s deliveries and live GPS route tracking.
                     </p>
                   )}
                   {hasCheckedIn && !isSharingLocation && (
-                    <p className="text-xs text-[#144D2E] mt-0.5">
+                    <p className="text-xs text-emerald-700 font-medium mt-0.5">
                       Checked In! Tap <strong>Start Live GPS</strong> so customers &amp; Admin see live ETA.
                     </p>
                   )}
@@ -1509,15 +1509,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       type="button"
                       disabled={gpsCheckInLoading}
                       onClick={handleCheckInAndStartGps}
-                      className="group min-h-[40px] pl-4 pr-2 py-1 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs disabled:opacity-50"
+                      className="min-h-[38px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs inline-flex items-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50"
                     >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Navigation className="w-3.5 h-3.5 text-[#F7D774]" />
-                        <span>{gpsCheckInLoading ? 'Checking In...' : 'Check In to Start GPS'}</span>
-                      </span>
-                      <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
+                      <Navigation className="w-3.5 h-3.5" />
+                      <span>{gpsCheckInLoading ? 'Checking In...' : 'Check In to Start GPS'}</span>
                     </button>
                   ) : (
                     <>
@@ -1525,9 +1520,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelfAttendance('check_out')}
-                          className="bg-[#0D2F22] hover:bg-[#144D2E] text-white font-bold text-xs px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer"
+                          className="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <LogOut className="w-3.5 h-3.5 text-[#F7D774]" />
+                          <LogOut className="w-3.5 h-3.5" />
                           <span>Mark Check Out</span>
                         </button>
                       )}
@@ -1535,7 +1530,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => stopLocationSharing(true)}
-                          className="bg-red-600 text-white font-bold text-xs px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer"
+                          className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Radio className="w-3.5 h-3.5 animate-pulse" />
                           <span>Stop Live GPS</span>
@@ -1545,7 +1540,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                           type="button"
                           disabled={gpsStarting}
                           onClick={() => startLocationSharing(false)}
-                          className="bg-[#EEF6F1] hover:bg-[#DCF2E3] border border-[#C4DFCF] text-[#144D2E] font-bold text-xs px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer"
+                          className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-semibold text-xs px-3.5 py-2 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Navigation className="w-3.5 h-3.5" />
                           <span>{gpsStarting ? 'Starting GPS...' : 'Start Live GPS'}</span>
@@ -1556,24 +1551,24 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 </div>
               </div>
               {gpsError && (
-                <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                <div className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">
                   {gpsError}
                 </div>
               )}
             </div>
 
-            {/* Unified Today's Delivery Stats + Meal Session Quick Links (Single calm strip) */}
-            <div className="bg-white rounded-2xl border border-[#DFD4BE] shadow-2xs overflow-hidden">
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3]">
+            {/* Unified Today's Delivery Stats + Meal Session Quick Links */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200">
                 <button
                   type="button"
                   onClick={() => openDeliveryView('all')}
-                  className="p-4 hover:bg-[#FAF7EE] text-left cursor-pointer transition-colors"
+                  className="p-4 hover:bg-slate-50 text-left cursor-pointer transition-colors"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block truncate">
+                  <span className="text-xs font-medium text-slate-500 block truncate">
                     Today’s Assigned
                   </span>
-                  <span className="text-2xl font-black font-heading text-[#0B261A] mt-1 block tabular-nums">
+                  <span className="text-2xl font-bold text-slate-900 mt-1 block tabular-nums">
                     {metrics.totalAssigned}
                   </span>
                 </button>
@@ -1581,12 +1576,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => openDeliveryView('completed')}
-                  className="p-4 bg-[#F4FBF6]/60 hover:bg-[#EEF6F1] text-left cursor-pointer transition-colors"
+                  className="p-4 hover:bg-slate-50 text-left cursor-pointer transition-colors"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block truncate">
+                  <span className="text-xs font-medium text-slate-500 block truncate">
                     Completed
                   </span>
-                  <span className="text-2xl font-black font-heading text-[#144D2E] mt-1 block tabular-nums">
+                  <span className="text-2xl font-bold text-emerald-700 mt-1 block tabular-nums">
                     {metrics.completed}
                   </span>
                 </button>
@@ -1594,12 +1589,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => openDeliveryView('pending')}
-                  className="p-4 bg-[#FFFDF7] hover:bg-[#FDF6E7] text-left cursor-pointer transition-colors"
+                  className="p-4 hover:bg-slate-50 text-left cursor-pointer transition-colors"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12] block truncate">
+                  <span className="text-xs font-medium text-slate-500 block truncate">
                     Pending
                   </span>
-                  <span className="text-2xl font-black font-heading text-[#0B261A] mt-1 block tabular-nums">
+                  <span className="text-2xl font-bold text-amber-700 mt-1 block tabular-nums">
                     {metrics.pending}
                   </span>
                 </button>
@@ -1607,59 +1602,59 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => openDeliveryView('failed')}
-                  className={`p-4 hover:bg-red-50/60 text-left cursor-pointer transition-colors ${metrics.notDelivered > 0 ? 'bg-red-50/40' : ''}`}
+                  className="p-4 hover:bg-slate-50 text-left cursor-pointer transition-colors"
                 >
-                  <span className={`text-[10px] font-bold uppercase tracking-wider block truncate ${metrics.notDelivered > 0 ? 'text-red-700' : 'text-[#6B7065]'}`}>
+                  <span className="text-xs font-medium text-slate-500 block truncate">
                     Failed
                   </span>
-                  <span className={`text-2xl font-black font-heading mt-1 block tabular-nums ${metrics.notDelivered > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
+                  <span className={`text-2xl font-bold mt-1 block tabular-nums ${metrics.notDelivered > 0 ? 'text-red-600' : 'text-slate-900'}`}>
                     {metrics.notDelivered}
                   </span>
                 </button>
               </div>
 
-              <div className="px-4 py-2.5 bg-[#FAF7EE]/80 border-t border-[#ECE4D3] grid grid-cols-3 divide-x divide-[#DFD4BE]">
+              <div className="px-4 py-2.5 bg-slate-50/80 border-t border-slate-200 grid grid-cols-3 divide-x divide-slate-200">
                 <button
                   type="button"
                   onClick={() => openDeliveryView('breakfast')}
-                  className="px-2 py-1 hover:text-[#144D2E] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-semibold text-[#3C4B42]"
+                  className="px-2 py-1 hover:text-emerald-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600"
                 >
-                  <Coffee className="w-3.5 h-3.5 text-[#8C5B12] shrink-0" />
+                  <Coffee className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                   <span className="truncate">
-                    Breakfast: <strong className="text-[#0B261A] tabular-nums">{isSelectedSunday ? 'Sun Off' : mealCounts.Breakfast}</strong>
+                    Breakfast: <strong className="text-slate-900 tabular-nums">{isSelectedSunday ? 'Sun Off' : mealCounts.Breakfast}</strong>
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openDeliveryView('lunch')}
-                  className="px-2 py-1 hover:text-[#144D2E] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-semibold text-[#3C4B42]"
+                  className="px-2 py-1 hover:text-emerald-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600"
                 >
-                  <Utensils className="w-3.5 h-3.5 text-[#144D2E] shrink-0" />
+                  <Utensils className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span className="truncate">
-                    Lunch: <strong className="text-[#0B261A] tabular-nums">{mealCounts.Lunch}</strong>
+                    Lunch: <strong className="text-slate-900 tabular-nums">{mealCounts.Lunch}</strong>
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openDeliveryView('dinner')}
-                  className="px-2 py-1 hover:text-[#144D2E] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-semibold text-[#3C4B42]"
+                  className="px-2 py-1 hover:text-emerald-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium text-slate-600"
                 >
-                  <Moon className="w-3.5 h-3.5 text-[#7A1F28] shrink-0" />
+                  <Moon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span className="truncate">
-                    Dinner: <strong className="text-[#0B261A] tabular-nums">{isSelectedSunday ? 'Sun Off' : mealCounts.Dinner}</strong>
+                    Dinner: <strong className="text-slate-900 tabular-nums">{isSelectedSunday ? 'Sun Off' : mealCounts.Dinner}</strong>
                   </span>
                 </button>
               </div>
             </div>
 
-            {/* Compact Notifications Preview */}
-            <div className="bg-white rounded-2xl border border-[#DFD4BE] p-4 sm:p-5 shadow-2xs space-y-2.5">
+            {/* Compact Route Alerts Preview */}
+            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold font-heading text-[#0B261A] flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#D99B26]" />
-                  <span>Route Alerts ({execUnreadCount} Unread)</span>
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-amber-600" />
+                  <span>Recent Updates ({execUnreadCount} Unread)</span>
                 </h3>
                 <button
                   type="button"
@@ -1667,24 +1662,24 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                     setProfileSubSection('notifications');
                     setActiveNav('profile');
                   }}
-                  className="text-xs font-bold text-[#144D2E] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
                 >
                   View All
                 </button>
               </div>
               {execNotifications.length === 0 ? (
-                <p className="text-xs text-[#6B7065]">
-                  No new route alerts. Assignment updates, salary status &amp; customer pauses appear here automatically.
+                <p className="text-xs text-slate-500">
+                  No new route alerts. Assignment updates, payroll status &amp; customer pauses appear here automatically.
                 </p>
               ) : (
-                <div className="divide-y divide-[#ECE4D3]">
+                <div className="divide-y divide-slate-100">
                   {execNotifications.slice(0, 3).map((n) => (
-                    <div key={n.id} className="py-2 first:pt-0 last:pb-0 text-xs">
-                      <div className="font-bold text-[#0B261A] flex items-center gap-2">
-                        {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-[#D99B26] shrink-0" />}
+                    <div key={n.id} className="py-2.5 first:pt-0 last:pb-0 text-xs">
+                      <div className="font-semibold text-slate-900 flex items-center gap-2">
+                        {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />}
                         <span>{n.title}</span>
                       </div>
-                      <p className="text-[11px] text-[#5E645C] mt-0.5 line-clamp-2">{n.message}</p>
+                      <p className="text-[11.5px] text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>
                     </div>
                   ))}
                 </div>
@@ -1697,7 +1692,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {isDeliveryListNav && (
           <div className="space-y-4">
             {/* Clean Wrapping Delivery Sub-Tabs */}
-            <div className="bg-white rounded-2xl border border-[#EAE6DF] p-2 shadow-2xs flex flex-wrap items-center gap-1.5">
+            <div className="inline-flex max-w-full bg-slate-100 rounded-xl border border-slate-200/80 p-1 flex-wrap items-center gap-1">
               {(
                 [
                   { id: 'all', label: `All (${metrics.totalAssigned})` },
@@ -1714,10 +1709,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setDeliveryTab(tab.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     deliveryTab === tab.id
-                      ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-xs'
-                      : 'text-zinc-700 hover:bg-zinc-100'
+                      ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -2390,47 +2385,47 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         {/* VIEW 5: PROFILE & PAY (Salary & UPI | Petrol Claims | Notifications | Support) */}
         {activeNav === 'profile' && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-[#EAE6DF] p-2 grid grid-cols-2 sm:grid-cols-4 gap-2 shadow-2xs">
+            <div className="bg-slate-100 rounded-xl border border-slate-200/80 p-1 grid grid-cols-2 sm:grid-cols-4 gap-1">
               <button
                 type="button"
                 onClick={() => setProfileSubSection('salary')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   profileSubSection === 'salary'
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
-                    : 'text-zinc-700 hover:bg-zinc-100'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Wallet className="w-4 h-4" />
+                <Wallet className="w-4 h-4 text-emerald-700" />
                 <span>Salary &amp; UPI</span>
               </button>
               <button
                 type="button"
                 onClick={() => setProfileSubSection('petrol')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   profileSubSection === 'petrol'
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
-                    : 'text-zinc-700 hover:bg-zinc-100'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Fuel className="w-4 h-4" />
+                <Fuel className="w-4 h-4 text-emerald-700" />
                 <span>Petrol Claims</span>
                 {petrolDue && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-red-600 text-white">Due</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white font-semibold">Due</span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setProfileSubSection('notifications')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   profileSubSection === 'notifications'
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
-                    : 'text-zinc-700 hover:bg-zinc-100'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Bell className="w-4 h-4" />
+                <Bell className="w-4 h-4 text-emerald-700" />
                 <span>Alerts</span>
                 {execUnreadCount > 0 && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[#EA7317] text-white">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white font-semibold tabular-nums">
                     {execUnreadCount}
                   </span>
                 )}
@@ -2438,13 +2433,13 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setProfileSubSection('support')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                   profileSubSection === 'support'
-                    ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]'
-                    : 'text-zinc-700 hover:bg-zinc-100'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <HelpCircle className="w-4 h-4" />
+                <HelpCircle className="w-4 h-4 text-emerald-700" />
                 <span>Support</span>
               </button>
             </div>

@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Home, Menu, X, MapPin } from 'lucide-react';
-import { SiteFooter } from './SiteFooter';
+import { Home, Menu, X, MoreHorizontal } from 'lucide-react';
 
 export interface SidebarNavItem {
   id: string;
@@ -30,7 +29,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
   navItems,
   activeId,
   onSelect,
-  subtitle = 'Taste of Home Food',
+  subtitle = 'Operations Console',
   headerTitle,
   headerSubtitle,
   topRightActions,
@@ -44,14 +43,14 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
     if (item.badge === undefined || item.badge === '') return null;
     return (
       <span
-        className={`text-[10px] px-1.5 py-0.5 rounded-full font-black shrink-0 leading-none ${
+        className={`text-[10.5px] px-1.5 py-0.5 rounded-md font-semibold shrink-0 leading-none tabular-nums ${
           isActive
-            ? 'bg-white/20 text-[#F7D774]'
+            ? 'bg-emerald-700 text-white'
             : item.badgeColor === 'green'
-            ? 'bg-[#E2F4E8] text-[#14532D]'
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
             : item.badgeColor === 'orange'
-            ? 'bg-[#FEF0D5] text-[#9A4D0E]'
-            : 'bg-white border border-[#E5DAC3] text-[#3E584A]'
+            ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+            : 'bg-slate-100 text-slate-600'
         }`}
       >
         {item.badge}
@@ -59,24 +58,22 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
     );
   };
 
-  return (
-    <div className="min-h-dvh w-full flex flex-col bg-[#FBF7EE] text-[#1A1F1C] relative overflow-x-clip">
-      {/* SUBTLE HOME-PAGE RADIAL AMBIENT DEPTH */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-24 right-0 w-[620px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(212,155,53,0.14)_0%,rgba(28,91,56,0.06)_48%,transparent_72%)] z-0"
-      />
+  // Mobile Bottom App Dock items: show all if <= 5 tabs (Executive), else 4 + More drawer trigger (Admin)
+  const showMoreInDock = navItems.length > 5;
+  const dockItems = showMoreInDock ? navItems.slice(0, 4) : navItems;
 
-      {/* FLOATING LUXE PILL TOP HEADER (MATCHING HOME PAGE SiteHeader.tsx) */}
-      <header className="no-print sticky top-0 z-40 pt-[calc(8px+env(safe-area-inset-top))] pb-2 px-3 sm:px-6 pointer-events-none">
-        <div className="max-w-7xl mx-auto bg-[#FFFEFA]/96 backdrop-blur-lg shadow-[0_10px_30px_-10px_rgba(11,38,26,0.14)] rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3 pointer-events-auto border border-[#DFD4BE]">
-          {/* Brand Logo */}
+  return (
+    <div className="stuvvy-ops-portal min-h-dvh w-full flex bg-slate-50 text-slate-900 relative overflow-x-clip">
+      {/* DESKTOP LEFT WORKSPACE SIDEBAR (Universal SaaS Navigation Rail) */}
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-60 xl:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh bg-white border-r border-slate-200 z-30">
+        {/* Brand Anchor */}
+        <div className="h-14 px-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onLogoClick?.()}
-            className="flex items-center gap-2.5 shrink-0 min-w-0 group pl-0.5 text-left cursor-pointer"
+            className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/60 bg-white shrink-0 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 shadow-2xs">
               <img
                 src="/STUVVY-LOGO.jpeg"
                 alt="Stuvvy Logo"
@@ -84,20 +81,25 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               />
             </div>
             <div className="min-w-0">
-              <div className="font-heading text-lg sm:text-xl font-semibold tracking-tight text-[#0B261A] leading-none">
-                Stuvvy.in
+              <div className="text-sm font-bold text-slate-900 tracking-tight leading-none flex items-center gap-1.5">
+                <span>Stuvvy</span>
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  Ops
+                </span>
               </div>
-              <div className="text-[10.5px] font-medium text-[#6B7065] mt-0.5 hidden 2xl:block truncate">
+              <div className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
                 {subtitle}
               </div>
             </div>
           </button>
+        </div>
 
-          {/* Desktop Center Pill Navigation Track (all tabs visible cleanly, exact Home Page pill format) */}
-          <nav
-            aria-label="Portal navigation"
-            className="hidden lg:flex items-center justify-center gap-1 bg-[#F5EFE2]/75 border border-[#E5DAC3]/80 rounded-full p-1 shrink-0"
-          >
+        {/* Nav Links */}
+        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          <div className="px-2.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+            Workspace
+          </div>
+          <nav aria-label="Portal navigation" className="space-y-1">
             {navItems.map((item) => {
               const isActive = item.id === activeId;
               return (
@@ -105,67 +107,61 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelect(item.id)}
-                  className={`px-3 py-1.5 rounded-full text-[12px] transition-all duration-300 ease-luxe whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors cursor-pointer text-left ${
                     isActive
-                      ? 'bg-[#144D2E] text-white font-bold shadow-xs'
-                      : 'font-semibold text-[#3C4B42] hover:text-[#0B261A] hover:bg-white/75'
+                      ? 'bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-200/80'
+                      : 'text-slate-600 font-medium hover:bg-slate-100/80 hover:text-slate-900'
                   }`}
                 >
-                  <span className={`shrink-0 ${isActive ? 'text-[#F7D774]' : 'text-[#557461]'}`}>
-                    {item.icon}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className={`shrink-0 ${isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
                   </span>
-                  <span>{item.label}</span>
                   {renderBadge(item, isActive)}
                 </button>
               );
             })}
           </nav>
+        </div>
 
-          {/* Right Utilities: Clean Website Pill + Role/Logout + Mobile Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Link
-              href="/"
-              onClick={() => onLogoClick?.()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-semibold text-[#0B261A] transition-colors cursor-pointer shrink-0"
-              title="Open Public Stuvvy Website"
-            >
-              <Home className="w-3.5 h-3.5 text-[#144D2E]" />
-              <span>Website</span>
-            </Link>
-
-            {bottomAction && <div className="hidden lg:flex items-center gap-1.5">{bottomAction}</div>}
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden w-9 h-9 rounded-full bg-[#EEF6F1] hover:bg-[#DCF2E3] border border-[#C4DFCF] text-[#144D2E] flex items-center justify-center shrink-0 cursor-pointer"
-              aria-label="Open portal navigation"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+        {/* Sidebar Footer Utilities */}
+        <div className="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2 shrink-0">
+          <Link
+            href="/"
+            onClick={() => onLogoClick?.()}
+            className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors"
+          >
+            <Home className="w-3.5 h-3.5 text-slate-500" />
+            <span>Open Public Website</span>
+          </Link>
+          {bottomAction && <div className="flex flex-wrap items-center gap-1.5">{bottomAction}</div>}
+          <div className="text-[10.5px] text-slate-400 px-1 pt-0.5 truncate">
+            Coimbatore • FSSAI 22426558000927
           </div>
         </div>
-      </header>
+      </aside>
 
-      {/* MOBILE SLIDE-OVER NAVIGATION DRAWER */}
+      {/* MOBILE / TABLET SLIDE-OVER DRAWER */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-[#0B261A]/45 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/45 backdrop-blur-xs"
           />
-          <div className="relative z-10 w-72 max-w-[85vw] h-full bg-[#FBF7EE] text-[#0B261A] border-r border-[#E4DCCB] shadow-2xl flex flex-col justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+          <div className="relative z-10 w-72 max-w-[85vw] h-full bg-white text-slate-900 border-r border-slate-200 shadow-2xl flex flex-col justify-between pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
             <div className="p-4 space-y-4 overflow-y-auto">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6DEC8]">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#D49B35]/60 bg-white shrink-0">
+                  <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
                     <img src="/STUVVY-LOGO.jpeg" alt="Stuvvy Logo" className="w-full h-full object-cover" />
                   </div>
                   <div className="min-w-0 text-left">
-                    <div className="font-heading text-lg font-semibold text-[#0B261A] leading-none">
-                      Stuvvy.in
+                    <div className="text-sm font-bold text-slate-900 leading-none">
+                      Stuvvy Ops
                     </div>
-                    <div className="text-[10px] font-semibold text-[#547360] mt-0.5 truncate">
+                    <div className="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
                       {subtitle}
                     </div>
                   </div>
@@ -173,32 +169,32 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-8 h-8 rounded-full bg-white border border-[#DFD4BE] text-[#0B261A] flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
                   aria-label="Close menu"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <nav className="space-y-1.5">
+              <nav className="space-y-1">
                 {navItems.map((item) => {
                   const isActive = item.id === activeId;
                   return (
                     <button
-                      key={item.id}
+                      key={`drawer-${item.id}`}
                       type="button"
                       onClick={() => {
                         onSelect(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`w-full min-h-[42px] flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-[13px] transition-all cursor-pointer text-left ${
+                      className={`w-full min-h-[42px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] transition-colors cursor-pointer text-left ${
                         isActive
-                          ? 'bg-[#144D2E] text-white font-bold shadow-xs'
-                          : 'bg-white/75 border border-[#EAE2D3] text-[#314E3D] font-semibold hover:bg-[#EEF6F1]'
+                          ? 'bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-200'
+                          : 'text-slate-700 font-medium hover:bg-slate-100'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
-                        <span className={`shrink-0 ${isActive ? 'text-[#F7D774]' : 'text-[#557461]'}`}>
+                        <span className={`shrink-0 ${isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
                           {item.icon}
                         </span>
                         <span className="truncate">{item.label}</span>
@@ -210,13 +206,13 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
               </nav>
             </div>
 
-            <div className="p-4 space-y-2.5 border-t border-[#E6DEC8] bg-[#F4EFE2]">
+            <div className="p-4 space-y-2.5 border-t border-slate-200 bg-slate-50">
               {bottomAction}
-              <div className="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+              <div className="grid grid-cols-3 gap-1.5 text-[11px] font-medium">
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-2 py-1.5 rounded-full bg-white hover:bg-[#E7F4EC] border border-[#DFD6C2] text-[#144D2E] text-center truncate"
+                  className="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-center truncate"
                 >
                   Website
                 </Link>
@@ -226,7 +222,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                     setMobileMenuOpen(false);
                     setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                   }}
-                  className="px-2 py-1.5 rounded-full bg-white hover:bg-[#E7F4EC] border border-[#DFD6C2] text-[#144D2E] text-center truncate"
+                  className="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-center truncate"
                 >
                   Customer
                 </Link>
@@ -236,87 +232,132 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                     setMobileMenuOpen(false);
                     setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80);
                   }}
-                  className="px-2 py-1.5 rounded-full bg-white hover:bg-[#E7F4EC] border border-[#DFD6C2] text-[#144D2E] text-center truncate"
+                  className="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-center truncate"
                 >
                   Rider
                 </Link>
               </div>
-              <p className="font-heading italic text-xs text-[#466251] text-center">
-                Sit back and relax, let <span className="text-[#9E6810] font-bold">Stuvvy</span> serve you.
-              </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* MAIN CLEAN LIGHTWEIGHT WORKSPACE */}
-      <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 pt-1.5 sm:pt-3 pb-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          {/* SLIM EDITORIAL PAGE BAR (Replaces heavy dark banner; saves vertical height & removes duplicate chrome) */}
-          {(headerTitle || topRightActions) && (
-            <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5 border-b border-[#E5DAC3]/80">
-              <div className="min-w-0 text-left space-y-0.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {headerTitle && (
-                    <h1 className="font-heading text-xl sm:text-2xl font-semibold tracking-tight text-[#0B261A] leading-tight">
-                      {headerTitle}
-                    </h1>
-                  )}
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#EEF6F1] border border-[#C4DFCF] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#144D2E]">
-                    <MapPin className="h-3 w-3 shrink-0" />
-                    <span>{subtitle}</span>
-                  </span>
-                </div>
+      {/* RIGHT WORKSPACE COLUMN */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* SINGLE SLIM TOP BAR (56px height, zero duplicate titles or marketing headers) */}
+        <header className="no-print sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 pt-[env(safe-area-inset-top)]">
+          <div className="h-14 px-3 sm:px-6 max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden w-9 h-9 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer"
+                aria-label="Open portal navigation"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+
+              <div className="min-w-0 flex items-center gap-2.5">
+                {headerTitle && (
+                  <h1 className="text-sm sm:text-base font-semibold text-slate-900 tracking-tight truncate">
+                    {headerTitle}
+                  </h1>
+                )}
                 {headerSubtitle && (
-                  <p className="text-xs text-[#5E645C] leading-snug max-w-2xl truncate sm:whitespace-normal">
+                  <span className="hidden 2xl:inline text-xs text-slate-500 border-l border-slate-200 pl-2.5 truncate max-w-md">
                     {headerSubtitle}
-                  </p>
+                  </span>
                 )}
               </div>
+            </div>
 
-              {topRightActions && (
-                <div className="flex flex-wrap items-center md:justify-end gap-1.5 shrink-0 text-[#0B261A]">
-                  {topRightActions}
-                </div>
-              )}
-            </section>
-          )}
+            {/* Right Utility Controls */}
+            {topRightActions && (
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                {topRightActions}
+              </div>
+            )}
+          </div>
+        </header>
 
-          {/* MOBILE / TABLET HORIZONTAL PILL TABS (Matches Home Page / Menu Strip cleanly right above content) */}
-          <nav
-            aria-label="Mobile portal tabs"
-            className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
-          >
-            {navItems.map((item) => {
-              const isActive = item.id === activeId;
-              return (
-                <button
-                  key={`mob-${item.id}`}
-                  type="button"
-                  onClick={() => onSelect(item.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border transition cursor-pointer ${
-                    isActive
-                      ? 'bg-[#144D2E] text-white border-[#144D2E] font-bold shadow-xs'
-                      : 'bg-white text-[#314E3D] border-[#DFD4BE] font-semibold hover:bg-[#EEF6F1]'
-                  }`}
-                >
-                  <span className={isActive ? 'text-[#F7D774]' : 'text-[#557461]'}>{item.icon}</span>
-                  <span>{item.label}</span>
-                  {renderBadge(item, isActive)}
-                </button>
-              );
-            })}
-          </nav>
+        {/* WORKSPACE SCROLL CANVAS */}
+        <main className="flex-1 w-full px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8">
+          <div className="max-w-[1400px] mx-auto space-y-5">
+            {children}
+          </div>
+        </main>
 
-          {/* WORKSPACE CHILDREN */}
-          <div>{children}</div>
-        </div>
-      </main>
-
-      {/* CONSISTENT EDITORIAL FOOTER */}
-      <div className="relative z-10 pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0">
-        <SiteFooter compact />
+        {/* MINIMALIST OPERATIONAL FOOTER */}
+        <footer className="no-print hidden lg:flex items-center justify-between px-6 py-3 border-t border-slate-200/80 bg-white/50 text-[11px] text-slate-400">
+          <span>Stuvvy Cloud Kitchen • Operations Workspace</span>
+          <span>Coimbatore, Tamil Nadu • FSSAI 22426558000927</span>
+        </footer>
       </div>
+
+      {/* MOBILE APP BOTTOM DOCK (Swiggy/Linear Mobile Format — instant 1-thumb navigation) */}
+      <nav
+        aria-label="Mobile portal tabs"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div
+          className={`grid ${
+            showMoreInDock || navItems.length >= 5
+              ? 'grid-cols-5'
+              : navItems.length === 4
+              ? 'grid-cols-4'
+              : navItems.length === 3
+              ? 'grid-cols-3'
+              : navItems.length === 2
+              ? 'grid-cols-2'
+              : 'grid-cols-1'
+          } h-16 px-1`}
+        >
+          {dockItems.map((item) => {
+            const isActive = item.id === activeId;
+            return (
+              <button
+                key={`mob-${item.id}`}
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors ${
+                  isActive ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <div className="relative">
+                  {item.icon}
+                  {item.badge !== undefined && item.badge !== '' && (
+                    <span
+                      className={`absolute -top-1.5 -right-2.5 px-1 min-w-[14px] h-[14px] rounded-full text-[9px] font-bold flex items-center justify-center leading-none ${
+                        item.badgeColor === 'orange'
+                          ? 'bg-amber-500 text-white'
+                          : isActive
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {String(item.badge).split(' ')[0]}
+                    </span>
+                  )}
+                </div>
+                <span className={`text-[10px] leading-none truncate max-w-full ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                  {item.label.replace('Daily ', '').replace('Profile & ', '')}
+                </span>
+              </button>
+            );
+          })}
+
+          {showMoreInDock && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="flex flex-col items-center justify-center gap-1 px-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+              <span className="text-[10px] font-medium leading-none">More</span>
+            </button>
+          )}
+        </div>
+      </nav>
     </div>
   );
 };

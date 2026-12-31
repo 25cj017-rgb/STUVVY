@@ -469,15 +469,15 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
     return (
       <div className="space-y-4 text-left">
         {/* Compact Payroll Header + Month Selector & Unified KPI Strip */}
-        <div className="bg-white border border-[#DFD4BE] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-bold font-heading text-[#0B261A] flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-[#144D2E]" />
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-emerald-700" />
                 <span>{monthLabel} Salary Register</span>
               </h3>
-              <p className="text-xs text-[#5E645C] mt-0.5">
-                Salary day: <strong className="text-[#0B261A]">{salaryDayDisplay}</strong>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Salary day: <strong className="text-slate-800">{salaryDayDisplay}</strong>
               </p>
             </div>
 
@@ -491,17 +491,17 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   key={m.key}
                   type="button"
                   onClick={() => onChangeMonthKey(m.key)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                     selectedMonthKey === m.key
-                      ? 'bg-[#144D2E] border-[#144D2E] text-white'
-                      : 'bg-[#FAF7EE] hover:bg-[#F2E9D5] text-[#3C4B42] border-[#DFD4BE]'
+                      ? 'bg-emerald-700 border-emerald-700 text-white'
+                      : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
                   }`}
                 >
                   {m.label}
                 </button>
               ))}
-              <div className="flex items-center gap-1.5 bg-[#FAF7EE] border border-[#DFD4BE] rounded-full px-3 py-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#144D2E]" />
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
                 <input
                   type="month"
                   min={KITCHEN_START_MONTH_KEY}
@@ -510,52 +510,52 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   onChange={(e) => {
                     if (e.target.value) onChangeMonthKey(e.target.value);
                   }}
-                  className="bg-transparent text-xs font-bold text-[#0B261A] outline-none cursor-pointer"
+                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
           {/* Unified 4-Metric Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3] rounded-xl border border-[#ECE4D3] bg-[#FAF7EE]/60">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/60">
             <div className="px-4 py-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+              <span className="text-[11px] font-medium text-slate-500 block">
                 {monthLabel} Salary Day
               </span>
-              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
+              <span className="text-base font-bold text-slate-900 block tabular-nums mt-0.5">
                 {salaryDayDisplay}
               </span>
             </div>
 
-            <div className="px-4 py-2.5 bg-[#F4FBF6]/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+            <div className="px-4 py-2.5 bg-emerald-50/40">
+              <span className="text-[11px] font-medium text-emerald-700 block">
                 Payroll Total
               </span>
-              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
+              <span className="text-base font-bold text-slate-900 block tabular-nums mt-0.5">
                 ₹{payrollTotals.totalPayable.toLocaleString('en-IN')}{' '}
-                <span className="text-[11px] font-semibold text-[#5E645C]">({profiles.length})</span>
+                <span className="text-xs font-medium text-slate-500">({profiles.length})</span>
               </span>
             </div>
 
             <div className="px-4 py-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+              <span className="text-[11px] font-medium text-emerald-700 block">
                 Processed / Approved
               </span>
-              <span className="text-lg font-black font-heading text-[#0B261A] block tabular-nums">
+              <span className="text-base font-bold text-slate-900 block tabular-nums mt-0.5">
                 {payrollTotals.processedCount}
                 {payrollTotals.approvedCount > 0 && (
-                  <span className="text-[11px] font-bold text-[#8C5B12] ml-1.5">
+                  <span className="text-xs font-semibold text-amber-700 ml-1.5">
                     • {payrollTotals.approvedCount} in 24h
                   </span>
                 )}
               </span>
             </div>
 
-            <div className="px-4 py-2.5 bg-[#FFFDF7]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12] block">
+            <div className="px-4 py-2.5 bg-amber-50/30">
+              <span className="text-[11px] font-medium text-amber-800 block">
                 Not Processed
               </span>
-              <span className="text-lg font-black font-heading text-[#8C5B12] block tabular-nums">
+              <span className="text-base font-bold text-amber-800 block tabular-nums mt-0.5">
                 {payrollTotals.notProcessedCount}
               </span>
             </div>

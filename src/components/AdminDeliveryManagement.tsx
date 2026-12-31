@@ -685,51 +685,47 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
   return (
     <div className="space-y-4 text-left">
-      {/* 1. COMPACT FLEET METRICS STRIP + SEGMENTED SUB-TABS (Eliminates heavy nested header box) */}
-      <div className="bg-white border border-[#DFD4BE] rounded-2xl shadow-2xs overflow-hidden">
-        <div className="px-4 py-2.5 bg-[#FAF7EE]/80 border-b border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 flex-wrap">
+      {/* 1. COMPACT FLEET METRICS STRIP + SEGMENTED SUB-TABS */}
+      <div className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+        <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80 flex-wrap">
             <button
               type="button"
               onClick={() => setExecSectionTab('directory')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 execSectionTab === 'directory'
-                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
-                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Users className="w-3.5 h-3.5 shrink-0" />
+              <Users className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
               <span>Fleet Directory</span>
             </button>
             <button
               type="button"
               onClick={() => setExecSectionTab('payroll')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 execSectionTab === 'payroll'
-                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
-                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Wallet className="w-3.5 h-3.5 shrink-0" />
+              <Wallet className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
               <span>Executive Payroll</span>
             </button>
             <button
               type="button"
               onClick={() => setExecSectionTab('petrol')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 execSectionTab === 'petrol'
-                  ? 'bg-[#144D2E] border-[#144D2E] text-white shadow-2xs'
-                  : 'bg-white text-[#3C4B42] border-[#DFD4BE] hover:bg-[#EEF6F1]'
+                  ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Fuel className="w-3.5 h-3.5 shrink-0" />
+              <Fuel className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
               <span>Petrol Claims</span>
               {pendingPetrolClaimsTotal > 0 && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    execSectionTab === 'petrol' ? 'bg-[#D99B26] text-[#0D2F22]' : 'bg-amber-100 text-amber-900'
-                  }`}
-                >
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold tabular-nums">
                   {pendingPetrolClaimsTotal}
                 </span>
               )}
@@ -739,44 +735,44 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           <button
             type="button"
             onClick={handleRefreshAll}
-            className="bg-white hover:bg-[#F2E9D5] text-[#0B261A] border border-[#DFD4BE] font-semibold text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 cursor-pointer"
+            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#144D2E]" />
+            <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
             <span>Refresh</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#ECE4D3]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200">
           <div className="px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Executives
             </span>
-            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
+            <span className="text-lg font-bold text-slate-900 tabular-nums">
               {executives.length}{' '}
-              <span className="text-[11px] font-semibold text-[#144D2E]">({activeExecs.length} active)</span>
+              <span className="text-xs font-medium text-emerald-700">({activeExecs.length} active)</span>
             </span>
           </div>
-          <div className="px-4 py-3 bg-[#F4FBF6]/50">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#144D2E] block">
+          <div className="px-4 py-3">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Assigned Routes
             </span>
-            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
+            <span className="text-lg font-bold text-slate-900 tabular-nums">
               {customers.filter((c) => !!c.assignedExecutiveId).length}
             </span>
           </div>
-          <div className="px-4 py-3 bg-[#FFFDF7]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C5B12] block">
+          <div className="px-4 py-3">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Unassigned Active
             </span>
-            <span className="text-lg font-black font-heading text-[#8C5B12] tabular-nums">
+            <span className={`text-lg font-bold tabular-nums ${unassignedCount > 0 ? 'text-amber-700' : 'text-slate-900'}`}>
               {unassignedCount}
             </span>
           </div>
           <div className="px-4 py-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7065] block">
+            <span className="text-[11px] font-medium text-slate-500 block">
               Petrol Pending
             </span>
-            <span className="text-lg font-black font-heading text-[#0B261A] tabular-nums">
+            <span className="text-lg font-bold text-slate-900 tabular-nums">
               {pendingPetrolClaimsTotal}
             </span>
           </div>
