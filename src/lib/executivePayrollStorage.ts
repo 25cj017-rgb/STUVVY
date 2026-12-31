@@ -48,6 +48,7 @@ export interface ExecutiveSalaryMonthRecord {
   netSalaryAmount: number;
   status: SalaryMonthStatus;
   payoutMethod?: PayoutMethod;
+  payoutTarget?: string;
   paymentReference?: string;
   approvedAt?: string;
   processedAt?: string;

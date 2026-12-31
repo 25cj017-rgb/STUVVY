@@ -404,7 +404,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               </span>
               <span className="text-[11px] text-slate-500 block">
                 {isProcessed
-                  ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
+                  ? `Processed ${curSal.processedAt ? `on ${formatIsoToDisplayDate(curSal.processedAt)}` : ''} via ${formatPayoutMethodLabel(curSal.payoutMethod)}${curSal.payoutTarget ? ` (${curSal.payoutTarget})` : ''}${curSal.paymentReference ? ` • Ref: ${curSal.paymentReference}` : ''}`
                   : isApproved
                   ? 'Will get credited within next 24 hours.'
                   : curSal.adminNote || 'Updated by Stuvvy Admin'}
@@ -552,7 +552,9 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           <div className="font-black text-zinc-950">{row.monthLabel}</div>
                           {row.breakdown && (
                             <div className="text-[10.5px] font-bold text-[#134E26] mt-0.5">
-                              {row.breakdown.summaryText}
+                              {proc && row.breakdown.isPartialJoiningMonth && row.netSalaryAmount < row.baseSalaryAmount
+                                ? `Joined ${formatIsoToDisplayDate(row.breakdown.joiningDateIso || '')} (${row.breakdown.eligibleDaysInMonth}/${row.breakdown.daysInMonth} eligible days • Settled ₹${row.netSalaryAmount.toLocaleString('en-IN')})`
+                                : row.breakdown.summaryText}
                             </div>
                           )}
                         </td>
@@ -561,6 +563,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           {proc ? (
                             <div className="text-zinc-700 mt-0.5">
                               Processed {row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via {formatPayoutMethodLabel(row.payoutMethod)}
+                              {row.payoutTarget ? ` (${row.payoutTarget})` : ''}
                             </div>
                           ) : appr ? (
                             <div className="text-[#8C5B12] font-bold mt-0.5">
@@ -638,7 +641,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                         <div className="text-[11px] text-zinc-500 font-semibold">
                           Salary Day: {row.salaryDayDisplay}
                           {proc
-                            ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}`
+                            ? ` • Processed ${row.processedAt ? formatIsoToDisplayDate(row.processedAt) : ''} via ${formatPayoutMethodLabel(row.payoutMethod)}${row.payoutTarget ? ` (${row.payoutTarget})` : ''}`
                             : appr
                             ? ' • Approved (Credit in next 24 hours)'
                             : ''}
@@ -646,7 +649,9 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                         </div>
                         {row.breakdown && (
                           <div className="text-[10px] font-bold text-[#134E26] mt-0.5">
-                            {row.breakdown.summaryText}
+                            {proc && row.breakdown.isPartialJoiningMonth && row.netSalaryAmount < row.baseSalaryAmount
+                              ? `Joined ${formatIsoToDisplayDate(row.breakdown.joiningDateIso || '')} (${row.breakdown.eligibleDaysInMonth}/${row.breakdown.daysInMonth} eligible days • Settled ₹${row.netSalaryAmount.toLocaleString('en-IN')})`
+                              : row.breakdown.summaryText}
                           </div>
                         )}
                       </div>

@@ -281,6 +281,7 @@ export async function POST(request: NextRequest) {
         bonusOrAdjustment,
         netSalaryAmount,
         payoutMethod,
+        payoutTarget,
         paymentReference,
         adminNote,
         processedAt,
@@ -350,6 +351,8 @@ export async function POST(request: NextRequest) {
         payoutMethod: payoutMethod
           ? normalizePayoutMethod(payoutMethod)
           : existing.payoutMethod || profile.bankUpiDetails.preferredPayoutMode || 'gpay',
+        payoutTarget:
+          payoutTarget !== undefined ? String(payoutTarget).trim() : existing.payoutTarget,
         paymentReference:
           paymentReference !== undefined ? String(paymentReference).trim() : existing.paymentReference,
         approvedAt:

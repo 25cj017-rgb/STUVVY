@@ -72,6 +72,17 @@ function buildStandalonePayslipHtml(
     : `MONTHLY EXECUTIVE PAYSLIP (${payslip.monthLabel.toUpperCase()})`;
 
   const bk = payslip.salary.breakdown;
+  const settledAdjustmentDiff = Math.max(
+    0,
+    payslip.salary.baseSalaryAmount +
+      payslip.salary.bonusOrAdjustment -
+      payslip.salary.netSalaryAmount
+  );
+  const effectiveDeductionDisplay = Math.max(bk.absentDeductionAmount, settledAdjustmentDiff);
+  const salarySettleTargetSuffix =
+    payslip.salary.payoutTarget && payslip.salary.payoutTarget !== '-'
+      ? ` (${payslip.salary.payoutTarget})`
+      : '';
 
   const claimsRowsHtml =
     payslip.petrol.claims.length === 0
@@ -127,11 +138,13 @@ function buildStandalonePayslipHtml(
           </tr>
           <tr>
             <td>Attendance &amp; Joining Eligibility</td>
-            <td style="text-align:right;">${bk.presentDays} Present • ${bk.halfDays} Half-Day • ${
-              bk.absentDays
-            } Absent (${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible)</td>
             <td style="text-align:right;">${
-              bk.absentDeductionAmount > 0 ? `- ${formatInr(bk.absentDeductionAmount)}` : '₹0'
+              bk.isPartialJoiningMonth
+                ? `Joined ${escapeHtml(payslip.joiningDateDisplay)} • ${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible days (Settled pro-rata)`
+                : `${bk.presentDays} Present • ${bk.halfDays} Half-Day • ${bk.absentDays} Absent (${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible)`
+            }</td>
+            <td style="text-align:right;">${
+              effectiveDeductionDisplay > 0 ? `- ${formatInr(effectiveDeductionDisplay)}` : '₹0'
             }</td>
           </tr>
           ${
@@ -147,7 +160,7 @@ function buildStandalonePayslipHtml(
             <td><strong>Net Monthly Salary (${escapeHtml(payslip.salary.statusLabel)})</strong></td>
             <td style="text-align:right;font-size:11px;">Settled via ${escapeHtml(
               payslip.salary.payoutMethodLabel
-            )}${
+            )}${escapeHtml(salarySettleTargetSuffix)}${
               payslip.salary.paymentReference !== '-'
                 ? ` • Ref: ${escapeHtml(payslip.salary.paymentReference)}`
                 : ''
@@ -446,6 +459,17 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
   };
 
   const bk = payslip.salary.breakdown;
+  const settledAdjustmentDiff = Math.max(
+    0,
+    payslip.salary.baseSalaryAmount +
+      payslip.salary.bonusOrAdjustment -
+      payslip.salary.netSalaryAmount
+  );
+  const effectiveDeductionDisplay = Math.max(bk.absentDeductionAmount, settledAdjustmentDiff);
+  const salarySettleTargetSuffix =
+    payslip.salary.payoutTarget && payslip.salary.payoutTarget !== '-'
+      ? ` (${payslip.salary.payoutTarget})`
+      : '';
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-2.5 sm:p-5 overflow-y-auto">
@@ -673,10 +697,12 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                         <tr className="align-top">
                           <td className="p-2.5 font-semibold text-[#0B261A]">Attendance &amp; Joining Pro-Rata</td>
                           <td className="p-2.5 text-right text-[#5A6D61] whitespace-nowrap">
-                            {bk.presentDays}P • {bk.halfDays}H • {bk.absentDays}A ({bk.eligibleDaysInMonth}/{bk.daysInMonth} eligible)
+                            {bk.isPartialJoiningMonth
+                              ? `Joined ${payslip.joiningDateDisplay} (${bk.eligibleDaysInMonth}/${bk.daysInMonth}d • Settled pro-rata)`
+                              : `${bk.presentDays}P • ${bk.halfDays}H • ${bk.absentDays}A (${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible)`}
                           </td>
                           <td className="p-2.5 text-right font-bold text-red-700 whitespace-nowrap">
-                            {bk.absentDeductionAmount > 0 ? `- ${formatInr(bk.absentDeductionAmount)}` : '₹0'}
+                            {effectiveDeductionDisplay > 0 ? `- ${formatInr(effectiveDeductionDisplay)}` : '₹0'}
                           </td>
                         </tr>
                         {payslip.salary.bonusOrAdjustment !== 0 && (
@@ -692,6 +718,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                           </td>
                           <td className="p-2.5 text-right text-[11px] text-[#456352]">
                             Via {payslip.salary.payoutMethodLabel}
+                            {salarySettleTargetSuffix}
                             {payslip.salary.paymentReference !== '-'
                               ? ` • Ref: ${payslip.salary.paymentReference}`
                               : ''}

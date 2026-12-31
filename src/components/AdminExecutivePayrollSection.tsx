@@ -129,6 +129,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
   const [salNetAmount, setSalNetAmount] = useState('');
   const [salStatus, setSalStatus] = useState<SalaryMonthStatus>('not_processed');
   const [salMethod, setSalMethod] = useState<PayoutMethod>('gpay');
+  const [salPayoutTarget, setSalPayoutTarget] = useState('');
   const [salProcessedAt, setSalProcessedAt] = useState('');
   const [salRef, setSalRef] = useState('');
   const [salNote, setSalNote] = useState('');
@@ -264,10 +265,16 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       )
     );
     setSalStatus(p.selectedMonthSalary?.status || 'not_processed');
-    setSalMethod(
+    const resolvedMethod =
       p.selectedMonthSalary?.payoutMethod ||
-        p.bankUpiDetails?.preferredPayoutMode ||
-        'gpay'
+      p.bankUpiDetails?.preferredPayoutMode ||
+      'gpay';
+    setSalMethod(resolvedMethod);
+    setSalPayoutTarget(
+      p.selectedMonthSalary?.payoutTarget ||
+        (isUpiAppMode(resolvedMethod)
+          ? p.bankUpiDetails?.upiId || p.executiveMobile || ''
+          : p.bankUpiDetails?.accountNumber || '')
     );
     setSalProcessedAt(p.selectedMonthSalary?.processedAt || salaryDayIso);
     setSalRef(p.selectedMonthSalary?.paymentReference || '');
@@ -299,6 +306,10 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         p.selectedMonthSalary?.payoutMethod ||
         p.bankUpiDetails?.preferredPayoutMode ||
         'gpay',
+      payoutTarget:
+        p.selectedMonthSalary?.payoutTarget ||
+        p.bankUpiDetails?.upiId ||
+        p.executiveMobile,
       processedAt: nextStatus === 'processed' ? getTodayIstIsoDate() : undefined,
     });
     if (data.success) {
@@ -323,6 +334,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         bonusOrAdjustment: Number(salBonus || 0),
         netSalaryAmount: salNetAmount !== '' ? Number(salNetAmount) : undefined,
         payoutMethod: salMethod,
+        payoutTarget: salPayoutTarget.trim(),
         processedAt: salStatus === 'processed' ? salProcessedAt : undefined,
         paymentReference: salRef,
         adminNote: salNote,
@@ -707,7 +719,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             </div>
                             <div className="text-[11px] font-semibold text-zinc-600 mt-0.5">
                               {isProcessed
-                                ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
+                                ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}${p.selectedMonthSalary?.payoutTarget ? ` (${p.selectedMonthSalary.payoutTarget})` : ''}`
                                 : isApproved
                                 ? 'Approved • Credit in next 24h'
                                 : 'Awaiting approval'}
@@ -928,7 +940,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           </span>
                           <span className="font-bold text-zinc-700 block max-w-[180px] truncate">
                             {isProcessed
-                              ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}`
+                              ? `${p.selectedMonthSalary?.processedAt ? formatIsoToDisplayDate(p.selectedMonthSalary.processedAt) : 'Processed'} • ${formatPayoutMethodLabel(p.selectedMonthSalary?.payoutMethod)}${p.selectedMonthSalary?.payoutTarget ? ` (${p.selectedMonthSalary.payoutTarget})` : ''}`
                               : isApproved
                               ? 'Approved • Credit in next 24h'
                               : 'Awaiting approval'}
@@ -1166,6 +1178,27 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       <option value="cash">Cash</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-zinc-600 mb-1">
+                    {salMethod === 'bank'
+                      ? 'Bank Account Paid To'
+                      : salMethod === 'cash'
+                      ? 'Cash Handover Note / Receiver'
+                      : `${formatPayoutMethodLabel(salMethod)} Number / UPI ID Paid To`}
+                  </label>
+                  <input
+                    type="text"
+                    value={salPayoutTarget}
+                    onChange={(e) => setSalPayoutTarget(e.target.value)}
+                    placeholder={
+                      salMethod === 'bank'
+                        ? 'e.g. A/c ending 1234'
+                        : 'e.g. 9790421276 or name@okicici'
+                    }
+                    className="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-mono font-semibold"
+                  />
                 </div>
 
                 {salStatus === 'approved' && (

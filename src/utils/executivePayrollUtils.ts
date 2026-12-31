@@ -515,6 +515,7 @@ export interface ExecutiveMonthlyPayslipData {
     salaryDayDisplay: string;
     processedAtDisplay: string;
     payoutMethodLabel: string;
+    payoutTarget: string;
     paymentReference: string;
     adminNote: string;
     breakdown: ExecutiveSalaryCalculationBreakdown;
@@ -736,6 +737,7 @@ export function buildExecutiveMonthlyPayslipData(params: {
     payoutMethod?: string;
     paymentReference?: string;
     processedAt?: string;
+    payoutTarget?: string;
     adminNote?: string;
     breakdown?: ExecutiveSalaryCalculationBreakdown;
   };
@@ -790,6 +792,16 @@ export function buildExecutiveMonthlyPayslipData(params: {
 
   const netSal = Math.max(0, Number(salaryMonth.netSalaryAmount || 0));
 
+  const resolvedSalaryMethod =
+    salaryMonth.payoutMethod || bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank');
+  const resolvedSalaryTarget =
+    (salaryMonth.payoutTarget || '').trim() ||
+    (normalizePayoutMethod(resolvedSalaryMethod) === 'cash'
+      ? 'Cash'
+      : isUpiAppMode(resolvedSalaryMethod)
+      ? bd.upiId || params.executiveMobile || '-'
+      : bd.accountNumber || '-');
+
   return {
     documentId,
     companyName: 'Stuvvy.in',
@@ -828,9 +840,8 @@ export function buildExecutiveMonthlyPayslipData(params: {
       processedAtDisplay: salaryMonth.processedAt
         ? formatIsoToDisplayDate(salaryMonth.processedAt)
         : '-',
-      payoutMethodLabel: formatPayoutMethodLabel(
-        salaryMonth.payoutMethod || bd.preferredPayoutMode || (bd.upiId ? 'gpay' : 'bank')
-      ),
+      payoutMethodLabel: formatPayoutMethodLabel(resolvedSalaryMethod),
+      payoutTarget: resolvedSalaryTarget,
       paymentReference: salaryMonth.paymentReference || '-',
       adminNote: salaryMonth.adminNote || '',
       breakdown: fallbackBreakdown,

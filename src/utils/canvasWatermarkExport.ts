@@ -627,11 +627,19 @@ export async function exportPayslipAsWatermarkedPng(params: {
   y += 18;
 
   const bk = payslip.salary.breakdown;
+  const salarySettleSuffix =
+    payslip.salary.payoutTarget && payslip.salary.payoutTarget !== '-'
+      ? ` (${payslip.salary.payoutTarget})`
+      : '';
   const rows: Array<[string, string]> = [
     ...(!isPetrolOnly
       ? ([
           [
-            `Monthly Salary (${bk.presentDays}P • ${bk.halfDays}H • ${bk.absentDays}A / ${bk.eligibleDaysInMonth} elig. days)`,
+            `Monthly Salary (${
+              bk.isPartialJoiningMonth
+                ? `Joined ${payslip.joiningDateDisplay} • Settled via ${payslip.salary.payoutMethodLabel}${salarySettleSuffix}`
+                : `${bk.presentDays}P • ${bk.halfDays}H • ${bk.absentDays}A / ${bk.eligibleDaysInMonth}d • ${payslip.salary.payoutMethodLabel}${salarySettleSuffix}`
+            })`,
             formatInr(payslip.salary.netSalaryAmount),
           ],
         ] as Array<[string, string]>)
