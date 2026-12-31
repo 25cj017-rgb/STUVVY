@@ -78,22 +78,25 @@ export const DailyThirukkuralBanner: React.FC = () => {
               className="absolute inset-0 bg-gradient-to-t from-[#07180F]/95 via-[#0B261A]/60 to-[#0B261A]/25"
             />
 
-            {/* Top Frosted 11:11 Badge */}
+            {/* Top Frosted Stuvvy 11:11 Badge */}
             <div className="relative z-10 flex items-center justify-between gap-2 pr-10 md:pr-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F7D774]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F7D774]">
                 <Sparkles className="w-3 h-3" />
-                <span>11:11 • Manifest Wish</span>
+                <span>11:11 • Stuvvy Wishes You</span>
               </span>
             </div>
 
-            {/* Bottom 11:11 Wish & Kural Metadata */}
+            {/* Bottom 11:11 Wish from Stuvvy & Kural Metadata */}
             <div className="relative z-10 space-y-2.5 pt-20 md:pt-28">
               <p className="font-heading italic text-sm sm:text-[15px] text-white leading-relaxed">
                 “{manifestWish.wishEn}”
               </p>
-              <p className="text-[11.5px] font-medium text-[#F7D774]/90 leading-snug">
+              <p className="text-[11.5px] font-medium text-[#F7D774]/95 leading-snug">
                 {manifestWish.wishTa}
               </p>
+              <div className="text-[10.5px] font-bold text-[#F7D774] tracking-wide">
+                With warmth, Team Stuvvy.in
+              </div>
               <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-white/85">
                 <span className="inline-flex items-center gap-1.5">
                   <BookOpen className="w-3 h-3 text-[#F7D774]" />
@@ -108,13 +111,23 @@ export const DailyThirukkuralBanner: React.FC = () => {
           <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#FFFEFA]">
             <div className="space-y-4">
               <div className="space-y-2 pr-9">
-                <div className="flex items-center gap-1.5 font-heading font-semibold text-base sm:text-lg tracking-[0.26em] text-[#0B261A]">
-                  <span>S</span>
-                  <span className="text-[#9E6B15]">T</span>
-                  <span>U</span>
-                  <span className="text-[#9E6B15]">V</span>
-                  <span>V</span>
-                  <span className="text-[#9E6B15]">Y</span>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <img
+                    src="/stuvvy-flame-icon.png"
+                    alt="Stuvvy"
+                    className="w-6 h-6 rounded-full object-contain border border-[#DFD4BE] bg-white p-0.5 shrink-0"
+                  />
+                  <div className="flex items-center gap-1.5 font-heading font-semibold text-base sm:text-lg tracking-[0.26em] text-[#0B261A]">
+                    <span>S</span>
+                    <span className="text-[#9E6B15]">T</span>
+                    <span>U</span>
+                    <span className="text-[#9E6B15]">V</span>
+                    <span>V</span>
+                    <span className="text-[#9E6B15]">Y</span>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[#6E470A]">
+                    11:11 Warm Wishes to You
+                  </span>
                 </div>
                 <div className="h-[1px] w-14 bg-[#D49B35]/60" />
               </div>

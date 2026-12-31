@@ -19,48 +19,48 @@ export interface ManifestWishEntry {
 
 export const DAILY_MANIFEST_WISHES: ManifestWishEntry[] = [
   {
-    wishEn: 'Pause at 11:11 and set one pure wish. May peace, good health, and steady warmth fill your home today.',
-    wishTa: 'இன்று உங்கள் இல்லத்தில் அமைதி, நலம் மற்றும் நிறைவு பெருகட்டும்.',
+    wishEn: 'At 11:11, Stuvvy wishes you peace, good health, and a day filled with homemade warmth.',
+    wishTa: 'நலமும் மகிழ்ச்சியும் நிறைந்த நாளாக இன்று அமைய ஸ்டவ்வியின் மனமார்ந்த 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'At 11:11, trust the steps you are taking. Everything meant for your growth and joy is coming together for you.',
-    wishTa: 'நல்ல எண்ணங்கள் எல்லாம் நல்வழியில் கைகூடட்டும்.',
+    wishEn: 'Stuvvy wishes you a calm mind, joyful steps, and bright wins in everything you do today at 11:11.',
+    wishTa: 'இன்று நீங்கள் தொடங்கும் ஒவ்வொரு முயற்சியிலும் வெற்றி பெற ஸ்டவ்வியின் அன்பான 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'Make a gentle 11:11 wish: may your table stay warm, your heart stay calm, and every effort bring steady grace.',
-    wishTa: 'மனம் மகிழ்ச்சியுடனும் உடல் ஆரோக்கியத்துடனும் வாழ வாழ்த்துகள்.',
+    wishEn: 'With a warm 11:11 wish from Stuvvy: may your dining table stay full, your heart stay happy, and every meal nourish you.',
+    wishTa: 'உங்கள் இல்லத்தில் அன்பும் ஆரோக்கியமும் என்றும் பொங்க ஸ்டவ்வியின் இனிய 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: '11:11 reminder: breathe out worry and welcome clarity, strength, and blessed beginnings into your day.',
-    wishTa: 'புதிய நம்பிக்கையும் தெளிவும் உங்கள் நாளை ஒளிரச் செய்யட்டும்.',
+    wishEn: 'At 11:11, Team Stuvvy wishes you clear focus, fresh energy, and wholesome moments all through the day.',
+    wishTa: 'புத்துணர்ச்சியும் தெளிவும் நிறைந்த நன்னாளாக இன்று மலர ஸ்டவ்வியின் 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'Hold one heartfelt wish at 11:11: may kindness, prosperity, and wholesome energy surround you and your family.',
-    wishTa: 'உங்கள் குடும்பத்தில் அன்பும் செல்வமும் என்றும் நிலைத்திருக்கட்டும்.',
+    wishEn: 'Stuvvy sends you a heartfelt 11:11 wish today: may kindness, strength, and comfort surround you and your family.',
+    wishTa: 'உங்கள் குடும்பத்தில் நலமும் வளமும் என்றும் நிலைத்திருக்க ஸ்டவ்வியின் 11:11 நல்வாழ்த்துகள்.',
   },
   {
-    wishEn: 'At 11:11, affirm gratitude for today. What you nurture with care and patience will bloom beautifully.',
-    wishTa: 'பொறுமையோடு செய்யும் முயற்சிகள் அனைத்தும் வெற்றியாகட்டும்.',
+    wishEn: 'Today at 11:11, Stuvvy wishes that every patient effort you put in grows into happiness and success.',
+    wishTa: 'பொறுமையோடு செய்யும் உங்கள் நற்செயல்கள் அனைத்தும் சிறக்க ஸ்டவ்வியின் 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'A quiet 11:11 wish for you: may every meal nourish your body and every hour bring peaceful progress.',
-    wishTa: 'நலமான உணவும் நிம்மதியான மனமும் உங்களுக்குத் துணை நிற்கட்டும்.',
+    wishEn: 'From our Coimbatore kitchen to you at 11:11, Stuvvy wishes you nourishing food and a peaceful day ahead.',
+    wishTa: 'நலமான உணவும் நிம்மதியான மனமும் உங்களுக்குத் துணை நிற்க ஸ்டவ்வியின் அன்பான 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'Look at 11:11 with an open heart. Good news, steady wins, and warm moments are on their way to you.',
-    wishTa: 'இனிய செய்திகளும் மகிழ்ச்சியான தருணங்களும் உங்களைத் தேடி வரட்டும்.',
+    wishEn: 'At 11:11, Stuvvy wishes good news, cheerful conversations, and happy moments on their way to your home.',
+    wishTa: 'இனிய செய்திகளும் மகிழ்ச்சியான தருணங்களும் உங்கள் இல்லம் தேடி வர ஸ்டவ்வியின் 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: '11:11 intention: stay grounded, stay hopeful, and enjoy a calm, healthy, and joyful day ahead.',
-    wishTa: 'நல்லிணக்கமும் நல்வாழ்வும் உங்கள் இல்லத்தில் பொங்கட்டும்.',
+    wishEn: 'Stuvvy wishes you balance, gratitude, and steady health at 11:11 so today feels truly fulfilling.',
+    wishTa: 'நல்லிணக்கமும் நல்வாழ்வும் உங்கள் இல்லத்தில் செழிக்க ஸ்டவ்வியின் மனமார்ந்த 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'Whisper one wish at 11:11: may new doors open gently and your spirit feel light and supported.',
-    wishTa: 'நல்வாய்ப்புகள் அனைத்தும் உங்கள் வாசல் தேடி வரட்டும்.',
+    wishEn: 'At 11:11, Stuvvy wishes new doors of happiness and opportunity to open gently for you today.',
+    wishTa: 'நல்வாய்ப்புகள் அனைத்தும் உங்கள் வாசல் தேடி வர ஸ்டவ்வியின் இனிய 11:11 வாழ்த்துகள்.',
   },
   {
-    wishEn: 'At 11:11, invite balance and joy. May your work feel purposeful and your evenings feel restful like home.',
-    wishTa: 'உழைப்பிற்கு உயரிய பலனும் மனதிற்கு நிறைந்த அமைதியும் கிடைக்கட்டும்.',
+    wishEn: 'Stuvvy wishes you purposeful work today and peaceful, home-cooked comfort by evening at 11:11.',
+    wishTa: 'உழைப்பிற்கு உயரிய பலனும் மனதிற்கு நிறைந்த அமைதியும் கிடைக்க ஸ்டவ்வியின் 11:11 வாழ்த்துகள்.',
   },
 ];
 
