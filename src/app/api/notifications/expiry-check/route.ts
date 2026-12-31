@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { runPlanExpiryNotificationsCheck } from '@/lib/expiryReminderService';
+import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -23,11 +24,14 @@ export async function GET(request: NextRequest) {
     const force = searchParams.get('force') === 'true' && isAuthorizedAdmin(request);
     const dateParam = searchParams.get('date') || undefined;
 
-    const result = await runPlanExpiryNotificationsCheck({
-      referenceDateIso: dateParam,
-      force,
-      throttleMinutes: 60,
-    });
+    const [result] = await Promise.all([
+      runPlanExpiryNotificationsCheck({
+        referenceDateIso: dateParam,
+        force,
+        throttleMinutes: 60,
+      }),
+      syncPaidSheetReceiptsIfNeeded({ force }).catch(() => 0),
+    ]);
 
     return NextResponse.json({
       success: true,

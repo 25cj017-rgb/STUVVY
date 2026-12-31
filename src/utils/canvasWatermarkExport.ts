@@ -64,10 +64,23 @@ export async function exportReceiptAsWatermarkedPng(params: {
     ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
     : [];
 
+  const priorDepAmt = Math.max(0, Math.round(Number(receipt.priorDepositAmount || 0)));
+  const hasCarriedDeposit = receipt.lunchBoxDeposit === 0 && priorDepAmt > 0;
+
   const lineItems: Array<[string, string]> = [
     [`${receipt.planName} Subscription Charge`, formatInr(receipt.planAmount)],
     ...(receipt.lunchBoxDeposit > 0
       ? ([['Insulated Lunch Box Deposit (Refundable)', formatInr(receipt.lunchBoxDeposit)]] as Array<[string, string]>)
+      : []),
+    ...(hasCarriedDeposit
+      ? ([
+          [
+            `Box Deposit Held (${formatInr(priorDepAmt)} • Paid ${receipt.priorDepositPaidDate || 'Earlier'}${
+              receipt.priorDepositReceiptId ? ` • ${receipt.priorDepositReceiptId}` : ''
+            })`,
+            '₹0 (Held)',
+          ],
+        ] as Array<[string, string]>)
       : []),
     ...(receipt.referralDiscount > 0
       ? ([['Refer & Eat Credit Discount', `- ${formatInr(receipt.referralDiscount)}`]] as Array<[string, string]>)
@@ -330,8 +343,8 @@ export async function exportReceiptAsWatermarkedPng(params: {
     ctx.fillText(`0${idx + 1}`, 79, y + 26);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#16231C';
-    ctx.font = '600 14px Arial, sans-serif';
-    ctx.fillText(label, 120, y + 26);
+    ctx.font = '600 13px Arial, sans-serif';
+    ctx.fillText(label.slice(0, 74), 120, y + 26);
     ctx.textAlign = 'right';
     ctx.font = '800 14px Arial, sans-serif';
     ctx.fillText(amt, width - 74, y + 26);

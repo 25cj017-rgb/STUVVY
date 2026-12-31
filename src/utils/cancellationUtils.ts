@@ -11,6 +11,9 @@ export const DEFAULT_TIFFIN_BOX_DEPOSIT = 699;
 export interface CancellationEligibilityOptions {
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  carriedForwardDeposit?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
   planName?: string;
   durationDays?: number;
   requestedMeals?: string[];
@@ -26,6 +29,9 @@ export interface CancellationEligibilitySummary {
   paidAmountNumber: number;
   hasInsulatedLunchBox: boolean;
   tiffinBoxDeposit: number;
+  isDepositCarriedForward?: boolean;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
   subscriptionCharge: number;
   usedServiceAmount: number;
   refundableSubscriptionAmount: number;
@@ -99,13 +105,19 @@ export function evaluateCancellationEligibility(
   }
 
   // Separate one-time insulated tiffin box deposit only when present and consistent with paid amount
-  const hasInsulatedLunchBox = Boolean(options?.hasInsulatedLunchBox || rawDeposit > 0);
-  const tiffinBoxDeposit =
-    hasInsulatedLunchBox && rawDeposit > 0 && (numericPaid === 0 || numericPaid >= rawDeposit)
+  const hasCurrentCycleBox = Boolean(options?.hasInsulatedLunchBox || rawDeposit > 0);
+  const currentCycleDeposit =
+    hasCurrentCycleBox && rawDeposit > 0 && (numericPaid === 0 || numericPaid >= rawDeposit)
       ? rawDeposit
       : 0;
 
-  const subscriptionCharge = Math.max(0, numericPaid - tiffinBoxDeposit);
+  const carriedDeposit = Math.max(0, Math.round(Number(options?.carriedForwardDeposit || 0)));
+  const isDepositCarriedForward = currentCycleDeposit === 0 && carriedDeposit > 0;
+  const hasInsulatedLunchBox = Boolean(hasCurrentCycleBox || isDepositCarriedForward);
+  const tiffinBoxDeposit = isDepositCarriedForward ? carriedDeposit : currentCycleDeposit;
+  const subscriptionCharge = isDepositCarriedForward
+    ? numericPaid
+    : Math.max(0, numericPaid - currentCycleDeposit);
 
   const formattedStart = startDate.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -128,6 +140,13 @@ export function evaluateCancellationEligibility(
       paidAmountNumber: numericPaid,
       hasInsulatedLunchBox,
       tiffinBoxDeposit,
+      ...(isDepositCarriedForward
+        ? {
+            isDepositCarriedForward: true,
+            priorDepositPaidDate: options?.priorDepositPaidDate,
+            priorDepositReceiptId: options?.priorDepositReceiptId,
+          }
+        : {}),
       subscriptionCharge,
       usedServiceAmount: subscriptionCharge,
       refundableSubscriptionAmount: 0,
@@ -162,6 +181,13 @@ export function evaluateCancellationEligibility(
     paidAmountNumber: numericPaid,
     hasInsulatedLunchBox,
     tiffinBoxDeposit,
+    ...(isDepositCarriedForward
+      ? {
+          isDepositCarriedForward: true,
+          priorDepositPaidDate: options?.priorDepositPaidDate,
+          priorDepositReceiptId: options?.priorDepositReceiptId,
+        }
+      : {}),
     subscriptionCharge,
     usedServiceAmount,
     refundableSubscriptionAmount,

@@ -7,8 +7,10 @@ import { formatStandardDate } from '@/utils/subscriptionUtils';
 import {
   deriveReceiptStatusLabel,
   normalizeReceiptSubscriptionStatus,
+  resolvePriorBoxDepositEligibility,
   type PastPaymentReceiptReference,
   type PastSubscriptionReceiptItem,
+  type PriorBoxDepositInfo,
   type ReceiptSubscriptionStatus,
 } from '@/utils/paymentReceiptUtils';
 
@@ -195,11 +197,13 @@ export async function resolveSubscriberContinuityHistory(params: {
   mobile: string;
   customerName?: string;
   excludeReceiptId?: string;
+  excludeStartDate?: string;
   providedPastSubscriptions?: PastSubscriptionReceiptItem[];
   providedPastReceipts?: PastPaymentReceiptReference[];
 }): Promise<{
   pastSubscriptions: PastSubscriptionReceiptItem[];
   pastReceipts: PastPaymentReceiptReference[];
+  priorDeposit: PriorBoxDepositInfo | null;
   matchedCustomer: any | null;
 }> {
   const cleanMob = (params.mobile || '').replace(/\D/g, '').slice(-10);
@@ -210,6 +214,7 @@ export async function resolveSubscriberContinuityHistory(params: {
     return {
       pastSubscriptions: params.providedPastSubscriptions || [],
       pastReceipts: params.providedPastReceipts || [],
+      priorDeposit: null,
       matchedCustomer: null,
     };
   }
@@ -318,9 +323,44 @@ export async function resolveSubscriberContinuityHistory(params: {
     subList.push(provided);
   }
 
+  const priorDeposit = resolvePriorBoxDepositEligibility({
+    issuedReceipts: ledgerRecords.map((lr) => ({
+      receiptId: lr.receipt.receiptId,
+      stuvvyPassId: lr.receipt.stuvvyPassId,
+      customerName: lr.receipt.customerName,
+      customerMobile: lr.receipt.customerMobile,
+      planName: lr.receipt.planName,
+      validityDisplay: lr.receipt.validityDisplay,
+      planAmount: lr.receipt.planAmount,
+      lunchBoxDeposit: lr.receipt.lunchBoxDeposit,
+      totalPaid: lr.receipt.totalPaid,
+      paymentMode: lr.receipt.paymentMode,
+      paymentReference: lr.receipt.paymentReference,
+      receiptDateDisplay: lr.receipt.receiptDateDisplay,
+      refundedAmount: lr.receipt.refundedAmount,
+      issuedAt: lr.issuedAt,
+    })),
+    pastSubscriptions: sheetHistory.map((h: any) => ({
+      planName: h.plan,
+      requestedMeals: h.requestedMeals,
+      startDate: h.startDate,
+      purchaseDate: h.purchaseDate,
+      paymentAmount: h.paymentAmount,
+      orderStatus: h.orderStatus,
+      isClosed: h.isClosed,
+    })),
+    excludeReceiptId: excludeUpper,
+    excludeStartDate: params.excludeStartDate,
+  });
+
+  if (priorDeposit && !priorDeposit.receiptId && pastReceipts.length > 0) {
+    priorDeposit.receiptId = pastReceipts[pastReceipts.length - 1]?.receiptId;
+  }
+
   return {
     pastSubscriptions: subList,
     pastReceipts,
+    priorDeposit,
     matchedCustomer,
   };
 }

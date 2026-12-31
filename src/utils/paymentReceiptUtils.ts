@@ -52,6 +52,13 @@ export interface PastPaymentReceiptReference {
   securityCode?: string;
 }
 
+export interface PriorBoxDepositInfo {
+  amount: number;
+  paidDateDisplay: string;
+  receiptId?: string;
+  isEligibleForRefund: boolean;
+}
+
 export interface PaymentReceiptInput {
   customerName: string;
   customerMobile: string;
@@ -65,6 +72,10 @@ export interface PaymentReceiptInput {
   endDate?: string;
   planAmount: number;
   lunchBoxDeposit?: number;
+  priorDepositAmount?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
+  isDepositCarriedForward?: boolean;
   referralDiscount?: number;
   totalPaid?: number;
   paymentMode?: ReceiptPaymentMode | string;
@@ -101,6 +112,10 @@ export interface StuvvyPaymentReceiptData {
   validityDisplay: string;
   planAmount: number;
   lunchBoxDeposit: number;
+  priorDepositAmount?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
+  isDepositCarriedForward?: boolean;
   referralDiscount: number;
   totalPaid: number;
   paymentMode: string;
@@ -137,6 +152,7 @@ export function splitReceiptPlanAndBoxDeposit(params: {
   totalPaid?: string | number;
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  hasPriorDepositPaid?: boolean;
 }): {
   planAmount: number;
   lunchBoxDeposit: number;
@@ -170,7 +186,10 @@ export function splitReceiptPlanAndBoxDeposit(params: {
   }
 
   if (paid <= 0) {
-    const dep = params.hasInsulatedLunchBox ? Math.max(0, Math.round(params.lunchBoxDeposit || 699)) : 0;
+    const dep =
+      params.hasInsulatedLunchBox && !params.hasPriorDepositPaid
+        ? Math.max(0, Math.round(params.lunchBoxDeposit || 699))
+        : 0;
     return {
       planAmount: primaryBase,
       lunchBoxDeposit: dep,
@@ -196,7 +215,7 @@ export function splitReceiptPlanAndBoxDeposit(params: {
   }
 
   const extra = paid - resolvedBase;
-  const minBoxExtra = params.hasInsulatedLunchBox ? 499 : 550;
+  const minBoxExtra = params.hasInsulatedLunchBox && !params.hasPriorDepositPaid ? 499 : 550;
   const maxBoxExtra = 799;
 
   if (extra >= minBoxExtra && extra <= maxBoxExtra) {
@@ -208,7 +227,7 @@ export function splitReceiptPlanAndBoxDeposit(params: {
     };
   }
 
-  if (params.hasInsulatedLunchBox) {
+  if (params.hasInsulatedLunchBox && !params.hasPriorDepositPaid) {
     const dep = Math.min(paid, Math.max(499, Math.round(params.lunchBoxDeposit || 699)));
     if (paid > dep) {
       return {
@@ -238,6 +257,10 @@ export function validateReceiptHardChecks(input: {
   customerStuvvyId?: string;
   planAmount?: number;
   lunchBoxDeposit?: number;
+  priorDepositAmount?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
+  isDepositCarriedForward?: boolean;
   referralDiscount?: number;
   totalPaid?: number;
   paymentMode?: string;
@@ -375,6 +398,15 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
       ? formatStandardDate(String(input.transferredAt).trim())
       : undefined;
 
+  const priorDepositAmount = Math.max(0, Math.round(Number(input.priorDepositAmount || 0)));
+  const priorDepositPaidDate = (input.priorDepositPaidDate || '').trim()
+    ? formatStandardDate(String(input.priorDepositPaidDate).trim())
+    : undefined;
+  const priorDepositReceiptId = (input.priorDepositReceiptId || '').trim() || undefined;
+  const isDepositCarriedForward = Boolean(
+    (input.isDepositCarriedForward ?? (boxDep === 0 && priorDepositAmount > 0)) && priorDepositAmount > 0
+  );
+
   return {
     receiptId,
     stuvvyPassId,
@@ -396,6 +428,10 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     validityDisplay,
     planAmount: planAmt > 0 ? planAmt : totalPaid,
     lunchBoxDeposit: boxDep,
+    ...(priorDepositAmount > 0 ? { priorDepositAmount } : {}),
+    ...(priorDepositPaidDate ? { priorDepositPaidDate } : {}),
+    ...(priorDepositReceiptId ? { priorDepositReceiptId } : {}),
+    ...(isDepositCarriedForward ? { isDepositCarriedForward: true } : {}),
     referralDiscount: refDisc,
     totalPaid,
     paymentMode: (input.paymentMode || 'UPI').trim(),
@@ -450,6 +486,9 @@ export function buildPaymentReceiptEmailPayload(
     ? receipt.pastReceipts.filter((r) => r.receiptId.toUpperCase() !== receipt.receiptId.toUpperCase())
     : [];
 
+  const priorDepAmt = Math.max(0, Math.round(Number(receipt.priorDepositAmount || 0)));
+  const hasCarriedDeposit = receipt.lunchBoxDeposit === 0 && priorDepAmt > 0;
+
   const lines = [
     `STUVVY.IN - OFFICIAL PAYMENT RECEIPT`,
     `${receipt.companySubTitle} | ${receipt.companyLocation} | FSSAI Reg: ${receipt.fssaiNumber}`,
@@ -480,6 +519,15 @@ export function buildPaymentReceiptEmailPayload(
     `1. ${receipt.planName} Subscription Charge: ${formatInr(receipt.planAmount)}`,
     ...(receipt.lunchBoxDeposit > 0
       ? [`2. Insulated Lunch Box Deposit (Refundable): ${formatInr(receipt.lunchBoxDeposit)}`]
+      : []),
+    ...(hasCarriedDeposit
+      ? [
+          `2. Insulated Box Deposit (Carried Forward): ₹0 charged now • Prior Refundable Deposit Held: ${formatInr(
+            priorDepAmt
+          )} (Paid on ${receipt.priorDepositPaidDate || 'Earlier Cycle'}${
+            receipt.priorDepositReceiptId ? ` | Old Receipt: ${receipt.priorDepositReceiptId}` : ''
+          }) — Still Eligible for Refund on Cancellation & Box Return`,
+        ]
       : []),
     ...(receipt.referralDiscount > 0
       ? [`- Refer & Eat Credit Applied: - ${formatInr(receipt.referralDiscount)}`]
@@ -689,7 +737,24 @@ export function buildPaymentReceiptEmailPayload(
             <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">Insulated Lunch Box Deposit (Refundable)</td>
             <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.lunchBoxDeposit)}</td>
           </tr>`
-              : ''
+              : hasCarriedDeposit
+                ? `<tr style="background:#FFFBF0;">
+            <td style="padding:9px 10px;text-align:center;color:#8C5B12;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;vertical-align:middle;">
+              <div style="font-weight:700;color:#6E470A;">Insulated Box Deposit (Carried Forward &bull; Refund Eligible: ${formatInr(priorDepAmt)})</div>
+              <div style="font-size:10.5px;color:#5A4625;margin-top:2px;">Already paid on <strong>${escapeHtml(
+                receipt.priorDepositPaidDate || 'Earlier Cycle'
+              )}</strong>${
+                  receipt.priorDepositReceiptId
+                    ? ` &bull; Old Receipt: <span style="font-family:monospace;font-weight:700;">${escapeHtml(
+                        receipt.priorDepositReceiptId
+                      )}</span>`
+                    : ''
+                } &bull; Eligible on cancellation &amp; box return</div>
+            </td>
+            <td style="padding:9px 12px;text-align:right;font-weight:800;color:#144D2E;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">₹0 <div style="font-size:9.5px;color:#8C5B12;font-weight:700;">(Held: ${formatInr(priorDepAmt)})</div></td>
+          </tr>`
+                : ''
           }
           ${
             receipt.referralDiscount > 0
@@ -809,6 +874,15 @@ export function buildPaymentReceiptWhatsAppText(receipt: StuvvyPaymentReceiptDat
     ...(receipt.lunchBoxDeposit > 0
       ? [`*Box Deposit (Refundable):* ${formatInr(receipt.lunchBoxDeposit)}`]
       : []),
+    ...(receipt.lunchBoxDeposit === 0 && Number(receipt.priorDepositAmount || 0) > 0
+      ? [
+          `*Box Deposit (Carried Forward & Refundable):* ${formatInr(
+            Number(receipt.priorDepositAmount)
+          )} held from ${receipt.priorDepositPaidDate || 'Earlier Cycle'}${
+            receipt.priorDepositReceiptId ? ` [${receipt.priorDepositReceiptId}]` : ''
+          } (Eligible if cancelled)`,
+        ]
+      : []),
     ...(receipt.referralDiscount > 0
       ? [`*Refer & Eat Discount:* - ${formatInr(receipt.referralDiscount)}`]
       : []),
@@ -857,6 +931,10 @@ export interface IssuedReceiptSummary {
   validityDisplay: string;
   planAmount?: number;
   lunchBoxDeposit?: number;
+  priorDepositAmount?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
+  isDepositCarriedForward?: boolean;
   referralDiscount?: number;
   totalPaid: number;
   paymentMode: string;
@@ -967,4 +1045,83 @@ export function buildWhatsAppReceiptUrl(receipt: StuvvyPaymentReceiptData): stri
   const digits = receipt.customerMobile.replace(/\D/g, '').slice(-10);
   const msg = buildPaymentReceiptWhatsAppText(receipt);
   return `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`;
+}
+
+/**
+ * Resolves whether a renewing or reactivating subscriber holds an earlier unrefunded
+ * refundable insulated lunch box deposit from past receipts or Google Sheet history.
+ */
+export function resolvePriorBoxDepositEligibility(params: {
+  issuedReceipts?: IssuedReceiptSummary[];
+  pastSubscriptions?: Array<{
+    planName?: string;
+    requestedMeals?: string[];
+    startDate?: string;
+    purchaseDate?: string;
+    paymentAmount?: string | number;
+    hasInsulatedLunchBox?: boolean;
+    lunchBoxDeposit?: number;
+    orderStatus?: string;
+    isClosed?: boolean;
+  }>;
+  excludeReceiptId?: string;
+  excludeStartDate?: string;
+  alreadyRefunded?: boolean;
+}): PriorBoxDepositInfo | null {
+  if (params.alreadyRefunded) return null;
+
+  const excludeRid = (params.excludeReceiptId || '').trim().toUpperCase();
+  const excludeStartNorm = params.excludeStartDate
+    ? formatStandardDate(params.excludeStartDate).toLowerCase()
+    : '';
+
+  const ledgerWithDeposit = (params.issuedReceipts || [])
+    .filter((r) => {
+      const rid = (r.receiptId || '').trim().toUpperCase();
+      if (excludeRid && rid === excludeRid) return false;
+      if (Number(r.refundedAmount || 0) > 0 && Number(r.lunchBoxDeposit || 0) > 0) {
+        if (Number(r.refundedAmount || 0) >= Number(r.lunchBoxDeposit || 0)) return false;
+      }
+      if (excludeStartNorm && (r.validityDisplay || '').toLowerCase().includes(excludeStartNorm)) {
+        return false;
+      }
+      return Number(r.lunchBoxDeposit || 0) > 0;
+    })
+    .sort((a, b) => new Date(a.issuedAt || 0).getTime() - new Date(b.issuedAt || 0).getTime());
+
+  if (ledgerWithDeposit.length > 0) {
+    const earliest = ledgerWithDeposit[0];
+    return {
+      amount: Math.round(Number(earliest.lunchBoxDeposit || 0)),
+      paidDateDisplay: earliest.receiptDateDisplay || 'Earlier Cycle',
+      receiptId: earliest.receiptId,
+      isEligibleForRefund: true,
+    };
+  }
+
+  for (const sub of params.pastSubscriptions || []) {
+    if (!sub) continue;
+    const subStartDisp = sub.startDate ? formatStandardDate(sub.startDate) : '';
+    if (excludeStartNorm && subStartDisp.toLowerCase() === excludeStartNorm) continue;
+
+    const split = splitReceiptPlanAndBoxDeposit({
+      planName: sub.planName,
+      requestedMeals: sub.requestedMeals,
+      totalPaid: sub.paymentAmount,
+      hasInsulatedLunchBox: sub.hasInsulatedLunchBox,
+      lunchBoxDeposit: sub.lunchBoxDeposit,
+    });
+
+    if (split.lunchBoxDeposit > 0) {
+      const rawDate = sub.purchaseDate || sub.startDate || '';
+      const paidDateDisplay = rawDate ? formatStandardDate(rawDate) : 'Earlier Cycle';
+      return {
+        amount: split.lunchBoxDeposit,
+        paidDateDisplay,
+        isEligibleForRefund: true,
+      };
+    }
+  }
+
+  return null;
 }

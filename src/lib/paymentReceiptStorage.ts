@@ -28,6 +28,10 @@ export interface SignedReceiptLedgerEntry {
   validityDisplay: string;
   planAmount?: number;
   lunchBoxDeposit?: number;
+  priorDepositAmount?: number;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
+  isDepositCarriedForward?: boolean;
   referralDiscount?: number;
   totalPaid: number;
   paymentMode: string;
@@ -256,6 +260,14 @@ export async function saveIssuedReceiptToLedger(
     validityDisplay: receipt.validityDisplay,
     planAmount: receipt.planAmount,
     lunchBoxDeposit: receipt.lunchBoxDeposit,
+    ...(Number(receipt.priorDepositAmount || 0) > 0
+      ? {
+          priorDepositAmount: Math.round(Number(receipt.priorDepositAmount)),
+          priorDepositPaidDate: (receipt.priorDepositPaidDate || '').trim() || undefined,
+          priorDepositReceiptId: (receipt.priorDepositReceiptId || '').trim() || undefined,
+          isDepositCarriedForward: Boolean(receipt.isDepositCarriedForward),
+        }
+      : {}),
     referralDiscount: receipt.referralDiscount,
     totalPaid: receipt.totalPaid,
     paymentMode: receipt.paymentMode,
@@ -369,6 +381,16 @@ export async function getCustomerReceiptsByMobile(
           ? entry.planAmount
           : entry.totalPaid,
       lunchBoxDeposit: Number(entry.lunchBoxDeposit || 0),
+      ...(Number(entry.priorDepositAmount || 0) > 0
+        ? {
+            priorDepositAmount: Math.round(Number(entry.priorDepositAmount)),
+            priorDepositPaidDate: entry.priorDepositPaidDate || undefined,
+            priorDepositReceiptId: entry.priorDepositReceiptId || undefined,
+            isDepositCarriedForward: Boolean(
+              entry.isDepositCarriedForward ?? Number(entry.lunchBoxDeposit || 0) === 0
+            ),
+          }
+        : {}),
       referralDiscount: Number(entry.referralDiscount || 0),
       totalPaid: entry.totalPaid,
       paymentMode: entry.paymentMode || 'UPI',

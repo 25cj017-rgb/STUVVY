@@ -295,11 +295,17 @@ export function attachSubscriptionHistories(rows: CustomerRow[]): CustomerRow[] 
       continue;
     }
 
-    // Sort submissions chronologically ascending (oldest first, latest upgraded last)
+    // Sort submissions chronologically ascending (oldest first, latest renewed/upgraded last),
+    // handling copy-pasted sheet rows where Timestamp (purchaseDate) might be older than updated Start Date.
     submissions.sort((a, b) => {
-      const ta = parseSortableTime(a.purchaseDate || a.startDate);
-      const tb = parseSortableTime(b.purchaseDate || b.startDate);
-      return ta - tb;
+      const startA = parseSortableTime(a.startDate);
+      const startB = parseSortableTime(b.startDate);
+      const purchA = parseSortableTime(a.purchaseDate);
+      const purchB = parseSortableTime(b.purchaseDate);
+      const keyA = startA > 0 ? Math.max(startA, purchA) : purchA;
+      const keyB = startB > 0 ? Math.max(startB, purchB) : purchB;
+      if (keyA !== keyB) return keyA - keyB;
+      return (a.sNo || 0) - (b.sNo || 0);
     });
 
     // The last submission is the latest active upgraded subscription

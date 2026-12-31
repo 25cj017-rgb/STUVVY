@@ -12,6 +12,7 @@ import {
   resolveSubscriberContinuityHistory,
 } from '@/lib/paymentReceiptHistory';
 import { getSavedCancellationStore } from '@/lib/cancellationStorage';
+import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   buildPaymentReceiptData,
@@ -40,6 +41,8 @@ export async function GET(request: NextRequest) {
         { status: 401 }
       );
     }
+
+    await syncPaidSheetReceiptsIfNeeded({ targetMobile: cleanMobile, force: true }).catch(() => 0);
 
     const [ledgerRecords, notifRecords, customerData, cancelStore] = await Promise.all([
       getCustomerReceiptsByMobile(cleanMobile, nameParam),
@@ -89,6 +92,7 @@ export async function GET(request: NextRequest) {
               : ps.pastReceiptId,
         }));
 
+        const hasPriorDeposit = Boolean(continuity.priorDeposit && continuity.priorDeposit.amount > 0);
         const ledgerMeals = item.receipt.mealsDisplay
           ? item.receipt.mealsDisplay.split(',').map((s) => s.trim()).filter(Boolean)
           : ['Breakfast', 'Lunch', 'Dinner'];
@@ -100,8 +104,15 @@ export async function GET(request: NextRequest) {
                 totalPaid: item.receipt.totalPaid,
                 hasInsulatedLunchBox: Boolean(matchedCust?.hasInsulatedLunchBox),
                 lunchBoxDeposit: matchedCust?.lunchBoxDeposit,
+                hasPriorDepositPaid: hasPriorDeposit,
               })
             : null;
+
+        const effectiveBoxDep = ledgerSplit ? ledgerSplit.lunchBoxDeposit : item.receipt.lunchBoxDeposit;
+        const carryPriorDeposit =
+          effectiveBoxDep === 0 &&
+          hasPriorDeposit &&
+          continuity.priorDeposit?.receiptId?.toUpperCase() !== item.receipt.receiptId.toUpperCase();
 
         const ledgerLifecycle = resolveReceiptLifecycleStatus({
           mobile: cleanMobile,
@@ -122,7 +133,17 @@ export async function GET(request: NextRequest) {
           receipt: {
             ...item.receipt,
             planAmount: ledgerSplit ? ledgerSplit.planAmount : item.receipt.planAmount,
-            lunchBoxDeposit: ledgerSplit ? ledgerSplit.lunchBoxDeposit : item.receipt.lunchBoxDeposit,
+            lunchBoxDeposit: effectiveBoxDep,
+            ...(item.receipt.priorDepositAmount
+              ? {}
+              : carryPriorDeposit && continuity.priorDeposit
+                ? {
+                    priorDepositAmount: continuity.priorDeposit.amount,
+                    priorDepositPaidDate: continuity.priorDeposit.paidDateDisplay,
+                    priorDepositReceiptId: continuity.priorDeposit.receiptId,
+                    isDepositCarriedForward: true,
+                  }
+                : {}),
             subscriptionStatus: ledgerLifecycle.subscriptionStatus,
             refundedAmount: ledgerLifecycle.refundedAmount,
             statusLabel: ledgerLifecycle.statusLabel,
@@ -253,6 +274,7 @@ export async function GET(request: NextRequest) {
       receipts: combined,
       pastSubscriptions: continuity.pastSubscriptions,
       pastReceipts: continuity.pastReceipts,
+      priorDeposit: continuity.priorDeposit,
       count: combined.length,
     });
   } catch (err: any) {

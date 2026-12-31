@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { fetchCustomersFromSource, invalidateCustomersCache } from '@/lib/customerSheets';
+import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { DEMO_CUSTOMERS_DATABASE } from '@/data/customerAuth';
 import {
   getDeletedCustomersStore,
@@ -53,6 +54,9 @@ export async function GET(request: Request) {
     const deletedList = includeDeleted ? Object.values(deletedStore.deleted || {}) : undefined;
 
     if (customers.length > 0) {
+      after(async () => {
+        await syncPaidSheetReceiptsIfNeeded().catch(() => 0);
+      });
       return NextResponse.json(
         {
           success: true,

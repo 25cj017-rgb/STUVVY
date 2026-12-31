@@ -127,6 +127,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       isLedgerSigned?: boolean;
     }>
   >([]);
+  const [priorDepositInfo, setPriorDepositInfo] = useState<{
+    amount: number;
+    paidDateDisplay: string;
+    receiptId?: string;
+    isEligibleForRefund: boolean;
+  } | null>(null);
   const [loadingReceipts, setLoadingReceipts] = useState(false);
   const [downloadingReceiptId, setDownloadingReceiptId] = useState('');
 
@@ -448,6 +454,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       const data = await res.json();
       if (res.ok && data.success && Array.isArray(data.receipts)) {
         setCustomerReceipts(data.receipts);
+        if (data.priorDeposit && Number(data.priorDeposit.amount || 0) > 0) {
+          setPriorDepositInfo(data.priorDeposit);
+        }
       }
     } catch (err) {
       console.warn('Failed to fetch customer receipts:', err);
@@ -3015,6 +3024,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                               <span className="font-bold text-[#181A18]">{r.validityDisplay}</span>
                             </div>
                           </div>
+                          {Number(r.lunchBoxDeposit || 0) === 0 && Number(r.priorDepositAmount || 0) > 0 && (
+                            <div className="px-2.5 py-1.5 rounded-lg bg-[#FFFBF0] border border-[#E6C26B] text-[10.5px] font-bold text-[#6E470A] inline-flex flex-wrap items-center gap-1.5">
+                              <span>
+                                Prior Deposit Held: <strong>₹{Number(r.priorDepositAmount).toLocaleString('en-IN')}</strong> (Paid {r.priorDepositPaidDate || 'Earlier'}
+                                {r.priorDepositReceiptId ? ` • Receipt: ${r.priorDepositReceiptId}` : ''} • Refundable on cancellation)
+                              </span>
+                            </div>
+                          )}
                           {r.transferredFromName && (
                             <div className="px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[10.5px] font-bold text-[#1E3A8A] inline-flex flex-wrap items-center gap-1.5">
                               <span>
@@ -3474,6 +3491,9 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           paidAmount: userPaidAmountNumber || optedPlanPrice,
           hasInsulatedLunchBox: currentUser.hasInsulatedLunchBox,
           lunchBoxDeposit: currentUser.lunchBoxDeposit,
+          carriedForwardDeposit: priorDepositInfo?.amount,
+          priorDepositPaidDate: priorDepositInfo?.paidDateDisplay,
+          priorDepositReceiptId: priorDepositInfo?.receiptId,
         }}
         mode="customer"
         onSwitchToTransfer={() => {

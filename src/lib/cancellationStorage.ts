@@ -10,6 +10,9 @@ import {
   isCancelledOrderStatus,
 } from '@/utils/cancellationUtils';
 
+import { getCustomerReceiptsByMobile } from './paymentReceiptStorage';
+import { resolvePriorBoxDepositEligibility } from '@/utils/paymentReceiptUtils';
+
 export interface SubscriptionCancellationRecord {
   id: string;
   customerKey: string; // normalized NAME_MOBILE
@@ -21,6 +24,9 @@ export interface SubscriptionCancellationRecord {
   paidAmount: number;
   hasInsulatedLunchBox?: boolean;
   tiffinBoxDeposit?: number;
+  isDepositCarriedForward?: boolean;
+  priorDepositPaidDate?: string;
+  priorDepositReceiptId?: string;
   subscriptionCharge?: number;
   refundableAmount?: number;
   status: 'cancelled' | 'reactivated';
@@ -354,29 +360,74 @@ export async function recordSubscriptionCancellation(params: {
   const custKey = makeCustomerKey(params.customerName, cleanMob);
   const nowIso = new Date().toISOString();
 
-  // Resolve tiffin box deposit from live customer sheet if not explicitly supplied
+  // Resolve tiffin box deposit from live customer sheet & prior receipts (carry-forward support for renewals/reactivations)
   let resolvedHasBox = params.hasInsulatedLunchBox;
   let resolvedDeposit = params.lunchBoxDeposit;
-  if (resolvedHasBox === undefined || resolvedDeposit === undefined) {
-    try {
-      const { allSubmissions, customers } = await fetchCustomersFromSource();
-      const matched = [...(allSubmissions || []), ...(customers || [])]
-        .reverse()
-        .find(
-          (r) =>
-            normalizeMobile(r.mobileNo) === cleanMob &&
-            areCustomerNamesMatching(r.name, params.customerName)
-        );
-      if (matched) {
-        if (resolvedHasBox === undefined) resolvedHasBox = matched.hasInsulatedLunchBox;
-        if (resolvedDeposit === undefined) resolvedDeposit = matched.lunchBoxDeposit;
-      }
-    } catch {}
-  }
+  let carriedForwardDeposit: number | undefined;
+  let priorDepositPaidDate: string | undefined;
+  let priorDepositReceiptId: string | undefined;
+
+  try {
+    const [{ allSubmissions, customers }, ledgerRecs] = await Promise.all([
+      fetchCustomersFromSource(),
+      getCustomerReceiptsByMobile(cleanMob, params.customerName).catch(() => []),
+    ]);
+    const matched = [...(allSubmissions || []), ...(customers || [])]
+      .reverse()
+      .find(
+        (r) =>
+          normalizeMobile(r.mobileNo) === cleanMob &&
+          areCustomerNamesMatching(r.name, params.customerName)
+      );
+    if (matched) {
+      if (resolvedHasBox === undefined) resolvedHasBox = matched.hasInsulatedLunchBox;
+      if (resolvedDeposit === undefined) resolvedDeposit = matched.lunchBoxDeposit;
+    }
+
+    const priorInfo = resolvePriorBoxDepositEligibility({
+      issuedReceipts: ledgerRecs.map((lr) => ({
+        receiptId: lr.receipt.receiptId,
+        stuvvyPassId: lr.receipt.stuvvyPassId,
+        customerName: lr.receipt.customerName,
+        customerMobile: lr.receipt.customerMobile,
+        planName: lr.receipt.planName,
+        validityDisplay: lr.receipt.validityDisplay,
+        planAmount: lr.receipt.planAmount,
+        lunchBoxDeposit: lr.receipt.lunchBoxDeposit,
+        totalPaid: lr.receipt.totalPaid,
+        paymentMode: lr.receipt.paymentMode,
+        paymentReference: lr.receipt.paymentReference,
+        receiptDateDisplay: lr.receipt.receiptDateDisplay,
+        refundedAmount: lr.receipt.refundedAmount,
+        issuedAt: lr.issuedAt,
+      })),
+      pastSubscriptions: Array.isArray(matched?.subscriptionHistory)
+        ? matched.subscriptionHistory.map((h: any) => ({
+            planName: h.plan,
+            requestedMeals: h.requestedMeals,
+            startDate: h.startDate,
+            purchaseDate: h.purchaseDate,
+            paymentAmount: h.paymentAmount,
+            orderStatus: h.orderStatus,
+            isClosed: h.isClosed,
+          }))
+        : [],
+      excludeStartDate: params.startDate,
+    });
+
+    if (priorInfo && priorInfo.amount > 0) {
+      carriedForwardDeposit = priorInfo.amount;
+      priorDepositPaidDate = priorInfo.paidDateDisplay;
+      priorDepositReceiptId = priorInfo.receiptId;
+    }
+  } catch {}
 
   const evalInfo = evaluateCancellationEligibility(params.startDate, params.paidAmount, {
     hasInsulatedLunchBox: resolvedHasBox,
     lunchBoxDeposit: resolvedDeposit,
+    carriedForwardDeposit,
+    priorDepositPaidDate,
+    priorDepositReceiptId,
     planName: params.planName,
   });
   const reasonStr = (params.reason || '').trim() || 'Requested subscription cancellation';
@@ -392,6 +443,13 @@ export async function recordSubscriptionCancellation(params: {
     paidAmount: evalInfo.paidAmountNumber,
     hasInsulatedLunchBox: evalInfo.hasInsulatedLunchBox,
     tiffinBoxDeposit: evalInfo.tiffinBoxDeposit,
+    ...(evalInfo.isDepositCarriedForward
+      ? {
+          isDepositCarriedForward: true,
+          priorDepositPaidDate: evalInfo.priorDepositPaidDate,
+          priorDepositReceiptId: evalInfo.priorDepositReceiptId,
+        }
+      : {}),
     subscriptionCharge: evalInfo.subscriptionCharge,
     refundableAmount: evalInfo.refundableAmount,
     status: 'cancelled',

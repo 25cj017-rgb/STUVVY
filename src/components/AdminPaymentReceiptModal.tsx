@@ -174,6 +174,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
   const [endDate, setEndDate] = useState('');
   const [planAmount, setPlanAmount] = useState('2499');
   const [lunchBoxDeposit, setLunchBoxDeposit] = useState('0');
+  const [priorDepositAmount, setPriorDepositAmount] = useState('0');
+  const [priorDepositPaidDate, setPriorDepositPaidDate] = useState('');
+  const [priorDepositReceiptId, setPriorDepositReceiptId] = useState('');
   const [referralDiscount, setReferralDiscount] = useState('0');
   const [paymentMode, setPaymentMode] = useState<ReceiptPaymentMode | string>('GPay');
   const [paymentReference, setPaymentReference] = useState('');
@@ -263,6 +266,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setEndDate(d.endDate ? formatStandardDate(d.endDate) : '');
     setPlanAmount(String(resolvedSplit.planAmount));
     setLunchBoxDeposit(String(resolvedSplit.lunchBoxDeposit));
+    setPriorDepositAmount('0');
+    setPriorDepositPaidDate('');
+    setPriorDepositReceiptId('');
     setReferralDiscount(String(d.referralDiscount || 0));
     setPaymentMode(d.paymentMode || 'GPay');
     setPaymentReference(d.paymentReference || '');
@@ -279,7 +285,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     setSelectedCustomerKey('');
   }, [isOpen, initialDraft]);
 
-  // Auto-fetch customer's past subscriptions & prior receipt IDs (RCPT-...) strictly for the current (mobile, name)
+  // Auto-fetch customer's past subscriptions, prior receipt IDs & carried-forward box deposit
   useEffect(() => {
     if (!isOpen) return;
     setPastReceipts([]);
@@ -304,6 +310,11 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
         setPastReceipts(recs.filter((r) => Boolean(r.receiptId)));
         if (Array.isArray(data.pastSubscriptions) && data.pastSubscriptions.length > 0) {
           setPastSubscriptions((prev) => (prev.length > 0 ? prev : data.pastSubscriptions));
+        }
+        if (data.priorDeposit && Number(data.priorDeposit.amount || 0) > 0) {
+          setPriorDepositAmount(String(Math.round(Number(data.priorDeposit.amount))));
+          setPriorDepositPaidDate(String(data.priorDeposit.paidDateDisplay || ''));
+          setPriorDepositReceiptId(String(data.priorDeposit.receiptId || ''));
         }
       })
       .catch(() => {});
@@ -442,6 +453,20 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       endDate,
       planAmount: Number(planAmount || 0),
       lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+      priorDepositAmount:
+        Number(lunchBoxDeposit || 0) === 0 && Number(priorDepositAmount || 0) > 0
+          ? Number(priorDepositAmount)
+          : undefined,
+      priorDepositPaidDate:
+        Number(lunchBoxDeposit || 0) === 0 && priorDepositPaidDate.trim()
+          ? priorDepositPaidDate.trim()
+          : undefined,
+      priorDepositReceiptId:
+        Number(lunchBoxDeposit || 0) === 0 && priorDepositReceiptId.trim()
+          ? priorDepositReceiptId.trim()
+          : undefined,
+      isDepositCarriedForward:
+        Number(lunchBoxDeposit || 0) === 0 && Number(priorDepositAmount || 0) > 0,
       referralDiscount: Number(referralDiscount || 0),
       paymentMode,
       paymentReference,
@@ -488,6 +513,9 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       pastSubscriptions,
       pastReceipts,
       signedSecurity,
+      priorDepositAmount,
+      priorDepositPaidDate,
+      priorDepositReceiptId,
     ]
   );
 
@@ -572,6 +600,20 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
       customerStuvvyId,
       planAmount: Number(planAmount || 0),
       lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+      priorDepositAmount:
+        Number(lunchBoxDeposit || 0) === 0 && Number(priorDepositAmount || 0) > 0
+          ? Number(priorDepositAmount)
+          : undefined,
+      priorDepositPaidDate:
+        Number(lunchBoxDeposit || 0) === 0 && priorDepositPaidDate.trim()
+          ? priorDepositPaidDate.trim()
+          : undefined,
+      priorDepositReceiptId:
+        Number(lunchBoxDeposit || 0) === 0 && priorDepositReceiptId.trim()
+          ? priorDepositReceiptId.trim()
+          : undefined,
+      isDepositCarriedForward:
+        Number(lunchBoxDeposit || 0) === 0 && Number(priorDepositAmount || 0) > 0,
       referralDiscount: Number(referralDiscount || 0),
       totalPaid: liveReceipt.totalPaid,
       paymentMode,
@@ -619,6 +661,18 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
           endDate: endDate.trim(),
           planAmount: Number(planAmount || 0),
           lunchBoxDeposit: Number(lunchBoxDeposit || 0),
+          priorDepositAmount:
+            Number(lunchBoxDeposit || 0) === 0 && Number(priorDepositAmount || 0) > 0
+              ? Number(priorDepositAmount)
+              : undefined,
+          priorDepositPaidDate:
+            Number(lunchBoxDeposit || 0) === 0 && priorDepositPaidDate.trim()
+              ? priorDepositPaidDate.trim()
+              : undefined,
+          priorDepositReceiptId:
+            Number(lunchBoxDeposit || 0) === 0 && priorDepositReceiptId.trim()
+              ? priorDepositReceiptId.trim()
+              : undefined,
           referralDiscount: Number(referralDiscount || 0),
           totalPaid: liveReceipt.totalPaid,
           paymentMode,
@@ -1519,6 +1573,24 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       <span className="py-2 text-center text-[#5A6D61] font-bold border-r border-[#F0EAE0]">02</span>
                       <span className="px-3 py-2 font-medium text-[#0B261A]">Insulated Lunch Box Deposit (Refundable)</span>
                       <strong className="px-3 py-2 text-right tabular-nums text-[#0B261A]">{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
+                    </div>
+                  )}
+                  {liveReceipt.lunchBoxDeposit === 0 && Number(liveReceipt.priorDepositAmount || 0) > 0 && (
+                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-[#FFFBF0]">
+                      <span className="py-2 text-center text-[#8C5B12] font-bold border-r border-[#F0EAE0]">02</span>
+                      <div className="px-3 py-2">
+                        <div className="font-bold text-[#6E470A]">
+                          Box Deposit Carried Forward ({formatInr(Number(liveReceipt.priorDepositAmount))} Refundable)
+                        </div>
+                        <div className="text-[10px] text-[#5A4625]">
+                          Paid {liveReceipt.priorDepositPaidDate || 'Earlier Cycle'}
+                          {liveReceipt.priorDepositReceiptId ? ` • Ref: ${liveReceipt.priorDepositReceiptId}` : ''} • Refund eligible on cancellation
+                        </div>
+                      </div>
+                      <div className="px-3 py-2 text-right tabular-nums">
+                        <strong className="text-[#144D2E] block">₹0</strong>
+                        <span className="text-[9.5px] font-bold text-[#8C5B12]">(Held: {formatInr(Number(liveReceipt.priorDepositAmount))})</span>
+                      </div>
                     </div>
                   )}
                   {liveReceipt.referralDiscount > 0 && (

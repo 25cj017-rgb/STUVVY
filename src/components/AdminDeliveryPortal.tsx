@@ -2930,6 +2930,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     setShowAdminTransferModal(true);
                   }}
                   onOpenCancelModal={(item) => {
+                    const priorDepRec = issuedReceiptsList.find(
+                      (r) =>
+                        r.customerMobile === item.mobile &&
+                        Number(r.lunchBoxDeposit || 0) > 0 &&
+                        Number(r.refundedAmount || 0) === 0
+                    );
                     setActiveCancelCustomer({
                       name: item.name,
                       mobile: item.mobile,
@@ -2939,6 +2945,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       paidAmount: item.currentPlan.paymentAmount,
                       hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
                       lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                      carriedForwardDeposit: priorDepRec?.lunchBoxDeposit,
+                      priorDepositPaidDate: priorDepRec?.receiptDateDisplay,
+                      priorDepositReceiptId: priorDepRec?.receiptId,
                     });
                     setShowAdminCancelModal(true);
                   }}
@@ -5293,6 +5302,12 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            const priorDepRec = issuedReceiptsList.find(
+                              (r) =>
+                                r.customerMobile === item.mobile &&
+                                Number(r.lunchBoxDeposit || 0) > 0 &&
+                                Number(r.refundedAmount || 0) === 0
+                            );
                             const custToCancel = {
                               name: item.name,
                               mobile: item.mobile,
@@ -5302,6 +5317,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               paidAmount: item.currentPlan.paymentAmount,
                               hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
                               lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+                              carriedForwardDeposit: priorDepRec?.lunchBoxDeposit,
+                              priorDepositPaidDate: priorDepRec?.receiptDateDisplay,
+                              priorDepositReceiptId: priorDepRec?.receiptId,
                             };
                             setActivePlanDetailsModalCustomer(null);
                             setActiveCancelCustomer(custToCancel);

@@ -24,6 +24,7 @@ import {
   recordGatewayPaymentEvent,
 } from '@/lib/registrationStatusStorage';
 import { isRealCustomerEmail, sendStuvvyTransactionalEmail } from '@/lib/freeOtpSender';
+import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { dispatchCustomerNotification, getNotificationStore } from '@/lib/notificationStorage';
 import { dispatchAdminNotification } from '@/lib/adminNotificationStorage';
 
@@ -46,6 +47,8 @@ export async function GET(request: NextRequest) {
     if (!isAdminAuthorized(request)) {
       return NextResponse.json({ success: false, error: 'Unauthorized Admin Access' }, { status: 401 });
     }
+
+    await syncPaidSheetReceiptsIfNeeded().catch(() => 0);
 
     const [ledgerStore, notifStore] = await Promise.all([
       getReceiptLedgerStore(),
@@ -78,6 +81,10 @@ export async function GET(request: NextRequest) {
         validityDisplay: entry.validityDisplay,
         planAmount: entry.planAmount,
         lunchBoxDeposit: entry.lunchBoxDeposit,
+        priorDepositAmount: entry.priorDepositAmount,
+        priorDepositPaidDate: entry.priorDepositPaidDate,
+        priorDepositReceiptId: entry.priorDepositReceiptId,
+        isDepositCarriedForward: entry.isDepositCarriedForward,
         referralDiscount: entry.referralDiscount,
         totalPaid: entry.totalPaid,
         paymentMode: entry.paymentMode,
@@ -188,6 +195,29 @@ export async function POST(request: NextRequest) {
       ? body.requestedMeals
       : ['Breakfast', 'Lunch', 'Dinner'];
     const reqPlanName = body?.planName || 'Monthly Plan';
+    const includeHistory = body?.includePastHistory !== false;
+
+    const [continuity, cancelStore, customerData] = await Promise.all([
+      includeHistory
+        ? resolveSubscriberContinuityHistory({
+            mobile: cleanMobile,
+            customerName,
+            excludeReceiptId: body?.receiptId,
+            excludeStartDate: body?.startDate,
+            providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
+              ? body.pastSubscriptions
+              : undefined,
+          })
+        : Promise.resolve({
+            pastSubscriptions: [],
+            pastReceipts: [],
+            priorDeposit: null,
+            matchedCustomer: null,
+          }),
+      getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
+      fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
+    ]);
+
     const rawBoxDep = Math.max(0, Number(body?.lunchBoxDeposit || 0));
     const rawPlanAmt = Number(body?.planAmount ?? totalPaidNum);
     const shouldAutoSplit = rawBoxDep === 0 && rawPlanAmt === totalPaidNum && totalPaidNum > 0;
@@ -196,6 +226,7 @@ export async function POST(request: NextRequest) {
           planName: reqPlanName,
           requestedMeals: reqMeals,
           totalPaid: totalPaidNum,
+          hasPriorDepositPaid: Boolean(continuity.priorDeposit && continuity.priorDeposit.amount > 0),
         })
       : { planAmount: rawPlanAmt, lunchBoxDeposit: rawBoxDep };
 
@@ -221,22 +252,6 @@ export async function POST(request: NextRequest) {
         { status: 422 }
       );
     }
-
-    const includeHistory = body?.includePastHistory !== false;
-    const [continuity, cancelStore, customerData] = await Promise.all([
-      includeHistory
-        ? resolveSubscriberContinuityHistory({
-            mobile: cleanMobile,
-            customerName,
-            excludeReceiptId: body?.receiptId,
-            providedPastSubscriptions: Array.isArray(body?.pastSubscriptions)
-              ? body.pastSubscriptions
-              : undefined,
-          })
-        : Promise.resolve({ pastSubscriptions: [], pastReceipts: [], matchedCustomer: null }),
-      getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
-      fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
-    ]);
 
     const lifecycle = resolveReceiptLifecycleStatus({
       mobile: cleanMobile,
@@ -265,6 +280,28 @@ export async function POST(request: NextRequest) {
       endDate: body?.endDate,
       planAmount: autoSplit.planAmount,
       lunchBoxDeposit: autoSplit.lunchBoxDeposit,
+      priorDepositAmount:
+        body?.priorDepositAmount !== undefined
+          ? Math.max(0, Number(body.priorDepositAmount || 0))
+          : autoSplit.lunchBoxDeposit === 0 && continuity.priorDeposit
+            ? continuity.priorDeposit.amount
+            : undefined,
+      priorDepositPaidDate:
+        body?.priorDepositPaidDate ||
+        (autoSplit.lunchBoxDeposit === 0 && continuity.priorDeposit
+          ? continuity.priorDeposit.paidDateDisplay
+          : undefined),
+      priorDepositReceiptId:
+        body?.priorDepositReceiptId ||
+        (autoSplit.lunchBoxDeposit === 0 && continuity.priorDeposit
+          ? continuity.priorDeposit.receiptId
+          : undefined),
+      isDepositCarriedForward:
+        autoSplit.lunchBoxDeposit === 0 &&
+        Boolean(
+          (body?.priorDepositAmount && Number(body.priorDepositAmount) > 0) ||
+            continuity.priorDeposit
+        ),
       referralDiscount: Number(body?.referralDiscount || 0),
       totalPaid: totalPaidNum,
       paymentMode: body?.paymentMode || 'UPI',

@@ -27,6 +27,9 @@ export interface CancelSubscriptionModalProps {
     paidAmount?: string | number;
     hasInsulatedLunchBox?: boolean;
     lunchBoxDeposit?: number;
+    carriedForwardDeposit?: number;
+    priorDepositPaidDate?: string;
+    priorDepositReceiptId?: string;
   };
   mode: 'customer' | 'admin';
   adminName?: string;
@@ -63,6 +66,9 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
       evaluateCancellationEligibility(customer.startDate, customer.paidAmount, {
         hasInsulatedLunchBox: customer.hasInsulatedLunchBox,
         lunchBoxDeposit: customer.lunchBoxDeposit,
+        carriedForwardDeposit: customer.carriedForwardDeposit,
+        priorDepositPaidDate: customer.priorDepositPaidDate,
+        priorDepositReceiptId: customer.priorDepositReceiptId,
         planName: customer.planName,
       }),
     [
@@ -70,6 +76,9 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
       customer.paidAmount,
       customer.hasInsulatedLunchBox,
       customer.lunchBoxDeposit,
+      customer.carriedForwardDeposit,
+      customer.priorDepositPaidDate,
+      customer.priorDepositReceiptId,
       customer.planName,
     ]
   );
@@ -231,7 +240,18 @@ export const CancelSubscriptionModal: React.FC<CancelSubscriptionModalProps> = (
                 <p className="flex items-start gap-1.5 bg-white/75 border border-black/10 rounded-xl p-2.5 text-[11px] font-semibold text-[#181A18]">
                   <Package className="w-3.5 h-3.5 text-[#134E26] shrink-0 mt-0.5" />
                   <span>
-                    Your insulated tiffin box deposit (<strong>₹{eligibility.tiffinBoxDeposit.toLocaleString('en-IN')}</strong>) is maintained separately as a one-time refundable deposit, subject to returning the box in acceptable condition when discontinuing service.
+                    {eligibility.isDepositCarriedForward ? (
+                      <>
+                        Your earlier insulated tiffin box deposit (<strong>₹{eligibility.tiffinBoxDeposit.toLocaleString('en-IN')}</strong>
+                        {eligibility.priorDepositPaidDate ? `, paid on ${eligibility.priorDepositPaidDate}` : ''}
+                        {eligibility.priorDepositReceiptId ? ` • Receipt ${eligibility.priorDepositReceiptId}` : ''}
+                        ) is carried forward on this renewal/reactivation and remains <strong>eligible for refund</strong> upon returning the box in acceptable condition.
+                      </>
+                    ) : (
+                      <>
+                        Your insulated tiffin box deposit (<strong>₹{eligibility.tiffinBoxDeposit.toLocaleString('en-IN')}</strong>) is maintained separately as a one-time refundable deposit, subject to returning the box in acceptable condition when discontinuing service.
+                      </>
+                    )}
                   </span>
                 </p>
               ) : (
