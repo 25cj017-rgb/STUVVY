@@ -119,10 +119,30 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
   const [guestMobile, setGuestMobile] = useState(customerMobile);
 
   useEffect(() => {
-    if (customerName) setGuestName(customerName);
+    if (customerName) {
+      setGuestName(customerName);
+    } else if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('stuvvy_support_guest_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.name) setGuestName(String(parsed.name));
+        }
+      } catch {}
+    }
   }, [customerName]);
   useEffect(() => {
-    if (customerMobile) setGuestMobile(customerMobile);
+    if (customerMobile) {
+      setGuestMobile(customerMobile);
+    } else if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('stuvvy_support_guest_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.mobile) setGuestMobile(String(parsed.mobile));
+        }
+      } catch {}
+    }
   }, [customerMobile]);
 
   const cleanMob = (guestMobile || '').replace(/\D/g, '').slice(-10);
@@ -192,14 +212,10 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
     });
   }, [tickets, filterMode, searchQuery]);
 
+  // Always start on a fresh New Chat Space on load; user must click a log to view/resume past chats.
   const activeTicket = useMemo(
-    () =>
-      filteredTickets.find((t) => t.id === selectedTicketId) ||
-      tickets.find((t) => t.id === selectedTicketId) ||
-      filteredTickets[0] ||
-      tickets[0] ||
-      null,
-    [filteredTickets, tickets, selectedTicketId]
+    () => (selectedTicketId ? tickets.find((t) => t.id === selectedTicketId) || null : null),
+    [tickets, selectedTicketId]
   );
 
   const fetchTickets = useCallback(
@@ -220,12 +236,9 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
           if (Array.isArray(json.tickets)) {
             setTickets(json.tickets);
             onUnreadChange?.(Number(json.unreadCustomerTotal || 0));
-            setSelectedTicketId((prev) => {
-              if (prev && json.tickets.some((t: SupportTicketRecord) => t.id === prev)) {
-                return prev;
-              }
-              return json.tickets[0]?.id || null;
-            });
+            setSelectedTicketId((prev) =>
+              prev && json.tickets.some((t: SupportTicketRecord) => t.id === prev) ? prev : null
+            );
           }
         }
       } catch {
@@ -377,6 +390,14 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
       if (typeof json.agentOnline === 'boolean') {
         setAgentOnline(json.agentOnline);
         onPresenceChange?.(json.agentOnline);
+      }
+      if (typeof window !== 'undefined' && /^[6-9]\d{9}$/.test(cleanMob)) {
+        try {
+          localStorage.setItem(
+            'stuvvy_support_guest_v1',
+            JSON.stringify({ name: guestName.trim() || 'Subscriber', mobile: cleanMob })
+          );
+        } catch {}
       }
       setTickets((prev) => [json.ticket, ...prev]);
       setSelectedTicketId(json.ticket.id);
@@ -610,7 +631,7 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
         )}
 
         <div className={`grid grid-cols-1 ${tickets.length > 0 && !compact ? 'lg:grid-cols-12 min-h-[580px]' : ''}`}>
-          {/* LEFT SIDEBAR: Tickets Queue */}
+          {/* LEFT SIDEBAR: Saved Chat Logs */}
           {tickets.length > 0 && (
             <aside
               className={`${
@@ -619,16 +640,24 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
             >
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <h2 className="font-heading text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#0D2F22]">
-                  Your Tickets ({filteredTickets.length})
+                  Chat Logs ({filteredTickets.length})
                 </h2>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setShowNewTicketModal(true)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0D2F22] hover:bg-[#164633] text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors"
+                    onClick={() => {
+                      setSelectedTicketId(null);
+                      setIsChatMinimized(false);
+                      touchActivity();
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                      selectedTicketId === null
+                        ? 'bg-[#D99B26] text-[#0D2F22] shadow-xs'
+                        : 'bg-[#0D2F22] hover:bg-[#164633] text-white'
+                    }`}
                   >
-                    <Plus className="w-3 h-3 text-[#D99B26]" />
-                    <span>New</span>
+                    <Plus className={`w-3 h-3 ${selectedTicketId === null ? 'text-[#0D2F22]' : 'text-[#D99B26]'}`} />
+                    <span>New Chat</span>
                   </button>
                   <button
                     type="button"
@@ -754,10 +783,12 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
             </aside>
           )}
 
-          {/* RIGHT MAIN CHAT PANEL OR WELCOME COMPOSER */}
+          {/* RIGHT MAIN PANEL: New Chat Space (default) or Selected Chat Log */}
           <div
             className={`${
-              tickets.length > 0 && !compact ? 'lg:col-span-8 h-[610px]' : 'col-span-full w-full'
+              tickets.length > 0 && !compact
+                ? `lg:col-span-8 ${activeTicket ? 'h-[610px]' : 'min-h-[580px]'}`
+                : 'col-span-full w-full'
             } flex flex-col bg-white`}
           >
             {activeTicket ? (
@@ -805,6 +836,17 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTicketId(null);
+                        touchActivity();
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#F0D9A8] bg-[#FDF6E7] hover:bg-[#D99B26] px-3 py-2 text-xs font-bold text-[#0D2F22] transition cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>New Chat</span>
+                    </button>
                     {activeTicket.status === 'resolved' ? (
                       <button
                         type="button"
@@ -1040,10 +1082,12 @@ export const CustomerSupportTicketWidget: React.FC<CustomerSupportTicketWidgetPr
                     </div>
                     <div>
                       <h5 className="font-heading text-base sm:text-lg font-extrabold text-[#0D2F22]">
-                        Start Your First Support Chat
+                        {tickets.length > 0 ? 'New Support Chat Space' : 'Start Your First Support Chat'}
                       </h5>
                       <p className="text-xs text-[#4F5E56]">
-                        Instant AI resolution with direct connection to Coimbatore Kitchen Admin
+                        {tickets.length > 0
+                          ? `Fresh conversation ready. Your ${tickets.length} previous chat ${tickets.length === 1 ? 'log is' : 'logs are'} saved alongside.`
+                          : 'Instant AI resolution with direct connection to Coimbatore Kitchen Admin'}
                       </p>
                     </div>
                   </div>
