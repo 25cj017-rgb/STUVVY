@@ -447,7 +447,9 @@ export function buildPaymentReceiptData(input: PaymentReceiptInput): StuvvyPayme
     transferredFromMobile,
     transferredAt,
     notes: (input.notes || '').trim(),
-    pastSubscriptions: Array.isArray(input.pastSubscriptions) ? input.pastSubscriptions : [],
+    pastSubscriptions: deduplicatePastSubscriptions(
+      Array.isArray(input.pastSubscriptions) ? input.pastSubscriptions : []
+    ),
     pastReceipts: Array.isArray(input.pastReceipts) ? input.pastReceipts : [],
   };
 }
@@ -950,6 +952,55 @@ export interface IssuedReceiptSummary {
   securityCode?: string;
   verificationUrl?: string;
   issuedAt?: string;
+}
+
+function normalizeValidityWindowDisplay(raw?: string): string {
+  const clean = String(raw || '').trim();
+  if (!clean) return 'Prior Cycle';
+  const parts = clean.split(/\s+(?:to|–|—)\s+/i).map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${formatStandardDate(parts[0])} to ${formatStandardDate(parts[1])}`;
+  }
+  return formatStandardDate(clean);
+}
+
+/**
+ * Deduplicates past subscription rows across sheet history & UI drafts by normalizing plan family
+ * ("MONTHLY" == "Monthly Plan") and standardizing dates ("11/30/2026" == "30 Nov 2026").
+ */
+export function deduplicatePastSubscriptions(
+  items: PastSubscriptionReceiptItem[]
+): PastSubscriptionReceiptItem[] {
+  const map = new Map<string, PastSubscriptionReceiptItem>();
+  for (const raw of items || []) {
+    if (!raw || !raw.planName) continue;
+    const normVal = normalizeValidityWindowDisplay(raw.validityDisplay);
+    const family = normalizeReceiptPlanFamily(raw.planName) || raw.planName.trim().toLowerCase();
+    const key = `${family}|${normVal.toLowerCase()}`;
+    const normalizedItem: PastSubscriptionReceiptItem = {
+      ...raw,
+      planName: raw.planName.trim() === raw.planName.trim().toUpperCase() && family === 'monthly'
+        ? 'Monthly Plan'
+        : raw.planName.trim() === raw.planName.trim().toUpperCase() && family === 'weekly'
+          ? 'Weekly Plan'
+          : raw.planName.trim(),
+      validityDisplay: normVal,
+    };
+
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, normalizedItem);
+    } else {
+      map.set(key, {
+        ...existing,
+        planName: existing.pastReceiptId || !normalizedItem.pastReceiptId ? existing.planName : normalizedItem.planName,
+        amountPaid: existing.amountPaid || normalizedItem.amountPaid,
+        status: existing.pastReceiptId ? existing.status : existing.status || normalizedItem.status,
+        pastReceiptId: existing.pastReceiptId || normalizedItem.pastReceiptId,
+      });
+    }
+  }
+  return Array.from(map.values());
 }
 
 function normalizeReceiptPlanFamily(plan?: string): string {

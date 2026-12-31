@@ -16,6 +16,7 @@ import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
 import {
   buildPaymentReceiptData,
+  deduplicatePastSubscriptions,
   findMatchingSentReceiptForCustomer,
   splitReceiptPlanAndBoxDeposit,
 } from '@/utils/paymentReceiptUtils';
@@ -80,18 +81,20 @@ export async function GET(request: NextRequest) {
           (pr) => pr.receiptId.toUpperCase() !== item.receipt.receiptId.toUpperCase()
         );
 
-        const pastSubs = (
-          item.receipt.pastSubscriptions && item.receipt.pastSubscriptions.length > 0
-            ? item.receipt.pastSubscriptions
-            : continuity.pastSubscriptions
-        ).map((ps) => ({
-          ...ps,
-          pastReceiptId:
-            ps.pastReceiptId &&
-            ps.pastReceiptId.toUpperCase() === item.receipt.receiptId.toUpperCase()
-              ? undefined
-              : ps.pastReceiptId,
-        }));
+        const pastSubs = deduplicatePastSubscriptions(
+          (
+            item.receipt.pastSubscriptions && item.receipt.pastSubscriptions.length > 0
+              ? item.receipt.pastSubscriptions
+              : continuity.pastSubscriptions
+          ).map((ps) => ({
+            ...ps,
+            pastReceiptId:
+              ps.pastReceiptId &&
+              ps.pastReceiptId.toUpperCase() === item.receipt.receiptId.toUpperCase()
+                ? undefined
+                : ps.pastReceiptId,
+          }))
+        );
 
         const hasPriorDeposit = Boolean(continuity.priorDeposit && continuity.priorDeposit.amount > 0);
         const ledgerMeals = item.receipt.mealsDisplay

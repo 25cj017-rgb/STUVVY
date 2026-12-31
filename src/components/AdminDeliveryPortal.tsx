@@ -11,7 +11,7 @@ import {
   LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift, Trash2, Store
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
-import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
+import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TransferSubscriptionModal } from './TransferSubscriptionModal';
@@ -2065,10 +2065,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       const pastSubs = Array.isArray(item.previousPlans)
         ? item.previousPlans.map((p: any) => {
             const amtNum = Number(String(p.paymentAmount || '0').replace(/[^\d]/g, '') || 0);
-            const val =
-              p.startDate && p.endDate
-                ? `${p.startDate} to ${p.endDate}`
-                : p.startDate || 'Prior Cycle';
+            const sDisp = p.startDate ? formatStandardDate(String(p.startDate)) : '';
+            const eDisp = p.endDate ? formatStandardDate(String(p.endDate)) : '';
+            const val = sDisp && eDisp ? `${sDisp} to ${eDisp}` : sDisp || 'Prior Cycle';
             return {
               planName: p.name || 'Meal Plan',
               validityDisplay: val,

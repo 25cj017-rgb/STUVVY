@@ -5,6 +5,7 @@ import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatch
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import {
+  deduplicatePastSubscriptions,
   deriveReceiptStatusLabel,
   normalizeReceiptSubscriptionStatus,
   resolvePriorBoxDepositEligibility,
@@ -317,11 +318,11 @@ export async function resolveSubscriberContinuityHistory(params: {
   }
 
   for (const provided of params.providedPastSubscriptions || []) {
-    const key = `${(provided.planName || '').toLowerCase()}|${provided.validityDisplay || ''}`;
-    if (!provided.planName || seenSubKeys.has(key)) continue;
-    seenSubKeys.add(key);
+    if (!provided.planName) continue;
     subList.push(provided);
   }
+
+  const dedupedSubList = deduplicatePastSubscriptions(subList);
 
   const priorDeposit = resolvePriorBoxDepositEligibility({
     issuedReceipts: ledgerRecords.map((lr) => ({
@@ -358,7 +359,7 @@ export async function resolveSubscriberContinuityHistory(params: {
   }
 
   return {
-    pastSubscriptions: subList,
+    pastSubscriptions: dedupedSubList,
     pastReceipts,
     priorDeposit,
     matchedCustomer,
