@@ -385,30 +385,116 @@ async function resolveCustomerRequestedMeals(
   return [...ALL_MEAL_SESSIONS];
 }
 
-/**
- * Core operation: Record a Meal-wise Pause Request (initiated by Customer or Admin).
- * Supports per-date meal lists (`dateMeals` / `mealsByDate`) as well as legacy `datesToPause`.
- * Strictly enforces customer requestedMeals AND Sunday Lunch-Only rule.
- */
-export async function recordMealPause(params: {
+export interface BulkPauseTarget {
   customerMobile: string;
   customerName: string;
   planName: string;
-  originalStartDate: string;
-  originalEndDate: string;
+  originalStartDate?: string;
+  originalEndDate?: string;
   originalDurationDays?: number;
   requestedMeals?: string[];
-  datesToPause?: string[];
-  dateMeals?: Array<{ date: string; meals: string[] }>;
-  mealsByDate?: Record<string, string[]>;
-  replaceForDates?: boolean;
+}
+
+export interface BulkPauseResultItem {
+  customerMobile: string;
+  customerName: string;
+  status: 'paused' | 'skipped' | 'failed';
+  pausedMeals: MealSession[];
+  revisedEndDate?: string;
+  message: string;
+  state?: CustomerPauseState;
+  event?: MealPauseEvent;
+}
+
+interface PendingLogSyncEntry {
+  normMobile: string;
+  customerName: string;
+  planName: string;
+  resolvedRequestedMeals: MealSession[];
+  changedDates: string[];
+  nextMealsByDate: Record<string, MealSession[]>;
   performedBy: 'customer' | 'admin';
-  performerName?: string;
-  performerId?: string;
-  reason?: string;
-  note?: string;
-  allowCutoffOverride?: boolean;
-}): Promise<{
+  performerName: string;
+  reason: string;
+  nowIso: string;
+}
+
+/**
+ * Atomically applies paused status markers into delivery logs across one or more customer pause mutations.
+ */
+async function syncPausedDatesToDeliveryLogs(entries: PendingLogSyncEntry[]): Promise<void> {
+  if (entries.length === 0) return;
+  try {
+    await mutateDeliveryLogs((currentLogs) => {
+      let workingLogs = [...currentLogs];
+      let logsModified = false;
+
+      for (const entry of entries) {
+        for (const pDate of entry.changedDates) {
+          const targetMeals = entry.nextMealsByDate[pDate] || [];
+          const scheduled = getScheduledMealsForDate(pDate, entry.resolvedRequestedMeals);
+
+          for (const session of scheduled) {
+            if (!targetMeals.includes(session)) continue;
+            const existingLog = workingLogs.find(
+              (l) =>
+                l.date === pDate &&
+                normalizeMobile(l.customerMobile) === entry.normMobile &&
+                l.mealSession === session
+            );
+
+            workingLogs = upsertDeliveryLogRecord(workingLogs, {
+              ...(existingLog || {}),
+              id: existingLog?.id || `LOG-${pDate}-${entry.normMobile}-${session.toLowerCase()}-paused`,
+              date: pDate,
+              customerName: entry.customerName,
+              customerMobile: entry.normMobile,
+              planName: entry.planName || existingLog?.planName || 'Standard Plan',
+              deliveryAddress: existingLog?.deliveryAddress || 'Customer Subscription',
+              mealSession: session,
+              status: 'paused',
+              issueReason: `Meal paused (${session}) by ${entry.performerName} (${entry.reason})`,
+              markedBy: entry.performedBy,
+              updatedAt: entry.nowIso,
+            });
+            logsModified = true;
+          }
+        }
+      }
+
+      return { nextLogs: logsModified ? workingLogs : currentLogs, result: logsModified };
+    });
+  } catch (syncErr) {
+    console.error('Error synchronizing meal pause with deliveryStorage:', syncErr);
+  }
+}
+
+/**
+ * Mutates an in-memory PauseStoreData for a single customer without disk/Gist I/O.
+ */
+export function applyPauseMutationOnStore(
+  store: PauseStoreData,
+  params: {
+    normMobile: string;
+    customerName: string;
+    planName: string;
+    originalStartDate: string;
+    originalEndDate: string;
+    originalDurationDays: number;
+    resolvedRequestedMeals: MealSession[];
+    datesToPause?: string[];
+    dateMeals?: Array<{ date: string; meals: string[] }>;
+    mealsByDate?: Record<string, string[]>;
+    replaceForDates?: boolean;
+    performedBy: 'customer' | 'admin';
+    performerName: string;
+    performerId?: string;
+    reason: string;
+    note?: string;
+    allowCutoffOverride?: boolean;
+    allowLimitOverride?: boolean;
+  }
+): {
   success: boolean;
   statusCode?: number;
   code?: string;
@@ -418,38 +504,28 @@ export async function recordMealPause(params: {
   state: CustomerPauseState;
   event: MealPauseEvent;
   message: string;
-}> {
+  pausedMealsOnChangedDates: MealSession[];
+  logSync?: PendingLogSyncEntry;
+} {
   const {
-    customerMobile,
+    normMobile: norm,
     customerName,
     planName,
     originalStartDate,
     originalEndDate,
-    originalDurationDays = 7,
-    requestedMeals,
+    originalDurationDays,
+    resolvedRequestedMeals,
     datesToPause = [],
     dateMeals,
     mealsByDate,
     replaceForDates = false,
     performedBy,
-    performerName = performedBy === 'admin' ? 'Stuvvy Admin' : `Customer (${customerName})`,
+    performerName,
     performerId,
-    reason = 'Personal Leave',
+    reason,
     note,
   } = params;
 
-  const norm = normalizeMobile(customerMobile);
-  if (!norm) {
-    throw new Error('Valid customer mobile number is required');
-  }
-
-  const resolvedRequestedMeals = await resolveCustomerRequestedMeals(
-    norm,
-    customerName,
-    requestedMeals
-  );
-
-  const store = await getSavedPauseStore();
   const baseRaw: CustomerPauseState = store.customers[norm] || {
     customerId: norm,
     customerName,
@@ -470,7 +546,6 @@ export async function recordMealPause(params: {
     updatedAt: new Date().toISOString(),
   };
 
-  // Sync cycle anchors if customer started a newer subscription cycle in Sheets/Registrations
   if (
     originalStartDate &&
     baseRaw.originalStartDate &&
@@ -484,7 +559,6 @@ export async function recordMealPause(params: {
 
   const existingState = normalizeCustomerPauseState(baseRaw, resolvedRequestedMeals);
 
-  // Build normalized date -> requested meals map from whichever input format was passed
   const requestedMap = new Map<string, MealSession[]>();
   if (Array.isArray(dateMeals) && dateMeals.length > 0) {
     for (const entry of dateMeals) {
@@ -521,15 +595,16 @@ export async function recordMealPause(params: {
       state: existingState,
       event: {} as any,
       message: 'No eligible scheduled meals selected to pause (Sundays serve Lunch only).',
+      pausedMealsOnChangedDates: [],
     };
   }
 
-  // Enforce backend Monthly 5-day pause limit, no past dates, and same-day cutoff (returns 422 on violation)
   const validation = validatePauseRequestRules({
     planName: existingState.planName || planName,
     existingPausedDates: existingState.activePausedDates || [],
     requestedDates: Array.from(requestedMap.keys()),
     allowCutoffOverride: Boolean(params.allowCutoffOverride),
+    allowLimitOverride: Boolean(params.allowLimitOverride),
   });
 
   if (!validation.ok) {
@@ -543,6 +618,7 @@ export async function recordMealPause(params: {
       state: existingState,
       event: {} as any,
       message: validation.error,
+      pausedMealsOnChangedDates: [],
     };
   }
 
@@ -577,13 +653,13 @@ export async function recordMealPause(params: {
       state: existingState,
       event: {} as any,
       message: 'All selected meal(s) on those date(s) are already paused.',
+      pausedMealsOnChangedDates: [],
     };
   }
 
   const nowIso = new Date().toISOString();
   const eventId = `PAUSE-EVT-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
-  // Update per-date detail objects cleanly without duplicate entries
   const detailMap = new Map<string, PausedDateDetail>();
   for (const d of existingState.pausedDatesDetails || []) {
     detailMap.set(d.date, d);
@@ -688,54 +764,10 @@ export async function recordMealPause(params: {
 
   store.customers[norm] = updatedCustomerState;
   store.events.unshift(event);
-  await savePauseStore(store);
 
-  // Sync ONLY the newly paused meal sessions atomically via mutateDeliveryLogs (never overwriting concurrent dispatch marks)
-  try {
-    await mutateDeliveryLogs((currentLogs) => {
-      let workingLogs = [...currentLogs];
-      let logsModified = false;
-
-      for (const pDate of changedDates) {
-        const targetMeals = nextMealsByDate[pDate] || [];
-        const scheduled = getScheduledMealsForDate(pDate, resolvedRequestedMeals);
-
-        for (const session of scheduled) {
-          const shouldPause = targetMeals.includes(session);
-          const existingLog = workingLogs.find(
-            (l) =>
-              l.date === pDate &&
-              normalizeMobile(l.customerMobile) === norm &&
-              l.mealSession === session
-          );
-
-          if (shouldPause) {
-            workingLogs = upsertDeliveryLogRecord(workingLogs, {
-              ...(existingLog || {}),
-              id: existingLog?.id || `LOG-${pDate}-${norm}-${session.toLowerCase()}-paused`,
-              date: pDate,
-              customerName,
-              customerMobile: norm,
-              planName: existingState.planName || existingLog?.planName || planName,
-              deliveryAddress: existingLog?.deliveryAddress || 'Customer Subscription',
-              mealSession: session,
-              status: 'paused',
-              issueReason: `Meal paused (${session}) by ${performerName} (${reason})`,
-              markedBy: performedBy,
-              updatedAt: nowIso,
-            });
-            logsModified = true;
-          }
-        }
-      }
-
-      return { nextLogs: logsModified ? workingLogs : currentLogs, result: logsModified };
-    });
-  } catch (syncErr) {
-    console.error('Error synchronizing meal pause with deliveryStorage:', syncErr);
-  }
-
-  const totalNewlyPausedMeals = changedDates.reduce((sum, d) => sum + (changedByDate[d]?.length || 0), 0);
+  const newlyPausedMeals = Array.from(
+    new Set(changedDates.flatMap((d) => changedByDate[d] || []))
+  ) as MealSession[];
   const fullDayMsg =
     fullPausedDays > (existingState.fullPausedDays || 0)
       ? ` End date extended to ${formatDisplayDate(parseDateFlexible(revisedEndDate))}.`
@@ -745,7 +777,320 @@ export async function recordMealPause(params: {
     success: true,
     state: updatedCustomerState,
     event,
-    message: `Paused ${totalNewlyPausedMeals} meal slot(s) (${summaryParts.join('; ')}).${fullDayMsg}`,
+    message: `Paused ${newlyPausedMeals.length} meal slot(s) (${summaryParts.join('; ')}).${fullDayMsg}`,
+    pausedMealsOnChangedDates: newlyPausedMeals,
+    logSync: {
+      normMobile: norm,
+      customerName,
+      planName: updatedCustomerState.planName,
+      resolvedRequestedMeals,
+      changedDates,
+      nextMealsByDate,
+      performedBy,
+      performerName,
+      reason,
+      nowIso,
+    },
+  };
+}
+
+/**
+ * Core operation: Record a Meal-wise Pause Request (initiated by Customer or Admin).
+ */
+export async function recordMealPause(params: {
+  customerMobile: string;
+  customerName: string;
+  planName: string;
+  originalStartDate: string;
+  originalEndDate: string;
+  originalDurationDays?: number;
+  requestedMeals?: string[];
+  datesToPause?: string[];
+  dateMeals?: Array<{ date: string; meals: string[] }>;
+  mealsByDate?: Record<string, string[]>;
+  replaceForDates?: boolean;
+  performedBy: 'customer' | 'admin';
+  performerName?: string;
+  performerId?: string;
+  reason?: string;
+  note?: string;
+  allowCutoffOverride?: boolean;
+  allowLimitOverride?: boolean;
+}): Promise<{
+  success: boolean;
+  statusCode?: number;
+  code?: string;
+  used?: number;
+  limit?: number;
+  remaining?: number;
+  state: CustomerPauseState;
+  event: MealPauseEvent;
+  message: string;
+}> {
+  const norm = normalizeMobile(params.customerMobile);
+  if (!norm) {
+    throw new Error('Valid customer mobile number is required');
+  }
+
+  const resolvedRequestedMeals = await resolveCustomerRequestedMeals(
+    norm,
+    params.customerName,
+    params.requestedMeals
+  );
+
+  const store = await getSavedPauseStore();
+  const res = applyPauseMutationOnStore(store, {
+    normMobile: norm,
+    customerName: params.customerName,
+    planName: params.planName,
+    originalStartDate: params.originalStartDate,
+    originalEndDate: params.originalEndDate,
+    originalDurationDays: params.originalDurationDays || 7,
+    resolvedRequestedMeals,
+    datesToPause: params.datesToPause,
+    dateMeals: params.dateMeals,
+    mealsByDate: params.mealsByDate,
+    replaceForDates: params.replaceForDates,
+    performedBy: params.performedBy,
+    performerName:
+      params.performerName ||
+      (params.performedBy === 'admin' ? 'Stuvvy Admin' : `Customer (${params.customerName})`),
+    performerId: params.performerId,
+    reason: params.reason || 'Personal Leave',
+    note: params.note,
+    allowCutoffOverride: params.allowCutoffOverride,
+    allowLimitOverride: params.allowLimitOverride,
+  });
+
+  if (!res.success) {
+    return {
+      success: false,
+      statusCode: res.statusCode,
+      code: res.code,
+      used: res.used,
+      limit: res.limit,
+      remaining: res.remaining,
+      state: res.state,
+      event: res.event,
+      message: res.message,
+    };
+  }
+
+  await savePauseStore(store);
+  if (res.logSync) {
+    await syncPausedDatesToDeliveryLogs([res.logSync]);
+  }
+
+  return {
+    success: true,
+    state: res.state,
+    event: res.event,
+    message: res.message,
+  };
+}
+
+/**
+ * Atomic Admin Bulk Pause: pauses either ALL meals or one chosen meal (`Breakfast` | `Lunch` | `Dinner`)
+ * on a selected `pauseDate` across multiple selected customers in a single store & log sync write.
+ */
+export async function bulkRecordAdminMealPause(params: {
+  pauseDate: string;
+  mealScope: 'ALL' | MealSession;
+  targets: BulkPauseTarget[];
+  performerName?: string;
+  reason?: string;
+  note?: string;
+  allowCutoffOverride?: boolean;
+  allowLimitOverride?: boolean;
+}): Promise<{
+  success: boolean;
+  statusCode?: number;
+  error?: string;
+  pauseDate: string;
+  mealScope: 'ALL' | MealSession;
+  pausedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  results: BulkPauseResultItem[];
+  updatedCustomers: Record<string, CustomerPauseState>;
+}> {
+  const {
+    pauseDate,
+    mealScope,
+    targets,
+    performerName = 'Stuvvy Kitchen Admin',
+    reason = 'Admin Bulk Pause',
+    note,
+    allowCutoffOverride = true,
+    allowLimitOverride = true,
+  } = params;
+
+  const cleanDate = (pauseDate || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+    return {
+      success: false,
+      statusCode: 400,
+      error: 'Valid pause date (YYYY-MM-DD) is required.',
+      pauseDate: cleanDate,
+      mealScope,
+      pausedCount: 0,
+      skippedCount: 0,
+      failedCount: 0,
+      results: [],
+      updatedCustomers: {},
+    };
+  }
+
+  // Deduplicate targets by normalized 10-digit mobile cleanly
+  const dedupedTargets = new Map<string, BulkPauseTarget>();
+  for (const t of targets || []) {
+    const mob = normalizeMobile(t?.customerMobile || '');
+    if (mob.length === 10 && !dedupedTargets.has(mob)) {
+      dedupedTargets.set(mob, { ...t, customerMobile: mob });
+    }
+  }
+
+  if (dedupedTargets.size === 0) {
+    return {
+      success: false,
+      statusCode: 400,
+      error: 'Select at least one customer with a valid 10-digit mobile number.',
+      pauseDate: cleanDate,
+      mealScope,
+      pausedCount: 0,
+      skippedCount: 0,
+      failedCount: 0,
+      results: [],
+      updatedCustomers: {},
+    };
+  }
+
+  // Pre-fetch sheet customer preferences once so we never re-fetch in the batch loop
+  let sheetRows: Array<{ mobileNo: string; name: string; requestedMeals?: string[] }> = [];
+  try {
+    const { allSubmissions, customers } = await fetchCustomersFromSource();
+    sheetRows = [...(allSubmissions || []), ...(customers || [])].reverse();
+  } catch {}
+
+  const store = await getSavedPauseStore();
+  const results: BulkPauseResultItem[] = [];
+  const logSyncEntries: PendingLogSyncEntry[] = [];
+  const updatedCustomers: Record<string, CustomerPauseState> = {};
+
+  let pausedCount = 0;
+  let skippedCount = 0;
+  let failedCount = 0;
+
+  for (const [norm, target] of dedupedTargets.entries()) {
+    let resolvedMeals: MealSession[];
+    if (target.requestedMeals && target.requestedMeals.length > 0) {
+      resolvedMeals = normalizeRequestedMeals(target.requestedMeals);
+    } else {
+      const sheetMatch = sheetRows.find(
+        (r) =>
+          normalizeMobile(r.mobileNo) === norm &&
+          (!target.customerName || areCustomerNamesMatching(r.name, target.customerName))
+      );
+      resolvedMeals =
+        sheetMatch?.requestedMeals && sheetMatch.requestedMeals.length > 0
+          ? normalizeRequestedMeals(sheetMatch.requestedMeals)
+          : [...ALL_MEAL_SESSIONS];
+    }
+
+    const scheduledForDate = getScheduledMealsForDate(cleanDate, resolvedMeals);
+    const mealsToPause: MealSession[] =
+      mealScope === 'ALL'
+        ? scheduledForDate
+        : scheduledForDate.filter((m) => m === mealScope);
+
+    if (mealsToPause.length === 0) {
+      skippedCount++;
+      results.push({
+        customerMobile: norm,
+        customerName: target.customerName || 'Customer',
+        status: 'skipped',
+        pausedMeals: [],
+        message: `${mealScope === 'ALL' ? 'No meals' : mealScope} scheduled on ${cleanDate}`,
+      });
+      continue;
+    }
+
+    const defaultDur = (target.planName || '').toLowerCase().includes('month')
+      ? 30
+      : (target.planName || '').toLowerCase().includes('week')
+      ? 7
+      : 1;
+
+    const mutation = applyPauseMutationOnStore(store, {
+      normMobile: norm,
+      customerName: target.customerName || 'Customer',
+      planName: target.planName || 'Standard Plan',
+      originalStartDate: target.originalStartDate || cleanDate,
+      originalEndDate: target.originalEndDate || cleanDate,
+      originalDurationDays: target.originalDurationDays || defaultDur,
+      resolvedRequestedMeals: resolvedMeals,
+      dateMeals: [{ date: cleanDate, meals: mealsToPause }],
+      performedBy: 'admin',
+      performerName,
+      reason,
+      note,
+      allowCutoffOverride,
+      allowLimitOverride,
+    });
+
+    if (!mutation.success) {
+      if (mutation.code === 'PAST_DATE_NOT_ALLOWED' || mutation.statusCode === 422) {
+        failedCount++;
+        results.push({
+          customerMobile: norm,
+          customerName: target.customerName || 'Customer',
+          status: 'failed',
+          pausedMeals: [],
+          message: mutation.message,
+        });
+      } else {
+        skippedCount++;
+        results.push({
+          customerMobile: norm,
+          customerName: target.customerName || 'Customer',
+          status: 'skipped',
+          pausedMeals: [],
+          message: mutation.message,
+        });
+      }
+      continue;
+    }
+
+    pausedCount++;
+    updatedCustomers[norm] = mutation.state;
+    if (mutation.logSync) logSyncEntries.push(mutation.logSync);
+    results.push({
+      customerMobile: norm,
+      customerName: target.customerName || 'Customer',
+      status: 'paused',
+      pausedMeals: mutation.pausedMealsOnChangedDates,
+      revisedEndDate: mutation.state.currentEndDate,
+      message: mutation.message,
+      state: mutation.state,
+      event: mutation.event,
+    });
+  }
+
+  if (pausedCount > 0) {
+    await savePauseStore(store);
+    await syncPausedDatesToDeliveryLogs(logSyncEntries);
+  }
+
+  return {
+    success: pausedCount > 0,
+    statusCode: pausedCount === 0 && failedCount > 0 ? 422 : 200,
+    pauseDate: cleanDate,
+    mealScope,
+    pausedCount,
+    skippedCount,
+    failedCount,
+    results,
+    updatedCustomers,
   };
 }
 

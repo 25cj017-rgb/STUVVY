@@ -140,6 +140,7 @@ export function validatePauseRequestRules(params: {
   referenceDate?: Date;
   cutoffHourIST?: number;
   allowCutoffOverride?: boolean;
+  allowLimitOverride?: boolean;
 }): PauseValidationSuccess | PauseValidationFailure {
   const {
     planName,
@@ -148,6 +149,7 @@ export function validatePauseRequestRules(params: {
     referenceDate = new Date(),
     cutoffHourIST = getPauseCutoffHourIST(),
     allowCutoffOverride = false,
+    allowLimitOverride = false,
   } = params;
 
   const pauseLimit = getPlanPauseLimit(planName);
@@ -211,7 +213,7 @@ export function validatePauseRequestRules(params: {
   }
 
   const projectedUsed = mergedSet.size;
-  if (introducesNewDate && projectedUsed > pauseLimit) {
+  if (!allowLimitOverride && introducesNewDate && projectedUsed > pauseLimit) {
     const planLabel = (planName || '').toLowerCase().includes('week')
       ? 'Weekly plan'
       : 'Monthly plan';

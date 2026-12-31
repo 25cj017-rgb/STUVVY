@@ -4,6 +4,7 @@ import {
   getCustomerPauseState,
   normalizeCustomerPauseState,
   recordMealPause,
+  bulkRecordAdminMealPause,
   cancelMealPause,
   normalizeMobile,
 } from '@/lib/pauseStorage';
@@ -138,6 +139,99 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    // Atomic Admin Bulk Pause (Daily Dispatches checkbox selection or All Customers)
+    if (body?.action === 'bulk_admin_pause') {
+      const pauseDate = String(body?.pauseDate || '').trim();
+      const rawScope = String(body?.mealScope || 'ALL').trim();
+      const mealScope: 'ALL' | 'Breakfast' | 'Lunch' | 'Dinner' =
+        rawScope === 'Breakfast' || rawScope === 'Lunch' || rawScope === 'Dinner'
+          ? rawScope
+          : 'ALL';
+      const targets = Array.isArray(body?.targets) ? body.targets : [];
+
+      const batchRes = await bulkRecordAdminMealPause({
+        pauseDate,
+        mealScope,
+        targets,
+        performerName: body?.performerName || 'Stuvvy Kitchen Admin',
+        reason: body?.reason || 'Admin Bulk Pause',
+        note: body?.note,
+        allowCutoffOverride: true,
+        allowLimitOverride: body?.allowLimitOverride !== false,
+      });
+
+      if (!batchRes.success && batchRes.statusCode === 400) {
+        return NextResponse.json(
+          { success: false, error: batchRes.error },
+          { status: 400 }
+        );
+      }
+
+      if (!batchRes.success && batchRes.statusCode === 422) {
+        const firstErr = batchRes.results.find((r) => r.status === 'failed')?.message;
+        return NextResponse.json(
+          {
+            ...batchRes,
+            success: false,
+            error: firstErr || 'Could not apply bulk pause for the chosen date.',
+          },
+          { status: 422 }
+        );
+      }
+
+      const pausedItems = batchRes.results.filter((r) => r.status === 'paused');
+      if (pausedItems.length > 0) {
+        after(async () => {
+          await Promise.allSettled([
+            ...pausedItems.map((item) =>
+              dispatchCustomerNotification({
+                customerMobile: item.customerMobile,
+                customerName: item.customerName,
+                category: 'meal_pause',
+                title: '⏸️ Meal Pause Confirmed',
+                message: `${item.message}${item.revisedEndDate ? ` Valid till ${item.revisedEndDate}.` : ''}`,
+                actionUrl: '/#calendar-schedule',
+                createdBy: 'admin',
+              })
+            ),
+            ...pausedItems.map((item) =>
+              notifyAssignedExecutiveForCustomerChange({
+                customerName: item.customerName,
+                customerMobile: item.customerMobile,
+                category: 'pause_change',
+                title: `Bulk Meal Paused: ${item.customerName}`,
+                message: `${item.customerName} (${item.pausedMeals.join(', ')}) paused for ${pauseDate} by Kitchen Admin.`,
+                date: pauseDate,
+              })
+            ),
+            dispatchAdminNotification({
+              category: 'meal_pause',
+              priority: 'normal',
+              title: `⏸️ Bulk Pause Applied (${pausedItems.length} Customer${pausedItems.length > 1 ? 's' : ''})`,
+              message: `Paused ${mealScope === 'ALL' ? 'All Scheduled Meals' : mealScope} on ${pauseDate} for ${pausedItems.length} customer(s)${batchRes.skippedCount > 0 ? ` (${batchRes.skippedCount} skipped)` : ''}. Reason: ${body?.reason || 'Admin Bulk Pause'}.`,
+              createdBy: 'admin',
+            }),
+          ]);
+        });
+      }
+
+      return NextResponse.json(
+        {
+          ...batchRes,
+          message:
+            pausedItems.length > 0
+              ? `Paused ${mealScope === 'ALL' ? 'All Meals' : mealScope} on ${pauseDate} for ${pausedItems.length} customer${pausedItems.length > 1 ? 's' : ''}${batchRes.skippedCount > 0 ? ` (${batchRes.skippedCount} skipped)` : ''}.`
+              : `No eligible customers paused (${batchRes.skippedCount} skipped, ${batchRes.failedCount} failed).`,
+        },
+        {
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+          },
+        }
+      );
+    }
+
     const {
       customerMobile,
       customerName,
@@ -211,6 +305,7 @@ export async function POST(request: Request) {
       reason,
       note,
       allowCutoffOverride: Boolean(body.allowCutoffOverride),
+      allowLimitOverride: Boolean(performedBy === 'admin' && body.allowLimitOverride),
     });
 
     if (!result.success && result.statusCode === 422) {

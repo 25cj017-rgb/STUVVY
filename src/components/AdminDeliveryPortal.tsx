@@ -107,6 +107,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [selectedDate, _setSelectedDate] = useState<string>(() => getTodayIstIso());
   const setSelectedDate = (nextDate: string) => {
     _setSelectedDate(nextDate);
+    if (!bulkPauseOpen) {
+      setBulkPauseDate(nextDate);
+    }
     if (typeof window !== 'undefined') {
       try {
         sessionStorage.setItem('stuvvy_admin_selected_date', nextDate);
@@ -119,6 +122,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [showClosedPlans, _setShowClosedPlans] = useState<boolean>(false);
   const setShowClosedPlans = (val: boolean) => {
     _setShowClosedPlans(val);
+    setSelectedBulkPlanKeys(new Set());
+    setBulkPauseOpen(false);
     if (typeof window !== 'undefined') {
       try {
         sessionStorage.setItem('stuvvy_admin_closed_plans', String(val));
@@ -218,6 +223,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [pauseMetrics, setPauseMetrics] = useState<any>(null);
   const [activePauseCustomer, setActivePauseCustomer] = useState<any | null>(null);
   const [showAdminPauseModal, setShowAdminPauseModal] = useState(false);
+
+  // Daily Dispatches Bulk Customer Selection & Meal Pause state
+  const [selectedBulkPlanKeys, setSelectedBulkPlanKeys] = useState<Set<string>>(() => new Set());
+  const [bulkPauseOpen, setBulkPauseOpen] = useState(false);
+  const [bulkPauseDate, setBulkPauseDate] = useState<string>(() => getTodayIstIso());
+  const [bulkPauseMealScope, setBulkPauseMealScope] = useState<'ALL' | 'Breakfast' | 'Lunch' | 'Dinner'>('ALL');
+  const [bulkPauseReason, setBulkPauseReason] = useState('Admin Bulk Pause');
+  const [bulkPauseSubmitting, setBulkPauseSubmitting] = useState(false);
   const [activePlanDetailsModalCustomer, setActivePlanDetailsModalCustomer] = useState<any | null>(null);
   const [pauseSearchQuery, setPauseSearchQuery] = useState('');
   const [auditFilterPerformedBy, setAuditFilterPerformedBy] = useState<'all' | 'customer' | 'admin'>('all');
@@ -1588,6 +1601,140 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       return true;
     });
   }, [logs, selectedMealSession, selectedStatusFilter, searchQuery, showClosedPlans, customerDetailsMap]);
+
+  const groupedDispatchEntries = useMemo(() => {
+    return Array.from(
+      filteredLogs.reduce((acc, log) => {
+        const key = getLogPlanKey(log);
+        const list = acc.get(key) || [];
+        const existingIdx = list.findIndex((item) => item.mealSession === log.mealSession);
+        if (existingIdx >= 0) {
+          const existingTime = new Date(list[existingIdx].updatedAt || 0).getTime();
+          const nextTime = new Date(log.updatedAt || 0).getTime();
+          if (nextTime > existingTime) {
+            list[existingIdx] = log;
+          }
+        } else {
+          list.push(log);
+        }
+        acc.set(key, list);
+        return acc;
+      }, new Map<string, DeliveryLogItem[]>())
+    ).sort(([keyA], [keyB]) => {
+      if (!showClosedPlans) return 0;
+      const detA = customerDetailsMap.get(keyA);
+      const detB = customerDetailsMap.get(keyB);
+      const matchA =
+        detA?.startDate && parseDateFlexible(detA.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString()
+          ? 1
+          : 0;
+      const matchB =
+        detB?.startDate && parseDateFlexible(detB.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString()
+          ? 1
+          : 0;
+      return matchB - matchA;
+    });
+  }, [filteredLogs, showClosedPlans, customerDetailsMap, selectedDate]);
+
+  const selectableBulkPlanKeys = useMemo(() => {
+    return groupedDispatchEntries
+      .filter(([planKey, custLogs]) => {
+        const primary = custLogs[0];
+        const cleanMob = (primary?.customerMobile || '').replace(/\D/g, '').slice(-10);
+        const custDetails = customerDetailsMap.get(planKey);
+        return /^[6-9]\d{9}$/.test(cleanMob) && !custDetails?.isCancelled;
+      })
+      .map(([planKey]) => planKey);
+  }, [groupedDispatchEntries, customerDetailsMap]);
+
+  const activeSelectedBulkKeys = useMemo(() => {
+    const visibleSet = new Set(selectableBulkPlanKeys);
+    return Array.from(selectedBulkPlanKeys).filter((k) => visibleSet.has(k));
+  }, [selectedBulkPlanKeys, selectableBulkPlanKeys]);
+
+  const allVisibleSelected =
+    selectableBulkPlanKeys.length > 0 &&
+    activeSelectedBulkKeys.length === selectableBulkPlanKeys.length;
+
+  const toggleSelectAllBulkCustomers = () => {
+    if (allVisibleSelected) {
+      setSelectedBulkPlanKeys(new Set());
+    } else {
+      setSelectedBulkPlanKeys(new Set(selectableBulkPlanKeys));
+    }
+  };
+
+  const toggleSingleBulkCustomer = (planKey: string) => {
+    setSelectedBulkPlanKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(planKey)) next.delete(planKey);
+      else next.add(planKey);
+      return next;
+    });
+  };
+
+  const handleBulkPauseSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (activeSelectedBulkKeys.length === 0 || bulkPauseSubmitting) return;
+
+    const targetSet = new Set(activeSelectedBulkKeys);
+    const targets = groupedDispatchEntries
+      .filter(([planKey]) => targetSet.has(planKey))
+      .map(([planKey, custLogs]) => {
+        const primary = custLogs[0];
+        const cleanMob = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
+        const custDetails = customerDetailsMap.get(planKey);
+        return {
+          customerMobile: cleanMob,
+          customerName: primary.customerName || 'Subscriber',
+          planName: primary.planName || custDetails?.plan || 'Standard Plan',
+          originalStartDate: custDetails?.startDate || bulkPauseDate,
+          originalEndDate: custDetails?.endDate || bulkPauseDate,
+          originalDurationDays: getPlanDurationDays(primary.planName || custDetails?.plan || ''),
+          requestedMeals: custDetails?.requestedMeals,
+        };
+      });
+
+    if (targets.length === 0) {
+      showToast('No eligible subscribers selected for bulk pause.');
+      return;
+    }
+
+    setBulkPauseSubmitting(true);
+    try {
+      const res = await fetch('/api/meal-pauses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'bulk_admin_pause',
+          pauseDate: bulkPauseDate,
+          mealScope: bulkPauseMealScope,
+          targets,
+          performerName: 'Stuvvy Kitchen Admin',
+          reason: bulkPauseReason.trim() || 'Admin Bulk Pause',
+          allowCutoffOverride: true,
+          allowLimitOverride: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || (!data.success && data.pausedCount === 0)) {
+        showToast(data?.error || data?.message || 'Could not apply bulk meal pause.');
+        return;
+      }
+
+      if (data.updatedCustomers && typeof data.updatedCustomers === 'object') {
+        setCustomerPauseStates((prev) => ({ ...prev, ...data.updatedCustomers }));
+      }
+      setSelectedBulkPlanKeys(new Set());
+      setBulkPauseOpen(false);
+      showToast(data.message || `Bulk meal pause applied on ${bulkPauseDate}.`);
+      await Promise.all([fetchMealPauses(), fetchLogs()]);
+    } catch (err: any) {
+      showToast(err?.message || 'Network error while applying bulk meal pause.');
+    } finally {
+      setBulkPauseSubmitting(false);
+    }
+  };
 
   const totalOrders = logs.length;
 
@@ -3645,6 +3792,164 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 </div>
               )}
 
+            {/* BULK CUSTOMER CHECKBOX SELECTION & MEAL PAUSE BAR */}
+            {!loading && groupedDispatchEntries.length > 0 && !showClosedPlans && (
+              <div className="bg-[#FAF8F2] border border-[#E4D9C5] rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleSelectAllBulkCustomers}
+                        className="w-4 h-4 rounded accent-[#134E26] cursor-pointer"
+                      />
+                      <span className="text-xs font-black text-[#0B261A]">
+                        Choose All Customers ({selectableBulkPlanKeys.length})
+                      </span>
+                    </label>
+
+                    {activeSelectedBulkKeys.length > 0 && (
+                      <div className="inline-flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black">
+                          {activeSelectedBulkKeys.length} Selected
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedBulkPlanKeys(new Set());
+                            setBulkPauseOpen(false);
+                          }}
+                          className="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 underline cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {activeSelectedBulkKeys.length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedBulkPlanKeys(new Set(selectableBulkPlanKeys));
+                          setBulkPauseDate(selectedDate);
+                          setBulkPauseOpen(true);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-black inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <PauseCircle className="w-3.5 h-3.5 text-amber-700" />
+                        <span>Select All &amp; Bulk Pause</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setBulkPauseOpen((v) => !v)}
+                        className="px-3.5 py-2 rounded-xl bg-[#0D2F22] hover:bg-[#164633] text-white text-xs font-black inline-flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <PauseCircle className="w-3.5 h-3.5 text-[#D99B26]" />
+                        <span>{bulkPauseOpen ? 'Hide Bulk Pause Options' : `Bulk Pause (${activeSelectedBulkKeys.length})`}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {(bulkPauseOpen || activeSelectedBulkKeys.length > 0) && (
+                  <form
+                    onSubmit={handleBulkPauseSubmit}
+                    className="pt-3 border-t border-[#E4D9C5] grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  >
+                    <div className="md:col-span-3 space-y-1">
+                      <label className="block text-[10px] font-black uppercase tracking-wider text-[#6E470A]">
+                        Date of Meal Pause
+                      </label>
+                      <div className="flex items-center gap-2 bg-white border border-[#D8C79D] rounded-xl px-2.5 py-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+                        <input
+                          type="date"
+                          required
+                          min={getTodayIstIso()}
+                          value={bulkPauseDate}
+                          onChange={(e) => {
+                            const nextD = e.target.value;
+                            setBulkPauseDate(nextD);
+                            if (isSundayDate(nextD) && (bulkPauseMealScope === 'Breakfast' || bulkPauseMealScope === 'Dinner')) {
+                              setBulkPauseMealScope('ALL');
+                            }
+                          }}
+                          className="w-full text-xs font-bold text-zinc-900 bg-transparent outline-none cursor-pointer"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-4 space-y-1">
+                      <label className="block text-[10px] font-black uppercase tracking-wider text-[#6E470A]">
+                        Pause Scope (One Meal or All)
+                        {isSundayDate(bulkPauseDate) && (
+                          <span className="ml-1.5 text-amber-800 normal-case font-bold">• Sunday: Lunch Only</span>
+                        )}
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {([
+                          { id: 'ALL', label: 'All Meals' },
+                          { id: 'Breakfast', label: 'Breakfast' },
+                          { id: 'Lunch', label: 'Lunch' },
+                          { id: 'Dinner', label: 'Dinner' },
+                        ] as const).map((opt) => {
+                          const disabledOpt = isSundayDate(bulkPauseDate) && opt.id !== 'ALL' && opt.id !== 'Lunch';
+                          const active = bulkPauseMealScope === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              disabled={disabledOpt}
+                              onClick={() => setBulkPauseMealScope(opt.id)}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                active
+                                  ? 'bg-[#0D2F22] text-white border-[#0D2F22]'
+                                  : 'bg-white text-zinc-700 border-zinc-200 hover:border-[#82CAA0]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-3 space-y-1">
+                      <label className="block text-[10px] font-black uppercase tracking-wider text-[#6E470A]">
+                        Pause Reason (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={bulkPauseReason}
+                        onChange={(e) => setBulkPauseReason(e.target.value)}
+                        placeholder="e.g. Festival Holiday / Kitchen Off"
+                        className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-900 outline-none focus:border-[#0D2F22]"
+                      />
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <button
+                        type="submit"
+                        disabled={bulkPauseSubmitting || activeSelectedBulkKeys.length === 0}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-[#0B261A] font-black text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+                      >
+                        <PauseCircle className="w-3.5 h-3.5" />
+                        <span>
+                          {bulkPauseSubmitting
+                            ? 'Pausing...'
+                            : `Pause (${activeSelectedBulkKeys.length})`}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )}
+
             {/* ========================================================================= */}
             {/* 3. LOGS LIST (DESKTOP TABLE + MOBILE TOUCH CARDS)                         */}
             {/* ========================================================================= */}
@@ -3678,49 +3983,38 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {Array.from(
-                    filteredLogs.reduce((acc, log) => {
-                      const key = getLogPlanKey(log);
-                      const list = acc.get(key) || [];
-                      const existingIdx = list.findIndex(item => item.mealSession === log.mealSession);
-                      if (existingIdx >= 0) {
-                        const existingTime = new Date(list[existingIdx].updatedAt || 0).getTime();
-                        const nextTime = new Date(log.updatedAt || 0).getTime();
-                        if (nextTime > existingTime) {
-                          list[existingIdx] = log;
-                        }
-                      } else {
-                        list.push(log);
-                      }
-                      acc.set(key, list);
-                      return acc;
-                    }, new Map<string, DeliveryLogItem[]>())
-                  )
-                    .sort(([keyA], [keyB]) => {
-                      if (!showClosedPlans) return 0;
-                      const detA = customerDetailsMap.get(keyA);
-                      const detB = customerDetailsMap.get(keyB);
-                      const matchA = detA?.startDate && parseDateFlexible(detA.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString() ? 1 : 0;
-                      const matchB = detB?.startDate && parseDateFlexible(detB.startDate).toDateString() === parseDateFlexible(selectedDate).toDateString() ? 1 : 0;
-                      return matchB - matchA;
-                    })
-                    .map(([planKey, custLogs]) => {
+                  {groupedDispatchEntries.map(([planKey, custLogs]) => {
                       const primary = custLogs[0];
                       const mealOrder: Record<string, number> = { Breakfast: 0, Lunch: 1, Dinner: 2 };
                       const sortedMeals = [...custLogs].sort(
                         (a, b) => (mealOrder[a.mealSession] ?? 9) - (mealOrder[b.mealSession] ?? 9)
                       );
                       const custDetails = customerDetailsMap.get(planKey);
+                      const cleanMobForCheck = (primary.customerMobile || '').replace(/\D/g, '').slice(-10);
+                      const canSelectForBulk =
+                        !showClosedPlans && /^[6-9]\d{9}$/.test(cleanMobForCheck) && !custDetails?.isCancelled;
+                      const isBulkChecked = selectedBulkPlanKeys.has(planKey);
 
                       return (
                         <div
                           key={planKey}
-                          className="bg-white border border-[#EAE6DF] rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5"
+                          className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5 border transition-colors ${
+                            isBulkChecked ? 'border-amber-400 bg-amber-50/20' : 'border-[#EAE6DF]'
+                          }`}
                         >
                           {/* CUSTOMER HEADER */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-zinc-100">
                             <div className="space-y-0.5 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
+                                {canSelectForBulk && (
+                                  <input
+                                    type="checkbox"
+                                    checked={isBulkChecked}
+                                    onChange={() => toggleSingleBulkCustomer(planKey)}
+                                    aria-label={`Select ${primary.customerName} for bulk meal pause`}
+                                    className="w-4 h-4 rounded accent-[#134E26] cursor-pointer shrink-0"
+                                  />
+                                )}
                                 <span className="font-heading text-base sm:text-lg font-black text-zinc-950 tracking-tight">
                                   {primary.customerName}
                                 </span>
