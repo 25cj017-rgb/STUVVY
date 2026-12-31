@@ -69,7 +69,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
 
       {/* FLOATING LUXE PILL TOP HEADER (MATCHING HOME PAGE SiteHeader.tsx) */}
       <header className="no-print sticky top-0 z-40 pt-[calc(8px+env(safe-area-inset-top))] pb-2 px-3 sm:px-6 pointer-events-none">
-        <div className="max-w-7xl mx-auto bg-[#FFFEFA]/96 backdrop-blur-lg shadow-[0_10px_30px_-10px_rgba(11,38,26,0.14)] rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 pointer-events-auto border border-[#DFD4BE]">
+        <div className="max-w-7xl mx-auto bg-[#FFFEFA]/96 backdrop-blur-lg shadow-[0_10px_30px_-10px_rgba(11,38,26,0.14)] rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3 pointer-events-auto border border-[#DFD4BE]">
           {/* Brand Logo */}
           <button
             type="button"
@@ -93,10 +93,10 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
             </div>
           </button>
 
-          {/* Desktop Center Pill Navigation Track (exact Home Page format) */}
+          {/* Desktop Center Pill Navigation Track (all tabs visible cleanly, exact Home Page pill format) */}
           <nav
             aria-label="Portal navigation"
-            className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-1 bg-[#F5EFE2]/75 border border-[#E5DAC3]/80 rounded-full p-1 max-w-fit mx-auto overflow-x-auto no-scrollbar"
+            className="hidden lg:flex items-center justify-center gap-1 bg-[#F5EFE2]/75 border border-[#E5DAC3]/80 rounded-full p-1 shrink-0"
           >
             {navItems.map((item) => {
               const isActive = item.id === activeId;
@@ -121,21 +121,19 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
             })}
           </nav>
 
-          {/* Right Utilities & Mobile Drawer Trigger */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right Utilities: Clean Home Link + Desktop Logout/Action + Mobile Menu */}
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
               onClick={() => onLogoClick?.()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-semibold text-[#0B261A] transition-colors cursor-pointer shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-xs font-semibold text-[#0B261A] transition-colors cursor-pointer shrink-0"
               title="Open Public Stuvvy Website"
             >
               <Home className="w-3.5 h-3.5 text-[#144D2E]" />
-              <span className="hidden xl:inline">Home</span>
+              <span>Website</span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-1.5">
-              {topRightActions}
-            </div>
+            {bottomAction && <div className="hidden lg:block shrink-0">{bottomAction}</div>}
 
             <button
               type="button"
@@ -255,7 +253,7 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
       <main className="relative z-10 flex-1 px-3 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-8">
         <div className="max-w-7xl mx-auto space-y-5">
           {/* DEEP FOREST EDITORIAL HERO COMMAND CARD (Matching Landing & Customer Care Signature Format) */}
-          {(headerTitle || topRightActions || bottomAction) && (
+          {(headerTitle || topRightActions) && (
             <section className="relative overflow-hidden rounded-[1.85rem] border border-[#1E4E3A] bg-[#0D2F22] p-5 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.42)]">
               <div
                 aria-hidden="true"
@@ -268,13 +266,15 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
 
               <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
                 <div className="space-y-2.5 max-w-2xl text-left">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3.5 py-1 text-[11px] font-bold tracking-[0.1em] uppercase text-[#F7D774]">
-                    <MapPin className="h-3.5 w-3.5 shrink-0" />
-                    <span>Coimbatore</span>
+                  <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3.5 py-1 text-[10.5px] sm:text-[11px] font-bold tracking-[0.08em] uppercase text-[#F7D774]">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span>Coimbatore</span>
+                    </span>
                     <span className="opacity-50">•</span>
-                    <span>நம்ம வீட்டுச் சமையல்</span>
+                    <span className="whitespace-nowrap">நம்ம வீட்டுச் சமையல்</span>
                     <span className="opacity-50">•</span>
-                    <span className="text-white/95">{subtitle}</span>
+                    <span className="text-white/95 whitespace-nowrap">{subtitle}</span>
                   </div>
 
                   {headerTitle && (
@@ -289,38 +289,36 @@ export const StuvvySidebarShell: React.FC<StuvvySidebarShellProps> = ({
                   )}
                 </div>
 
-                {/* Right Command Controls & Quick Portal Switcher */}
-                <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
+                {/* Right Operational Controls Strip + Portal Switcher */}
+                <div className="flex flex-col lg:items-end gap-2.5 shrink-0">
+                  {topRightActions && (
+                    <div className="flex flex-wrap items-center lg:justify-end gap-1.5 text-[#0B261A]">
+                      {topRightActions}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Link
                       href="/"
-                      className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
+                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
                     >
                       Website
                     </Link>
                     <Link
                       href="/#dashboard"
                       onClick={() => setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80)}
-                      className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
+                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
                     >
                       Customer
                     </Link>
                     <Link
                       href="/#executive"
                       onClick={() => setTimeout(() => window.dispatchEvent(new Event('hashchange')), 80)}
-                      className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
+                      className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition"
                     >
                       Rider
                     </Link>
-                    {bottomAction && <div className="hidden lg:block">{bottomAction}</div>}
                   </div>
-
-                  {/* Mobile / Tablet Quick Action Strip */}
-                  {topRightActions && (
-                    <div className="md:hidden flex flex-wrap items-center gap-1.5 pt-1 text-[#0B261A]">
-                      {topRightActions}
-                    </div>
-                  )}
                 </div>
               </div>
             </section>
