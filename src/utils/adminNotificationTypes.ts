@@ -78,7 +78,41 @@ export type ExecutiveNotificationCategory =
   | 'cancellation'
   | 'pause_change'
   | 'instruction'
+  | 'salary_payroll'
+  | 'fuel_claim'
+  | 'attendance_review'
   | 'petrol_payroll';
+
+export const EXECUTIVE_CATEGORY_LABELS: Record<ExecutiveNotificationCategory, string> = {
+  assignment: 'Route Assignment',
+  cancellation: 'Plan Cancelled',
+  pause_change: 'Meal Schedule Update',
+  instruction: 'Operations Notice',
+  salary_payroll: 'Stuvvy Payroll',
+  fuel_claim: 'Fuel Reimbursement',
+  attendance_review: 'Attendance Review',
+  petrol_payroll: 'Stuvvy Payroll',
+};
+
+/**
+ * Resolves a human-readable corporate label for executive notifications,
+ * mapping legacy `'petrol_payroll'` records accurately by subject context.
+ */
+export function getExecutiveNotificationDisplayLabel(item: {
+  category: ExecutiveNotificationCategory;
+  title?: string;
+  message?: string;
+}): string {
+  if (item.category === 'petrol_payroll') {
+    const combined = `${item.title || ''} ${item.message || ''}`;
+    if (/regularis|attendance/i.test(combined)) return 'Attendance Review';
+    if (/petrol|fuel|claim|reimburs/i.test(combined) && !/salary/i.test(combined)) {
+      return 'Fuel Reimbursement';
+    }
+    return 'Stuvvy Payroll';
+  }
+  return EXECUTIVE_CATEGORY_LABELS[item.category] || 'Operations Notice';
+}
 
 export interface ExecutiveNotificationItem {
   id: string;

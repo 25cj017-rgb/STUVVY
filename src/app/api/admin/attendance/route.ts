@@ -116,7 +116,7 @@ export async function POST(request: Request) {
         after(async () => {
           await dispatchExecutiveNotification({
             executiveId: matchedExec.id,
-            category: 'petrol_payroll',
+            category: 'attendance_review',
             priority: 'normal',
             date: result.record.date,
             title:

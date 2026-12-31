@@ -1266,7 +1266,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 self-start md:self-center shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Record Old Processed Claim</span>
+            <span>Log Historical Claim</span>
           </button>
         </div>
 
@@ -1786,8 +1786,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                   >
                     <option value="submitted">Submitted</option>
                     <option value="verified">Verified</option>
-                    <option value="approved">Approved (Pay Approved Amt Later)</option>
-                    <option value="paid">Paid (Settle Approved Amt)</option>
+                    <option value="approved">Approved (Pending Payout)</option>
+                    <option value="paid">Paid (Settled)</option>
                     <option value="rejected">Rejected</option>
                   </select>
                 </div>

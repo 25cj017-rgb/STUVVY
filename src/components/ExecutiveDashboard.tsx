@@ -46,7 +46,10 @@ import {
 } from 'lucide-react';
 import type { ExecutiveDeliveryCardItem } from '@/app/api/executive/dashboard/route';
 import type { DeliveryLogItem } from '@/app/api/admin/delivery-logs/route';
-import type { ExecutiveNotificationItem } from '@/utils/adminNotificationTypes';
+import {
+  getExecutiveNotificationDisplayLabel,
+  type ExecutiveNotificationItem,
+} from '@/utils/adminNotificationTypes';
 import { isSundayDate } from '@/utils/mealScheduleUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
@@ -2512,8 +2515,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2]">
-                            {n.category.replace('_', ' ')}
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF6F1] text-[#144D2E] border border-[#C4DFCF]">
+                            {getExecutiveNotificationDisplayLabel(n)}
                           </span>
                           <span className="text-[10px] font-mono text-zinc-500">
                             {formatStandardDate(n.createdAt)}

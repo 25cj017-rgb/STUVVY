@@ -377,7 +377,7 @@ export async function POST(request: NextRequest) {
         after(async () => {
           await dispatchExecutiveNotification({
             executiveId: exec.id,
-            category: 'petrol_payroll',
+            category: 'salary_payroll',
             priority: 'normal',
             title:
               nextStatus === 'approved'
@@ -542,7 +542,7 @@ export async function POST(request: NextRequest) {
           try {
             await dispatchExecutiveNotification({
               executiveId: exec.id,
-              category: 'petrol_payroll',
+              category: 'fuel_claim',
               priority: 'normal',
               title: notifTitle,
               message: notifBody,

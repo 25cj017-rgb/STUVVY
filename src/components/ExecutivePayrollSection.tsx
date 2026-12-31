@@ -928,7 +928,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           </div>
           <div className="p-3.5 rounded-2xl bg-[#FDF6E7] border border-[#E6C26B]">
             <span className="text-[10px] font-black uppercase text-[#8C5B12] block">
-              Approved (To Pay)
+              Approved (Payable)
             </span>
             <span className="text-xl font-black font-heading text-[#0B261A] mt-0.5 block tabular-nums">
               ₹{(petrolSummary.approvedPendingPayout ?? 0).toLocaleString('en-IN')}
@@ -973,7 +973,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
           />
           <div className="text-xs space-y-1">
             <div className="font-black text-zinc-950">
-              Next Claim Status (Shared by Admin):
+              Reimbursement &amp; Cycle Status:
             </div>
             <p className="font-semibold text-zinc-700">{petrolCycle.nextClaimStatusText}</p>
           </div>
