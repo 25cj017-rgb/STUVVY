@@ -61,7 +61,15 @@ export async function GET(request: NextRequest) {
     const list: IssuedReceiptSummary[] = [];
 
     const ledgerEntries = Object.values(ledgerStore.receipts || {})
-      .filter((e) => e && !e.revoked)
+      .filter((e) => {
+        if (!e) return false;
+        if (e.revoked) {
+          const rId = (e.receiptId || '').trim().toUpperCase();
+          if (rId) seenIds.add(rId);
+          return false;
+        }
+        return true;
+      })
       .sort((a, b) => new Date(b.issuedAt || 0).getTime() - new Date(a.issuedAt || 0).getTime());
 
     for (const entry of ledgerEntries) {

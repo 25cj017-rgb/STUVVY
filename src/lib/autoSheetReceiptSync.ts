@@ -103,8 +103,12 @@ export function buildIssuedReceiptsSummaryList(
   const seenIds = new Set<string>();
 
   for (const entry of Object.values(ledgerReceipts || {})) {
-    if (!entry || entry.revoked) continue;
+    if (!entry) continue;
     const rid = String(entry.receiptId || '').trim().toUpperCase();
+    if (entry.revoked) {
+      if (rid) seenIds.add(rid);
+      continue;
+    }
     if (!rid || seenIds.has(rid)) continue;
     seenIds.add(rid);
     list.push({

@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { getSessionFromRequest, normalizeIndianMobile } from '@/lib/authSession';
 import {
   getCustomerReceiptsByMobile,
+  getReceiptLedgerStore,
   signOfficialReceipt,
 } from '@/lib/paymentReceiptStorage';
 import { getNotificationsForCustomer } from '@/lib/notificationStorage';
@@ -14,6 +15,7 @@ import {
 import { getSavedCancellationStore } from '@/lib/cancellationStorage';
 import { syncPaidSheetReceiptsIfNeeded } from '@/lib/autoSheetReceiptSync';
 import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { parseDateFlexible } from '@/utils/subscriptionUtils';
 import {
   buildPaymentReceiptData,
   deduplicatePastSubscriptions,
@@ -46,11 +48,12 @@ export async function GET(request: NextRequest) {
 
     await syncPaidSheetReceiptsIfNeeded({ targetMobile: cleanMobile, force: true }).catch(() => 0);
 
-    const [ledgerRecords, notifRecords, customerData, cancelStore] = await Promise.all([
+    const [ledgerRecords, notifRecords, customerData, cancelStore, fullLedgerStore] = await Promise.all([
       getCustomerReceiptsByMobile(cleanMobile, nameParam),
       getNotificationsForCustomer(cleanMobile, nameParam),
       fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
       getSavedCancellationStore().catch(() => ({ records: {}, events: [] })),
+      getReceiptLedgerStore(true).catch(() => ({ receipts: {} as Record<string, any> })),
     ]);
 
     const matchedCust = (customerData.customers || []).find((c: any) => {
@@ -65,6 +68,23 @@ export async function GET(request: NextRequest) {
     });
 
     const seenIds = new Set<string>(ledgerRecords.map((r) => r.receipt.receiptId.toUpperCase()));
+    for (const entry of Object.values(fullLedgerStore.receipts || {})) {
+      if (entry?.revoked && entry?.receiptId) {
+        seenIds.add(String(entry.receiptId).trim().toUpperCase());
+      }
+    }
+
+    const cycleStartByReceiptId = new Map<string, number>();
+    const ledgerByReceiptId = new Map<string, (typeof ledgerRecords)[number]['receipt']>();
+    for (const rec of ledgerRecords) {
+      const rid = rec.receipt.receiptId.toUpperCase();
+      ledgerByReceiptId.set(rid, rec.receipt);
+      const startPart =
+        rec.receipt.startDateDisplay ||
+        (rec.receipt.validityDisplay || '').split(/\s+to\s+/i)[0] ||
+        rec.receipt.receiptDateDisplay;
+      cycleStartByReceiptId.set(rid, parseDateFlexible(startPart).getTime());
+    }
 
     const hydratedLedger = await Promise.all(
       ledgerRecords.map(async (item) => {
@@ -77,24 +97,57 @@ export async function GET(request: NextRequest) {
           });
         } catch {}
 
-        const pastRecs = continuity.pastReceipts.filter(
-          (pr) => pr.receiptId.toUpperCase() !== item.receipt.receiptId.toUpperCase()
-        );
+        const currRid = item.receipt.receiptId.toUpperCase();
+        const currValNorm = (item.receipt.validityDisplay || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const currStartStr =
+          item.receipt.startDateDisplay ||
+          (item.receipt.validityDisplay || '').split(/\s+to\s+/i)[0] ||
+          item.receipt.receiptDateDisplay;
+        const currStartMs = parseDateFlexible(currStartStr).getTime();
 
-        const pastSubs = deduplicatePastSubscriptions(
-          (
-            item.receipt.pastSubscriptions && item.receipt.pastSubscriptions.length > 0
-              ? item.receipt.pastSubscriptions
-              : continuity.pastSubscriptions
-          ).map((ps) => ({
-            ...ps,
-            pastReceiptId:
-              ps.pastReceiptId &&
-              ps.pastReceiptId.toUpperCase() === item.receipt.receiptId.toUpperCase()
-                ? undefined
-                : ps.pastReceiptId,
-          }))
-        );
+        // Only attach PRIOR receipts strictly earlier than this receipt's cycle and not matching this cycle
+        const pastRecs = continuity.pastReceipts.filter((pr) => {
+          const prId = pr.receiptId.toUpperCase();
+          if (prId === currRid) return false;
+          const prLedger = ledgerByReceiptId.get(prId);
+          if (
+            findMatchingSentReceiptForCustomer({
+              mobile: cleanMobile,
+              customerName: item.receipt.customerName || nameParam || '',
+              planName: pr.planName,
+              startDate:
+                prLedger?.startDateDisplay ||
+                (prLedger?.validityDisplay || '').split(/\s+to\s+/i)[0] ||
+                pr.receiptDateDisplay,
+              totalPaid: pr.totalPaid,
+              issuedReceipts: [item.receipt],
+            }).matchedReceipt
+          ) {
+            return false;
+          }
+          const prStartMs = cycleStartByReceiptId.get(prId);
+          if (
+            Number.isFinite(currStartMs) &&
+            typeof prStartMs === 'number' &&
+            Number.isFinite(prStartMs) &&
+            prStartMs >= currStartMs
+          ) {
+            return false;
+          }
+          return true;
+        });
+
+        const pastSubs = deduplicatePastSubscriptions(continuity.pastSubscriptions).filter((ps) => {
+          if (ps.pastReceiptId && ps.pastReceiptId.toUpperCase() === currRid) return false;
+          const psValNorm = (ps.validityDisplay || '').toLowerCase().replace(/\s+/g, ' ').trim();
+          if (currValNorm && psValNorm && psValNorm === currValNorm) return false;
+          const psStartPart = (ps.validityDisplay || '').split(/\s+to\s+/i)[0]?.trim();
+          if (psStartPart && Number.isFinite(currStartMs)) {
+            const psStartMs = parseDateFlexible(psStartPart).getTime();
+            if (Number.isFinite(psStartMs) && psStartMs >= currStartMs) return false;
+          }
+          return true;
+        });
 
         const hasPriorDeposit = Boolean(continuity.priorDeposit && continuity.priorDeposit.amount > 0);
         const ledgerMeals = item.receipt.mealsDisplay

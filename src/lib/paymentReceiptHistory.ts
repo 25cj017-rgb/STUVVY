@@ -1,12 +1,13 @@
 import { fetchCustomersFromSource } from './customerSheets';
 import { getNotificationsForCustomer } from './notificationStorage';
-import { getCustomerReceiptsByMobile } from './paymentReceiptStorage';
+import { getCustomerReceiptsByMobile, getReceiptLedgerStore } from './paymentReceiptStorage';
 import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
-import { formatStandardDate } from '@/utils/subscriptionUtils';
+import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import {
   deduplicatePastSubscriptions,
   deriveReceiptStatusLabel,
+  findMatchingSentReceiptForCustomer,
   normalizeReceiptSubscriptionStatus,
   resolvePriorBoxDepositEligibility,
   type PastPaymentReceiptReference,
@@ -220,11 +221,18 @@ export async function resolveSubscriberContinuityHistory(params: {
     };
   }
 
-  const [ledgerRecords, notifResult, customerData] = await Promise.all([
+  const [ledgerRecords, notifResult, customerData, fullLedgerStore] = await Promise.all([
     getCustomerReceiptsByMobile(cleanMob, custName),
     getNotificationsForCustomer(cleanMob, custName),
     fetchCustomersFromSource().catch(() => ({ customers: [] as any[] })),
+    getReceiptLedgerStore(true).catch(() => ({ receipts: {} as Record<string, any> })),
   ]);
+
+  const revokedReceiptIds = new Set<string>(
+    Object.values(fullLedgerStore.receipts || {})
+      .filter((r: any) => Boolean(r?.revoked && r?.receiptId))
+      .map((r: any) => String(r.receiptId).trim().toUpperCase())
+  );
 
   const matchedCustomer =
     (customerData.customers || []).find((c: any) => {
@@ -233,11 +241,13 @@ export async function resolveSubscriberContinuityHistory(params: {
       return !custName || areCustomerNamesMatching(c.name || '', custName);
     }) || null;
 
-  // 1. Aggregate prior Payment Receipt IDs (RCPT-...) excluding the current receipt
-  const receiptMap = new Map<string, PastPaymentReceiptReference & { validityDisplay?: string }>();
+  // 1. Aggregate prior Payment Receipt IDs (RCPT-...) excluding the current receipt and any revoked/duplicate copies
+  const activeLedgerReceiptsList = ledgerRecords.map((lr) => lr.receipt);
+  const receiptMap = new Map<string, PastPaymentReceiptReference & { validityDisplay?: string; sortDateMs?: number }>();
   for (const rec of ledgerRecords) {
     const rid = rec.receipt.receiptId.trim().toUpperCase();
-    if (!rid || rid === excludeUpper) continue;
+    if (!rid || rid === excludeUpper || revokedReceiptIds.has(rid)) continue;
+    const cycleStart = (rec.receipt.validityDisplay || '').split(/\s+to\s+/i)[0] || rec.receipt.receiptDateDisplay;
     receiptMap.set(rid, {
       receiptId: rid,
       receiptDateDisplay: rec.receipt.receiptDateDisplay,
@@ -246,6 +256,7 @@ export async function resolveSubscriberContinuityHistory(params: {
       paymentMode: rec.receipt.paymentMode,
       securityCode: rec.securityCode,
       validityDisplay: rec.receipt.validityDisplay,
+      sortDateMs: parseDateFlexible(cycleStart || rec.issuedAt || '').getTime(),
     });
   }
 
@@ -253,15 +264,30 @@ export async function resolveSubscriberContinuityHistory(params: {
     const titleMatch = (n.title || '').match(/Payment Receipt\s+(RCPT-[A-Z0-9-]+)/i);
     if (!titleMatch) continue;
     const rid = titleMatch[1].trim().toUpperCase();
-    if (!rid || rid === excludeUpper || receiptMap.has(rid)) continue;
+    if (!rid || rid === excludeUpper || revokedReceiptIds.has(rid) || receiptMap.has(rid)) continue;
 
     const amtMatch = `${n.title} ${n.message}`.match(/₹\s*([\d,]+)/);
     const parsedPaid = amtMatch ? Math.round(Number(amtMatch[1].replace(/,/g, ''))) : 0;
     const forMatch = (n.message || '').match(/for\s+(.+?)\s*\(([^)]+)\)\s+via\s+([^(]+)/i);
     const planName = (forMatch?.[1] || 'Meal Subscription').trim();
     const validityRaw = (forMatch?.[2] || '').trim();
+    const [notifStart] = validityRaw.split(/\s+to\s+/i).map((s: string) => s.trim());
     const paymentMode = (forMatch?.[3] || 'UPI').trim();
     const dateDisplay = n.createdAt ? formatStandardDate(n.createdAt.slice(0, 10)) : '';
+
+    // Never resurrect a notification receipt if an active ledger receipt (including excludeUpper) already covers this cycle
+    if (
+      findMatchingSentReceiptForCustomer({
+        mobile: cleanMob,
+        customerName: n.customerName || custName || matchedCustomer?.name || '',
+        planName,
+        startDate: notifStart || undefined,
+        totalPaid: parsedPaid,
+        issuedReceipts: activeLedgerReceiptsList,
+      }).matchedReceipt
+    ) {
+      continue;
+    }
 
     receiptMap.set(rid, {
       receiptId: rid,
@@ -270,21 +296,57 @@ export async function resolveSubscriberContinuityHistory(params: {
       totalPaid: parsedPaid,
       paymentMode,
       validityDisplay: validityRaw || undefined,
+      sortDateMs: parseDateFlexible(notifStart || n.createdAt || '').getTime(),
     });
   }
 
-  const pastReceiptsWithValidity = Array.from(receiptMap.values());
+  const sheetHistory = Array.isArray(matchedCustomer?.subscriptionHistory)
+    ? matchedCustomer.subscriptionHistory
+    : [];
+
+  // Deduplicate receipts covering the exact same subscription cycle (keep newest non-revoked)
+  const dedupedRecList: Array<PastPaymentReceiptReference & { validityDisplay?: string; sortDateMs?: number }> = [];
+  for (const candidate of receiptMap.values()) {
+    const [cStart] = (candidate.validityDisplay || '').split(/\s+to\s+/i).map((s) => s.trim());
+    const dupIdx = dedupedRecList.findIndex((existing) =>
+      Boolean(
+        findMatchingSentReceiptForCustomer({
+          mobile: cleanMob,
+          customerName: custName || matchedCustomer?.name || '',
+          planName: candidate.planName || 'Meal Plan',
+          startDate: cStart || candidate.receiptDateDisplay || '',
+          totalPaid: Number(candidate.totalPaid || 0),
+          issuedReceipts: [
+            {
+              receiptId: existing.receiptId,
+              stuvvyPassId: `STV-2026-${cleanMob.slice(-4)}`,
+              customerName: custName || matchedCustomer?.name || '',
+              customerMobile: cleanMob,
+              planName: existing.planName || 'Meal Plan',
+              validityDisplay: existing.validityDisplay || '',
+              totalPaid: Number(existing.totalPaid || 0),
+              paymentMode: existing.paymentMode || 'UPI',
+              paymentReference: 'Verified Settlement',
+              receiptDateDisplay: existing.receiptDateDisplay || '',
+            },
+          ],
+        }).matchedReceipt
+      )
+    );
+    if (dupIdx === -1) {
+      dedupedRecList.push(candidate);
+    }
+  }
+
+  const pastReceiptsWithValidity = dedupedRecList;
   const pastReceipts: PastPaymentReceiptReference[] = pastReceiptsWithValidity.map(
-    ({ validityDisplay: _v, ...rest }) => rest
+    ({ validityDisplay: _v, sortDateMs: _s, ...rest }) => rest
   );
 
   // 2. Aggregate past subscriptions from matchedCustomer.subscriptionHistory + provided items
   const subList: PastSubscriptionReceiptItem[] = [];
   const seenSubKeys = new Set<string>();
 
-  const sheetHistory = Array.isArray(matchedCustomer?.subscriptionHistory)
-    ? matchedCustomer.subscriptionHistory
-    : [];
   // Earlier entries (everything except the latest active cycle unless explicitly closed)
   const earlierSheetEntries = sheetHistory.filter((entry: any, idx: number) => {
     if (!entry) return false;

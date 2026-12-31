@@ -174,7 +174,7 @@ export function sanitizeReceiptLedgerStore(raw: any): { store: ReceiptLedgerStor
         const prId = (pr?.receiptId || '').trim().toUpperCase();
         if (!prId || prId === entryRid) return false;
         const owner = receipts[prId];
-        if (!owner) return false;
+        if (!owner || owner.revoked) return false;
         const ownerMob = (owner.customerMobile || '').replace(/\D/g, '').slice(-10);
         if (!entryMob || ownerMob !== entryMob) return false;
         if (entryName && owner.customerName && !areCustomerNamesMatching(entryName, owner.customerName)) {
