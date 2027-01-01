@@ -91,9 +91,8 @@ function buildStandalonePayslipHtml(
         )}.</td></tr>`
       : payslip.petrol.claims
           .map(
-            (c, i) => `
+            (c) => `
       <tr>
-        <td>${i + 1}</td>
         <td>${escapeHtml(c.claimDateDisplay)}<br/><span style="font-size:10px;color:#6b7280;">${escapeHtml(
           c.periodLabel
         )}</span></td>
@@ -323,7 +322,6 @@ function buildStandalonePayslipHtml(
       <table>
         <thead>
           <tr>
-            <th>#</th>
             <th>Date &amp; Period</th>
             <th>Bill</th>
             <th>Claimed</th>
@@ -336,7 +334,7 @@ function buildStandalonePayslipHtml(
         <tbody>
           ${claimsRowsHtml}
           <tr class="highlight-row">
-            <td colspan="2"><strong>Monthly Total Petrol Claims</strong></td>
+            <td><strong>Monthly Total Petrol Claims</strong></td>
             <td><strong>${formatInr(payslip.petrol.totalBillAmount)}</strong></td>
             <td><strong>${formatInr(payslip.petrol.totalClaimedAmount)}</strong></td>
             <td style="color:#1a5d30;"><strong>${formatInr(

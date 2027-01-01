@@ -25,6 +25,7 @@ import {
 import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { LiveMilestoneTicker } from './LiveMilestoneTicker';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
+import { StuvvyProGymSection } from './StuvvyProGymSection';
 import {
   PARTNER_STATUS_LABELS,
   PARTNER_TRACK_LABELS,
@@ -78,11 +79,16 @@ const PIPELINE_STEPS: Array<{ key: string; label: string }> = [
 
 export const PartnerWithUsSection: React.FC = () => {
   const searchParams = useSearchParams();
-  const initialMode = searchParams?.get('tab') === 'track' || searchParams?.get('track') ? 'track' : 'apply';
+  const initialMode: 'apply' | 'track' | 'stuvvy_pro' =
+    searchParams?.get('tab') === 'stuvvy-pro' || searchParams?.get('tab') === 'gym'
+      ? 'stuvvy_pro'
+      : searchParams?.get('tab') === 'track' || searchParams?.get('track')
+      ? 'track'
+      : 'apply';
   const initialTrackType =
     searchParams?.get('type') === 'location_partner' ? 'location_partner' : 'franchise';
 
-  const [activeMode, setActiveMode] = useState<'apply' | 'track'>(initialMode);
+  const [activeMode, setActiveMode] = useState<'apply' | 'track' | 'stuvvy_pro'>(initialMode);
   const [formStep, setFormStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Application Form State
@@ -361,7 +367,18 @@ export const PartnerWithUsSection: React.FC = () => {
           </div>
 
           {/* Mode Toggle Pills */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] shrink-0 self-start lg:self-center">
+          <div className="inline-flex flex-wrap p-1.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] shrink-0 self-start lg:self-center gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveMode('stuvvy_pro')}
+              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all ${
+                activeMode === 'stuvvy_pro'
+                  ? 'bg-[#0B0B0C] text-white border border-[#0B0B0C] shadow-2xs'
+                  : 'text-[#0B0B0C] hover:bg-white'
+              }`}
+            >
+              <span>STUVVY PRO (Gyms)</span>
+            </button>
             <button
               type="button"
               onClick={() => setActiveMode('apply')}
@@ -389,6 +406,43 @@ export const PartnerWithUsSection: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* STUVVY PRO FITNESS PARTNER QUICK BAR (ALWAYS ACCESSIBLE UNDER PARTNERSHIP) */}
+      {activeMode !== 'stuvvy_pro' && (
+        <div className="bg-[#0B0B0C] text-white border border-zinc-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center">
+              <img src="/stuvvy-full-logo.png" alt="STUVVY" className="w-full h-full object-contain" />
+            </div>
+            <div>
+              <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#EA580C]">
+                STUVVY PRO • YOUR WORKOUT. OUR FUEL.
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-white">
+                Gym &amp; Fitness Centre Partnership Proposal (6-Page A4 Brochure)
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setActiveMode('stuvvy_pro')}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0B0C] text-xs font-extrabold cursor-pointer"
+            >
+              Open STUVVY PRO Brochure
+            </button>
+            <a
+              href="/brochures/stuvvy-pro-fitness-partnership-brochure.pdf"
+              download="STUVVY-PRO-Fitness-Partnership-Brochure.pdf"
+              className="px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#D44E08] text-white text-xs font-extrabold"
+            >
+              Download A4 PDF
+            </a>
+          </div>
+        </div>
+      )}
+
+      {activeMode === 'stuvvy_pro' && <StuvvyProGymSection />}
 
       {/* LIVE STUVVY TRACTION & SUBSCRIBER COUNTS FOR PROSPECTIVE PARTNERS */}
       <LiveMilestoneTicker showSummaryGrid />
@@ -548,15 +602,12 @@ export const PartnerWithUsSection: React.FC = () => {
                   <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
                     <div>
                       <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
-                        1. Choose Your Collaboration Model &amp; Contact Details
+                        Collaboration Model &amp; Contact Details
                       </h3>
                       <p className="text-xs text-[#525B55]">
-                        Pick Cloud Kitchen Franchise or Location-Based Partner, then fill your owner details.
+                        Select Cloud Kitchen Franchise or Location Partner and enter contact info.
                       </p>
                     </div>
-                    <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
-                      Step 1 / 4
-                    </span>
                   </div>
 
                   {/* TRACK CARDS */}
@@ -729,15 +780,12 @@ export const PartnerWithUsSection: React.FC = () => {
                 <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
                   <div>
                     <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
-                      2. Location &amp; Delivery Coverage Details
+                      Location &amp; Delivery Coverage
                     </h3>
                     <p className="text-xs text-[#525B55]">
-                      Specify your kitchen location, pincode, and all surrounding areas you can serve.
+                      Kitchen address, pincode, and serviceable localities.
                     </p>
                   </div>
-                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
-                    Step 2 / 4
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -867,15 +915,12 @@ export const PartnerWithUsSection: React.FC = () => {
                 <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
                   <div>
                     <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
-                      3. Kitchen Infrastructure &amp; Delivery Capacity
+                      Kitchen Infrastructure &amp; Delivery Capacity
                     </h3>
                     <p className="text-xs text-[#525B55]">
-                      Help us understand your kitchen readiness, meal capacity, and delivery team availability.
+                      Kitchen readiness, daily capacity, and rider availability.
                     </p>
                   </div>
-                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
-                    Step 3 / 4
-                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1020,15 +1065,12 @@ export const PartnerWithUsSection: React.FC = () => {
                 <div className="flex items-center justify-between border-b border-[#F2E9D5] pb-3">
                   <div>
                     <h3 className="text-base sm:text-lg font-extrabold text-[#0B261A]">
-                      4. FSSAI Details &amp; Final Submission (No FSSAI Yet? No Worries!)
+                      FSSAI Details &amp; Submit
                     </h3>
                     <p className="text-xs text-[#525B55]">
-                      If you already have an FSSAI certificate, enter it below. If not, select &ldquo;No FSSAI Yet&rdquo; and our team will guide you.
+                      Enter your FSSAI certificate if available, or select No FSSAI Yet.
                     </p>
                   </div>
-                  <span className="text-[11px] font-extrabold text-[#144D2E] bg-[#DCF2E3] px-2.5 py-1 rounded-full shrink-0">
-                    Step 4 / 4
-                  </span>
                 </div>
 
                 {/* QUICK SUMMARY STRIP */}

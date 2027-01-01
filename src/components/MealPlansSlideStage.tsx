@@ -123,13 +123,6 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                     : 'text-[#3C4B42] hover:text-[#0B261A] hover:bg-white/80'
                 }`}
               >
-                <span
-                  className={`font-mono text-[10px] font-black tabular-nums ${
-                    isActive ? 'text-[#F7D774]' : 'text-[#8C5B12]'
-                  }`}
-                >
-                  0{idx + 1}
-                </span>
                 <span>{plan.name}</span>
               </button>
             );

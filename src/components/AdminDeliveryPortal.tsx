@@ -4711,7 +4711,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   {/* 1. RECIPIENT TYPE DROPDOWN */}
                   <div className="space-y-1.5">
                     <label className="block font-black text-[#0B261A]">
-                      1. Delivered To (Select Category)
+                      Delivered To
                     </label>
                     <select
                       value={manualRecipientType}
@@ -4727,7 +4727,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   {manualRecipientType === 'subscriber' ? (
                     <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5">
                       <label className="block font-black text-[#0B261A]">
-                        2. Choose Subscriber ({filteredSubs.length} available)
+                        Choose Subscriber ({filteredSubs.length} available)
                       </label>
                       <input
                         type="text"
@@ -4758,7 +4758,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     /* 2B. IF NEW / EXTERNAL CUSTOMER */
                     <div className="p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5">
                       <label className="block font-black text-[#0B261A]">
-                        2. New / Out-of-Subscriber Customer Details
+                        Customer Details
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input
@@ -4799,7 +4799,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <label className="font-black text-[#0B261A]">
-                        3. Select Meals Delivered &amp; Quantities
+                        Meals Delivered &amp; Quantities
                       </label>
                       <div className="inline-flex rounded-xl bg-[#FBF7EE] border border-[#D4CEBF] p-0.5 text-[11px] font-bold">
                         <button
@@ -5002,7 +5002,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
                     <Package className="w-4 h-4 text-[#134E26]" />
-                    <span>1. Subscription Information</span>
+                    <span>Subscription Information</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
@@ -5117,7 +5117,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
                     <PauseCircle className="w-4 h-4 text-[#134E26]" />
-                    <span>2. Meal Pause Information</span>
+                    <span>Meal Pause Information</span>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 text-xs">
                     <div className="flex items-center justify-between flex-wrap gap-2">
@@ -5183,7 +5183,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
                     <CalendarRange className="w-4 h-4 text-[#134E26]" />
-                    <span>3. Subscription Extension Information</span>
+                    <span>Subscription Extension Information</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">

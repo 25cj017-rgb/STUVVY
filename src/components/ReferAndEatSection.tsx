@@ -242,19 +242,19 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
-            <div className="font-black text-[#0B261A]">1. Friend Uses Your Stuvvy ID</div>
+            <div className="font-black text-[#0B261A]">Friend Uses Your Stuvvy ID</div>
             <p className="text-[#525B55] leading-relaxed">
               Your friend enters <strong>{myStuvvyId}</strong> while checking out a <strong>Monthly Plan</strong> (Daily &amp; Weekly plans are excluded).
             </p>
           </div>
           <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
-            <div className="font-black text-[#0B261A]">2. Completes 30 Service Days</div>
+            <div className="font-black text-[#0B261A]">Completes 30 Service Days</div>
             <p className="text-[#525B55] leading-relaxed">
               Your friend completes <strong>30 delivered meal days</strong> without cancelling (paused days extend until 30 active days finish).
             </p>
           </div>
           <div className="p-3.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-1">
-            <div className="font-black text-[#0B261A]">3. Admin Approval → ₹200 Off</div>
+            <div className="font-black text-[#0B261A]">Admin Approval → ₹200 Off</div>
             <p className="text-[#525B55] leading-relaxed">
               Once Admin verifies and approves the milestone, <strong>₹200 discount</strong> unlocks automatically for your next Monthly order.
             </p>

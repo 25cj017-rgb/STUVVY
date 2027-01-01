@@ -1564,26 +1564,22 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
 
                 {/* Itemized Particulars Table */}
                 <div className="border border-[#B8DEC5] rounded-xl overflow-hidden">
-                  <div className="bg-[#E4F2E9] text-[#144D2E] border-b border-[#B8DEC5] grid grid-cols-[2.25rem_1fr_auto] items-center text-[10px] font-black uppercase tracking-wider">
-                    <span className="py-1.5 text-center border-r border-[#CBE6D5]">#</span>
+                  <div className="bg-[#E4F2E9] text-[#144D2E] border-b border-[#B8DEC5] grid grid-cols-[1fr_auto] items-center text-[10px] font-black uppercase tracking-wider">
                     <span className="px-3 py-1.5">Particulars / Description</span>
                     <span className="px-3 py-1.5 text-right">Amount (INR)</span>
                   </div>
-                  <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
-                    <span className="py-2 text-center text-[#5A6D61] font-bold border-r border-[#F0EAE0]">01</span>
+                  <div className="grid grid-cols-[1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
                     <span className="px-3 py-2 font-medium text-[#0B261A]">{liveReceipt.planName} Subscription</span>
                     <strong className="px-3 py-2 text-right tabular-nums text-[#0B261A]">{formatInr(liveReceipt.planAmount)}</strong>
                   </div>
                   {liveReceipt.lunchBoxDeposit > 0 && (
-                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
-                      <span className="py-2 text-center text-[#5A6D61] font-bold border-r border-[#F0EAE0]">02</span>
+                    <div className="grid grid-cols-[1fr_auto] items-center border-b border-[#F0EAE0] bg-white">
                       <span className="px-3 py-2 font-medium text-[#0B261A]">Insulated Lunch Box Deposit (Refundable)</span>
                       <strong className="px-3 py-2 text-right tabular-nums text-[#0B261A]">{formatInr(liveReceipt.lunchBoxDeposit)}</strong>
                     </div>
                   )}
                   {liveReceipt.lunchBoxDeposit === 0 && Number(liveReceipt.priorDepositAmount || 0) > 0 && (
-                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-[#FFFBF0]">
-                      <span className="py-2 text-center text-[#8C5B12] font-bold border-r border-[#F0EAE0]">02</span>
+                    <div className="grid grid-cols-[1fr_auto] items-center border-b border-[#F0EAE0] bg-[#FFFBF0]">
                       <div className="px-3 py-2">
                         <div className="font-bold text-[#6E470A]">
                           Box Deposit Carried Forward ({formatInr(Number(liveReceipt.priorDepositAmount))} Refundable)
@@ -1600,8 +1596,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                     </div>
                   )}
                   {liveReceipt.referralDiscount > 0 && (
-                    <div className="grid grid-cols-[2.25rem_1fr_auto] items-center border-b border-[#F0EAE0] bg-white text-[#144D2E]">
-                      <span className="py-2 text-center font-bold border-r border-[#F0EAE0]">-</span>
+                    <div className="grid grid-cols-[1fr_auto] items-center border-b border-[#F0EAE0] bg-white text-[#144D2E]">
                       <span className="px-3 py-2 font-medium">Refer &amp; Eat Credit Discount</span>
                       <strong className="px-3 py-2 text-right tabular-nums">- {formatInr(liveReceipt.referralDiscount)}</strong>
                     </div>

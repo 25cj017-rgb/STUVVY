@@ -319,47 +319,33 @@ export async function exportReceiptAsWatermarkedPng(params: {
     );
   }
 
-  // Billing Table (Rich Formal Light Sage Header)
+  // Billing Table (Rich Formal Light Sage Header — clean 2-column particulars + amount, no # clutter)
   y = 496 + coverageExtra;
   ctx.fillStyle = '#E4F2E9';
   ctx.strokeStyle = '#B8DEC5';
   ctx.lineWidth = 1.5;
   ctx.fillRect(54, y, width - 108, 34);
   ctx.strokeRect(54, y, width - 108, 34);
-  ctx.beginPath();
-  ctx.moveTo(104, y);
-  ctx.lineTo(104, y + 34);
-  ctx.stroke();
 
   ctx.fillStyle = '#144D2E';
   ctx.font = `800 11.5px ${FONT_SANS}`;
-  ctx.textAlign = 'center';
-  ctx.fillText('#', 79, y + 22);
   ctx.textAlign = 'left';
-  ctx.fillText('PARTICULARS / DESCRIPTION', 120, y + 22);
+  ctx.fillText('PARTICULARS / DESCRIPTION', 74, y + 22);
   ctx.textAlign = 'right';
   ctx.fillText('AMOUNT (INR)', width - 74, y + 22);
   ctx.textAlign = 'left';
 
   y += 34;
-  lineItems.forEach(([label, amt], idx) => {
+  lineItems.forEach(([label, amt]) => {
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.strokeStyle = '#E4D9C5';
     ctx.fillRect(54, y, width - 108, 38);
     ctx.strokeRect(54, y, width - 108, 38);
-    ctx.beginPath();
-    ctx.moveTo(104, y);
-    ctx.lineTo(104, y + 38);
-    ctx.stroke();
 
-    ctx.fillStyle = '#5A6D61';
-    ctx.font = `700 12.5px ${FONT_SANS}`;
-    ctx.textAlign = 'center';
-    ctx.fillText(`0${idx + 1}`, 79, y + 24);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#16231C';
     ctx.font = `600 12.5px ${FONT_SANS}`;
-    ctx.fillText(label.slice(0, 74), 120, y + 24);
+    ctx.fillText(label.slice(0, 78), 74, y + 24);
     ctx.textAlign = 'right';
     ctx.font = `800 13.5px ${FONT_SANS}`;
     ctx.fillText(amt, width - 74, y + 24);

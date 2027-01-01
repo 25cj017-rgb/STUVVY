@@ -518,13 +518,13 @@ export function buildPaymentReceiptEmailPayload(
       : []),
     ``,
     `ITEMIZED BILLING SUMMARY:`,
-    `1. ${receipt.planName} Subscription Charge: ${formatInr(receipt.planAmount)}`,
+    `${receipt.planName} Subscription Charge: ${formatInr(receipt.planAmount)}`,
     ...(receipt.lunchBoxDeposit > 0
-      ? [`2. Insulated Lunch Box Deposit (Refundable): ${formatInr(receipt.lunchBoxDeposit)}`]
+      ? [`Insulated Lunch Box Deposit (Refundable): ${formatInr(receipt.lunchBoxDeposit)}`]
       : []),
     ...(hasCarriedDeposit
       ? [
-          `2. Insulated Box Deposit (Carried Forward): ₹0 charged now • Prior Refundable Deposit Held: ${formatInr(
+          `Insulated Box Deposit (Carried Forward): ₹0 charged now • Prior Refundable Deposit Held: ${formatInr(
             priorDepAmt
           )} (Paid on ${receipt.priorDepositPaidDate || 'Earlier Cycle'}${
             receipt.priorDepositReceiptId ? ` | Old Receipt: ${receipt.priorDepositReceiptId}` : ''
@@ -548,8 +548,8 @@ export function buildPaymentReceiptEmailPayload(
           ``,
           `PAST SUBSCRIPTION HISTORY:`,
           ...pastSubs.map(
-            (ps, idx) =>
-              `• #${idx + 1} ${ps.planName}${ps.validityDisplay ? ` (${ps.validityDisplay})` : ''}${ps.status ? ` [${ps.status}]` : ''}${ps.amountPaid ? ` - ${formatInr(ps.amountPaid)}` : ''}${ps.pastReceiptId ? ` | Receipt ID: ${ps.pastReceiptId}` : ''}`
+            (ps) =>
+              `• ${ps.planName}${ps.validityDisplay ? ` (${ps.validityDisplay})` : ''}${ps.status ? ` [${ps.status}]` : ''}${ps.amountPaid ? ` - ${formatInr(ps.amountPaid)}` : ''}${ps.pastReceiptId ? ` | Receipt ID: ${ps.pastReceiptId}` : ''}`
           ),
         ]
       : []),
@@ -756,27 +756,23 @@ export function buildPaymentReceiptEmailPayload(
       <table class="stuvvy-receipt-block" style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;border:1px solid #B8DEC5;page-break-inside:avoid;break-inside:avoid;">
         <thead>
           <tr style="background:#E4F2E9;color:#144D2E;">
-            <th style="padding:6px 8px;text-align:center;width:34px;border-bottom:1px solid #B8DEC5;border-right:1px solid #CBE6D5;">#</th>
             <th style="padding:6px 11px;text-align:left;border-bottom:1px solid #B8DEC5;">Particulars / Description</th>
             <th style="padding:6px 11px;text-align:right;width:128px;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="padding:7px 8px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
             <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">${escapeHtml(receipt.planName)} Subscription Charge</td>
             <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.planAmount)}</td>
           </tr>
           ${
             receipt.lunchBoxDeposit > 0
               ? `<tr>
-            <td style="padding:7px 8px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
             <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">Insulated Lunch Box Deposit (Refundable)</td>
             <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.lunchBoxDeposit)}</td>
           </tr>`
               : hasCarriedDeposit
                 ? `<tr style="background:#FFFBF0;">
-            <td style="padding:7px 8px;text-align:center;color:#8C5B12;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
             <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;vertical-align:middle;">
               <div style="font-weight:700;color:#6E470A;">Insulated Box Deposit (Carried Forward &bull; Refund Eligible: ${formatInr(priorDepAmt)})</div>
               <div style="font-size:10px;color:#5A4625;margin-top:1.5px;">Already paid on <strong>${escapeHtml(
@@ -796,14 +792,13 @@ export function buildPaymentReceiptEmailPayload(
           ${
             receipt.referralDiscount > 0
               ? `<tr>
-            <td style="padding:7px 8px;text-align:center;color:#144D2E;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">-</td>
             <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;color:#144D2E;font-weight:700;vertical-align:middle;">Refer &amp; Eat Credit Discount</td>
             <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#144D2E;border-bottom:1px solid #F0EAE0;vertical-align:middle;">- ${formatInr(receipt.referralDiscount)}</td>
           </tr>`
               : ''
           }
           <tr style="background:#DCF2E3;">
-            <td style="padding:8px 11px;font-weight:800;color:#144D2E;vertical-align:middle;" colspan="2">
+            <td style="padding:8px 11px;font-weight:800;color:#144D2E;vertical-align:middle;">
               Total Amount Received (Paid)
               <div class="stuvvy-font-mono" style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;color:#2B4E3A;margin-top:2px;">Mode: ${escapeHtml(receipt.paymentMode)} • UTR / Ref: ${escapeHtml(receipt.paymentReference)}</div>
             </td>
@@ -812,7 +807,7 @@ export function buildPaymentReceiptEmailPayload(
           ${
             hasClosureSettlement
               ? `<tr style="background:${subStatus === 'cancelled' ? '#FEF2F2' : '#FAF6EC'};border-top:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : '#D8C79D'};">
-            <td style="padding:7px 11px;font-weight:800;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;" colspan="2">
+            <td style="padding:7px 11px;font-weight:800;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;">
               Subscription Status: ${subStatus === 'cancelled' ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'SETTLED'}
               <div style="font-size:10px;font-weight:600;color:${subStatus === 'cancelled' ? '#7F1D1D' : '#5A4625'};margin-top:1.5px;">
                 ${
