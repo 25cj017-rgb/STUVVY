@@ -464,3 +464,76 @@ export function evaluateOperationalEligibility(params: {
     pausedMealsOnDate,
   };
 }
+
+/**
+ * Unified gate verifying whether a customer/user record actually has an approved & paid
+ * subscription (vs. a new signup, pending checkout, verification-pending UTR, or failed/rejected row).
+ */
+export function isUserPaymentApproved(
+  userLike?: {
+    paymentStatus?: string;
+    paymentAmount?: string | number;
+    orderStatus?: string;
+    subscriptionStatus?: string;
+    plan?: string;
+    currentPlan?: string;
+  } | null,
+  liveRegStatus?: {
+    found?: boolean;
+    isApproved?: boolean;
+    paymentState?: string;
+    subscriptionState?: string;
+  } | null
+): boolean {
+  if (liveRegStatus?.found) {
+    return Boolean(
+      liveRegStatus.isApproved &&
+        liveRegStatus.paymentState === 'payment_verified' &&
+        liveRegStatus.subscriptionState !== 'rejected' &&
+        liveRegStatus.subscriptionState !== 'cancelled' &&
+        liveRegStatus.subscriptionState !== 'inactive'
+    );
+  }
+  if (!userLike) return false;
+
+  const subStatus = String(userLike.subscriptionStatus || '').trim().toLowerCase();
+  const ordStatus = String(userLike.orderStatus || '').trim().toLowerCase();
+  const rawPay = String(userLike.paymentStatus || '').trim();
+  const planLower = String(userLike.currentPlan || userLike.plan || '').trim().toLowerCase();
+
+  if (
+    subStatus === 'visitor' ||
+    subStatus === 'inactive' ||
+    subStatus === 'rejected' ||
+    subStatus.includes('pending') ||
+    subStatus.includes('verification') ||
+    subStatus.includes('fail') ||
+    ordStatus === 'inactive' ||
+    ordStatus.includes('reject') ||
+    ordStatus.includes('pending') ||
+    ordStatus.includes('verification') ||
+    ordStatus.includes('fail')
+  ) {
+    return false;
+  }
+
+  if (!planLower || planLower === 'no active plan') {
+    return false;
+  }
+
+  if (!rawPay) {
+    // Allow legacy active/closed sheet rows only when paymentAmount > 0 and orderStatus confirms live/closed state
+    const amtNum = Number(String(userLike.paymentAmount ?? '').replace(/[^0-9.]/g, '')) || 0;
+    const isExplicitSheetPlan =
+      ordStatus.includes('on going') ||
+      ordStatus.includes('ongoing') ||
+      ordStatus.includes('active') ||
+      ordStatus.includes('closed') ||
+      ordStatus.includes('completed') ||
+      ordStatus.includes('expired');
+    return isExplicitSheetPlan && amtNum > 0;
+  }
+
+  return derivePaymentStateFromRaw(rawPay, userLike.paymentAmount, userLike.orderStatus) === 'payment_verified';
+}
+

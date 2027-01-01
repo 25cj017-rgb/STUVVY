@@ -324,7 +324,7 @@ export const PartnerWithUsSection: React.FC = () => {
       {/* ================================================================= */}
       <header className="space-y-6 border-b border-[#E4D9C5] pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-          <div className="lg:col-span-7 space-y-2.5">
+          <div className="lg:col-span-6 space-y-2.5">
             <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C2410C]">
               Stuvvy Partner Network
             </div>
@@ -337,8 +337,14 @@ export const PartnerWithUsSection: React.FC = () => {
           </div>
 
           {/* Clean Hairline KPI Bar (Zero Cluttered Boxes) */}
-          <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-y-4 border-t lg:border-t-0 lg:border-l border-[#E4D9C5] pt-4 lg:pt-0 lg:pl-6">
+          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-y-4 border-t lg:border-t-0 lg:border-l border-[#E4D9C5] pt-4 lg:pt-0 lg:pl-6">
             <div>
+              <div className="text-xl sm:text-2xl font-black font-heading tabular-nums text-[#144D2E]">
+                {stats ? `${stats.totalMealsDelivered.toLocaleString('en-IN')}+` : '2,500+'}
+              </div>
+              <div className="text-[11px] font-semibold text-[#525B55]">Meals Delivered</div>
+            </div>
+            <div className="sm:border-l lg:border-l-0 xl:border-l border-[#E4D9C5] sm:pl-4 lg:pl-0 xl:pl-4">
               <div className="text-xl sm:text-2xl font-black font-heading tabular-nums text-[#144D2E]">
                 {stats?.daysCookingSinceLaunch ?? fallbackDays}d
               </div>

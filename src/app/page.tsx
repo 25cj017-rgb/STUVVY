@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Navbar } from '../components/Navbar';
 import { PricingSection, SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, PlanOption } from '../components/PricingSection';
+import { isUserPaymentApproved } from '../utils/operationalEligibility';
 import type { AccountSubScreen } from '../components/AccountDashboard';
 import { CenteredFrameMenu } from '../components/CenteredFrameMenu';
 import { PlanMenuModal } from '../components/PlanMenuModal';
@@ -252,7 +253,8 @@ export default function Home() {
                   (new URLSearchParams(window.location.search).has('checkoutPlan') ||
                     window.location.hash === '#checkout');
 
-                if (matched.plan && !isCheckoutIntent) {
+                const matchedPaidAndActivated = isUserPaymentApproved(matched as any);
+                if (matched.plan && matchedPaidAndActivated && !isCheckoutIntent) {
                   const normPlan = matched.plan.toLowerCase().trim();
                   const p =
                     normPlan.includes('protein') || normPlan.includes('bowl')
@@ -271,22 +273,24 @@ export default function Home() {
                   address: addrs[0] || matched.address || prevUser.address,
                   addresses: addrs,
                   selectedAddress: prevUser.selectedAddress || addrs[0] || matched.address,
-                  plan: matched.plan || prevUser.plan,
+                  plan: matchedPaidAndActivated ? (matched.plan || prevUser.plan) : undefined,
+                  currentPlan: matchedPaidAndActivated ? (matched.plan || prevUser.currentPlan) : 'No Active Plan',
                   startDate: matched.startDate || prevUser.startDate,
                   purchaseDate: matched.purchaseDate || prevUser.purchaseDate,
                   email: matched.email || prevUser.email,
                   locality: matched.locality || prevUser.locality,
                   paymentStatus: matched.paymentStatus || prevUser.paymentStatus,
                   paymentAmount: matched.paymentAmount || prevUser.paymentAmount,
-                  orderStatus: matched.orderStatus || (prevUser as any).orderStatus,
-                  requestedMeals: matched.requestedMeals || (prevUser as any).requestedMeals,
-                  hasInsulatedLunchBox: (matched as any).hasInsulatedLunchBox ?? false,
-                  lunchBoxDeposit: (matched as any).lunchBoxDeposit ?? undefined,
-                  subscriberType: matched.subscriberType || 'New',
-                  previousPlan: matched.previousPlan ?? undefined,
-                  consecutiveMonths: (matched as any).consecutiveMonths || 1,
-                  subscriptionHistory: (matched as any).subscriptionHistory || [],
-                  starsEarned: prevUser.starsEarned || 1
+                  orderStatus: matchedPaidAndActivated ? (matched.orderStatus || (prevUser as any).orderStatus) : (matched.orderStatus || 'Pending Payment'),
+                  subscriptionStatus: matchedPaidAndActivated ? prevUser.subscriptionStatus : (matched.paymentStatus === 'FAILED' ? 'Payment Failed' : 'Pending Payment'),
+                  requestedMeals: matchedPaidAndActivated ? (matched.requestedMeals || (prevUser as any).requestedMeals) : undefined,
+                  hasInsulatedLunchBox: matchedPaidAndActivated ? ((matched as any).hasInsulatedLunchBox ?? false) : false,
+                  lunchBoxDeposit: matchedPaidAndActivated ? ((matched as any).lunchBoxDeposit ?? undefined) : undefined,
+                  subscriberType: matchedPaidAndActivated ? (matched.subscriberType || 'New') : 'Visitor',
+                  previousPlan: matchedPaidAndActivated ? (matched.previousPlan ?? undefined) : undefined,
+                  consecutiveMonths: matchedPaidAndActivated ? ((matched as any).consecutiveMonths || 1) : 0,
+                  subscriptionHistory: matchedPaidAndActivated ? ((matched as any).subscriptionHistory || []) : [],
+                  starsEarned: matchedPaidAndActivated ? (prevUser.starsEarned || 1) : 0
                 };
               }
             }
@@ -1041,17 +1045,23 @@ export default function Home() {
                     }
                     setUser((prev) => {
                       const is3Plus1 = selectedPlan.id === '3plus1';
+                      const verifiedPaid = Boolean(orderMeta?.paymentVerified);
                       const updated: UserProfile = {
                         ...prev,
-                        currentPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
-                        plan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name,
-                        consecutiveMonths: is3Plus1 ? Math.max(4, prev.consecutiveMonths || 4) : prev.consecutiveMonths,
-                        planDurationDays: is3Plus1 ? 120 : (selectedPlan.defaultDays || 7),
-                        hasInsulatedLunchBox: orderMeta?.insulatedLunchBox ?? prev.hasInsulatedLunchBox,
-                        lunchBoxDeposit: orderMeta?.depositAmount ?? prev.lunchBoxDeposit,
-                        requestedMeals: (orderMeta?.selectedMeals as any) ?? prev.requestedMeals,
+                        currentPlan: verifiedPaid
+                          ? (is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name)
+                          : 'No Active Plan',
+                        plan: verifiedPaid
+                          ? (is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : selectedPlan.name)
+                          : undefined,
+                        consecutiveMonths: verifiedPaid && is3Plus1 ? Math.max(4, prev.consecutiveMonths || 4) : (verifiedPaid ? prev.consecutiveMonths : 0),
+                        planDurationDays: verifiedPaid ? (is3Plus1 ? 120 : (selectedPlan.defaultDays || 7)) : 0,
+                        hasInsulatedLunchBox: verifiedPaid ? (orderMeta?.insulatedLunchBox ?? prev.hasInsulatedLunchBox) : false,
+                        lunchBoxDeposit: verifiedPaid ? (orderMeta?.depositAmount ?? prev.lunchBoxDeposit) : undefined,
+                        requestedMeals: verifiedPaid ? ((orderMeta?.selectedMeals as any) ?? prev.requestedMeals) : undefined,
                         paymentAmount: orderMeta?.totalPaid ? String(orderMeta.totalPaid) : (calculatedPrice ? String(calculatedPrice) : prev.paymentAmount),
-                        paymentStatus: orderMeta?.paymentVerified ? 'PAID' : 'VERIFICATION_PENDING',
+                        paymentStatus: verifiedPaid ? 'PAID' : 'VERIFICATION_PENDING',
+                        subscriptionStatus: verifiedPaid ? 'Active' : 'Verification Pending',
                       };
                       try {
                         localStorage.setItem('stuvvy_user', JSON.stringify(updated));

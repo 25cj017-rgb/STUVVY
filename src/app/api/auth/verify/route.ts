@@ -8,6 +8,7 @@ import {
   OTP_CHALLENGE_COOKIE,
   SESSION_COOKIE_NAME,
   buildDemoUserProfile,
+  buildSubscriberProfilePayload,
   createSessionToken,
   hashOtp,
   normalizeIndianMobile,
@@ -113,44 +114,13 @@ export async function POST(req: NextRequest) {
       if (matched) {
         const cancelRec = findActiveCancellationForCustomer(cancelStore.records, matched.name, matched.mobileNo);
         const isCancelled = cancelRec?.status === 'cancelled';
-        const sched = calculateSubscriptionSchedule(
-          matched.startDate,
-          matched.purchaseDate,
-          matched.plan,
-          new Date(),
-          pauseState?.fullPausedDays || 0
-        );
-
-        userProfile = {
-          id: `STV-${cleanMobile.slice(-4)}`,
-          fullName: matched.name,
-          displayName: formatTitleCase(matched.name),
-          mobileNumber: cleanMobile,
-          email: emailInput || matched.email || `${cleanMobile}@stuvvy.in`,
-          dob: matched.dob || '',
-          address: matched.address || '',
-          selectedAddress: matched.address || '',
-          addresses: matched.addresses || (matched.address ? [matched.address] : []),
-          location: matched.locality || 'Coimbatore',
-          plan: matched.plan || 'Subscription',
-          currentPlan: matched.plan || 'Subscription',
-          planDurationDays: getPlanDurationDays(matched.plan),
-          startDate: matched.startDate,
-          purchaseDate: matched.purchaseDate,
-          paymentStatus: matched.paymentStatus || 'PAID',
-          paymentAmount: matched.paymentAmount || '2499',
-          orderStatus: isCancelled ? 'Cancelled' : matched.orderStatus || sched.status,
-          requestedMeals: matched.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
-          hasInsulatedLunchBox: Boolean(matched.hasInsulatedLunchBox),
-          lunchBoxDeposit: matched.lunchBoxDeposit,
-          subscriberType: matched.subscriberType || 'New',
-          previousPlan: matched.previousPlan || undefined,
-          subscriptionHistory: matched.subscriptionHistory || [],
-          consecutiveMonths: matched.consecutiveMonths || 0,
-          activeTillDisplay: sched.endDateStr,
-          subscriptionStatus: isCancelled ? 'Cancelled' : sched.status,
-          isVerified: true,
-        };
+        userProfile = buildSubscriberProfilePayload({
+          cleanMobile,
+          matched,
+          emailOverride: emailInput,
+          isCancelled,
+          fullPausedDays: pauseState?.fullPausedDays || 0,
+        });
       } else {
         userProfile = {
           id: `STV-NEW-${cleanMobile.slice(-4)}`,

@@ -41,7 +41,9 @@ import {
 } from '../utils/subscriptionUtils';
 import {
   computeCyclePauseExtension,
+  derivePaymentStateFromRaw,
   isSubscriptionTransitionClosedStatus,
+  isUserPaymentApproved,
 } from '../utils/operationalEligibility';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
@@ -357,31 +359,43 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           });
 
           if (matchedCust) {
-            if (matchedCust.subscriptionHistory && matchedCust.subscriptionHistory.length > 0) {
-              setSubscriptionLogs(matchedCust.subscriptionHistory);
+            const matchedApproved = isUserPaymentApproved(matchedCust);
+            const verifiedHist = Array.isArray(matchedCust.subscriptionHistory)
+              ? matchedCust.subscriptionHistory.filter((h: any) => {
+                  const hPay = derivePaymentStateFromRaw(h?.paymentStatus, h?.paymentAmount, h?.orderStatus);
+                  const hOrd = String(h?.orderStatus || '').toLowerCase();
+                  return hPay === 'payment_verified' && hOrd !== 'inactive' && !hOrd.includes('reject');
+                })
+              : [];
+            if (verifiedHist.length > 0) {
+              setSubscriptionLogs(verifiedHist);
+            } else {
+              setSubscriptionLogs([]);
             }
             const addrs = matchedCust.addresses && matchedCust.addresses.length > 0
               ? matchedCust.addresses
               : (matchedCust.address ? [matchedCust.address] : []);
             setSyncedUser(prev => ({
               ...(prev || user),
-              plan: matchedCust.plan || prev?.plan || user.plan,
+              plan: matchedApproved ? (matchedCust.plan || prev?.plan || user.plan) : undefined,
+              currentPlan: matchedApproved ? (matchedCust.plan || prev?.plan || user.plan) : 'No Active Plan',
               paymentAmount: matchedCust.paymentAmount || prev?.paymentAmount || user.paymentAmount,
               paymentStatus: matchedCust.paymentStatus || prev?.paymentStatus || user.paymentStatus,
-              orderStatus: matchedCust.orderStatus || prev?.orderStatus || user.orderStatus,
+              orderStatus: matchedApproved ? (matchedCust.orderStatus || prev?.orderStatus || user.orderStatus) : (matchedCust.orderStatus || 'Pending Payment'),
+              subscriptionStatus: matchedApproved ? (prev?.subscriptionStatus || 'Active') : 'Pending Payment',
               startDate: matchedCust.startDate || prev?.startDate || user.startDate,
               purchaseDate: matchedCust.purchaseDate || prev?.purchaseDate || user.purchaseDate,
-              subscriberType: matchedCust.subscriberType || 'New',
-              previousPlan: matchedCust.previousPlan ?? undefined,
-              hasInsulatedLunchBox: matchedCust.hasInsulatedLunchBox ?? false,
-              lunchBoxDeposit: matchedCust.lunchBoxDeposit ?? undefined,
+              subscriberType: matchedApproved ? (matchedCust.subscriberType || 'New') : 'Visitor',
+              previousPlan: matchedApproved ? (matchedCust.previousPlan ?? undefined) : undefined,
+              hasInsulatedLunchBox: matchedApproved ? (matchedCust.hasInsulatedLunchBox ?? false) : false,
+              lunchBoxDeposit: matchedApproved ? (matchedCust.lunchBoxDeposit ?? undefined) : undefined,
               email: matchedCust.email || prev?.email || user.email,
               address: addrs[0] || matchedCust.address || prev?.address || user.address,
               addresses: addrs.length > 0 ? addrs : (prev?.addresses || user.addresses),
               selectedAddress: addrs[0] || prev?.selectedAddress || user.selectedAddress,
-              requestedMeals: matchedCust.requestedMeals || prev?.requestedMeals || user.requestedMeals,
-              consecutiveMonths: matchedCust.consecutiveMonths || prev?.consecutiveMonths || user.consecutiveMonths || 1,
-              subscriptionHistory: matchedCust.subscriptionHistory || prev?.subscriptionHistory || user.subscriptionHistory,
+              requestedMeals: matchedApproved ? (matchedCust.requestedMeals || prev?.requestedMeals || user.requestedMeals) : undefined,
+              consecutiveMonths: matchedApproved ? (matchedCust.consecutiveMonths || prev?.consecutiveMonths || user.consecutiveMonths || 1) : 0,
+              subscriptionHistory: verifiedHist,
             }));
           } else {
             const subs = (data.allSubmissions || []).filter((s: any) => {
@@ -390,7 +404,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               return !user.fullName || areCustomerNamesMatching(s.name, user.fullName);
             });
             if (subs.length > 0) {
-              const built: SubscriptionHistoryEntry[] = subs.map((sub: any, idx: number) => {
+              const built: SubscriptionHistoryEntry[] = subs
+                .filter((sub: any) => {
+                  const pState = derivePaymentStateFromRaw(sub.paymentStatus, sub.paymentAmount, sub.orderStatus);
+                  const ord = String(sub.orderStatus || '').trim().toLowerCase();
+                  return pState === 'payment_verified' && ord !== 'inactive' && !ord.includes('reject');
+                })
+                .map((sub: any, idx: number) => {
                 const duration = getPlanDurationDays(sub.plan);
                 const start = parseDateFlexible(sub.startDate);
                 start.setHours(0, 0, 0, 0);
@@ -637,7 +657,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     const isPendingVerification =
       (liveRegStatus?.found && !liveRegStatus.isApproved && liveRegStatus.subscriptionState !== 'rejected') ||
       (!liveRegStatus?.found &&
-        ['VERIFICATION_PENDING', 'PENDING'].includes(String(currentUser.paymentStatus || '').toUpperCase()));
+        Boolean(currentUser.paymentStatus) &&
+        derivePaymentStateFromRaw(currentUser.paymentStatus, currentUser.paymentAmount, currentUser.orderStatus) !== 'payment_verified');
     if (!isPendingVerification) return;
 
     const timer = window.setInterval(() => {
@@ -911,6 +932,12 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
   // Strictly resolve the exact subscription plan the user opted for from Google Sheets
   const rawPlan = (currentUser.plan || '').trim().toLowerCase();
+  const hasExplicitPlan = Boolean(
+    rawPlan &&
+      rawPlan !== 'no active plan' &&
+      rawPlan !== 'visitor' &&
+      rawPlan !== 'none'
+  );
 
   // Extract user's actual paid amount if available (takes total priority over any default plan price)
   const userPaidAmountNumber = currentUser.paymentAmount
@@ -920,16 +947,26 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     ? String(userPaidAmountNumber)
     : currentUser.paymentAmount || '';
 
-  let optedPlanName = 'Monthly Plan';
-  let optedPlanPrice = userPaidAmountNumber || 2500;
-  let optedPlanPeriod = '/ month';
-  let optedPlanDefaultDays = 30;
+  let optedPlanName = hasExplicitPlan ? 'Monthly Plan' : 'No Active Plan';
+  let optedPlanPrice = userPaidAmountNumber || (hasExplicitPlan ? 2500 : 0);
+  let optedPlanPeriod = hasExplicitPlan ? '/ month' : '';
+  let optedPlanDefaultDays = hasExplicitPlan ? 30 : 0;
 
-  if (rawPlan.includes('3+1') || rawPlan.includes('3plus1') || (rawPlan.includes('meal pass') && !rawPlan.includes('week'))) {
+  if (!hasExplicitPlan) {
+    optedPlanName = 'No Active Plan';
+    optedPlanPrice = userPaidAmountNumber || 0;
+    optedPlanPeriod = '';
+    optedPlanDefaultDays = 0;
+  } else if (rawPlan.includes('3+1') || rawPlan.includes('3plus1') || (rawPlan.includes('meal pass') && !rawPlan.includes('week'))) {
     optedPlanName = 'Stuvvy 3+1 Meal Pass';
     optedPlanPrice = userPaidAmountNumber || 7999;
     optedPlanPeriod = '/ 4 months';
     optedPlanDefaultDays = 120;
+  } else if (rawPlan.includes('stuvvy pro') || rawPlan.includes('protein') || rawPlan.includes('bowl')) {
+    optedPlanName = rawPlan.includes('trial') ? 'STUVVY PRO Trial Bowl' : 'STUVVY PRO';
+    optedPlanPrice = userPaidAmountNumber || (rawPlan.includes('trial') ? 237 : 5699);
+    optedPlanPeriod = rawPlan.includes('trial') ? '/ bowl' : '/ month';
+    optedPlanDefaultDays = rawPlan.includes('trial') ? 1 : 30;
   } else if (rawPlan.includes('day') || rawPlan.includes('daily')) {
     optedPlanName = 'Daily Plan';
     optedPlanPrice = userPaidAmountNumber || 99;
@@ -957,8 +994,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     name: optedPlanName,
     price: optedPlanPrice,
     period: optedPlanPeriod,
-    billingText: 'Billed as opted in registration',
-    description: `Active ${optedPlanName} for wholesome daily home meals.`,
+    billingText: hasExplicitPlan ? 'Billed as opted in registration' : 'No active subscription',
+    description: hasExplicitPlan
+      ? `Active ${optedPlanName} for wholesome daily home meals.`
+      : 'Choose a meal plan to activate daily fresh deliveries.',
     defaultDays: optedPlanDefaultDays,
     ratePerDay: optedPlanDefaultDays === 1 ? 99 : 98.43,
   };
@@ -967,19 +1006,30 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
   const schedule = calculateSubscriptionSchedule(
     currentUser.startDate,
     currentUser.purchaseDate,
-    optedPlanName,
+    hasExplicitPlan ? optedPlanName : 'Daily Plan',
     new Date(),
     pauseState?.totalPausedDays || 0
   );
 
-  // Strict payment approval gate: never show active plan badges or active subscription until Admin approves
-  const isUnapprovedPlan = Boolean(
-    (liveRegStatus?.found && !liveRegStatus.isApproved) ||
-      (!liveRegStatus?.found &&
-        ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
-          String(currentUser.paymentStatus || '').toUpperCase()
-        ))
+  // Strict payment approval gate: never show active plan badges or active subscription until Admin approves & payment is PAID
+  const hasPaidPlan =
+    !isGuestUser &&
+    hasExplicitPlan &&
+    isUserPaymentApproved(currentUser, liveRegStatus);
+
+  const isPendingCheckoutPayment = Boolean(
+    !isGuestUser &&
+      ((liveRegStatus?.found && !liveRegStatus.isApproved) ||
+        (!liveRegStatus?.found &&
+          Boolean(currentUser.paymentStatus) &&
+          derivePaymentStateFromRaw(
+            currentUser.paymentStatus,
+            currentUser.paymentAmount,
+            currentUser.orderStatus
+          ) !== 'payment_verified'))
   );
+
+  const isUnapprovedPlan = !isGuestUser && !hasPaidPlan;
 
   // Clean first name & time-of-day foodie greeting
   const cleanFirstName = (() => {
@@ -1200,12 +1250,13 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       </span>
                     </span>
                   </>
-                ) : (!liveRegStatus?.found &&
-                    ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
-                      String(currentUser.paymentStatus || '').toUpperCase()
-                    )) ? (
+                ) : isUnapprovedPlan ? (
                   <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs inline-flex items-center gap-1">
-                    <span>⏳ No Active Plan • Awaiting Admin Approval</span>
+                    <span>
+                      {isPendingCheckoutPayment
+                        ? 'No Active Plan • Awaiting Payment Verification'
+                        : 'No Active Plan • Subscribe to Start Meals'}
+                    </span>
                   </span>
                 ) : (
                   <>
@@ -1259,10 +1310,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               onClick={onNavigateToPlans}
               className="bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border border-[#D8C79D] text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs whitespace-nowrap text-center justify-center inline-flex items-center"
             >
-              Change Plan
+              {isUnapprovedPlan ? 'Choose Plan' : 'Change Plan'}
             </button>
 
-            {!isSubscriptionCancelled && !transferredOutSummary && (
+            {!isUnapprovedPlan && !isSubscriptionCancelled && !transferredOutSummary && (
               <>
                 <button
                   type="button"
@@ -1483,11 +1534,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* 3. CLEAN ACCOUNT QUICK SUMMARY & ACTIONS (FULL DETAILS VIA SIDEBAR) */}
       {activeScreen === 'menu' && (
         <div className="space-y-4">
-          {((liveRegStatus?.found && !liveRegStatus.isApproved) ||
-            (!liveRegStatus?.found &&
-              ['VERIFICATION_PENDING', 'PENDING', 'FAILED', 'CANCELLED', 'REJECTED'].includes(
-                String(currentUser.paymentStatus || '').toUpperCase()
-              ))) && (
+          {isPendingCheckoutPayment && (
             <LivePaymentVerificationCard
               customerName={currentUser.fullName || 'Subscriber'}
               customerMobile={currentUser.mobileNumber || ''}
@@ -1762,28 +1809,51 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </span>
             </div>
 
-            {/* 3D TWO-SIDED SUBSCRIBER PASS */}
-            <StuvvyCard
-              fullName={currentUser.fullName}
-              mobileNumber={currentUser.mobileNumber}
-              planName={optedPlanName}
-              startDateStr={schedule.startDateStr}
-              endDateStr={schedule.endDateStr}
-              status={isSubscriptionCancelled ? 'Cancelled' : schedule.status}
-              loyalty={loyaltyData}
-              claims={loyaltyClaims}
-            />
+            {isUnapprovedPlan ? (
+              <div className="p-6 rounded-2xl border border-[#E4D9C5] bg-[#FAF8F2] text-center space-y-3">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">
+                  No Active Plan Yet
+                </span>
+                <h3 className="text-base font-black font-heading text-[#0B261A]">
+                  Your Stuvvy Pass Activates After Payment
+                </h3>
+                <p className="text-xs text-[#4D6155] max-w-md mx-auto">
+                  Once your meal plan payment is completed and verified, your Stuvvy Pass card and star milestones appear here automatically.
+                </p>
+                <button
+                  type="button"
+                  onClick={onNavigateToPlans}
+                  className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Browse Meal Plans
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* 3D TWO-SIDED SUBSCRIBER PASS */}
+                <StuvvyCard
+                  fullName={currentUser.fullName}
+                  mobileNumber={currentUser.mobileNumber}
+                  planName={optedPlanName}
+                  startDateStr={schedule.startDateStr}
+                  endDateStr={schedule.endDateStr}
+                  status={isSubscriptionCancelled ? 'Cancelled' : schedule.status}
+                  loyalty={loyaltyData}
+                  claims={loyaltyClaims}
+                />
 
-            {/* INTERACTIVE LOYALTY LEDGER & FREE MEAL PASS CLAIM */}
-            <StuvvyStarRewards
-              mobileNumber={currentUser.mobileNumber}
-              loyalty={loyaltyData}
-              claims={loyaltyClaims}
-              onClaimSuccess={(updatedClaims) => {
-                setLoyaltyClaims(updatedClaims);
-                fetchCustomerLoyalty(currentUser.mobileNumber);
-              }}
-            />
+                {/* INTERACTIVE LOYALTY LEDGER & FREE MEAL PASS CLAIM */}
+                <StuvvyStarRewards
+                  mobileNumber={currentUser.mobileNumber}
+                  loyalty={loyaltyData}
+                  claims={loyaltyClaims}
+                  onClaimSuccess={(updatedClaims) => {
+                    setLoyaltyClaims(updatedClaims);
+                    fetchCustomerLoyalty(currentUser.mobileNumber);
+                  }}
+                />
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1813,7 +1883,20 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </div>
             </div>
 
-            {/* 3 METRIC TILES */}
+            {isUnapprovedPlan ? (
+              <div className="p-5 rounded-2xl border border-[#E4D9C5] bg-[#FAF8F2] text-center space-y-2.5">
+                <p className="text-xs font-bold text-[#0B261A]">
+                  No active deliveries yet. Your daily meal schedule starts after payment verification.
+                </p>
+                <button
+                  type="button"
+                  onClick={onNavigateToPlans}
+                  className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Choose a Meal Plan
+                </button>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-left">
               <div className="p-4 rounded-2xl bg-zinc-50 border border-[#E4D9C5]">
                 <div className="text-[10px] font-black uppercase text-zinc-400">Total Subscribed Meals</div>
@@ -1847,6 +1930,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <div className="text-[10px] text-[#0B261A] mt-0.5">Scheduled daily in Coimbatore</div>
               </div>
             </div>
+            )}
           </div>
 
           {/* LIVE FOOD TRACKING INSIDE DELIVERY LOGS */}
@@ -2314,7 +2398,26 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       {/* ========================================================================= */}
       {activeScreen === 'calendar-schedule' && (
         <div className="space-y-6">
-          {/* TOP CARD: SUBSCRIPTION SCHEDULE & MEAL PAUSE */}
+          {isUnapprovedPlan ? (
+            <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-3">
+              <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-900">
+                No Active Subscription Plan
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black font-heading text-[#0B261A]">
+                {isPendingCheckoutPayment ? 'Awaiting Payment Verification' : 'Choose a Meal Plan to Start'}
+              </h2>
+              <p className="text-xs text-[#4D6155] max-w-md mx-auto">
+                Your meal schedule, pause controls, and delivery dates unlock automatically after your subscription payment is confirmed.
+              </p>
+              <button
+                type="button"
+                onClick={onNavigateToPlans}
+                className="px-4 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-bold cursor-pointer"
+              >
+                Explore Meal Plans
+              </button>
+            </div>
+          ) : (
           <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -2571,8 +2674,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               </div>
             </div>
           </div>
+          )}
 
           {/* TRAIN-ROUTE SUBSCRIPTION JOURNEY TIMELINE */}
+          {!isUnapprovedPlan && (
+          <>
           <TrainRouteTimeline
             customerName={currentUser.fullName}
             planName={optedPlanName}
@@ -2610,7 +2716,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           <SubscriptionCalendar
             totalRangeDays={schedule.durationDays}
             ratePerDay={currentPlan.ratePerDay}
-            isPaid={true}
+            isPaid={!isUnapprovedPlan}
             startDate={currentUser.startDate}
             endDate={schedule.endDateStr}
             planName={optedPlanName}
@@ -2629,6 +2735,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               new Set(deliveryLogs.filter((l) => l.status === 'not_received').map((l) => l.date))
             )}
           />
+          </>
+          )}
 
           {/* ACTIVE PAUSED DATES SECTION */}
           {pauseState && pauseState.activePausedDates.length > 0 && (
@@ -3109,17 +3217,23 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <RefreshCw className="w-6 h-6 text-[#0B261A] animate-spin mx-auto" />
               <p className="text-xs text-zinc-500 font-bold">Loading your subscription history...</p>
             </div>
-          ) : subscriptionLogs.length === 0 ? (
+          ) : subscriptionLogs.filter((e) => {
+                const ep = derivePaymentStateFromRaw(e.paymentStatus, e.paymentAmount, e.orderStatus);
+                const eo = String(e.orderStatus || '').trim().toLowerCase();
+                return ep === 'payment_verified' && eo !== 'inactive' && !eo.includes('reject');
+              }).length === 0 ? (
             isUnapprovedPlan ? (
               <div className="p-6 rounded-2xl border border-amber-200 bg-[#FFFDF7] text-center space-y-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-black uppercase">
-                  No Active Plans • Awaiting Admin Verification
+                  {isPendingCheckoutPayment ? 'No Active Plans • Awaiting Admin Verification' : 'No Active Subscription Yet'}
                 </span>
                 <h4 className="text-base font-black font-heading text-[#0B261A]">
                   No Active Subscription Plan on Your Account Yet
                 </h4>
                 <p className="text-xs text-zinc-600 max-w-md mx-auto">
-                  Plan activates once Admin verifies your payment.
+                  {isPendingCheckoutPayment
+                    ? 'Plan activates once Admin verifies your payment.'
+                    : 'Choose a Daily, Weekly, Monthly, or STUVVY PRO plan to get started.'}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button
@@ -3179,11 +3293,17 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             )
           ) : (
             <div className="space-y-4">
-              {subscriptionLogs.map((entry, index) => {
+              {subscriptionLogs
+                .filter((e) => {
+                  const ep = derivePaymentStateFromRaw(e.paymentStatus, e.paymentAmount, e.orderStatus);
+                  const eo = String(e.orderStatus || '').trim().toLowerCase();
+                  return ep === 'payment_verified' && eo !== 'inactive' && !eo.includes('reject');
+                })
+                .map((entry, index, arr) => {
                 const isEntryCancelled =
                   (cancellationRecord?.status !== 'reactivated' && isCancelledOrderStatus(entry.orderStatus)) ||
-                  (isSubscriptionCancelled && index === subscriptionLogs.length - 1);
-                const isCurrent = !entry.isClosed && !isEntryCancelled && index === subscriptionLogs.length - 1;
+                  (isSubscriptionCancelled && index === arr.length - 1);
+                const isCurrent = !entry.isClosed && !isEntryCancelled && index === arr.length - 1;
                 return (
                   <div
                     key={index}

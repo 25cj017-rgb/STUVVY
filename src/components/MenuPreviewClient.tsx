@@ -16,8 +16,10 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import type { AuthorizedMenuResponse } from '@/lib/menuService';
 
 export const MenuPreviewClient: React.FC = () => {
@@ -111,6 +113,17 @@ export const MenuPreviewClient: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href={STUVVY_CORPORATE.swiggy.orderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#FC8019] hover:bg-[#E56D0C] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+          >
+            <Utensils className="w-4 h-4" />
+            <span>Menu Order Now in Swiggy</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+
           <button
             type="button"
             onClick={() => loadMenu(true)}
@@ -323,6 +336,21 @@ export const MenuPreviewClient: React.FC = () => {
                         <p className="text-[11px] text-[#525B55] line-clamp-2 leading-relaxed">
                           {meal.description}
                         </p>
+
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E9DFCD]">
+                          <span className="font-mono text-xs font-black text-[#144D2E]">
+                            ₹{meal.standardPrice}
+                          </span>
+                          <a
+                            href={STUVVY_CORPORATE.swiggy.orderUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-extrabold text-[#C2410C] hover:text-[#9A3412] inline-flex items-center gap-1"
+                          >
+                            <span>Order on Swiggy</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
 
                         {meal.isPaused && (
                           <div className="text-[10px] font-bold text-[#C62828] inline-flex items-center gap-1 pt-0.5">

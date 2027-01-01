@@ -10,6 +10,7 @@ import {
   Sun,
   MapPin,
   TrendingUp,
+  Utensils,
 } from 'lucide-react';
 import {
   computeDaysSinceKitchenLaunch,
@@ -33,10 +34,10 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
     setFallbackDays(computeDaysSinceKitchenLaunch());
     let active = true;
     try {
-      const cached = sessionStorage.getItem('stuvvy_public_milestones_v2');
+      const cached = sessionStorage.getItem('stuvvy_public_milestones_v3');
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (parsed && typeof parsed.daysCookingSinceLaunch === 'number') {
+        if (parsed && typeof parsed.totalMealsDelivered === 'number') {
           setStats(parsed);
         }
       }
@@ -48,7 +49,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
         if (!active || !data?.success || !data?.stats) return;
         setStats(data.stats);
         try {
-          sessionStorage.setItem('stuvvy_public_milestones_v2', JSON.stringify(data.stats));
+          sessionStorage.setItem('stuvvy_public_milestones_v3', JSON.stringify(data.stats));
         } catch {}
       })
       .catch(() => {});
@@ -69,10 +70,16 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
           tone: 'bg-[#FEF7E4] border-[#E6C26B]/70 text-[#6E470A]',
         },
         {
+          icon: Utensils,
+          label: `${stats.totalMealsDelivered.toLocaleString('en-IN')}+ Meals Delivered`,
+          sub: 'Fresh Daily Handovers',
+          tone: 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]',
+        },
+        {
           icon: Users,
           label: `${stats.totalSubscriptionsBooked} Total Subscriptions`,
-          sub: 'All Plans Since Launch',
-          tone: 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]',
+          sub: 'Verified Active & Past Plans',
+          tone: 'bg-[#ECFDF5] border-[#96D4AE] text-[#144D2E]',
         },
         {
           icon: Users,
@@ -184,7 +191,7 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
 
       {/* OPTIONAL RICH PARTNER / FRANCHISE TRACTION SNAPSHOT */}
       {showSummaryGrid && stats && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 text-left">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-left">
           <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 shadow-2xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#8C5B12]">
               Kitchen Journey
@@ -194,6 +201,18 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
             </div>
             <div className="text-[11px] text-[#525B55] font-semibold mt-0.5">
               Cooking fresh daily since {stats.kitchenStartDisplay}
+            </div>
+          </div>
+
+          <div className="bg-[#ECFDF5] border border-[#82CAA0] rounded-2xl p-4 shadow-2xs">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+              Meals Delivered
+            </div>
+            <div className="text-2xl font-black text-[#144D2E] mt-1 tabular-nums">
+              {stats.totalMealsDelivered.toLocaleString('en-IN')}+
+            </div>
+            <div className="text-[11px] text-[#1E4D31] font-semibold mt-0.5">
+              Freshly prepared &amp; delivered
             </div>
           </div>
 

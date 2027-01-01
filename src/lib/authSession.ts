@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
+import { derivePaymentStateFromRaw } from '@/utils/operationalEligibility';
+import { calculateSubscriptionSchedule, formatTitleCase, getPlanDurationDays } from '@/utils/subscriptionUtils';
 
 export const SESSION_COOKIE_NAME = 'stuvvy_session';
 export const OTP_CHALLENGE_COOKIE = 'stuvvy_otp_challenge';
@@ -143,5 +145,92 @@ export function buildDemoUserProfile() {
     isDemo: true,
     readOnly: true,
     samplePausedDates: [fmtIso(samplePausedDate)],
+  };
+}
+
+/**
+ * Builds the sanitized subscriber profile returned by /api/auth/verify and /api/auth/session.
+ * Unpaid, pending, verification-pending, failed, or rejected registrations NEVER receive
+ * active plan privileges or "Active" subscriber status until Admin verifies payment.
+ */
+export function buildSubscriberProfilePayload(params: {
+  cleanMobile: string;
+  matched: any;
+  emailOverride?: string;
+  isCancelled: boolean;
+  fullPausedDays?: number;
+}) {
+  const { cleanMobile, matched, emailOverride, isCancelled, fullPausedDays = 0 } = params;
+
+  const payState = derivePaymentStateFromRaw(
+    matched.paymentStatus,
+    matched.paymentAmount,
+    matched.orderStatus
+  );
+  const ordLow = String(matched.orderStatus || '').trim().toLowerCase();
+  const isRejected = ordLow.includes('reject');
+  const isInactiveOrder = ordLow === 'inactive';
+  const isPaymentCleared =
+    payState === 'payment_verified' && !isRejected && !isInactiveOrder && !isCancelled;
+
+  const sched = calculateSubscriptionSchedule(
+    matched.startDate,
+    matched.purchaseDate,
+    matched.plan,
+    new Date(),
+    fullPausedDays
+  );
+
+  const unpaidStatusLabel = isCancelled
+    ? 'Cancelled'
+    : isRejected
+    ? 'Rejected'
+    : payState === 'payment_failed'
+    ? 'Payment Failed'
+    : payState === 'payment_verification_pending' || payState === 'payment_received'
+    ? 'Verification Pending'
+    : 'Pending Payment';
+
+  const verifiedHistory = Array.isArray(matched.subscriptionHistory)
+    ? matched.subscriptionHistory.filter((h: any) => {
+        const hPay = derivePaymentStateFromRaw(h?.paymentStatus, h?.paymentAmount, h?.orderStatus);
+        const hOrdLow = String(h?.orderStatus || '').trim().toLowerCase();
+        return hPay === 'payment_verified' && hOrdLow !== 'inactive' && !hOrdLow.includes('reject');
+      })
+    : [];
+
+  return {
+    id: `STV-${cleanMobile.slice(-4)}`,
+    fullName: matched.name,
+    displayName: formatTitleCase(matched.name),
+    mobileNumber: cleanMobile,
+    email: emailOverride || matched.email || `${cleanMobile}@stuvvy.in`,
+    dob: matched.dob || '',
+    address: matched.address || '',
+    selectedAddress: matched.address || '',
+    addresses: matched.addresses || (matched.address ? [matched.address] : []),
+    location: matched.locality || 'Coimbatore',
+    plan: isPaymentCleared ? matched.plan || 'Subscription' : undefined,
+    currentPlan: isPaymentCleared ? matched.plan || 'Subscription' : 'No Active Plan',
+    planDurationDays: isPaymentCleared ? getPlanDurationDays(matched.plan) : 0,
+    startDate: matched.startDate,
+    purchaseDate: matched.purchaseDate,
+    paymentStatus: matched.paymentStatus || (isPaymentCleared ? 'PAID' : 'PENDING'),
+    paymentAmount: matched.paymentAmount || '',
+    orderStatus: isPaymentCleared
+      ? matched.orderStatus || sched.status
+      : unpaidStatusLabel,
+    requestedMeals: isPaymentCleared
+      ? matched.requestedMeals || ['Breakfast', 'Lunch', 'Dinner']
+      : undefined,
+    hasInsulatedLunchBox: isPaymentCleared ? Boolean(matched.hasInsulatedLunchBox) : false,
+    lunchBoxDeposit: isPaymentCleared ? matched.lunchBoxDeposit : undefined,
+    subscriberType: isPaymentCleared ? matched.subscriberType || 'New' : 'Visitor',
+    previousPlan: isPaymentCleared ? matched.previousPlan || undefined : undefined,
+    subscriptionHistory: verifiedHistory,
+    consecutiveMonths: isPaymentCleared ? matched.consecutiveMonths || 0 : 0,
+    activeTillDisplay: isPaymentCleared ? sched.endDateStr : undefined,
+    subscriptionStatus: isPaymentCleared ? sched.status : unpaidStatusLabel,
+    isVerified: true,
   };
 }

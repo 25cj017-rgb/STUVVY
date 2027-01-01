@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, Truck, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
+import { MapPin, Truck, Clock, CheckCircle2, ArrowRight, ExternalLink, Store } from 'lucide-react';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
+import { SwiggyLogo } from '@/components/SwiggyLogo';
 import { JsonLd } from '@/components/JsonLd';
 import {
   buildPageMetadata,
@@ -97,17 +99,44 @@ export default function DeliveryAreasPage() {
         ])}
       />
       <div className="max-w-5xl mx-auto space-y-8 text-left">
-        <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-10 shadow-sm space-y-4">
+        <section className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-10 shadow-sm space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#0F4F2B] text-xs font-bold">
             <MapPin className="w-4 h-4" />
-            <span>Coimbatore Service Locations</span>
+            <span>Our Outlets &amp; Coimbatore Service Locations</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B261A]">
-            Stuvvy Delivery Areas
+            Stuvvy Outlets &amp; Delivery Areas
           </h1>
           <p className="text-sm sm:text-base text-[#525B55] max-w-2xl leading-relaxed">
-            Our dedicated kitchen dispatch team delivers fresh, hot home-style meals across 8 Coimbatore neighborhoods Monday through Saturday (Breakfast, Lunch &amp; Dinner) and Sunday Lunch. Click any location below to view plans and subscribe.
+            Our dedicated kitchen dispatch team delivers fresh, hot home-style meals across 8 Coimbatore neighborhoods Monday through Saturday (Breakfast, Lunch &amp; Dinner) and Sunday Lunch. You can also order single meals today directly on Swiggy from our Coimbatore outlet.
           </p>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#FFF9F2] to-[#F5EFE2] border border-[#F0B48A]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <SwiggyLogo />
+              <div className="space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9A3412]">
+                  <Store className="w-3.5 h-3.5" />
+                  <span>Primary Outlet #{STUVVY_CORPORATE.swiggy.outletId} • Live Today</span>
+                </div>
+                <div className="text-sm sm:text-base font-extrabold text-[#0B261A]">
+                  {STUVVY_CORPORATE.swiggy.outletName}
+                </div>
+                <div className="text-xs text-[#525B55]">
+                  {STUVVY_CORPORATE.address.singleLine}
+                </div>
+              </div>
+            </div>
+            <a
+              href={STUVVY_CORPORATE.swiggy.orderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#FC8019] hover:bg-[#E56D0C] text-white font-extrabold text-xs inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+            >
+              <span>Order Now on Swiggy</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </section>
 
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">

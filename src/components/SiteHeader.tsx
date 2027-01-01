@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { formatTitleCase } from '@/utils/subscriptionUtils';
+import { isUserPaymentApproved } from '@/utils/operationalEligibility';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { CustomerNotificationBell } from './CustomerNotificationBell';
 
 interface SiteHeaderProps {
@@ -68,6 +70,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
     : '';
   const isSubscriberActive = Boolean(
     user?.isVerified &&
+      isUserPaymentApproved(user as any) &&
       user.subscriptionStatus !== 'Cancelled' &&
       user.subscriptionStatus !== 'Expired' &&
       user.subscriptionStatus !== 'Visitor' &&
@@ -195,6 +198,17 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 </Link>
 
                 <div className="border-t border-[#F2E9D5] mt-1 pt-1">
+                  <a
+                    href={STUVVY_CORPORATE.swiggy.orderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setPortalsOpen(false)}
+                    role="menuitem"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-bold text-[#C2410C] hover:bg-[#FFF5EB]"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Order on Swiggy (Live)</span>
+                  </a>
                   <Link
                     href="/app"
                     onClick={() => setPortalsOpen(false)}

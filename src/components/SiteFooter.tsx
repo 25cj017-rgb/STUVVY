@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Phone, Mail, MapPin, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Phone, Mail, MapPin, ShieldCheck, MessageCircle, ExternalLink } from 'lucide-react';
 import { InstagramIcon } from './InstagramIcon';
 import { STUVVY_CORPORATE } from '../config/corporateConfig';
 
@@ -73,8 +73,17 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
           <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold text-[#314E3D] pb-3 border-b border-[#D2E2D7]/70">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <Link href="/menu" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Daily Menu</Link>
+              <a
+                href={STUVVY_CORPORATE.swiggy.orderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#C2410C] font-bold hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>Order on Swiggy</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
               <Link href="/plans" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Meal Plans</Link>
-              <Link href="/delivery-areas" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Delivery Areas</Link>
+              <Link href="/delivery-areas" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Outlets &amp; Areas</Link>
               <Link href="/faq" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">FAQs</Link>
               <Link href="/help-and-support" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Customer Care</Link>
               <Link href="/privacy-policy" className="hover:text-[#144D2E] hover:underline whitespace-nowrap">Privacy</Link>
@@ -177,13 +186,24 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </Link>
               </li>
               <li>
+                <a
+                  href={STUVVY_CORPORATE.swiggy.orderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#C2410C] font-bold hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  <span>Order on Swiggy</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+              <li>
                 <Link href="/plans" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Meal Plans
                 </Link>
               </li>
               <li>
                 <Link href="/delivery-areas" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
-                  Delivery Areas
+                  Our Outlets &amp; Areas
                 </Link>
               </li>
               <li>

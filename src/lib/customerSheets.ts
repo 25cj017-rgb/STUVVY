@@ -184,8 +184,13 @@ function buildHistoryEntry(
     isClosed = true;
   }
 
+  const payState = derivePaymentStateFromRaw(sub.paymentStatus, sub.paymentAmount, sub.orderStatus);
+  const isUnpaidOrInactive = payState !== 'payment_verified' || rawOrderStatus === 'inactive' || rawOrderStatus.includes('reject');
+
   const resolvedPrev = sub.previousPlan || priorPlanName;
-  const transitionLabel = resolvedPrev || sub.subscriberType
+  const transitionLabel = isUnpaidOrInactive
+    ? 'Pending Payment'
+    : resolvedPrev || sub.subscriberType
     ? classifyPlanTransition(sub.plan, resolvedPrev, sub.subscriberType)
     : isLatest
     ? 'Active'
@@ -198,7 +203,11 @@ function buildHistoryEntry(
     endDate,
     durationDays: duration,
     subscriberType: isLatest ? transitionLabel : transitionLabel || 'Previous Plan',
-    orderStatus: isClosed ? (sub.orderStatus || 'Closed plan') : (sub.orderStatus || 'Active'),
+    orderStatus: isClosed
+      ? (sub.orderStatus || 'Closed plan')
+      : isUnpaidOrInactive
+      ? (sub.orderStatus || (payState === 'payment_failed' ? 'Payment Failed' : 'Pending Payment'))
+      : (sub.orderStatus || 'Active'),
     paymentAmount: sub.paymentAmount,
     paymentStatus: sub.paymentStatus,
     requestedMeals: sub.requestedMeals,

@@ -6,6 +6,7 @@ import { calculateSubscriptionSchedule, formatTitleCase, getPlanDurationDays } f
 import {
   SESSION_COOKIE_NAME,
   buildDemoUserProfile,
+  buildSubscriberProfilePayload,
   getSessionFromRequest,
   normalizeIndianMobile,
 } from '@/lib/authSession';
@@ -88,43 +89,17 @@ export async function GET(req: NextRequest) {
 
   const cancelRec = findActiveCancellationForCustomer(cancelStore.records, matched.name, matched.mobileNo);
   const isCancelled = cancelRec?.status === 'cancelled';
-  const sched = calculateSubscriptionSchedule(
-    matched.startDate,
-    matched.purchaseDate,
-    matched.plan,
-    new Date(),
-    pauseState?.fullPausedDays || 0
-  );
 
   return NextResponse.json({
     authenticated: true,
     role: 'subscriber',
-    userProfile: {
-      id: `STV-${cleanMobile.slice(-4)}`,
-      fullName: matched.name,
-      displayName: formatTitleCase(matched.name),
-      mobileNumber: cleanMobile,
-      email: session.email || matched.email,
-      dob: matched.dob || '',
-      address: matched.address || '',
-      selectedAddress: matched.address || '',
-      addresses: matched.addresses || (matched.address ? [matched.address] : []),
-      location: matched.locality || 'Coimbatore',
-      plan: matched.plan || 'Subscription',
-      currentPlan: matched.plan || 'Subscription',
-      planDurationDays: getPlanDurationDays(matched.plan),
-      startDate: matched.startDate,
-      purchaseDate: matched.purchaseDate,
-      paymentStatus: matched.paymentStatus || 'PAID',
-      paymentAmount: matched.paymentAmount || '2499',
-      orderStatus: isCancelled ? 'Cancelled' : matched.orderStatus || sched.status,
-      requestedMeals: matched.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
-      subscriptionHistory: matched.subscriptionHistory || [],
-      consecutiveMonths: matched.consecutiveMonths || 0,
-      activeTillDisplay: sched.endDateStr,
-      subscriptionStatus: isCancelled ? 'Cancelled' : sched.status,
-      isVerified: true,
-    },
+    userProfile: buildSubscriberProfilePayload({
+      cleanMobile,
+      matched,
+      emailOverride: session.email,
+      isCancelled,
+      fullPausedDays: pauseState?.fullPausedDays || 0,
+    }),
   });
 }
 

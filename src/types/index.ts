@@ -79,6 +79,8 @@ export interface UserProfile {
   paymentStatus?: string;
   paymentAmount?: string;
   orderStatus?: string;
+  subscriptionStatus?: string;
+  activeTillDisplay?: string;
   requestedMeals?: string[];
   subscriberType?: string;
   previousPlan?: string;

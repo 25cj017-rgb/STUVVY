@@ -7,6 +7,7 @@ import { UserProfile } from '../types';
 import { STUVVY_3_PLUS_1_CONFIG, calculate3Plus1Pricing } from '../config/subscriptionConfig';
 import { MealPlansSlideStage } from './MealPlansSlideStage';
 import { calculateSubscriptionSchedule, parseDateFlexible } from '../utils/subscriptionUtils';
+import { isUserPaymentApproved } from '../utils/operationalEligibility';
 
 export interface PlanOption {
   id: string;
@@ -135,8 +136,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   isCompactView = false,
   user
 }) => {
-  // Check if current logged in user has a specific assigned plan from customers.csv
-  const userPlanNormalized = (user?.plan || '').trim().toLowerCase();
+  // Check if current logged in user has an approved & paid subscription before locking to assignedPlan
+  const isApprovedSubscriber = isUserPaymentApproved(user);
+  const userPlanNormalized = isApprovedSubscriber ? (user?.plan || '').trim().toLowerCase() : '';
   const assignedPlan = userPlanNormalized
     ? (userPlanNormalized.includes('stuvvy pro') || userPlanNormalized.includes('stuvvypro') || userPlanNormalized.includes('protein') || userPlanNormalized.includes('bowl')
       ? SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || null

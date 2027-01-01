@@ -18,6 +18,7 @@ export interface AuthorizedMealEntry {
   isVeg: boolean;
   calories: number;
   protein: string;
+  standardPrice: number;
   image: string;
   tags: string[];
   isPaused: boolean;
@@ -112,6 +113,7 @@ function buildDayMeals(
       isVeg: matched.isVeg,
       calories: matched.nutritionalInfo?.calories || 420,
       protein: matched.nutritionalInfo?.protein || '12g',
+      standardPrice: matched.standardPrice || 99,
       image: resolveLocalDishImage(session, dayKey, matched.isVeg, matched.name),
       tags: matched.tags.slice(0, 3),
       isPaused,

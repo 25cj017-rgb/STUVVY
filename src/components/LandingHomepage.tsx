@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Utensils, Sparkles, MapPin, CheckCircle2,
   ArrowRight, Heart, Landmark, X, ShieldCheck,
-  Clock, Truck, Calendar, Award, ChefHat, Leaf, Store
+  Clock, Truck, Calendar, Award, ChefHat, Leaf, Store, ExternalLink
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PlanOption } from './PricingSection';
 import { MOCK_MENU_ITEMS } from '../data/mockData';
@@ -16,6 +16,7 @@ import { DailyThirukkuralBanner } from './DailyThirukkuralBanner';
 import { FestivalCelebrationModal } from './FestivalCelebrationModal';
 import { SwiggyLogo } from './SwiggyLogo';
 import { LiveMilestoneTicker } from './LiveMilestoneTicker';
+import { SwiggyLiveShowcase } from './SwiggyLiveShowcase';
 import { MealPlansSlideStage } from './MealPlansSlideStage';
 import { CustomerReviewsCarousel } from './CustomerReviewsCarousel';
 import { resolveDishImage, resolveCategoryVideo } from '@/utils/dishMediaResolver';
@@ -394,6 +395,17 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       <ArrowRight className="w-3.5 h-3.5 text-[#144D2E]" />
                     </span>
                   </Link>
+
+                  <a
+                    href={STUVVY_CORPORATE.swiggy.orderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group min-h-[50px] pl-4 pr-3 py-1.5 rounded-full bg-[#FFF5EB] hover:bg-[#FC8019] text-[#9A3412] hover:text-white border border-[#F0B48A] hover:border-[#FC8019] text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all duration-300 ease-luxe shadow-2xs active:scale-[0.98]"
+                  >
+                    <SwiggyLogo compact />
+                    <span>Order on Swiggy</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
                 </div>
 
                 {/* Structured Icon-Badge Micro Strip */}
@@ -529,6 +541,11 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* LIVE MILESTONE TICKER                                             */}
         {/* ================================================================= */}
         <LiveMilestoneTicker />
+
+        {/* ================================================================= */}
+        {/* BAND 1B – LIVE ON SWIGGY MENU SLIDESHOW WITH PRICING & OUTLETS    */}
+        {/* ================================================================= */}
+        <SwiggyLiveShowcase />
 
         {/* ================================================================= */}
         {/* BAND 2 – ASYMMETRIC DAILY KITCHEN & HERITAGE BENTO SHOWCASE       */}
@@ -915,14 +932,25 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     >
                       Close
                     </button>
-                    <Link
-                      href="/plans"
-                      onClick={() => setActiveCategoryId(null)}
-                      className="px-5 py-2 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5"
-                    >
-                      <span>View Meal Plans</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={STUVVY_CORPORATE.swiggy.orderUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2 rounded-full bg-[#FC8019] hover:bg-[#E56D0C] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                      >
+                        <span>Order Now on Swiggy</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <Link
+                        href="/plans"
+                        onClick={() => setActiveCategoryId(null)}
+                        className="px-5 py-2 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        <span>View Meal Plans</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1254,8 +1282,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1F28]">
                       Official Partner
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF6EE] border border-[#FC8019]/40 text-[#C2410C] text-[10px] font-bold uppercase">
-                      Live From 01 Jan 2027
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-bold uppercase">
+                      Live Now • Order Today
                     </span>
                   </div>
 
@@ -1265,24 +1293,32 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     </div>
                     <div>
                       <h2 className="font-heading text-xl font-semibold text-[#0B261A]">
-                        Partnered with Swiggy
+                        Order Stuvvy on Swiggy
                       </h2>
                       <p className="text-[11px] font-semibold text-[#8C5B12]">
-                        கோவையின் வீட்டுச் சுவை இனி ஸ்விக்கியிலும்
+                        Coimbatore Outlet #{STUVVY_CORPORATE.swiggy.outletId} • கோவையின் வீட்டுச் சுவை இனி ஸ்விக்கியிலும்
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <Link
-                  href="/plans"
-                  className="group inline-flex items-center justify-between pt-3 border-t border-[#ECE4D3] text-xs font-bold text-[#144D2E] hover:text-[#7A1F28]"
-                >
-                  <span>Order via Stuvvy Subscriptions Now</span>
-                  <span className="w-7 h-7 rounded-full bg-[#EFF7F1] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </Link>
+                <div className="pt-3 border-t border-[#ECE4D3] flex flex-wrap items-center justify-between gap-2">
+                  <a
+                    href={STUVVY_CORPORATE.swiggy.orderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FC8019] hover:bg-[#E56D0C] text-white text-xs font-extrabold transition-colors"
+                  >
+                    <span>Menu Order Now in Swiggy</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <Link
+                    href="/delivery-areas"
+                    className="text-xs font-bold text-[#144D2E] hover:text-[#7A1F28] underline underline-offset-4"
+                  >
+                    Our Outlets
+                  </Link>
+                </div>
               </div>
             </div>
 

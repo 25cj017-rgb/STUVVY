@@ -719,10 +719,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           ...prevUser,
           fullName: fullName.trim() || prevUser?.fullName,
           mobileNumber: mobileNumber.replace(/\D/g, '').slice(-10) || prevUser?.mobileNumber,
-          currentPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : currentPlan.name,
-          plan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : currentPlan.name,
+          currentPlan: 'No Active Plan',
+          plan: undefined,
+          pendingPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : currentPlan.name,
           paymentAmount: String(finalPayableTotal),
-          paymentStatus: 'VERIFICATION_PENDING',
+          paymentStatus: 'VERIFICATION PENDING',
+          subscriptionStatus: 'Verification Pending',
           startDate: checkoutStartDate,
         })
       );
@@ -759,7 +761,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                 'stuvvy_user',
                 JSON.stringify({
                   ...prevUser,
+                  currentPlan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : currentPlan.name,
+                  plan: is3Plus1 ? 'Stuvvy 3+1 Meal Pass' : currentPlan.name,
                   paymentStatus: 'PAID',
+                  subscriptionStatus: 'Active',
                 })
               );
             } catch { }
@@ -1020,8 +1025,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             type="button"
                             onClick={() => setProteinPackType('monthly')}
                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${proteinPackType === 'monthly'
-                                ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47] ring-1 ring-[#82CAA0] shadow-2xs'
-                                : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47] ring-1 ring-[#82CAA0] shadow-2xs'
+                              : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
                               }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1036,8 +1041,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             type="button"
                             onClick={() => setProteinPackType('trial')}
                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${proteinPackType === 'trial'
-                                ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C] ring-1 ring-[#FDBA74] shadow-2xs'
-                                : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#FDBA74]'
+                              ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C] ring-1 ring-[#FDBA74] shadow-2xs'
+                              : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#FDBA74]'
                               }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1065,8 +1070,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 type="button"
                                 onClick={() => setSelectedMeals([meal])}
                                 className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
-                                    ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
-                                    : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
+                                  ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                                  : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
                                   }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
@@ -1098,8 +1103,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                     type="button"
                                     onClick={() => setProteinOffDay(opt.day)}
                                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isActive
-                                        ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C]'
-                                        : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
+                                      ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C]'
+                                      : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
                                       }`}
                                   >
                                     {opt.label}
@@ -1125,8 +1130,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                   type="button"
                                   onClick={() => handleApplySubscriptionPeriod(opt.id)}
                                   className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${subscriptionPeriod === opt.id
-                                      ? 'bg-[#FEF0C7] border-[#E6C26B] text-[#6E470A]'
-                                      : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:bg-[#EFECE6]'
+                                    ? 'bg-[#FEF0C7] border-[#E6C26B] text-[#6E470A]'
+                                    : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:bg-[#EFECE6]'
                                     }`}
                                 >
                                   {opt.label}
