@@ -10,6 +10,8 @@ export interface StuvvyProBrochureAssets {
   athleteUrl: string;
   proteinSpreadUrl: string;
   paneerBowlUrl: string;
+  soyaBowlUrl?: string;
+  sproutedBowlUrl?: string;
   qrCodeUrl?: string;
 }
 
@@ -23,23 +25,25 @@ function escapeBrochureHtml(val: string): string {
 
 /**
  * Generates a print-ready, exact 6-page A4 Portrait (210mm x 297mm) HTML document
- * for the STUVVY PRO — Fitness Partner Programme corporate brochure.
- * Strictly obeys: black/white + subtle orange palette, unmodified Stuvvy logo,
- * realistic photography, and zero invented stats/certifications/phone numbers.
+ * for the STUVVY PRO Fitness Partner Programme business proposal.
+ * Uses real Stuvvy Coimbatore contact info, real photography, STUVVY PRO pricing
+ * (₹5,699 Monthly / ₹237 Trial Bowl), and the live stuvvy.in/pro reception scanner.
  */
 export function buildStuvvyProBrochureHtml(
   assets: StuvvyProBrochureAssets,
   custom?: StuvvyProBrochureCustomFields
 ): string {
-  const phoneVal = (custom?.contactPhone || '').trim();
-  const instaVal = (custom?.instagramHandle || '').trim();
-  const repVal = (custom?.representativeName || '').trim();
+  const phoneVal = (custom?.contactPhone || '').trim() || '+91 93447 95832 / +91 84387 14796';
+  const instaVal = (custom?.instagramHandle || '').trim() || '@stuvvy.in';
+  const repVal = (custom?.representativeName || '').trim() || 'Stuvvy Fitness Partnerships Desk, Coimbatore';
+  const soyaUrl = assets.soyaBowlUrl || assets.paneerBowlUrl;
+  const sproutedUrl = assets.sproutedBowlUrl || assets.proteinSpreadUrl;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>STUVVY PRO — Fitness Partner Programme Brochure</title>
+  <title>STUVVY PRO Fitness Partner Programme</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -195,15 +199,14 @@ export function buildStuvvyProBrochureHtml(
 <body>
 
   <!-- =================================================================== -->
-  <!-- PAGE 1 — COVER                                                      -->
+  <!-- PAGE 1: COVER                                                       -->
   <!-- =================================================================== -->
   <section class="a4-page a4-page-dark">
     <div>
-      <!-- Top Brand Header -->
       <div class="top-bar" style="padding-bottom: 5mm;">
         <div class="brand-lockup">
           <div class="logo-plate" style="width: 16mm; height: 16mm; padding: 1.2mm;">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Official Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
           </div>
           <div>
             <div class="brand-meta-title" style="font-size: 11pt; letter-spacing: 0.18em;">STUVVY PRO</div>
@@ -215,55 +218,52 @@ export function buildStuvvyProBrochureHtml(
         </div>
       </div>
 
-      <!-- Cover Editorial Headline -->
       <div style="margin-top: 7mm;">
         <div class="accent-bar" style="width: 18mm; height: 1.3mm;"></div>
         <div style="font-size: 8.5pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 2.5mm;">
-          Introducing the Stuvvy Fitness Partner Programme
+          Stuvvy Fitness Partner Proposal &bull; Coimbatore
         </div>
         <h1 class="font-display" style="font-size: 40pt; line-height: 0.96; color: #FFFFFF; margin-bottom: 4mm;">
           YOU BUILD STRONGER PEOPLE.<br />
           <span class="orange-text">WE FUEL THEIR JOURNEY.</span>
         </h1>
-        <p style="font-size: 11pt; line-height: 1.5; color: #D4D4D8; max-width: 158mm; font-weight: 500;">
-          A smarter food partnership for gyms, trainers and fitness communities.
+        <p style="font-size: 11pt; line-height: 1.5; color: #D4D4D8; max-width: 162mm; font-weight: 500;">
+          Fresh protein meals prepared in our Coimbatore cloud kitchen and delivered on schedule for gym members, coaches and athletes.
         </p>
       </div>
 
-      <!-- Cover Realistic Visual Grid: Hero Chicken Protein Bowl + Gym Athlete -->
-      <div style="margin-top: 7mm; position: relative;">
-        <div style="width: 100%; height: 122mm; border-radius: 3mm; overflow: hidden; border: 1px solid #27272A; position: relative; background: #141416;">
+      <div style="margin-top: 7mm;">
+        <div style="width: 100%; height: 118mm; border-radius: 3mm; overflow: hidden; border: 1px solid #27272A; background: #141416;">
           <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="Grilled chicken protein rice bowl with vegetables and eggs" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 78mm 1fr; gap: 5mm; margin-top: 4.5mm; align-items: stretch;">
+        <div style="display: grid; grid-template-columns: 72mm 1fr; gap: 5mm; margin-top: 4.5mm; align-items: stretch;">
           <div style="height: 44mm; border-radius: 2.5mm; overflow: hidden; border: 1px solid #27272A; background: #141416;">
             <img src="${escapeBrochureHtml(assets.athleteUrl)}" alt="Post-workout gym athlete" style="width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;" />
           </div>
           <div style="border: 1px solid #27272A; border-left: 2.5mm solid #EA580C; background: #141416; border-radius: 2.5mm; padding: 5mm 6mm; display: flex; flex-direction: column; justify-content: center;">
             <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-              BUSINESS PARTNERSHIP PROPOSAL
+              GYM MEMBER PLANS
             </div>
             <div class="font-display" style="font-size: 19pt; line-height: 1.05; color: #FFFFFF; margin-bottom: 2mm;">
-              STUVVY PRO • GYM COLLABORATION
+              MONTHLY ₹5,699 &bull; TRIAL ₹237
             </div>
             <div style="font-size: 8.8pt; line-height: 1.45; color: #A1A1AA;">
-              Protein-focused daily nutrition designed around training schedules — zero kitchen setup required at your facility.
+              Weekly 6 high-protein bowls with Sunday off (or your rest day). Zero kitchen setup needed at your gym.
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Cover Footer -->
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; YOUR WORKOUT. OUR FUEL.</span>
+      <span>STUVVY PRO &bull; WWW.STUVVY.IN/PRO</span>
       <span class="font-mono-tech">PAGE 01 / 06</span>
     </div>
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 2 — THE OPPORTUNITY                                            -->
+  <!-- PAGE 2: THE OPPORTUNITY                                             -->
   <!-- =================================================================== -->
   <section class="a4-page">
     <div>
@@ -290,63 +290,60 @@ export function buildStuvvyProBrochureHtml(
         </h2>
 
         <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 7mm; align-items: stretch;">
-          <!-- Left Editorial Copy -->
           <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 5mm;">
-            <div style="space-y: 4mm;">
+            <div>
               <p style="font-size: 11.5pt; line-height: 1.65; color: #18181B; font-weight: 600; margin-bottom: 5mm;">
-                Your members invest time, dedication and effort into their fitness journeys. But nutrition is equally important.
+                Your members invest hours on the gym floor every week, yet inconsistent home or outside meals slow down their progress.
               </p>
               <p style="font-size: 10.5pt; line-height: 1.7; color: #3F3F46; margin-bottom: 5mm;">
-                Stuvvy wants to bridge the gap between fitness and everyday nutrition by bringing convenient, protein-focused meals directly to gym communities.
+                Stuvvy bridges training and daily eating by delivering cooked chicken, egg, paneer and soya protein bowls directly to your gym members across Coimbatore.
               </p>
               <p style="font-size: 10.5pt; line-height: 1.7; color: #0B0B0C; font-weight: 700;">
-                We are inviting gyms and fitness centres to become official Stuvvy Fitness Partners.
+                We partner with gyms, strength studios and personal trainers so members hit daily protein targets without cooking stress.
               </p>
             </div>
 
             <div style="border-top: 1px solid #E4E4E7; padding-top: 5mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
               <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 2px solid #0B0B0C; padding: 4mm;">
                 <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-                  INSIDE THE GYM
+                  AT YOUR GYM
                 </div>
                 <div style="font-size: 9.5pt; font-weight: 700; color: #0B0B0C; margin-bottom: 1mm;">
-                  Dedicated Training
+                  Training &amp; Coaching
                 </div>
                 <div style="font-size: 8.5pt; line-height: 1.45; color: #52525B;">
-                  Strength, conditioning and coaching led by your facility team.
+                  Your trainers guide workouts, strength goals and accountability on the floor.
                 </div>
               </div>
               <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 2px solid #EA580C; padding: 4mm;">
                 <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-                  OUTSIDE THE GYM
+                  FROM OUR KITCHEN
                 </div>
                 <div style="font-size: 9.5pt; font-weight: 700; color: #0B0B0C; margin-bottom: 1mm;">
-                  Consistent Nutrition
+                  Daily Protein Bowls
                 </div>
                 <div style="font-size: 8.5pt; line-height: 1.45; color: #52525B;">
-                  Protein-focused daily meals prepared fresh and delivered on schedule.
+                  Freshly prepared Breakfast or Dinner bowls delivered 6 days a week.
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Right Tall Athlete Editorial Portrait -->
           <div style="border-radius: 2.5mm; overflow: hidden; border: 1px solid #E4E4E7; height: 112mm; background: #141416;">
             <img src="${escapeBrochureHtml(assets.athleteUrl)}" alt="Post-workout fitness athlete" style="width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block;" />
           </div>
         </div>
 
-        <!-- Bottom Wide Editorial Food Photography Strip -->
         <div style="margin-top: 8mm; border: 1px solid #E4E4E7; border-radius: 2.5mm; overflow: hidden;">
-          <div style="height: 62mm; overflow: hidden;">
+          <div style="height: 60mm; overflow: hidden;">
             <img src="${escapeBrochureHtml(assets.proteinSpreadUrl)}" alt="Chicken, paneer and egg protein bowls" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
           </div>
           <div style="background: #0B0B0C; color: #FFFFFF; padding: 3.5mm 5mm; display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">
-              Bridging Fitness &amp; Everyday Nutrition
+              Coimbatore Service Zones &bull; RS Puram, Peelamedu, Gandhipuram &amp; More
             </span>
             <span style="font-size: 8pt; font-weight: 700; color: #EA580C; letter-spacing: 0.1em; text-transform: uppercase;">
-              STUVVY PRO PARTNER NETWORK
+              FSSAI 22426558000927
             </span>
           </div>
         </div>
@@ -360,7 +357,7 @@ export function buildStuvvyProBrochureHtml(
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 3 — WHAT WE OFFER                                              -->
+  <!-- PAGE 3: WHAT WE OFFER & OFFICIAL STUVVY PRO PRICING                 -->
   <!-- =================================================================== -->
   <section class="a4-page">
     <div>
@@ -374,114 +371,109 @@ export function buildStuvvyProBrochureHtml(
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
-        <div class="page-index">03 &bull; WHAT WE OFFER</div>
+        <div class="page-index">03 &bull; OFFERINGS &amp; PRICING</div>
       </div>
 
-      <div style="margin-top: 9mm;">
+      <div style="margin-top: 8mm;">
         <div class="accent-bar"></div>
-        <div style="font-size: 8.5pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 2mm;">
+        <div style="font-size: 8.5pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
           WHAT WE OFFER
         </div>
-        <h2 class="font-display" style="font-size: 36pt; line-height: 0.98; color: #0B0B0C; margin-bottom: 7mm;">
+        <h2 class="font-display" style="font-size: 34pt; line-height: 0.98; color: #0B0B0C; margin-bottom: 5mm;">
           A COMPLETE FOOD PARTNERSHIP.
         </h2>
 
-        <!-- 4 Structured Offering Cards -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5mm;">
-          <!-- 1 -->
-          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #0B0B0C; border-radius: 2mm; padding: 6mm;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4mm;">
-              <div style="width: 10mm; height: 10mm; background: #0B0B0C; border-radius: 2mm; display: flex; align-items: center; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
-                </svg>
-              </div>
-              <span class="font-mono-tech" style="font-size: 9pt; font-weight: 700; color: #EA580C;">01</span>
-            </div>
-            <h3 style="font-size: 10.5pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 2mm;">
-              PROTEIN-FOCUSED MEALS
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
+          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #0B0B0C; border-radius: 2mm; padding: 4.5mm 5mm;">
+            <h3 style="font-size: 10pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1.5mm;">
+              PROTEIN-FOCUSED BOWLS
             </h3>
-            <p style="font-size: 9.5pt; line-height: 1.55; color: #3F3F46;">
-              Freshly prepared meals with chicken, eggs, paneer, soya and other protein-rich ingredients.
+            <p style="font-size: 9pt; line-height: 1.5; color: #3F3F46;">
+              Freshly prepared bowls with grilled chicken, whole eggs, paneer and soya tailored for Breakfast or Dinner.
             </p>
           </div>
 
-          <!-- 2 -->
-          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #EA580C; border-radius: 2mm; padding: 6mm;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4mm;">
-              <div style="width: 10mm; height: 10mm; background: #0B0B0C; border-radius: 2mm; display: flex; align-items: center; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
-                </svg>
-              </div>
-              <span class="font-mono-tech" style="font-size: 9pt; font-weight: 700; color: #EA580C;">02</span>
-            </div>
-            <h3 style="font-size: 10.5pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 2mm;">
-              EXCLUSIVE MEMBER BENEFITS
+          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #EA580C; border-radius: 2mm; padding: 4.5mm 5mm;">
+            <h3 style="font-size: 10pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1.5mm;">
+              GYM PARTNER COMMISSIONS
             </h3>
-            <p style="font-size: 9.5pt; line-height: 1.55; color: #3F3F46;">
-              Special discounts and offers exclusively for your gym members.
+            <p style="font-size: 9pt; line-height: 1.5; color: #3F3F46;">
+              Members select your Gym Name &amp; Location at checkout so commissions reach our admin desk cleanly.
             </p>
           </div>
 
-          <!-- 3 -->
-          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #EA580C; border-radius: 2mm; padding: 6mm;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4mm;">
-              <div style="width: 10mm; height: 10mm; background: #0B0B0C; border-radius: 2mm; display: flex; align-items: center; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
-                </svg>
-              </div>
-              <span class="font-mono-tech" style="font-size: 9pt; font-weight: 700; color: #EA580C;">03</span>
-            </div>
-            <h3 style="font-size: 10.5pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 2mm;">
-              TRAINER AMBASSADOR PROGRAMME
+          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #EA580C; border-radius: 2mm; padding: 4.5mm 5mm;">
+            <h3 style="font-size: 10pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1.5mm;">
+              TRAINER AMBASSADORS
             </h3>
-            <p style="font-size: 9.5pt; line-height: 1.55; color: #3F3F46;">
-              Referral rewards and exclusive benefits for personal trainers.
+            <p style="font-size: 9pt; line-height: 1.5; color: #3F3F46;">
+              Personal trainers can guide clients to consistent daily meals and earn referral rewards.
             </p>
           </div>
 
-          <!-- 4 -->
-          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #0B0B0C; border-radius: 2mm; padding: 6mm;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4mm;">
-              <div style="width: 10mm; height: 10mm; background: #0B0B0C; border-radius: 2mm; display: flex; align-items: center; justify-content: center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
-                </svg>
-              </div>
-              <span class="font-mono-tech" style="font-size: 9pt; font-weight: 700; color: #EA580C;">04</span>
-            </div>
-            <h3 style="font-size: 10.5pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 2mm;">
-              DIRECT FOOD DELIVERY
+          <div style="background: #F7F7F8; border: 1px solid #E4E4E7; border-top: 1.5mm solid #0B0B0C; border-radius: 2mm; padding: 4.5mm 5mm;">
+            <h3 style="font-size: 10pt; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1.5mm;">
+              SCHEDULED DELIVERY
             </h3>
-            <p style="font-size: 9.5pt; line-height: 1.55; color: #3F3F46;">
-              Convenient ordering and scheduled deliveries for gym members.
+            <p style="font-size: 9pt; line-height: 1.5; color: #3F3F46;">
+              6 bowls every week with Sunday off by default, or any chosen rest day from Monday to Saturday.
             </p>
           </div>
         </div>
 
-        <!-- Realistic Food Photography Gallery -->
-        <div style="margin-top: 7mm;">
-          <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #52525B; margin-bottom: 2.5mm;">
-            FRESH PROTEIN PREPARATION &bull; REAL KITCHEN PHOTOGRAPHY
+        <!-- Explicit Official Pricing Block -->
+        <div style="margin-top: 5mm; background: #0B0B0C; color: #FFFFFF; border-radius: 2.5mm; padding: 5mm 5.5mm;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3.5mm;">
+            <span style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C;">
+              STUVVY PRO MEMBER PRICING
+            </span>
+            <span class="font-mono-tech" style="font-size: 8pt; color: #D4D4D8;">
+              ORDER AT STUVVY.IN/PRO
+            </span>
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
-            <div style="border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden;">
-              <div style="height: 55mm; overflow: hidden;">
-                <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="Grilled chicken and egg protein bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm;">
+            <div style="background: #18181B; border: 1px solid #3F3F46; border-left: 1.5mm solid #EA580C; border-radius: 2mm; padding: 4mm;">
+              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.12em; color: #EA580C; text-transform: uppercase;">
+                MONTHLY PACKAGE
               </div>
-              <div style="padding: 2.5mm 3.5mm; background: #0B0B0C; color: #FFFFFF; font-size: 8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;">
-                Grilled Chicken &amp; Egg Bowl
+              <div class="font-display" style="font-size: 27pt; line-height: 1; color: #FFFFFF; margin-top: 1mm;">
+                &#8377;5,699 <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 8.5pt; color: #A1A1AA;">/ month</span>
+              </div>
+              <div style="font-size: 8.2pt; color: #D4D4D8; margin-top: 1.5mm; line-height: 1.4;">
+                24 bowls per month (6 bowls/week). Sunday off by default, or member picks their off day. Breakfast or Dinner delivery.
               </div>
             </div>
-            <div style="border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden;">
-              <div style="height: 55mm; overflow: hidden;">
-                <img src="${escapeBrochureHtml(assets.paneerBowlUrl)}" alt="Seared paneer protein bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+
+            <div style="background: #18181B; border: 1px solid #3F3F46; border-left: 1.5mm solid #FFFFFF; border-radius: 2mm; padding: 4mm;">
+              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.12em; color: #E4E4E7; text-transform: uppercase;">
+                SINGLE TRIAL BOWL
               </div>
-              <div style="padding: 2.5mm 3.5mm; background: #0B0B0C; color: #FFFFFF; font-size: 8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;">
-                Seared Paneer Protein Bowl
+              <div class="font-display" style="font-size: 27pt; line-height: 1; color: #FFFFFF; margin-top: 1mm;">
+                &#8377;237 <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 8.5pt; color: #A1A1AA;">/ bowl</span>
               </div>
+              <div style="font-size: 8.2pt; color: #D4D4D8; margin-top: 1.5mm; line-height: 1.4;">
+                Calculated directly from the 24-bowl monthly pack. New members can test a single meal before committing monthly.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Distinct Dish Photos -->
+        <div style="margin-top: 5mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
+          <div style="border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden;">
+            <div style="height: 44mm; overflow: hidden;">
+              <img src="${escapeBrochureHtml(assets.paneerBowlUrl)}" alt="Seared paneer protein bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+            </div>
+            <div style="padding: 2mm 3.5mm; background: #F7F7F8; color: #0B0B0C; font-size: 8pt; font-weight: 700; text-transform: uppercase;">
+              Seared Paneer Bell-Pepper Bowl
+            </div>
+          </div>
+          <div style="border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden;">
+            <div style="height: 44mm; overflow: hidden;">
+              <img src="${escapeBrochureHtml(soyaUrl)}" alt="High protein soya bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+            </div>
+            <div style="padding: 2mm 3.5mm; background: #F7F7F8; color: #0B0B0C; font-size: 8pt; font-weight: 700; text-transform: uppercase;">
+              Herbed Soya Chunks Protein Bowl
             </div>
           </div>
         </div>
@@ -489,13 +481,13 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; WHAT WE OFFER</span>
+      <span>STUVVY PRO &bull; WHAT WE OFFER &amp; PRICING</span>
       <span class="font-mono-tech">PAGE 03 / 06</span>
     </div>
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 4 — HOW THE PARTNERSHIP WORKS                                  -->
+  <!-- PAGE 4: HOW THE PARTNERSHIP & QR SCANNER WORK                       -->
   <!-- =================================================================== -->
   <section class="a4-page">
     <div>
@@ -512,56 +504,55 @@ export function buildStuvvyProBrochureHtml(
         <div class="page-index">04 &bull; HOW IT WORKS</div>
       </div>
 
-      <div style="margin-top: 9mm;">
+      <div style="margin-top: 8.5mm;">
         <div class="accent-bar"></div>
         <div style="font-size: 8.5pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 2mm;">
           HOW THE PARTNERSHIP WORKS
         </div>
-        <h2 class="font-display" style="font-size: 34pt; line-height: 1.0; color: #0B0B0C; margin-bottom: 8mm;">
-          SIMPLE FOR YOU.<br />
-          CONVENIENT FOR YOUR MEMBERS.
+        <h2 class="font-display" style="font-size: 34pt; line-height: 1.0; color: #0B0B0C; margin-bottom: 6mm;">
+          SIMPLE FOR YOUR GYM.<br />
+          FAST FOR YOUR MEMBERS.
         </h2>
 
-        <!-- Clean 4-Step Vertical Architectural Flow -->
-        <div style="display: flex; flex-direction: column; gap: 4.5mm;">
+        <div style="display: flex; flex-direction: column; gap: 3.8mm;">
           ${[
             {
               num: '01',
-              stepLabel: 'STEP 01 — PARTNER',
-              desc: 'Your gym joins the Stuvvy Fitness Partner Programme.',
+              stepLabel: 'STEP 01: PARTNER',
+              desc: 'Your gym joins the Stuvvy Fitness Partner Programme with zero equipment or inventory required.',
               accent: '#0B0B0C',
             },
             {
               num: '02',
-              stepLabel: 'STEP 02 — PROMOTE',
-              desc: 'We provide branded QR codes, posters and promotional materials.',
+              stepLabel: 'STEP 02: PLACE THE GYM SCANNER',
+              desc: 'Display our printed A4 STUVVY PRO QR Standee at your gym reception desk linking straight to stuvvy.in/pro.',
               accent: '#EA580C',
             },
             {
               num: '03',
-              stepLabel: 'STEP 03 — ORDER',
-              desc: 'Gym members scan, browse our menu and place their orders.',
+              stepLabel: 'STEP 03: MEMBERS SCAN & ORDER',
+              desc: 'Members pick Single Trial (₹237) or Monthly (₹5,699), choose Breakfast or Dinner, set their weekly off day, and enter your Gym Name & Location.',
               accent: '#0B0B0C',
             },
             {
               num: '04',
-              stepLabel: 'STEP 04 — EARN',
-              desc: 'Your gym receives agreed referral commissions on qualifying orders.',
+              stepLabel: 'STEP 04: TRACK & EARN COMMISSIONS',
+              desc: 'Every gym-referred registration flows straight to Stuvvy Admin so your gym earns agreed partner commissions seamlessly.',
               accent: '#EA580C',
             },
           ]
             .map(
               (s) => `
-            <div style="display: grid; grid-template-columns: 24mm 1fr; border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden; background: #FFFFFF;">
-              <div style="background: ${s.accent}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5mm 2mm;">
+            <div style="display: grid; grid-template-columns: 22mm 1fr; border: 1px solid #E4E4E7; border-radius: 2mm; overflow: hidden; background: #FFFFFF;">
+              <div style="background: ${s.accent}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4.5mm 2mm;">
                 <span style="font-size: 7pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85;">STEP</span>
-                <span class="font-display" style="font-size: 26pt; line-height: 1;">${s.num}</span>
+                <span class="font-display" style="font-size: 25pt; line-height: 1;">${s.num}</span>
               </div>
-              <div style="padding: 5.5mm 6mm; display: flex; flex-direction: column; justify-content: center; background: #F7F7F8;">
-                <div style="font-size: 9.5pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1.5mm;">
+              <div style="padding: 4.5mm 5.5mm; display: flex; flex-direction: column; justify-content: center; background: #F7F7F8;">
+                <div style="font-size: 9pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #0B0B0C; margin-bottom: 1mm;">
                   ${s.stepLabel}
                 </div>
-                <div style="font-size: 10.5pt; line-height: 1.5; color: #27272A; font-weight: 500;">
+                <div style="font-size: 9.8pt; line-height: 1.48; color: #27272A; font-weight: 500;">
                   ${s.desc}
                 </div>
               </div>
@@ -571,19 +562,27 @@ export function buildStuvvyProBrochureHtml(
             .join('')}
         </div>
 
-        <!-- Subtle Commercial Flexibility Note -->
-        <div style="margin-top: 7mm; background: #0B0B0C; color: #FFFFFF; border-left: 2mm solid #EA580C; border-radius: 2mm; padding: 5mm 6mm;">
-          <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.2mm;">
-            PARTNERSHIP TERMS
+        <!-- Reception QR Scanner Feature Strip -->
+        <div style="margin-top: 6mm; background: #0B0B0C; color: #FFFFFF; border: 1px solid #27272A; border-left: 2mm solid #EA580C; border-radius: 2.5mm; padding: 5mm 5.5mm; display: grid; grid-template-columns: ${assets.qrCodeUrl ? '1fr 34mm' : '1fr'}; gap: 5mm; align-items: center;">
+          <div>
+            <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
+              BUILT-IN RECEPTION ORDER SCANNER
+            </div>
+            <div style="font-size: 12pt; font-weight: 800; color: #FFFFFF; margin-bottom: 1.5mm;">
+              Scan QR &rarr; Opens https://stuvvy.in/pro Directly
+            </div>
+            <p style="font-size: 9pt; line-height: 1.5; color: #D4D4D8;">
+              Members select Monthly Pack (₹5,699) or Trial Bowl (₹237), choose "Referred by a Gym" at registration, and tag your Gym Name &amp; Location for commission tracking.
+            </p>
           </div>
-          <p style="font-size: 10pt; line-height: 1.5; color: #F4F4F5; font-weight: 500;">
-            &ldquo;Flexible partnership models and commission structures can be discussed based on gym requirements.&rdquo;
-          </p>
-        </div>
-
-        <!-- Visual Separator Strip -->
-        <div style="margin-top: 6mm; height: 40mm; border-radius: 2mm; overflow: hidden; border: 1px solid #E4E4E7;">
-          <img src="${escapeBrochureHtml(assets.proteinSpreadUrl)}" alt="Protein meal selection" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+          ${
+            assets.qrCodeUrl
+              ? `<div style="background: #FFFFFF; border-radius: 2mm; padding: 2.2mm; text-align: center;">
+                   <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="STUVVY PRO Reception Scanner QR" style="width: 27mm; height: 27mm; object-fit: contain; display: block; margin: 0 auto;" />
+                   <div class="font-mono-tech" style="font-size: 6.5pt; font-weight: 700; color: #0B0B0C; margin-top: 1mm;">STUVVY.IN/PRO</div>
+                 </div>`
+              : ''
+          }
         </div>
       </div>
     </div>
@@ -595,7 +594,7 @@ export function buildStuvvyProBrochureHtml(
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 5 — PARTNERSHIP BENEFITS                                       -->
+  <!-- PAGE 5: PARTNERSHIP BENEFITS                                        -->
   <!-- =================================================================== -->
   <section class="a4-page">
     <div>
@@ -622,40 +621,37 @@ export function buildStuvvyProBrochureHtml(
         </h2>
 
         <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 6mm; align-items: stretch;">
-          <!-- 7 Structured Operational & Commercial Benefits -->
           <div style="display: flex; flex-direction: column; gap: 2.8mm;">
             ${[
-              'Additional revenue opportunity for your gym.',
-              'No need to operate a kitchen.',
-              'No food inventory management.',
-              'Exclusive member discounts.',
-              'Complimentary product tasting.',
-              'Co-branded promotional campaigns.',
-              'Dedicated partnership support.',
+              'Recurring referral commission opportunity on every linked gym member plan.',
+              'Zero kitchen setup, staff hiring or cooking equipment at your facility.',
+              'No food wastage or cold-storage inventory management.',
+              'Convenient ₹237 single trial bowls for new members to taste immediately.',
+              'Ready-to-print A4 Reception QR Standee and digital assets provided.',
+              'Co-branded member nutrition challenges and complimentary tasting sessions.',
+              'Dedicated partner desk in Coimbatore for direct support.',
             ]
               .map(
                 (item, idx) => `
               <div style="display: flex; align-items: center; gap: 3.5mm; padding: 3.5mm 4.5mm; background: #F7F7F8; border: 1px solid #E4E4E7; border-left: 1.3mm solid ${idx % 2 === 0 ? '#EA580C' : '#0B0B0C'}; border-radius: 1.5mm;">
                 <span class="font-mono-tech" style="font-size: 8.5pt; font-weight: 700; color: #EA580C; min-width: 6mm;">0${idx + 1}</span>
-                <span style="font-size: 10pt; font-weight: 600; color: #18181B;">${item}</span>
+                <span style="font-size: 9.6pt; font-weight: 600; color: #18181B;">${item}</span>
               </div>
             `
               )
               .join('')}
           </div>
 
-          <!-- Vertical Visual Pair -->
           <div style="display: flex; flex-direction: column; gap: 4mm;">
             <div style="flex: 1; border-radius: 2mm; overflow: hidden; border: 1px solid #E4E4E7; min-height: 58mm;">
-              <img src="${escapeBrochureHtml(assets.paneerBowlUrl)}" alt="Paneer protein bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+              <img src="${escapeBrochureHtml(sproutedUrl)}" alt="Sprouted protein salad bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
             <div style="flex: 1; border-radius: 2mm; overflow: hidden; border: 1px solid #E4E4E7; min-height: 58mm;">
-              <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="Chicken and egg protein bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+              <img src="${escapeBrochureHtml(assets.paneerBowlUrl)}" alt="Seared paneer bowl" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
           </div>
         </div>
 
-        <!-- Highlight Manifesto Box -->
         <div style="margin-top: 8mm; background: #0B0B0C; color: #FFFFFF; border-radius: 2.5mm; padding: 8mm 8mm; border-top: 2mm solid #EA580C;">
           <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 2mm;">
             THE STUVVY PRO PROMISE
@@ -674,7 +670,7 @@ export function buildStuvvyProBrochureHtml(
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 6 — LET'S CONNECT                                              -->
+  <!-- PAGE 6: LET'S CONNECT & OFFICIAL CONTACT DETAILS                    -->
   <!-- =================================================================== -->
   <section class="a4-page a4-page-dark">
     <div>
@@ -691,105 +687,109 @@ export function buildStuvvyProBrochureHtml(
         <div class="page-index">06 &bull; LET&apos;S CONNECT</div>
       </div>
 
-      <div style="margin-top: 10mm;">
+      <div style="margin-top: 8.5mm;">
         <div class="accent-bar" style="width: 18mm; height: 1.3mm;"></div>
-        <h2 class="font-display" style="font-size: 38pt; line-height: 0.98; color: #FFFFFF; margin-bottom: 3.5mm;">
+        <h2 class="font-display" style="font-size: 36pt; line-height: 0.98; color: #FFFFFF; margin-bottom: 3mm;">
           LET&apos;S BUILD A STRONGER<br />
           <span class="orange-text">FITNESS COMMUNITY.</span>
         </h2>
-        <p style="font-size: 12pt; font-weight: 600; color: #E4E4E7; margin-bottom: 8mm;">
-          Become an Official STUVVY PRO Fitness Partner.
+        <p style="font-size: 11.5pt; font-weight: 600; color: #E4E4E7; margin-bottom: 6mm;">
+          Launch STUVVY PRO at your gym with zero setup cost. Reach our Coimbatore desk directly below.
         </p>
 
-        <!-- Primary Official Contact Information -->
-        <div style="background: #141416; border: 1px solid #27272A; border-left: 2mm solid #EA580C; border-radius: 2.5mm; padding: 6mm; margin-bottom: 6mm;">
-          <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 4mm;">
-            OFFICIAL PARTNER DESK
+        <!-- Official Stuvvy Website & Email Directory -->
+        <div style="background: #141416; border: 1px solid #27272A; border-left: 2mm solid #EA580C; border-radius: 2.5mm; padding: 5.5mm; margin-bottom: 5.5mm;">
+          <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 3.5mm;">
+            OFFICIAL WEBSITE &amp; KITCHEN DESK CONTACTS
           </div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;">
             <div>
-              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 1mm;">
-                BRAND
+              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 0.8mm;">
+                ORDERS DESK &amp; WHATSAPP
               </div>
-              <div style="font-size: 12pt; font-weight: 800; color: #FFFFFF;">STUVVY</div>
+              <div class="font-mono-tech" style="font-size: 10.5pt; font-weight: 700; color: #FFFFFF;">+91 93447 95832</div>
+              <div class="font-mono-tech" style="font-size: 9.5pt; font-weight: 600; color: #FB923C; margin-top: 0.5mm;">orders@stuvvy.in</div>
             </div>
             <div>
-              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 1mm;">
-                WEBSITE
+              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 0.8mm;">
+                GYM PARTNERSHIPS &amp; CORPORATE
               </div>
-              <div class="font-mono-tech" style="font-size: 10.5pt; font-weight: 700; color: #FFFFFF;">www.stuvvy.in</div>
+              <div class="font-mono-tech" style="font-size: 10.5pt; font-weight: 700; color: #FFFFFF;">+91 84387 14796</div>
+              <div class="font-mono-tech" style="font-size: 9.5pt; font-weight: 600; color: #FB923C; margin-top: 0.5mm;">stuvvy.in@gmail.com</div>
             </div>
             <div>
-              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 1mm;">
-                EMAIL
+              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 0.8mm;">
+                WEBSITE &amp; INSTAGRAM
               </div>
-              <div class="font-mono-tech" style="font-size: 10.5pt; font-weight: 700; color: #FFFFFF;">orders@stuvvy.in</div>
+              <div class="font-mono-tech" style="font-size: 9.8pt; font-weight: 700; color: #FFFFFF;">www.stuvvy.in &bull; ${escapeBrochureHtml(instaVal)}</div>
+            </div>
+            <div>
+              <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A1A1AA; margin-bottom: 0.8mm;">
+                CLOUD KITCHEN &amp; FSSAI
+              </div>
+              <div style="font-size: 8.8pt; font-weight: 600; color: #E4E4E7;">6/1041, Mookanur, Annur Via, Coimbatore 641653 &bull; FSSAI 22426558000927</div>
             </div>
           </div>
         </div>
 
-        <!-- Defined Placeholders Grid (Never Invent Phone Numbers / Fake QR) -->
-        <div style="background: #FFFFFF; color: #0B0B0C; border-radius: 2.5mm; padding: 6.5mm; display: grid; grid-template-columns: 1fr 44mm; gap: 6mm; align-items: stretch;">
-          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 4.5mm;">
+        <!-- Reception QR Scanner & Partner Summary Card -->
+        <div style="background: #FFFFFF; color: #0B0B0C; border-radius: 2.5mm; padding: 6mm; display: grid; grid-template-columns: 1fr 48mm; gap: 6mm; align-items: center;">
+          <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 3.5mm;">
             <div>
-              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-                BUSINESS CONTACT NUMBER
+              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1mm;">
+                GYM RECEPTION ORDER SCANNER
               </div>
-              <div style="border-bottom: 1.5px dashed #A1A1AA; padding: 2mm 0 2.5mm; font-family: 'JetBrains Mono', monospace; font-size: 11pt; font-weight: 700; color: ${phoneVal ? '#0B0B0C' : '#A1A1AA'};">
-                ${phoneVal ? escapeBrochureHtml(phoneVal) : '[ +91 ____ ______ ]'}
+              <div style="font-size: 13pt; font-weight: 800; color: #0B0B0C;">
+                Direct Link: https://stuvvy.in/pro
               </div>
+              <p style="font-size: 8.8pt; line-height: 1.5; color: #3F3F46; margin-top: 1mm;">
+                Scan this QR code to preview Monthly Pack (₹5,699 for 24 bowls) and Single Trial Bowl (₹237) ordering, complete with Gym Name referral capture for commissions.
+              </p>
             </div>
 
-            <div>
-              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-                INSTAGRAM HANDLE
+            <div style="border-top: 1px solid #E4E4E7; padding-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm;">
+              <div>
+                <div style="font-size: 7pt; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #EA580C;">
+                  PARTNER CONTACT PHONE
+                </div>
+                <div class="font-mono-tech" style="font-size: 8.8pt; font-weight: 700; color: #0B0B0C; margin-top: 0.5mm;">
+                  ${escapeBrochureHtml(phoneVal)}
+                </div>
               </div>
-              <div style="border-bottom: 1.5px dashed #A1A1AA; padding: 2mm 0 2.5mm; font-family: 'JetBrains Mono', monospace; font-size: 11pt; font-weight: 700; color: ${instaVal ? '#0B0B0C' : '#A1A1AA'};">
-                ${instaVal ? escapeBrochureHtml(instaVal) : '[ @__________________ ]'}
-              </div>
-            </div>
-
-            <div>
-              <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-                GYM PARTNERSHIP REPRESENTATIVE
-              </div>
-              <div style="border-bottom: 1.5px dashed #A1A1AA; padding: 2mm 0 2.5mm; font-size: 11pt; font-weight: 700; color: ${repVal ? '#0B0B0C' : '#A1A1AA'};">
-                ${repVal ? escapeBrochureHtml(repVal) : '[ Representative Name & Role ]'}
+              <div>
+                <div style="font-size: 7pt; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #EA580C;">
+                  REPRESENTATIVE DESK
+                </div>
+                <div style="font-size: 8.8pt; font-weight: 700; color: #0B0B0C; margin-top: 0.5mm;">
+                  ${escapeBrochureHtml(repVal)}
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Dedicated QR Code Placement Frame -->
-          <div style="border: 1.5px ${assets.qrCodeUrl ? 'solid #0B0B0C' : 'dashed #52525B'}; border-radius: 2mm; background: ${assets.qrCodeUrl ? '#FFFFFF' : '#F7F7F8'}; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3mm;">
+          <!-- Official Reception QR Frame -->
+          <div style="border: 1.5px solid #0B0B0C; border-radius: 2mm; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3mm;">
             ${
               assets.qrCodeUrl
-                ? `<img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan STUVVY PRO Reception QR" style="width: 34mm; height: 34mm; object-fit: contain; display: block;" />
-                   <div style="font-size: 6.8pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C; margin-top: 1.5mm;">
+                ? `<img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan STUVVY PRO Reception QR" style="width: 38mm; height: 38mm; object-fit: contain; display: block;" />
+                   <div style="font-size: 7pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C; margin-top: 1.5mm;">
                      SCAN &bull; STUVVY.IN/PRO
                    </div>`
-                : `<div style="width: 10mm; height: 10mm; border: 1.5px solid #0B0B0C; margin-bottom: 3mm; display: flex; align-items: center; justify-content: center;">
-                     <div style="width: 4mm; height: 4mm; background: #EA580C;"></div>
-                   </div>
-                   <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0B0B0C;">
-                     QR CODE
-                   </div>
-                   <div style="font-size: 7pt; color: #71717A; margin-top: 1mm;">
-                     Partner Onboarding Scan
-                   </div>`
+                : `<div style="font-size: 8pt; font-weight: 800; color: #0B0B0C;">HTTPS://STUVVY.IN/PRO</div>`
             }
           </div>
         </div>
 
-        <!-- Original Brand Logo Signature + Food Visual Strip -->
-        <div style="margin-top: 7mm; display: grid; grid-template-columns: 36mm 1fr; gap: 5mm; align-items: center;">
-          <div style="background: #FFFFFF; border-radius: 2.5mm; padding: 4mm; text-align: center;">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Original Logo" style="width: 24mm; height: 24mm; object-fit: contain; margin: 0 auto; display: block;" />
+        <!-- Brand Lockup & Closing Statement -->
+        <div style="margin-top: 6mm; display: grid; grid-template-columns: 34mm 1fr; gap: 5mm; align-items: center;">
+          <div style="background: #FFFFFF; border-radius: 2.5mm; padding: 3.5mm; text-align: center;">
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Original Logo" style="width: 23mm; height: 23mm; object-fit: contain; margin: 0 auto; display: block;" />
           </div>
           <div style="border-left: 1.5mm solid #EA580C; padding-left: 5mm;">
-            <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.5mm;">
-              OFFICIAL CORPORATE PROPOSAL &bull; STUVVY PRO
+            <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #EA580C; margin-bottom: 1.2mm;">
+              STUVVY PRO &bull; COIMBATORE
             </div>
-            <div class="font-display" style="font-size: 24pt; line-height: 1.05; color: #FFFFFF;">
+            <div class="font-display" style="font-size: 23pt; line-height: 1.05; color: #FFFFFF;">
               &ldquo;BETTER FOOD. BETTER FUEL. STRONGER COMMUNITIES.&rdquo;
             </div>
           </div>
@@ -798,7 +798,7 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; WWW.STUVVY.IN &bull; ORDERS@STUVVY.IN</span>
+      <span>ORDERS@STUVVY.IN &bull; STUVVY.IN@GMAIL.COM &bull; +91 93447 95832</span>
       <span class="font-mono-tech">PAGE 06 / 06</span>
     </div>
   </section>
@@ -821,7 +821,7 @@ export function buildGymReceptionQrStandeeHtml(assets: {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>STUVVY PRO — Gym Reception QR Standee</title>
+  <title>STUVVY PRO Gym Reception QR Standee</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap');
     @page { size: A4 portrait; margin: 0; }
@@ -876,7 +876,6 @@ export function buildGymReceptionQrStandeeHtml(assets: {
       </p>
     </div>
 
-    <!-- Center QR Hero Box -->
     <div style="margin: 6mm auto 0; width: 108mm; background: #FFFFFF; color: #0B0B0C; border-radius: 4mm; padding: 6mm; border: 2mm solid #EA580C; text-align: center;">
       <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan to open STUVVY PRO" style="width: 78mm; height: 78mm; object-fit: contain; margin: 0 auto; display: block;" />
       <div class="font-mono-tech" style="font-size: 10pt; font-weight: 800; color: #0B0B0C; margin-top: 3mm; letter-spacing: 0.04em;">
@@ -887,7 +886,6 @@ export function buildGymReceptionQrStandeeHtml(assets: {
       </div>
     </div>
 
-    <!-- Dual Pricing + Weekly Schedule Cards -->
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; margin-top: 6mm;">
       <div style="background: #141416; border: 1px solid #27272A; border-top: 1.5mm solid #EA580C; border-radius: 2.5mm; padding: 4.5mm 5mm;">
         <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C;">
@@ -909,20 +907,19 @@ export function buildGymReceptionQrStandeeHtml(assets: {
           &#8377;237 <span style="font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 600; color: #A1A1AA;">/ TRIAL BOWL</span>
         </div>
         <p style="font-size: 8.5pt; color: #D4D4D8; margin-top: 1.5mm; line-height: 1.4;">
-          Try a fresh single protein bowl first &mdash; priced directly from our 24-bowl monthly pack.
+          Try a single high-protein bowl today, priced directly from our 24-bowl monthly pack.
         </p>
       </div>
     </div>
 
-    <!-- Food Photography Strip + Footer -->
     <div style="margin-top: 5mm; display: grid; grid-template-columns: 38mm 1fr; gap: 4.5mm; align-items: center; background: #141416; border: 1px solid #27272A; border-radius: 2.5mm; padding: 3mm;">
       <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="STUVVY PRO Protein Bowl" style="width: 38mm; height: 24mm; object-fit: cover; border-radius: 1.5mm; display: block;" />
       <div>
         <div style="font-size: 9.5pt; font-weight: 800; color: #FFFFFF;">
           YOU BUILD STRONGER PEOPLE. WE FUEL THEIR JOURNEY.
         </div>
-        <div class="font-mono-tech" style="font-size: 8pt; color: #A1A1AA; margin-top: 1.2mm;">
-          WWW.STUVVY.IN/PRO &bull; ORDERS@STUVVY.IN
+        <div class="font-mono-tech" style="font-size: 7.8pt; color: #A1A1AA; margin-top: 1.2mm;">
+          STUVVY.IN/PRO &bull; +91 93447 95832 &bull; ORDERS@STUVVY.IN
         </div>
       </div>
     </div>

@@ -419,7 +419,7 @@ export const PartnerWithUsSection: React.FC = () => {
                 STUVVY PRO • YOUR WORKOUT. OUR FUEL.
               </div>
               <div className="text-xs sm:text-sm font-bold text-white">
-                Gym &amp; Fitness Centre Partnership Proposal (6-Page A4 Brochure)
+                Gym &amp; Fitness Centre Partnership Proposal &amp; Reception QR Kit
               </div>
             </div>
           </div>
@@ -429,14 +429,21 @@ export const PartnerWithUsSection: React.FC = () => {
               onClick={() => setActiveMode('stuvvy_pro')}
               className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0B0C] text-xs font-extrabold cursor-pointer"
             >
-              Open STUVVY PRO Brochure
+              Open Gym Partner Programme
             </button>
             <a
               href="/brochures/stuvvy-pro-fitness-partnership-brochure.pdf"
               download="STUVVY-PRO-Fitness-Partnership-Brochure.pdf"
               className="px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#D44E08] text-white text-xs font-extrabold"
             >
-              Download A4 PDF
+              Download Partner Brochure (PDF)
+            </a>
+            <a
+              href="/brochures/stuvvy-pro-gym-reception-qr-standee.pdf"
+              download="STUVVY-PRO-Gym-Reception-QR-Standee.pdf"
+              className="px-3.5 py-2 rounded-xl border border-white/25 hover:border-white text-white text-xs font-extrabold"
+            >
+              Reception QR Standee (PDF)
             </a>
           </div>
         </div>

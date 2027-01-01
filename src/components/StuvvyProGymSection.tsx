@@ -41,20 +41,20 @@ const OFFERINGS = [
 ];
 
 const WORKFLOW_STEPS = [
-  { code: 'STEP 01 — PARTNER', text: 'Your gym joins the Stuvvy Fitness Partner Programme.' },
-  { code: 'STEP 02 — PROMOTE', text: 'We provide branded QR codes, posters and promotional materials.' },
-  { code: 'STEP 03 — ORDER', text: 'Gym members scan, browse our menu and place their orders.' },
-  { code: 'STEP 04 — EARN', text: 'Your gym receives agreed referral commissions on qualifying orders.' },
+  { code: 'STEP 01: PARTNER', text: 'Your gym joins the Stuvvy Fitness Partner Programme with zero kitchen setup.' },
+  { code: 'STEP 02: PROMOTE', text: 'Place our printed STUVVY PRO Reception QR Standee (stuvvy.in/pro) at your counter.' },
+  { code: 'STEP 03: ORDER', text: 'Members scan, choose ₹237 Trial or ₹5,699 Monthly, and enter your Gym Name & Location.' },
+  { code: 'STEP 04: EARN', text: 'Gym-referred orders flow directly to Stuvvy Admin for partner commission payouts.' },
 ];
 
 const BENEFITS = [
-  'Additional revenue opportunity for your gym.',
-  'No need to operate a kitchen.',
+  'Recurring referral commission opportunity on linked gym member plans.',
+  'No kitchen setup or staff hiring required.',
   'No food inventory management.',
-  'Exclusive member discounts.',
-  'Complimentary product tasting.',
-  'Co-branded promotional campaigns.',
-  'Dedicated partnership support.',
+  '₹237 Single Trial Bowls so members can taste immediately.',
+  'Printed A4 Reception QR Standee linking straight to stuvvy.in/pro.',
+  'Co-branded member campaigns and tasting sessions.',
+  'Direct support from our Coimbatore Partner Desk (+91 84387 14796).',
 ];
 
 export const StuvvyProGymSection: React.FC = () => {
@@ -73,6 +73,8 @@ export const StuvvyProGymSection: React.FC = () => {
         athleteUrl: `${origin}/images/stuvvy-pro-athlete.jpg`,
         proteinSpreadUrl: `${origin}/images/stuvvy-pro-protein-spread.jpg`,
         paneerBowlUrl: `${origin}/bowls/paneer-bell-pepper.jpg`,
+        soyaBowlUrl: `${origin}/bowls/soya-chilla-protein.jpg`,
+        sproutedBowlUrl: `${origin}/bowls/sprouted-moong-kosambari.jpg`,
         qrCodeUrl: `${origin}/images/stuvvy-pro-qr.png`,
       },
       {
@@ -109,7 +111,7 @@ export const StuvvyProGymSection: React.FC = () => {
                 <span>STUVVY PRO • YOUR WORKOUT. OUR FUEL.</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Fitness Partner Programme — A4 Business Brochure
+                Fitness Partner Programme: A4 Business Brochure
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400">
                 Corporate partnership proposal for gyms, fitness centres, bodybuilding studios and personal trainers.
@@ -553,43 +555,47 @@ export const StuvvyProGymSection: React.FC = () => {
                 <p className="text-xs font-semibold text-zinc-300">Become an Official STUVVY PRO Fitness Partner.</p>
               </div>
 
-              <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 border-l-4 border-l-[#EA580C] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 border-l-4 border-l-[#EA580C] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block">Brand</span>
-                  <strong className="text-white">STUVVY</strong>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block">Orders Desk</span>
+                  <strong className="font-mono text-white">+91 93447 95832 &bull; orders@stuvvy.in</strong>
+                </div>
+                <div>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 block">Gym Partnerships</span>
+                  <strong className="font-mono text-white">+91 84387 14796 &bull; stuvvy.in@gmail.com</strong>
                 </div>
                 <div>
                   <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
-                    <Globe className="w-3 h-3 text-[#EA580C]" /> Website
+                    <Globe className="w-3 h-3 text-[#EA580C]" /> Website &amp; Scanner
                   </span>
-                  <strong className="font-mono text-white">www.stuvvy.in</strong>
+                  <strong className="font-mono text-white">www.stuvvy.in &bull; stuvvy.in/pro</strong>
                 </div>
                 <div>
                   <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1">
-                    <Mail className="w-3 h-3 text-[#EA580C]" /> Email
+                    <Mail className="w-3 h-3 text-[#EA580C]" /> Kitchen Address
                   </span>
-                  <strong className="font-mono text-white">orders@stuvvy.in</strong>
+                  <strong className="text-white">Coimbatore 641653 &bull; FSSAI 22426558000927</strong>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-white text-[#0B0B0C] grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-4 items-center">
                 <div className="space-y-2.5 text-xs">
                   <div>
-                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#EA580C]">Business Contact Number</div>
-                    <div className="border-b border-dashed border-zinc-400 py-1 font-mono font-bold text-zinc-700">
-                      {contactPhone.trim() || '[ +91 ____ ______ ]'}
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#EA580C]">Partner Phone</div>
+                    <div className="border-b border-zinc-200 py-1 font-mono font-bold text-zinc-900">
+                      {contactPhone.trim() || '+91 93447 95832 / +91 84387 14796'}
                     </div>
                   </div>
                   <div>
                     <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#EA580C]">Instagram Handle</div>
-                    <div className="border-b border-dashed border-zinc-400 py-1 font-mono font-bold text-zinc-700">
-                      {instagramHandle.trim() || '[ @__________________ ]'}
+                    <div className="border-b border-zinc-200 py-1 font-mono font-bold text-zinc-900">
+                      {instagramHandle.trim() || '@stuvvy.in'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#EA580C]">Gym Partnership Representative</div>
-                    <div className="border-b border-dashed border-zinc-400 py-1 font-bold text-zinc-700">
-                      {representativeName.trim() || '[ Representative Name & Role ]'}
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider text-[#EA580C]">Representative Desk</div>
+                    <div className="border-b border-zinc-200 py-1 font-bold text-zinc-900">
+                      {representativeName.trim() || 'Stuvvy Fitness Partnerships Desk, Coimbatore'}
                     </div>
                   </div>
                 </div>
