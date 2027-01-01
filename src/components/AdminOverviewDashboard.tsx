@@ -1348,7 +1348,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
               </div>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="w-full text-left border-collapse table-auto text-xs">
+                <table className="w-full text-left border-collapse table-auto text-xs min-w-[680px]">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
                       <th className="py-2 px-3">Subscriber</th>
@@ -1561,7 +1561,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
 
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-              <table className="w-full text-left border-collapse table-auto text-xs">
+              <table className="w-full text-left border-collapse table-auto text-xs min-w-[680px]">
                 <thead>
                   <tr className="bg-[#FBF7EE] border-b border-[#EAE6DF] text-[10px] font-black uppercase tracking-wider text-[#6B726C]">
                     <th className="py-2 px-2">Subscriber</th>
@@ -2504,7 +2504,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
 
           <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#EAE6DF]">
-            <table className="w-full text-xs text-left table-auto border-collapse">
+            <table className="w-full text-xs text-left table-auto border-collapse min-w-[680px]">
               <thead className="bg-[#FBF7EE]">
                 <tr className="border-b border-[#EAE6DF] text-[10px] uppercase tracking-wider text-[#6B726C]">
                   <th className="py-2 px-2.5 font-black">Customer</th>

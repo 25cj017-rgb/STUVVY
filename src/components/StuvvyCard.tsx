@@ -118,7 +118,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               pointerEvents: isFlipped ? 'none' : 'auto',
             }}
           >
-            <div className="w-full h-full rounded-[22px] overflow-hidden bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF6DF] text-[#1A3B2A] border border-[#CBE2D3] shadow-lg p-4 sm:p-5 flex flex-col justify-between">
+            <div className="w-full h-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#EDF7F0] via-[#FAF8F2] to-[#FEF6DF] text-[#1A3B2A] border border-[#CBE2D3] shadow-lg p-4 sm:p-5 flex flex-col justify-between">
               {/* TOP BRAND ROW */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -236,7 +236,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
               pointerEvents: isFlipped ? 'auto' : 'none',
             }}
           >
-            <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#F2E9D5] text-[#252820] border-2 border-[#D49B35]/70 shadow-xl p-4 sm:p-5 flex flex-col justify-between text-left">
+            <div className="w-full h-full rounded-2xl overflow-hidden bg-[#F2E9D5] text-[#252820] border-2 border-[#D49B35]/70 shadow-xl p-4 sm:p-5 flex flex-col justify-between text-left">
               {/* BACK HEADER */}
               <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D5] pb-2">
                 <div className="flex items-center gap-1.5 min-w-0">

@@ -167,7 +167,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-[28px] max-w-2xl w-full border border-zinc-200 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-left">
+      <div className="bg-white rounded-2xl max-w-2xl w-full border border-zinc-200 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-left">
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-zinc-100 flex items-center justify-between gap-3 bg-[#FAF9F6]">
           <div>
@@ -452,7 +452,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                   Month-End Salary Status Schedule
                 </span>
                 <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
-                  <table className="w-full border-collapse text-left table-auto text-xs">
+                  <table className="w-full border-collapse text-left table-auto text-xs min-w-[680px]">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
                         <th className="py-2.5 px-3 w-[30%]">Month &amp; Salary Day</th>
@@ -632,7 +632,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                   </p>
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
-                    <table className="w-full border-collapse text-left table-auto text-xs">
+                    <table className="w-full border-collapse text-left table-auto text-xs min-w-[680px]">
                       <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                         <tr>
                           <th className="py-2.5 px-3 w-[24%]">Claim Date</th>

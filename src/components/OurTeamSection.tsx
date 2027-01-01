@@ -102,7 +102,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
       </section>
 
       {/* EQUAL-HEIGHT TWO-COLUMN LEADERSHIP PROFILES */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {members.map((member, index) => (
           <article
             key={member.id}

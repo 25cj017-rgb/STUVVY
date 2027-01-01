@@ -83,7 +83,7 @@ export const CustomerTestimonialPopup: React.FC<CustomerTestimonialPopupProps> =
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-white border border-zinc-200/90 rounded-[28px] shadow-2xl p-5 sm:p-6 space-y-4 text-left"
+        className="relative w-full max-w-md bg-white border border-zinc-200/90 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 text-left"
       >
         {/* TOP-RIGHT CLOSE BUTTON (X) */}
         <button

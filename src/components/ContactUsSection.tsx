@@ -201,7 +201,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       </section>
 
       {/* 2. EQUAL-HEIGHT DEPARTMENT CARDS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* A. CORPORATE / MANAGEMENT TEAM */}
         <div className="bg-white border border-[#E4D9C5] rounded-3xl overflow-hidden shadow-2xs flex flex-col h-full">
           <div className="p-6 bg-gradient-to-r from-[#FFF8EB] to-white border-b border-[#F2E9D5] flex items-center gap-3.5">
@@ -388,7 +388,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       </section>
 
       {/* 3. EQUAL-HEIGHT ADDRESS + DIRECT ENQUIRY FORM */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: ADDRESS & FSSAI SEAL */}
         <div className="lg:col-span-5 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col space-y-4">
           <div className="space-y-5">

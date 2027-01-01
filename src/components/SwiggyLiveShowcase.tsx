@@ -162,7 +162,7 @@ export const SwiggyLiveShowcase: React.FC = () => {
           </div>
 
           {/* Compact Horizontal Active Bowl Card */}
-          <div className="bg-white border border-[#E4D9C5] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-2xs">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-start shadow-2xs">
             <div className="lg:col-span-4 relative h-44 sm:h-48 lg:h-[205px] bg-[#F5EFE2]">
               <img
                 src={current.image}

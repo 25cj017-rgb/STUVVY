@@ -674,7 +674,7 @@ export default function Home() {
                   onClick={(e) => e.stopPropagation()}
                   className="w-full max-w-[400px] max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto my-auto"
                 >
-                <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 text-center space-y-4">
+                <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl rounded-2xl sm:rounded-2xl p-5 sm:p-8 text-center space-y-4">
 
                   <div className="flex items-center justify-between">
                     <div className="text-left">
@@ -1210,8 +1210,8 @@ export default function Home() {
             <div className="w-full flex-1 bg-[#FBF7EE] page-fade-in overflow-y-auto pt-[calc(14px+env(safe-area-inset-top))] sm:pt-6 pb-[calc(80px+env(safe-area-inset-bottom))] sm:pb-12 safe-x">
               <div className="w-full max-w-4xl mx-auto px-3 sm:px-6">
                 <div className="min-h-[75vh] flex items-center justify-center p-2 sm:p-4">
-                  <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                    <div className="md:col-span-5 rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 text-white flex flex-col gap-5 shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] text-left">
+                  <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                    <div className="md:col-span-5 rounded-2xl bg-[#0D2F22] border border-[#1E4E3A] p-6 text-white flex flex-col gap-5 shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] text-left">
                       <div className="space-y-3">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-[#F7D774]">
                           Coimbatore Fleet • நம்ம வீட்டுச் சமையல்
@@ -1227,8 +1227,8 @@ export default function Home() {
                         “Sit back and relax, let Stuvvy serve you.”
                       </p>
                     </div>
-                    <div className="md:col-span-7 bento-bezel !rounded-[2rem]">
-                      <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col justify-center space-y-4">
+                    <div className="md:col-span-7 bento-bezel !rounded-2xl">
+                      <div className="bento-core !rounded-2xl p-6 sm:p-8 h-full flex flex-col justify-center space-y-4">
                         <ExecutiveLoginForm
                           onLoginSuccess={(exec) => setAuthenticatedExecutive(exec)}
                           onSwitchToCustomer={() => {

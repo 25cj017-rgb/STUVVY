@@ -18,7 +18,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-md p-4 animate-in fade-in duration-200 select-none overflow-y-auto">
-      <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl relative space-y-4 my-auto">
+      <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-lg max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl relative space-y-4 my-auto">
         
         {/* CLOSE BUTTON */}
         <button

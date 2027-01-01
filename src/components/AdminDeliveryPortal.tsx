@@ -2228,9 +2228,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           className="pointer-events-none fixed -top-24 right-0 w-[560px] h-[480px] rounded-full bg-[radial-gradient(circle,rgba(212,155,53,0.16)_0%,rgba(28,91,56,0.06)_48%,transparent_72%)]"
         />
 
-        <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Heritage Brand Panel (Same Format as Home Page Forest Bento) */}
-          <div className="lg:col-span-5 relative overflow-hidden rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] flex flex-col gap-6 text-left">
+          <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-[#0D2F22] border border-[#1E4E3A] p-6 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] flex flex-col gap-6 text-left">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#D99B26]/20 blur-2xl"
@@ -2274,8 +2274,8 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           </div>
 
           {/* Right Double-Bezel Auth Card */}
-          <div className="lg:col-span-7 bento-bezel !rounded-[2rem]">
-            <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col gap-5 text-center">
+          <div className="lg:col-span-7 bento-bezel !rounded-2xl">
+            <div className="bento-core !rounded-2xl p-6 sm:p-8 h-full flex flex-col gap-5 text-center">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-left">
@@ -3141,7 +3141,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                       <>
                         {/* DESKTOP ALIGNED LEDGER TABLE */}
                         <div className="hidden lg:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                          <table className="w-full border-collapse text-left table-auto">
+                          <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                             <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                               <tr>
                                 <th className="py-2 px-2.5">Event &amp; Subscriber</th>

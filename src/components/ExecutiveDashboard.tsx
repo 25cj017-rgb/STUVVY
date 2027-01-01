@@ -2091,7 +2091,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : (
                   <>
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                      <table className="w-full border-collapse text-left table-auto">
+                      <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                         <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                           <tr>
                             <th className="py-3 px-4 w-[28%]">Customer &amp; Meal</th>
@@ -2475,7 +2475,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : deliveryViewStyle === 'table' ? (
                   <div className="bg-white rounded-2xl border border-[#EAE6DF] overflow-hidden shadow-2xs">
                     <div className="overflow-x-auto">
-                      <table className="w-full border-collapse text-left table-auto text-xs">
+                      <table className="w-full border-collapse text-left table-auto text-xs min-w-[680px]">
                         <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                           <tr>
                             <th className="py-2 px-3">Customer &amp; Meal</th>
@@ -2582,7 +2582,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             ) : (
               <>
                 <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                  <table className="w-full border-collapse text-left table-auto">
+                  <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                     <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                       <tr>
                         <th className="py-2 px-2.5">Subscriber &amp; Zone</th>
@@ -2977,7 +2977,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 ) : (
                   <>
                     <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                      <table className="w-full border-collapse text-left table-auto">
+                      <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                         <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                           <tr>
                             <th className="py-2.5 px-3.5 w-[22%]">Date</th>

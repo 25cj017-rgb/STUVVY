@@ -124,7 +124,7 @@ export const PlanMenuModal: React.FC<PlanMenuModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] px-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
 
-      <div className="bg-white border border-zinc-200 rounded-[32px] w-full max-w-4xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col shadow-2xl overflow-hidden relative my-auto">
+      <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-4xl max-h-[calc(100dvh-24px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col shadow-2xl overflow-hidden relative my-auto">
 
         {/* MODAL HEADER (100% Light Pastel) */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] flex items-center justify-between gap-4 border-b border-[#CBE2D3] shrink-0">

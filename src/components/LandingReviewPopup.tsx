@@ -143,7 +143,7 @@ export const LandingReviewPopup: React.FC<LandingReviewPopupProps> = ({
       role="dialog"
       aria-label="Customer Review"
     >
-      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-[24px] shadow-2xl p-4 sm:p-5 space-y-3">
+      <div className="bg-white/95 backdrop-blur-xl border border-zinc-200/90 rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3">
         {/* TOP ROW: NAME ON LEFT TOP, X MARK ON RIGHT TOP */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">

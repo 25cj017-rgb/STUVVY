@@ -139,7 +139,7 @@ export default function DeliveryAreasPage() {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
           {ACTIVE_ZONES.map((zone) => (
             <Link
               key={zone.name}

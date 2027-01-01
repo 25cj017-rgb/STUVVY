@@ -593,7 +593,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
             <>
               {/* Desktop Aligned Executive Payroll Table */}
               <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-                <table className="w-full border-collapse text-left table-auto">
+                <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                   <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <tr>
                       <th className="py-2.5 px-3 w-[27%]">Executive &amp; Payout Account</th>
@@ -1052,7 +1052,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
         {/* Modify Month Salary Modal */}
         {salaryEditTarget && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                 <div>
                   <h3 className="text-base font-black font-heading text-zinc-950">
@@ -1528,7 +1528,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
           <>
             {/* Desktop Aligned Petrol Claims Queue Table */}
             <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
-              <table className="w-full border-collapse text-left table-auto">
+              <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-3 px-4 w-[21%]">Claim &amp; Executive</th>
@@ -1812,7 +1812,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       {/* Verify / Process Claim Modal */}
       {reviewClaim && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
@@ -2020,7 +2020,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       {/* Next Claim Status Quick Update Modal */}
       {nextStatusExec && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h3 className="text-base font-black font-heading text-zinc-950">
                 Next Petrol Claim Status: {nextStatusExec.executiveName}
@@ -2082,7 +2082,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
       {/* Record Old / Processed Petrol Claim Modal */}
       {showAddOldClaim && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">

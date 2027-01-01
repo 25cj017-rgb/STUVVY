@@ -330,7 +330,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   // =========================================================================
   if (isPaid) {
     return (
-      <div className="bg-white rounded-[28px] p-5 sm:p-7 border border-zinc-200/90 shadow-sm max-w-2xl mx-auto space-y-5 select-none font-sans">
+      <div className="bg-white rounded-2xl p-5 sm:p-7 border border-zinc-200/90 shadow-sm max-w-2xl mx-auto space-y-5 select-none font-sans">
 
         {/* CALENDAR HEADER & MONTH DROPDOWN */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-100">
@@ -631,7 +631,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
         {/* EMERGENCY CONTACT ADMINISTRATOR MODAL */}
         {showAdminModal && (
           <div className="fixed inset-0 z-[80] bg-black/40 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200 overflow-y-auto">
-            <div className="bg-white rounded-[32px] max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 relative my-auto">
+            <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 relative my-auto">
               <button
                 onClick={() => setShowAdminModal(false)}
                 className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 flex items-center justify-center font-bold cursor-pointer"

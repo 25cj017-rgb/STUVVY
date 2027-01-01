@@ -398,7 +398,7 @@ export const AdminLoyaltyManager: React.FC<AdminLoyaltyManagerProps> = ({ onShow
         ) : (
           <>
             <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#E4D9C5] bg-white">
-              <table className="w-full border-collapse text-left table-auto">
+              <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-2.5 px-4 w-[28%]">Subscriber</th>

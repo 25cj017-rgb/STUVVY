@@ -450,7 +450,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId('meals')}
-                      className="col-span-12 sm:col-span-7 sm:row-span-2 relative group rounded-[1.55rem] overflow-hidden aspect-[16/10] sm:aspect-auto sm:h-full bg-[#144D2E] text-left cursor-pointer"
+                      className="col-span-12 sm:col-span-7 sm:row-span-2 relative group rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-auto sm:h-full bg-[#144D2E] text-left cursor-pointer"
                     >
                       <img
                         src="/dishes/south_thali.jpg"
@@ -481,7 +481,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveCategoryId('breakfast')}
-                      className="col-span-6 sm:col-span-5 relative group rounded-[1.55rem] overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-full bg-[#144D2E] text-left cursor-pointer"
+                      className="col-span-6 sm:col-span-5 relative group rounded-2xl overflow-hidden aspect-[4/3] sm:aspect-auto sm:h-full bg-[#144D2E] text-left cursor-pointer"
                     >
                       <img
                         src="/dishes/steamed_idli.jpg"
@@ -506,7 +506,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                       onClick={() => setActiveCategoryId('rice')}
                       className="col-span-6 sm:col-span-5 grid grid-cols-2 gap-2.5 sm:h-full text-left cursor-pointer"
                     >
-                      <div className="relative group rounded-[1.35rem] overflow-hidden aspect-square sm:aspect-auto sm:h-full bg-[#144D2E]">
+                      <div className="relative group rounded-2xl overflow-hidden aspect-square sm:aspect-auto sm:h-full bg-[#144D2E]">
                         <img
                           src="/dishes/ven_pongal.jpg"
                           alt="Freshly prepared traditional pongal"
@@ -518,7 +518,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                           Ghee Ven Pongal
                         </span>
                       </div>
-                      <div className="relative group rounded-[1.35rem] overflow-hidden aspect-square sm:aspect-auto sm:h-full bg-[#144D2E]">
+                      <div className="relative group rounded-2xl overflow-hidden aspect-square sm:aspect-auto sm:h-full bg-[#144D2E]">
                         <img
                           src="/bowls/sprouted-moong-kosambari.jpg"
                           alt="High protein South Indian moong salad bowl"
@@ -598,13 +598,13 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
             </div>
 
             {/* Asymmetric Featured Category + Quick Bento Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Featured Large Video & Photo Stage Inside Double-Bezel */}
               <div className="lg:col-span-7 bento-bezel flex flex-col">
                 <button
                   type="button"
                   onClick={() => setActiveCategoryId(featuredCategory.id)}
-                  className="relative flex-1 min-h-[280px] sm:min-h-[380px] w-full rounded-[1.55rem] overflow-hidden bg-[#144D2E] group text-left cursor-pointer"
+                  className="relative flex-1 min-h-[280px] sm:min-h-[380px] w-full rounded-2xl overflow-hidden bg-[#144D2E] group text-left cursor-pointer"
                 >
                   <video
                     key={featuredCategory.id}
@@ -671,7 +671,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                         key={tile.id}
                         type="button"
                         onClick={() => setActiveCategoryId(tile.id)}
-                        className="relative group rounded-[1.35rem] overflow-hidden min-h-[155px] sm:min-h-[180px] bg-[#144D2E] text-left cursor-pointer"
+                        className="relative group rounded-2xl overflow-hidden min-h-[155px] sm:min-h-[180px] bg-[#144D2E] text-left cursor-pointer"
                       >
                         <img
                           src={tile.image}
@@ -1081,10 +1081,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Left Atmospheric Kitchen Courtyard Bento Tile */}
               <div className="lg:col-span-5 bento-bezel flex flex-col">
-                <div className="relative flex-1 min-h-[260px] rounded-[1.55rem] overflow-hidden bg-[#144D2E]">
+                <div className="relative flex-1 min-h-[260px] rounded-2xl overflow-hidden bg-[#144D2E]">
                   <img
                     src="/images/south-indian-courtyard.jpg"
                     alt="Traditional South Indian home kitchen preparation"

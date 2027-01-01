@@ -165,7 +165,7 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       </section>
 
       {/* 3. OUR BEGINNING & OUR FOOD CULTURE */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col space-y-4">
           <div className="space-y-4">
             <div className="flex items-center gap-3 pb-4 border-b border-[#F2E9D5]">

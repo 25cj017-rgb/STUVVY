@@ -178,7 +178,7 @@ export const AssignExecutiveModal: React.FC<AssignExecutiveModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 text-left max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 border border-zinc-200 shadow-2xl space-y-5 text-left max-h-[90vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-4">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
@@ -885,7 +885,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
           <>
             {/* DESKTOP ALIGNED EXECUTIVES TABLE */}
             <div className="hidden xl:block overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white pb-16">
-              <table className="w-full border-collapse text-left table-auto">
+              <table className="w-full border-collapse text-left table-auto min-w-[680px]">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
                     <th className="py-2 px-2.5">Executive &amp; Areas</th>
@@ -1494,7 +1494,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
 
         {/* Customer Assignment List — Desktop Aligned Table */}
         <div className="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-[#EAE6DF] bg-white">
-          <table className="w-full border-collapse text-left table-auto">
+          <table className="w-full border-collapse text-left table-auto min-w-[680px]">
             <thead className="sticky top-0 z-10 bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
               <tr>
                 <th className="py-2 px-2.5">Customer &amp; Mobile</th>
@@ -1632,7 +1632,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               Active Date / Delivery Overrides ({overrides.length})
             </span>
             <div className="hidden md:block overflow-x-auto rounded-xl border border-amber-200 bg-amber-50/40">
-              <table className="w-full border-collapse text-left table-auto text-xs">
+              <table className="w-full border-collapse text-left table-auto text-xs min-w-[680px]">
                 <thead className="bg-amber-100/70 border-b border-amber-200 text-[10px] font-black uppercase tracking-wider text-amber-950">
                   <tr>
                     <th className="py-2 px-3 w-[25%]">Customer</th>
@@ -1719,7 +1719,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       {/* EDIT EXECUTIVE MODAL */}
       {editingExec && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h3 className="text-base font-black font-heading text-zinc-950">
                 Edit Executive Details
@@ -1787,7 +1787,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       {/* VIEW ASSIGNED CUSTOMERS MODAL */}
       {viewingExecCustomers && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 border border-zinc-200 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
                 <h3 className="text-base font-black font-heading text-zinc-950">
@@ -1852,7 +1852,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
       {/* REASSIGN CUSTOMERS MODAL */}
       {reassignFromExec && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-zinc-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <h3 className="text-base font-black font-heading text-zinc-950">
                 Reassign Customers from {reassignFromExec.name}

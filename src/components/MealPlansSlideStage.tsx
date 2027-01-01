@@ -167,7 +167,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
       </div>
 
       {/* Modern Luxe Bento Plan Stage */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Active Spotlight Plan Inside Double-Bezel */}
         <div
           key={currentPlan.id}

@@ -285,7 +285,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
 
   return (
     <div
-      className={`relative overflow-hidden bg-white border rounded-[24px] p-6 sm:p-8 shadow-[0_18px_48px_-14px_rgba(11,38,26,0.12)] text-center space-y-6 transition-all ${
+      className={`relative overflow-hidden bg-white border rounded-2xl p-6 sm:p-8 shadow-[0_18px_48px_-14px_rgba(11,38,26,0.12)] text-center space-y-6 transition-all ${
         canDownloadReceipt
           ? 'border-[#D8E5DC]'
           : isFailed || isRejected
@@ -447,7 +447,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
       {/* 2 & 3. ARCHITECTURAL 2-COLUMN LEDGER + OFFICIAL RECEIPT */}
       <div
         className={`relative z-10 grid gap-4 text-left ${
-          canDownloadReceipt ? 'grid-cols-1 md:grid-cols-12 items-stretch' : 'grid-cols-1'
+          canDownloadReceipt ? 'grid-cols-1 md:grid-cols-12 items-start' : 'grid-cols-1'
         }`}
       >
         <div
