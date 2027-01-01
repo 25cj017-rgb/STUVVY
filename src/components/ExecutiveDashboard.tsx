@@ -2278,46 +2278,40 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 </form>
               )}
 
-              {/* Live GPS */}
-              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="text-xs font-black text-zinc-950 flex items-center gap-2">
-                    <Navigation className="w-4 h-4 text-[#134E26]" />
-                    <span>Live GPS Delivery Tracking</span>
-                    <span
-                      className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                        isSharingLocation ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-700'
-                      }`}
-                    >
-                      {isSharingLocation ? 'Sharing Live' : 'Offline'}
+              {/* Compact Live GPS Inline Bar */}
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#EAE6DF] flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-xs min-w-0">
+                  <Navigation className="w-3.5 h-3.5 text-[#134E26] shrink-0" />
+                  <span className="font-bold text-zinc-900">Live GPS</span>
+                  <span
+                    className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full ${
+                      isSharingLocation ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-700'
+                    }`}
+                  >
+                    {isSharingLocation ? 'Live' : 'Offline'}
+                  </span>
+                  {gpsCoords && (
+                    <span className="text-[10.5px] font-mono text-zinc-500 hidden sm:inline">
+                      {gpsCoords.lat.toFixed(4)}, {gpsCoords.lng.toFixed(4)}
                     </span>
-                  </div>
-                  <p className="text-[11px] text-zinc-600">
-                    {gpsCoords
-                      ? `Coordinates: ${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)}`
-                      : 'Check In first to unlock live GPS tracking for Kitchen Admin and customers.'}
-                  </p>
+                  )}
                 </div>
                 {isSharingLocation ? (
                   <button
                     type="button"
                     onClick={() => stopLocationSharing(true)}
-                    className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-black cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-red-600 text-white text-[11px] font-black cursor-pointer"
                   >
-                    Stop Live GPS
+                    Stop GPS
                   </button>
                 ) : (
                   <button
                     type="button"
                     disabled={gpsStarting || gpsCheckInLoading}
                     onClick={() => (hasCheckedIn ? startLocationSharing(false) : handleCheckInAndStartGps())}
-                    className="px-4 py-2 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-xs font-black cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] text-[11px] font-black cursor-pointer disabled:opacity-50"
                   >
-                    {gpsStarting || gpsCheckInLoading
-                      ? 'Starting GPS...'
-                      : hasCheckedIn
-                      ? 'Start Live GPS'
-                      : 'Check In to Start GPS'}
+                    {gpsStarting || gpsCheckInLoading ? 'Starting...' : hasCheckedIn ? 'Start GPS' : 'Check In'}
                   </button>
                 )}
               </div>

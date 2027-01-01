@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Sparkles, CalendarPlus } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, CalendarPlus, X, Trash2 } from 'lucide-react';
 import {
   computeMonthlyLeaveBalance,
   getAllMergedHolidays,
@@ -37,10 +37,10 @@ interface ExecutiveAttendanceCalendarProps {
   };
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
 export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarProps> = ({
@@ -95,12 +95,8 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
     [monthKey, leaveRequests]
   );
 
-  // Classify each approved/pending leave in this month as Paid Leave (first 2) or LOP (>2)
   const leaveByDate = useMemo(() => {
-    const map = new Map<
-      string,
-      { record: ExecutiveLeaveRecord; isLop: boolean }
-    >();
+    const map = new Map<string, { record: ExecutiveLeaveRecord; isLop: boolean }>();
     const monthApproved = (leaveRequests || [])
       .filter((l) => l.status === 'approved' && l.date.startsWith(`${monthKey}-`))
       .sort((a, b) => a.date.localeCompare(b.date));
@@ -155,47 +151,34 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-2xs space-y-4 text-left">
-      {todayHoliday && (
-        <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#F6D88C] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-start gap-2.5 text-xs">
-            <Sparkles className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
-            <div>
-              <div className="font-black text-[#78350F]">
-                Paid Government Holiday Today: {todayHoliday.name} ({formatStandardDate(todayHoliday.date)})
-              </div>
-              <p className="text-[11px] text-[#92400E] mt-0.5">
-                All executives are treated as Paid Working on government holidays (no Absent mark and no salary deduction).
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shrink-0 self-start sm:self-center">
-            Paid Working Holiday
+    <div className="bg-white rounded-2xl border border-[#EAE6DF] shadow-2xs overflow-hidden text-left">
+      {/* Compact Header */}
+      <div className="px-4 py-2.5 bg-[#FAF8F2] border-b border-[#E4D9C5] flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <CalendarDays className="w-4 h-4 text-[#144D2E] shrink-0" />
+          <span className="text-sm font-black font-heading text-[#0B261A] whitespace-nowrap">
+            {MONTH_NAMES[month]} {year}
           </span>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#F2E9D5] pb-3">
-        <div>
-          <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-            Attendance, Paid Holidays &amp; Leave Calendar
-          </div>
-          <h4 className="text-base font-black font-heading text-[#0B261A] flex items-center gap-2 mt-0.5">
-            <CalendarDays className="w-4 h-4 text-[#144D2E]" />
-            <span>
-              {MONTH_NAMES[month]} {year}
-              {executiveLabel ? ` • ${executiveLabel}` : ''}
+          {executiveLabel && (
+            <span className="text-[11px] font-bold text-[#525B55] truncate">
+              • {executiveLabel}
             </span>
-          </h4>
+          )}
+          {todayHoliday && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FEF3C7] border border-[#F59E0B] text-[#78350F] whitespace-nowrap">
+              Holiday: {todayHoliday.name} (Paid)
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-1.5">
+
+        <div className="flex items-center gap-1.5 shrink-0">
           {onApplyLeave && (
             <button
               type="button"
               onClick={() => setShowLeaveForm((v) => !v)}
-              className="px-3 py-1.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer mr-1"
+              className="px-2.5 py-1 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
             >
-              <CalendarPlus className="w-3.5 h-3.5" />
+              {showLeaveForm ? <X className="w-3 h-3" /> : <CalendarPlus className="w-3 h-3" />}
               <span>{showLeaveForm ? 'Close' : 'Apply Leave'}</span>
             </button>
           )}
@@ -203,327 +186,307 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
             type="button"
             onClick={prevMonth}
             aria-label="Previous month"
-            className="w-8 h-8 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer"
+            className="w-7 h-7 rounded-lg bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={nextMonth}
             aria-label="Next month"
-            className="w-8 h-8 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer"
+            className="w-7 h-7 rounded-lg bg-white hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] flex items-center justify-center cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Paid Leave & Loss of Pay (LOP) Quota Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#E4D9C5] rounded-xl border border-[#E4D9C5] bg-[#FAF8F2] text-xs">
-        <div className="p-2.5">
-          <span className="text-[10px] font-bold uppercase text-[#525B55] block">Monthly Paid Leave</span>
-          <strong className="text-sm font-black text-[#144D2E]">
-            {MONTHLY_PAID_LEAVE_QUOTA} Days / Month
-          </strong>
-          <span className="text-[10px] text-[#525B55] block">Casual + Paid (Both Paid)</span>
-        </div>
-        <div className="p-2.5">
-          <span className="text-[10px] font-bold uppercase text-[#525B55] block">Paid Leaves Used</span>
-          <strong className="text-sm font-black text-[#0B261A]">
-            {monthLeaveBal.paidLeavesUsed} / {MONTHLY_PAID_LEAVE_QUOTA}
-          </strong>
-          <span className="text-[10px] text-[#525B55] block">
-            {monthLeaveBal.casualUsed} Casual • {monthLeaveBal.paidUsed} Paid
-          </span>
-        </div>
-        <div className="p-2.5">
-          <span className="text-[10px] font-bold uppercase text-[#144D2E] block">Remaining Paid</span>
-          <strong className="text-sm font-black text-[#144D2E]">
-            {monthLeaveBal.remainingPaidLeaves} Day{monthLeaveBal.remainingPaidLeaves === 1 ? '' : 's'}
-          </strong>
-          <span className="text-[10px] text-[#525B55] block">No salary deduction</span>
-        </div>
-        <div className="p-2.5">
-          <span className="text-[10px] font-bold uppercase text-red-700 block">Loss of Pay (&gt;2d)</span>
-          <strong className={`text-sm font-black ${monthLeaveBal.lopDays > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
-            {monthLeaveBal.lopDays} Day{monthLeaveBal.lopDays === 1 ? '' : 's'} LOP
-          </strong>
-          <span className="text-[10px] text-[#525B55] block">
-            {monthLeaveBal.pendingLeavesCount > 0 ? `${monthLeaveBal.pendingLeavesCount} pending` : 'After 2 days = LOP'}
-          </span>
-        </div>
-      </div>
-
-      {/* Executive Apply Leave Form */}
-      {showLeaveForm && onApplyLeave && (
-        <form
-          onSubmit={handleLeaveSubmit}
-          className="p-4 rounded-2xl bg-[#EFF7F1] border border-[#C6E1CF] space-y-3 text-xs"
-        >
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="font-black text-[#144D2E]">
-              Apply for Casual / Paid Leave ({MONTH_NAMES[month]} Quota: {monthLeaveBal.remainingPaidLeaves} Paid Left)
-            </div>
-            {monthLeaveBal.remainingPaidLeaves === 0 && (
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200">
-                Quota Used — Next Leave Will Be Loss of Pay (LOP)
-              </span>
-            )}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Leave Date *</label>
-              <input
-                type="date"
-                required
-                value={leaveDate}
-                onChange={(e) => setLeaveDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-bold text-[#0B261A] outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Leave Type *</label>
-              <select
-                value={leaveType}
-                onChange={(e) => setLeaveType(e.target.value === 'paid' ? 'paid' : 'casual')}
-                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-bold text-[#0B261A] outline-none"
-              >
-                <option value="casual">Casual Leave (Paid • 2/mo Quota)</option>
-                <option value="paid">Paid Leave (2/mo Quota)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Reason *</label>
-              <input
-                type="text"
-                required
-                value={leaveReason}
-                onChange={(e) => setLeaveReason(e.target.value)}
-                placeholder="Personal work / family event"
-                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-medium text-[#0B261A] outline-none"
-              />
-            </div>
-          </div>
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowLeaveForm(false)}
-              className="px-3.5 py-2 rounded-xl bg-white border border-[#C6E1CF] text-[#456352] font-bold cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submittingLeave}
-              className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white font-black cursor-pointer"
-            >
-              {submittingLeave ? 'Submitting...' : 'Submit Leave Request'}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Calendar Grid */}
-      <div className="bg-[#FAF8F2]/70 rounded-2xl border border-[#E4D9C5] p-3 space-y-2">
-        <div className="grid grid-cols-7 text-center">
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="text-[10px] font-black uppercase text-[#525B55] tracking-wider">
-              {w}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1.5">
-          {Array.from({ length: firstWeekday }).map((_, idx) => (
-            <div key={`blank-${idx}`} className="h-11 sm:h-12" />
-          ))}
-
-          {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map((dayNum) => {
-            const iso = `${monthKey}-${String(dayNum).padStart(2, '0')}`;
-            const hol = mergedHolidays.find((h) => h.date === iso) || null;
-            const lvInfo = leaveByDate.get(iso);
-            const rec = recordByDate.get(iso);
-            const isToday = iso === defaultIsoDate;
-
-            const isPendingReg =
-              rec?.isRegularised && rec.regularisationStatus && rec.regularisationStatus !== 'approved';
-            const effectiveStatus = hol
-              ? 'holiday'
-              : lvInfo
-              ? lvInfo.record.status === 'pending'
-                ? 'leave_pending'
-                : lvInfo.isLop
-                ? 'lop'
-                : 'paid_leave'
-              : isPendingReg
-              ? 'pending_reg'
-              : rec?.status || 'none';
-
-            let cellCls = 'bg-white border-[#EAE6DF] text-[#0B261A]';
-            let subTag = '';
-            if (effectiveStatus === 'holiday') {
-              cellCls = 'bg-[#FEF3C7] border-[#F59E0B] text-[#78350F] font-black';
-              subTag = 'Paid Hol';
-            } else if (effectiveStatus === 'paid_leave') {
-              cellCls = 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1] font-black';
-              subTag = 'Paid Lve';
-            } else if (effectiveStatus === 'lop') {
-              cellCls = 'bg-red-50 border-red-300 text-red-800 font-black';
-              subTag = 'LOP';
-            } else if (effectiveStatus === 'leave_pending') {
-              cellCls = 'bg-purple-50 border-purple-200 text-purple-900 font-bold';
-              subTag = 'Lve Req';
-            } else if (effectiveStatus === 'present') {
-              cellCls = 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E] font-black';
-              subTag = 'Present';
-            } else if (effectiveStatus === 'half_day') {
-              cellCls = 'bg-amber-50 border-amber-300 text-amber-900 font-bold';
-              subTag = 'Half Day';
-            } else if (effectiveStatus === 'absent') {
-              cellCls = 'bg-red-50 border-red-200 text-red-800 font-bold';
-              subTag = 'Absent';
-            } else if (effectiveStatus === 'pending_reg') {
-              cellCls = 'bg-sky-50 border-sky-200 text-sky-900 font-bold';
-              subTag = 'Pending';
-            }
-
-            return (
-              <div
-                key={iso}
-                onClick={() => {
-                  if (onApplyLeave && !hol) {
-                    setLeaveDate(iso);
-                    setShowLeaveForm(true);
-                  }
-                }}
-                title={
-                  hol
-                    ? `${formatStandardDate(iso)} — ${hol.name} (Paid Government Holiday)`
-                    : lvInfo
-                    ? `${formatStandardDate(iso)} — ${lvInfo.record.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'} (${lvInfo.isLop ? 'LOP >2d' : 'Paid'}) • ${lvInfo.record.status}`
-                    : rec
-                    ? `${formatStandardDate(iso)} — ${rec.status}${rec.checkInTime ? ` (${rec.checkInTime})` : ''}`
-                    : onApplyLeave
-                    ? `${formatStandardDate(iso)} — Click to apply leave`
-                    : formatStandardDate(iso)
-                }
-                className={`h-11 sm:h-12 rounded-xl border flex flex-col items-center justify-center p-0.5 text-xs relative ${cellCls} ${
-                  isToday ? 'ring-2 ring-[#144D2E]' : ''
-                } ${onApplyLeave && !hol ? 'cursor-pointer hover:opacity-90' : ''}`}
-              >
-                <span className="tabular-nums leading-none">{dayNum}</span>
-                {subTag && (
-                  <span className="text-[8.5px] leading-none mt-1 font-black uppercase truncate max-w-full px-0.5">
-                    {subTag}
-                  </span>
-                )}
+      {/* Compact Two-Column Body */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EAE6DF]">
+        {/* Left: Compact Calendar Grid */}
+        <div className="lg:col-span-7 p-3 space-y-2">
+          <div className="grid grid-cols-7 text-center">
+            {WEEKDAYS.map((w) => (
+              <div key={w} className="text-[10px] font-black uppercase text-[#6D7A72] py-0.5">
+                {w}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#525B55]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-[#FEF3C7] border border-[#F59E0B]" />
-          <span>Govt Holiday (Paid)</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-[#E0F2FE] border border-[#7DD3FC]" />
-          <span>Paid Leave (2/mo)</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-red-50 border border-red-300" />
-          <span>LOP (&gt;2d) / Absent</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-[#DCF2E3] border border-[#82CAA0]" />
-          <span>Present</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-amber-50 border border-amber-300" />
-          <span>Half Day</span>
-        </span>
-      </div>
-
-      {/* Govt Holidays This Month */}
-      {monthHolidays.length > 0 && (
-        <div className="p-3.5 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] space-y-2">
-          <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-            Government &amp; Paid Holidays in {MONTH_NAMES[month]} {year}
+            ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {monthHolidays.map((h) => {
-              const isCustom = h.kind === 'company';
+
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({ length: firstWeekday }).map((_, idx) => (
+              <div key={`blank-${idx}`} className="h-9" />
+            ))}
+
+            {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map((dayNum) => {
+              const iso = `${monthKey}-${String(dayNum).padStart(2, '0')}`;
+              const hol = mergedHolidays.find((h) => h.date === iso) || null;
+              const lvInfo = leaveByDate.get(iso);
+              const rec = recordByDate.get(iso);
+              const isToday = iso === defaultIsoDate;
+
+              const isPendingReg =
+                rec?.isRegularised && rec.regularisationStatus && rec.regularisationStatus !== 'approved';
+              const effectiveStatus = hol
+                ? 'holiday'
+                : lvInfo
+                ? lvInfo.record.status === 'pending'
+                  ? 'leave_pending'
+                  : lvInfo.isLop
+                  ? 'lop'
+                  : 'paid_leave'
+                : isPendingReg
+                ? 'pending_reg'
+                : rec?.status || 'none';
+
+              let cellCls = 'bg-[#FAF8F2]/60 border-transparent text-[#0B261A]';
+              let dotCls = '';
+              let shortTag = '';
+
+              if (effectiveStatus === 'holiday') {
+                cellCls = 'bg-[#FEF3C7] border-[#F59E0B]/70 text-[#78350F] font-black';
+                shortTag = 'HOL';
+              } else if (effectiveStatus === 'paid_leave') {
+                cellCls = 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1] font-bold';
+                shortTag = 'CL';
+              } else if (effectiveStatus === 'lop') {
+                cellCls = 'bg-red-50 border-red-300 text-red-800 font-bold';
+                shortTag = 'LOP';
+              } else if (effectiveStatus === 'leave_pending') {
+                cellCls = 'bg-purple-50 border-purple-200 text-purple-900 font-bold';
+                shortTag = 'REQ';
+              } else if (effectiveStatus === 'present') {
+                cellCls = 'bg-[#DCF2E3] border-[#82CAA0]/80 text-[#144D2E] font-bold';
+                dotCls = 'bg-[#144D2E]';
+              } else if (effectiveStatus === 'half_day') {
+                cellCls = 'bg-amber-50 border-amber-300 text-amber-900 font-bold';
+                shortTag = '½';
+              } else if (effectiveStatus === 'absent') {
+                cellCls = 'bg-red-50 border-red-200 text-red-700 font-bold';
+                shortTag = 'A';
+              } else if (effectiveStatus === 'pending_reg') {
+                cellCls = 'bg-sky-50 border-sky-200 text-sky-900 font-bold';
+                dotCls = 'bg-sky-600';
+              }
+
               return (
-                <div
-                  key={h.date}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-[#E4D9C5] text-xs flex items-center gap-2"
+                <button
+                  type="button"
+                  key={iso}
+                  onClick={() => {
+                    if (onApplyLeave && !hol) {
+                      setLeaveDate(iso);
+                      setShowLeaveForm(true);
+                    }
+                  }}
+                  title={
+                    hol
+                      ? `${formatStandardDate(iso)} — ${hol.name} (Paid Holiday)`
+                      : lvInfo
+                      ? `${formatStandardDate(iso)} — ${lvInfo.record.leaveType === 'paid' ? 'Paid' : 'Casual'} Leave (${lvInfo.isLop ? 'LOP' : 'Paid'})`
+                      : rec
+                      ? `${formatStandardDate(iso)} — ${rec.status}`
+                      : formatStandardDate(iso)
+                  }
+                  className={`h-9 rounded-lg border flex flex-col items-center justify-center leading-none text-[11px] tabular-nums ${cellCls} ${
+                    isToday ? 'ring-2 ring-[#144D2E]' : ''
+                  } ${onApplyLeave && !hol ? 'cursor-pointer hover:opacity-85' : 'cursor-default'}`}
                 >
-                  <span className="font-mono font-bold text-[#144D2E]">{formatStandardDate(h.date)}</span>
-                  <span className="font-extrabold text-[#0B261A]">{h.name}</span>
-                  <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#DCF2E3] text-[#144D2E]">
-                    Paid Working
-                  </span>
-                  {isCustom && adminControls?.onRemoveHoliday && (
-                    <button
-                      type="button"
-                      disabled={adminControls.busy}
-                      onClick={() => adminControls.onRemoveHoliday?.(h.date)}
-                      className="text-red-700 font-black text-[10px] hover:underline cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
+                  <span>{dayNum}</span>
+                  {shortTag ? (
+                    <span className="text-[7.5px] font-black uppercase leading-none mt-0.5">{shortTag}</span>
+                  ) : dotCls ? (
+                    <span className={`w-1 h-1 rounded-full mt-0.5 ${dotCls}`} />
+                  ) : null}
+                </button>
               );
             })}
           </div>
-        </div>
-      )}
 
-      {/* Optional Admin Custom Paid Holiday Control */}
-      {adminControls && (
-        <div className="p-3.5 rounded-xl bg-white border border-[#E4D9C5] flex flex-col sm:flex-row sm:items-end gap-2.5">
-          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#525B55] mb-1">
-                Declare Extra Paid Holiday Date
-              </label>
-              <input
-                type="date"
-                value={newHolDate}
-                onChange={(e) => setNewHolDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E4D9C5] bg-[#FAF8F2] text-xs font-bold text-[#0B261A] outline-none"
-              />
+          {/* Single-Line Legend */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-[#F2E9D5] text-[10px] font-bold text-[#525B55]">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#DCF2E3] border border-[#82CAA0]" /> Present
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-sm bg-amber-50 border border-amber-300" /> Half Day
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#FEF3C7] border border-[#F59E0B]" /> Paid Holiday
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#E0F2FE] border border-[#7DD3FC]" /> Paid Leave
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-sm bg-red-50 border border-red-300" /> LOP / Absent
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Compact Quota, Holidays & Actions Rail */}
+        <div className="lg:col-span-5 divide-y divide-[#EAE6DF] text-xs flex flex-col justify-between bg-[#FAF8F2]/40">
+          {/* Leave Quota (2 Paid / Month, >2 = LOP) */}
+          <div className="p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                Leave Balance ({MONTHLY_PAID_LEAVE_QUOTA}/Mo Paid)
+              </span>
+              {monthLeaveBal.pendingLeavesCount > 0 && (
+                <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900">
+                  {monthLeaveBal.pendingLeavesCount} pending
+                </span>
+              )}
             </div>
-            <div>
-              <label className="block text-[10px] font-black uppercase text-[#525B55] mb-1">
-                Holiday Occasion Name
-              </label>
-              <input
-                type="text"
-                value={newHolName}
-                onChange={(e) => setNewHolName(e.target.value)}
-                placeholder="e.g. Pongal Festival / Kitchen Holiday"
-                className="w-full px-3 py-2 rounded-xl border border-[#E4D9C5] bg-[#FAF8F2] text-xs font-bold text-[#0B261A] outline-none"
-              />
+            <div className="grid grid-cols-3 gap-1.5 text-center tabular-nums">
+              <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
+                <span className="text-[9px] font-bold uppercase text-[#6D7A72] block">Used</span>
+                <strong className="text-sm font-black text-[#0B261A]">
+                  {monthLeaveBal.paidLeavesUsed}/{MONTHLY_PAID_LEAVE_QUOTA}
+                </strong>
+              </div>
+              <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
+                <span className="text-[9px] font-bold uppercase text-[#144D2E] block">Left</span>
+                <strong className="text-sm font-black text-[#144D2E]">
+                  {monthLeaveBal.remainingPaidLeaves}
+                </strong>
+              </div>
+              <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
+                <span className="text-[9px] font-bold uppercase text-red-700 block">LOP</span>
+                <strong className={`text-sm font-black ${monthLeaveBal.lopDays > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
+                  {monthLeaveBal.lopDays}d
+                </strong>
+              </div>
             </div>
           </div>
-          <button
-            type="button"
-            disabled={adminControls.busy || !newHolDate || newHolName.trim().length < 2}
-            onClick={async () => {
-              await adminControls.onAddHoliday(newHolDate, newHolName.trim());
-              setNewHolName('');
-            }}
-            className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white text-xs font-black cursor-pointer shrink-0"
-          >
-            Add Paid Holiday
-          </button>
+
+          {/* Inline Apply Leave Form */}
+          {showLeaveForm && onApplyLeave && (
+            <form onSubmit={handleLeaveSubmit} className="p-3 bg-[#EFF7F1] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase text-[#144D2E]">
+                  New Leave Request
+                </span>
+                {monthLeaveBal.remainingPaidLeaves === 0 && (
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-800">
+                    Loss of Pay
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="date"
+                  required
+                  value={leaveDate}
+                  onChange={(e) => setLeaveDate(e.target.value)}
+                  className="px-2 py-1.5 rounded-lg border border-[#C6E1CF] bg-white text-[11px] font-bold outline-none"
+                />
+                <select
+                  value={leaveType}
+                  onChange={(e) => setLeaveType(e.target.value === 'paid' ? 'paid' : 'casual')}
+                  className="px-2 py-1.5 rounded-lg border border-[#C6E1CF] bg-white text-[11px] font-bold outline-none"
+                >
+                  <option value="casual">Casual Leave</option>
+                  <option value="paid">Paid Leave</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  required
+                  value={leaveReason}
+                  onChange={(e) => setLeaveReason(e.target.value)}
+                  placeholder="Reason..."
+                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#C6E1CF] bg-white text-[11px] outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={submittingLeave}
+                  className="px-3 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white text-[11px] font-black cursor-pointer shrink-0"
+                >
+                  {submittingLeave ? '...' : 'Apply'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Holidays List */}
+          <div className="p-3 space-y-1.5 flex-1">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+              Paid Holidays ({monthHolidays.length})
+            </div>
+            {monthHolidays.length === 0 ? (
+              <p className="text-[11px] text-[#6D7A72]">No public holidays in {MONTH_NAMES[month]} {year}.</p>
+            ) : (
+              <div className="space-y-1 max-h-32 overflow-y-auto pr-0.5">
+                {monthHolidays.map((h) => (
+                  <div
+                    key={h.date}
+                    className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white border border-[#E4D9C5] text-[11px]"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono font-bold text-[#144D2E] shrink-0">
+                        {formatStandardDate(h.date).slice(0, 6)}
+                      </span>
+                      <span className="font-bold text-[#0B261A] truncate">{h.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[9px] font-black uppercase text-[#144D2E] bg-[#DCF2E3] px-1.5 py-0.5 rounded">
+                        Paid
+                      </span>
+                      {h.kind === 'company' && adminControls?.onRemoveHoliday && (
+                        <button
+                          type="button"
+                          disabled={adminControls.busy}
+                          onClick={() => adminControls.onRemoveHoliday?.(h.date)}
+                          className="text-red-600 hover:text-red-800 cursor-pointer"
+                          title="Remove custom holiday"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Compact Admin Add Custom Holiday */}
+          {adminControls && (
+            <div className="p-3 space-y-1.5 bg-white">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                Add Paid Holiday
+              </div>
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+                <input
+                  type="date"
+                  value={newHolDate}
+                  onChange={(e) => setNewHolDate(e.target.value)}
+                  className="w-[125px] px-2 py-1.5 rounded-lg border border-[#E4D9C5] bg-[#FAF8F2] text-[11px] font-bold outline-none"
+                />
+                <input
+                  type="text"
+                  value={newHolName}
+                  onChange={(e) => setNewHolName(e.target.value)}
+                  placeholder="Holiday name"
+                  className="flex-1 min-w-[100px] px-2 py-1.5 rounded-lg border border-[#E4D9C5] bg-[#FAF8F2] text-[11px] font-medium outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={adminControls.busy || !newHolDate || newHolName.trim().length < 2}
+                  onClick={async () => {
+                    await adminControls.onAddHoliday(newHolDate, newHolName.trim());
+                    setNewHolName('');
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white text-[11px] font-black cursor-pointer shrink-0"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

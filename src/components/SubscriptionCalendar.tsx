@@ -736,7 +736,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   }, [interactiveDays]);
 
   return (
-    <div className="bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200 shadow-md max-w-md mx-auto space-y-4 font-sans">
+    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-zinc-200 shadow-sm max-w-sm mx-auto space-y-3 font-sans">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center border border-zinc-200">
@@ -849,9 +849,9 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 pt-1">
+        <div className="grid grid-cols-7 gap-1 pt-0.5">
           {Array.from({ length: firstDayWeekday }).map((_, emptyIdx) => (
-            <div key={`pad-${emptyIdx}`} className="w-9 h-9 sm:w-10 sm:h-10 mx-auto" />
+            <div key={`pad-${emptyIdx}`} className="w-8 h-8 sm:w-9 sm:h-9 mx-auto" />
           ))}
           {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map((dayNum) => {
             const id = `day-${selectedYear}-${selectedMonth + 1}-${dayNum}`;
@@ -860,7 +860,7 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
               return (
                 <div
                   key={id}
-                  className="w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex items-center justify-center text-xs text-zinc-300 bg-white/60 border border-dashed border-zinc-200 select-none"
+                  className="w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-full flex items-center justify-center text-[11px] text-zinc-300 bg-white/60 border border-dashed border-zinc-200 select-none"
                   title="Outside selected cycle window"
                 >
                   {dayNum}
@@ -872,9 +872,9 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
                 key={day.id}
                 type="button"
                 onClick={() => handleToggleInteractiveDay(day.id)}
-                className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-[11px] select-none ${
                   day.isDelivery
-                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold'
                     : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
                 }`}
               >

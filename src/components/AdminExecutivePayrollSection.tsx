@@ -596,11 +596,11 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                 <table className="w-full border-collapse text-left table-auto">
                   <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                     <tr>
-                      <th className="py-3 px-4 w-[27%]">Executive &amp; Payout Account</th>
-                      <th className="py-3 px-3 w-[22%]">Attendance &amp; Earned</th>
-                      <th className="py-3 px-3 w-[13%] text-right">Salary</th>
-                      <th className="py-3 px-3 w-[18%]">Salary Day &amp; Process</th>
-                      <th className="py-3 px-4 w-[20%] text-right">Actions</th>
+                      <th className="py-2.5 px-3 w-[27%]">Executive &amp; Payout Account</th>
+                      <th className="py-2.5 px-2.5 w-[22%]">Attendance &amp; Earned</th>
+                      <th className="py-2.5 px-2.5 w-[13%] text-right">Salary</th>
+                      <th className="py-2.5 px-2.5 w-[18%]">Salary Day &amp; Process</th>
+                      <th className="py-2.5 px-3 w-[20%] text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -613,7 +613,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
 
                       return (
                         <tr key={p.executiveId} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                          <td className="py-3.5 px-4 space-y-1">
+                          <td className="py-2.5 px-3 space-y-0.5">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-sm font-black font-heading text-zinc-950">{p.executiveName}</span>
                               <span
@@ -671,7 +671,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                           <td
                             onClick={() => onOpenProfileModal(p, 'salary')}
                             title={`Click to view ${monthLabel} & all monthly salary details`}
-                            className="py-3.5 px-3 tabular-nums cursor-pointer hover:bg-[#EFF7F1]/70 transition-colors"
+                            className="py-2.5 px-2.5 tabular-nums cursor-pointer hover:bg-[#EFF7F1]/70 transition-colors"
                           >
                             {p.selectedMonthSalary?.breakdown ? (
                               p.selectedMonthSalary.breakdown.isPreJoining ? (
@@ -706,7 +706,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             )}
                           </td>
 
-                          <td className="py-3.5 px-3 text-right tabular-nums">
+                          <td className="py-2.5 px-2.5 text-right tabular-nums">
                             <div className="font-black text-sm text-zinc-950 whitespace-nowrap">
                               ₹{Number(p.selectedMonthSalary?.netSalaryAmount || 0).toLocaleString('en-IN')}
                             </div>
@@ -741,7 +741,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             )}
                           </td>
 
-                          <td className="py-3.5 px-4 text-right">
+                          <td className="py-2.5 px-3 text-right">
                             <div className="flex flex-wrap items-center justify-end gap-1.5">
                               <button
                                 type="button"

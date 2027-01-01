@@ -393,28 +393,20 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. HEADER & DAILY ATTENDANCE SUMMARY METRICS */}
-      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-left">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-3 py-1 rounded-full border border-[#C9E7D2]">
-                Fleet Telemetry
-              </span>
-              <span className="text-xs font-bold text-zinc-500">Live Shift Logs &amp; OpenStreetMap • IST</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 flex items-center gap-2">
-              <UserCheck className="w-6 h-6 text-[#134E26]" />
-              <span>Attendance Monitor</span>
-            </h2>
-            <p className="text-xs text-zinc-500 font-medium mt-0.5">
-              Monitor live Coimbatore rider GPS pins, daily check-ins, check-outs, half-days, and persistent attendance logs in one place.
-            </p>
+    <div className="space-y-4">
+      {/* 1. COMPACT HEADER & DAILY ATTENDANCE STRIP */}
+      <div className="bg-white border border-[#EAE6DF] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3 text-left">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <UserCheck className="w-5 h-5 text-[#134E26] shrink-0" />
+            <h2 className="text-lg font-black font-heading text-zinc-950">Attendance Monitor</h2>
+            <span className="text-[10px] font-black uppercase tracking-wider bg-[#EAF7EE] text-[#134E26] px-2.5 py-0.5 rounded-full border border-[#C9E7D2]">
+              IST Live
+            </span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-1.5 bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-1.5">
               <Calendar className="w-3.5 h-3.5 text-[#134E26]" />
               <input
                 type="date"
@@ -430,7 +422,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 fetchAttendance();
                 onShowToast('Attendance logs refreshed.');
               }}
-              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 font-bold text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 text-[#134E26] ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -439,73 +431,43 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
             <button
               type="button"
               onClick={handleExportAttendanceCsv}
-              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs px-3 py-2 rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs px-2.5 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Export Excel</span>
+              <span>CSV</span>
             </button>
           </div>
         </div>
 
-        {/* METRIC CARDS FOR SELECTED DATE */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="p-4 rounded-2xl bg-zinc-50/80 border border-[#EAE6DF]">
-            <div className="text-[10px] font-black uppercase tracking-wider text-zinc-500">
-              Registered Team
-            </div>
-            <div className="text-xl sm:text-2xl font-black font-heading text-zinc-950 mt-1">
-              {dailySummary.totalExecutives}
-            </div>
-            <div className="text-[10px] text-zinc-400 mt-0.5">Delivery executives</div>
+        {/* COMPACT HAIRLINE METRIC STRIP */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE6DF] rounded-xl border border-[#EAE6DF] bg-[#FAF8F2]/60 text-xs">
+          <div className="px-3 py-2">
+            <span className="text-[9.5px] font-bold uppercase text-zinc-500 block">Team</span>
+            <strong className="text-base font-black text-zinc-950 tabular-nums">{dailySummary.totalExecutives}</strong>
           </div>
-
-          <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
-            <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-              Present ({selectedDate})
-            </div>
-            <div className="text-xl sm:text-2xl font-black font-heading text-emerald-950 mt-1">
-              {dailySummary.present}
-            </div>
-            <div className="text-[10px] text-emerald-700 mt-0.5">Checked in on duty</div>
+          <div className="px-3 py-2">
+            <span className="text-[9.5px] font-bold uppercase text-emerald-800 block">Present</span>
+            <strong className="text-base font-black text-emerald-950 tabular-nums">{dailySummary.present}</strong>
           </div>
-
-          <div className="p-4 rounded-2xl bg-blue-50/80 border border-blue-200/80">
-            <div className="text-[10px] font-black uppercase tracking-wider text-blue-800">
-              Checked Out
-            </div>
-            <div className="text-xl sm:text-2xl font-black font-heading text-blue-950 mt-1">
-              {dailySummary.checkedOut}
-            </div>
-            <div className="text-[10px] text-blue-700 mt-0.5">Shift completed</div>
+          <div className="px-3 py-2">
+            <span className="text-[9.5px] font-bold uppercase text-blue-800 block">Checked Out</span>
+            <strong className="text-base font-black text-blue-950 tabular-nums">{dailySummary.checkedOut}</strong>
           </div>
-
-          <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80">
-            <div className="text-[10px] font-black uppercase tracking-wider text-amber-800">
-              Half Day
-            </div>
-            <div className="text-xl sm:text-2xl font-black font-heading text-amber-950 mt-1">
-              {dailySummary.halfDay}
-            </div>
-            <div className="text-[10px] text-amber-700 mt-0.5">Partial shift logged</div>
+          <div className="px-3 py-2">
+            <span className="text-[9.5px] font-bold uppercase text-amber-800 block">Half Day</span>
+            <strong className="text-base font-black text-amber-950 tabular-nums">{dailySummary.halfDay}</strong>
           </div>
-
-          <div className="p-4 rounded-2xl bg-red-50/80 border border-red-200/80">
-            <div className="text-[10px] font-black uppercase tracking-wider text-red-800">
-              Absent / Leave
-            </div>
-            <div className="text-xl sm:text-2xl font-black font-heading text-red-950 mt-1">
-              {dailySummary.absent}
-            </div>
-            <div className="text-[10px] text-red-700 mt-0.5">Off duty on {selectedDate}</div>
+          <div className="px-3 py-2">
+            <span className="text-[9.5px] font-bold uppercase text-red-800 block">Absent</span>
+            <strong className="text-base font-black text-red-950 tabular-nums">{dailySummary.absent}</strong>
           </div>
         </div>
 
         {/* COMPACT TAB SWITCHER */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mr-1">Tab:</span>
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-100">
           {[
-            { id: 'attendance', label: 'Quick Attendance & Logs' },
-            { id: 'calendar', label: 'Paid Holiday Calendar' },
+            { id: 'attendance', label: 'Attendance & Logs' },
+            { id: 'calendar', label: 'Holiday & Leave Calendar' },
             { id: 'live', label: 'Live GPS Fleet' },
           ].map((tab) => (
             <button
