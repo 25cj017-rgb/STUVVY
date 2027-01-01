@@ -54,7 +54,11 @@ import { isSundayDate } from '@/utils/mealScheduleUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
 import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
-import { getGovernmentHolidayForDate } from '@/utils/executivePayrollUtils';
+import {
+  getGovernmentHolidayForDate,
+  MONTHLY_PAID_LEAVE_QUOTA,
+  type ExecutiveLeaveType,
+} from '@/utils/executivePayrollUtils';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   shouldPromptForDeliveryTime,
@@ -813,6 +817,38 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     return `${y}-${m}-${d}`;
   }, []);
 
+  const handleApplyLeave = async (
+    dateIso: string,
+    leaveType: ExecutiveLeaveType,
+    reason: string
+  ) => {
+    try {
+      const res = await fetch('/api/executive/payroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'apply_leave',
+          date: dateIso,
+          leaveType,
+          reason,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Leave request submitted for Admin approval.');
+        await fetchPayroll();
+      } else {
+        showToast(data.error || 'Could not submit leave request.');
+      }
+    } catch {
+      showToast('Network error submitting leave request.');
+    }
+  };
+
   const handleRegulariseAttendance = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!regDate) {
@@ -1121,7 +1157,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     },
     {
       id: 'attendance',
-      label: 'Attendance',
+      label: 'Calendar & Attendance',
       icon: <UserCheck className="w-4 h-4" />,
       badge: hasCheckedIn ? 'In' : undefined,
       badgeColor: 'green',
@@ -1518,6 +1554,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   )}
                 </div>
                 <div className="flex items-center gap-2 flex-wrap shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav('attendance')}
+                    className="min-h-[38px] px-3 py-2 rounded-lg bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#144D2E] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Calendar &amp; Leaves</span>
+                  </button>
                   {!hasCheckedIn ? (
                     <button
                       type="button"
@@ -2283,13 +2327,53 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 </div>
               )}
 
-              {/* Monthly Attendance & Paid Govt Holidays Calendar */}
+              {/* Monthly Attendance, Paid Govt Holidays & Leave Application Calendar */}
               <ExecutiveAttendanceCalendar
                 records={attendanceHistory}
                 customHolidays={payrollData?.holidays}
+                leaveRequests={payrollData?.leaveRequests || []}
                 defaultIsoDate={selectedDate}
                 executiveLabel={executive.name}
+                onApplyLeave={handleApplyLeave}
               />
+
+              {/* Submitted Leave Requests Status */}
+              {(payrollData?.leaveRequests || []).length > 0 && (
+                <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-[#144D2E]">
+                      My Leave Applications ({payrollData?.leaveRequests?.length || 0})
+                    </h4>
+                    <span className="text-[10.5px] font-bold text-[#525B55]">
+                      Policy: {MONTHLY_PAID_LEAVE_QUOTA} Paid Leaves/Month (Casual + Paid) • Beyond 2 days = Loss of Pay (LOP)
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[#F2E9D5] rounded-xl border border-[#E4D9C5]">
+                    {(payrollData?.leaveRequests || []).map((lv) => (
+                      <div key={lv.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono font-black text-[#144D2E]">{formatStandardDate(lv.date)}</span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F2] border border-[#E4D9C5] text-[#0B261A]">
+                            {lv.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'}
+                          </span>
+                          <span className="text-zinc-600">{lv.reason}</span>
+                        </div>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                            lv.status === 'approved'
+                              ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                              : lv.status === 'rejected'
+                              ? 'bg-red-50 text-red-800 border-red-200'
+                              : 'bg-amber-50 text-amber-900 border-amber-200'
+                          }`}
+                        >
+                          {lv.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Attendance History */}
               <div className="space-y-2 pt-2">

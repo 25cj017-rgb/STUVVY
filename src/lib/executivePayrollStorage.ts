@@ -14,6 +14,7 @@ import {
   PayoutMethod,
   ExecutiveSalaryCalculationBreakdown,
   type GovernmentHolidayEntry,
+  type ExecutiveLeaveRecord,
 } from '@/utils/executivePayrollUtils';
 
 export interface ExecutivePersonalDetails {
@@ -256,6 +257,20 @@ export function filterAttendanceRecordsForExecutive(
   });
 }
 
+export function filterLeaveRecordsForExecutive(
+  leaves: ExecutiveLeaveRecord[] | undefined,
+  exec: { id?: string; name?: string; mobile?: string }
+): ExecutiveLeaveRecord[] {
+  const cleanMob = (exec.mobile || '').replace(/\D/g, '').slice(-10);
+  const normName = (exec.name || '').trim().toUpperCase();
+  return (leaves || []).filter((l) => {
+    if (exec.id && l.executiveId === exec.id) return true;
+    const lMob = (l.executiveMobile || '').replace(/\D/g, '').slice(-10);
+    if (cleanMob && lMob && cleanMob === lMob) return true;
+    return Boolean(normName && l.executiveName?.trim().toUpperCase() === normName);
+  });
+}
+
 /**
  * Builds the effective salary month record for a given YYYY-MM, ensuring month-end Salary Day
  * (30th or 31st based on calendar month, 28th/29th in Feb) and Joining Date / Attendance breakdown
@@ -270,7 +285,8 @@ export function resolveEffectiveSalaryMonthRecord(
     isRegularised?: boolean;
     regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
   }> = [],
-  customHolidays?: GovernmentHolidayEntry[]
+  customHolidays?: GovernmentHolidayEntry[],
+  leaveRecords?: ExecutiveLeaveRecord[]
 ): ExecutiveSalaryMonthRecord {
   const salaryDayIso = getMonthSalaryDayIso(monthKey);
   const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
@@ -287,6 +303,7 @@ export function resolveEffectiveSalaryMonthRecord(
     joiningDateIso: profile.personalDetails?.joiningDate,
     attendanceRecords,
     customHolidays,
+    leaveRecords,
   });
 
   if (existing) {
@@ -343,13 +360,14 @@ export function getOrderedSalarySchedule(
   profile: ExecutivePayrollProfile,
   centerMonthKey: string = getCurrentIstMonthKey(),
   attendanceRecords: Array<{ date: string; status: string }> = [],
-  customHolidays?: GovernmentHolidayEntry[]
+  customHolidays?: GovernmentHolidayEntry[],
+  leaveRecords?: ExecutiveLeaveRecord[]
 ): ExecutiveSalaryMonthRecord[] {
   const keys = new Set<string>(getSalaryWindowMonthKeys(centerMonthKey, 3, 1));
   Object.keys(profile.salaryMonths || {}).forEach((k) => keys.add(k));
   return Array.from(keys)
     .sort((a, b) => b.localeCompare(a))
-    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk, attendanceRecords, customHolidays));
+    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk, attendanceRecords, customHolidays, leaveRecords));
 }
 
 export async function removeExecutivePayrollProfile(executiveId: string): Promise<void> {

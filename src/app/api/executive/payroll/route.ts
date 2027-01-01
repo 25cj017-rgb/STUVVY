@@ -14,15 +14,17 @@ import {
   resolveEffectiveSalaryMonthRecord,
   getOrderedSalarySchedule,
   filterAttendanceRecordsForExecutive,
+  filterLeaveRecordsForExecutive,
   PetrolClaimRecord,
 } from '@/lib/executivePayrollStorage';
-import { getSavedAttendanceStore } from '@/lib/attendanceStorage';
+import { getSavedAttendanceStore, applyExecutiveLeave } from '@/lib/attendanceStorage';
 import {
   getCurrentIstMonthKey,
   getTodayIstIsoDate,
   addDaysToIsoDate,
   formatIsoToDisplayDate,
   computePetrolClaimCycle,
+  computeMonthlyLeaveBalance,
   validatePayoutDetailsInput,
   normalizePayoutMethod,
   isUpiAppMode,
@@ -70,18 +72,21 @@ export async function GET() {
     ]);
     const profile = ensureExecutivePayrollProfile(payrollStore, exec);
     const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
+    const execLeaves = filterLeaveRecordsForExecutive(attendanceStore.leaveRequests, exec);
 
     const currentMonthSalary = resolveEffectiveSalaryMonthRecord(
       profile,
       currentMonthKey,
       execAttendance,
-      attendanceStore.holidays
+      attendanceStore.holidays,
+      execLeaves
     );
     const salarySchedule = getOrderedSalarySchedule(
       profile,
       currentMonthKey,
       execAttendance,
-      attendanceStore.holidays
+      attendanceStore.holidays,
+      execLeaves
     );
 
     const execClaims = payrollStore.petrolClaims
@@ -131,6 +136,8 @@ export async function GET() {
         salarySchedule,
         holidays: getAllMergedHolidays(attendanceStore.holidays),
         todayHoliday: getGovernmentHolidayForDate(todayIst, attendanceStore.holidays),
+        leaveRequests: execLeaves,
+        leaveBalance: computeMonthlyLeaveBalance({ monthKey: currentMonthKey, leaveRecords: execLeaves }),
         petrolClaims: execClaims,
         petrolCycle: cycle,
         petrolSummary: {
@@ -274,6 +281,28 @@ export async function POST(request: NextRequest) {
         success: true,
         claim: newClaim,
         message: `Petrol claim ₹${newClaim.claimAmount} submitted for Admin verification!`,
+      });
+    }
+
+    if (action === 'apply_leave') {
+      const res = await applyExecutiveLeave({
+        executiveId: exec.id,
+        executiveName: exec.name,
+        executiveMobile: exec.mobile,
+        date: String(body.date || ''),
+        leaveType: body.leaveType === 'paid' ? 'paid' : 'casual',
+        reason: body.reason,
+      });
+      const execLeaves = filterLeaveRecordsForExecutive(res.store.leaveRequests, exec);
+      return NextResponse.json({
+        success: true,
+        leaveRecord: res.record,
+        leaveRequests: execLeaves,
+        leaveBalance: computeMonthlyLeaveBalance({
+          monthKey: res.record.date.slice(0, 7),
+          leaveRecords: execLeaves,
+        }),
+        message: `Leave application submitted for ${res.record.date} (Admin approval pending).`,
       });
     }
 

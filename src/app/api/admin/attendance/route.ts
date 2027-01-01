@@ -6,6 +6,8 @@ import {
   reviewExecutiveRegularisation,
   addCustomHoliday,
   removeCustomHoliday,
+  applyExecutiveLeave,
+  reviewExecutiveLeave,
   getTodayIstDate,
   AttendanceShift,
 } from '@/lib/attendanceStorage';
@@ -50,6 +52,7 @@ export async function GET(request: Request) {
         holidays: mergedHolidays,
         customHolidays: store.holidays || [],
         todayHoliday,
+        leaveRequests: store.leaveRequests || [],
         stats: {
           totalExecutives: store.executives.length,
           presentCount,
@@ -120,6 +123,39 @@ export async function POST(request: Request) {
         customHolidays: store.holidays || [],
         todayHoliday: getGovernmentHolidayForDate(getTodayIstDate(), store.holidays),
         message: `Removed custom holiday on ${body.date}`,
+      });
+    }
+
+    if (action === 'apply_leave') {
+      const res = await applyExecutiveLeave({
+        executiveId: body.executiveId,
+        executiveName: String(body.executiveName || ''),
+        executiveMobile: body.executiveMobile,
+        date: String(body.date || ''),
+        leaveType: body.leaveType === 'paid' ? 'paid' : 'casual',
+        reason: body.reason,
+      });
+      return NextResponse.json({
+        success: true,
+        leaveRecord: res.record,
+        leaveRequests: res.store.leaveRequests || [],
+        message: `Leave request submitted for ${res.record.date}.`,
+      });
+    }
+
+    if (action === 'approve_leave' || action === 'reject_leave') {
+      const decision: 'approved' | 'rejected' =
+        action === 'approve_leave' ? 'approved' : 'rejected';
+      const res = await reviewExecutiveLeave({
+        leaveId: String(body.leaveId || ''),
+        decision,
+        reviewerName: 'Stuvvy Kitchen Admin',
+      });
+      return NextResponse.json({
+        success: true,
+        leaveRecord: res.record,
+        leaveRequests: res.store.leaveRequests || [],
+        message: `Leave ${decision} for ${res.record.executiveName} (${res.record.date}).`,
       });
     }
 

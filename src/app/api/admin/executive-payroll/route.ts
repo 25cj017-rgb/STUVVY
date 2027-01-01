@@ -9,6 +9,7 @@ import {
   resolveEffectiveSalaryMonthRecord,
   getOrderedSalarySchedule,
   filterAttendanceRecordsForExecutive,
+  filterLeaveRecordsForExecutive,
   ExecutivePersonalDetails,
   ExecutiveBankUpiDetails,
   PetrolClaimRecord,
@@ -64,17 +65,20 @@ export async function GET(request: NextRequest) {
     const executiveProfiles = execStore.executives.map((exec) => {
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
       const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
+      const execLeaves = filterLeaveRecordsForExecutive(attendanceStore.leaveRequests, exec);
       const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(
         profile,
         selectedMonthKey,
         execAttendance,
-        attendanceStore.holidays
+        attendanceStore.holidays,
+        execLeaves
       );
       const salarySchedule = getOrderedSalarySchedule(
         profile,
         selectedMonthKey,
         execAttendance,
-        attendanceStore.holidays
+        attendanceStore.holidays,
+        execLeaves
       );
       const execClaims = allClaimsSorted.filter(
         (c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile)
@@ -307,12 +311,14 @@ export async function POST(request: NextRequest) {
 
       const attendanceStore = await getSavedAttendanceStore();
       const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
+      const execLeaves = filterLeaveRecordsForExecutive(attendanceStore.leaveRequests, exec);
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
       const existing = resolveEffectiveSalaryMonthRecord(
         profile,
         monthKey,
         execAttendance,
-        attendanceStore.holidays
+        attendanceStore.holidays,
+        execLeaves
       );
       const nextStatus: SalaryMonthStatus =
         status === 'processed'
@@ -338,7 +344,8 @@ export async function POST(request: NextRequest) {
         { ...profile, baseSalary: nextBase },
         monthKey,
         execAttendance,
-        attendanceStore.holidays
+        attendanceStore.holidays,
+        execLeaves
       ).breakdown;
       const suggestedNet =
         resolvedBreakdown?.suggestedPayableSalary !== undefined

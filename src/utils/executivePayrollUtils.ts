@@ -3,6 +3,67 @@ import { formatDisplayDate } from './subscriptionUtils';
 export type SalaryMonthStatus = 'not_processed' | 'approved' | 'processed';
 export type PetrolClaimStatus = 'submitted' | 'verified' | 'approved' | 'paid' | 'rejected';
 export type PayoutMethod = 'gpay' | 'phonepe' | 'upi' | 'bank' | 'cash';
+export type ExecutiveLeaveType = 'casual' | 'paid';
+export type ExecutiveLeaveStatus = 'pending' | 'approved' | 'rejected';
+
+export const MONTHLY_PAID_LEAVE_QUOTA = 2;
+
+export interface ExecutiveLeaveRecord {
+  id: string;
+  date: string; // YYYY-MM-DD
+  executiveId: string;
+  executiveName: string;
+  executiveMobile?: string;
+  leaveType: ExecutiveLeaveType;
+  reason?: string;
+  status: ExecutiveLeaveStatus;
+  appliedAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface MonthlyLeaveBalanceSummary {
+  monthKey: string;
+  quota: number;
+  casualUsed: number;
+  paidUsed: number;
+  totalApprovedLeaves: number;
+  paidLeavesUsed: number;
+  remainingPaidLeaves: number;
+  lopDays: number;
+  pendingLeavesCount: number;
+}
+
+export function computeMonthlyLeaveBalance(params: {
+  monthKey: string;
+  leaveRecords?: ExecutiveLeaveRecord[];
+}): MonthlyLeaveBalanceSummary {
+  const cleanMonth = String(params.monthKey || '').trim().slice(0, 7);
+  const inMonth = (params.leaveRecords || []).filter((l) =>
+    String(l.date || '').trim().startsWith(`${cleanMonth}-`)
+  );
+  const approved = inMonth.filter((l) => l.status === 'approved');
+  const pending = inMonth.filter((l) => l.status === 'pending');
+
+  const casualUsed = approved.filter((l) => l.leaveType === 'casual').length;
+  const paidUsed = approved.filter((l) => l.leaveType === 'paid').length;
+  const totalApprovedLeaves = approved.length;
+  const paidLeavesUsed = Math.min(MONTHLY_PAID_LEAVE_QUOTA, totalApprovedLeaves);
+  const remainingPaidLeaves = Math.max(0, MONTHLY_PAID_LEAVE_QUOTA - totalApprovedLeaves);
+  const lopDays = Math.max(0, totalApprovedLeaves - MONTHLY_PAID_LEAVE_QUOTA);
+
+  return {
+    monthKey: cleanMonth,
+    quota: MONTHLY_PAID_LEAVE_QUOTA,
+    casualUsed,
+    paidUsed,
+    totalApprovedLeaves,
+    paidLeavesUsed,
+    remainingPaidLeaves,
+    lopDays,
+    pendingLeavesCount: pending.length,
+  };
+}
 
 export interface GovernmentHolidayEntry {
   date: string; // YYYY-MM-DD
@@ -120,6 +181,8 @@ export interface ExecutiveSalaryCalculationBreakdown {
   absentDays: number;
   holidayDays?: number;
   holidayDates?: string[];
+  paidLeaveDays?: number;
+  lopDays?: number;
   pendingRegularisationDays: number;
   loggedDaysCount: number;
   unloggedElapsedDays: number;
@@ -380,6 +443,7 @@ export function calculateMonthlySalaryBreakdown(params: {
   }>;
   todayIso?: string;
   customHolidays?: GovernmentHolidayEntry[];
+  leaveRecords?: ExecutiveLeaveRecord[];
 }): ExecutiveSalaryCalculationBreakdown {
   const match = /^(\d{4})-(\d{2})$/.exec((params.monthKey || '').trim());
   const todayIso = params.todayIso || getTodayIstIsoDate();
@@ -445,9 +509,33 @@ export function calculateMonthlySalaryBreakdown(params: {
     for (const hol of monthHolidays) {
       statusByDate.set(hol.date, 'present');
     }
+
+    // Apply Executive Leaves: first 2 approved leaves/month = Paid Leave (present), beyond 2 = Loss of Pay (absent)
+    const approvedLeaves = (params.leaveRecords || [])
+      .filter(
+        (l) =>
+          l.status === 'approved' &&
+          l.date >= effectiveStartIso &&
+          l.date <= monthEndIso &&
+          !holidayDateSet.has(l.date)
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    approvedLeaves.forEach((lv, idx) => {
+      if (idx < MONTHLY_PAID_LEAVE_QUOTA) {
+        statusByDate.set(lv.date, 'present');
+      } else {
+        statusByDate.set(lv.date, 'absent');
+      }
+    });
   }
   const holidayDays = isPreJoining ? 0 : monthHolidays.length;
   const holidayDates = isPreJoining ? [] : monthHolidays.map((h) => h.date);
+  const leaveBal = isPreJoining
+    ? { paidLeavesUsed: 0, lopDays: 0 }
+    : computeMonthlyLeaveBalance({ monthKey, leaveRecords: params.leaveRecords });
+  const paidLeaveDays = leaveBal.paidLeavesUsed;
+  const lopDays = leaveBal.lopDays;
   const pendingRegularisationDays = pendingRegDates.size;
 
   let presentDays = 0;
@@ -504,6 +592,8 @@ export function calculateMonthlySalaryBreakdown(params: {
     absentDays,
     holidayDays,
     holidayDates,
+    paidLeaveDays,
+    lopDays,
     pendingRegularisationDays,
     loggedDaysCount,
     unloggedElapsedDays,

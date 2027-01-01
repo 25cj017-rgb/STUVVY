@@ -2,7 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
-import { getGovernmentHolidayForDate, type GovernmentHolidayEntry } from '@/utils/executivePayrollUtils';
+import {
+  getGovernmentHolidayForDate,
+  type GovernmentHolidayEntry,
+  type ExecutiveLeaveRecord,
+  type ExecutiveLeaveType,
+} from '@/utils/executivePayrollUtils';
 
 export type AttendanceStatus = 'present' | 'half_day' | 'absent';
 export type AttendanceShift = 'Full Day' | 'Breakfast' | 'Lunch' | 'Dinner';
@@ -61,6 +66,7 @@ export interface AttendanceStoreData {
   records: AttendanceLogRecord[];
   events: AttendanceActivityEvent[];
   holidays?: GovernmentHolidayEntry[];
+  leaveRequests?: ExecutiveLeaveRecord[];
 }
 
 const REPO_ATTENDANCE_PATH = path.join(process.cwd(), 'src', 'data', 'stuvvy_executive_attendance.json');
@@ -125,6 +131,7 @@ export async function fetchAttendanceStoreFromCloud(): Promise<AttendanceStoreDa
       records: Array.isArray(parsed.records) ? parsed.records : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
       holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
+      leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
     };
   }
   return null;
@@ -164,6 +171,7 @@ export async function getSavedAttendanceStore(): Promise<AttendanceStoreData> {
           records: Array.isArray(parsed.records) ? parsed.records : [],
           events: Array.isArray(parsed.events) ? parsed.events : [],
           holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
+          leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
         };
         globalThis.__stuvvyAttendanceStore = store;
         return store;
@@ -181,6 +189,7 @@ export async function getSavedAttendanceStore(): Promise<AttendanceStoreData> {
           records: Array.isArray(parsed.records) ? parsed.records : [],
           events: Array.isArray(parsed.events) ? parsed.events : [],
           holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
+          leaveRequests: Array.isArray(parsed.leaveRequests) ? parsed.leaveRequests : [],
         };
         globalThis.__stuvvyAttendanceStore = store;
         return store;
@@ -547,4 +556,79 @@ export async function removeCustomHoliday(date: string): Promise<AttendanceStore
   store.holidays = (store.holidays || []).filter((h) => h.date !== clean);
   await saveAttendanceStore(store);
   return store;
+}
+
+export async function applyExecutiveLeave(params: {
+  executiveId?: string;
+  executiveName: string;
+  executiveMobile?: string;
+  date: string;
+  leaveType: ExecutiveLeaveType;
+  reason?: string;
+}): Promise<{ record: ExecutiveLeaveRecord; store: AttendanceStoreData }> {
+  const date = String(params.date || '').trim().slice(0, 10);
+  const execName = String(params.executiveName || '').trim().toUpperCase();
+  const cleanMob = normalizeExecMobile(params.executiveMobile);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !execName) {
+    throw new Error('Valid leave date (YYYY-MM-DD) and executive name are required.');
+  }
+  const store = await getSavedAttendanceStore();
+  const hol = getGovernmentHolidayForDate(date, store.holidays);
+  if (hol) {
+    throw new Error(`${date} (${hol.name}) is already a Paid Government Holiday — no leave needed.`);
+  }
+
+  const execId = params.executiveId || makeExecutiveId(execName, cleanMob);
+  const leaves = Array.isArray(store.leaveRequests) ? store.leaveRequests : [];
+  const dup = leaves.find(
+    (l) =>
+      l.date === date &&
+      l.status !== 'rejected' &&
+      (l.executiveId === execId ||
+        (cleanMob && l.executiveMobile && l.executiveMobile === cleanMob) ||
+        l.executiveName === execName)
+  );
+  if (dup) {
+    throw new Error(`A leave request for ${date} already exists (${dup.status}).`);
+  }
+
+  const nowIso = new Date().toISOString();
+  const record: ExecutiveLeaveRecord = {
+    id: `LVE-${date}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+    date,
+    executiveId: execId,
+    executiveName: execName,
+    executiveMobile: cleanMob || undefined,
+    leaveType: params.leaveType === 'paid' ? 'paid' : 'casual',
+    reason: params.reason?.trim() || (params.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'),
+    status: 'pending',
+    appliedAt: nowIso,
+  };
+  store.leaveRequests = [record, ...leaves].slice(0, 500);
+  await saveAttendanceStore(store);
+  return { record, store };
+}
+
+export async function reviewExecutiveLeave(params: {
+  leaveId: string;
+  decision: 'approved' | 'rejected';
+  reviewerName?: string;
+}): Promise<{ record: ExecutiveLeaveRecord; store: AttendanceStoreData }> {
+  const store = await getSavedAttendanceStore();
+  const leaves = Array.isArray(store.leaveRequests) ? store.leaveRequests : [];
+  const idx = leaves.findIndex((l) => l.id === params.leaveId);
+  if (idx < 0) {
+    throw new Error('Leave request not found.');
+  }
+  const nowIso = new Date().toISOString();
+  const updated: ExecutiveLeaveRecord = {
+    ...leaves[idx],
+    status: params.decision,
+    reviewedBy: params.reviewerName || 'Stuvvy Admin',
+    reviewedAt: nowIso,
+  };
+  leaves[idx] = updated;
+  store.leaveRequests = leaves;
+  await saveAttendanceStore(store);
+  return { record: updated, store };
 }

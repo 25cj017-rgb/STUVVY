@@ -26,7 +26,13 @@ import {
 import { AdminLiveFleetTracker } from './AdminLiveFleetTracker';
 import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
 import { formatDisplayDate, parseDateFlexible } from '@/utils/subscriptionUtils';
-import { getGovernmentHolidayForDate, type GovernmentHolidayEntry } from '@/utils/executivePayrollUtils';
+import {
+  computeMonthlyLeaveBalance,
+  getGovernmentHolidayForDate,
+  MONTHLY_PAID_LEAVE_QUOTA,
+  type ExecutiveLeaveRecord,
+  type GovernmentHolidayEntry,
+} from '@/utils/executivePayrollUtils';
 import type {
   DeliveryExecutive,
   AttendanceLogRecord,
@@ -62,6 +68,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   const [records, setRecords] = useState<AttendanceLogRecord[]>([]);
   const [events, setEvents] = useState<AttendanceActivityEvent[]>([]);
   const [customHolidays, setCustomHolidays] = useState<GovernmentHolidayEntry[]>([]);
+  const [leaveRequests, setLeaveRequests] = useState<ExecutiveLeaveRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -91,6 +98,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         setRecords(recList);
         setEvents(data.events || []);
         setCustomHolidays(Array.isArray(data.customHolidays) ? data.customHolidays : []);
+        setLeaveRequests(Array.isArray(data.leaveRequests) ? data.leaveRequests : []);
 
         const presentToday = recList.filter(
           (r) => r.date === selectedDate && (r.status === 'present' || r.status === 'half_day')
@@ -163,6 +171,34 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         onShowToast(data.message || 'Custom holiday removed.');
       } else {
         onShowToast(data.error || 'Could not remove holiday.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const pendingLeaves = useMemo(
+    () => leaveRequests.filter((l) => l.status === 'pending'),
+    [leaveRequests]
+  );
+
+  const handleReviewLeave = async (
+    leaveId: string,
+    decision: 'approve_leave' | 'reject_leave'
+  ) => {
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: decision, leaveId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setLeaveRequests(Array.isArray(data.leaveRequests) ? data.leaveRequests : []);
+        onShowToast(data.message || 'Leave status updated.');
+      } else {
+        onShowToast(data.error || 'Could not update leave request.');
       }
     } finally {
       setSubmitting(false);
@@ -496,11 +532,12 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         <AdminLiveFleetTracker onShowToast={onShowToast} embedded />
       )}
 
-      {/* PAID HOLIDAY CALENDAR TAB */}
+      {/* PAID HOLIDAY & LEAVE CALENDAR TAB */}
       {viewSection === 'calendar' && (
         <ExecutiveAttendanceCalendar
           records={records}
           customHolidays={customHolidays}
+          leaveRequests={leaveRequests}
           defaultIsoDate={selectedDate}
           executiveLabel={execName.trim() || undefined}
           adminControls={{
@@ -513,6 +550,71 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
       {viewSection === 'attendance' && (
         <div className="space-y-4">
+      {/* PENDING EXECUTIVE LEAVE REQUESTS (2 PAID LEAVES/MONTH, BEYOND 2 = LOP) */}
+      {pendingLeaves.length > 0 && (
+        <div className="bg-[#EFF7F1] border border-[#82CAA0] rounded-2xl p-4 sm:p-5 space-y-3 text-left">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#C6E1CF] pb-2.5">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider bg-white text-[#144D2E] border border-[#82CAA0] px-2.5 py-0.5 rounded-full">
+                Leave Approvals • {MONTHLY_PAID_LEAVE_QUOTA} Paid Days/Mo
+              </span>
+              <h3 className="text-sm font-black font-heading text-[#0B261A] mt-1">
+                Pending Leave Applications ({pendingLeaves.length})
+              </h3>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {pendingLeaves.map((lv) => {
+              const execMonthLeaves = leaveRequests.filter(
+                (x) => x.executiveName === lv.executiveName && x.date.slice(0, 7) === lv.date.slice(0, 7)
+              );
+              const bal = computeMonthlyLeaveBalance({
+                monthKey: lv.date.slice(0, 7),
+                leaveRecords: execMonthLeaves,
+              });
+              const willBeLop = bal.remainingPaidLeaves === 0;
+              return (
+                <div key={lv.id} className="bg-white rounded-xl border border-[#C6E1CF] p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="font-black text-[#0B261A]">{lv.executiveName}</span>
+                    <span
+                      className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                        willBeLop
+                          ? 'bg-red-50 text-red-800 border-red-200'
+                          : 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
+                      }`}
+                    >
+                      {willBeLop ? 'Loss of Pay (>2d)' : `Paid (${bal.paidLeavesUsed + 1}/${MONTHLY_PAID_LEAVE_QUOTA})`}
+                    </span>
+                  </div>
+                  <div className="font-bold text-[#144D2E]">
+                    {formatDisplayDate(parseDateFlexible(lv.date))} • {lv.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'}
+                  </div>
+                  {lv.reason && <p className="text-[11px] text-zinc-600">{lv.reason}</p>}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleReviewLeave(lv.id, 'approve_leave')}
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white font-black cursor-pointer disabled:opacity-50"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleReviewLeave(lv.id, 'reject_leave')}
+                      className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 font-black cursor-pointer disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {/* PENDING REGULARISATION APPROVALS (EXCLUDED FROM SALARY UNTIL APPROVED BY ADMIN) */}
       {pendingRegularisations.length > 0 && (
         <div className="bg-[#FDF6E7] border-2 border-[#E6C26B] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3 text-left">

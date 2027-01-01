@@ -49,8 +49,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [portalsOpen, setPortalsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAdminAuthed, setIsAdminAuthed] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const portalsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      setIsAdminAuthed(sessionStorage.getItem('stuvvy_admin_auth') === 'true');
+    } catch {}
+  }, [pathname, portalsOpen]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -198,15 +205,17 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 </Link>
 
                 <div className="border-t border-[#F2E9D5] mt-1 pt-1">
-                  <Link
-                    href="/register"
-                    onClick={() => setPortalsOpen(false)}
-                    role="menuitem"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-bold text-[#144D2E] hover:bg-[#ECFDF5]"
-                  >
-                    <CalendarCheck className="w-4 h-4 text-[#144D2E]" />
-                    <span>Direct Registration Form</span>
-                  </Link>
+                  {isAdminAuthed && (
+                    <Link
+                      href="/register"
+                      onClick={() => setPortalsOpen(false)}
+                      role="menuitem"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-bold text-[#144D2E] hover:bg-[#ECFDF5]"
+                    >
+                      <CalendarCheck className="w-4 h-4 text-[#144D2E]" />
+                      <span>Direct Registration Form</span>
+                    </Link>
+                  )}
                   <a
                     href={STUVVY_CORPORATE.swiggy.orderUrl}
                     target="_blank"

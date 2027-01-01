@@ -1,11 +1,15 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Sparkles, CalendarPlus } from 'lucide-react';
 import {
+  computeMonthlyLeaveBalance,
   getAllMergedHolidays,
   getGovernmentHolidayForDate,
   getGovernmentHolidaysForMonth,
+  MONTHLY_PAID_LEAVE_QUOTA,
+  type ExecutiveLeaveRecord,
+  type ExecutiveLeaveType,
   type GovernmentHolidayEntry,
 } from '@/utils/executivePayrollUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
@@ -22,8 +26,10 @@ interface CalendarAttendanceRecord {
 interface ExecutiveAttendanceCalendarProps {
   records: CalendarAttendanceRecord[];
   customHolidays?: GovernmentHolidayEntry[];
+  leaveRequests?: ExecutiveLeaveRecord[];
   defaultIsoDate?: string;
   executiveLabel?: string;
+  onApplyLeave?: (dateIso: string, leaveType: ExecutiveLeaveType, reason: string) => Promise<void>;
   adminControls?: {
     onAddHoliday: (dateIso: string, name: string) => Promise<void>;
     onRemoveHoliday?: (dateIso: string) => Promise<void>;
@@ -40,8 +46,10 @@ const MONTH_NAMES = [
 export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarProps> = ({
   records,
   customHolidays,
+  leaveRequests = [],
   defaultIsoDate,
   executiveLabel,
+  onApplyLeave,
   adminControls,
 }) => {
   const initialDate = useMemo(() => {
@@ -55,6 +63,13 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   const [month, setMonth] = useState<number>(initialDate.m);
   const [newHolDate, setNewHolDate] = useState<string>(defaultIsoDate || '');
   const [newHolName, setNewHolName] = useState<string>('');
+
+  // Leave application state
+  const [showLeaveForm, setShowLeaveForm] = useState(false);
+  const [leaveDate, setLeaveDate] = useState<string>(defaultIsoDate || '');
+  const [leaveType, setLeaveType] = useState<ExecutiveLeaveType>('casual');
+  const [leaveReason, setLeaveReason] = useState('');
+  const [submittingLeave, setSubmittingLeave] = useState(false);
 
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
   const daysInMonth = useMemo(() => new Date(year, month + 1, 0).getDate(), [year, month]);
@@ -74,6 +89,34 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
     }
     return map;
   }, [records]);
+
+  const monthLeaveBal = useMemo(
+    () => computeMonthlyLeaveBalance({ monthKey, leaveRecords: leaveRequests }),
+    [monthKey, leaveRequests]
+  );
+
+  // Classify each approved/pending leave in this month as Paid Leave (first 2) or LOP (>2)
+  const leaveByDate = useMemo(() => {
+    const map = new Map<
+      string,
+      { record: ExecutiveLeaveRecord; isLop: boolean }
+    >();
+    const monthApproved = (leaveRequests || [])
+      .filter((l) => l.status === 'approved' && l.date.startsWith(`${monthKey}-`))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    monthApproved.forEach((l, idx) => {
+      map.set(l.date, { record: l, isLop: idx >= MONTHLY_PAID_LEAVE_QUOTA });
+    });
+    for (const l of leaveRequests || []) {
+      if (l.status !== 'rejected' && l.date.startsWith(`${monthKey}-`) && !map.has(l.date)) {
+        map.set(l.date, {
+          record: l,
+          isLop: monthApproved.length >= MONTHLY_PAID_LEAVE_QUOTA,
+        });
+      }
+    }
+    return map;
+  }, [leaveRequests, monthKey]);
 
   const todayHoliday = useMemo(
     () => (defaultIsoDate ? getGovernmentHolidayForDate(defaultIsoDate, customHolidays) : null),
@@ -95,6 +138,19 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
       setYear((y) => y + 1);
     } else {
       setMonth((m) => m + 1);
+    }
+  };
+
+  const handleLeaveSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onApplyLeave || !leaveDate) return;
+    setSubmittingLeave(true);
+    try {
+      await onApplyLeave(leaveDate, leaveType, leaveReason);
+      setLeaveReason('');
+      setShowLeaveForm(false);
+    } finally {
+      setSubmittingLeave(false);
     }
   };
 
@@ -122,7 +178,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
       <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#F2E9D5] pb-3">
         <div>
           <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-            Attendance &amp; Paid Holidays Calendar
+            Attendance, Paid Holidays &amp; Leave Calendar
           </div>
           <h4 className="text-base font-black font-heading text-[#0B261A] flex items-center gap-2 mt-0.5">
             <CalendarDays className="w-4 h-4 text-[#144D2E]" />
@@ -133,6 +189,16 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
           </h4>
         </div>
         <div className="flex items-center gap-1.5">
+          {onApplyLeave && (
+            <button
+              type="button"
+              onClick={() => setShowLeaveForm((v) => !v)}
+              className="px-3 py-1.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer mr-1"
+            >
+              <CalendarPlus className="w-3.5 h-3.5" />
+              <span>{showLeaveForm ? 'Close' : 'Apply Leave'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={prevMonth}
@@ -152,6 +218,111 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
         </div>
       </div>
 
+      {/* Paid Leave & Loss of Pay (LOP) Quota Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#E4D9C5] rounded-xl border border-[#E4D9C5] bg-[#FAF8F2] text-xs">
+        <div className="p-2.5">
+          <span className="text-[10px] font-bold uppercase text-[#525B55] block">Monthly Paid Leave</span>
+          <strong className="text-sm font-black text-[#144D2E]">
+            {MONTHLY_PAID_LEAVE_QUOTA} Days / Month
+          </strong>
+          <span className="text-[10px] text-[#525B55] block">Casual + Paid (Both Paid)</span>
+        </div>
+        <div className="p-2.5">
+          <span className="text-[10px] font-bold uppercase text-[#525B55] block">Paid Leaves Used</span>
+          <strong className="text-sm font-black text-[#0B261A]">
+            {monthLeaveBal.paidLeavesUsed} / {MONTHLY_PAID_LEAVE_QUOTA}
+          </strong>
+          <span className="text-[10px] text-[#525B55] block">
+            {monthLeaveBal.casualUsed} Casual • {monthLeaveBal.paidUsed} Paid
+          </span>
+        </div>
+        <div className="p-2.5">
+          <span className="text-[10px] font-bold uppercase text-[#144D2E] block">Remaining Paid</span>
+          <strong className="text-sm font-black text-[#144D2E]">
+            {monthLeaveBal.remainingPaidLeaves} Day{monthLeaveBal.remainingPaidLeaves === 1 ? '' : 's'}
+          </strong>
+          <span className="text-[10px] text-[#525B55] block">No salary deduction</span>
+        </div>
+        <div className="p-2.5">
+          <span className="text-[10px] font-bold uppercase text-red-700 block">Loss of Pay (&gt;2d)</span>
+          <strong className={`text-sm font-black ${monthLeaveBal.lopDays > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
+            {monthLeaveBal.lopDays} Day{monthLeaveBal.lopDays === 1 ? '' : 's'} LOP
+          </strong>
+          <span className="text-[10px] text-[#525B55] block">
+            {monthLeaveBal.pendingLeavesCount > 0 ? `${monthLeaveBal.pendingLeavesCount} pending` : 'After 2 days = LOP'}
+          </span>
+        </div>
+      </div>
+
+      {/* Executive Apply Leave Form */}
+      {showLeaveForm && onApplyLeave && (
+        <form
+          onSubmit={handleLeaveSubmit}
+          className="p-4 rounded-2xl bg-[#EFF7F1] border border-[#C6E1CF] space-y-3 text-xs"
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="font-black text-[#144D2E]">
+              Apply for Casual / Paid Leave ({MONTH_NAMES[month]} Quota: {monthLeaveBal.remainingPaidLeaves} Paid Left)
+            </div>
+            {monthLeaveBal.remainingPaidLeaves === 0 && (
+              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200">
+                Quota Used — Next Leave Will Be Loss of Pay (LOP)
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Leave Date *</label>
+              <input
+                type="date"
+                required
+                value={leaveDate}
+                onChange={(e) => setLeaveDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-bold text-[#0B261A] outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Leave Type *</label>
+              <select
+                value={leaveType}
+                onChange={(e) => setLeaveType(e.target.value === 'paid' ? 'paid' : 'casual')}
+                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-bold text-[#0B261A] outline-none"
+              >
+                <option value="casual">Casual Leave (Paid • 2/mo Quota)</option>
+                <option value="paid">Paid Leave (2/mo Quota)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-black uppercase text-[#456352] mb-1">Reason *</label>
+              <input
+                type="text"
+                required
+                value={leaveReason}
+                onChange={(e) => setLeaveReason(e.target.value)}
+                placeholder="Personal work / family event"
+                className="w-full px-3 py-2 rounded-xl border border-[#C6E1CF] bg-white font-medium text-[#0B261A] outline-none"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowLeaveForm(false)}
+              className="px-3.5 py-2 rounded-xl bg-white border border-[#C6E1CF] text-[#456352] font-bold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submittingLeave}
+              className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white font-black cursor-pointer"
+            >
+              {submittingLeave ? 'Submitting...' : 'Submit Leave Request'}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Calendar Grid */}
       <div className="bg-[#FAF8F2]/70 rounded-2xl border border-[#E4D9C5] p-3 space-y-2">
         <div className="grid grid-cols-7 text-center">
@@ -170,6 +341,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
           {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map((dayNum) => {
             const iso = `${monthKey}-${String(dayNum).padStart(2, '0')}`;
             const hol = mergedHolidays.find((h) => h.date === iso) || null;
+            const lvInfo = leaveByDate.get(iso);
             const rec = recordByDate.get(iso);
             const isToday = iso === defaultIsoDate;
 
@@ -177,6 +349,12 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
               rec?.isRegularised && rec.regularisationStatus && rec.regularisationStatus !== 'approved';
             const effectiveStatus = hol
               ? 'holiday'
+              : lvInfo
+              ? lvInfo.record.status === 'pending'
+                ? 'leave_pending'
+                : lvInfo.isLop
+                ? 'lop'
+                : 'paid_leave'
               : isPendingReg
               ? 'pending_reg'
               : rec?.status || 'none';
@@ -186,6 +364,15 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
             if (effectiveStatus === 'holiday') {
               cellCls = 'bg-[#FEF3C7] border-[#F59E0B] text-[#78350F] font-black';
               subTag = 'Paid Hol';
+            } else if (effectiveStatus === 'paid_leave') {
+              cellCls = 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1] font-black';
+              subTag = 'Paid Lve';
+            } else if (effectiveStatus === 'lop') {
+              cellCls = 'bg-red-50 border-red-300 text-red-800 font-black';
+              subTag = 'LOP';
+            } else if (effectiveStatus === 'leave_pending') {
+              cellCls = 'bg-purple-50 border-purple-200 text-purple-900 font-bold';
+              subTag = 'Lve Req';
             } else if (effectiveStatus === 'present') {
               cellCls = 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E] font-black';
               subTag = 'Present';
@@ -203,16 +390,26 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
             return (
               <div
                 key={iso}
+                onClick={() => {
+                  if (onApplyLeave && !hol) {
+                    setLeaveDate(iso);
+                    setShowLeaveForm(true);
+                  }
+                }}
                 title={
                   hol
-                    ? `${formatStandardDate(iso)} — ${hol.name} (Paid Government Holiday • Treated as Paid Working Day)`
+                    ? `${formatStandardDate(iso)} — ${hol.name} (Paid Government Holiday)`
+                    : lvInfo
+                    ? `${formatStandardDate(iso)} — ${lvInfo.record.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'} (${lvInfo.isLop ? 'LOP >2d' : 'Paid'}) • ${lvInfo.record.status}`
                     : rec
                     ? `${formatStandardDate(iso)} — ${rec.status}${rec.checkInTime ? ` (${rec.checkInTime})` : ''}`
+                    : onApplyLeave
+                    ? `${formatStandardDate(iso)} — Click to apply leave`
                     : formatStandardDate(iso)
                 }
                 className={`h-11 sm:h-12 rounded-xl border flex flex-col items-center justify-center p-0.5 text-xs relative ${cellCls} ${
                   isToday ? 'ring-2 ring-[#144D2E]' : ''
-                }`}
+                } ${onApplyLeave && !hol ? 'cursor-pointer hover:opacity-90' : ''}`}
               >
                 <span className="tabular-nums leading-none">{dayNum}</span>
                 {subTag && (
@@ -230,7 +427,15 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
       <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#525B55]">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded bg-[#FEF3C7] border border-[#F59E0B]" />
-          <span>Govt Holiday (Paid Working)</span>
+          <span>Govt Holiday (Paid)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded bg-[#E0F2FE] border border-[#7DD3FC]" />
+          <span>Paid Leave (2/mo)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded bg-red-50 border border-red-300" />
+          <span>LOP (&gt;2d) / Absent</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded bg-[#DCF2E3] border border-[#82CAA0]" />
@@ -239,10 +444,6 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded bg-amber-50 border border-amber-300" />
           <span>Half Day</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded bg-red-50 border border-red-200" />
-          <span>Absent</span>
         </span>
       </div>
 

@@ -30,6 +30,8 @@ import {
   PetrolClaimStatus,
   PayoutMethod,
   type GovernmentHolidayEntry,
+  type ExecutiveLeaveRecord,
+  type MonthlyLeaveBalanceSummary,
 } from '@/utils/executivePayrollUtils';
 import { ExecutivePayslipModal } from './ExecutivePayslipModal';
 import type {
@@ -55,6 +57,8 @@ export interface ExecutivePayrollPayload {
   salarySchedule: ExecutiveSalaryMonthRecord[];
   holidays?: GovernmentHolidayEntry[];
   todayHoliday?: GovernmentHolidayEntry | null;
+  leaveRequests?: ExecutiveLeaveRecord[];
+  leaveBalance?: MonthlyLeaveBalanceSummary;
   petrolClaims: PetrolClaimRecord[];
   petrolCycle: PetrolClaimCycleSummary;
   petrolSummary: {
