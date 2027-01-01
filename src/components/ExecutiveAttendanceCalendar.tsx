@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, CalendarPlus, X, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, CalendarPlus, X, Trash2, Pencil } from 'lucide-react';
 import {
   computeMonthlyLeaveBalance,
   formatLeaveTypeLabel,
@@ -37,6 +37,13 @@ interface ExecutiveAttendanceCalendarProps {
     reason: string,
     meta?: { receiptNote?: string; receiptFileName?: string; receiptDataUrl?: string }
   ) => Promise<void>;
+  onEditLeave?: (
+    leaveId: string,
+    dateIso: string,
+    leaveType: ExecutiveLeaveType,
+    reason: string,
+    meta?: { receiptNote?: string; receiptFileName?: string; receiptDataUrl?: string }
+  ) => Promise<void>;
   adminControls?: {
     onAddHoliday: (dateIso: string, name: string) => Promise<void>;
     onRemoveHoliday?: (dateIso: string) => Promise<void>;
@@ -57,6 +64,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   defaultIsoDate,
   executiveLabel,
   onApplyLeave,
+  onEditLeave,
   adminControls,
 }) => {
   const initialDate = useMemo(() => {
@@ -71,8 +79,9 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   const [newHolDate, setNewHolDate] = useState<string>(defaultIsoDate || '');
   const [newHolName, setNewHolName] = useState<string>('');
 
-  // Leave application state
+  // Leave application & edit state
   const [showLeaveForm, setShowLeaveForm] = useState(false);
+  const [editingLeaveId, setEditingLeaveId] = useState<string | null>(null);
   const [leaveDate, setLeaveDate] = useState<string>(defaultIsoDate || '');
   const [leaveType, setLeaveType] = useState<ExecutiveLeaveType>('casual');
   const [leaveReason, setLeaveReason] = useState('');
@@ -157,9 +166,44 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
     }
   };
 
+  const handleStartEditLeave = (l: ExecutiveLeaveRecord) => {
+    setEditingLeaveId(l.id);
+    setLeaveDate(l.date);
+    setLeaveType(normalizeLeaveType(l.leaveType));
+    setLeaveReason(l.reason || '');
+    setReceiptNote(l.receiptNote || '');
+    setReceiptFileName(l.receiptFileName || '');
+    setReceiptDataUrl(l.receiptDataUrl || '');
+    setShowLeaveForm(true);
+  };
+
+  const handleCancelLeaveForm = () => {
+    setEditingLeaveId(null);
+    setLeaveReason('');
+    setReceiptNote('');
+    setReceiptFileName('');
+    setReceiptDataUrl('');
+    setShowLeaveForm(false);
+  };
+
   const handleLeaveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!onApplyLeave || !leaveDate) return;
+    if (!leaveDate) return;
+    if (editingLeaveId && onEditLeave) {
+      setSubmittingLeave(true);
+      try {
+        await onEditLeave(editingLeaveId, leaveDate, leaveType, leaveReason, {
+          receiptNote: leaveType === 'sick' ? receiptNote.trim() || undefined : undefined,
+          receiptFileName: leaveType === 'sick' ? receiptFileName || undefined : undefined,
+          receiptDataUrl: leaveType === 'sick' ? receiptDataUrl || undefined : undefined,
+        });
+        handleCancelLeaveForm();
+      } finally {
+        setSubmittingLeave(false);
+      }
+      return;
+    }
+    if (!onApplyLeave) return;
     setSubmittingLeave(true);
     try {
       await onApplyLeave(leaveDate, leaveType, leaveReason, {
@@ -167,11 +211,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
         receiptFileName: leaveType === 'sick' ? receiptFileName || undefined : undefined,
         receiptDataUrl: leaveType === 'sick' ? receiptDataUrl || undefined : undefined,
       });
-      setLeaveReason('');
-      setReceiptNote('');
-      setReceiptFileName('');
-      setReceiptDataUrl('');
-      setShowLeaveForm(false);
+      handleCancelLeaveForm();
     } finally {
       setSubmittingLeave(false);
     }
@@ -391,18 +431,28 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
             </div>
           </div>
 
-          {/* Inline Apply Leave Form */}
-          {showLeaveForm && onApplyLeave && (
+          {/* Inline Apply / Edit Leave Form */}
+          {showLeaveForm && (onApplyLeave || (editingLeaveId && onEditLeave)) && (
             <form onSubmit={handleLeaveSubmit} className="p-3 bg-[#EFF7F1] space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase text-[#144D2E]">
-                  Apply Leave
+                  {editingLeaveId ? 'Edit Leave Request' : 'Apply Leave'}
                 </span>
-                {(leaveType !== 'casual' || monthLeaveBal.remainingPaidLeaves === 0) && (
-                  <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-800">
-                    Unpaid / LOP
-                  </span>
-                )}
+                <div className="flex items-center gap-1.5">
+                  {(leaveType !== 'casual' || monthLeaveBal.remainingPaidLeaves === 0) && (
+                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-800">
+                      Unpaid / LOP
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCancelLeaveForm}
+                    className="p-0.5 rounded text-[#525B55] hover:text-[#0B261A] cursor-pointer"
+                    title="Close leave form"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <input
@@ -474,10 +524,68 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
                   disabled={submittingLeave}
                   className="px-3 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] disabled:opacity-50 text-white text-[11px] font-black cursor-pointer shrink-0"
                 >
-                  {submittingLeave ? '...' : 'Apply'}
+                  {submittingLeave ? '...' : editingLeaveId ? 'Save' : 'Apply'}
                 </button>
               </div>
             </form>
+          )}
+
+          {/* Applied Leaves for Selected Month (with Edit for Pending) */}
+          {(leaveRequests || []).some((l) => l.date.startsWith(monthKey)) && (
+            <div className="p-3 space-y-1.5 bg-white">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                Applied Leaves ({(leaveRequests || []).filter((l) => l.date.startsWith(monthKey)).length})
+              </div>
+              <div className="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+                {(leaveRequests || [])
+                  .filter((l) => l.date.startsWith(monthKey))
+                  .map((l) => {
+                    const nt = normalizeLeaveType(l.leaveType);
+                    return (
+                      <div
+                        key={l.id}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF8F2] border border-[#E4D9C5] text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-mono font-bold text-[#0B261A]">
+                              {formatStandardDate(l.date).slice(0, 6)}
+                            </span>
+                            <span className="font-bold text-[#144D2E] truncate">
+                              {formatLeaveTypeLabel(nt)}
+                            </span>
+                            <span
+                              className={`text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded ${
+                                l.status === 'approved'
+                                  ? 'bg-[#DCF2E3] text-[#144D2E]'
+                                  : l.status === 'rejected'
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-amber-100 text-amber-900'
+                              }`}
+                            >
+                              {l.status}
+                            </span>
+                          </div>
+                          {l.reason && (
+                            <div className="text-[10px] text-[#525B55] truncate">{l.reason}</div>
+                          )}
+                        </div>
+                        {l.status === 'pending' && onEditLeave && (
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditLeave(l)}
+                            className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#C6E1CF] text-[#144D2E] hover:bg-[#DCF2E3] text-[10px] font-black cursor-pointer"
+                            title="Edit pending leave request"
+                          >
+                            <Pencil className="w-2.5 h-2.5" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
           )}
 
           {/* Holidays List */}

@@ -628,6 +628,102 @@ export async function applyExecutiveLeave(params: {
   return { record, store };
 }
 
+export async function editExecutiveLeave(params: {
+  leaveId: string;
+  executiveId?: string;
+  executiveName: string;
+  executiveMobile?: string;
+  date: string;
+  leaveType: ExecutiveLeaveType;
+  reason?: string;
+  receiptNote?: string;
+  receiptFileName?: string;
+  receiptDataUrl?: string;
+}): Promise<{ record: ExecutiveLeaveRecord; store: AttendanceStoreData }> {
+  const leaveId = String(params.leaveId || '').trim();
+  const date = String(params.date || '').trim().slice(0, 10);
+  const execName = String(params.executiveName || '').trim().toUpperCase();
+  const cleanMob = normalizeExecMobile(params.executiveMobile);
+  if (!leaveId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !execName) {
+    throw new Error('Leave ID, valid date (YYYY-MM-DD), and executive name are required.');
+  }
+
+  const store = await getSavedAttendanceStore();
+  const leaves = Array.isArray(store.leaveRequests) ? store.leaveRequests : [];
+  const idx = leaves.findIndex((l) => l.id === leaveId);
+  if (idx < 0) {
+    throw new Error('Leave request not found.');
+  }
+
+  const existing = leaves[idx];
+  const execId = params.executiveId || makeExecutiveId(execName, cleanMob);
+  const ownsRecord =
+    existing.executiveId === execId ||
+    (cleanMob && existing.executiveMobile && existing.executiveMobile === cleanMob) ||
+    existing.executiveName === execName;
+  if (!ownsRecord) {
+    throw new Error('You can only edit your own leave requests.');
+  }
+  if (existing.status !== 'pending') {
+    throw new Error(`Only pending leave requests can be edited (current status: ${existing.status}).`);
+  }
+
+  const hol = getGovernmentHolidayForDate(date, store.holidays);
+  if (hol) {
+    throw new Error(`${date} (${hol.name}) is already a Paid Government Holiday — no leave needed.`);
+  }
+
+  const dup = leaves.find(
+    (l) =>
+      l.id !== leaveId &&
+      l.date === date &&
+      l.status !== 'rejected' &&
+      (l.executiveId === execId ||
+        (cleanMob && l.executiveMobile && l.executiveMobile === cleanMob) ||
+        l.executiveName === execName)
+  );
+  if (dup) {
+    throw new Error(`Another leave request for ${date} already exists (${dup.status}).`);
+  }
+
+  const normType = normalizeLeaveType(params.leaveType);
+  const defaultReason =
+    normType === 'sick'
+      ? 'Sick Leave'
+      : normType === 'emergency'
+      ? 'Emergency Leave'
+      : 'Casual Leave';
+  const cleanReceiptData =
+    params.receiptDataUrl && params.receiptDataUrl.length <= 450_000
+      ? params.receiptDataUrl
+      : existing.receiptDataUrl;
+
+  const updated: ExecutiveLeaveRecord = {
+    ...existing,
+    date,
+    leaveType: normType,
+    reason: params.reason?.trim() || defaultReason,
+    receiptNote:
+      normType === 'sick'
+        ? params.receiptNote !== undefined
+          ? params.receiptNote.trim() || undefined
+          : existing.receiptNote
+        : undefined,
+    receiptFileName:
+      normType === 'sick'
+        ? params.receiptFileName !== undefined
+          ? params.receiptFileName.trim() || undefined
+          : existing.receiptFileName
+        : undefined,
+    receiptDataUrl: normType === 'sick' ? cleanReceiptData : undefined,
+  };
+
+  leaves[idx] = updated;
+  store.leaveRequests = leaves;
+  await saveAttendanceStore(store);
+  return { record: updated, store };
+}
+
 export async function reviewExecutiveLeave(params: {
   leaveId: string;
   decision: 'approved' | 'rejected';

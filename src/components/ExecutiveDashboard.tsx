@@ -279,7 +279,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   const [activeNav, _setActiveNav] = useState<ExecutiveNavScreen>('dashboard');
   const [deliveryTab, setDeliveryTab] = useState<ExecutiveDeliveryTab>('all');
-  const [deliveryViewStyle, setDeliveryViewStyle] = useState<'cards' | 'table'>('cards');
+  const [deliveryViewStyle, setDeliveryViewStyle] = useState<'cards' | 'table' | 'focus'>('cards');
+  const [focusIndex, setFocusIndex] = useState<number>(0);
+  const [skippedFocusIds, setSkippedFocusIds] = useState<string[]>([]);
   const [profileSubSection, setProfileSubSection] = useState<'salary' | 'petrol' | 'notifications' | 'support'>('salary');
   const setActiveNav = (nextScreen: ExecutiveNavScreen) => {
     _setActiveNav(nextScreen);
@@ -861,6 +863,44 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       }
     } catch {
       showToast('Network error submitting leave request.');
+    }
+  };
+
+  const handleEditLeave = async (
+    leaveId: string,
+    dateIso: string,
+    leaveType: ExecutiveLeaveType,
+    reason: string,
+    meta?: { receiptNote?: string; receiptFileName?: string; receiptDataUrl?: string }
+  ) => {
+    try {
+      const res = await fetch('/api/executive/payroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'edit_leave',
+          leaveId,
+          date: dateIso,
+          leaveType,
+          reason,
+          receiptNote: meta?.receiptNote,
+          receiptFileName: meta?.receiptFileName,
+          receiptDataUrl: meta?.receiptDataUrl,
+        }),
+      });
+      if (res.status === 401 || res.status === 403) {
+        onSessionExpired?.();
+        return;
+      }
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Leave request updated.');
+        await fetchPayroll();
+      } else {
+        showToast(data.error || 'Could not update leave request.');
+      }
+    } catch {
+      showToast('Network error updating leave request.');
     }
   };
 
@@ -1870,6 +1910,18 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 <div className="inline-flex items-center bg-white border border-[#E4D9C5] rounded-xl p-0.5 text-[11px] font-bold shrink-0">
                   <button
                     type="button"
+                    onClick={() => {
+                      setDeliveryViewStyle('focus');
+                      setFocusIndex(0);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer ${
+                      deliveryViewStyle === 'focus' ? 'bg-[#144D2E] text-white' : 'text-[#525B55]'
+                    }`}
+                  >
+                    Slide View
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setDeliveryViewStyle('cards')}
                     className={`px-2.5 py-1 rounded-lg cursor-pointer ${
                       deliveryViewStyle === 'cards' ? 'bg-[#144D2E] text-white' : 'text-[#525B55]'
@@ -2208,6 +2260,218 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       Only payment-verified, activated, unpaused subscriptions assigned to you appear here.
                     </p>
                   </div>
+                ) : deliveryViewStyle === 'focus' ? (
+                  (() => {
+                    const totalStops = visibleDeliveriesForNav.length;
+                    const deliveredCount = visibleDeliveriesForNav.filter((d) => d.status === 'delivered').length;
+                    const safeIdx = Math.min(Math.max(0, focusIndex), Math.max(0, totalStops - 1));
+                    const activeStop = visibleDeliveriesForNav[safeIdx];
+                    const skippedStops = visibleDeliveriesForNav.filter((d) => skippedFocusIds.includes(d.id) && d.status !== 'delivered');
+
+                    const jumpToNextUndelivered = (fromIdx: number) => {
+                      for (let step = 1; step <= totalStops; step++) {
+                        const candIdx = (fromIdx + step) % totalStops;
+                        const cand = visibleDeliveriesForNav[candIdx];
+                        if (cand && cand.status !== 'delivered') {
+                          setFocusIndex(candIdx);
+                          return;
+                        }
+                      }
+                      setFocusIndex((fromIdx + 1) % totalStops);
+                    };
+
+                    if (!activeStop) return null;
+                    const progressPct = totalStops > 0 ? Math.round((deliveredCount / totalStops) * 100) : 0;
+
+                    return (
+                      <div className="space-y-3">
+                        {/* Compact Progress & Prev/Next Bar */}
+                        <div className="bg-white rounded-2xl border border-[#EAE6DF] p-3 flex items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center justify-between text-[11px] font-bold">
+                              <span className="text-[#0B261A]">
+                                Stop {safeIdx + 1} of {totalStops}
+                              </span>
+                              <span className="text-[#144D2E] tabular-nums">
+                                {deliveredCount}/{totalStops} Delivered ({progressPct}%)
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-zinc-100 overflow-hidden">
+                              <div
+                                className="h-full bg-[#144D2E] rounded-full transition-all duration-300"
+                                style={{ width: `${progressPct}%` }}
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setFocusIndex((i) => (i - 1 + totalStops) % totalStops)}
+                              className="px-2.5 py-1.5 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-[#0B261A] text-[11px] font-bold cursor-pointer"
+                            >
+                              Prev
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFocusIndex((i) => (i + 1) % totalStops)}
+                              className="px-2.5 py-1.5 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-[#0B261A] text-[11px] font-bold cursor-pointer"
+                            >
+                              Next
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Single Active Delivery Slide Card */}
+                        <div className="bg-white rounded-2xl border-2 border-[#C9E7D2] p-4 sm:p-5 shadow-xs space-y-3.5 text-left">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E]">
+                                  {activeStop.mealSession}
+                                </span>
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#FBF7EE] border border-[#E4D9C5] text-[#525B55]">
+                                  {activeStop.planName}
+                                </span>
+                                {skippedFocusIds.includes(activeStop.id) && activeStop.status !== 'delivered' && (
+                                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                                    Skipped Earlier
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="text-lg font-black text-[#0B261A] mt-1.5">
+                                {activeStop.customerName}
+                              </h3>
+                              <p className="text-xs font-bold text-[#525B55] flex items-center gap-1 mt-0.5">
+                                <MapPin className="w-3.5 h-3.5 text-[#144D2E] shrink-0" />
+                                <span>{activeStop.area}</span>
+                              </p>
+                            </div>
+                            <span
+                              className={`shrink-0 text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                                activeStop.status === 'delivered'
+                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                  : activeStop.status === 'out_for_delivery'
+                                  ? 'bg-blue-100 text-blue-900 border-blue-200'
+                                  : activeStop.status === 'not_received'
+                                  ? 'bg-red-100 text-red-800 border-red-200'
+                                  : 'bg-amber-50 text-amber-900 border-amber-200'
+                              }`}
+                            >
+                              {activeStop.status === 'delivered'
+                                ? 'Delivered'
+                                : activeStop.status === 'out_for_delivery'
+                                ? 'Out for Delivery'
+                                : activeStop.status === 'not_received'
+                                ? 'Not Received'
+                                : 'Pending'}
+                            </span>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-xs text-zinc-800 leading-relaxed">
+                            <div className="text-[10px] font-black uppercase tracking-wider text-[#525B55] mb-0.5">
+                              Delivery Address
+                            </div>
+                            {activeStop.deliveryAddress}
+                          </div>
+
+                          {activeStop.deliveryInstructions && (
+                            <div className="text-[11px] font-semibold text-[#144D2E] bg-[#EFF7F1] border border-[#C9E7D2] px-3 py-2 rounded-xl">
+                              Note: {activeStop.deliveryInstructions}
+                            </div>
+                          )}
+
+                          {/* Action Buttons */}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                            <a
+                              href={`tel:+91${activeStop.customerMobile}`}
+                              className="px-3 py-2.5 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#144D2E] text-xs font-black inline-flex items-center justify-center gap-1.5"
+                            >
+                              <Phone className="w-3.5 h-3.5" />
+                              <span>Call</span>
+                            </a>
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeStop.deliveryAddress)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-black inline-flex items-center justify-center gap-1.5"
+                            >
+                              <Navigation className="w-3.5 h-3.5" />
+                              <span>Open Maps</span>
+                            </a>
+                            <button
+                              type="button"
+                              disabled={activeStop.status === 'out_for_delivery' || activeStop.status === 'delivered'}
+                              onClick={() => handleUpdateDeliveryStatus(activeStop, 'out_for_delivery')}
+                              className="px-3 py-2.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black cursor-pointer disabled:opacity-50"
+                            >
+                              Start Delivery
+                            </button>
+                            <button
+                              type="button"
+                              disabled={activeStop.status === 'delivered'}
+                              onClick={async () => {
+                                await handleUpdateDeliveryStatus(activeStop, 'delivered');
+                                setSkippedFocusIds((prev) => prev.filter((id) => id !== activeStop.id));
+                                if (totalStops > 1) jumpToNextUndelivered(safeIdx);
+                              }}
+                              className="px-3 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black cursor-pointer disabled:opacity-50"
+                            >
+                              {activeStop.status === 'delivered' ? 'Delivered' : 'Mark Delivered & Next'}
+                            </button>
+                          </div>
+
+                          {/* Skip Customer Control Underneath */}
+                          {totalStops > 1 && (
+                            <div className="pt-2 border-t border-[#F2E9D5] flex flex-wrap items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (activeStop.status !== 'delivered') {
+                                    setSkippedFocusIds((prev) =>
+                                      prev.includes(activeStop.id) ? prev : [...prev, activeStop.id]
+                                    );
+                                  }
+                                  jumpToNextUndelivered(safeIdx);
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer"
+                              >
+                                Skip This Customer → Next Delivery
+                              </button>
+                              <span className="text-[11px] font-semibold text-zinc-500">
+                                Skipped stops stay saved below to deliver later
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Skipped Stops Quick Jump Bar */}
+                        {skippedStops.length > 0 && (
+                          <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2 text-left">
+                            <div className="text-[10.5px] font-black uppercase tracking-wider text-amber-900">
+                              Skipped Stops ({skippedStops.length}) — Tap to return
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {skippedStops.map((s) => {
+                                const origIdx = visibleDeliveriesForNav.findIndex((d) => d.id === s.id);
+                                return (
+                                  <button
+                                    key={`skip-${s.id}`}
+                                    type="button"
+                                    onClick={() => {
+                                      if (origIdx >= 0) setFocusIndex(origIdx);
+                                    }}
+                                    className="px-2.5 py-1 rounded-full bg-white border border-amber-300 text-amber-950 text-[11px] font-bold hover:bg-amber-100 cursor-pointer"
+                                  >
+                                    #{origIdx + 1} {s.customerName} ({s.mealSession})
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
                 ) : deliveryViewStyle === 'table' ? (
                   <div className="bg-white rounded-2xl border border-[#EAE6DF] overflow-hidden shadow-2xs">
                     <div className="overflow-x-auto">
@@ -2657,6 +2921,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                 defaultIsoDate={selectedDate}
                 executiveLabel={executive.name}
                 onApplyLeave={handleApplyLeave}
+                onEditLeave={handleEditLeave}
               />
 
               {/* Submitted Leave Requests Status */}

@@ -1301,11 +1301,11 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               <table className="w-full border-collapse text-left table-auto">
                 <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
                   <tr>
-                    <th className="py-3 px-4 w-[18%]">Claim &amp; Date</th>
-                    <th className="py-3 px-3 w-[25%]">Bill / Claimed / Approved / Paid</th>
-                    <th className="py-3 px-3 w-[24%]">Payout &amp; Ref</th>
-                    <th className="py-3 px-3 w-[15%]">Status</th>
-                    <th className="py-3 px-4 w-[18%]">Stage Progress</th>
+                    <th className="py-3 px-4 w-[16%]">Claim &amp; Date</th>
+                    <th className="py-3 px-3 w-[22%]">Bill / Claimed / Approved / Paid</th>
+                    <th className="py-3 px-3 w-[22%]">Payout &amp; Ref</th>
+                    <th className="py-3 px-3 w-[13%]">Status</th>
+                    <th className="py-3 px-4 w-[27%] min-w-[235px]">Stage Progress</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F2E9D5] text-xs">
@@ -1388,15 +1388,19 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4 min-w-[235px]">
                           {!isRejected ? (
-                            <div className="grid grid-cols-4 gap-1 pt-1">
+                            <div className="grid grid-cols-4 gap-2 pt-1">
                               {TRACKER_STEPS.map((st, idx) => {
                                 const done = idx <= stepIdx;
                                 return (
-                                  <div key={st.key} className="space-y-1">
+                                  <div key={st.key} className="min-w-0 space-y-1">
                                     <div className={`h-1.5 rounded-full ${done ? 'bg-[#48A670]' : 'bg-zinc-200'}`} />
-                                    <span className={`block text-[9px] font-black text-center ${done ? 'text-[#134E26]' : 'text-zinc-400'}`}>
+                                    <span
+                                      className={`block text-[9px] leading-tight font-bold text-center whitespace-nowrap ${
+                                        done ? 'text-[#134E26]' : 'text-zinc-400'
+                                      }`}
+                                    >
                                       {st.label}
                                     </span>
                                   </div>
@@ -1484,13 +1488,17 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                     </div>
 
                     {!isRejected ? (
-                      <div className="grid grid-cols-4 gap-1.5 pt-1">
+                      <div className="grid grid-cols-4 gap-2 pt-1">
                         {TRACKER_STEPS.map((st, idx) => {
                           const done = idx <= stepIdx;
                           return (
-                            <div key={st.key} className="space-y-1">
+                            <div key={st.key} className="min-w-0 space-y-1">
                               <div className={`h-1.5 rounded-full ${done ? 'bg-[#48A670]' : 'bg-zinc-200'}`} />
-                              <span className={`block text-[10px] font-black text-center ${done ? 'text-[#134E26]' : 'text-zinc-400'}`}>
+                              <span
+                                className={`block text-[9.5px] leading-tight font-bold text-center truncate ${
+                                  done ? 'text-[#134E26]' : 'text-zinc-400'
+                                }`}
+                              >
                                 {st.label}
                               </span>
                             </div>

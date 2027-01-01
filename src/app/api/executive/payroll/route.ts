@@ -17,7 +17,7 @@ import {
   filterLeaveRecordsForExecutive,
   PetrolClaimRecord,
 } from '@/lib/executivePayrollStorage';
-import { getSavedAttendanceStore, applyExecutiveLeave } from '@/lib/attendanceStorage';
+import { getSavedAttendanceStore, applyExecutiveLeave, editExecutiveLeave } from '@/lib/attendanceStorage';
 import {
   getCurrentIstMonthKey,
   getTodayIstIsoDate,
@@ -306,6 +306,32 @@ export async function POST(request: NextRequest) {
           leaveRecords: execLeaves,
         }),
         message: `Leave application submitted for ${res.record.date} (Admin approval pending).`,
+      });
+    }
+
+    if (action === 'edit_leave') {
+      const res = await editExecutiveLeave({
+        leaveId: String(body.leaveId || ''),
+        executiveId: exec.id,
+        executiveName: exec.name,
+        executiveMobile: exec.mobile,
+        date: String(body.date || ''),
+        leaveType: body.leaveType || 'casual',
+        reason: body.reason,
+        receiptNote: body.receiptNote,
+        receiptFileName: body.receiptFileName,
+        receiptDataUrl: body.receiptDataUrl,
+      });
+      const execLeaves = filterLeaveRecordsForExecutive(res.store.leaveRequests, exec);
+      return NextResponse.json({
+        success: true,
+        leaveRecord: res.record,
+        leaveRequests: execLeaves,
+        leaveBalance: computeMonthlyLeaveBalance({
+          monthKey: res.record.date.slice(0, 7),
+          leaveRecords: execLeaves,
+        }),
+        message: `Leave request updated for ${res.record.date}.`,
       });
     }
 
