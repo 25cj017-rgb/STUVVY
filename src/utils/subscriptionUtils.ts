@@ -555,3 +555,110 @@ export function formatPlanTransitionBadge(
   return { kind: 'New', label: 'New Subscriber' };
 }
 
+export function getStandardBasePlanPrice(planName?: string, mealCount = 3): number {
+  const lower = String(planName || '').trim().toLowerCase();
+  const count = Math.max(1, Math.min(3, Math.round(mealCount || 3)));
+  if (lower.includes('trial') || lower.includes('single')) {
+    return isProteinBowlPlanName(lower) ? STUVVY_PRO_SINGLE_TRIAL_PRICE : 149;
+  }
+  if (isProteinBowlPlanName(lower)) {
+    return STUVVY_PRO_MONTHLY_PRICE;
+  }
+  if (lower.includes('3+1') || lower.includes('3plus1')) {
+    if (count <= 1) return 4197;
+    if (count === 2) return 5697;
+    return 7999;
+  }
+  if (lower.includes('week')) {
+    return 689;
+  }
+  if (lower.includes('day') || lower.includes('daily')) {
+    return 149;
+  }
+  return getMonthlyBasePriceByMealCount(count);
+}
+
+export function calculatePlanModificationQuote(params: {
+  currentPlanName?: string;
+  currentMealsCount?: number;
+  currentPaidAmount?: string | number;
+  newPlanName: string;
+  newMealsCount: number;
+  includeBoxDeposit?: boolean;
+  boxDeposit?: number;
+}): {
+  newPlanBaseAmount: number;
+  boxDepositAmount: number;
+  newTotalAmount: number;
+  previousPaidAmount: number;
+  differenceAmount: number;
+  modificationKind: 'Upgrade' | 'Downgraded' | 'Meal Change' | 'Renewal / Same';
+  summaryLabel: string;
+} {
+  const prevMeals = Math.max(1, Math.min(3, Math.round(params.currentMealsCount || 3)));
+  const nextMeals = Math.max(1, Math.min(3, Math.round(params.newMealsCount || 3)));
+  const prevPaidParsed =
+    typeof params.currentPaidAmount === 'number'
+      ? Math.max(0, Math.round(params.currentPaidAmount))
+      : parseInt(String(params.currentPaidAmount || '').replace(/[^\d]/g, ''), 10) || 0;
+
+  const newPlanBaseAmount = getStandardBasePlanPrice(params.newPlanName, nextMeals);
+  const boxDepositAmount = params.includeBoxDeposit
+    ? Math.max(0, Math.round(params.boxDeposit || 699))
+    : 0;
+  const newTotalAmount = newPlanBaseAmount + boxDepositAmount;
+  const differenceAmount = prevPaidParsed > 0 ? newTotalAmount - prevPaidParsed : newTotalAmount;
+
+  const planTransition = classifyPlanTransition(params.newPlanName, params.currentPlanName);
+  let modificationKind: 'Upgrade' | 'Downgraded' | 'Meal Change' | 'Renewal / Same' = 'Renewal / Same';
+  if (planTransition === 'Upgrade' || (nextMeals > prevMeals && differenceAmount > 0)) {
+    modificationKind = 'Upgrade';
+  } else if (planTransition === 'Downgraded' || (nextMeals < prevMeals && differenceAmount < 0)) {
+    modificationKind = 'Downgraded';
+  } else if (nextMeals !== prevMeals) {
+    modificationKind = 'Meal Change';
+  }
+
+  const diffBadge =
+    differenceAmount > 0
+      ? `+₹${differenceAmount.toLocaleString('en-IN')} balance`
+      : differenceAmount < 0
+      ? `-₹${Math.abs(differenceAmount).toLocaleString('en-IN')} credit/refund`
+      : '₹0 difference';
+
+  return {
+    newPlanBaseAmount,
+    boxDepositAmount,
+    newTotalAmount,
+    previousPaidAmount: prevPaidParsed,
+    differenceAmount,
+    modificationKind,
+    summaryLabel: `${params.newPlanName} (${nextMeals} Meal${nextMeals > 1 ? 's' : ''}) • ₹${newTotalAmount.toLocaleString('en-IN')} (${diffBadge})`,
+  };
+}
+
+export function compareSubscribersNewestFirst(
+  a: { startDate?: string; purchaseDate?: string; updatedAt?: string; sortOrder?: number },
+  b: { startDate?: string; purchaseDate?: string; updatedAt?: string; sortOrder?: number }
+): number {
+  const tsFor = (item: { startDate?: string; purchaseDate?: string; updatedAt?: string }) => {
+    const candidates: number[] = [];
+    if (item.purchaseDate && String(item.purchaseDate).trim()) {
+      const p = parseDateFlexible(item.purchaseDate).getTime();
+      if (!Number.isNaN(p)) candidates.push(p);
+    }
+    if (item.startDate && String(item.startDate).trim()) {
+      const s = parseDateFlexible(item.startDate).getTime();
+      if (!Number.isNaN(s)) candidates.push(s);
+    }
+    if (item.updatedAt) {
+      const u = Date.parse(item.updatedAt);
+      if (!Number.isNaN(u)) candidates.push(u);
+    }
+    return candidates.length > 0 ? Math.max(...candidates) : 0;
+  };
+  const diff = tsFor(b) - tsFor(a);
+  if (diff !== 0) return diff;
+  return Number(b.sortOrder || 0) - Number(a.sortOrder || 0);
+}
+

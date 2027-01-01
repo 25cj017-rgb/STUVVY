@@ -71,3 +71,21 @@ export function areCustomerNamesMatching(nameA?: string, nameB?: string): boolea
 
   return false;
 }
+
+/**
+ * Identifies internal/QA test accounts ("test", "admin test", "test user", etc.)
+ * so they can be used for payment/flow testing without polluting Leads, Prospects,
+ * Subscribers, Kitchen Dispatches, Revenue, or Public Milestones.
+ */
+export function isTestCustomerName(name?: string): boolean {
+  const cleaned = cleanCustomerName(name);
+  if (!cleaned) return false;
+  const tokens = cleaned.split(' ').filter(Boolean);
+  if (tokens.some((t) => /^(TEST|TESTING|TESTER)\d*$/.test(t))) {
+    return true;
+  }
+  const compact = cleaned.replace(/\s+/g, '');
+  return /^(ADMINTEST|TESTADMIN|TESTUSER|TESTACCOUNT|TESTCUSTOMER|STUVVYTEST|DEMOTEST)\d*$/.test(
+    compact
+  );
+}

@@ -11,7 +11,7 @@ import {
   LayoutDashboard, LogOut, Globe, ArrowLeftRight, Bell, ChefHat, ShieldAlert, Gift, Trash2, Store
 } from 'lucide-react';
 import { DeliveryLogItem } from '../app/api/admin/delivery-logs/route';
-import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType } from '../utils/subscriptionUtils';
+import { parseDateFlexible, getPlanDurationDays, formatDisplayDate, formatStandardDate, formatStandardDatesInText, classifyPlanTransition, PlanTransitionType, compareSubscribersNewestFirst } from '../utils/subscriptionUtils';
 import { MealPauseModal } from './MealPauseModal';
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
 import { TransferSubscriptionModal } from './TransferSubscriptionModal';
@@ -37,6 +37,10 @@ import {
   PaymentReceiptCustomerOption,
   PaymentReceiptDraft,
 } from './AdminPaymentReceiptModal';
+import {
+  AdminEditSubscriptionModal,
+  EditableSubscriptionDraft,
+} from './AdminEditSubscriptionModal';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   computeCyclePauseExtension,
@@ -58,7 +62,7 @@ import {
   ExecutiveLoginForm,
   AuthenticatedExecutive,
 } from './ExecutiveDashboard';
-import { makeCustomerKey, areCustomerNamesMatching } from '../utils/customerMatching';
+import { makeCustomerKey, areCustomerNamesMatching, isTestCustomerName } from '../utils/customerMatching';
 import { isCancelledOrderStatus } from '../utils/cancellationUtils';
 import {
   shouldPromptForDeliveryTime,
@@ -234,6 +238,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
   const [bulkPauseReason, setBulkPauseReason] = useState('Admin Bulk Pause');
   const [bulkPauseSubmitting, setBulkPauseSubmitting] = useState(false);
   const [activePlanDetailsModalCustomer, setActivePlanDetailsModalCustomer] = useState<any | null>(null);
+  const [editSubDraft, setEditSubDraft] = useState<EditableSubscriptionDraft | null>(null);
   const [pauseSearchQuery, setPauseSearchQuery] = useState('');
   const [auditFilterPerformedBy, setAuditFilterPerformedBy] = useState<'all' | 'customer' | 'admin'>('all');
 
@@ -796,6 +801,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
       for (let idx = 0; idx < allPlanSubmissions.length; idx++) {
         const c = allPlanSubmissions[idx];
+        if (isTestCustomerName(c.name)) continue;
         const mob = (c.mobileNo || '').replace(/\D/g, '').slice(-10);
         if (!mob) continue;
         const custKey = makeCustKey(c.name, mob);
@@ -1785,8 +1791,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       return newGroup;
     };
 
-    // 1. Group raw submissions
+    // 1. Group raw submissions (excluding test accounts like "test" or "admin test")
     for (const sub of rawSubmissions) {
+      if (isTestCustomerName(sub.name)) continue;
       const mob = (sub.mobileNo || '').replace(/\D/g, '').slice(-10);
       if (!mob && !(sub.name || '').trim()) continue;
       findOrCreateGroup(sub.name, mob).rows.push(sub);
@@ -1794,6 +1801,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
     // 2. Fallback to customerDetailsMap if rawSubmissions is empty or missing a customer
     for (const info of customerDetailsMap.values()) {
+      if (isTestCustomerName(info.name)) continue;
       const mob = (info.mobile || '').replace(/\D/g, '').slice(-10);
       if (!mob && !(info.name || '').trim()) continue;
       const existing = customerGroups.find((g) => {
@@ -1822,9 +1830,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       customerKey: string;
       name: string;
       mobile: string;
+      dob?: string;
       email?: string;
       address: string;
+      addresses?: string[];
+      sameLocationForAllMeals?: boolean;
+      mealDeliveryLocations?: MealDeliveryLocations;
       locality: string;
+      sortOrder?: number;
       referralSource?: string;
       isCancelled: boolean;
       cancellationRecord: SubscriptionCancellationRecord | null;
@@ -2045,9 +2058,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         customerKey: key,
         name: currentSub.name || 'Subscriber',
         mobile: cleanCustMob,
+        dob: currentSub.dob || '',
         email: currentSub.email || sorted.find((s) => s.email)?.email || '',
         address: currentSub.address || '',
+        addresses: currentSub.addresses,
+        sameLocationForAllMeals: currentSub.sameLocationForAllMeals,
+        mealDeliveryLocations: currentSub.mealDeliveryLocations,
         locality: currentSub.locality || '',
+        sortOrder: Number(currentSub.sNo || 0),
         referralSource: currentSub.referralSource || currentSub.rawReferral || '',
         isCancelled: isCustCancelled,
         cancellationRecord: activeCancel?.status === 'cancelled' ? activeCancel : null,
@@ -2073,7 +2091,20 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
       });
     }
 
-    return result;
+    return result.sort((a: any, b: any) =>
+      compareSubscribersNewestFirst(
+        {
+          startDate: a.currentPlan?.startDate,
+          purchaseDate: a.currentPlan?.purchaseDate,
+          sortOrder: a.sortOrder,
+        },
+        {
+          startDate: b.currentPlan?.startDate,
+          purchaseDate: b.currentPlan?.purchaseDate,
+          sortOrder: b.sortOrder,
+        }
+      )
+    );
   }, [rawSubmissions, customerDetailsMap, cancellationRecords, customerPauseStates]);
 
   const receiptCustomerOptions = useMemo<PaymentReceiptCustomerOption[]>(() => {
@@ -2920,6 +2951,37 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   }}
                   onQuickUnpause={handleQuickUnpause}
                   onDeleteSubscriber={handleDeleteSubscriber}
+                  onEditSubscriber={(item) => {
+                    const st = String(item.currentPlan?.status || '').toLowerCase();
+                    const pSt = String(item.currentPlan?.paymentStatus || '').toUpperCase();
+                    setEditSubDraft({
+                      name: item.name,
+                      mobile: item.mobile,
+                      email: item.email,
+                      dob: item.dob,
+                      locality: item.locality,
+                      address: item.addresses?.[0] || item.address,
+                      secondaryAddress: item.addresses?.[1] || '',
+                      sameLocationForAllMeals: item.sameLocationForAllMeals,
+                      mealDeliveryLocations: item.mealDeliveryLocations,
+                      planName: item.currentPlan?.name || 'Monthly Plan',
+                      requestedMeals: item.currentPlan?.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+                      startDate: item.currentPlan?.startDate,
+                      paymentAmount: item.currentPlan?.paymentAmount,
+                      paymentState: pSt.includes('PAID')
+                        ? 'payment_verified'
+                        : pSt.includes('FAIL')
+                        ? 'payment_failed'
+                        : 'payment_pending',
+                      subscriptionState: item.isCancelled
+                        ? 'cancelled'
+                        : st.includes('closed')
+                        ? 'expired'
+                        : 'active',
+                      hasInsulatedLunchBox: item.currentPlan?.hasInsulatedLunchBox,
+                      lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+                    });
+                  }}
                   onRetainSubscription={(item) =>
                     handleReactivatePlan(
                       item.name,
@@ -5408,13 +5470,53 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                     })()}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setActivePlanDetailsModalCustomer(null)}
-                    className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer"
-                  >
-                    Close Dossier
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const st = String(item.currentPlan?.status || '').toLowerCase();
+                        const pSt = String(item.currentPlan?.paymentStatus || '').toUpperCase();
+                        setEditSubDraft({
+                          name: item.name,
+                          mobile: item.mobile,
+                          email: item.email,
+                          dob: item.dob,
+                          locality: item.locality,
+                          address: item.addresses?.[0] || item.address,
+                          secondaryAddress: item.addresses?.[1] || '',
+                          sameLocationForAllMeals: item.sameLocationForAllMeals,
+                          mealDeliveryLocations: item.mealDeliveryLocations,
+                          planName: item.currentPlan?.name || 'Monthly Plan',
+                          requestedMeals: item.currentPlan?.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
+                          startDate: item.currentPlan?.startDate,
+                          paymentAmount: item.currentPlan?.paymentAmount,
+                          paymentState: pSt.includes('PAID')
+                            ? 'payment_verified'
+                            : pSt.includes('FAIL')
+                            ? 'payment_failed'
+                            : 'payment_pending',
+                          subscriptionState: item.isCancelled
+                            ? 'cancelled'
+                            : st.includes('closed')
+                            ? 'expired'
+                            : 'active',
+                          hasInsulatedLunchBox: item.currentPlan?.hasInsulatedLunchBox,
+                          lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+                        });
+                        setActivePlanDetailsModalCustomer(null);
+                      }}
+                      className="bg-[#144D2E] hover:bg-[#0B261A] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <span>Edit / Change Plan</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivePlanDetailsModalCustomer(null)}
+                      className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer"
+                    >
+                      Close Dossier
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -5543,6 +5645,16 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           onClose={() => {
             setShowReceiptModal(false);
             setReceiptModalDraft(null);
+          }}
+          onShowToast={showToast}
+        />
+
+        <AdminEditSubscriptionModal
+          isOpen={Boolean(editSubDraft)}
+          draft={editSubDraft}
+          onClose={() => setEditSubDraft(null)}
+          onSaved={async () => {
+            await fetchLogs();
           }}
           onShowToast={showToast}
         />

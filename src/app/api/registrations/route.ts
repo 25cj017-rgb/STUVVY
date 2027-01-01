@@ -26,7 +26,7 @@ import {
 } from '@/lib/deletedCustomersStorage';
 import { dispatchAdminNotification, getCurrentIstDateTimeStrings } from '@/lib/adminNotificationStorage';
 import { dispatchCustomerNotification } from '@/lib/notificationStorage';
-import { areCustomerNamesMatching, makeCustomerKey } from '@/utils/customerMatching';
+import { areCustomerNamesMatching, isTestCustomerName, makeCustomerKey } from '@/utils/customerMatching';
 import {
   attachReferralRecord,
   redeemApprovedReferralCredit,
@@ -121,6 +121,7 @@ export async function GET(request: NextRequest) {
       gymCommissionAmount?: number;
       gymCommissionPaidAt?: string;
       gymCommissionRef?: string;
+      isTestAccount?: boolean;
       updatedAt?: string;
     }> = [];
 
@@ -149,10 +150,10 @@ export async function GET(request: NextRequest) {
         override,
       });
 
-      if (elig.isOperationallyEligible) {
+      if (elig.isOperationallyEligible && !isTestCustomerName(row.name)) {
         verifiedActiveCount++;
       }
-      if (elig.subscriptionState === 'rejected') {
+      if (elig.subscriptionState === 'rejected' && !isTestCustomerName(row.name)) {
         rejectedCount++;
       }
 
@@ -193,7 +194,7 @@ export async function GET(request: NextRequest) {
           hasInsulatedLunchBox: row.hasInsulatedLunchBox || override?.hasInsulatedLunchBox,
           lunchBoxDeposit: row.lunchBoxDeposit || override?.lunchBoxDeposit,
           dob: row.dob || override?.dob,
-          secondaryAddress: override?.secondaryAddress,
+          secondaryAddress: override?.secondaryAddress || row.addresses?.[1],
           sameLocationForAllMeals: row.sameLocationForAllMeals ?? override?.sameLocationForAllMeals,
           mealDeliveryLocations: row.mealDeliveryLocations ?? override?.mealDeliveryLocations,
           subscriberType: row.subscriberType || override?.subscriberType,
@@ -209,6 +210,7 @@ export async function GET(request: NextRequest) {
           gymCommissionAmount: override?.gymCommissionAmount,
           gymCommissionPaidAt: override?.gymCommissionPaidAt,
           gymCommissionRef: override?.gymCommissionRef,
+          isTestAccount: isTestCustomerName(row.name),
           updatedAt: override?.updatedAt,
         });
       }
@@ -236,11 +238,11 @@ export async function GET(request: NextRequest) {
 
       const isActiveVerified =
         override.paymentState === 'payment_verified' && override.subscriptionState === 'active';
-      if (isActiveVerified) {
+      if (isActiveVerified && !isTestCustomerName(override.customerName)) {
         verifiedActiveCount++;
       }
 
-      if (override.subscriptionState === 'rejected') {
+      if (override.subscriptionState === 'rejected' && !isTestCustomerName(override.customerName)) {
         rejectedCount++;
       }
 
@@ -304,6 +306,7 @@ export async function GET(request: NextRequest) {
         gymCommissionAmount: override.gymCommissionAmount,
         gymCommissionPaidAt: override.gymCommissionPaidAt,
         gymCommissionRef: override.gymCommissionRef,
+        isTestAccount: isTestCustomerName(override.customerName),
         updatedAt: override.updatedAt,
       });
     }
@@ -342,17 +345,17 @@ export async function GET(request: NextRequest) {
         appsScriptTemplate: GOOGLE_SHEET_APPS_SCRIPT_TEMPLATE,
         counts: {
           pendingTotal: pendingItems.filter(
-            (i) => i.subscriptionState !== 'rejected' && i.paymentState !== 'payment_verified'
+            (i) => !i.isTestAccount && i.subscriptionState !== 'rejected' && i.paymentState !== 'payment_verified'
           ).length,
           approvedTotal: pendingItems.filter(
-            (i) => i.paymentState === 'payment_verified' && i.subscriptionState !== 'rejected'
+            (i) => !i.isTestAccount && i.paymentState === 'payment_verified' && i.subscriptionState !== 'rejected'
           ).length,
           rejectedTotal: rejectedCount,
           verifiedActiveCount,
           gatewayEventsCount: gatewayEvents.length,
           paidLedgerCount: paidLedger.length,
           paidLedgerRevenue: totalPaidLedgerRevenue,
-          gymReferralsCount: pendingItems.filter((i) => Boolean(i.referredByGym && i.gymName)).length,
+          gymReferralsCount: pendingItems.filter((i) => !i.isTestAccount && Boolean(i.referredByGym && i.gymName)).length,
         },
         overrides: regStore.records,
       },
@@ -696,7 +699,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      await Promise.allSettled(notifCalls);
+      await Promise.allSettled(isTestCustomerName(customerName) ? [] : notifCalls);
       after(async () => {
         await syncRegistrationToGoogleSheetWebhook(record).catch(() => {});
       });
@@ -1162,6 +1165,119 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         message: `Deleted ${customerName || customerMobile} from Pending, Approved, and Subscriber lists.`,
+      });
+    }
+
+    if (action === 'admin_edit_subscription') {
+      const nextName = customerName || String(body.originalCustomerName || '').trim();
+      const nextMobile = normalizeMobile(customerMobile || body.originalCustomerMobile || '');
+      if (!nextName || nextMobile.length < 10) {
+        return NextResponse.json(
+          { success: false, error: 'Valid customer name and 10-digit mobile number are required.' },
+          { status: 400 }
+        );
+      }
+
+      const nextMeals =
+        Array.isArray(body.requestedMeals) && body.requestedMeals.length > 0
+          ? body.requestedMeals
+          : ['Breakfast', 'Lunch', 'Dinner'];
+      const nextPayState = (body.paymentState || 'payment_verified') as RegistrationStatusOverride['paymentState'];
+      const nextSubState = (body.subscriptionState || (nextPayState === 'payment_verified' ? 'active' : 'inactive')) as RegistrationStatusOverride['subscriptionState'];
+
+      if (nextPayState === 'payment_verified') {
+        await restoreDeletedCustomer({ name: nextName, mobile: nextMobile }).catch(() => {});
+      }
+
+      const record = await upsertRegistrationStatus({
+        customerName: nextName,
+        customerMobile: nextMobile,
+        originalCustomerName: body.originalCustomerName ? String(body.originalCustomerName).trim() : undefined,
+        originalCustomerMobile: body.originalCustomerMobile ? String(body.originalCustomerMobile).trim() : undefined,
+        dob: body.dob !== undefined ? String(body.dob).trim() : undefined,
+        email: body.email !== undefined ? String(body.email).trim() : undefined,
+        address: body.address !== undefined ? String(body.address).trim() : undefined,
+        secondaryAddress: body.secondaryAddress !== undefined ? String(body.secondaryAddress).trim() : undefined,
+        sameLocationForAllMeals:
+          body.sameLocationForAllMeals !== undefined ? Boolean(body.sameLocationForAllMeals) : undefined,
+        mealDeliveryLocations:
+          body.mealDeliveryLocations && typeof body.mealDeliveryLocations === 'object'
+            ? body.mealDeliveryLocations
+            : undefined,
+        locality: body.locality !== undefined ? String(body.locality).trim() : undefined,
+        planName,
+        requestedMeals: nextMeals,
+        startDate: body.startDate ? String(body.startDate).trim() : undefined,
+        paymentAmount: body.paymentAmount !== undefined ? String(body.paymentAmount).trim() : undefined,
+        hasInsulatedLunchBox:
+          body.hasInsulatedLunchBox !== undefined ? Boolean(body.hasInsulatedLunchBox) : undefined,
+        lunchBoxDeposit:
+          body.lunchBoxDeposit !== undefined ? Number(body.lunchBoxDeposit) || 0 : undefined,
+        subscriberType: body.subscriberType ? String(body.subscriberType).trim() : undefined,
+        previousPlan: body.previousPlan ? String(body.previousPlan).trim() : undefined,
+        paymentState: nextPayState,
+        subscriptionState: nextSubState,
+        paymentMethod: body.paymentMethod ? String(body.paymentMethod).trim() : undefined,
+        paymentReference: body.paymentReference !== undefined ? String(body.paymentReference).trim() : undefined,
+        adminRemarks: body.adminRemarks !== undefined ? String(body.adminRemarks).trim() : undefined,
+        clearAdminRemarks: body.adminRemarks === '',
+        referredByGym: body.referredByGym !== undefined ? Boolean(body.referredByGym) : undefined,
+        gymName: body.gymName !== undefined ? String(body.gymName).trim() : undefined,
+        gymLocation: body.gymLocation !== undefined ? String(body.gymLocation).trim() : undefined,
+        restDay: body.restDay !== undefined ? String(body.restDay).trim() : undefined,
+        source: 'admin',
+        actorName: 'Stuvvy Admin',
+      });
+
+      invalidateCustomersCache();
+
+      const auditNote =
+        body.modificationSummary ||
+        `Admin updated: ${record.planName} (${nextMeals.join(', ')}) • ₹${record.paymentAmount || '0'}`;
+
+      await recordGatewayPaymentEvent({
+        orderId: record.paymentReference || record.id,
+        customerName: record.customerName,
+        customerMobile: record.customerMobile,
+        planName: record.planName,
+        amount: String(record.paymentAmount || '0'),
+        paymentMethod: record.paymentMethod || 'Admin Adjustment',
+        upiVpa: record.upiVpa || 'dustinty1126@okhdfcbank',
+        utrReference: record.paymentReference,
+        stage:
+          nextPayState === 'payment_verified'
+            ? 'payment_verified'
+            : nextPayState === 'payment_failed'
+            ? 'payment_failed'
+            : 'payment_submitted',
+        note: auditNote,
+      }).catch(() => {});
+
+      after(async () => {
+        const jobs: Array<Promise<any>> = [
+          syncRegistrationToGoogleSheetWebhook(record).catch(() => {}),
+        ];
+        if (body.notifyCustomer && nextPayState === 'payment_verified' && nextSubState === 'active') {
+          jobs.push(
+            dispatchCustomerNotification({
+              customerMobile: record.customerMobile,
+              customerName: record.customerName,
+              category: 'announcement',
+              title: `Plan Updated: ${record.planName}`,
+              message: `Your subscription has been updated to ${record.planName} (${nextMeals.join(', ')}) starting ${record.startDate || 'now'}. Happy Fooding!`,
+              actionUrl: '/#calendar-schedule',
+              createdBy: 'admin',
+              dedupeKey: `adm-edit-${record.customerMobile}-${record.planName}-${nextMeals.join('')}-${Date.now().toString(36)}`,
+            })
+          );
+        }
+        await Promise.allSettled(jobs);
+      });
+
+      return NextResponse.json({
+        success: true,
+        record,
+        message: `Updated ${record.customerName} (${record.planName} • ${nextMeals.join(', ')}) across Portal, Dispatches & Sheet Sync.`,
       });
     }
 

@@ -8,7 +8,7 @@ import { formatStandardDate, getPlanDurationDays, parseDateFlexible, toIsoDateOn
 import { computeCyclePauseExtension, derivePaymentStateFromRaw } from '@/utils/operationalEligibility';
 import { getScheduledMealsForDate, isMealPausedOnDate, isSundayDate } from '@/utils/mealScheduleUtils';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
-import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { areCustomerNamesMatching, isTestCustomerName } from '@/utils/customerMatching';
 
 export const KITCHEN_COOKING_START_ISO = '2026-11-12';
 
@@ -80,6 +80,7 @@ function isWithinLastNDaysIst(dateStr: string | undefined, now: Date, days: numb
 
 export function isPaidPublicRow(row: CustomerRow): boolean {
   if (row.transferredFromName) return false;
+  if (isTestCustomerName(row.name)) return false;
   const ordLow = String(row.orderStatus || '').trim().toLowerCase();
   const rawPay = String(row.paymentStatus || '').trim();
   if (

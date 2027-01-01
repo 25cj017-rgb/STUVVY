@@ -19,8 +19,10 @@ import {
   Trash2,
   ArrowLeftRight,
   RotateCcw,
+  Pencil,
 } from 'lucide-react';
 import {
+  compareSubscribersNewestFirst,
   formatDisplayDate,
   formatTitleCase,
   getPlanDurationDays,
@@ -50,6 +52,7 @@ export interface AdminSubscriberTableProps {
   onOpenCancelModal: (item: any) => void;
   onRetainSubscription?: (item: any) => Promise<void> | void;
   onOpenTransferModal?: (item: any) => void;
+  onEditSubscriber?: (item: any) => void;
   onDeleteSubscriber?: (item: any) => Promise<void> | void;
 }
 
@@ -66,6 +69,7 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
   onOpenCancelModal,
   onRetainSubscription,
   onOpenTransferModal,
+  onEditSubscriber,
   onDeleteSubscriber,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -156,7 +160,20 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
         assignedExec: assigned?.executiveName || null,
         rowKey: item.customerKey || `${cleanMob}-${item.name}`,
       };
-    });
+    }).sort((a, b) =>
+      compareSubscribersNewestFirst(
+        {
+          startDate: a.raw.currentPlan?.startDate,
+          purchaseDate: a.raw.currentPlan?.purchaseDate,
+          sortOrder: a.raw.sortOrder,
+        },
+        {
+          startDate: b.raw.currentPlan?.startDate,
+          purchaseDate: b.raw.currentPlan?.purchaseDate,
+          sortOrder: b.raw.sortOrder,
+        }
+      )
+    );
   }, [records, customerPauseStates, getCustomerAssignmentInfo]);
 
   const paymentSummary = useMemo(() => {
@@ -994,6 +1011,20 @@ export const AdminSubscriberTable: React.FC<AdminSubscriberTableProps> = ({
                                     <Eye className="w-3.5 h-3.5 text-[#0B261A]" />
                                     <span>Subscriber Details</span>
                                   </button>
+
+                                  {onEditSubscriber && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenKebabKey(null);
+                                        onEditSubscriber(row.raw);
+                                      }}
+                                      className="w-full px-3.5 py-2 hover:bg-[#EFF7F1] text-[#144D2E] font-bold flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <Pencil className="w-3.5 h-3.5" />
+                                      <span>Edit / Change Plan</span>
+                                    </button>
+                                  )}
 
                                   {!row.isCancelled && (
                                     <>

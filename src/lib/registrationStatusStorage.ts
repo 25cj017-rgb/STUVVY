@@ -11,7 +11,7 @@ import {
   MealDeliveryLocations,
   formatMealLocationsSummary,
 } from '@/utils/operationalEligibility';
-import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
+import { makeCustomerKey, areCustomerNamesMatching, isTestCustomerName } from '@/utils/customerMatching';
 
 export interface RegistrationStatusStoreData {
   records: Record<string, RegistrationStatusOverride>; // keyed by customerKey or registration id
@@ -203,6 +203,8 @@ export function findRegistrationOverrideForCustomer(
 export async function upsertRegistrationStatus(input: {
   customerName: string;
   customerMobile: string;
+  originalCustomerName?: string;
+  originalCustomerMobile?: string;
   dob?: string;
   email?: string;
   address?: string;
@@ -242,8 +244,16 @@ export async function upsertRegistrationStatus(input: {
   return mutateRegistrationStore((store) => {
     const cleanMob = String(input.customerMobile || '').replace(/\D/g, '').slice(-10);
     const cleanName = String(input.customerName || 'CUSTOMER').trim().toUpperCase();
+    const origMob = input.originalCustomerMobile
+      ? String(input.originalCustomerMobile).replace(/\D/g, '').slice(-10)
+      : '';
+    const origName = input.originalCustomerName
+      ? String(input.originalCustomerName).trim().toUpperCase()
+      : '';
     const key = makeCustomerKey(cleanName, cleanMob);
-    const existing = findRegistrationOverrideForCustomer(store.records, cleanName, cleanMob);
+    const existing =
+      findRegistrationOverrideForCustomer(store.records, cleanName, cleanMob) ||
+      (origMob ? findRegistrationOverrideForCustomer(store.records, origName || undefined, origMob) : null);
     const nowIso = new Date().toISOString();
 
     const nextPaymentState: PaymentVerificationState =
@@ -360,8 +370,11 @@ export async function upsertRegistrationStatus(input: {
       updatedAt: nowIso,
     };
 
-    store.records[record.customerKey] = record;
-    return record;
+    if (existing?.customerKey && existing.customerKey !== key) {
+      delete store.records[existing.customerKey];
+    }
+    store.records[key] = { ...record, customerKey: key };
+    return store.records[key];
   });
 }
 
@@ -443,6 +456,8 @@ export interface PaidLedgerEntry {
   customerKey: string;
   customerName: string;
   customerMobile: string;
+  originalCustomerName?: string;
+  originalCustomerMobile?: string;
   dob?: string;
   email?: string;
   locality?: string;
@@ -471,6 +486,7 @@ export function buildPaidPaymentsLedger(
     .filter(
       (r) =>
         r &&
+        !isTestCustomerName(r.customerName) &&
         r.paymentState === 'payment_verified' &&
         r.subscriptionState !== 'rejected'
     )

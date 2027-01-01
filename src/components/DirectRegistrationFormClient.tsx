@@ -14,6 +14,7 @@ import {
   Package,
   ShieldCheck,
   User,
+  X,
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS, PLAN_3_PLUS_1, type PlanOption } from './PricingSection';
 import { useAuth } from '@/context/AuthContext';
@@ -124,7 +125,7 @@ export const DirectRegistrationFormClient: React.FC = () => {
   const [howHeard, setHowHeard] = useState('Direct Website');
 
   // Step 3 state: Delivery Address, Box & Referrals
-  const [locality, setLocality] = useState(user?.locality || 'Saravanampatti');
+  const [locality, setLocality] = useState(user?.locality || '');
   const [address, setAddress] = useState(
     user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || ''
   );
@@ -136,6 +137,8 @@ export const DirectRegistrationFormClient: React.FC = () => {
     Dinner: 'Primary',
   });
   const [includeBoxDeposit, setIncludeBoxDeposit] = useState<boolean>(false);
+  const [showSkipBoxModal, setShowSkipBoxModal] = useState<boolean>(false);
+  const [hasConfirmedSkipBox, setHasConfirmedSkipBox] = useState<boolean>(false);
   const [referredByGym, setReferredByGym] = useState<'no' | 'yes'>('no');
   const [gymName, setGymName] = useState('');
   const [gymLocation, setGymLocation] = useState('');
@@ -221,6 +224,10 @@ export const DirectRegistrationFormClient: React.FC = () => {
       return true;
     }
     if (targetStep === 3) {
+      if (!locality.trim()) {
+        setStepError('Please select your Coimbatore Area / Locality.');
+        return false;
+      }
       if (address.trim().length < 8) {
         setStepError('Please enter your complete Primary Delivery Address.');
         return false;
@@ -242,6 +249,10 @@ export const DirectRegistrationFormClient: React.FC = () => {
     if (step === 1 && validateStep(1)) setStep(2);
     else if (step === 2 && validateStep(2)) setStep(3);
     else if (step === 3 && validateStep(3)) {
+      if (isBoxEligible && !includeBoxDeposit && !hasConfirmedSkipBox) {
+        setShowSkipBoxModal(true);
+        return;
+      }
       await saveRegistration('submit_registration', 'payment_pending');
     }
   };
@@ -702,39 +713,42 @@ export const DirectRegistrationFormClient: React.FC = () => {
                 <label className="block text-xs font-bold text-[#0B261A] mb-1">
                   Coimbatore Area / Locality *
                 </label>
-                <select
-                  value={locality}
-                  onChange={(e) => setLocality(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
-                >
-                  {STUVVY_CORPORATE.serviceAreas.map((area) => (
-                    <option key={area} value={area}>
-                      {area}
-                    </option>
-                  ))}
-                  <option value="Other Coimbatore Area">Other Coimbatore Area</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0B261A] mb-1">
-                  Primary Location Label (Address 1)
-                </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#144D2E]">
-                  Home / Primary Drop Point ({locality})
+                  <select
+                    value={locality}
+                    onChange={(e) => setLocality(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
+                  >
+                    <option value="">Select Area / Locality...</option>
+                    {STUVVY_CORPORATE.serviceAreas.map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                    <option value="Other Coimbatore Area">Other Coimbatore Area</option>
+                  </select>
                 </div>
-              </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0B261A] mb-1">
+                    Primary Address Label
+                  </label>
+                  <div className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#144D2E]">
+                    {locality
+                      ? `Delivery Zone: ${locality}`
+                      : 'Primary Location (Select Area)'}
+                  </div>
+                </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-[#0B261A] mb-1">
-                  Address 1 — Primary Delivery Address *
+                  Primary Delivery Address (Address 1) *
                 </label>
                 <textarea
                   rows={2}
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Door No., Street, Landmark, Coimbatore (e.g. Home Address)"
+                  placeholder="Door no., street, apartment, or landmark"
                   className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
                 />
               </div>
@@ -744,10 +758,10 @@ export const DirectRegistrationFormClient: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-extrabold text-[#144D2E]">
-                        Should all {effectiveMeals.length} selected meals be delivered to the same location?
+                        Deliver all meals to the same address?
                       </div>
                       <p className="text-[11px] text-[#525B55]">
-                        Example: Choose No if Lunch goes to Office and Dinner/Breakfast go to Home (or opposite).
+                        Select Different Addresses if your meals are delivered across two locations (for example, workplace and home).
                       </p>
                     </div>
                     <div className="inline-flex rounded-xl bg-white border border-[#E4D9C5] p-1 shrink-0 self-start sm:self-center">
@@ -760,7 +774,7 @@ export const DirectRegistrationFormClient: React.FC = () => {
                             : 'text-[#4D6155] hover:text-[#144D2E]'
                         }`}
                       >
-                        Yes (Same)
+                        Same Address
                       </button>
                       <button
                         type="button"
@@ -771,7 +785,7 @@ export const DirectRegistrationFormClient: React.FC = () => {
                             : 'text-[#4D6155] hover:text-[#144D2E]'
                         }`}
                       >
-                        No (Add Address 2)
+                        Different Addresses
                       </button>
                     </div>
                   </div>
@@ -780,14 +794,14 @@ export const DirectRegistrationFormClient: React.FC = () => {
                     <div className="space-y-3 pt-2 border-t border-[#E4D9C5]">
                       <div>
                         <label className="block text-xs font-bold text-[#0B261A] mb-1">
-                          Address 2 — Secondary Delivery Address * (e.g. Office / Alternate Location)
+                          Secondary Delivery Address (Address 2) *
                         </label>
                         <textarea
                           rows={2}
                           required
                           value={secondaryAddress}
                           onChange={(e) => setSecondaryAddress(e.target.value)}
-                          placeholder="Enter second address (e.g. Office / College / Hostel)"
+                          placeholder="Office, campus, hostel, or alternate delivery address"
                           className="w-full px-3.5 py-2.5 bg-white border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
                         />
                       </div>
@@ -842,28 +856,42 @@ export const DirectRegistrationFormClient: React.FC = () => {
             </div>
 
             {isBoxEligible && (
-              <label className="flex items-center justify-between gap-3 p-4 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] cursor-pointer">
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={includeBoxDeposit}
-                    onChange={(e) => setIncludeBoxDeposit(e.target.checked)}
-                    className="w-4 h-4 accent-[#144D2E]"
-                  />
-                  <div>
-                    <div className="text-xs font-extrabold text-[#144D2E] flex items-center gap-1.5">
-                      <Package className="w-3.5 h-3.5" />
-                      <span>Insulated Steel Box (+₹699 Refundable Deposit)</span>
-                    </div>
-                    <div className="text-[11px] text-[#525B55]">
-                      Hot-pack steel tiffin box; deposit refunded on return.
+              <div id="reg-insulated-box-section" className="space-y-2">
+                <label className="flex items-center justify-between gap-3 p-4 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={includeBoxDeposit}
+                      onChange={(e) => {
+                        setIncludeBoxDeposit(e.target.checked);
+                        if (e.target.checked) setHasConfirmedSkipBox(false);
+                      }}
+                      className="w-4 h-4 accent-[#144D2E]"
+                    />
+                    <div>
+                      <div className="text-xs font-extrabold text-[#144D2E] flex items-center gap-1.5">
+                        <Package className="w-3.5 h-3.5" />
+                        <span>Insulated Steel Box (+₹699 Refundable Deposit)</span>
+                      </div>
+                      <div className="text-[11px] text-[#525B55]">
+                        Spill-proof, piping-hot, plastic-free stainless steel tiffin box; 100% deposit refunded on return.
+                      </div>
                     </div>
                   </div>
-                </div>
-                <span className="text-xs font-mono font-black text-[#144D2E]">
-                  {includeBoxDeposit ? '+₹699' : 'Optional'}
-                </span>
-              </label>
+                  <span className="text-xs font-mono font-black text-[#144D2E]">
+                    {includeBoxDeposit ? '+₹699' : 'Optional'}
+                  </span>
+                </label>
+
+                {!includeBoxDeposit && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-start gap-2">
+                    <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <div>
+                      <strong>Standard Packaging Selected:</strong> Meals are packed in food-grade disposable containers without thermal heat retention or steel spill-lock seals. Select the +₹699 refundable Insured/Insulated Steel Box above for spill-proof, piping hot delivery.
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {isMonthlyReferralEligiblePlan(resolvedPlanName) && (
@@ -1031,6 +1059,69 @@ export const DirectRegistrationFormClient: React.FC = () => {
           setPaidSummary(res);
         }}
       />
+
+      {showSkipBoxModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E4D9C5] shadow-2xl space-y-4 text-left relative">
+            <button
+              type="button"
+              onClick={() => setShowSkipBoxModal(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#FAF8F2] border border-[#E4D9C5] text-[#525B55] flex items-center justify-center cursor-pointer"
+              aria-label="Close packaging warning"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+              <Package className="w-5 h-5" />
+            </div>
+
+            <div className="space-y-2">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                Box Packaging Warning
+              </span>
+              <h3 className="text-lg font-black font-heading text-[#0B261A]">
+                Add Insulated Steel Box?
+              </h3>
+              <ul className="space-y-2 bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-3.5 text-xs text-[#0B261A]">
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#144D2E] shrink-0" />
+                  <span>Spill-proof, hot &amp; plastic-free delivery</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#144D2E] shrink-0" />
+                  <span>₹{DEPOSIT_AMOUNT} refundable deposit on box return</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setIncludeBoxDeposit(true);
+                  setHasConfirmedSkipBox(false);
+                  setShowSkipBoxModal(false);
+                }}
+                className="flex-1 bg-[#144D2E] hover:bg-[#0B261A] text-white font-black text-xs py-3 px-4 rounded-xl cursor-pointer text-center"
+              >
+                Add Insulated Box (+₹{DEPOSIT_AMOUNT})
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setHasConfirmedSkipBox(true);
+                  setShowSkipBoxModal(false);
+                  await saveRegistration('submit_registration', 'payment_pending');
+                }}
+                className="flex-1 bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] font-bold text-xs py-3 px-4 rounded-xl cursor-pointer text-center"
+              >
+                Proceed Without Box
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

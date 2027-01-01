@@ -578,7 +578,7 @@ export function parseCsvContent(fileContent: string): CustomerRow[] {
   return attachSubscriptionHistories(raw);
 }
 
-async function applyRegistrationOverridesOverlay(
+export async function applyRegistrationOverridesOverlay(
   rows: CustomerRow[],
   regRecords: Record<string, RegistrationStatusOverride>
 ): Promise<CustomerRow[]> {
@@ -605,7 +605,7 @@ async function applyRegistrationOverridesOverlay(
   const matchedOverrideIds = new Set<string>();
 
   // Identify customers who already have an active PAID + On Going row in the Google Sheet
-  // so stale pending/inactive overrides never downgrade their sheet rows or closed history.
+  // so stale pending/inactive checkout overrides never downgrade their sheet rows or closed history.
   const activePaidSheetKeys = new Set<string>();
   for (const r of updated) {
     const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
@@ -620,11 +620,40 @@ async function applyRegistrationOverridesOverlay(
     }
   }
 
+  // Pick only ONE target row per override (prefer latest non-closed row, else latest matching row)
+  // so historical closed rows from prior cycles remain untouched when Admin edits or upgrades the current cycle.
+  const targetIdxByOverrideId = new Map<string, number>();
+  for (const ov of entries) {
+    let bestIdx = -1;
+    let fallbackIdx = -1;
+    for (let i = 0; i < updated.length; i++) {
+      const r = updated[i];
+      const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
+      if (ov.customerMobile !== cleanMob) continue;
+      if (ov.customerName && !areCustomerNamesMatching(ov.customerName, r.name)) continue;
+      fallbackIdx = i;
+      const ordLow = (r.orderStatus || '').trim().toLowerCase();
+      const isClosedHistorical =
+        ordLow.includes('closed') ||
+        ordLow.includes('completed') ||
+        ordLow.includes('expired') ||
+        ordLow.includes('transfer');
+      if (!isClosedHistorical) {
+        bestIdx = i;
+      }
+    }
+    const chosen = bestIdx >= 0 ? bestIdx : fallbackIdx;
+    if (chosen >= 0) {
+      targetIdxByOverrideId.set(ov.id, chosen);
+    }
+  }
+
   for (let i = 0; i < updated.length; i++) {
     const r = updated[i];
     const cleanMob = (r.mobileNo || '').replace(/\D/g, '').slice(-10);
     const match = entries.find(
       (ov) =>
+        targetIdxByOverrideId.get(ov.id) === i &&
         ov.customerMobile === cleanMob &&
         (!ov.customerName || areCustomerNamesMatching(ov.customerName, r.name))
     );
@@ -643,6 +672,7 @@ async function applyRegistrationOverridesOverlay(
           (k) => k.endsWith(`_${cleanMob}`) && areCustomerNamesMatching(k.split('_')[0], r.name)
         );
       const overrideIsStalePending =
+        match.source !== 'admin' &&
         match.paymentState !== 'payment_verified' &&
         match.subscriptionState !== 'rejected' &&
         match.subscriptionState !== 'cancelled';
@@ -658,7 +688,12 @@ async function applyRegistrationOverridesOverlay(
       );
       updated[i] = {
         ...r,
+        name: match.source === 'admin' && match.customerName ? match.customerName : r.name,
+        plan: match.planName || r.plan,
         dob: match.dob || r.dob,
+        email: match.email || r.email,
+        locality: match.locality || r.locality,
+        address: ovAddresses[0] || r.address,
         addresses: ovAddresses.length > 0 ? ovAddresses : r.addresses,
         sameLocationForAllMeals: match.sameLocationForAllMeals ?? r.sameLocationForAllMeals,
         mealDeliveryLocations: match.mealDeliveryLocations ?? r.mealDeliveryLocations,
@@ -671,6 +706,7 @@ async function applyRegistrationOverridesOverlay(
         requestedMeals: match.requestedMeals || r.requestedMeals,
         hasInsulatedLunchBox: match.hasInsulatedLunchBox ?? r.hasInsulatedLunchBox,
         lunchBoxDeposit: match.lunchBoxDeposit ?? r.lunchBoxDeposit,
+        rawReferral: match.howHeard || r.rawReferral,
       };
     }
   }

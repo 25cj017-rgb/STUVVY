@@ -105,12 +105,12 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
     return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 0, 0);
   }, []);
 
-  // Parse customer's subscription start date
+  // Parse customer's subscription start date (defaults to today)
   const parsedStartDate = useMemo(() => {
-    if (!startDate) return new Date(2026, 10, 1, 0, 0, 0);
+    if (!startDate) return today;
     const d = parseDateFlexible(startDate);
     return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0);
-  }, [startDate]);
+  }, [startDate, today]);
 
   // Parse or compute customer's subscription end date
   const parsedEndDate = useMemo(() => {
@@ -165,20 +165,28 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
       const updated = generateUpcomingDays(totalRangeDays, parsedStartDate);
       setInteractiveDays(updated);
       setCustomDaysInput(totalRangeDays);
+      setSelectedMonth(parsedStartDate.getMonth());
+      setSelectedYear(parsedStartDate.getFullYear());
     }
   }, [totalRangeDays, parsedStartDate, isPaid]);
 
   const handleSelectPeriodPreset = (preset: '1M' | '3M' | '6M' | 'CUSTOM', explicitDays?: number) => {
     setPeriodPreset(preset);
-    const monthsOffset = preset === '1M' ? 0 : preset === '3M' ? 2 : preset === '6M' ? 5 : 0;
-    if (isPaid) {
-      const target = new Date(parsedStartDate.getFullYear(), parsedStartDate.getMonth() + monthsOffset, 1);
-      setSelectedMonth(target.getMonth());
-      setSelectedYear(target.getFullYear());
-    }
     const daysCount =
       explicitDays ??
       (preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : Math.max(1, customDaysInput));
+    if (isPaid) {
+      const monthsOffset = preset === '1M' ? 0 : preset === '3M' ? 2 : preset === '6M' ? 5 : 0;
+      const target = new Date(parsedStartDate.getFullYear(), parsedStartDate.getMonth() + monthsOffset, 1);
+      setSelectedMonth(target.getMonth());
+      setSelectedYear(target.getFullYear());
+    } else {
+      const updated = generateUpcomingDays(daysCount, parsedStartDate);
+      setInteractiveDays(updated);
+      setSelectedMonth(parsedStartDate.getMonth());
+      setSelectedYear(parsedStartDate.getFullYear());
+      if (onDaysChange) onDaysChange(updated, updated.length);
+    }
     if (onPeriodChange) {
       onPeriodChange(preset, daysCount);
     }
@@ -719,6 +727,14 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
   const skippedCount = interactiveDays.filter(d => !d.isDelivery).length;
   const totalPrice = Math.round(activeCount * ratePerDay);
 
+  const interactiveById = useMemo(() => {
+    const map = new Map<string, CalendarDay>();
+    for (const d of interactiveDays) {
+      map.set(d.id, d);
+    }
+    return map;
+  }, [interactiveDays]);
+
   return (
     <div className="bg-white rounded-3xl p-4 sm:p-5 border border-zinc-200 shadow-md max-w-md mx-auto space-y-4 font-sans">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
@@ -728,9 +744,25 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                aria-label="Previous month"
+                className="w-6 h-6 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
               <h3 className="text-base font-extrabold text-zinc-950 font-heading">
                 {MONTH_NAMES[selectedMonth]} {selectedYear}
               </h3>
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                aria-label="Next month"
+                className="w-6 h-6 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
               <span className="text-[9px] font-bold bg-zinc-100 text-zinc-800 px-2 py-0.5 rounded-full border border-zinc-200">
                 Select Days
               </span>
@@ -818,21 +850,43 @@ export const SubscriptionCalendar: React.FC<SubscriptionCalendarProps> = ({
         </div>
 
         <div className="grid grid-cols-7 gap-1.5 pt-1">
-          {interactiveDays.map((day) => (
-            <button
-              key={day.id}
-              type="button"
-              onClick={() => handleToggleInteractiveDay(day.id)}
-              className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${day.isDelivery
-                ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
-                : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
-                }`}
-            >
-              <span>{day.dayNumber}</span>
-              <span className={`w-1 h-1 rounded-full absolute bottom-1 ${day.isDelivery ? 'bg-[#227347]' : 'bg-zinc-300'
-                }`} />
-            </button>
+          {Array.from({ length: firstDayWeekday }).map((_, emptyIdx) => (
+            <div key={`pad-${emptyIdx}`} className="w-9 h-9 sm:w-10 sm:h-10 mx-auto" />
           ))}
+          {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map((dayNum) => {
+            const id = `day-${selectedYear}-${selectedMonth + 1}-${dayNum}`;
+            const day = interactiveById.get(id);
+            if (!day) {
+              return (
+                <div
+                  key={id}
+                  className="w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex items-center justify-center text-xs text-zinc-300 bg-white/60 border border-dashed border-zinc-200 select-none"
+                  title="Outside selected cycle window"
+                >
+                  {dayNum}
+                </div>
+              );
+            }
+            return (
+              <button
+                key={day.id}
+                type="button"
+                onClick={() => handleToggleInteractiveDay(day.id)}
+                className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center relative transition-all cursor-pointer text-xs select-none ${
+                  day.isDelivery
+                    ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] font-extrabold shadow-2xs scale-105'
+                    : 'bg-zinc-100 text-zinc-400 font-medium hover:bg-zinc-200 line-through'
+                }`}
+              >
+                <span>{day.dayNumber}</span>
+                <span
+                  className={`w-1 h-1 rounded-full absolute bottom-1 ${
+                    day.isDelivery ? 'bg-[#227347]' : 'bg-zinc-300'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 

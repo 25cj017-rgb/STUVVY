@@ -9,7 +9,7 @@ import {
   isCustomerDeleted,
 } from '@/lib/deletedCustomersStorage';
 import { getRegistrationStatusStore } from '@/lib/registrationStatusStorage';
-import { areCustomerNamesMatching } from '@/utils/customerMatching';
+import { areCustomerNamesMatching, isTestCustomerName } from '@/utils/customerMatching';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -46,9 +46,11 @@ export async function GET(request: Request) {
       return true;
     };
 
-    const activeCustomers = customers.filter((c) => !isActivelyDeleted(c.name, c.mobileNo));
+    const activeCustomers = customers.filter(
+      (c) => !isTestCustomerName(c.name) && !isActivelyDeleted(c.name, c.mobileNo)
+    );
     const activeSubmissions = (allSubmissions || customers).filter(
-      (c) => !isActivelyDeleted(c.name, c.mobileNo)
+      (c) => !isTestCustomerName(c.name) && !isActivelyDeleted(c.name, c.mobileNo)
     );
     const deletedList = includeDeleted ? Object.values(deletedStore.deleted || {}) : undefined;
 

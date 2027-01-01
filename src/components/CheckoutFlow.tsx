@@ -188,7 +188,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       : ''
   );
   const [dob, setDob] = useState(user?.dob || '');
-  const [locality, setLocality] = useState(user?.locality || 'Saravanampatti');
+  const [locality, setLocality] = useState(user?.locality || '');
   const [address, setAddress] = useState(user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || '');
   const [secondaryAddress, setSecondaryAddress] = useState(
     user?.addresses && user.addresses.length > 1 ? user.addresses[1] : ''
@@ -1634,6 +1634,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       onChange={(e) => setLocality(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0] cursor-pointer"
                     >
+                      <option value="">Select Service Area...</option>
                       {STUVVY_CORPORATE.serviceAreas.map((area) => (
                         <option key={area} value={area}>
                           {area}
@@ -1734,13 +1735,13 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     </div>
                   ) : (
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-zinc-700 mb-1">Address 1 — Primary Delivery Address</label>
+                      <label className="block text-xs font-bold text-zinc-700 mb-1">Primary Delivery Address (Address 1)</label>
                       <textarea
                         rows={2}
                         required
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
-                        placeholder="Flat / House No., Street, Landmark, Coimbatore Area"
+                        placeholder="Door no., street, apartment, or landmark"
                         className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                       />
                     </div>
@@ -1751,10 +1752,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-extrabold text-[#144D2E]">
-                            Should all {selectedMeals.length} selected meals be delivered to the same location?
+                            Deliver all meals to the same address?
                           </div>
                           <p className="text-[11px] text-[#525B55]">
-                            Choose No if Lunch delivers to Office and Dinner/Breakfast to Home (or opposite).
+                            Select Different Addresses if your meals are delivered across two locations (for example, workplace and home).
                           </p>
                         </div>
                         <div className="inline-flex rounded-xl bg-white border border-[#E4D9C5] p-1 shrink-0 self-start sm:self-center">
@@ -1767,7 +1768,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 : 'text-[#4D6155] hover:text-[#144D2E]'
                             }`}
                           >
-                            Yes (Same)
+                            Same Address
                           </button>
                           <button
                             type="button"
@@ -1778,7 +1779,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 : 'text-[#4D6155] hover:text-[#144D2E]'
                             }`}
                           >
-                            No (Add Address 2)
+                            Different Addresses
                           </button>
                         </div>
                       </div>
@@ -1787,14 +1788,14 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         <div className="space-y-3 pt-2 border-t border-[#E4D9C5]">
                           <div>
                             <label className="block text-xs font-bold text-zinc-700 mb-1">
-                              Address 2 — Secondary Delivery Address * (e.g. Office / Alternate Location)
+                              Secondary Delivery Address (Address 2) *
                             </label>
                             <textarea
                               rows={2}
                               required
                               value={secondaryAddress}
                               onChange={(e) => setSecondaryAddress(e.target.value)}
-                              placeholder="Enter second address (e.g. Office / Hostel / Alternate Location)"
+                              placeholder="Office, campus, hostel, or alternate delivery address"
                               className="w-full px-3.5 py-2.5 bg-white border border-[#E4D9C5] rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#144D2E]"
                             />
                           </div>

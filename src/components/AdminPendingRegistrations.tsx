@@ -16,17 +16,22 @@ import {
   FileSpreadsheet,
   Copy,
   Share2,
+  Pencil,
 } from 'lucide-react';
 import { formatStandardDate, getMonthlyBasePriceByMealCount, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
 import { buildShareableRegistrationUrl } from '@/config/subscriptionConfig';
-import type { GatewayPaymentEventRecord } from '@/utils/operationalEligibility';
+import type { GatewayPaymentEventRecord, MealDeliveryLocations } from '@/utils/operationalEligibility';
 import type { PaidLedgerEntry } from '@/lib/registrationStatusStorage';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
   PaymentReceiptDraft,
 } from './AdminPaymentReceiptModal';
+import {
+  AdminEditSubscriptionModal,
+  EditableSubscriptionDraft,
+} from './AdminEditSubscriptionModal';
 
 export interface PendingRegistrationRow {
   customerKey: string;
@@ -52,6 +57,10 @@ export interface PendingRegistrationRow {
   adminRemarks?: string;
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  dob?: string;
+  secondaryAddress?: string;
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
   referredByGym?: boolean;
   gymName?: string;
   gymLocation?: string;
@@ -60,6 +69,7 @@ export interface PendingRegistrationRow {
   gymCommissionAmount?: number;
   gymCommissionPaidAt?: string;
   gymCommissionRef?: string;
+  isTestAccount?: boolean;
   updatedAt?: string;
 }
 
@@ -130,6 +140,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
   // Payment Receipt Modal state
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptDraft, setReceiptDraft] = useState<PaymentReceiptDraft | null>(null);
+  const [editSubDraft, setEditSubDraft] = useState<EditableSubscriptionDraft | null>(null);
 
   const loadPending = useCallback(async () => {
     setLoading(true);
@@ -302,7 +313,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               <span>Pending Registrations &amp; Payments</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Excluded from dispatches until payment is verified &amp; activated.
+              Registrations await payment approval before entering daily kitchen dispatches. Select Edit / Plan on any row to update details or adjust meals and plans anytime.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap self-start md:self-center">
@@ -420,7 +431,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               : sharePlanId === 'weekly'
               ? 689
               : sharePlanId === 'daily'
-              ? 99
+              ? 149
               : sharePlanId === 'protein-bowl'
               ? 5699
               : shareMeals.length <= 1
@@ -439,10 +450,10 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                   <span>Share Direct Customer Link</span>
                 </span>
                 <h3 className="text-base font-black font-heading text-[#0B261A] mt-1">
-                  Send Exact Plan &amp; Meal Link (Zero Confusion for Customer)
+                  Pre-Configured Registration &amp; Checkout Link
                 </h3>
                 <p className="text-xs text-[#4D6155] mt-0.5">
-                  When a customer asks for e.g. Monthly 2 Meals (Lunch &amp; Dinner), pick it below and share the link. They see only that selected plan &amp; 2 meals, fill their details step by step, and pay.
+                  Generate a direct link tailored to a customer&apos;s exact plan and meal selection for quick, guided registration and payment.
                 </p>
               </div>
 
@@ -454,9 +465,9 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     onChange={(e) => setSharePlanId(e.target.value as any)}
                     className="w-full px-3 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none"
                   >
-                    <option value="monthly">Monthly Plan (1m ₹1,399 / 2m ₹1,899 / 3m ₹2,499)</option>
+                    <option value="monthly">Monthly Plan (1 Meal ₹1,399 / 2 Meals ₹1,899 / 3 Meals ₹2,499)</option>
                     <option value="weekly">Weekly Plan (₹689)</option>
-                    <option value="daily">Daily Plan (₹99)</option>
+                    <option value="daily">Daily Plan (₹149)</option>
                     <option value="3plus1">Stuvvy 3+1 Meal Pass (From ₹4,197)</option>
                     <option value="protein-bowl">STUVVY PRO Monthly (₹5,699)</option>
                   </select>
@@ -502,7 +513,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     onChange={(e) => setShareLocked(e.target.checked)}
                     className="w-4 h-4 accent-[#144D2E]"
                   />
-                  <span>Lock plan &amp; selected meals on the form so customer cannot get confused by other plans</span>
+                  <span>Lock selected plan &amp; meals on the registration link</span>
                 </label>
               </div>
 
@@ -837,7 +848,14 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     return (
                       <tr key={`${item.customerKey}-${item.plan}`} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
                         <td className="py-3 px-3 space-y-1 max-w-[280px]">
-                          <div className="text-sm font-black font-heading text-zinc-950">{item.name}</div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="text-sm font-black font-heading text-zinc-950">{item.name}</div>
+                            {item.isTestAccount && (
+                              <span className="text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-300">
+                                Test Only • Excluded from Leads &amp; Subscribers
+                              </span>
+                            )}
+                          </div>
                           <div className="font-mono font-bold text-zinc-700 whitespace-nowrap tabular-nums">
                             +91 {item.mobile}
                           </div>
@@ -1036,6 +1054,38 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                 </button>
                               </>
                             )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditSubDraft({
+                                  name: item.name,
+                                  mobile: item.mobile,
+                                  email: item.email,
+                                  dob: item.dob,
+                                  locality: item.locality,
+                                  address: item.address,
+                                  secondaryAddress: item.secondaryAddress,
+                                  sameLocationForAllMeals: item.sameLocationForAllMeals,
+                                  mealDeliveryLocations: item.mealDeliveryLocations,
+                                  planName: item.plan,
+                                  requestedMeals: item.requestedMeals,
+                                  startDate: item.startDate,
+                                  paymentAmount: item.paymentAmount,
+                                  paymentState: item.paymentState,
+                                  subscriptionState: item.subscriptionState,
+                                  paymentMethod: item.paymentMethod,
+                                  paymentReference: item.paymentReference,
+                                  hasInsulatedLunchBox: item.hasInsulatedLunchBox,
+                                  lunchBoxDeposit: item.lunchBoxDeposit,
+                                  adminRemarks: item.adminRemarks,
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E] border border-[#C6E1CF] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              title="Edit details or change Plan / Meals immediately"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              <span>Edit / Plan</span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => {
@@ -1311,6 +1361,37 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
+                          onClick={() =>
+                            setEditSubDraft({
+                              name: item.name,
+                              mobile: item.mobile,
+                              email: item.email,
+                              dob: item.dob,
+                              locality: item.locality,
+                              address: item.address,
+                              secondaryAddress: item.secondaryAddress,
+                              sameLocationForAllMeals: item.sameLocationForAllMeals,
+                              mealDeliveryLocations: item.mealDeliveryLocations,
+                              planName: item.plan,
+                              requestedMeals: item.requestedMeals,
+                              startDate: item.startDate,
+                              paymentAmount: item.paymentAmount,
+                              paymentState: item.paymentState,
+                              subscriptionState: item.subscriptionState,
+                              paymentMethod: item.paymentMethod,
+                              paymentReference: item.paymentReference,
+                              hasInsulatedLunchBox: item.hasInsulatedLunchBox,
+                              lunchBoxDeposit: item.lunchBoxDeposit,
+                              adminRemarks: item.adminRemarks,
+                            })
+                          }
+                          className="px-3 py-2 rounded-xl bg-[#EFF7F1] hover:bg-[#DCF2E3] text-[#144D2E] border border-[#C6E1CF] text-xs font-black flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit / Plan</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => {
                             const totalAmt = Number(String(item.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
                             const split = splitReceiptPlanAndBoxDeposit({
@@ -1405,6 +1486,16 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
         onClose={() => {
           setReceiptModalOpen(false);
           setReceiptDraft(null);
+        }}
+        onShowToast={onShowToast}
+      />
+
+      <AdminEditSubscriptionModal
+        isOpen={Boolean(editSubDraft)}
+        draft={editSubDraft}
+        onClose={() => setEditSubDraft(null)}
+        onSaved={async () => {
+          await Promise.all([loadPending(), onRefreshOperationalData()]);
         }}
         onShowToast={onShowToast}
       />
