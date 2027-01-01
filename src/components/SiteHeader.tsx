@@ -205,17 +205,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ activePath }) => {
                 </Link>
 
                 <div className="border-t border-[#F2E9D5] mt-1 pt-1">
-                  {isAdminAuthed && (
-                    <Link
-                      href="/register"
-                      onClick={() => setPortalsOpen(false)}
-                      role="menuitem"
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-bold text-[#144D2E] hover:bg-[#ECFDF5]"
-                    >
-                      <CalendarCheck className="w-4 h-4 text-[#144D2E]" />
-                      <span>Direct Registration Form</span>
-                    </Link>
-                  )}
                   <a
                     href={STUVVY_CORPORATE.swiggy.orderUrl}
                     target="_blank"

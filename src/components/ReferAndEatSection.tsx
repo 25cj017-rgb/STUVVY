@@ -14,6 +14,7 @@ import {
   Users,
   ShieldCheck,
   ArrowRight,
+  Link2,
 } from 'lucide-react';
 import { getCustomerStuvvyId } from '../utils/referralEngine';
 import type { ReferralRecord } from '../lib/referralStorage';
@@ -40,6 +41,9 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
   const [totalSaved, setTotalSaved] = useState(0);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const referralShareUrl = `https://www.stuvvy.in/plans?ref=${encodeURIComponent(myStuvvyId)}`;
 
   const loadReferrals = useCallback(async () => {
     const clean = (customerMobile || '').replace(/\D/g, '').slice(-10);
@@ -74,8 +78,16 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
     } catch {}
   };
 
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(referralShareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2200);
+    } catch {}
+  };
+
   const whatsappInviteUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Hey! I enjoy healthy, homestyle South Indian meals from Stuvvy every day. Use my Stuvvy Referral ID *${myStuvvyId}* when subscribing to a Monthly Plan on https://www.stuvvy.in/plans. Once you complete 30 active meal days, I earn a ₹200 discount after Admin verification.`
+    `Hey! I enjoy healthy, homestyle South Indian meals from Stuvvy every day. Use my Stuvvy Referral ID *${myStuvvyId}* or subscribe directly via my link: ${referralShareUrl} — once you complete 30 active meal days on a Monthly Plan, I earn a ₹200 discount after Admin verification.`
   )}`;
 
   const renderStatusPill = (status: ReferralRecord['status']) => {
@@ -190,6 +202,14 @@ export const ReferAndEatSection: React.FC<ReferAndEatSectionProps> = ({
                 <span>WhatsApp</span>
               </a>
             </div>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="w-full px-3 py-2 rounded-xl bg-[#FAF8F2] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#0B261A] text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-[#144D2E]" /> : <Link2 className="w-3.5 h-3.5 text-[#144D2E]" />}
+              <span>{copiedLink ? 'Referral Link Copied!' : 'Copy Referral Link'}</span>
+            </button>
           </div>
         </div>
 
