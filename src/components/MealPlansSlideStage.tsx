@@ -174,7 +174,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
           className="lg:col-span-8 bento-bezel flex flex-col"
         >
           <div
-            className={`bento-core p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6 ${
+            className={`bento-core p-5 sm:p-7 flex-1 flex flex-col gap-6 ${
               isHeroDark ? 'bg-gradient-to-br from-[#FFFDF5] via-[#FFFEFA] to-[#EFF7F1]' : ''
             }`}
           >
@@ -199,7 +199,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                   </span>
                 </div>
 
-                <div className="sm:col-span-8 flex flex-col justify-between gap-3">
+                <div className="sm:col-span-8 flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {currentPlan.savingsBadge && (
@@ -403,7 +403,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
           }}
           className="lg:col-span-4 bento-bezel cursor-pointer group flex flex-col"
         >
-          <div className="bento-core p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]/80">
+          <div className="bento-core p-5 sm:p-6 flex-1 flex flex-col gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]/80">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#8C3B2B]">

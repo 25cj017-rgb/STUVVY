@@ -138,7 +138,7 @@ export const OurTeamSection: React.FC<OurTeamSectionProps> = ({
             </div>
 
             {/* BIOGRAPHY & CORE AREAS */}
-            <div className="p-6 sm:p-8 space-y-6 flex-1 flex flex-col justify-between">
+            <div className="p-6 sm:p-8 space-y-6 flex-1 flex flex-col">
               <div className="space-y-5">
                 <div className="space-y-3 text-sm text-[#252820] leading-relaxed">
                   {member.bioParagraphs.map((para, idx) => (

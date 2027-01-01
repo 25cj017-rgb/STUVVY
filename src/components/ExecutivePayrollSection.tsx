@@ -652,7 +652,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 return (
                   <div
                     key={`mob-${row.monthKey}`}
-                    className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col justify-between gap-2.5 text-xs"
+                    className="p-3.5 rounded-2xl border border-[#EAE6DF] bg-zinc-50/60 flex flex-col gap-2.5 text-xs"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>

@@ -378,7 +378,7 @@ export const MenuPreviewClient: React.FC = () => {
                     handleLockedTap();
                   }
                 }}
-                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#D49B35]/60 rounded-2xl p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#82CAA0] transition-all group"
+                className="w-full md:w-[340px] md:shrink-0 md:snap-start bg-white border border-dashed border-[#D49B35]/60 rounded-2xl p-5 flex flex-col gap-4 cursor-pointer hover:border-[#82CAA0] transition-all group"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-[#F2E9D5]">
                   <div>

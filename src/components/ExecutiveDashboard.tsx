@@ -1992,7 +1992,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                             return (
                               <div
                                 key={c.customerKey}
-                                className={`rounded-2xl border p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition-colors ${
+                                className={`rounded-2xl border p-3.5 shadow-2xs flex flex-col gap-2.5 transition-colors ${
                                   isClosedCard
                                     ? 'bg-slate-50/80 border-slate-200/90 opacity-90'
                                     : 'bg-white border-[#EAE6DF] hover:border-[#C9E7D2]'

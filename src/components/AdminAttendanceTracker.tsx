@@ -623,7 +623,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               return (
                 <div
                   key={`pending-reg-${rec.id}`}
-                  className="bg-white rounded-2xl border border-[#E4D9C5] p-4 space-y-2.5 flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-[#E4D9C5] p-4 space-y-2.5 flex flex-col"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -876,7 +876,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/50 space-y-3 flex flex-col justify-between"
+                  className="p-4 rounded-2xl border border-[#EAE6DF] bg-zinc-50/50 space-y-3 flex flex-col"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>

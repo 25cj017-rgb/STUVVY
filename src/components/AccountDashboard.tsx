@@ -864,7 +864,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
         {/* 2 CALL-TO-ACTION CARDS FOR GUESTS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 shadow-xs flex flex-col space-y-3">
             <div className="space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
                 <UserCheck className="w-6 h-6" />
@@ -888,7 +888,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             )}
           </div>
 
-          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 shadow-xs flex flex-col space-y-3">
             <div className="space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                 <Sparkles className="w-6 h-6" />
@@ -2763,7 +2763,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                     return (
                       <div
                         key={dateStr}
-                        className="p-3.5 rounded-2xl border border-[#D8C79D] bg-[#F2E9D5]/50 flex flex-col justify-between gap-2.5 text-left"
+                        className="p-3.5 rounded-2xl border border-[#D8C79D] bg-[#F2E9D5]/50 flex flex-col gap-2.5 text-left"
                       >
                         <div className="space-y-1.5">
                           <div className="text-xs font-black font-heading text-[#102A18] flex items-center justify-between gap-2">

@@ -199,7 +199,7 @@ export const StuvvyProOrderClient: React.FC = () => {
       {/* ================================================================= */}
       <section className="bg-white text-[#144D2E] rounded-3xl overflow-hidden border border-[#E4D9C5] shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col gap-6">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="bg-[#FBF7EE] rounded-xl px-3 py-1.5 border border-[#E4D9C5] inline-flex items-center">
@@ -504,7 +504,7 @@ export const StuvvyProOrderClient: React.FC = () => {
           {STUVVY_RICH_BOWLS.map((bowl) => (
             <div
               key={bowl.id}
-              className="rounded-2xl border border-[#E4D9C5] bg-[#FFFEFA] hover:border-[#82CAA0] transition-all p-3.5 flex flex-col justify-between gap-3"
+              className="rounded-2xl border border-[#E4D9C5] bg-[#FFFEFA] hover:border-[#82CAA0] transition-all p-3.5 flex flex-col gap-3"
             >
               <div className="flex items-start gap-3">
                 <img

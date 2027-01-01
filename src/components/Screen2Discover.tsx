@@ -307,7 +307,7 @@ export const Screen2Discover: React.FC<Screen2DiscoverProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-3xl border border-gray-200 hover:border-orange-300 shadow-xs hover:shadow-lg transition-all p-4 flex flex-col justify-between overflow-hidden group"
+                  className="bg-white rounded-3xl border border-gray-200 hover:border-orange-300 shadow-xs hover:shadow-lg transition-all p-4 flex flex-col overflow-hidden group"
                 >
                   {/* Food Image Banner Header */}
                   <div 

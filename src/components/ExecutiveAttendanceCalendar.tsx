@@ -396,7 +396,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
         </div>
 
         {/* Right: Compact Quota, Holidays & Actions Rail */}
-        <div className="lg:col-span-5 divide-y divide-[#EAE6DF] text-xs flex flex-col justify-between bg-[#FAF8F2]/40">
+        <div className="lg:col-span-5 divide-y divide-[#EAE6DF] text-xs flex flex-col bg-[#FAF8F2]/40">
           {/* Leave Quota (Casual Leave = 2/mo Paid; Sick & Emergency = Unpaid LOP) */}
           <div className="p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">

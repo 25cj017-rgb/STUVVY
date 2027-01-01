@@ -1008,7 +1008,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                     href={s.href}
                     className="bento-bezel group transition-transform duration-300 ease-luxe hover:-translate-y-0.5 block"
                   >
-                    <div className="bento-core p-5 sm:p-6 h-full flex flex-col justify-between gap-5">
+                    <div className="bento-core p-5 sm:p-6 flex flex-col gap-4">
                       <div className="space-y-3.5">
                         <div className="flex items-center justify-between gap-3">
                           <span className="w-10 h-10 rounded-full bg-[#EFF7F1] border border-[#C6E1CF] flex items-center justify-center shrink-0">
@@ -1139,7 +1139,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                   const Icon = item.icon;
                   return (
                     <div key={item.title} className="bento-bezel">
-                      <div className="bento-core p-5 h-full flex flex-col justify-between gap-3">
+                      <div className="bento-core p-5 flex flex-col gap-3">
                         <div className="flex items-center justify-between gap-2">
                           <span className="w-9 h-9 rounded-full bg-[#F5EFE2] border border-[#DFD4BE] flex items-center justify-center shrink-0">
                             <Icon className="w-4 h-4 text-[#144D2E]" />
@@ -1169,10 +1169,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
         {/* BAND 6 – COIMBATORE PRESENCE BENTO & FOUNDER STORY                */}
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 text-left">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Delivery Areas Bento */}
             <div className="lg:col-span-7 bento-bezel">
-              <div className="bento-core p-5 sm:p-7 h-full flex flex-col justify-between gap-5">
+              <div className="bento-core p-5 sm:p-6 flex flex-col gap-4">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div className="space-y-1">
                     <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EFF7F1] border border-[#C6E1CF] text-[10px] font-bold uppercase tracking-wider text-[#144D2E]">
@@ -1211,7 +1211,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             {/* Founder Story Bento */}
             <div className="lg:col-span-5 bento-bezel">
-              <div className="bento-core p-5 sm:p-7 h-full flex flex-col justify-between gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]">
+              <div className="bento-core p-5 sm:p-6 flex flex-col gap-4 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FEF4D6] border border-[#E5C166] text-[10px] font-bold uppercase tracking-wider text-[#6E470A]">
@@ -1273,10 +1273,10 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
           )}
 
           {/* Dual Partner Bento */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Swiggy Partner Tile */}
             <div className="lg:col-span-5 bento-bezel">
-              <div className="bento-core p-5 sm:p-7 h-full flex flex-col justify-between gap-5">
+              <div className="bento-core p-5 sm:p-6 flex flex-col gap-4">
                 <div className="space-y-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-[#7A1F28]">
@@ -1324,7 +1324,7 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
 
             {/* Expand with Stuvvy Franchise & Delivery Bento */}
             <div className="lg:col-span-7 bento-bezel">
-              <div className="bento-core p-5 sm:p-7 h-full flex flex-col justify-between gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#EFF7F1]/70">
+              <div className="bento-core p-5 sm:p-6 flex flex-col gap-4 bg-gradient-to-br from-[#FFFEFA] to-[#EFF7F1]/70">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="w-8 h-8 rounded-full bg-[#DCF2E3] border border-[#96D4AE] flex items-center justify-center shrink-0">

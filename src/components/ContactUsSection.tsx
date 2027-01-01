@@ -218,7 +218,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
           </div>
 
-          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
+          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col">
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -307,7 +307,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
             </div>
           </div>
 
-          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col justify-between">
+          <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col">
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#E4D9C5] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="min-w-0">
@@ -390,7 +390,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
       {/* 3. EQUAL-HEIGHT ADDRESS + DIRECT ENQUIRY FORM */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* LEFT: ADDRESS & FSSAI SEAL */}
-        <div className="lg:col-span-5 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 h-full">
+        <div className="lg:col-span-5 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col space-y-4">
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-3 border-b border-[#F2E9D5] pb-4">
               <div className="flex items-start gap-3">
@@ -458,7 +458,7 @@ export const ContactUsSection: React.FC<ContactUsSectionProps> = ({
         </div>
 
         {/* RIGHT: CUSTOMER ENQUIRY FORM */}
-        <div className="lg:col-span-7 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5 h-full">
+        <div className="lg:col-span-7 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-4">
           <div className="border-b border-[#F2E9D5] pb-4">
             <span className="text-[10px] font-black uppercase tracking-wider text-[#7A1F28] block">
               Direct Enquiry Desk

@@ -310,7 +310,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             </div>
 
             {/* RIGHT / PRICING BREAKDOWN & CTA COLUMN */}
-            <div className="lg:w-[380px] shrink-0 bg-zinc-50 border border-zinc-200 rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-4">
+            <div className="lg:w-[380px] shrink-0 bg-zinc-50 border border-zinc-200 rounded-2xl p-4 sm:p-6 flex flex-col space-y-4">
 
               <div className="space-y-2 text-left">
                 <div className="flex items-center justify-between text-xs text-zinc-600 font-semibold">
@@ -414,7 +414,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             return (
               <div
                 key={plan.id}
-                className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all relative ${isSpotlight
+                className={`rounded-2xl p-6 sm:p-7 flex flex-col transition-all relative ${isSpotlight
                   ? 'bg-gradient-to-br from-[#EDF7F0] via-[#F7FBF8] to-[#FEF7E4] text-[#1A3B2A] border-2 border-[#82CAA0] shadow-sm'
                   : plan.isPopular
                     ? 'bg-white border-2 border-[#96D4AE] shadow-sm'

@@ -345,7 +345,7 @@ export const FestivalCelebrationModal: React.FC = () => {
           </button>
 
           {/* LEFT SPLIT: ATMOSPHERIC CULINARY SHOWCASE OR TRADITIONAL ARTWORK */}
-          <div className="md:col-span-5 relative overflow-hidden rounded-t-[1.5rem] md:rounded-tr-none md:rounded-l-[1.5rem] bg-[#144D2E] min-h-[220px] md:min-h-[430px] flex flex-col justify-between p-5 sm:p-6">
+          <div className="md:col-span-5 relative overflow-hidden rounded-t-[1.5rem] md:rounded-tr-none md:rounded-l-[1.5rem] bg-[#144D2E] min-h-[220px] md:min-h-[430px] flex flex-col p-5 sm:p-6">
             {theme === 'pongal' || theme === 'christmas' || theme === 'diwali' ? (
               <div className="flex-1 flex flex-col items-center justify-center bg-[#FAF8F2] -m-5 sm:-m-6 p-5 border-b md:border-b-0 md:border-r border-[#D49B35]/40">
                 {theme === 'pongal' ? (
@@ -389,7 +389,7 @@ export const FestivalCelebrationModal: React.FC = () => {
           </div>
 
           {/* RIGHT SPLIT: CORNER-GATHERING MONOGRAM + WISHES + HEALTH BOWL PLAN */}
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-visible">
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col gap-6 overflow-visible">
             <div className="space-y-4 overflow-visible">
               <div className="flex flex-col gap-2 overflow-visible pr-8">
                 <AssemblingStuvvyWordmark />

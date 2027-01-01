@@ -1211,7 +1211,7 @@ export default function Home() {
               <div className="w-full max-w-4xl mx-auto px-3 sm:px-6">
                 <div className="min-h-[75vh] flex items-center justify-center p-2 sm:p-4">
                   <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                    <div className="md:col-span-5 rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 text-white flex flex-col justify-between gap-5 shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] text-left">
+                    <div className="md:col-span-5 rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 text-white flex flex-col gap-5 shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] text-left">
                       <div className="space-y-3">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D99B26]/40 bg-[#D99B26]/15 px-3 py-1 text-[10px] font-bold tracking-widest uppercase text-[#F7D774]">
                           Coimbatore Fleet • நம்ம வீட்டுச் சமையல்

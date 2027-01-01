@@ -451,7 +451,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
         }`}
       >
         <div
-          className={`bg-[#FCF9F3] border border-[#EAE0CE] rounded-2xl p-5 text-xs flex flex-col justify-between ${
+          className={`bg-[#FCF9F3] border border-[#EAE0CE] rounded-2xl p-5 text-xs flex flex-col ${
             canDownloadReceipt ? 'md:col-span-7' : ''
           }`}
         >
@@ -517,7 +517,7 @@ export const LivePaymentVerificationCard: React.FC<LivePaymentVerificationCardPr
 
         {/* 3. INSTANT OFFICIAL RECEIPT DOWNLOAD (STRICTLY ONLY IF ADMIN APPROVED & PAID!) */}
         {canDownloadReceipt && (
-          <div className="md:col-span-5 bg-[#F6FAF7] border border-[#CFE4D6] rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div className="md:col-span-5 bg-[#F6FAF7] border border-[#CFE4D6] rounded-2xl p-5 flex flex-col gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 border-b border-[#DCECE1] pb-2.5">
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#144D2E]">

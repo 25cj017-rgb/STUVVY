@@ -567,7 +567,7 @@ export const StuvvyProGymSection: React.FC = () => {
       {/* 6 PROPOSAL CARDS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {(activeSlide === 'all' || activeSlide === 1) && (
-          <article className="bg-[#FBF7EE] text-[#144D2E] rounded-2xl border border-[#D8C79D] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-[#FBF7EE] text-[#144D2E] rounded-2xl border border-[#D8C79D] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
@@ -625,7 +625,7 @@ export const StuvvyProGymSection: React.FC = () => {
         )}
 
         {(activeSlide === 'all' || activeSlide === 2) && (
-          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
@@ -673,7 +673,7 @@ export const StuvvyProGymSection: React.FC = () => {
         )}
 
         {(activeSlide === 'all' || activeSlide === 3) && (
-          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
@@ -727,7 +727,7 @@ export const StuvvyProGymSection: React.FC = () => {
         )}
 
         {(activeSlide === 'all' || activeSlide === 4) && (
-          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
@@ -779,7 +779,7 @@ export const StuvvyProGymSection: React.FC = () => {
         )}
 
         {(activeSlide === 'all' || activeSlide === 5) && (
-          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-white text-[#144D2E] rounded-2xl border border-[#E4D9C5] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
@@ -827,7 +827,7 @@ export const StuvvyProGymSection: React.FC = () => {
         )}
 
         {(activeSlide === 'all' || activeSlide === 6) && (
-          <article className="bg-[#FBF7EE] text-[#144D2E] rounded-2xl border border-[#D8C79D] p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-xs">
+          <article className="bg-[#FBF7EE] text-[#144D2E] rounded-2xl border border-[#D8C79D] p-6 sm:p-7 flex flex-col gap-5 shadow-xs">
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">

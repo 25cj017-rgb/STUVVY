@@ -188,7 +188,7 @@ export const SwiggyLiveShowcase: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-8 p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+            <div className="lg:col-span-8 p-4 sm:p-5 flex flex-col gap-2.5">
               <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>

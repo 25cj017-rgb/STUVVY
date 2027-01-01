@@ -67,7 +67,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
           </button>
 
           {/* LEFT SPLIT: FULL-BLEED THIRUVALLUVAR ATMOSPHERE + 11:11 MANIFEST WISH */}
-          <div className="md:col-span-5 relative overflow-hidden bg-[#0B261A] min-h-[260px] md:min-h-[440px] flex flex-col justify-between p-5 sm:p-6">
+          <div className="md:col-span-5 relative overflow-hidden bg-[#0B261A] min-h-[260px] md:min-h-[440px] flex flex-col p-5 sm:p-6">
             <img
               src="/images/thiruvalluvar-heritage.jpg"
               alt="Thiruvalluvar & Tamil Cultural Heritage"
@@ -108,7 +108,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
           </div>
 
           {/* RIGHT SPLIT: ROYAL CREST + DAILY THIRUKKURAL + SWIGGY CARD + CTA */}
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#FFFEFA]">
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col gap-6 bg-[#FFFEFA]">
             <div className="space-y-4">
               <div className="space-y-2 pr-9">
                 <div className="flex items-center gap-2.5 flex-wrap">

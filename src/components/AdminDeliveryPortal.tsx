@@ -2230,7 +2230,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
         <div className="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Left Heritage Brand Panel (Same Format as Home Page Forest Bento) */}
-          <div className="lg:col-span-5 relative overflow-hidden rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] flex flex-col justify-between gap-6 text-left">
+          <div className="lg:col-span-5 relative overflow-hidden rounded-[2rem] bg-[#0D2F22] border border-[#1E4E3A] p-6 sm:p-7 text-white shadow-[0_24px_56px_-22px_rgba(11,38,26,0.45)] flex flex-col gap-6 text-left">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#D99B26]/20 blur-2xl"
@@ -2275,7 +2275,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
 
           {/* Right Double-Bezel Auth Card */}
           <div className="lg:col-span-7 bento-bezel !rounded-[2rem]">
-            <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col justify-between gap-5 text-center">
+            <div className="bento-core !rounded-[1.6rem] p-6 sm:p-8 h-full flex flex-col gap-5 text-center">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-left">
@@ -3619,7 +3619,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-slate-200">
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                <div className="px-4 py-3 flex flex-col min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 truncate">
                     Scheduled
                   </span>
@@ -3629,7 +3629,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                <div className="px-4 py-3 flex flex-col min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 truncate">
                     Delivered
                   </span>
@@ -3639,7 +3639,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                <div className="px-4 py-3 flex flex-col min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 truncate">
                     Out for Delivery
                   </span>
@@ -3648,7 +3648,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                <div className="px-4 py-3 flex flex-col min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 truncate">
                     Pending Prep
                   </span>
@@ -3657,7 +3657,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 flex flex-col justify-between min-w-0">
+                <div className="px-4 py-3 flex flex-col min-w-0">
                   <span className="text-[11px] font-medium text-slate-500 truncate">
                     Paused
                   </span>
@@ -3666,7 +3666,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   </div>
                 </div>
 
-                <div className={`px-4 py-3 flex flex-col justify-between min-w-0 ${notReceivedCount > 0 ? 'bg-red-50/70' : ''}`}>
+                <div className={`px-4 py-3 flex flex-col min-w-0 ${notReceivedCount > 0 ? 'bg-red-50/70' : ''}`}>
                   <span className={`text-[11px] font-medium truncate ${notReceivedCount > 0 ? 'text-red-700' : 'text-slate-500'}`}>
                     Issues
                   </span>
