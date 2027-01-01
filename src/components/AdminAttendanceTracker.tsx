@@ -24,7 +24,9 @@ import {
   Navigation,
 } from 'lucide-react';
 import { AdminLiveFleetTracker } from './AdminLiveFleetTracker';
+import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
 import { formatDisplayDate, parseDateFlexible } from '@/utils/subscriptionUtils';
+import { getGovernmentHolidayForDate, type GovernmentHolidayEntry } from '@/utils/executivePayrollUtils';
 import type {
   DeliveryExecutive,
   AttendanceLogRecord,
@@ -59,6 +61,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   const [executives, setExecutives] = useState<DeliveryExecutive[]>([]);
   const [records, setRecords] = useState<AttendanceLogRecord[]>([]);
   const [events, setEvents] = useState<AttendanceActivityEvent[]>([]);
+  const [customHolidays, setCustomHolidays] = useState<GovernmentHolidayEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -87,6 +90,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         setExecutives(execList);
         setRecords(recList);
         setEvents(data.events || []);
+        setCustomHolidays(Array.isArray(data.customHolidays) ? data.customHolidays : []);
 
         const presentToday = recList.filter(
           (r) => r.date === selectedDate && (r.status === 'present' || r.status === 'half_day')
@@ -119,6 +123,51 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
       absent,
     };
   }, [records, executives, selectedDate]);
+
+  const activeHoliday = useMemo(
+    () => getGovernmentHolidayForDate(selectedDate, customHolidays),
+    [selectedDate, customHolidays]
+  );
+
+  const handleAddHoliday = async (dateIso: string, name: string) => {
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add_holiday', date: dateIso, name, kind: 'company' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCustomHolidays(Array.isArray(data.customHolidays) ? data.customHolidays : []);
+        onShowToast(data.message || 'Paid holiday added.');
+      } else {
+        onShowToast(data.error || 'Could not add holiday.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRemoveHoliday = async (dateIso: string) => {
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remove_holiday', date: dateIso }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCustomHolidays(Array.isArray(data.customHolidays) ? data.customHolidays : []);
+        onShowToast(data.message || 'Custom holiday removed.');
+      } else {
+        onShowToast(data.error || 'Could not remove holiday.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const pendingRegularisations = useMemo(() => {
     return records.filter((r) => r.isRegularised && r.regularisationStatus === 'pending');
@@ -689,12 +738,13 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
 
           <button
             type="button"
-            disabled={submitting}
+            disabled={submitting || Boolean(activeHoliday)}
             onClick={() => handleMarkAttendance('absent')}
-            className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            title={activeHoliday ? `${activeHoliday.name} is a Paid Government Holiday (cannot mark Absent)` : 'Mark Absent / Leave'}
+            className="bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <UserX className="w-4 h-4 text-red-100" />
-            <span>Mark Absent / Leave</span>
+            <span>{activeHoliday ? 'Paid Holiday (Not Absent)' : 'Mark Absent / Leave'}</span>
           </button>
         </div>
       </div>
@@ -806,11 +856,12 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                     </button>
                     <button
                       type="button"
-                      disabled={submitting}
+                      disabled={submitting || Boolean(activeHoliday)}
                       onClick={() => handleMarkAttendance('absent', { name: ex.name, mobile: ex.mobile, route: ex.route })}
-                      className="bg-red-100 hover:bg-red-200 text-red-900 font-black text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-all disabled:opacity-50"
+                      title={activeHoliday ? `${activeHoliday.name} is a Paid Holiday` : 'Mark Absent'}
+                      className="bg-red-100 hover:bg-red-200 text-red-900 font-black text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer transition-all disabled:opacity-45 disabled:cursor-not-allowed"
                     >
-                      Absent
+                      {activeHoliday ? 'Holiday' : 'Absent'}
                     </button>
                   </div>
                 </div>
@@ -819,6 +870,19 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           </div>
         </div>
       )}
+
+      {/* MONTHLY ATTENDANCE & PAID HOLIDAY CALENDAR */}
+      <ExecutiveAttendanceCalendar
+        records={records}
+        customHolidays={customHolidays}
+        defaultIsoDate={selectedDate}
+        executiveLabel={execName.trim() || undefined}
+        adminControls={{
+          onAddHoliday: handleAddHoliday,
+          onRemoveHoliday: handleRemoveHoliday,
+          busy: submitting,
+        }}
+      />
 
       {/* 4. SAVED ATTENDANCE LOGS & ADMIN AUDIT TRAIL */}
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">

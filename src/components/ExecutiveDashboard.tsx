@@ -53,6 +53,8 @@ import {
 import { isSundayDate } from '@/utils/mealScheduleUtils';
 import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
+import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
+import { getGovernmentHolidayForDate } from '@/utils/executivePayrollUtils';
 import { StuvvySidebarShell, SidebarNavItem } from './StuvvySidebarShell';
 import {
   shouldPromptForDeliveryTime,
@@ -728,6 +730,11 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     }
   }, [selectedDate]);
 
+  const selectedHoliday = useMemo(
+    () => getGovernmentHolidayForDate(selectedDate, payrollData?.holidays),
+    [selectedDate, payrollData?.holidays]
+  );
+
   const attendanceLabel = attendance
     ? attendance.status === 'present'
       ? attendance.checkOutTime
@@ -735,7 +742,11 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
         : `Present • In ${attendance.checkInTime || ''}`
       : attendance.status === 'half_day'
       ? `Half Day • ${attendance.checkInTime || ''}`
+      : selectedHoliday
+      ? `Paid Holiday (${selectedHoliday.name})`
       : 'Marked Absent'
+    : selectedHoliday
+    ? `Paid Government Holiday: ${selectedHoliday.name} (Paid Working)`
     : 'Not Marked Yet';
 
   const handleSelfAttendance = async (action: 'check_in' | 'check_out' | 'half_day'): Promise<boolean> => {
@@ -2271,6 +2282,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                   {gpsError}
                 </div>
               )}
+
+              {/* Monthly Attendance & Paid Govt Holidays Calendar */}
+              <ExecutiveAttendanceCalendar
+                records={attendanceHistory}
+                customHolidays={payrollData?.holidays}
+                defaultIsoDate={selectedDate}
+                executiveLabel={executive.name}
+              />
 
               {/* Attendance History */}
               <div className="space-y-2 pt-2">

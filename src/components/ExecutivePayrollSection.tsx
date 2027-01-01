@@ -29,6 +29,7 @@ import {
   PetrolClaimCycleSummary,
   PetrolClaimStatus,
   PayoutMethod,
+  type GovernmentHolidayEntry,
 } from '@/utils/executivePayrollUtils';
 import { ExecutivePayslipModal } from './ExecutivePayslipModal';
 import type {
@@ -52,6 +53,8 @@ export interface ExecutivePayrollPayload {
   bankUpiDetails: ExecutiveBankUpiDetails;
   currentMonthSalary: ExecutiveSalaryMonthRecord;
   salarySchedule: ExecutiveSalaryMonthRecord[];
+  holidays?: GovernmentHolidayEntry[];
+  todayHoliday?: GovernmentHolidayEntry | null;
   petrolClaims: PetrolClaimRecord[];
   petrolCycle: PetrolClaimCycleSummary;
   petrolSummary: {
@@ -447,9 +450,9 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 </div>
 
                 <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
-                  <span className="text-[10px] font-bold text-zinc-500 block">Eligible From Joining</span>
+                  <span className="text-[10px] font-bold text-zinc-500 block">Payable Days (Present + Hol)</span>
                   <strong className="text-sm font-black text-zinc-950">
-                    {curSal.breakdown.eligibleDaysInMonth}/{curSal.breakdown.daysInMonth} days
+                    {curSal.breakdown.checkInWorkedDays}/{curSal.breakdown.daysInMonth} days
                   </strong>
                   <span className="text-[10px] text-zinc-500 block">
                     Rate: ₹{Math.round(curSal.breakdown.perDayRate)}/day
@@ -457,11 +460,15 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                 </div>
 
                 <div className="bg-white p-2.5 rounded-xl border border-zinc-200">
-                  <span className="text-[10px] font-bold text-zinc-500 block">Pro-Rata (Less Absents)</span>
+                  <span className="text-[10px] font-bold text-zinc-500 block">Month Capacity Cap</span>
                   <strong className="text-sm font-black text-zinc-950">
-                    ₹{curSal.breakdown.proRataLessAbsentsSalary.toLocaleString('en-IN')}
+                    {curSal.breakdown.eligibleDaysInMonth}/{curSal.breakdown.daysInMonth} days
                   </strong>
-                  <span className="text-[10px] text-zinc-500 block">Max eligible payout</span>
+                  <span className="text-[10px] text-zinc-500 block">
+                    {(curSal.breakdown.holidayDays || 0) > 0
+                      ? `${curSal.breakdown.holidayDays} Paid Holiday incl.`
+                      : 'Joining limit'}
+                  </span>
                 </div>
               </div>
               {(curSal.breakdown.pendingRegularisationDays || 0) > 0 && (

@@ -4,6 +4,66 @@ export type SalaryMonthStatus = 'not_processed' | 'approved' | 'processed';
 export type PetrolClaimStatus = 'submitted' | 'verified' | 'approved' | 'paid' | 'rejected';
 export type PayoutMethod = 'gpay' | 'phonepe' | 'upi' | 'bank' | 'cash';
 
+export interface GovernmentHolidayEntry {
+  date: string; // YYYY-MM-DD
+  name: string;
+  kind: 'national' | 'tn_govt' | 'company';
+}
+
+export const STUVVY_GOVERNMENT_HOLIDAYS: GovernmentHolidayEntry[] = [
+  { date: '2026-11-08', name: 'Deepavali', kind: 'tn_govt' },
+  { date: '2026-12-25', name: 'Christmas Day', kind: 'national' },
+  { date: '2027-01-01', name: "New Year's Day", kind: 'tn_govt' },
+  { date: '2027-01-14', name: 'Bhogi / Pongal Eve', kind: 'tn_govt' },
+  { date: '2027-01-15', name: 'Thai Pongal', kind: 'tn_govt' },
+  { date: '2027-01-16', name: 'Thiruvalluvar Day', kind: 'tn_govt' },
+  { date: '2027-01-17', name: 'Uzhavar Thirunal', kind: 'tn_govt' },
+  { date: '2027-01-26', name: 'Republic Day', kind: 'national' },
+  { date: '2027-03-29', name: 'Ugadi / Telugu New Year', kind: 'tn_govt' },
+  { date: '2027-04-14', name: 'Tamil New Year & Ambedkar Jayanti', kind: 'tn_govt' },
+  { date: '2027-05-01', name: 'May Day / Labour Day', kind: 'tn_govt' },
+  { date: '2027-08-15', name: 'Independence Day', kind: 'national' },
+  { date: '2027-10-02', name: 'Gandhi Jayanti', kind: 'national' },
+  { date: '2027-10-19', name: 'Ayudha Pooja', kind: 'tn_govt' },
+  { date: '2027-10-20', name: 'Vijayadashami', kind: 'tn_govt' },
+  { date: '2027-10-29', name: 'Deepavali', kind: 'tn_govt' },
+  { date: '2027-12-25', name: 'Christmas Day', kind: 'national' },
+];
+
+export function getAllMergedHolidays(
+  customHolidays?: GovernmentHolidayEntry[]
+): GovernmentHolidayEntry[] {
+  const byDate = new Map<string, GovernmentHolidayEntry>();
+  for (const h of STUVVY_GOVERNMENT_HOLIDAYS) {
+    byDate.set(h.date, h);
+  }
+  for (const h of customHolidays || []) {
+    if (h?.date && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.name?.trim()) {
+      byDate.set(h.date, { date: h.date, name: h.name.trim(), kind: h.kind || 'company' });
+    }
+  }
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function getGovernmentHolidayForDate(
+  dateIso?: string,
+  customHolidays?: GovernmentHolidayEntry[]
+): GovernmentHolidayEntry | null {
+  const clean = String(dateIso || '').trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return null;
+  const match = getAllMergedHolidays(customHolidays).find((h) => h.date === clean);
+  return match || null;
+}
+
+export function getGovernmentHolidaysForMonth(
+  monthKey: string,
+  customHolidays?: GovernmentHolidayEntry[]
+): GovernmentHolidayEntry[] {
+  const cleanMonth = String(monthKey || '').trim().slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(cleanMonth)) return [];
+  return getAllMergedHolidays(customHolidays).filter((h) => h.date.startsWith(`${cleanMonth}-`));
+}
+
 /** Stuvvy kitchen started operations in November 2026. */
 export const KITCHEN_START_MONTH_KEY = '2026-11';
 
@@ -58,6 +118,8 @@ export interface ExecutiveSalaryCalculationBreakdown {
   presentDays: number;
   halfDays: number;
   absentDays: number;
+  holidayDays?: number;
+  holidayDates?: string[];
   pendingRegularisationDays: number;
   loggedDaysCount: number;
   unloggedElapsedDays: number;
@@ -317,6 +379,7 @@ export function calculateMonthlySalaryBreakdown(params: {
     regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
   }>;
   todayIso?: string;
+  customHolidays?: GovernmentHolidayEntry[];
 }): ExecutiveSalaryCalculationBreakdown {
   const match = /^(\d{4})-(\d{2})$/.exec((params.monthKey || '').trim());
   const todayIso = params.todayIso || getTodayIstIsoDate();
@@ -352,11 +415,21 @@ export function calculateMonthlySalaryBreakdown(params: {
   // Unapproved regularised records (pending/rejected) are excluded from Present/Half-Day salary until Admin approves.
   const statusByDate = new Map<string, 'present' | 'half_day' | 'absent'>();
   const pendingRegDates = new Set<string>();
+  const monthHolidays = getGovernmentHolidaysForMonth(monthKey, params.customHolidays).filter(
+    (h) => h.date >= effectiveStartIso && h.date <= monthEndIso && (h.date <= todayIso || todayIso >= monthEndIso)
+  );
+  const holidayDateSet = new Set(monthHolidays.map((h) => h.date));
+
   if (!isPreJoining) {
     for (const rec of params.attendanceRecords || []) {
       const d = (rec.date || '').trim().slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
       if (d < effectiveStartIso || d > monthEndIso) continue;
+      // Paid Government / Public Holiday can NEVER be marked Absent
+      if (holidayDateSet.has(d)) {
+        statusByDate.set(d, 'present');
+        continue;
+      }
       if (rec.isRegularised && rec.regularisationStatus && rec.regularisationStatus !== 'approved') {
         if (rec.regularisationStatus === 'pending') {
           pendingRegDates.add(d);
@@ -368,7 +441,13 @@ export function calculateMonthlySalaryBreakdown(params: {
         statusByDate.set(d, rec.status);
       }
     }
+    // Credit every elapsed/current Government Holiday as a full Paid Working Day (never Absent)
+    for (const hol of monthHolidays) {
+      statusByDate.set(hol.date, 'present');
+    }
   }
+  const holidayDays = isPreJoining ? 0 : monthHolidays.length;
+  const holidayDates = isPreJoining ? [] : monthHolidays.map((h) => h.date);
   const pendingRegularisationDays = pendingRegDates.size;
 
   let presentDays = 0;
@@ -394,7 +473,7 @@ export function calculateMonthlySalaryBreakdown(params: {
 
   const suggestedPayableSalary = isPreJoining
     ? 0
-    : loggedDaysCount > 0
+    : loggedDaysCount > 0 || todayIso <= monthEndIso
     ? checkInEarnedSalary
     : proRataLessAbsentsSalary;
 
@@ -402,7 +481,8 @@ export function calculateMonthlySalaryBreakdown(params: {
   if (isPreJoining) {
     summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} (Not employed in ${formatMonthKeyLabel(monthKey)})`;
   } else if (loggedDaysCount > 0) {
-    summaryText = `${presentDays}P • ${halfDays}H • ${absentDays}A (${checkInWorkedDays}/${daysInMonth} check-in days = ₹${checkInEarnedSalary.toLocaleString('en-IN')})`;
+    const holSuffix = holidayDays > 0 ? ` • ${holidayDays} Paid Holiday${holidayDays > 1 ? 's' : ''}` : '';
+    summaryText = `${presentDays}P • ${halfDays}H • ${absentDays}A${holSuffix} (${checkInWorkedDays}/${daysInMonth} paid days = ₹${checkInEarnedSalary.toLocaleString('en-IN')})`;
   } else if (isPartialJoiningMonth) {
     summaryText = `Joined ${formatIsoToDisplayDate(cleanJoining || '')} (${eligibleDaysInMonth}/${daysInMonth} eligible days = ₹${proRataLessAbsentsSalary.toLocaleString('en-IN')})`;
   } else {
@@ -422,6 +502,8 @@ export function calculateMonthlySalaryBreakdown(params: {
     presentDays,
     halfDays,
     absentDays,
+    holidayDays,
+    holidayDates,
     pendingRegularisationDays,
     loggedDaysCount,
     unloggedElapsedDays,

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
+import { getGovernmentHolidayForDate, type GovernmentHolidayEntry } from '@/utils/executivePayrollUtils';
 
 export type AttendanceStatus = 'present' | 'half_day' | 'absent';
 export type AttendanceShift = 'Full Day' | 'Breakfast' | 'Lunch' | 'Dinner';
@@ -59,6 +60,7 @@ export interface AttendanceStoreData {
   executives: DeliveryExecutive[];
   records: AttendanceLogRecord[];
   events: AttendanceActivityEvent[];
+  holidays?: GovernmentHolidayEntry[];
 }
 
 const REPO_ATTENDANCE_PATH = path.join(process.cwd(), 'src', 'data', 'stuvvy_executive_attendance.json');
@@ -122,6 +124,7 @@ export async function fetchAttendanceStoreFromCloud(): Promise<AttendanceStoreDa
       executives: Array.isArray(parsed.executives) ? parsed.executives : [],
       records: Array.isArray(parsed.records) ? parsed.records : [],
       events: Array.isArray(parsed.events) ? parsed.events : [],
+      holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
     };
   }
   return null;
@@ -160,6 +163,7 @@ export async function getSavedAttendanceStore(): Promise<AttendanceStoreData> {
           executives: Array.isArray(parsed.executives) ? parsed.executives : [],
           records: Array.isArray(parsed.records) ? parsed.records : [],
           events: Array.isArray(parsed.events) ? parsed.events : [],
+          holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
         };
         globalThis.__stuvvyAttendanceStore = store;
         return store;
@@ -176,6 +180,7 @@ export async function getSavedAttendanceStore(): Promise<AttendanceStoreData> {
           executives: Array.isArray(parsed.executives) ? parsed.executives : [],
           records: Array.isArray(parsed.records) ? parsed.records : [],
           events: Array.isArray(parsed.events) ? parsed.events : [],
+          holidays: Array.isArray(parsed.holidays) ? parsed.holidays : [],
         };
         globalThis.__stuvvyAttendanceStore = store;
         return store;
@@ -250,6 +255,14 @@ export async function recordExecutiveAttendance(params: {
   const isRegularise = params.action === 'regularise';
 
   const store = await getSavedAttendanceStore();
+
+  // Protect Paid Government / Public Holidays from being marked Absent
+  const holidayEntry = getGovernmentHolidayForDate(date, store.holidays);
+  if (params.action === 'absent' && holidayEntry) {
+    throw new Error(
+      `${date} (${holidayEntry.name}) is a Paid Government Holiday and must be treated as a Paid Working Day — it cannot be marked Absent.`
+    );
+  }
 
   // Match existing executive in roster by mobile or normalized name
   let executive = store.executives.find((e) => {
@@ -451,8 +464,9 @@ export async function reviewExecutiveRegularisation(params: {
   const approvedTarget: AttendanceStatus =
     existing.regularisedTargetStatus === 'half_day' ? 'half_day' : 'present';
 
+  const isHol = Boolean(getGovernmentHolidayForDate(existing.date, store.holidays));
   const updatedStatus: AttendanceStatus =
-    params.decision === 'approved' ? approvedTarget : 'absent';
+    params.decision === 'approved' ? approvedTarget : isHol ? 'present' : 'absent';
 
   const noteSuffix = params.reviewNote?.trim() ? ` (${params.reviewNote.trim()})` : '';
   const updatedNote =
@@ -506,4 +520,31 @@ export async function reviewExecutiveRegularisation(params: {
     store,
     message: `${updatedRecord.executiveName}: ${label}`,
   };
+}
+
+export async function addCustomHoliday(input: {
+  date: string;
+  name: string;
+  kind?: 'national' | 'tn_govt' | 'company';
+}): Promise<AttendanceStoreData> {
+  const date = String(input.date || '').trim().slice(0, 10);
+  const name = String(input.name || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || name.length < 2) {
+    throw new Error('Valid holiday date (YYYY-MM-DD) and name are required.');
+  }
+  const store = await getSavedAttendanceStore();
+  const existing = Array.isArray(store.holidays) ? store.holidays : [];
+  const filtered = existing.filter((h) => h.date !== date);
+  filtered.push({ date, name, kind: input.kind || 'company' });
+  store.holidays = filtered.sort((a, b) => a.date.localeCompare(b.date));
+  await saveAttendanceStore(store);
+  return store;
+}
+
+export async function removeCustomHoliday(date: string): Promise<AttendanceStoreData> {
+  const clean = String(date || '').trim().slice(0, 10);
+  const store = await getSavedAttendanceStore();
+  store.holidays = (store.holidays || []).filter((h) => h.date !== clean);
+  await saveAttendanceStore(store);
+  return store;
 }

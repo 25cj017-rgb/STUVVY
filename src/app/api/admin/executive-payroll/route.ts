@@ -64,8 +64,18 @@ export async function GET(request: NextRequest) {
     const executiveProfiles = execStore.executives.map((exec) => {
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
       const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
-      const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(profile, selectedMonthKey, execAttendance);
-      const salarySchedule = getOrderedSalarySchedule(profile, selectedMonthKey, execAttendance);
+      const selectedMonthSalary = resolveEffectiveSalaryMonthRecord(
+        profile,
+        selectedMonthKey,
+        execAttendance,
+        attendanceStore.holidays
+      );
+      const salarySchedule = getOrderedSalarySchedule(
+        profile,
+        selectedMonthKey,
+        execAttendance,
+        attendanceStore.holidays
+      );
       const execClaims = allClaimsSorted.filter(
         (c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile)
       );
@@ -298,7 +308,12 @@ export async function POST(request: NextRequest) {
       const attendanceStore = await getSavedAttendanceStore();
       const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
       const profile = ensureExecutivePayrollProfile(payrollStore, exec);
-      const existing = resolveEffectiveSalaryMonthRecord(profile, monthKey, execAttendance);
+      const existing = resolveEffectiveSalaryMonthRecord(
+        profile,
+        monthKey,
+        execAttendance,
+        attendanceStore.holidays
+      );
       const nextStatus: SalaryMonthStatus =
         status === 'processed'
           ? 'processed'
@@ -322,7 +337,8 @@ export async function POST(request: NextRequest) {
       const resolvedBreakdown = resolveEffectiveSalaryMonthRecord(
         { ...profile, baseSalary: nextBase },
         monthKey,
-        execAttendance
+        execAttendance,
+        attendanceStore.holidays
       ).breakdown;
       const suggestedNet =
         resolvedBreakdown?.suggestedPayableSalary !== undefined

@@ -140,7 +140,7 @@ function buildStandalonePayslipHtml(
             <td style="text-align:right;">${
               bk.isPartialJoiningMonth
                 ? `Joined ${escapeHtml(payslip.joiningDateDisplay)} • ${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible days (Settled pro-rata)`
-                : `${bk.presentDays} Present • ${bk.halfDays} Half-Day • ${bk.absentDays} Absent (${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible)`
+                : `${bk.presentDays} Present • ${bk.halfDays} Half-Day • ${bk.absentDays} Absent (${bk.checkInWorkedDays}/${bk.daysInMonth} payable days)`
             }</td>
             <td style="text-align:right;">${
               effectiveDeductionDisplay > 0 ? `- ${formatInr(effectiveDeductionDisplay)}` : '₹0'
@@ -697,7 +697,7 @@ export const ExecutivePayslipModal: React.FC<ExecutivePayslipModalProps> = ({
                           <td className="p-2.5 text-right text-[#5A6D61] whitespace-nowrap">
                             {bk.isPartialJoiningMonth
                               ? `Joined ${payslip.joiningDateDisplay} (${bk.eligibleDaysInMonth}/${bk.daysInMonth}d • Settled pro-rata)`
-                              : `${bk.presentDays}P • ${bk.halfDays}H • ${bk.absentDays}A (${bk.eligibleDaysInMonth}/${bk.daysInMonth} eligible)`}
+                              : `${bk.presentDays}P • ${bk.halfDays}H • ${bk.absentDays}A (${bk.checkInWorkedDays}/${bk.daysInMonth} payable days)`}
                           </td>
                           <td className="p-2.5 text-right font-bold text-red-700 whitespace-nowrap">
                             {effectiveDeductionDisplay > 0 ? `- ${formatInr(effectiveDeductionDisplay)}` : '₹0'}

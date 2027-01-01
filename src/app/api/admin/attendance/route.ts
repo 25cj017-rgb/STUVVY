@@ -4,9 +4,12 @@ import {
   saveAttendanceStore,
   recordExecutiveAttendance,
   reviewExecutiveRegularisation,
+  addCustomHoliday,
+  removeCustomHoliday,
   getTodayIstDate,
   AttendanceShift,
 } from '@/lib/attendanceStorage';
+import { getAllMergedHolidays, getGovernmentHolidayForDate } from '@/utils/executivePayrollUtils';
 import { dispatchExecutiveNotification } from '@/lib/adminNotificationStorage';
 import { getSavedExecStore } from '@/lib/deliveryExecutiveStorage';
 
@@ -24,6 +27,8 @@ export async function GET(request: Request) {
     const filterDate = searchParams.get('date') || getTodayIstDate();
 
     const store = await getSavedAttendanceStore();
+    const mergedHolidays = getAllMergedHolidays(store.holidays);
+    const todayHoliday = getGovernmentHolidayForDate(filterDate, store.holidays);
 
     const dailyRecords = store.records.filter((r) => r.date === filterDate);
     const presentCount = dailyRecords.filter((r) => r.status === 'present').length;
@@ -42,6 +47,9 @@ export async function GET(request: Request) {
         records: store.records,
         dailyRecords,
         events: store.events,
+        holidays: mergedHolidays,
+        customHolidays: store.holidays || [],
+        todayHoliday,
         stats: {
           totalExecutives: store.executives.length,
           presentCount,
@@ -88,6 +96,32 @@ export async function POST(request: Request) {
       recordId,
       reviewNote,
     } = body;
+
+    if (action === 'add_holiday') {
+      const store = await addCustomHoliday({
+        date: String(body.date || ''),
+        name: String(body.name || ''),
+        kind: body.kind || 'company',
+      });
+      return NextResponse.json({
+        success: true,
+        holidays: getAllMergedHolidays(store.holidays),
+        customHolidays: store.holidays || [],
+        todayHoliday: getGovernmentHolidayForDate(getTodayIstDate(), store.holidays),
+        message: `Added Paid Holiday: ${body.name} (${body.date})`,
+      });
+    }
+
+    if (action === 'remove_holiday') {
+      const store = await removeCustomHoliday(String(body.date || ''));
+      return NextResponse.json({
+        success: true,
+        holidays: getAllMergedHolidays(store.holidays),
+        customHolidays: store.holidays || [],
+        todayHoliday: getGovernmentHolidayForDate(getTodayIstDate(), store.holidays),
+        message: `Removed custom holiday on ${body.date}`,
+      });
+    }
 
     if (action === 'approve_regularisation' || action === 'reject_regularisation') {
       if (!recordId || typeof recordId !== 'string') {

@@ -679,9 +679,14 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                     {p.selectedMonthSalary.breakdown.presentDays}P /{' '}
                                     {p.selectedMonthSalary.breakdown.halfDays}H /{' '}
                                     {p.selectedMonthSalary.breakdown.absentDays}A
+                                    {(p.selectedMonthSalary.breakdown.holidayDays || 0) > 0 && (
+                                      <span className="ml-1 text-[9.5px] font-black text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-full">
+                                        +{p.selectedMonthSalary.breakdown.holidayDays} Hol
+                                      </span>
+                                    )}
                                   </div>
                                   <div className="whitespace-nowrap">
-                                    Eligible: <strong>{p.selectedMonthSalary.breakdown.eligibleDaysInMonth}/{p.selectedMonthSalary.breakdown.daysInMonth}d</strong>
+                                    Payable: <strong>{p.selectedMonthSalary.breakdown.checkInWorkedDays}/{p.selectedMonthSalary.breakdown.daysInMonth}d</strong>
                                   </div>
                                   <div className="whitespace-nowrap">
                                     Earned:{' '}
@@ -861,12 +866,20 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                 </span>
                                 <span>•</span>
                                 <span>
-                                  Eligible:{' '}
+                                  Payable:{' '}
                                   <strong className="text-zinc-950">
-                                    {p.selectedMonthSalary.breakdown.eligibleDaysInMonth}/
+                                    {p.selectedMonthSalary.breakdown.checkInWorkedDays}/
                                     {p.selectedMonthSalary.breakdown.daysInMonth} days
                                   </strong>
                                 </span>
+                                {(p.selectedMonthSalary.breakdown.holidayDays || 0) > 0 && (
+                                  <>
+                                    <span>•</span>
+                                    <span className="text-[10px] font-black text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">
+                                      {p.selectedMonthSalary.breakdown.holidayDays} Paid Holiday
+                                    </span>
+                                  </>
+                                )}
                                 <span>•</span>
                                 <span>
                                   Check-In Earned:{' '}
@@ -1060,8 +1073,8 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                       </div>
                       <div className="grid grid-cols-3 gap-1.5 text-[11px]">
                         <div className="bg-white px-2.5 py-1.5 rounded-lg border border-zinc-200">
-                          <span className="text-zinc-500 block text-[9.5px] font-bold">Eligible Days</span>
-                          <strong>{bd.eligibleDaysInMonth}/{bd.daysInMonth} days</strong>
+                          <span className="text-zinc-500 block text-[9.5px] font-bold">Payable Days</span>
+                          <strong>{bd.checkInWorkedDays}/{bd.daysInMonth} days</strong>
                         </div>
                         <div className="bg-white px-2.5 py-1.5 rounded-lg border border-zinc-200">
                           <span className="text-zinc-500 block text-[9.5px] font-bold">Check-Ins</span>

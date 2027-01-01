@@ -13,6 +13,7 @@ import {
   PetrolClaimStatus,
   PayoutMethod,
   ExecutiveSalaryCalculationBreakdown,
+  type GovernmentHolidayEntry,
 } from '@/utils/executivePayrollUtils';
 
 export interface ExecutivePersonalDetails {
@@ -268,7 +269,8 @@ export function resolveEffectiveSalaryMonthRecord(
     status: string;
     isRegularised?: boolean;
     regularisationStatus?: 'pending' | 'approved' | 'rejected' | string;
-  }> = []
+  }> = [],
+  customHolidays?: GovernmentHolidayEntry[]
 ): ExecutiveSalaryMonthRecord {
   const salaryDayIso = getMonthSalaryDayIso(monthKey);
   const salaryDayDisplay = formatIsoToDisplayDate(salaryDayIso);
@@ -284,6 +286,7 @@ export function resolveEffectiveSalaryMonthRecord(
     baseSalary: baseForBreakdown,
     joiningDateIso: profile.personalDetails?.joiningDate,
     attendanceRecords,
+    customHolidays,
   });
 
   if (existing) {
@@ -339,13 +342,14 @@ export function resolveEffectiveSalaryMonthRecord(
 export function getOrderedSalarySchedule(
   profile: ExecutivePayrollProfile,
   centerMonthKey: string = getCurrentIstMonthKey(),
-  attendanceRecords: Array<{ date: string; status: string }> = []
+  attendanceRecords: Array<{ date: string; status: string }> = [],
+  customHolidays?: GovernmentHolidayEntry[]
 ): ExecutiveSalaryMonthRecord[] {
   const keys = new Set<string>(getSalaryWindowMonthKeys(centerMonthKey, 3, 1));
   Object.keys(profile.salaryMonths || {}).forEach((k) => keys.add(k));
   return Array.from(keys)
     .sort((a, b) => b.localeCompare(a))
-    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk, attendanceRecords));
+    .map((mk) => resolveEffectiveSalaryMonthRecord(profile, mk, attendanceRecords, customHolidays));
 }
 
 export async function removeExecutivePayrollProfile(executiveId: string): Promise<void> {

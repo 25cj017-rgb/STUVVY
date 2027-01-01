@@ -26,6 +26,8 @@ import {
   validatePayoutDetailsInput,
   normalizePayoutMethod,
   isUpiAppMode,
+  getAllMergedHolidays,
+  getGovernmentHolidayForDate,
 } from '@/utils/executivePayrollUtils';
 
 export const dynamic = 'force-dynamic';
@@ -69,8 +71,18 @@ export async function GET() {
     const profile = ensureExecutivePayrollProfile(payrollStore, exec);
     const execAttendance = filterAttendanceRecordsForExecutive(attendanceStore.records, exec);
 
-    const currentMonthSalary = resolveEffectiveSalaryMonthRecord(profile, currentMonthKey, execAttendance);
-    const salarySchedule = getOrderedSalarySchedule(profile, currentMonthKey, execAttendance);
+    const currentMonthSalary = resolveEffectiveSalaryMonthRecord(
+      profile,
+      currentMonthKey,
+      execAttendance,
+      attendanceStore.holidays
+    );
+    const salarySchedule = getOrderedSalarySchedule(
+      profile,
+      currentMonthKey,
+      execAttendance,
+      attendanceStore.holidays
+    );
 
     const execClaims = payrollStore.petrolClaims
       .filter((c) => c.executiveId === exec.id || (exec.mobile && c.executiveMobile === exec.mobile))
@@ -117,6 +129,8 @@ export async function GET() {
         bankUpiDetails: profile.bankUpiDetails || {},
         currentMonthSalary,
         salarySchedule,
+        holidays: getAllMergedHolidays(attendanceStore.holidays),
+        todayHoliday: getGovernmentHolidayForDate(todayIst, attendanceStore.holidays),
         petrolClaims: execClaims,
         petrolCycle: cycle,
         petrolSummary: {
