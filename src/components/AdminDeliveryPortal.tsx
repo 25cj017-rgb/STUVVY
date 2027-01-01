@@ -2560,8 +2560,11 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         onLogoClick={() => setAdminNavScreen('overview')}
         topRightActions={
           <>
-            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 min-w-0">
-              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0 hidden sm:inline" />
+            <label
+              className="relative flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-2.5 sm:px-3 py-1.5 min-w-0 cursor-pointer transition-colors"
+              title="Change dispatch date"
+            >
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="text-[11px] sm:text-xs font-semibold text-slate-800 whitespace-nowrap">
                 <span className="sm:hidden">{formatDisplayDate(parseDateFlexible(selectedDate)).slice(0, 6)}</span>
                 <span className="hidden sm:inline">{formattedDateDisplay}</span>
@@ -2571,9 +2574,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                 aria-label="Select dispatch date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-4 sm:w-5 text-xs font-medium text-slate-700 bg-transparent outline-none cursor-pointer opacity-70 hover:opacity-100 shrink-0"
+                className="sr-only sm:not-sr-only sm:absolute sm:inset-0 sm:w-full sm:h-full sm:opacity-0 cursor-pointer"
+                onClick={(e) => {
+                  try {
+                    (e.currentTarget as any).showPicker?.();
+                  } catch {}
+                }}
               />
-            </div>
+            </label>
 
             <button
               type="button"
