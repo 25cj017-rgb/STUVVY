@@ -15,9 +15,11 @@ import {
   Dumbbell,
   FileSpreadsheet,
   Copy,
+  Share2,
 } from 'lucide-react';
-import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
+import { formatStandardDate, getMonthlyBasePriceByMealCount, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
+import { buildShareableRegistrationUrl } from '@/config/subscriptionConfig';
 import type { GatewayPaymentEventRecord } from '@/utils/operationalEligibility';
 import type { PaidLedgerEntry } from '@/lib/registrationStatusStorage';
 import {
@@ -114,11 +116,16 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
   const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0, paidLedgerCount: 0, paidLedgerRevenue: 0, gymReferralsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'paid-ledger' | 'sheet-sync' | 'gym-referrals' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'paid-ledger' | 'share-link' | 'sheet-sync' | 'gym-referrals' | 'gateway' | 'rejected' | 'all'>('pending');
   const [commissionInputs, setCommissionInputs] = useState<Record<string, { amount: string; ref: string }>>({});
   const [recentlyApprovedKeys, setRecentlyApprovedKeys] = useState<string[]>([]);
   const [actioningKey, setActioningKey] = useState<string | null>(null);
   const [exportingCsv, setExportingCsv] = useState(false);
+
+  // Shareable Customer Registration Link Generator
+  const [sharePlanId, setSharePlanId] = useState<'monthly' | 'weekly' | 'daily' | '3plus1' | 'protein-bowl'>('monthly');
+  const [shareMeals, setShareMeals] = useState<Array<'Breakfast' | 'Lunch' | 'Dinner'>>(['Lunch', 'Dinner']);
+  const [shareLocked, setShareLocked] = useState(true);
 
   // Payment Receipt Modal state
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -374,6 +381,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                 { id: 'pending', label: `Pending (${counts.pendingTotal})` },
                 { id: 'approved', label: `Approved (${counts.approvedTotal ?? 0})` },
                 { id: 'paid-ledger', label: `Paid Payments Sheet (${paidLedger.length})` },
+                { id: 'share-link', label: 'Share Customer Link' },
                 { id: 'sheet-sync', label: webhookConfigured ? 'Sheet Sync: Live ✓' : 'Sheet Sync Setup' },
                 { id: 'gym-referrals', label: `Gym Referrals (${counts.gymReferralsCount ?? items.filter((i) => i.referredByGym && i.gymName).length})` },
                 { id: 'gateway', label: `Gateway Tracker (${gatewayEvents.length})` },
@@ -397,7 +405,137 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           </div>
         </div>
 
-        {statusFilter === 'paid-ledger' ? (
+        {statusFilter === 'share-link' ? (() => {
+          const shareUrl = buildShareableRegistrationUrl({
+            origin: 'https://stuvvy.in',
+            planId: sharePlanId,
+            meals: sharePlanId === 'protein-bowl'
+              ? [shareMeals.find((m) => m === 'Breakfast' || m === 'Dinner') || 'Breakfast']
+              : shareMeals,
+            locked: shareLocked,
+          });
+          const previewPrice =
+            sharePlanId === 'monthly'
+              ? getMonthlyBasePriceByMealCount(shareMeals.length)
+              : sharePlanId === 'weekly'
+              ? 689
+              : sharePlanId === 'daily'
+              ? 99
+              : sharePlanId === 'protein-bowl'
+              ? 5699
+              : shareMeals.length <= 1
+              ? 4197
+              : shareMeals.length === 2
+              ? 5697
+              : 7999;
+          const waShareUrl = `https://wa.me/?text=${encodeURIComponent(
+            `Hi! Please complete your Stuvvy meal registration & payment directly using this pre-selected link (₹${previewPrice.toLocaleString('en-IN')}):\n${shareUrl}`
+          )}`;
+          return (
+            <div className="space-y-4 p-5 rounded-2xl bg-[#FAF8F2] border border-[#E4D9C5]">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10px] font-black uppercase">
+                  <Share2 className="w-3 h-3" />
+                  <span>Share Direct Customer Link</span>
+                </span>
+                <h3 className="text-base font-black font-heading text-[#0B261A] mt-1">
+                  Send Exact Plan &amp; Meal Link (Zero Confusion for Customer)
+                </h3>
+                <p className="text-xs text-[#4D6155] mt-0.5">
+                  When a customer asks for e.g. Monthly 2 Meals (Lunch &amp; Dinner), pick it below and share the link. They see only that selected plan &amp; 2 meals, fill their details step by step, and pay.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-[#E4D9C5]">
+                <div>
+                  <label className="block text-xs font-bold text-[#144D2E] mb-1.5">Plan</label>
+                  <select
+                    value={sharePlanId}
+                    onChange={(e) => setSharePlanId(e.target.value as any)}
+                    className="w-full px-3 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none"
+                  >
+                    <option value="monthly">Monthly Plan (1m ₹1,399 / 2m ₹1,899 / 3m ₹2,499)</option>
+                    <option value="weekly">Weekly Plan (₹689)</option>
+                    <option value="daily">Daily Plan (₹99)</option>
+                    <option value="3plus1">Stuvvy 3+1 Meal Pass (From ₹4,197)</option>
+                    <option value="protein-bowl">STUVVY PRO Monthly (₹5,699)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#144D2E] mb-1.5">
+                    Select Meals ({shareMeals.length} selected • ₹{previewPrice.toLocaleString('en-IN')})
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                      const active = shareMeals.includes(meal);
+                      return (
+                        <button
+                          key={meal}
+                          type="button"
+                          onClick={() =>
+                            setShareMeals((prev) =>
+                              prev.includes(meal)
+                                ? prev.length > 1
+                                  ? prev.filter((m) => m !== meal)
+                                  : prev
+                                : [...prev, meal]
+                            )
+                          }
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                            active
+                              ? 'bg-[#144D2E] text-white border-[#144D2E]'
+                              : 'bg-[#FAF8F2] text-[#144D2E] border-[#E4D9C5]'
+                          }`}
+                        >
+                          {meal}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <label className="md:col-span-2 flex items-center gap-2 text-xs font-bold text-[#0B261A] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={shareLocked}
+                    onChange={(e) => setShareLocked(e.target.checked)}
+                    className="w-4 h-4 accent-[#144D2E]"
+                  />
+                  <span>Lock plan &amp; selected meals on the form so customer cannot get confused by other plans</span>
+                </label>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-white border border-[#E4D9C5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <code className="text-[11px] font-mono text-[#144D2E] break-all flex-1">{shareUrl}</code>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                        navigator.clipboard.writeText(shareUrl);
+                        onShowToast('Copied shareable customer link!');
+                      }
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy Link</span>
+                  </button>
+                  <a
+                    href={waShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Share on WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        })() : statusFilter === 'paid-ledger' ? (
           <div className="space-y-4">
             <div className="p-4 rounded-2xl bg-[#EFF7F1] border border-[#C6E1CF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>

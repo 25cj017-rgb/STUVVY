@@ -13,6 +13,7 @@ import {
   evaluateOperationalEligibility,
   RegistrationStatusOverride,
   GatewayPaymentStage,
+  type MealDeliveryLocations,
 } from '@/utils/operationalEligibility';
 import { getSavedPauseStore, normalizeMobile } from '@/lib/pauseStorage';
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
@@ -105,6 +106,8 @@ export async function GET(request: NextRequest) {
       lunchBoxDeposit?: number;
       dob?: string;
       secondaryAddress?: string;
+      sameLocationForAllMeals?: boolean;
+      mealDeliveryLocations?: MealDeliveryLocations;
       subscriberType?: string;
       previousPlan?: string;
       howHeard?: string;
@@ -191,6 +194,8 @@ export async function GET(request: NextRequest) {
           lunchBoxDeposit: row.lunchBoxDeposit || override?.lunchBoxDeposit,
           dob: row.dob || override?.dob,
           secondaryAddress: override?.secondaryAddress,
+          sameLocationForAllMeals: row.sameLocationForAllMeals ?? override?.sameLocationForAllMeals,
+          mealDeliveryLocations: row.mealDeliveryLocations ?? override?.mealDeliveryLocations,
           subscriberType: row.subscriberType || override?.subscriberType,
           previousPlan: row.previousPlan || override?.previousPlan,
           howHeard: row.rawReferral || override?.howHeard,
@@ -284,6 +289,8 @@ export async function GET(request: NextRequest) {
         lunchBoxDeposit: override.lunchBoxDeposit,
         dob: override.dob,
         secondaryAddress: override.secondaryAddress,
+        sameLocationForAllMeals: override.sameLocationForAllMeals,
+        mealDeliveryLocations: override.mealDeliveryLocations,
         subscriberType: override.subscriberType,
         previousPlan: override.previousPlan,
         howHeard: override.howHeard,
@@ -457,6 +464,14 @@ export async function POST(request: NextRequest) {
         email: body.email,
         address: body.address,
         secondaryAddress: body.secondaryAddress ? String(body.secondaryAddress).trim() : undefined,
+        sameLocationForAllMeals:
+          body.sameLocationForAllMeals !== undefined
+            ? Boolean(body.sameLocationForAllMeals)
+            : undefined,
+        mealDeliveryLocations:
+          body.mealDeliveryLocations && typeof body.mealDeliveryLocations === 'object'
+            ? body.mealDeliveryLocations
+            : undefined,
         locality: body.locality,
         planName,
         requestedMeals,

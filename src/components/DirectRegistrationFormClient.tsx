@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,7 +25,11 @@ import {
   PROTEIN_BOWL_MONTHLY_PRICE,
   STUVVY_PRO_SINGLE_TRIAL_PRICE,
 } from '@/utils/subscriptionUtils';
-import { isMonthlyReferralEligiblePlan, normalizeStuvvyIdInput } from '@/utils/referralEngine';
+import {
+  isMonthlyReferralEligiblePlan,
+  normalizeStuvvyIdInput,
+} from '@/utils/referralEngine';
+import type { MealDeliveryLocations } from '@/utils/operationalEligibility';
 import {
   StuvvyPaymentGatewayModal,
   StuvvyPaymentSuccessPayload,
@@ -38,7 +42,27 @@ const DEPOSIT_AMOUNT = 699;
 
 export const DirectRegistrationFormClient: React.FC = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
+
+  const paramPlan = (searchParams.get('plan') || '').trim().toLowerCase();
+  const paramMealsRaw = (searchParams.get('meals') || '').trim();
+  const paramMonths = parseInt(searchParams.get('months') || '1', 10);
+  const isLockedLink = searchParams.get('locked') === '1' && Boolean(paramPlan);
+  const paramName = (searchParams.get('name') || '').trim();
+  const paramMobile = (searchParams.get('mobile') || '').replace(/\D/g, '').slice(-10);
+
+  const parsedParamMeals = useMemo<Array<'Breakfast' | 'Lunch' | 'Dinner'>>(() => {
+    if (!paramMealsRaw) return ['Breakfast', 'Lunch', 'Dinner'];
+    const list: Array<'Breakfast' | 'Lunch' | 'Dinner'> = [];
+    for (const part of paramMealsRaw.split(',')) {
+      const low = part.trim().toLowerCase();
+      if (low === 'breakfast') list.push('Breakfast');
+      else if (low === 'lunch') list.push('Lunch');
+      else if (low === 'dinner') list.push('Dinner');
+    }
+    return list.length > 0 ? Array.from(new Set(list)) : ['Breakfast', 'Lunch', 'Dinner'];
+  }, [paramMealsRaw]);
 
   const todayIstStr = useMemo(() => {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -56,23 +80,39 @@ export const DirectRegistrationFormClient: React.FC = () => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [stepError, setStepError] = useState('');
 
-  // Step 1 state: Plan, Meals, Dates
-  const [selectedPlan, setSelectedPlan] = useState<PlanOption>(
-    () => SUBSCRIPTION_PLANS.find((p) => p.id === 'monthly') || SUBSCRIPTION_PLANS[0]
-  );
+  // Step 1 state: Plan, Meals, Dates (honors shareable URL params like ?plan=monthly&meals=Lunch,Dinner&locked=1)
+  const [selectedPlan, setSelectedPlan] = useState<PlanOption>(() => {
+    if (paramPlan) {
+      const mappedId = paramPlan === 'pro' ? 'protein-bowl' : paramPlan;
+      const found = REGISTERABLE_PLANS.find((p) => p.id === mappedId || p.name.toLowerCase().includes(mappedId));
+      if (found) return found;
+    }
+    return SUBSCRIPTION_PLANS.find((p) => p.id === 'monthly') || SUBSCRIPTION_PLANS[0];
+  });
   const [proPackType, setProPackType] = useState<'monthly' | 'trial'>('monthly');
   const [proOffDay, setProOffDay] = useState<'Sun' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat'>('Sun');
-  const [selectedMeals, setSelectedMeals] = useState<Array<'Breakfast' | 'Lunch' | 'Dinner'>>([
-    'Breakfast',
-    'Lunch',
-    'Dinner',
-  ]);
-  const [monthsCount, setMonthsCount] = useState<number>(1);
+  const [selectedMeals, setSelectedMeals] = useState<Array<'Breakfast' | 'Lunch' | 'Dinner'>>(
+    parsedParamMeals
+  );
+  const [monthsCount, setMonthsCount] = useState<number>(
+    Number.isFinite(paramMonths) && paramMonths >= 1 ? Math.min(6, paramMonths) : 1
+  );
   const [startDate, setStartDate] = useState<string>(todayIstStr);
 
   // Step 2 state: Personal & Contact (mirrors Google Form)
-  const [fullName, setFullName] = useState(user?.fullName || '');
-  const [mobileNumber, setMobileNumber] = useState(user?.mobileNumber || '');
+  const [fullName, setFullName] = useState(paramName || user?.fullName || '');
+  const [mobileNumber, setMobileNumber] = useState(paramMobile || user?.mobileNumber || '');
+
+  useEffect(() => {
+    if (!paramPlan) return;
+    const mappedId = paramPlan === 'pro' ? 'protein-bowl' : paramPlan;
+    const found = REGISTERABLE_PLANS.find((p) => p.id === mappedId || p.name.toLowerCase().includes(mappedId));
+    if (found) setSelectedPlan(found);
+    if (paramMealsRaw) setSelectedMeals(parsedParamMeals);
+    if (Number.isFinite(paramMonths) && paramMonths >= 1) setMonthsCount(Math.min(6, paramMonths));
+    if (paramName) setFullName(paramName.toUpperCase());
+    if (paramMobile) setMobileNumber(paramMobile);
+  }, [paramPlan, paramMealsRaw, paramMonths, paramName, paramMobile, parsedParamMeals]);
   const [email, setEmail] = useState(
     user?.email && user.email.includes('@') && !user.email.endsWith('@stuvvy.in') ? user.email : ''
   );
@@ -88,7 +128,13 @@ export const DirectRegistrationFormClient: React.FC = () => {
   const [address, setAddress] = useState(
     user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || ''
   );
+  const [sameLocationForAllMeals, setSameLocationForAllMeals] = useState<boolean>(true);
   const [secondaryAddress, setSecondaryAddress] = useState('');
+  const [mealDeliveryLocations, setMealDeliveryLocations] = useState<MealDeliveryLocations>({
+    Breakfast: 'Primary',
+    Lunch: 'Secondary',
+    Dinner: 'Primary',
+  });
   const [includeBoxDeposit, setIncludeBoxDeposit] = useState<boolean>(false);
   const [referredByGym, setReferredByGym] = useState<'no' | 'yes'>('no');
   const [gymName, setGymName] = useState('');
@@ -176,7 +222,11 @@ export const DirectRegistrationFormClient: React.FC = () => {
     }
     if (targetStep === 3) {
       if (address.trim().length < 8) {
-        setStepError('Please enter your complete Delivery Address.');
+        setStepError('Please enter your complete Primary Delivery Address.');
+        return false;
+      }
+      if (effectiveMeals.length >= 2 && !sameLocationForAllMeals && secondaryAddress.trim().length < 8) {
+        setStepError('Since your meals go to two locations, please enter Address 2 (e.g. Office / Secondary Address).');
         return false;
       }
       if (isPro && referredByGym === 'yes' && (gymName.trim().length < 2 || gymLocation.trim().length < 2)) {
@@ -216,7 +266,10 @@ export const DirectRegistrationFormClient: React.FC = () => {
           dob: dob.trim(),
           email: email.trim(),
           address: address.trim(),
-          secondaryAddress: secondaryAddress.trim(),
+          secondaryAddress: !sameLocationForAllMeals ? secondaryAddress.trim() : secondaryAddress.trim(),
+          sameLocationForAllMeals: effectiveMeals.length >= 2 ? sameLocationForAllMeals : true,
+          mealDeliveryLocations:
+            effectiveMeals.length >= 2 && !sameLocationForAllMeals ? mealDeliveryLocations : undefined,
           locality,
           subscriberType,
           previousPlan: subscriberType === 'New Subscriber' ? '' : previousPlan.trim(),
@@ -363,41 +416,69 @@ export const DirectRegistrationFormClient: React.FC = () => {
         {/* STEP 1: PLAN & SCHEDULE */}
         {step === 1 && (
           <div className="space-y-6">
-            <div className="border-b border-[#E4D9C5] pb-2.5">
-              <h2 className="text-base font-extrabold text-[#144D2E]">Select Subscription Plan</h2>
-              <p className="text-xs text-[#525B55]">
-                Choose Daily, Weekly, Monthly, 3+1 Pass, or STUVVY PRO protein bowls.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {REGISTERABLE_PLANS.map((plan) => {
-                const selected = selectedPlan.id === plan.id;
-                return (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    onClick={() => setSelectedPlan(plan)}
-                    className={`p-4 rounded-xl border text-left transition-all cursor-pointer space-y-1 ${
-                      selected
-                        ? 'bg-[#DCF2E3]/60 border-2 border-[#144D2E]'
-                        : 'bg-[#FAF8F2] border-[#E4D9C5] hover:border-[#82CAA0]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-extrabold text-[#144D2E]">{plan.name}</span>
-                      {selected && <CheckCircle2 className="w-4 h-4 text-[#144D2E] shrink-0" />}
+            {isLockedLink ? (
+              <div className="p-4 sm:p-5 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                  Pre-Selected Plan &amp; Meals for You
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#144D2E]">
+                      {resolvedPlanName} • {effectiveMeals.length} Meal{effectiveMeals.length > 1 ? 's' : ''} ({effectiveMeals.join(', ')})
+                    </h2>
+                    <p className="text-xs text-[#4D6155] mt-0.5">
+                      Pick your start date below and click Next to complete your registration details &amp; payment.
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-mono text-xl font-black text-[#144D2E]">
+                      ₹{basePlanAmount.toLocaleString('en-IN')}
                     </div>
-                    <div className="font-mono text-base font-black text-[#0B261A]">
-                      ₹{plan.price.toLocaleString('en-IN')}{' '}
-                      <span className="text-[11px] font-normal text-[#525B55]">{plan.period}</span>
+                    <div className="text-[10px] font-bold text-[#525B55]">
+                      {monthsCount > 1 ? `${monthsCount} Months` : selectedPlan.period}
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="border-b border-[#E4D9C5] pb-2.5">
+                  <h2 className="text-base font-extrabold text-[#144D2E]">Select Subscription Plan</h2>
+                  <p className="text-xs text-[#525B55]">
+                    Choose Daily, Weekly, Monthly, 3+1 Pass, or STUVVY PRO protein bowls.
+                  </p>
+                </div>
 
-            {isPro && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {REGISTERABLE_PLANS.map((plan) => {
+                    const selected = selectedPlan.id === plan.id;
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        onClick={() => setSelectedPlan(plan)}
+                        className={`p-4 rounded-xl border text-left transition-all cursor-pointer space-y-1 ${
+                          selected
+                            ? 'bg-[#DCF2E3]/60 border-2 border-[#144D2E]'
+                            : 'bg-[#FAF8F2] border-[#E4D9C5] hover:border-[#82CAA0]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold text-[#144D2E]">{plan.name}</span>
+                          {selected && <CheckCircle2 className="w-4 h-4 text-[#144D2E] shrink-0" />}
+                        </div>
+                        <div className="font-mono text-base font-black text-[#0B261A]">
+                          ₹{plan.price.toLocaleString('en-IN')}{' '}
+                          <span className="text-[11px] font-normal text-[#525B55]">{plan.period}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {!isLockedLink && isPro && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E4D9C5]">
                 <div>
                   <label className="block text-xs font-bold text-[#144D2E] mb-1.5">STUVVY PRO Pack</label>
@@ -429,35 +510,37 @@ export const DirectRegistrationFormClient: React.FC = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E4D9C5]">
-              <div>
-                <label className="block text-xs font-bold text-[#144D2E] mb-1.5">
-                  Which Meals Do You Need?
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
-                    const disabled = isPro && meal === 'Lunch';
-                    const active = effectiveMeals.includes(meal);
-                    return (
-                      <button
-                        key={meal}
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => toggleMeal(meal)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
-                          disabled
-                            ? 'opacity-40 cursor-not-allowed bg-[#FAF8F2] border-[#E4D9C5] text-[#6B726C]'
-                            : active
-                            ? 'bg-[#144D2E] text-white border-[#144D2E] cursor-pointer'
-                            : 'bg-[#FAF8F2] text-[#144D2E] border-[#E4D9C5] cursor-pointer'
-                        }`}
-                      >
-                        {meal}
-                      </button>
-                    );
-                  })}
+            <div className={`grid grid-cols-1 ${isLockedLink ? '' : 'sm:grid-cols-2'} gap-4 pt-2 border-t border-[#E4D9C5]`}>
+              {!isLockedLink && (
+                <div>
+                  <label className="block text-xs font-bold text-[#144D2E] mb-1.5">
+                    Which Meals Do You Need?
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['Breakfast', 'Lunch', 'Dinner'] as const).map((meal) => {
+                      const disabled = isPro && meal === 'Lunch';
+                      const active = effectiveMeals.includes(meal);
+                      return (
+                        <button
+                          key={meal}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => toggleMeal(meal)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                            disabled
+                              ? 'opacity-40 cursor-not-allowed bg-[#FAF8F2] border-[#E4D9C5] text-[#6B726C]'
+                              : active
+                              ? 'bg-[#144D2E] text-white border-[#144D2E] cursor-pointer'
+                              : 'bg-[#FAF8F2] text-[#144D2E] border-[#E4D9C5] cursor-pointer'
+                          }`}
+                        >
+                          {meal}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -635,30 +718,127 @@ export const DirectRegistrationFormClient: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[#0B261A] mb-1">
-                  Alternate / Work Address (Optional)
+                  Primary Location Label (Address 1)
                 </label>
-                <input
-                  type="text"
-                  value={secondaryAddress}
-                  onChange={(e) => setSecondaryAddress(e.target.value)}
-                  placeholder="Optional second drop location"
-                  className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
-                />
+                <div className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#144D2E]">
+                  Home / Primary Drop Point ({locality})
+                </div>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-[#0B261A] mb-1">
-                  Complete Primary Delivery Address *
+                  Address 1 — Primary Delivery Address *
                 </label>
                 <textarea
                   rows={2}
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Door No., Street, Landmark, Coimbatore"
+                  placeholder="Door No., Street, Landmark, Coimbatore (e.g. Home Address)"
                   className="w-full px-3.5 py-2.5 bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
                 />
               </div>
+
+              {effectiveMeals.length >= 2 && (
+                <div className="sm:col-span-2 p-4 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-extrabold text-[#144D2E]">
+                        Should all {effectiveMeals.length} selected meals be delivered to the same location?
+                      </div>
+                      <p className="text-[11px] text-[#525B55]">
+                        Example: Choose No if Lunch goes to Office and Dinner/Breakfast go to Home (or opposite).
+                      </p>
+                    </div>
+                    <div className="inline-flex rounded-xl bg-white border border-[#E4D9C5] p-1 shrink-0 self-start sm:self-center">
+                      <button
+                        type="button"
+                        onClick={() => setSameLocationForAllMeals(true)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                          sameLocationForAllMeals
+                            ? 'bg-[#144D2E] text-white'
+                            : 'text-[#4D6155] hover:text-[#144D2E]'
+                        }`}
+                      >
+                        Yes (Same)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSameLocationForAllMeals(false)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                          !sameLocationForAllMeals
+                            ? 'bg-[#144D2E] text-white'
+                            : 'text-[#4D6155] hover:text-[#144D2E]'
+                        }`}
+                      >
+                        No (Add Address 2)
+                      </button>
+                    </div>
+                  </div>
+
+                  {!sameLocationForAllMeals && (
+                    <div className="space-y-3 pt-2 border-t border-[#E4D9C5]">
+                      <div>
+                        <label className="block text-xs font-bold text-[#0B261A] mb-1">
+                          Address 2 — Secondary Delivery Address * (e.g. Office / Alternate Location)
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={secondaryAddress}
+                          onChange={(e) => setSecondaryAddress(e.target.value)}
+                          placeholder="Enter second address (e.g. Office / College / Hostel)"
+                          className="w-full px-3.5 py-2.5 bg-white border border-[#E4D9C5] rounded-xl text-xs font-bold text-[#0B261A] outline-none focus:border-[#144D2E]"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-bold text-[#144D2E]">
+                          Choose delivery location for each meal:
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          {effectiveMeals.map((m) => {
+                            const slot = mealDeliveryLocations[m] === 'Secondary' ? 'Secondary' : 'Primary';
+                            return (
+                              <div key={m} className="p-2.5 rounded-xl bg-white border border-[#E4D9C5] space-y-1.5">
+                                <div className="text-xs font-extrabold text-[#0B261A]">{m}</div>
+                                <div className="grid grid-cols-2 gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setMealDeliveryLocations((prev) => ({ ...prev, [m]: 'Primary' }))
+                                    }
+                                    className={`py-1 px-2 rounded-lg text-[10.5px] font-bold cursor-pointer border ${
+                                      slot === 'Primary'
+                                        ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                        : 'bg-[#FAF8F2] border-[#E4D9C5] text-[#525B55]'
+                                    }`}
+                                  >
+                                    Address 1
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setMealDeliveryLocations((prev) => ({ ...prev, [m]: 'Secondary' }))
+                                    }
+                                    className={`py-1 px-2 rounded-lg text-[10.5px] font-bold cursor-pointer border ${
+                                      slot === 'Secondary'
+                                        ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                        : 'bg-[#FAF8F2] border-[#E4D9C5] text-[#525B55]'
+                                    }`}
+                                  >
+                                    Address 2
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {isBoxEligible && (

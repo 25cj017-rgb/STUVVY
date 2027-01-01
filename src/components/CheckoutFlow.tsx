@@ -10,6 +10,7 @@ import {
   THREE_PLUS_ONE_MEAL_TIERS,
   calculate3Plus1Pricing,
 } from '../config/subscriptionConfig';
+import type { MealDeliveryLocations } from '../utils/operationalEligibility';
 import {
   getMonthlyBasePriceByMealCount,
   MONTHLY_MEAL_TIERS,
@@ -192,6 +193,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [secondaryAddress, setSecondaryAddress] = useState(
     user?.addresses && user.addresses.length > 1 ? user.addresses[1] : ''
   );
+  const [sameLocationForAllMeals, setSameLocationForAllMeals] = useState<boolean>(true);
+  const [mealDeliveryLocations, setMealDeliveryLocations] = useState<MealDeliveryLocations>({
+    Breakfast: 'Primary',
+    Lunch: 'Secondary',
+    Dinner: 'Primary',
+  });
   const [subscriberType, setSubscriberType] = useState<'New Subscriber' | 'Renewal / Re-activation' | 'Plan Upgrade'>('New Subscriber');
   const [previousPlan, setPreviousPlan] = useState(user?.previousPlan || '');
   const [howHeard, setHowHeard] = useState('Direct Website');
@@ -498,6 +505,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return false;
     }
+    if (selectedMeals.length >= 2 && !sameLocationForAllMeals && secondaryAddress.trim().length < 8) {
+      setFormError('Since selected meals go to two different locations, please enter Address 2 (Secondary / Office Address).');
+      document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
     if (isProteinBowl && referredByGymChoice === 'yes') {
       if (gymName.trim().length < 2) {
         setFormError('Please enter the Gym Name that referred you, or select "No" for individual orders.');
@@ -537,6 +549,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           dob: dob.trim(),
           address: address.trim(),
           secondaryAddress: secondaryAddress.trim(),
+          sameLocationForAllMeals: selectedMeals.length >= 2 ? sameLocationForAllMeals : true,
+          mealDeliveryLocations:
+            selectedMeals.length >= 2 && !sameLocationForAllMeals ? mealDeliveryLocations : undefined,
           locality: locality || user?.locality || 'Coimbatore',
           email: email.trim(),
           subscriberType,
@@ -1719,7 +1734,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     </div>
                   ) : (
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-zinc-700 mb-1">Complete Delivery Address</label>
+                      <label className="block text-xs font-bold text-zinc-700 mb-1">Address 1 — Primary Delivery Address</label>
                       <textarea
                         rows={2}
                         required
@@ -1728,6 +1743,101 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         placeholder="Flat / House No., Street, Landmark, Coimbatore Area"
                         className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                       />
+                    </div>
+                  )}
+
+                  {selectedMeals.length >= 2 && (
+                    <div className="sm:col-span-2 p-4 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-extrabold text-[#144D2E]">
+                            Should all {selectedMeals.length} selected meals be delivered to the same location?
+                          </div>
+                          <p className="text-[11px] text-[#525B55]">
+                            Choose No if Lunch delivers to Office and Dinner/Breakfast to Home (or opposite).
+                          </p>
+                        </div>
+                        <div className="inline-flex rounded-xl bg-white border border-[#E4D9C5] p-1 shrink-0 self-start sm:self-center">
+                          <button
+                            type="button"
+                            onClick={() => setSameLocationForAllMeals(true)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                              sameLocationForAllMeals
+                                ? 'bg-[#144D2E] text-white'
+                                : 'text-[#4D6155] hover:text-[#144D2E]'
+                            }`}
+                          >
+                            Yes (Same)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSameLocationForAllMeals(false)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
+                              !sameLocationForAllMeals
+                                ? 'bg-[#144D2E] text-white'
+                                : 'text-[#4D6155] hover:text-[#144D2E]'
+                            }`}
+                          >
+                            No (Add Address 2)
+                          </button>
+                        </div>
+                      </div>
+
+                      {!sameLocationForAllMeals && (
+                        <div className="space-y-3 pt-2 border-t border-[#E4D9C5]">
+                          <div>
+                            <label className="block text-xs font-bold text-zinc-700 mb-1">
+                              Address 2 — Secondary Delivery Address * (e.g. Office / Alternate Location)
+                            </label>
+                            <textarea
+                              rows={2}
+                              required
+                              value={secondaryAddress}
+                              onChange={(e) => setSecondaryAddress(e.target.value)}
+                              placeholder="Enter second address (e.g. Office / Hostel / Alternate Location)"
+                              className="w-full px-3.5 py-2.5 bg-white border border-[#E4D9C5] rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#144D2E]"
+                            />
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            {selectedMeals.map((m) => {
+                              const slot = mealDeliveryLocations[m] === 'Secondary' ? 'Secondary' : 'Primary';
+                              return (
+                                <div key={m} className="p-2.5 rounded-xl bg-white border border-[#E4D9C5] space-y-1.5">
+                                  <div className="text-xs font-extrabold text-[#0B261A]">{m}</div>
+                                  <div className="grid grid-cols-2 gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setMealDeliveryLocations((prev) => ({ ...prev, [m]: 'Primary' }))
+                                      }
+                                      className={`py-1 px-2 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                                        slot === 'Primary'
+                                          ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                          : 'bg-[#FAF8F2] border-[#E4D9C5] text-[#525B55]'
+                                      }`}
+                                    >
+                                      Address 1
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setMealDeliveryLocations((prev) => ({ ...prev, [m]: 'Secondary' }))
+                                      }
+                                      className={`py-1 px-2 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                                        slot === 'Secondary'
+                                          ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                          : 'bg-[#FAF8F2] border-[#E4D9C5] text-[#525B55]'
+                                      }`}
+                                    >
+                                      Address 2
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 

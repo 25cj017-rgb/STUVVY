@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { CorporatePageShell } from '@/components/CorporatePageShell';
 import { DirectRegistrationFormClient } from '@/components/DirectRegistrationFormClient';
@@ -18,7 +19,9 @@ export const metadata: Metadata = buildPageMetadata({
 export default function RegisterPage() {
   return (
     <CorporatePageShell activePath="/register">
-      <DirectRegistrationFormClient />
+      <Suspense fallback={<div className="py-12 text-center text-xs font-bold text-[#525B55]">Loading registration form...</div>}>
+        <DirectRegistrationFormClient />
+      </Suspense>
     </CorporatePageShell>
   );
 }

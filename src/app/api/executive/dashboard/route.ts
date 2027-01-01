@@ -28,7 +28,10 @@ import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatch
 import { getMergedCancellationStore, findActiveCancellationForCustomer } from '@/lib/cancellationStorage';
 import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { getScheduledMealsForDate, isMealPausedOnDate } from '@/utils/mealScheduleUtils';
-import { evaluateOperationalEligibility } from '@/utils/operationalEligibility';
+import {
+  evaluateOperationalEligibility,
+  resolveDeliveryAddressForMeal,
+} from '@/utils/operationalEligibility';
 import { getRegistrationStatusStore, findRegistrationOverrideForCustomer } from '@/lib/registrationStatusStorage';
 import { getDeletedCustomersStore, isCustomerDeleted } from '@/lib/deletedCustomersStorage';
 import {
@@ -283,6 +286,14 @@ async function buildDeliveriesForExecutive(
         instructionParts.push(c.review);
       }
 
+      const mealDeliveryAddr = resolveDeliveryAddressForMeal({
+        mealSession,
+        primaryAddress: c.address,
+        addresses: c.addresses,
+        sameLocationForAllMeals: c.sameLocationForAllMeals ?? regOverride?.sameLocationForAllMeals,
+        mealDeliveryLocations: c.mealDeliveryLocations ?? regOverride?.mealDeliveryLocations,
+      });
+
       deliveries.push({
         id:
           matchedLog?.id ||
@@ -290,7 +301,7 @@ async function buildDeliveriesForExecutive(
         customerKey,
         customerName: c.name,
         customerMobile: cleanMob,
-        deliveryAddress: c.address || (c.addresses && c.addresses[0]) || 'Address not specified',
+        deliveryAddress: mealDeliveryAddr || 'Address not specified',
         area,
         planName: c.plan || 'Monthly Plan',
         mealSession,

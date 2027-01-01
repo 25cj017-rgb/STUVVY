@@ -136,3 +136,33 @@ export function getFreeMonthStatus(
     };
   }
 }
+
+export function buildShareableRegistrationUrl(params: {
+  origin?: string;
+  planId: 'daily' | 'weekly' | 'monthly' | '3plus1' | 'protein-bowl';
+  meals?: Array<'Breakfast' | 'Lunch' | 'Dinner'>;
+  months?: number;
+  locked?: boolean;
+  customerName?: string;
+  customerMobile?: string;
+}): string {
+  const base = (params.origin || 'https://stuvvy.in').replace(/\/$/, '');
+  const sp = new URLSearchParams();
+  sp.set('plan', params.planId === 'protein-bowl' ? 'pro' : params.planId);
+  if (params.meals && params.meals.length > 0) {
+    sp.set('meals', params.meals.join(','));
+  }
+  if (params.months && params.months > 1) {
+    sp.set('months', String(params.months));
+  }
+  if (params.locked !== false) {
+    sp.set('locked', '1');
+  }
+  if (params.customerName?.trim()) {
+    sp.set('name', params.customerName.trim());
+  }
+  if (params.customerMobile?.trim()) {
+    sp.set('mobile', params.customerMobile.replace(/\D/g, '').slice(-10));
+  }
+  return `${base}/register?${sp.toString()}`;
+}

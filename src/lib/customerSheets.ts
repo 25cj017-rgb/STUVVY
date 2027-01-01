@@ -8,6 +8,7 @@ import { isCancelledOrderStatus } from '@/utils/cancellationUtils';
 import { evaluateCustomerLoyaltyStreak } from '@/lib/loyaltyEngine';
 import {
   derivePaymentStateFromRaw,
+  type MealDeliveryLocations,
   type RegistrationStatusOverride,
 } from '@/utils/operationalEligibility';
 
@@ -34,6 +35,8 @@ export interface CustomerRow {
   dob: string;
   address: string;
   addresses?: string[];
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
   aliases?: string[];
   plan?: string;
   startDate?: string;
@@ -657,6 +660,8 @@ async function applyRegistrationOverridesOverlay(
         ...r,
         dob: match.dob || r.dob,
         addresses: ovAddresses.length > 0 ? ovAddresses : r.addresses,
+        sameLocationForAllMeals: match.sameLocationForAllMeals ?? r.sameLocationForAllMeals,
+        mealDeliveryLocations: match.mealDeliveryLocations ?? r.mealDeliveryLocations,
         subscriberType: match.subscriberType || r.subscriberType,
         previousPlan: match.previousPlan || r.previousPlan,
         paymentStatus: mapPaymentToCsvStatus(match.paymentState),
@@ -683,6 +688,8 @@ async function applyRegistrationOverridesOverlay(
       email: ov.email,
       address: ovAddrs[0] || '',
       addresses: ovAddrs,
+      sameLocationForAllMeals: ov.sameLocationForAllMeals,
+      mealDeliveryLocations: ov.mealDeliveryLocations,
       locality: ov.locality,
       plan: ov.planName,
       startDate: ov.startDate,

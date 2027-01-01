@@ -8,6 +8,8 @@ import {
   SubscriptionActivationState,
   GatewayPaymentEventRecord,
   GatewayPaymentStage,
+  MealDeliveryLocations,
+  formatMealLocationsSummary,
 } from '@/utils/operationalEligibility';
 import { makeCustomerKey, areCustomerNamesMatching } from '@/utils/customerMatching';
 
@@ -205,6 +207,8 @@ export async function upsertRegistrationStatus(input: {
   email?: string;
   address?: string;
   secondaryAddress?: string;
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
   locality?: string;
   planName: string;
   requestedMeals?: string[];
@@ -259,6 +263,16 @@ export async function upsertRegistrationStatus(input: {
         input.secondaryAddress !== undefined
           ? String(input.secondaryAddress).trim() || undefined
           : existing?.secondaryAddress,
+      sameLocationForAllMeals:
+        input.sameLocationForAllMeals !== undefined
+          ? Boolean(input.sameLocationForAllMeals)
+          : existing?.sameLocationForAllMeals,
+      mealDeliveryLocations:
+        input.sameLocationForAllMeals === true
+          ? undefined
+          : input.mealDeliveryLocations !== undefined
+          ? input.mealDeliveryLocations
+          : existing?.mealDeliveryLocations,
       locality: input.locality !== undefined ? String(input.locality).trim() || undefined : existing?.locality,
       planName: input.planName || existing?.planName || 'Monthly Plan',
       requestedMeals: input.requestedMeals || existing?.requestedMeals,
@@ -524,6 +538,11 @@ export function buildGoogleSheetRowPayload(record: RegistrationStatusOverride) {
     email: record.email || '',
     address: record.address || '',
     address2: record.secondaryAddress || '',
+    mealLocations: formatMealLocationsSummary({
+      requestedMeals: record.requestedMeals,
+      sameLocationForAllMeals: record.sameLocationForAllMeals,
+      mealDeliveryLocations: record.mealDeliveryLocations,
+    }),
     locality: record.locality || '',
     plan: record.planName,
     requestedMeals: (record.requestedMeals || ['Breakfast', 'Lunch', 'Dinner']).join(', '),

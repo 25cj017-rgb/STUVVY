@@ -45,6 +45,9 @@ export interface GatewayPaymentEventRecord {
   createdAt: string;
 }
 
+export type MealLocationSlot = 'Primary' | 'Secondary';
+export type MealDeliveryLocations = Partial<Record<MealSession, MealLocationSlot>>;
+
 export interface RegistrationStatusOverride {
   id: string;
   customerKey: string;
@@ -54,6 +57,8 @@ export interface RegistrationStatusOverride {
   email?: string;
   address?: string;
   secondaryAddress?: string;
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
   locality?: string;
   planName: string;
   requestedMeals?: string[];
@@ -542,5 +547,49 @@ export function isUserPaymentApproved(
   }
 
   return derivePaymentStateFromRaw(rawPay, userLike.paymentAmount, userLike.orderStatus) === 'payment_verified';
+}
+
+/**
+ * Resolves the exact delivery address for a specific meal session (Breakfast/Lunch/Dinner),
+ * supporting subscribers who receive e.g. Lunch at Office (Secondary) and Breakfast/Dinner at Home (Primary).
+ */
+export function resolveDeliveryAddressForMeal(params: {
+  mealSession: MealSession | string;
+  primaryAddress?: string;
+  secondaryAddress?: string;
+  addresses?: string[];
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
+}): string {
+  const primary = (params.primaryAddress || params.addresses?.[0] || '').trim();
+  const secondary = (params.secondaryAddress || params.addresses?.[1] || '').trim();
+  if (params.sameLocationForAllMeals === false && secondary && params.mealDeliveryLocations) {
+    const normMeal =
+      params.mealSession === 'Breakfast' || params.mealSession === 'Lunch' || params.mealSession === 'Dinner'
+        ? params.mealSession
+        : undefined;
+    if (normMeal && params.mealDeliveryLocations[normMeal] === 'Secondary') {
+      return secondary;
+    }
+  }
+  return primary || secondary;
+}
+
+export function formatMealLocationsSummary(params: {
+  requestedMeals?: string[];
+  sameLocationForAllMeals?: boolean;
+  mealDeliveryLocations?: MealDeliveryLocations;
+}): string {
+  if (params.sameLocationForAllMeals !== false || !params.mealDeliveryLocations) {
+    return 'Same Location (All Meals)';
+  }
+  const meals = (params.requestedMeals && params.requestedMeals.length > 0
+    ? params.requestedMeals
+    : ['Breakfast', 'Lunch', 'Dinner']
+  ).filter((m): m is MealSession => m === 'Breakfast' || m === 'Lunch' || m === 'Dinner');
+
+  return meals
+    .map((m) => `${m}: ${params.mealDeliveryLocations?.[m] === 'Secondary' ? 'Address 2' : 'Address 1'}`)
+    .join(' • ');
 }
 

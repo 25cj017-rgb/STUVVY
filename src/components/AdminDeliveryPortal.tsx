@@ -42,6 +42,8 @@ import {
   computeCyclePauseExtension,
   derivePaymentStateFromRaw,
   isSubscriptionTransitionClosedStatus,
+  resolveDeliveryAddressForMeal,
+  type MealDeliveryLocations,
   RegistrationStatusOverride,
 } from '../utils/operationalEligibility';
 import type { AdminNotificationItem, AdminNotificationSettings } from '../lib/adminNotificationStorage';
@@ -767,6 +769,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           mobile: string;
           plan: string;
           address: string;
+          addresses?: string[];
+          sameLocationForAllMeals?: boolean;
+          mealDeliveryLocations?: MealDeliveryLocations;
           locality: string;
           paymentAmount?: string;
           paymentStatus?: string;
@@ -907,6 +912,9 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
           mobile: mob,
           plan: c.plan || 'Monthly',
           address: c.address || '',
+          addresses: c.addresses,
+          sameLocationForAllMeals: c.sameLocationForAllMeals,
+          mealDeliveryLocations: c.mealDeliveryLocations,
           locality: c.locality || '',
           paymentAmount: c.paymentAmount,
           paymentStatus: c.paymentStatus,
@@ -997,6 +1005,14 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
             ) ||
             matchingCandidates[0];
 
+          const mealResolvedAddress = resolveDeliveryAddressForMeal({
+            mealSession: session,
+            primaryAddress: info.address,
+            addresses: (info as any).addresses,
+            sameLocationForAllMeals: (info as any).sameLocationForAllMeals,
+            mealDeliveryLocations: (info as any).mealDeliveryLocations as MealDeliveryLocations | undefined,
+          });
+
           if (isThisMealPaused) {
             mergedLogs.push({
               id: found?.id || `LOG-${selectedDate}-${cleanNameSlug}-${info.mobile}-${session.toLowerCase()}-${cleanPlanSlug}`,
@@ -1005,7 +1021,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               customerName: info.name,
               customerMobile: info.mobile,
               planName: info.plan,
-              deliveryAddress: info.address || found?.deliveryAddress || '',
+              deliveryAddress: mealResolvedAddress || found?.deliveryAddress || '',
               locality: info.locality || found?.locality,
               mealSession: session,
               status: 'paused',
@@ -1023,7 +1039,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               customerName: info.name,
               customerMobile: info.mobile,
               planName: info.plan,
-              deliveryAddress: info.address || found.deliveryAddress,
+              deliveryAddress: mealResolvedAddress || found.deliveryAddress,
               locality: info.locality || found.locality,
               mealSession: session,
               status: wasPauseCanceled ? 'pending' : found.status,
@@ -1037,7 +1053,7 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
               customerName: info.name,
               customerMobile: info.mobile,
               planName: info.plan,
-              deliveryAddress: info.address,
+              deliveryAddress: mealResolvedAddress,
               locality: info.locality,
               mealSession: session,
               status: 'pending',
