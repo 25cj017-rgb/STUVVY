@@ -1233,10 +1233,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-500">
-                Only paid &amp; started subscriptions active on {tomorrowPrep.displayDate} ({tomorrowPrep.totalMeals} boxes across {tomorrowPrep.activeSubscribersCount} subscribers
-                {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''}
-                {tomorrowPrep.excludedPendingCount > 0 ? ` • ${tomorrowPrep.excludedPendingCount} unpaid/pending excluded` : ''}
-                {tomorrowPrep.excludedFutureStartCount > 0 ? ` • ${tomorrowPrep.excludedFutureStartCount} not started yet excluded` : ''})
+                Active paid orders for {tomorrowPrep.displayDate} ({tomorrowPrep.totalMeals} boxes • {tomorrowPrep.activeSubscribersCount} subscribers
+                {tomorrowPrep.totalPaused > 0 ? ` • ${tomorrowPrep.totalPaused} paused` : ''})
               </p>
             </div>
           </div>
@@ -1422,7 +1420,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-500">
-                Click any subscriber&apos;s name to open their full plan details. Daily &amp; 2-day-before expiry reminders notify customers automatically.
+                Click any subscriber to view plan details • Expiry reminders sent automatically.
               </p>
             </div>
           </div>

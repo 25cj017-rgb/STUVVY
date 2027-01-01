@@ -206,22 +206,18 @@ export const PlansPageClient: React.FC = () => {
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 flex items-start gap-3">
-          <PauseCircle className="w-5 h-5 text-[#C62828] shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <div className="font-extrabold text-[#0B261A]">Pause Days Extend Your Plan</div>
-            <p className="text-[#525B55] leading-relaxed">
-              Monthly plan allows up to 5 pause days per 30-service-day cycle. Paused days extend your end date automatically (<code>end_date = start_date + 30 service days + paused days</code>).
-            </p>
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 flex items-center gap-3">
+          <PauseCircle className="w-5 h-5 text-[#C62828] shrink-0" />
+          <div className="flex items-baseline justify-between gap-2 flex-wrap flex-1">
+            <span className="font-extrabold text-[#0B261A]">Pause Auto-Extension</span>
+            <span className="text-[#525B55]">Up to 5 pause days/month extend your plan end date</span>
           </div>
         </div>
-        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[#0F4F2B] shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <div className="font-extrabold text-[#0B261A]">Optional Insulated Box Deposit</div>
-            <p className="text-[#525B55] leading-relaxed">
-              Insulated refillable tiffin box deposit (Rs. 699) is tracked separately from meal subscription fees and refunded upon return in acceptable condition.
-            </p>
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-4 flex items-center gap-3">
+          <ShieldCheck className="w-5 h-5 text-[#0F4F2B] shrink-0" />
+          <div className="flex items-baseline justify-between gap-2 flex-wrap flex-1">
+            <span className="font-extrabold text-[#0B261A]">Insulated Box Deposit</span>
+            <span className="text-[#525B55]">Optional ₹699 refundable deposit on box return</span>
           </div>
         </div>
       </section>

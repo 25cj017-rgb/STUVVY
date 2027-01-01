@@ -30,7 +30,7 @@ export const PLAN_3_PLUS_1: PlanOption = {
   billingText: '3 Months Paid • 4th Month 100% FREE',
   savingsBadge: 'BEST VALUE • 4TH MONTH FREE',
   isPopular: true,
-  description: 'Pay for 3 months upfront and unlock your 4th month 100% FREE with 120 active service days of homestyle meals.',
+  description: 'Pay 3 months upfront, get 4th month free (120 service days).',
   defaultDays: 120,
   ratePerDay: 66.65,
   features: [
@@ -50,7 +50,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     price: 149,
     period: '/ day',
     billingText: 'Single-day trial • Zero commitment',
-    description: 'Try fresh home-style South Indian cooking for a single day with zero long-term commitment.',
+    description: 'Single-day trial with zero commitment.',
     defaultDays: 1,
     ratePerDay: 149,
     features: [
@@ -68,14 +68,14 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     billingText: 'Billed weekly • Save 34% vs Daily',
     savingsBadge: 'POPULAR • SAVE 34%',
     isPopular: true,
-    description: 'Seven active days of hassle-free homestyle Breakfast, Lunch & Dinner delivered to your door.',
+    description: '7 service days of home-style Breakfast, Lunch & Dinner.',
     defaultDays: 7,
     ratePerDay: 98.43,
     features: [
       '7 active service days (Mon–Sat & Sunday Lunch)',
       'Rotating heritage rice, kolambu & millet tiffins',
       'Priority morning & evening Coimbatore slots',
-      'Optional insulated steel tiffin box (₹699 refundable deposit)',
+      'Optional insulated box (+₹699 refundable)',
       'Live GPS arrival tracking & meal alerts'
     ]
   },
@@ -86,14 +86,14 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     period: '/ month',
     billingText: 'Billed monthly • Save 44% vs Daily',
     savingsBadge: 'MOST CHOSEN • SAVE 44%',
-    description: 'Complete monthly convenience with up to 5 flexible meal pauses and maximum savings.',
+    description: '30 service days with up to 5 flexible meal pauses.',
     defaultDays: 30,
     ratePerDay: 83.30,
     features: [
       '30 active service days (full-day pauses extend end date)',
       'Choose 1 Meal ₹1,399 • Any 2 Meals ₹1,899 • All 3 ₹2,499',
       'Up to 5 flexible pause days per monthly cycle',
-      'Optional insulated box delivery (₹699 refundable deposit)',
+      'Optional insulated box (+₹699 refundable)',
       'Earn 12-Star Loyalty toward a 4th Month FREE',
       'Priority Kitchen Desk support'
     ]
@@ -105,7 +105,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     period: '/ month',
     billingText: '1 High-Protein Bowl/Day • Breakfast or Dinner',
     savingsBadge: 'HIGH PROTEIN • 1 MEAL/DAY',
-    description: 'High-protein balanced meal bowl crafted fresh Monday to Saturday for Breakfast OR Dinner.',
+    description: 'High-protein Mon–Sat bowl for Breakfast or Dinner.',
     defaultDays: 30,
     ratePerDay: 116.63,
     features: [
@@ -113,7 +113,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
       'Choose Breakfast OR Dinner in checkout',
       'High-protein home-style portions crafted Mon–Sat',
       'Up to 5 pause days per monthly cycle (+ auto extension)',
-      'Optional insulated box delivery (₹699 refundable deposit)',
+      'Optional insulated box (+₹699 refundable)',
       'Eligible for 12-Star Monthly Loyalty rewards'
     ]
   },
@@ -273,8 +273,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 <p className="font-heading text-sm sm:text-base font-extrabold text-zinc-800 leading-snug">
                   {STUVVY_3_PLUS_1_CONFIG.tagline}
                 </p>
-                <p className="text-xs text-zinc-600 font-medium leading-relaxed max-w-xl">
-                  {STUVVY_3_PLUS_1_CONFIG.subheadline} Total 120 days of authentic stone-ground homely meals with zero hassle.
+                <p className="text-xs text-zinc-600 font-medium">
+                  120 days of home-style meals • Pause &amp; shift anytime
                 </p>
               </div>
 
@@ -335,7 +335,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 </div>
 
                 <p className="text-[11px] text-zinc-600 font-medium leading-tight pt-1 font-mono">
-                  Effective rate: ₹{STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay.toFixed(2)} / day for 120 days of fresh homely meals.
+                  Effective ₹{STUVVY_3_PLUS_1_CONFIG.effectiveRatePerDay.toFixed(2)}/day • 120 days
                 </p>
               </div>
 
@@ -368,11 +368,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 </span>
                 <span className="text-xs text-[#4D6155] font-medium">Weekly Subscription Suggestion</span>
               </div>
-              <p className="text-xs sm:text-sm font-bold text-[#1A3B2A] mt-1.5 leading-snug">
-                Switch to <strong className="text-[#144D2E] underline underline-offset-2">Weekly Subscription (7 Days @ ₹689)</strong> to save 34% per day compared to daily orders!
-              </p>
-              <p className="text-[11px] text-[#4D6155] font-medium mt-0.5">
-                Enjoy hassle-free Mon-Sun menu selection + priority delivery slots.
+              <p className="text-xs sm:text-sm font-bold text-[#1A3B2A] mt-1">
+                Weekly Plan (7 Days • ₹689) — Save 34% per day
               </p>
             </div>
           </div>

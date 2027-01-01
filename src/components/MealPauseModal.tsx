@@ -1054,8 +1054,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
                 <span>Confirm Meal-Wise Pause</span>
               </div>
-              <p className="text-xs text-amber-800 leading-relaxed font-medium">
-                Only your selected meals will be excluded from kitchen &amp; delivery executive dispatches. Non-paused meals on those dates will continue to be delivered normally.
+              <p className="text-xs text-amber-800 font-medium">
+                Only checked meals will be paused; remaining meals continue as scheduled.
               </p>
             </div>
           )}
@@ -1066,8 +1066,8 @@ export const MealPauseModal: React.FC<MealPauseModalProps> = ({
                 <PlayCircle className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span>Confirm Resume Selected Meals</span>
               </div>
-              <p className="text-xs text-emerald-900 leading-relaxed font-medium">
-                Delivery will resume for the selected meal session(s) on those dates and appear in kitchen &amp; delivery executive queues.
+              <p className="text-xs text-emerald-900 font-medium">
+                Selected meals will resume in upcoming kitchen &amp; delivery queues.
               </p>
             </div>
           )}

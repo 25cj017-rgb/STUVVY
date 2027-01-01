@@ -232,7 +232,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               <span>Pending Registrations &amp; Payments</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
-              Unpaid, payment-pending, failed, and unverified registrations are kept here and strictly excluded from Kitchen Prep, Active Counts, and Delivery Dispatches until verified &amp; activated.
+              Excluded from dispatches until payment is verified &amp; activated.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap self-start md:self-center">
@@ -328,7 +328,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               <Clock className="w-8 h-8 text-zinc-300 mx-auto" />
               <p className="text-sm font-black text-zinc-800">No Live Gateway Payment Sessions Yet</p>
               <p className="text-xs text-zinc-500">
-                When a customer opens the Stuvvy Payment Page, scans the UPI QR, or marks a payment as Paid, it appears here live.
+                Customer UPI QR &amp; payment checkouts appear here live.
               </p>
             </div>
           ) : (

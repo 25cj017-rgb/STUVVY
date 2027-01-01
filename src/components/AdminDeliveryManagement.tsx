@@ -807,7 +807,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
             <span>Add New Delivery Executive (Generates Permanent Access Code)</span>
           </h3>
           <p className="text-xs text-zinc-500 mt-0.5">
-            Each executive receives an individual account and unique permanent access code valid until deactivated or reset.
+            Create an executive account &amp; permanent access code.
           </p>
         </div>
 
@@ -870,7 +870,7 @@ export const AdminDeliveryManagement: React.FC<AdminDeliveryManagementProps> = (
               <span>Delivery Executives Directory ({executives.length})</span>
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">
-              View/copy permanent access codes, monitor {selectedDate} delivery performance, track attendance, and manage status.
+              Access codes, {selectedDate} deliveries, attendance &amp; status.
             </p>
           </div>
         </div>

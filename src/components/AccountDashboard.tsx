@@ -872,11 +872,11 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-black font-heading text-zinc-950">
-                Looking to Start a Subscription?
+              <h3 className="text-base font-black font-heading text-zinc-950">
+                Start a Meal Subscription
               </h3>
-              <p className="text-xs text-zinc-500 leading-relaxed font-medium">
-                Subscribe to our wholesome Daily, Weekly, or Monthly meal plans in Coimbatore. Enjoy authentic stone-ground recipes with zero preservatives delivered hot to your doorstep.
+              <p className="text-xs text-zinc-500 font-medium">
+                Daily, Weekly &amp; Monthly home-style meals delivered hot across Coimbatore.
               </p>
             </div>
 
@@ -2455,8 +2455,8 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-xs text-zinc-600 leading-relaxed">
-                    Did you cancel by mistake? Retaining your <strong>{optedPlanName}</strong> plan will cancel your cancellation request, restore active status immediately, and resume upcoming meal deliveries.
+                  <p className="text-xs text-zinc-600">
+                    Retaining <strong>{optedPlanName}</strong> will restore active status and resume upcoming deliveries.
                   </p>
                   <div className="flex items-center justify-end gap-2 pt-2">
                     <button
@@ -2710,7 +2710,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   <span>Schedule Extension Ledger</span>
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">
-                  Synchronized real-time log of all pause and resumption actions initiated by you or Stuvvy Admin.
+                  Real-time log of all meal pauses and validity extensions.
                 </p>
               </div>
             </div>
@@ -2719,9 +2719,6 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
               <div className="p-8 text-center space-y-2">
                 <CalendarRange className="w-8 h-8 text-zinc-300 mx-auto" />
                 <p className="text-xs text-zinc-500 font-bold">No meal pause actions recorded yet.</p>
-                <p className="text-[11px] text-zinc-400">
-                  When you or Stuvvy Admin pause a meal date, every single action, timestamp, and extension adjustment is tracked here transparently.
-                </p>
               </div>
             ) : (
               <>
@@ -2878,7 +2875,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 </h3>
               </div>
               <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                Download watermarked, QR-verified official payment receipts and review your subscription history.
+                Official QR-verified payment receipts &amp; subscription ledger.
               </p>
             </div>
 
@@ -2945,7 +2942,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
             ) : customerReceipts.length === 0 ? (
               <div className="bg-white/80 border border-[#E4D9C5] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-xs text-[#525B55] font-medium">
-                  No issued payment receipts are linked to your mobile number yet. Once kitchen admin issues your receipt, it appears here automatically for PNG &amp; PDF download.
+                  No issued payment receipts on file yet.
                 </div>
                 <button
                   type="button"
@@ -3122,7 +3119,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                   No Active Subscription Plan on Your Account Yet
                 </h4>
                 <p className="text-xs text-zinc-600 max-w-md mx-auto">
-                  Your plan activates only after Stuvvy Admin approves receipt of your payment. Until approved, no active subscription plan is listed here.
+                  Plan activates once Admin verifies your payment.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button

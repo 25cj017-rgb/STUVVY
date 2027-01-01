@@ -487,7 +487,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   <span>Monthly Payslip Downloads (Includes Total Petrol Claims)</span>
                 </h3>
                 <p className="text-[11px] text-zinc-600 mt-0.5">
-                  Each month&apos;s payslip &amp; petrol claims summary unlocks 3 days after month-end salary date (e.g., 30th salary &rarr; unlocks on 3rd).
+                  Payslips &amp; petrol statements unlock 3 days after month-end salary day.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -905,7 +905,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               <span>Petrol Claims</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Submit your petrol bill every 15 days with your claim amount and UPI or bank account details for Admin verification.
+              15-day petrol claim cycle • UPI or bank payout.
             </p>
           </div>
           <span
@@ -992,7 +992,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
               <span>Monthly Petrol Claims Statement Download</span>
             </div>
             <p className="text-[11px] text-zinc-600 mt-0.5">
-              Download your itemized monthly petrol reimbursement statement (or combined payslip) 3 days after month-end salary date.
+              Unlocks 3 days after month-end salary date.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap shrink-0">
@@ -1039,7 +1039,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
             <span>Submit Petrol Bill Claim</span>
           </h3>
           <p className="text-xs text-zinc-500 mt-0.5">
-            Fill your total petrol bill amount, claim amount, and UPI or bank account details for Admin verification.
+            Enter bill amount, claim amount, and payout details.
           </p>
         </div>
 

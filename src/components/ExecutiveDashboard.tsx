@@ -124,8 +124,8 @@ export const ExecutiveLoginForm: React.FC<ExecutiveLoginFormProps> = ({
           <Truck className="w-3.5 h-3.5 text-[#144D2E]" />
           <span>Delivery Executive Access</span>
         </div>
-        <p className="text-[11px] text-[#355E47] font-medium mt-0.5 leading-relaxed">
-          Enter the permanent Access Code assigned to you by Kitchen Admin to view assigned deliveries, start GPS &amp; download payslips.
+        <p className="text-[11px] text-[#355E47] font-medium mt-0.5">
+          Sign in with your Access Code to view deliveries, GPS &amp; payslips.
         </p>
       </div>
 
@@ -2106,7 +2106,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <span>Mark or Regularise Missed Attendance</span>
                       </div>
                       <p className="text-[11px] text-zinc-600 mt-0.5">
-                        Missed marking Check-In or Check-Out? Pick the date &amp; shift times below to update your attendance &amp; notify Admin.
+                        Select date &amp; shift timings to regularise attendance.
                       </p>
                     </div>
                     <button
@@ -2842,12 +2842,12 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950 leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-950">
               {hasCheckedIn
-                ? `You are Checked In for ${formattedDateDisplay}. Start Live GPS now so customers & Kitchen Admin can see your live delivery route and ETA.`
+                ? `Checked in (${formattedDateDisplay}) • Start Live GPS to share route & ETA.`
                 : attendance?.checkOutTime
-                ? `You have already checked out for ${formattedDateDisplay}. Mark a new Check-In or Half Day in Attendance before starting Live GPS.`
-                : `Please mark your Check In for today first to unlock Live GPS tracking for customers and Kitchen Admin.`}
+                ? `Checked out (${formattedDateDisplay}) • Mark Check-In again to resume GPS.`
+                : `Mark Check-In first to enable Live GPS tracking.`}
             </div>
 
             <div className="flex flex-col gap-2 pt-1">

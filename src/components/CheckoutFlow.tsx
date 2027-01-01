@@ -859,11 +859,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </span>
                       <div>
                         <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
-                          Customize Your {currentPlan.name}
+                          Customize {currentPlan.name}
                         </h2>
-                        <p className="text-[11px] text-[#525B55] font-medium">
-                          Pick your meals, duration &amp; start date, then tap Next.
-                        </p>
                       </div>
                     </div>
 
@@ -986,7 +983,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           })}
                         </div>
                         <p className="text-[11px] text-[#6B726C]">
-                          1 meal = <strong>₹1,399</strong> • Any 2 meals = <strong>₹1,899</strong> • All 3 meals = <strong>₹2,499</strong>/mo
+                          1 Meal ₹1,399 • 2 Meals ₹1,899 • 3 Meals ₹2,499/mo
                         </p>
                       </div>
 
@@ -1070,18 +1067,15 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         })}
                       </div>
 
-                      <p className="text-[11px] text-[#525B55] leading-relaxed">
-                        1 meal = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.oneMeal.toLocaleString('en-IN')}</strong> • Any 2 meals = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.twoMeals.toLocaleString('en-IN')}</strong> • All 3 meals = <strong>₹{THREE_PLUS_ONE_MEAL_TIERS.threeMeals.toLocaleString('en-IN')}</strong> (3 Months Paid + 4th Month FREE).
+                      <p className="text-[11px] text-[#525B55]">
+                        1M ₹{THREE_PLUS_ONE_MEAL_TIERS.oneMeal.toLocaleString('en-IN')} • 2M ₹{THREE_PLUS_ONE_MEAL_TIERS.twoMeals.toLocaleString('en-IN')} • 3M ₹{THREE_PLUS_ONE_MEAL_TIERS.threeMeals.toLocaleString('en-IN')} (4th Mo Free)
                       </p>
                     </div>
                   )}
 
                   {/* Start Date Picker */}
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FBF7EE] border border-[#E4D9C5] rounded-xl px-4 py-3">
-                    <div>
-                      <span className="text-xs font-bold text-[#0B261A] block">Subscription Start Date</span>
-                      <span className="text-[11px] text-[#525B55]">First day your meal deliveries begin</span>
-                    </div>
+                    <span className="text-xs font-bold text-[#0B261A]">Start Date</span>
                     <input
                       type="date"
                       min={todayIstStr}
@@ -1143,7 +1137,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </span>
                     </div>
                     <p className="text-[11px] text-[#525B55] font-medium">
-                      Unlocked &amp; Admin-approved in your account. Applied automatically when upgrading or paying for your next Monthly Plan.
+                      Applied automatically on your next Monthly Plan payment.
                     </p>
                   </div>
                 </label>
@@ -1159,37 +1153,15 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           {checkoutStep === 2 && (
             <div className="space-y-4">
               {isEligibleForDeposit && (
-                <div
+                <label
                   id="lunchbox-deposit-section"
-                  className={`bg-white border rounded-2xl p-5 shadow-sm transition-all space-y-3 ${includeLunchBoxDeposit
-                    ? 'border-orange-500 ring-2 ring-orange-500/15 bg-orange-50/10'
-                    : 'border-[#E4D9C5]'
+                  htmlFor="lunchbox-deposit-checkbox"
+                  className={`flex items-center justify-between gap-3 rounded-2xl px-4 sm:px-5 py-4 border shadow-xs cursor-pointer select-none transition-all ${includeLunchBoxDeposit
+                    ? 'border-orange-500 ring-2 ring-orange-500/15 bg-orange-50/20'
+                    : 'bg-white border-[#E4D9C5] hover:border-[#C6E1CF]'
                     }`}
                 >
-                  <div className="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-zinc-100">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-                        <Package className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h3 className="text-xs sm:text-sm font-black font-heading text-zinc-950 uppercase tracking-wide">
-                          Insulated Tiffin Box
-                        </h3>
-                        <p className="text-[10px] text-zinc-500 font-medium">Plastic-free meals delivered piping hot</p>
-                      </div>
-                    </div>
-                    <span className={`text-[10px] font-mono font-black uppercase px-2.5 py-1 rounded-full border ${includeLunchBoxDeposit
-                      ? 'bg-orange-500 text-white border-orange-500 shadow-2xs'
-                      : 'bg-zinc-100 text-zinc-600 border-zinc-200'
-                      }`}>
-                      {includeLunchBoxDeposit ? '+₹699 Refundable' : 'Optional'}
-                    </span>
-                  </div>
-
-                  <label
-                    htmlFor="lunchbox-deposit-checkbox"
-                    className="flex items-start gap-3 cursor-pointer select-none group pt-0.5"
-                  >
+                  <div className="flex items-center gap-3 min-w-0">
                     <input
                       type="checkbox"
                       id="lunchbox-deposit-checkbox"
@@ -1198,18 +1170,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         setIncludeLunchBoxDeposit(e.target.checked);
                         if (e.target.checked) setHasConfirmedSkipDeposit(false);
                       }}
-                      className="w-5 h-5 mt-0.5 rounded-md border-zinc-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600 shrink-0"
+                      className="w-4 h-4 rounded-md border-zinc-300 text-orange-600 focus:ring-orange-500 cursor-pointer accent-orange-600 shrink-0"
                     />
-                    <div className="space-y-1 flex-1">
-                      <div className="text-xs sm:text-sm font-black text-zinc-950 leading-snug group-hover:text-orange-600 transition-colors">
-                        Deliver my meals in an insulated stainless-steel box (₹699 refundable deposit).
-                      </div>
-                      <p className="text-[11px] text-zinc-600 font-medium leading-relaxed bg-zinc-50 px-2.5 py-1.5 rounded-xl border border-zinc-100">
-                        100% refundable upon returning the tiffin box in good condition.
-                      </p>
-                    </div>
-                  </label>
-                </div>
+                    <span className="text-xs sm:text-sm font-bold text-[#0B261A] truncate">
+                      Insulated Steel Tiffin Box (Refundable)
+                    </span>
+                  </div>
+                  <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap ${includeLunchBoxDeposit
+                    ? 'bg-orange-500 text-white border-orange-500'
+                    : 'bg-[#FAF6EC] text-[#6E470A] border-[#D8C79D]'
+                    }`}>
+                    {includeLunchBoxDeposit ? '+₹699 Added' : '+₹699 Optional'}
+                  </span>
+                </label>
               )}
 
               {/* REFER & EAT (MONTHLY PLAN EXCLUSIVELY) */}
@@ -1223,10 +1196,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         </span>
                         <div>
                           <h3 className="text-xs sm:text-sm font-black font-heading text-[#0B261A]">
-                            Do you have a Friend&apos;s Referral Stuvvy ID?
+                            Friend&apos;s Referral Stuvvy ID
                           </h3>
                           <p className="text-[10px] text-[#525B55] font-medium">
-                            Monthly Plan only • Paste before registering. ₹200 unlocks for your friend after 30 active days &amp; Admin approval.
+                            Monthly Plan • ₹200 bonus after 30 days
                           </p>
                         </div>
                       </div>
@@ -1324,10 +1297,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl px-4 py-3 text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
+                  <div className="bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl px-4 py-2.5 text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
                     <Gift className="w-4 h-4 text-[#D49B35] shrink-0" />
                     <span>
-                      Refer &amp; Eat Stuvvy ID codes and ₹200 profile credit deductions apply exclusively to <strong>Monthly Plans</strong>.
+                      Referral IDs apply to Monthly Plans only.
                     </span>
                   </div>
                 )
@@ -1501,10 +1474,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           </span>
                           <div>
                             <div className="text-xs font-black text-[#0B261A]">
-                              Before Registering: Do you have a Referral Stuvvy ID?
+                              Referral Stuvvy ID (Optional)
                             </div>
-                            <p className="text-[11px] text-[#525B55] font-medium leading-snug">
-                              Paste your friend&apos;s Stuvvy ID before opening the Registration Form (Monthly Plan only). After 30 active days &amp; Admin approval, ₹200 is credited to their profile.
+                            <p className="text-[11px] text-[#525B55] font-medium">
+                              Monthly Plan • ₹200 friend bonus after 30 active days
                             </p>
                           </div>
                         </div>
@@ -1606,7 +1579,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <div className="px-4 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-[11px] font-semibold text-[#525B55] flex items-center gap-2">
                       <Gift className="w-4 h-4 text-[#D49B35] shrink-0" />
                       <span>
-                        Friend Stuvvy ID referral codes &amp; ₹200 profile credit deductions apply exclusively to <strong>Monthly Plans</strong>.
+                        Referral IDs apply to Monthly Plans only.
                       </span>
                     </div>
                   )
@@ -1621,14 +1594,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
                       <div className="space-y-0.5">
                         <div className="text-[10px] font-black uppercase tracking-wider text-[#227347]">
-                          Step A • Mandatory First Step
+                          Step 1 • Registration Form
                         </div>
                         <div className="text-xs sm:text-sm font-black text-[#1A3B2A]">
-                          Register Now to Unlock Payment
+                          Register to Unlock Payment
                         </div>
-                        <p className="text-[11px] sm:text-xs text-[#4D6155] leading-relaxed">
-                          First complete your Stuvvy Subscriber Registration in the official Google Form. After submitting, confirm below to unlock <strong>Pay Next</strong> and notify our Administrator for payment.
-                        </p>
                       </div>
                     </div>
                     {registrationSubmittedConfirmed ? (
@@ -1685,7 +1655,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <div className="p-3.5 rounded-xl bg-white border border-[#BBF7D0] space-y-2.5">
                       <div className="text-[11px] font-bold text-[#0F4F2B] flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0F4F2B]" />
-                        <span>Registration submitted! Now proceed to Step B (Pay Next) to notify Administrator for payment.</span>
+                        <span>Registration saved. Proceed to pay below.</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <button
@@ -1732,10 +1702,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           Zero Fees
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-600 leading-relaxed font-medium">
+                      <p className="text-xs text-zinc-600 font-medium">
                         {registrationSubmittedConfirmed
-                          ? `Ready for payment! Tap Pay Next (₹${finalPayableTotal.toLocaleString('en-IN')}) or message our Administrator on WhatsApp to settle via PhonePe / GPay / UPI.`
-                          : 'Locked until registration is completed above. Click "Register Now" first, then Pay Next to notify Administrator for payment.'}
+                          ? `Pay ₹${finalPayableTotal.toLocaleString('en-IN')} via UPI / QR or notify Admin.`
+                          : 'Complete registration above to unlock payment.'}
                       </p>
                     </div>
                   </div>
@@ -1806,8 +1776,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               </h3>
               <p className="text-xs text-[#4D6155] font-medium mt-0.5">
                 {currentMode === 'cart'
-                  ? `Delivering ${cart.length} item types with contactless priority`
-                  : `Billed for ${activeFoodDays} delivery days at ₹${ratePerDay.toFixed(2)}/day`}
+                  ? `${cart.length} items selected`
+                  : `${activeFoodDays} Service Days • ₹${ratePerDay.toFixed(0)}/day`}
               </p>
             </div>
 
@@ -1837,8 +1807,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <span className="text-[#144D2E] font-mono font-bold shrink-0 text-right">120 Days (4 Months)</span>
                   </div>
 
-                  <div className="p-3 bg-white border border-[#D4E6DA] rounded-xl text-[11px] text-[#3C5647] leading-snug">
-                    Pay ₹{pricing3Plus1.finalPayable.toLocaleString('en-IN')} for 3 months upfront and enjoy your 4th month completely FREE! (Total 120 days of homely meals)
+                  <div className="p-2.5 bg-white border border-[#D4E6DA] rounded-xl text-[11px] text-[#3C5647] font-semibold">
+                    Pay 3 months upfront • 4th month free (120 days total)
                   </div>
                 </>
               ) : (
@@ -2047,39 +2017,22 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
             <div className="space-y-3">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">
-                Important Packaging Advisory
+                Box Packaging
               </div>
-              <h3 className="text-xl sm:text-2xl font-black font-heading text-zinc-950 tracking-tight">
-                Continue Without Insulated Tiffin Box?
+              <h3 className="text-lg sm:text-xl font-black font-heading text-zinc-950 tracking-tight">
+                Add Insulated Steel Box?
               </h3>
-              <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                You have not ticked the <strong>Insulated Lunch Box (₹{INSULATED_LUNCH_BOX_DEPOSIT} Refundable Deposit)</strong>. Please note why Stuvvy recommends our insulated steel box over regular plastic packing:
-              </p>
 
               <ul className="space-y-2 bg-[#FBF7EE] border border-[#E4D9C5] rounded-2xl p-3.5 text-xs text-zinc-800 text-left">
-                <li className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Spilling &amp; Leakage Risk:</strong> Regular plastic/parcel covers may leak or spill hot sambar, rasam, and kolambu during travel.
-                  </span>
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#0F4F2B] shrink-0" />
+                  <span>Spill-proof, hot &amp; plastic-free delivery</span>
                 </li>
-                <li className="flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#0F4F2B] shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Zero Hot Food on Plastic:</strong> Our food-grade insulated tiffin box avoids direct hot-food contact with disposable plastics and keeps meals safer and fresher.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0F4F2B] shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Steaming Hot &amp; 100% Refundable Deposit:</strong> Keeps dishes warm until lunchtime, and the ₹{INSULATED_LUNCH_BOX_DEPOSIT} security deposit is refunded when you discontinue &amp; return the box.
-                  </span>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0F4F2B] shrink-0" />
+                  <span>₹{INSULATED_LUNCH_BOX_DEPOSIT} refundable deposit on box return</span>
                 </li>
               </ul>
-
-              <p className="text-xs font-extrabold text-zinc-900 pt-0.5">
-                Would you like to go back and select the insulated box, or proceed with regular packing?
-              </p>
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
