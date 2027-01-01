@@ -168,6 +168,8 @@ async function buildDeliveriesForExecutive(
       subscribedMeals: Array<'Breakfast' | 'Lunch' | 'Dinner'>;
       subscriptionStatus: string;
       validTill: string;
+      isClosed: boolean;
+      closedReason: 'expired' | 'cancelled' | null;
     }
   >();
   let pausedCancelledSlotsCount = 0;
@@ -192,24 +194,18 @@ async function buildDeliveriesForExecutive(
       override: regOverride,
     });
 
-    // Strict operational eligibility guard: exclude unpaid, payment pending, verification pending, failed, future-start, expired & cancelled
-    if (!elig.isOperationallyEligible) {
-      if (elig.isCancelled) pausedCancelledSlotsCount++;
-      continue;
-    }
+    const isClosedPaidHistory =
+      !elig.isOperationallyEligible &&
+      (elig.isExpired || elig.isCancelled) &&
+      (elig.isPaymentVerified || elig.isCancelled);
 
     const customerKey = makeCustomerKey(c.name, cleanMob);
     const subscribedMeals = normalizeMealsList(c.requestedMeals);
     const mealScopeLabel = formatMealScopeLabel(subscribedMeals);
-    const scheduledMeals = getScheduledMealsForDate(dateStr, c.requestedMeals);
-    if (scheduledMeals.length === 0) continue;
-
-    const cleanNameSlug = (c.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-    const cleanPlanSlug = (c.plan || 'plan').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     const area = inferAreaFromAddress(c.address, c.locality);
 
-    for (const mealSession of scheduledMeals) {
-      // Find matching assignment (exact key or name/mobile alias fallback)
+    // Helper: check if this executive is assigned to this customer (any meal or alias fallback)
+    const resolveExecForMeal = (mealSession: 'Breakfast' | 'Lunch' | 'Dinner') => {
       let resolved = resolveAssignedExecutiveForDelivery(store, customerKey, dateStr, mealSession);
       if (!resolved.executive) {
         const aliasEntry = Object.values(store.assignments).find(
@@ -225,13 +221,59 @@ async function buildDeliveriesForExecutive(
           );
         }
       }
+      return resolved;
+    };
+
+    // Include paid expired/closed/cancelled customers in the Customers directory ONLY (never in active dispatches)
+    if (!elig.isOperationallyEligible) {
+      if (elig.isCancelled) pausedCancelledSlotsCount++;
+      if (isClosedPaidHistory) {
+        const isAssignedToExec = subscribedMeals.some((m) => {
+          const r = resolveExecForMeal(m);
+          return r.executive && r.executive.id === exec.id;
+        });
+        if (isAssignedToExec) {
+          const existing = assignedCustomersMap.get(customerKey);
+          // Do not overwrite an Active customer entry with an older Expired/Closed row
+          if (!existing || existing.isClosed) {
+            const isCancelledRow = Boolean(elig.isCancelled);
+            assignedCustomersMap.set(customerKey, {
+              customerKey,
+              customerName: c.name,
+              customerMobile: cleanMob,
+              deliveryAddress: c.address || (c.addresses && c.addresses[0]) || 'Address not specified',
+              area,
+              planName: c.plan || 'Monthly Plan',
+              subscribedMeals,
+              subscriptionStatus: isCancelledRow
+                ? 'Closed Plan • Cancelled'
+                : `Expired / Closed (till ${elig.effectiveEndDisplay})`,
+              validTill: elig.effectiveEndDisplay,
+              isClosed: true,
+              closedReason: isCancelledRow ? 'cancelled' : 'expired',
+            });
+          }
+        }
+      }
+      continue;
+    }
+
+    const scheduledMeals = getScheduledMealsForDate(dateStr, c.requestedMeals);
+    if (scheduledMeals.length === 0) continue;
+
+    const cleanNameSlug = (c.name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const cleanPlanSlug = (c.plan || 'plan').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    for (const mealSession of scheduledMeals) {
+      const resolved = resolveExecForMeal(mealSession);
 
       // STRICT ISOLATION: only include deliveries assigned to THIS authenticated executive
       if (!resolved.executive || resolved.executive.id !== exec.id) {
         continue;
       }
 
-      if (!assignedCustomersMap.has(customerKey)) {
+      const existingEntry = assignedCustomersMap.get(customerKey);
+      if (!existingEntry || existingEntry.isClosed) {
         assignedCustomersMap.set(customerKey, {
           customerKey,
           customerName: c.name,
@@ -244,6 +286,8 @@ async function buildDeliveriesForExecutive(
             ? `Extended (+${elig.pauseExtensionDays}d Paused • till ${elig.effectiveEndDisplay})`
             : `Active • Verified (till ${elig.effectiveEndDisplay})`,
           validTill: elig.effectiveEndDisplay,
+          isClosed: false,
+          closedReason: null,
         });
       }
 
@@ -328,18 +372,26 @@ async function buildDeliveriesForExecutive(
   const cancelled = pausedCancelledSlotsCount;
   const notDelivered = deliveries.filter((d) => d.status === 'not_received').length;
 
-  const assignedMobiles = new Set(Array.from(assignedCustomersMap.values()).map((a) => a.customerMobile));
-  const execHistoryLogs = existingLogs
-    .filter((l) => {
-      const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
-      const noteUpper = `${l.recipientNote || ''} ${l.issueReason || ''}`.toUpperCase();
-      return noteUpper.includes(exec.name.toUpperCase()) || (lMob && assignedMobiles.has(lMob));
-    })
-    .slice(0, 120);
+  const allAssignedCustomers = Array.from(assignedCustomersMap.values()).sort((a, b) => {
+    if (a.isClosed !== b.isClosed) return a.isClosed ? 1 : -1;
+    return a.customerName.localeCompare(b.customerName);
+  });
+  const totalCustomers = allAssignedCustomers.length;
+  const activeCustomers = allAssignedCustomers.filter((c) => !c.isClosed).length;
+  const closedCustomers = allAssignedCustomers.filter((c) => c.isClosed).length;
+
+  const assignedMobiles = new Set(allAssignedCustomers.map((a) => a.customerMobile));
+  const allExecMatchingLogs = existingLogs.filter((l) => {
+    const lMob = (l.customerMobile || '').replace(/\D/g, '').slice(-10);
+    const noteUpper = `${l.recipientNote || ''} ${l.issueReason || ''}`.toUpperCase();
+    return noteUpper.includes(exec.name.toUpperCase()) || (lMob && assignedMobiles.has(lMob));
+  });
+  const totalMealsDelivered = allExecMatchingLogs.filter((l) => l.status === 'delivered').length;
+  const execHistoryLogs = allExecMatchingLogs.slice(0, 120);
 
   return {
     deliveries,
-    assignedCustomers: Array.from(assignedCustomersMap.values()),
+    assignedCustomers: allAssignedCustomers,
     historyLogs: execHistoryLogs,
     cancellationStore,
     metrics: {
@@ -348,6 +400,10 @@ async function buildDeliveriesForExecutive(
       completed,
       cancelled,
       notDelivered,
+      totalCustomers,
+      activeCustomers,
+      closedCustomers,
+      totalMealsDelivered,
     },
     meals: {
       Breakfast: deliveries.filter((d) => d.mealSession === 'Breakfast'),

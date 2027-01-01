@@ -241,6 +241,8 @@ interface AssignedCustomerEntry {
   subscribedMeals: Array<'Breakfast' | 'Lunch' | 'Dinner'>;
   subscriptionStatus: string;
   validTill: string;
+  isClosed?: boolean;
+  closedReason?: 'expired' | 'cancelled' | null;
 }
 
 interface ExecutiveDashboardProps {
@@ -345,12 +347,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const [assignedCustomers, setAssignedCustomers] = useState<AssignedCustomerEntry[]>([]);
   const [historyLogs, setHistoryLogs] = useState<DeliveryLogItem[]>([]);
   const [attendanceHistory, setAttendanceHistory] = useState<any[]>([]);
+  const [customerStatusFilter, setCustomerStatusFilter] = useState<'all' | 'active' | 'closed'>('all');
   const [metrics, setMetrics] = useState({
     totalAssigned: 0,
     pending: 0,
     completed: 0,
     cancelled: 0,
     notDelivered: 0,
+    totalCustomers: 0,
+    activeCustomers: 0,
+    closedCustomers: 0,
+    totalMealsDelivered: 0,
   });
   const [attendance, setAttendance] = useState<any | null>(null);
   const [toastMsg, setToastMsg] = useState('');
@@ -1708,6 +1715,84 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
               </div>
             </div>
 
+            {/* Customer Portfolio & Lifetime Delivered Summary */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div className="px-4 py-2 bg-[#FBF7EE] border-b border-[#E4D9C5] flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#525B55]">
+                  My Customer Portfolio
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerStatusFilter('all');
+                    openDeliveryView('customers');
+                  }}
+                  className="text-[11px] font-semibold text-[#144D2E] hover:underline cursor-pointer"
+                >
+                  View Directory
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerStatusFilter('all');
+                    openDeliveryView('customers');
+                  }}
+                  className="p-3.5 hover:bg-slate-50 text-left cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-medium text-slate-500 block truncate">
+                    Total Customers
+                  </span>
+                  <span className="text-xl font-bold text-slate-900 mt-0.5 block tabular-nums">
+                    {metrics.totalCustomers ?? assignedCustomers.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerStatusFilter('active');
+                    openDeliveryView('customers');
+                  }}
+                  className="p-3.5 hover:bg-slate-50 text-left cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-medium text-slate-500 block truncate">
+                    Total Active
+                  </span>
+                  <span className="text-xl font-bold text-emerald-700 mt-0.5 block tabular-nums">
+                    {metrics.activeCustomers ?? assignedCustomers.filter((c) => !c.isClosed).length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomerStatusFilter('closed');
+                    openDeliveryView('customers');
+                  }}
+                  className="p-3.5 hover:bg-slate-50 text-left cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-medium text-slate-500 block truncate">
+                    Total Closed
+                  </span>
+                  <span className="text-xl font-bold text-slate-600 mt-0.5 block tabular-nums">
+                    {metrics.closedCustomers ?? assignedCustomers.filter((c) => c.isClosed).length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openDeliveryView('history')}
+                  className="p-3.5 hover:bg-slate-50 text-left cursor-pointer transition-colors"
+                >
+                  <span className="text-[11px] font-medium text-slate-500 block truncate">
+                    Total Meals Delivered
+                  </span>
+                  <span className="text-xl font-bold text-[#144D2E] mt-0.5 block tabular-nums">
+                    {metrics.totalMealsDelivered ?? historyLogs.filter((h) => h.status === 'delivered').length}
+                  </span>
+                </button>
+              </div>
+            </div>
+
             {/* Compact Route Alerts Preview */}
             <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between">
@@ -1807,86 +1892,137 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
             {deliveryTab === 'customers' ? (
               <div className="space-y-3 text-left">
-                {assignedCustomers.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-[#EAE6DF] py-8 text-center text-xs text-zinc-500">
-                    No verified subscribers assigned to your routes right now.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                    {assignedCustomers.map((c) => {
-                      const isExtended = /extended|paused/i.test(c.subscriptionStatus || '');
-                      return (
-                        <div
-                          key={c.customerKey}
-                          className="bg-white rounded-2xl border border-[#EAE6DF] hover:border-[#C9E7D2] p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition-colors"
-                        >
-                          <div className="space-y-2">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="text-[13px] font-black text-[#0B261A] truncate">
-                                  {c.customerName}
-                                </div>
-                                <div className="text-[10.5px] font-bold text-[#525B55] flex items-center gap-1 truncate">
-                                  <MapPin className="w-3 h-3 text-[#144D2E] shrink-0" />
-                                  <span className="truncate">{c.area}</span>
-                                </div>
-                              </div>
-                              <span className="shrink-0 text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FBF7EE] text-[#0B261A] border border-[#E4D9C5]">
-                                {c.planName}
-                              </span>
-                            </div>
+                {(() => {
+                  const activeCount = assignedCustomers.filter((c) => !c.isClosed).length;
+                  const closedCount = assignedCustomers.filter((c) => c.isClosed).length;
+                  const filteredCustomers = assignedCustomers.filter((c) => {
+                    if (customerStatusFilter === 'active') return !c.isClosed;
+                    if (customerStatusFilter === 'closed') return Boolean(c.isClosed);
+                    return true;
+                  });
+                  return (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-1.5 flex-wrap">
+                          {[
+                            { id: 'all' as const, label: `All (${assignedCustomers.length})` },
+                            { id: 'active' as const, label: `Active (${activeCount})` },
+                            { id: 'closed' as const, label: `Closed / Expired (${closedCount})` },
+                          ].map((chip) => (
+                            <button
+                              key={chip.id}
+                              type="button"
+                              onClick={() => setCustomerStatusFilter(chip.id)}
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                                customerStatusFilter === chip.id
+                                  ? 'bg-[#144D2E] text-white border-[#144D2E]'
+                                  : 'bg-white text-[#525B55] border-[#E4D9C5] hover:bg-[#FBF7EE]'
+                              }`}
+                            >
+                              {chip.label}
+                            </button>
+                          ))}
+                        </div>
+                        <span className="text-[10.5px] font-semibold text-zinc-500">
+                          Closed/Expired customers are excluded from daily deliveries
+                        </span>
+                      </div>
 
-                            <div className="flex flex-wrap gap-1">
-                              {c.subscribedMeals.map((m) => (
-                                <span
-                                  key={`${c.customerKey}-${m}`}
-                                  className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-zinc-50 text-zinc-700 border border-zinc-200/80"
-                                >
-                                  {m}
-                                </span>
-                              ))}
-                            </div>
-
-                            <p className="text-[11px] leading-snug text-zinc-600 line-clamp-2 min-h-[2rem]">
-                              {c.deliveryAddress}
-                            </p>
-
-                            <div>
-                              <span
-                                className={`inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                                  isExtended
-                                    ? 'bg-amber-50 text-amber-900 border-amber-200'
-                                    : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                      {filteredCustomers.length === 0 ? (
+                        <div className="bg-white rounded-2xl border border-[#EAE6DF] py-8 text-center text-xs text-zinc-500">
+                          No customers match this filter right now.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                          {filteredCustomers.map((c) => {
+                            const isClosedCard = Boolean(c.isClosed);
+                            const isExtended = !isClosedCard && /extended|paused/i.test(c.subscriptionStatus || '');
+                            return (
+                              <div
+                                key={c.customerKey}
+                                className={`rounded-2xl border p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition-colors ${
+                                  isClosedCard
+                                    ? 'bg-slate-50/80 border-slate-200/90 opacity-90'
+                                    : 'bg-white border-[#EAE6DF] hover:border-[#C9E7D2]'
                                 }`}
                               >
-                                {c.subscriptionStatus}
-                              </span>
-                            </div>
-                          </div>
+                                <div className="space-y-2">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className={`text-[13px] font-black truncate ${isClosedCard ? 'text-slate-700' : 'text-[#0B261A]'}`}>
+                                        {c.customerName}
+                                      </div>
+                                      <div className="text-[10.5px] font-bold text-[#525B55] flex items-center gap-1 truncate">
+                                        <MapPin className={`w-3 h-3 shrink-0 ${isClosedCard ? 'text-slate-400' : 'text-[#144D2E]'}`} />
+                                        <span className="truncate">{c.area}</span>
+                                      </div>
+                                    </div>
+                                    <span className="shrink-0 text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FBF7EE] text-[#0B261A] border border-[#E4D9C5]">
+                                      {c.planName}
+                                    </span>
+                                  </div>
 
-                          <div className="pt-2 border-t border-[#F2E9D5] flex items-center gap-2">
-                            <a
-                              href={`tel:+91${c.customerMobile}`}
-                              className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
-                            >
-                              <Phone className="w-3 h-3 shrink-0" />
-                              <span className="truncate">{c.customerMobile}</span>
-                            </a>
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.deliveryAddress)}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-black inline-flex items-center justify-center gap-1 shrink-0 transition-colors"
-                            >
-                              <Navigation className="w-3 h-3 shrink-0" />
-                              <span>Maps</span>
-                            </a>
-                          </div>
+                                  <div className="flex flex-wrap gap-1">
+                                    {c.subscribedMeals.map((m) => (
+                                      <span
+                                        key={`${c.customerKey}-${m}`}
+                                        className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-white text-zinc-700 border border-zinc-200/80"
+                                      >
+                                        {m}
+                                      </span>
+                                    ))}
+                                  </div>
+
+                                  <p className="text-[11px] leading-snug text-zinc-600 line-clamp-2 min-h-[2rem]">
+                                    {c.deliveryAddress}
+                                  </p>
+
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className={`inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                        isClosedCard
+                                          ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                          : isExtended
+                                          ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                          : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                                      }`}
+                                    >
+                                      {c.subscriptionStatus}
+                                    </span>
+                                    {isClosedCard && (
+                                      <span className="inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700">
+                                        Do Not Deliver
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="pt-2 border-t border-[#F2E9D5] flex items-center gap-2">
+                                  <a
+                                    href={`tel:+91${c.customerMobile}`}
+                                    className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
+                                  >
+                                    <Phone className="w-3 h-3 shrink-0" />
+                                    <span className="truncate">{c.customerMobile}</span>
+                                  </a>
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.deliveryAddress)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-black inline-flex items-center justify-center gap-1 shrink-0 transition-colors"
+                                  >
+                                    <Navigation className="w-3 h-3 shrink-0" />
+                                    <span>Maps</span>
+                                  </a>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             ) : deliveryTab === 'history' ? (
               <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-2xs space-y-4 text-left">
