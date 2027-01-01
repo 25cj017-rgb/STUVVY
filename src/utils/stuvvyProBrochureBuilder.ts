@@ -10,6 +10,7 @@ export interface StuvvyProBrochureAssets {
   athleteUrl: string;
   proteinSpreadUrl: string;
   paneerBowlUrl: string;
+  qrCodeUrl?: string;
 }
 
 function escapeBrochureHtml(val: string): string {
@@ -759,16 +760,23 @@ export function buildStuvvyProBrochureHtml(
           </div>
 
           <!-- Dedicated QR Code Placement Frame -->
-          <div style="border: 1.5px dashed #52525B; border-radius: 2mm; background: #F7F7F8; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4mm;">
-            <div style="width: 10mm; height: 10mm; border: 1.5px solid #0B0B0C; margin-bottom: 3mm; display: flex; align-items: center; justify-content: center;">
-              <div style="width: 4mm; height: 4mm; background: #EA580C;"></div>
-            </div>
-            <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0B0B0C;">
-              QR CODE
-            </div>
-            <div style="font-size: 7pt; color: #71717A; margin-top: 1mm;">
-              Partner Onboarding Scan
-            </div>
+          <div style="border: 1.5px ${assets.qrCodeUrl ? 'solid #0B0B0C' : 'dashed #52525B'}; border-radius: 2mm; background: ${assets.qrCodeUrl ? '#FFFFFF' : '#F7F7F8'}; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3mm;">
+            ${
+              assets.qrCodeUrl
+                ? `<img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan STUVVY PRO Reception QR" style="width: 34mm; height: 34mm; object-fit: contain; display: block;" />
+                   <div style="font-size: 6.8pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #EA580C; margin-top: 1.5mm;">
+                     SCAN &bull; STUVVY.IN/PRO
+                   </div>`
+                : `<div style="width: 10mm; height: 10mm; border: 1.5px solid #0B0B0C; margin-bottom: 3mm; display: flex; align-items: center; justify-content: center;">
+                     <div style="width: 4mm; height: 4mm; background: #EA580C;"></div>
+                   </div>
+                   <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #0B0B0C;">
+                     QR CODE
+                   </div>
+                   <div style="font-size: 7pt; color: #71717A; margin-top: 1mm;">
+                     Partner Onboarding Scan
+                   </div>`
+            }
           </div>
         </div>
 
@@ -795,6 +803,130 @@ export function buildStuvvyProBrochureHtml(
     </div>
   </section>
 
+</body>
+</html>`;
+}
+
+/**
+ * Generates a print-ready 1-page A4 Portrait Gym Reception Counter QR Standee
+ * directing members straight to https://stuvvy.in/pro for Single Trial (₹237)
+ * or Monthly Pack (₹5,699 • 24 Bowls • 6/wk) protein bowl subscriptions.
+ */
+export function buildGymReceptionQrStandeeHtml(assets: {
+  logoUrl: string;
+  qrCodeUrl: string;
+  chickenBowlUrl: string;
+}): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>STUVVY PRO — Gym Reception QR Standee</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap');
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0B0B0C;
+      color: #FFFFFF;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .standee-sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 13mm 15mm;
+      background: #0B0B0C;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .font-display { font-family: 'Bebas Neue', 'Inter', sans-serif; letter-spacing: 0.03em; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body>
+  <section class="standee-sheet">
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #27272A; padding-bottom: 4.5mm;">
+      <div style="display: flex; align-items: center; gap: 3.5mm;">
+        <div style="width: 14mm; height: 14mm; background: #FFFFFF; border-radius: 2mm; padding: 1.4mm; display: flex; align-items: center; justify-content: center;">
+          <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+        </div>
+        <div>
+          <div style="font-size: 10pt; font-weight: 900; letter-spacing: 0.14em; color: #FFFFFF;">STUVVY PRO</div>
+          <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.14em; color: #EA580C;">YOUR WORKOUT. OUR FUEL.</div>
+        </div>
+      </div>
+      <div style="padding: 1.8mm 3.5mm; border-radius: 999px; border: 1px solid #EA580C; font-size: 7.5pt; font-weight: 800; letter-spacing: 0.16em; color: #FB923C; text-transform: uppercase;">
+        EXCLUSIVE FOR GYM MEMBERS
+      </div>
+    </div>
+
+    <div style="margin-top: 6mm; text-align: center;">
+      <div style="font-size: 8.5pt; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #EA580C; margin-bottom: 2mm;">
+        GYM RECEPTION ORDER SCANNER
+      </div>
+      <h1 class="font-display" style="font-size: 46pt; line-height: 0.94; color: #FFFFFF;">
+        SCAN FOR <span style="color: #EA580C;">PROTEIN BOWLS</span>
+      </h1>
+      <p style="font-size: 10.5pt; color: #D4D4D8; margin-top: 2.5mm;">
+        Freshly cooked Chicken, Eggs, Paneer &amp; Soya Bowls &bull; Breakfast OR Dinner Delivery
+      </p>
+    </div>
+
+    <!-- Center QR Hero Box -->
+    <div style="margin: 6mm auto 0; width: 108mm; background: #FFFFFF; color: #0B0B0C; border-radius: 4mm; padding: 6mm; border: 2mm solid #EA580C; text-align: center;">
+      <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan to open STUVVY PRO" style="width: 78mm; height: 78mm; object-fit: contain; margin: 0 auto; display: block;" />
+      <div class="font-mono-tech" style="font-size: 10pt; font-weight: 800; color: #0B0B0C; margin-top: 3mm; letter-spacing: 0.04em;">
+        HTTPS://STUVVY.IN/PRO
+      </div>
+      <div style="font-size: 8pt; font-weight: 700; color: #EA580C; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 1mm;">
+        SCAN WITH CAMERA &bull; ORDER IN 60 SECONDS
+      </div>
+    </div>
+
+    <!-- Dual Pricing + Weekly Schedule Cards -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; margin-top: 6mm;">
+      <div style="background: #141416; border: 1px solid #27272A; border-top: 1.5mm solid #EA580C; border-radius: 2.5mm; padding: 4.5mm 5mm;">
+        <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #EA580C;">
+          MONTHLY PACK
+        </div>
+        <div class="font-display" style="font-size: 30pt; line-height: 1; color: #FFFFFF; margin-top: 1.5mm;">
+          &#8377;5,699 <span style="font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 600; color: #A1A1AA;">/ MONTH</span>
+        </div>
+        <p style="font-size: 8.5pt; color: #D4D4D8; margin-top: 1.5mm; line-height: 1.4;">
+          24 Protein Bowls (6 bowls/week). Sunday off by default, or choose any weekday rest day.
+        </p>
+      </div>
+
+      <div style="background: #141416; border: 1px solid #27272A; border-top: 1.5mm solid #FFFFFF; border-radius: 2.5mm; padding: 4.5mm 5mm;">
+        <div style="font-size: 7.5pt; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #E4E4E7;">
+          SINGLE TRIAL BOWL
+        </div>
+        <div class="font-display" style="font-size: 30pt; line-height: 1; color: #FFFFFF; margin-top: 1.5mm;">
+          &#8377;237 <span style="font-family: 'Inter', sans-serif; font-size: 9pt; font-weight: 600; color: #A1A1AA;">/ TRIAL BOWL</span>
+        </div>
+        <p style="font-size: 8.5pt; color: #D4D4D8; margin-top: 1.5mm; line-height: 1.4;">
+          Try a fresh single protein bowl first &mdash; priced directly from our 24-bowl monthly pack.
+        </p>
+      </div>
+    </div>
+
+    <!-- Food Photography Strip + Footer -->
+    <div style="margin-top: 5mm; display: grid; grid-template-columns: 38mm 1fr; gap: 4.5mm; align-items: center; background: #141416; border: 1px solid #27272A; border-radius: 2.5mm; padding: 3mm;">
+      <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="STUVVY PRO Protein Bowl" style="width: 38mm; height: 24mm; object-fit: cover; border-radius: 1.5mm; display: block;" />
+      <div>
+        <div style="font-size: 9.5pt; font-weight: 800; color: #FFFFFF;">
+          YOU BUILD STRONGER PEOPLE. WE FUEL THEIR JOURNEY.
+        </div>
+        <div class="font-mono-tech" style="font-size: 8pt; color: #A1A1AA; margin-top: 1.2mm;">
+          WWW.STUVVY.IN/PRO &bull; ORDERS@STUVVY.IN
+        </div>
+      </div>
+    </div>
+  </section>
 </body>
 </html>`;
 }

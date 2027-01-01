@@ -255,7 +255,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
   const hasDeliveryIntent = /(where.*(food|order|meal|rider|lunch|breakfast|dinner)|eta|\blate\b|delay|track|rider|arriving|not delivered|delivery status)/.test(lower);
   const hasReceiptOrPaymentIntent = /(receipt|invoice|qr|download|upi|approve|verification|utr|bill|refund|payment)/.test(lower);
   const hasPauseIntent = /(pause|cutoff|6\s*am|extend|validity|calendar|skip meal|resume)/.test(lower);
-  const hasPlansPricingIntent = /(price|pricing|monthly meal plan|protein bowl|3\+1|loyalty|star|refer|200|menu|sunday|timing|box deposit rule|1399|1899|2499|3499)/.test(lower);
+  const hasPlansPricingIntent = /(price|pricing|monthly meal plan|protein bowl|stuvvy pro|3\+1|loyalty|star|refer|200|menu|sunday|timing|box deposit rule|1399|1899|2499|3499|5699|237)/.test(lower);
   const hasAddressOrPickupIntent = /(address|location|gate|reception|hostel|pg|pickup|drop off|dropoff)/.test(lower);
 
   const hasExplicitTextIntent =
@@ -340,7 +340,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
       canAutoResolve: true,
       needsLiveAgent: false,
       replyText:
-        'Stuvvy Plans & Perks Summary: Daily (₹149), Weekly (₹689), Monthly (₹1,399 for 1 meal | ₹1,899 for 2 meals | ₹2,499 for all 3 meals), Protein Bowl Plan (₹3,499/mo), and 3+1 Meal Pass (4th month free on 3 consecutive months, plus 12-Star Loyalty & ₹200 Refer & Eat credit). Optional steel insulated box has a refundable ₹699 deposit. Sundays serve Special Lunch Feast only.',
+        'Stuvvy Plans Summary: Daily (₹149), Weekly (₹689), Monthly (₹1,399 1-meal | ₹1,899 2-meal | ₹2,499 3-meal), STUVVY PRO Gym Protein Bowls (₹237 Single Trial | ₹5,699 Monthly 24 Bowls / 6 per week), and 3+1 Meal Pass. Optional insulated box deposit is ₹699 (refundable).',
     };
   }
 

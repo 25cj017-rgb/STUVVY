@@ -513,8 +513,8 @@ export const LandingHomepage: React.FC<LandingHomepageProps> = ({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-luxe"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/75 via-transparent to-transparent" />
-                        <span className="absolute bottom-2 left-2 right-2 text-[10px] font-bold text-white leading-tight">
-                          Protein Bowls
+                        <span className="bottom-2 left-2 right-2 text-[10px] font-bold text-white leading-tight absolute">
+                          STUVVY PRO
                         </span>
                       </div>
                     </button>

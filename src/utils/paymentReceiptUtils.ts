@@ -172,8 +172,19 @@ export function splitReceiptPlanAndBoxDeposit(params: {
   else if (explicitMealsLen >= 1 && explicitMealsLen <= 3) mealCount = explicitMealsLen;
 
   let primaryBase = 2499;
-  if (pLower.includes('protein') || pLower.includes('bowl')) {
-    primaryBase = 3499;
+  if (
+    pLower.includes('stuvvy pro') ||
+    pLower.includes('stuvvypro') ||
+    pLower.includes('protein') ||
+    pLower.includes('bowl')
+  ) {
+    if (pLower.includes('trial') || pLower.includes('single') || (paid > 0 && paid <= 400)) {
+      primaryBase = 237;
+    } else if (paid >= 3499 && paid < 5699) {
+      primaryBase = 3499;
+    } else {
+      primaryBase = 5699;
+    }
   } else if (pLower.includes('3+1') || pLower.includes('3plus1') || pLower.includes('pass')) {
     primaryBase = mealCount === 1 ? 4197 : mealCount === 2 ? 5697 : 7999;
   } else if (pLower.includes('week')) {

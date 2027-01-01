@@ -41,11 +41,13 @@ export function normalizeStuvvyIdInput(raw?: string): string {
 export function isMonthlyReferralEligiblePlan(planName?: string): boolean {
   const p = String(planName || '').toLowerCase();
   if (!p) return false;
-  if (p.includes('daily') || p.includes('trial') || p.includes('weekly') || p.includes('cart')) {
+  if (p.includes('daily') || p.includes('trial') || p.includes('single') || p.includes('weekly') || p.includes('cart')) {
     return false;
   }
   return (
     p.includes('month') ||
+    p.includes('stuvvy pro') ||
+    p.includes('stuvvypro') ||
     p.includes('protein') ||
     p.includes('3+1') ||
     p.includes('3plus1')

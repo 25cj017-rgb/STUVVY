@@ -10,6 +10,7 @@ interface CorporatePageShellProps {
     | '/'
     | '/menu'
     | '/plans'
+    | '/pro'
     | '/delivery-areas'
     | '/about-us'
     | '/our-team'

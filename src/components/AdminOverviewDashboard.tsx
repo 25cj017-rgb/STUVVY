@@ -424,7 +424,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const planAnalytics = useMemo(() => {
     const buckets: Record<string, { label: string; active: number; inactive: number }> = {
       Monthly: { label: 'Monthly', active: 0, inactive: 0 },
-      'Protein Bowl': { label: 'Protein Bowl', active: 0, inactive: 0 },
+      'Protein Bowl': { label: 'STUVVY PRO', active: 0, inactive: 0 },
       Weekly: { label: 'Weekly', active: 0, inactive: 0 },
       Daily: { label: 'Daily', active: 0, inactive: 0 },
       '3+1 Offer': { label: '3+1 Offer', active: 0, inactive: 0 },

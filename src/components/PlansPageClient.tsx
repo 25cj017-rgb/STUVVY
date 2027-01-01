@@ -86,8 +86,8 @@ export const PlansPageClient: React.FC = () => {
             },
             {
               plan: SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || SUBSCRIPTION_PLANS[3],
-              fee: 'Rs. 3,499 / month (Breakfast OR Dinner)',
-              days: '30 service days (Mon–Sat)',
+              fee: 'Rs. 5,699 / month (24 Bowls) or Rs. 237 Single Trial',
+              days: '6 bowls / week (Sunday off or your choice)',
               pause: 'Max 5 days / cycle (+extension)',
               loyalty: '+1 ★ / consecutive month',
             },
@@ -135,7 +135,7 @@ export const PlansPageClient: React.FC = () => {
                 <th className="py-3.5 px-3 w-[16%]">Daily Trial</th>
                 <th className="py-3.5 px-3 w-[16%]">Weekly Plan</th>
                 <th className="py-3.5 px-3 w-[16%] text-[#0B261A] bg-[#ECFDF5]/60">Monthly Plan</th>
-                <th className="py-3.5 px-3 w-[16%] text-[#7A1F28] bg-[#FFFBEB]/60">Protein Bowl</th>
+                <th className="py-3.5 px-3 w-[16%] text-[#7A1F28] bg-[#FFFBEB]/60">STUVVY PRO</th>
                 <th className="py-3.5 px-3 w-[16%]">3+1 Meal Pass</th>
               </tr>
             </thead>
@@ -148,7 +148,7 @@ export const PlansPageClient: React.FC = () => {
                   Rs. 1,399 (1 Meal) • Rs. 1,899 (2 Meals) • Rs. 2,499 (3 Meals)
                 </td>
                 <td className="py-3 px-3 font-extrabold bg-[#FFFBEB]/40 text-[#7A1F28]">
-                  Rs. 3,499 / mo (1 Meal: Breakfast OR Dinner)
+                  Rs. 5,699 / mo (24 Bowls) or Rs. 237 Trial
                 </td>
                 <td className="py-3 px-3 font-extrabold">
                   Rs. 4,197 (1 Meal) • Rs. 5,697 (2 Meals) • Rs. 7,999 (3 Meals)
@@ -159,7 +159,7 @@ export const PlansPageClient: React.FC = () => {
                 <td className="py-3 px-3">1 day</td>
                 <td className="py-3 px-3">7 service days</td>
                 <td className="py-3 px-3 bg-[#ECFDF5]/40 font-semibold">30 service days</td>
-                <td className="py-3 px-3 bg-[#FFFBEB]/40 font-semibold">30 service days (Mon–Sat)</td>
+                <td className="py-3 px-3 bg-[#FFFBEB]/40 font-semibold">24 bowls / mo (6/wk • Sunday off or custom)</td>
                 <td className="py-3 px-3">120 service days</td>
               </tr>
               <tr>

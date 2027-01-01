@@ -288,12 +288,12 @@ export function getSubscriptionPlansSchema() {
       },
       {
         '@type': 'Offer',
-        name: 'High-Protein Bowl Monthly Plan',
-        description: '30-day high-protein Breakfast & Dinner bowl plan crafted for fitness enthusiasts and working professionals in Coimbatore.',
-        price: '3499',
+        name: 'STUVVY PRO — Gym & Athlete Protein Bowl Plan (Monthly ₹5,699 • Single Trial ₹237)',
+        description: 'Built exclusively for gyms and gym enthusiasts: 24 high-protein chicken, egg, paneer, or soya bowls per month (6 bowls/week with Sunday off or custom rest day) for ₹5,699, or ₹237 per single trial bowl.',
+        price: '5699',
         priceCurrency: 'INR',
         availability: 'https://schema.org/InStock',
-        url: `${SEO_BASE_URL}/plans`,
+        url: `${SEO_BASE_URL}/pro`,
       },
       {
         '@type': 'Offer',

@@ -24,6 +24,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
 
   const [activePlanIdx, setActivePlanIdx] = useState<number>(defaultIdx);
   const [slideMealTier, setSlideMealTier] = useState<1 | 2 | 3>(1);
+  const [proPackType, setProPackType] = useState<'monthly' | 'trial'>('monthly');
 
   useEffect(() => {
     if (!initialPlanId) return;
@@ -47,6 +48,9 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
     if (plan.id === '3plus1') {
       return slideMealTier === 1 ? '4,197' : slideMealTier === 2 ? '5,697' : '7,999';
     }
+    if (plan.id === 'protein-bowl') {
+      return proPackType === 'trial' ? '237' : '5,699';
+    }
     return plan.price.toLocaleString('en-IN');
   };
 
@@ -65,10 +69,20 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
         ? '/ 4 mos (any 2 meals)'
         : '/ 4 mos (all 3 meals)';
     }
+    if (plan.id === 'protein-bowl') {
+      return proPackType === 'trial'
+        ? '/ single trial bowl'
+        : '/ month (24 bowls • 6/wk)';
+    }
     return plan.period;
   };
 
-  const formatDuration = (days: number) => (days === 1 ? '1 Day' : `${days} Days`);
+  const formatDuration = (days: number, planId?: string) => {
+    if (planId === 'protein-bowl') {
+      return proPackType === 'trial' ? '1 Trial Bowl' : '24 Bowls / Mo';
+    }
+    return days === 1 ? '1 Day' : `${days} Days`;
+  };
   const isHeroDark = currentPlan.id === '3plus1';
 
   const getPlanDishVideo = (planId: string) => {
@@ -97,7 +111,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
       case 'monthly':
         return '/dishes/steamed_idli.jpg';
       case 'protein-bowl':
-        return '/bowls/paneer-bell-pepper.jpg';
+        return '/images/stuvvy-pro-chicken-bowl.jpg';
       case '3plus1':
         return '/dishes/ven_pongal.jpg';
       default:
@@ -181,7 +195,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/70 via-transparent to-transparent" />
                   <span className="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[9.5px] font-bold uppercase text-[#F7D774]">
-                    {formatDuration(currentPlan.defaultDays)}
+                    {formatDuration(currentPlan.defaultDays, currentPlan.id)}
                   </span>
                 </div>
 
@@ -274,9 +288,42 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               )}
 
               {currentPlan.id === 'protein-bowl' && (
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7A1F28] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#D49B35]/45 self-start">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>1 Protein-Rich Meal/Day • Breakfast OR Dinner</span>
+                <div className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-bold text-[#EA580C] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#FDBA74]">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span>Exclusive for Gyms &amp; Gym Rats • 6 Bowls / Wk • Sunday Off (or Your Day)</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {[
+                      {
+                        pack: 'monthly' as const,
+                        label: 'Monthly Pack (24 Bowls • 6/wk)',
+                        price: '₹5,699',
+                      },
+                      {
+                        pack: 'trial' as const,
+                        label: 'Single Trial Bowl',
+                        price: '₹237',
+                      },
+                    ].map((opt) => {
+                      const activePack = proPackType === opt.pack;
+                      return (
+                        <button
+                          key={opt.pack}
+                          type="button"
+                          onClick={() => setProPackType(opt.pack)}
+                          className={`px-4 py-2 rounded-full text-left transition-all cursor-pointer border inline-flex items-baseline gap-2 ${
+                            activePack
+                              ? 'bg-[#0B0B0C] text-white border-[#0B0B0C] shadow-2xs'
+                              : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#DFD4BE] hover:border-[#EA580C]'
+                          }`}
+                        >
+                          <span className="text-[11px] font-bold opacity-85">{opt.label}</span>
+                          <span className="text-sm font-black tabular-nums">{opt.price}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -295,7 +342,13 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => onSelectPlan(currentPlan)}
+                onClick={() =>
+                  onSelectPlan(
+                    currentPlan.id === 'protein-bowl' && proPackType === 'trial'
+                      ? { ...currentPlan, defaultDays: 1, price: 237, period: '/ trial bowl' }
+                      : currentPlan
+                  )
+                }
                 className={`group w-full sm:w-auto flex-1 py-2 pl-6 pr-2 rounded-full text-sm font-bold cursor-pointer transition-all inline-flex items-center justify-between gap-3 min-h-[48px] ${
                   isHeroDark
                     ? 'bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A]'
@@ -369,7 +422,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081C11]/75 via-transparent to-transparent" />
                 <span className="absolute bottom-2 left-2.5 px-2.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[9.5px] font-bold uppercase text-white">
-                  {formatDuration(nextPlan.defaultDays)}
+                  {nextPlan.id === 'protein-bowl' ? '24 Bowls / Mo' : formatDuration(nextPlan.defaultDays)}
                 </span>
               </div>
 
@@ -391,6 +444,8 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                       ? '/ mo onwards'
                       : nextPlan.id === '3plus1'
                       ? '/ 4 mos onwards'
+                      : nextPlan.id === 'protein-bowl'
+                      ? '/ mo (or ₹237 trial)'
                       : nextPlan.period}
                   </span>
                 </div>

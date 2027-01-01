@@ -100,21 +100,21 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
   },
   {
     id: 'protein-bowl',
-    name: 'Protein Bowl Plan',
-    price: 3499,
+    name: 'STUVVY PRO',
+    price: 5699,
     period: '/ month',
-    billingText: '1 High-Protein Bowl/Day • Breakfast or Dinner',
-    savingsBadge: 'HIGH PROTEIN • 1 MEAL/DAY',
-    description: 'High-protein Mon–Sat bowl for Breakfast or Dinner.',
-    defaultDays: 30,
-    ratePerDay: 116.63,
+    billingText: 'Gym Exclusive • 24 Bowls (6/wk) • Trial ₹237',
+    savingsBadge: 'GYM EXCLUSIVE • YOUR WORKOUT. OUR FUEL.',
+    description: 'Built exclusively for gyms & gym rats — Weekly 6 protein bowls (Sunday off or your day) or ₹237 Single Trial.',
+    defaultDays: 28,
+    ratePerDay: 237.46,
     features: [
-      '30 active service days (1 Protein Bowl per day)',
-      'Choose Breakfast OR Dinner in checkout',
-      'High-protein home-style portions crafted Mon–Sat',
-      'Up to 5 pause days per monthly cycle (+ auto extension)',
-      'Optional insulated box (+₹699 refundable)',
-      'Eligible for 12-Star Monthly Loyalty rewards'
+      'Exclusive for gyms, athletes & serious fitness enthusiasts',
+      'Chicken, Eggs, Paneer & Soya high-protein bowls',
+      'Order Single Trial Bowl (₹237) or Monthly Pack (₹5,699 • 24 Bowls)',
+      '6 bowls/week (Sunday off by default, or choose your rest day)',
+      'Choose Breakfast OR Dinner delivery to gym or home',
+      'Optional insulated steel box (+₹699 refundable)'
     ]
   },
   PLAN_3_PLUS_1
@@ -138,7 +138,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   // Check if current logged in user has a specific assigned plan from customers.csv
   const userPlanNormalized = (user?.plan || '').trim().toLowerCase();
   const assignedPlan = userPlanNormalized
-    ? (userPlanNormalized.includes('protein') || userPlanNormalized.includes('bowl')
+    ? (userPlanNormalized.includes('stuvvy pro') || userPlanNormalized.includes('stuvvypro') || userPlanNormalized.includes('protein') || userPlanNormalized.includes('bowl')
       ? SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || null
       : SUBSCRIPTION_PLANS.find(p => p.id === userPlanNormalized || userPlanNormalized.includes(p.id) || p.name.toLowerCase().includes(userPlanNormalized)) || null)
     : null;
@@ -179,7 +179,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
     daily: 1,
     weekly: 7,
     monthly: 30,
-    'protein-bowl': 30,
+    'protein-bowl': 28,
   });
 
   // State to track dismiss or active suggestion popup (hidden if user already has an assigned plan)
@@ -390,7 +390,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       {plansToDisplay.length > 1 ? (
         <MealPlansSlideStage
           plans={plansToDisplay}
-          onSelectPlan={(plan) => onSelectPlan(plan, daysState[plan.id] || plan.defaultDays, getCalculatedPrice(plan))}
+          onSelectPlan={(plan) =>
+            onSelectPlan(
+              plan,
+              plan.id === 'protein-bowl' && plan.defaultDays === 1 ? 1 : (daysState[plan.id] || plan.defaultDays),
+              plan.id === 'protein-bowl' && plan.defaultDays === 1 ? 237 : getCalculatedPrice(plan)
+            )
+          }
           onViewMenu={onViewMenu}
           initialPlanId={selectedPlan?.id}
         />

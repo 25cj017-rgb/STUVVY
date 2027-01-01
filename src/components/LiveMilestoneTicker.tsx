@@ -114,8 +114,8 @@ export const LiveMilestoneTicker: React.FC<LiveMilestoneTickerProps> = ({
           ? [
               {
                 icon: Flame,
-                label: `${stats.proteinBowlCount} Protein Bowl Plans`,
-                sub: 'High-Protein Homestyle Bowls',
+                label: `${stats.proteinBowlCount} STUVVY PRO Plans`,
+                sub: 'Gym & Athlete Protein Bowls',
                 tone: 'bg-[#ECFDF5] border-[#96D4AE] text-[#144D2E]',
               },
             ]

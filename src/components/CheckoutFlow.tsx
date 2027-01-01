@@ -14,6 +14,9 @@ import {
   getMonthlyBasePriceByMealCount,
   MONTHLY_MEAL_TIERS,
   PROTEIN_BOWL_MONTHLY_PRICE,
+  STUVVY_PRO_SINGLE_TRIAL_PRICE,
+  STUVVY_PRO_MONTHLY_BOWLS,
+  STUVVY_PRO_BOWLS_PER_WEEK,
   isProteinBowlPlanName,
 } from '../utils/subscriptionUtils';
 import {
@@ -37,10 +40,39 @@ export const INSULATED_LUNCH_BOX_DEPOSIT = 699;
 export const STUVVY_REGISTRATION_GOOGLE_FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSfHy9iLzSlXZCHeFTuu1hs1u0rHc70dKRmMG9_OeqFAolwsPA/viewform?usp=header';
 
+export type StuvvyProOffDay = 'Sun' | 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat';
+const PRO_WEEKDAY_OFF_OPTIONS: Array<{ day: StuvvyProOffDay; label: string }> = [
+  { day: 'Sun', label: 'Sun (Default)' },
+  { day: 'Mon', label: 'Mon' },
+  { day: 'Tue', label: 'Tue' },
+  { day: 'Wed', label: 'Wed' },
+  { day: 'Thu', label: 'Thu' },
+  { day: 'Fri', label: 'Fri' },
+  { day: 'Sat', label: 'Sat' },
+];
+
+const buildStuvvyProCalendar = (
+  pack: 'monthly' | 'trial',
+  monthsCount: number,
+  startDate: string,
+  offDay: StuvvyProOffDay
+): CalendarDay[] => {
+  if (pack === 'trial') {
+    return generateUpcomingDays(1, startDate);
+  }
+  const rangeDays = Math.max(28, monthsCount * 28);
+  return generateUpcomingDays(rangeDays, startDate).map((d) => ({
+    ...d,
+    isDelivery: d.dayName !== offDay,
+  }));
+};
+
 interface CheckoutFlowProps {
   plan: PlanOption;
   selectedDays?: number;
   initialPrice?: number;
+  initialProPack?: 'monthly' | 'trial';
+  initialProOffDay?: StuvvyProOffDay;
   user?: UserProfile;
   cart?: CartItem[];
   checkoutMode?: 'subscription' | 'cart';
@@ -63,6 +95,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   plan,
   selectedDays = plan.defaultDays || 7,
   initialPrice,
+  initialProPack,
+  initialProOffDay = 'Sun',
   user,
   cart = [],
   checkoutMode = 'subscription',
@@ -90,11 +124,29 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     return todayIstStr;
   });
 
+  const initialIsPro = isProteinBowlPlanName(plan.id) || isProteinBowlPlanName(plan.name);
+  const resolvedInitPack: 'monthly' | 'trial' =
+    initialProPack ?? (initialIsPro && selectedDays === 1 ? 'trial' : 'monthly');
+
+  const [proteinPackType, setProteinPackType] = useState<'monthly' | 'trial'>(resolvedInitPack);
+  const [proteinOffDay, setProteinOffDay] = useState<StuvvyProOffDay>(initialProOffDay);
+
   const [currentMode, setCurrentMode] = useState<'subscription' | 'cart'>(checkoutMode);
   const [currentPlan, setCurrentPlan] = useState<PlanOption>(plan);
-  const [totalRangeDays, setTotalRangeDays] = useState<number>(selectedDays);
-  const [calendarDays, setCalendarDays] = useState<CalendarDay[]>(() => generateUpcomingDays(selectedDays, checkoutStartDate));
-  const [activeFoodDays, setActiveFoodDays] = useState<number>(selectedDays);
+  const [totalRangeDays, setTotalRangeDays] = useState<number>(() =>
+    initialIsPro ? (resolvedInitPack === 'trial' ? 1 : 28) : selectedDays
+  );
+  const [calendarDays, setCalendarDays] = useState<CalendarDay[]>(() =>
+    initialIsPro
+      ? buildStuvvyProCalendar(resolvedInitPack, 1, checkoutStartDate, initialProOffDay)
+      : generateUpcomingDays(selectedDays, checkoutStartDate)
+  );
+  const [activeFoodDays, setActiveFoodDays] = useState<number>(() => {
+    const init = initialIsPro
+      ? buildStuvvyProCalendar(resolvedInitPack, 1, checkoutStartDate, initialProOffDay)
+      : generateUpcomingDays(selectedDays, checkoutStartDate);
+    return init.filter((d) => d.isDelivery).length;
+  });
   const [formError, setFormError] = useState<string>('');
   const [modalError, setModalError] = useState<string>('');
 
@@ -106,18 +158,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   React.useEffect(() => {
     setCurrentPlan(plan);
+    const planIsPro = isProteinBowlPlanName(plan.id) || isProteinBowlPlanName(plan.name);
+    if (planIsPro) {
+      setProteinPackType(initialProPack ?? (selectedDays === 1 || plan.defaultDays === 1 ? 'trial' : 'monthly'));
+    }
     setCheckoutStep(1);
     setShowCalendarCustomize(false);
     setGoogleFormOpened(false);
     setRegistrationSubmittedConfirmed(false);
-  }, [plan]);
+  }, [plan, initialProPack, selectedDays]);
 
   React.useEffect(() => {
-    setTotalRangeDays(selectedDays);
-    const newGen = generateUpcomingDays(selectedDays, checkoutStartDate);
-    setCalendarDays(newGen);
-    setActiveFoodDays(newGen.filter(d => d.isDelivery).length);
-  }, [selectedDays, checkoutStartDate]);
+    setProteinOffDay(initialProOffDay);
+  }, [initialProOffDay]);
 
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [mobileNumber, setMobileNumber] = useState(user?.mobileNumber || '');
@@ -165,17 +218,6 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     ((currentPlan.id || '').toLowerCase() === 'monthly' ||
       ((currentPlan.name || '').toLowerCase().includes('monthly') && currentPlan.id !== '3plus1'));
 
-  React.useEffect(() => {
-    if (isProteinBowl) {
-      setSelectedMeals((prev) => {
-        const firstValid = prev.find((m) => m === 'Breakfast' || m === 'Dinner');
-        const next: Array<'Breakfast' | 'Lunch' | 'Dinner'> = [firstValid || 'Breakfast'];
-        if (prev.length === 1 && prev[0] === next[0]) return prev;
-        return next;
-      });
-    }
-  }, [isProteinBowl]);
-
   const monthlyTierRate = isProteinBowl
     ? PROTEIN_BOWL_MONTHLY_PRICE
     : getMonthlyBasePriceByMealCount(selectedMeals.length);
@@ -188,6 +230,32 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           ? 6
           : customMonthsCount;
 
+  React.useEffect(() => {
+    if (isProteinBowl) {
+      setSelectedMeals((prev) => {
+        const firstValid = prev.find((m) => m === 'Breakfast' || m === 'Dinner');
+        const next: Array<'Breakfast' | 'Lunch' | 'Dinner'> = [firstValid || 'Breakfast'];
+        if (prev.length === 1 && prev[0] === next[0]) return prev;
+        return next;
+      });
+    }
+  }, [isProteinBowl]);
+
+  React.useEffect(() => {
+    if (isProteinBowl) {
+      const m = proteinPackType === 'trial' ? 1 : monthsMultiplier;
+      const proDays = buildStuvvyProCalendar(proteinPackType, m, checkoutStartDate, proteinOffDay);
+      setTotalRangeDays(proDays.length);
+      setCalendarDays(proDays);
+      setActiveFoodDays(proDays.filter((d) => d.isDelivery).length);
+    } else {
+      setTotalRangeDays(selectedDays);
+      const newGen = generateUpcomingDays(selectedDays, checkoutStartDate);
+      setCalendarDays(newGen);
+      setActiveFoodDays(newGen.filter((d) => d.isDelivery).length);
+    }
+  }, [isProteinBowl, proteinPackType, proteinOffDay, monthsMultiplier, selectedDays, checkoutStartDate]);
+
   // Cart Subtotal calculation
   const cartSubtotal = cart.reduce((acc, item) => {
     const price = item.pricingOption === 'subsidized' ? item.item.subsidizedPrice : item.item.standardPrice;
@@ -199,26 +267,39 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const pricing3Plus1 = calculate3Plus1Pricing(user, selectedMeals.length);
 
   // Subscription calculation
+  const proExpectedBowls = STUVVY_PRO_MONTHLY_BOWLS * monthsMultiplier;
   const ratePerDay = is3Plus1
     ? pricing3Plus1.finalPayable / 120
-    : isProteinBowl || isMonthlyStandard
-      ? monthlyTierRate / 30
-      : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
+    : isProteinBowl
+      ? proteinPackType === 'trial'
+        ? STUVVY_PRO_SINGLE_TRIAL_PRICE
+        : PROTEIN_BOWL_MONTHLY_PRICE / STUVVY_PRO_MONTHLY_BOWLS
+      : isMonthlyStandard
+        ? monthlyTierRate / 30
+        : currentPlan.ratePerDay || currentPlan.price / (currentPlan.defaultDays || 1);
 
   const subscriptionPrice = is3Plus1
     ? pricing3Plus1.finalPayable
-    : isProteinBowl || isMonthlyStandard
-      ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
-        ? monthlyTierRate * monthsMultiplier
-        : Math.round(activeFoodDays * ratePerDay)
-      : Math.round(activeFoodDays * ratePerDay);
+    : isProteinBowl
+      ? proteinPackType === 'trial'
+        ? activeFoodDays === 1
+          ? STUVVY_PRO_SINGLE_TRIAL_PRICE
+          : Math.round(activeFoodDays * STUVVY_PRO_SINGLE_TRIAL_PRICE)
+        : activeFoodDays === proExpectedBowls
+          ? PROTEIN_BOWL_MONTHLY_PRICE * monthsMultiplier
+          : Math.round(activeFoodDays * (PROTEIN_BOWL_MONTHLY_PRICE / STUVVY_PRO_MONTHLY_BOWLS))
+      : isMonthlyStandard
+        ? totalRangeDays > 0 && activeFoodDays === totalRangeDays
+          ? monthlyTierRate * monthsMultiplier
+          : Math.round(activeFoodDays * ratePerDay)
+        : Math.round(activeFoodDays * ratePerDay);
 
   const finalAmount = currentMode === 'cart' ? cartSubtotal : subscriptionPrice;
 
-  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly, Monthly, Protein Bowl & 3+1 Plans
+  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly, Monthly, STUVVY PRO Monthly & 3+1 Plans
   const isEligibleForDeposit =
     currentMode === 'subscription' &&
-    (isProteinBowl ||
+    ((isProteinBowl && proteinPackType !== 'trial') ||
       (currentPlan.id || '').toLowerCase().includes('month') ||
       (currentPlan.id || '').toLowerCase().includes('week') ||
       (currentPlan.id || '').toLowerCase().includes('3plus1') ||
@@ -246,7 +327,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const referralDiscountTouchedRef = React.useRef<boolean>(false);
 
   const isMonthlyReferralPlan =
-    currentMode === 'subscription' && isMonthlyReferralEligiblePlan(currentPlan.name);
+    currentMode === 'subscription' &&
+    isMonthlyReferralEligiblePlan(
+      isProteinBowl && proteinPackType === 'trial' ? 'STUVVY PRO Trial Bowl' : currentPlan.name
+    );
 
   useEffect(() => {
     if (!isMonthlyReferralPlan) {
@@ -332,6 +416,15 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const handleApplySubscriptionPeriod = (preset: '1M' | '3M' | '6M' | 'CUSTOM', explicitDays?: number) => {
     setSubscriptionPeriod(preset);
+    if (isProteinBowl) {
+      const m =
+        preset === '1M' ? 1 : preset === '3M' ? 3 : preset === '6M' ? 6 : Math.max(1, Math.round((explicitDays || customMonthsCount * 28) / 28));
+      const newGen = buildStuvvyProCalendar('monthly', m, checkoutStartDate, proteinOffDay);
+      setTotalRangeDays(newGen.length);
+      setCalendarDays(newGen);
+      setActiveFoodDays(newGen.filter((d) => d.isDelivery).length);
+      return;
+    }
     const days =
       explicitDays ??
       (preset === '1M' ? 30 : preset === '3M' ? 90 : preset === '6M' ? 180 : Math.max(1, customMonthsCount * 30));
@@ -396,7 +489,15 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           address: address.trim(),
           locality: user?.locality || '',
           email: email.trim(),
-          planName: currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name,
+          planName:
+            currentMode === 'cart'
+              ? 'Custom Meal Order'
+              : isProteinBowl
+                ? proteinPackType === 'trial'
+                  ? 'STUVVY PRO Trial Bowl'
+                  : 'STUVVY PRO'
+                : currentPlan.name,
+          restDay: isProteinBowl && proteinPackType === 'monthly' ? proteinOffDay : undefined,
           requestedMeals: isProteinBowl || isMonthlyStandard || is3Plus1 ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
           startDate: checkoutStartDate,
           paymentAmount: String(finalPayableTotal),
@@ -852,17 +953,74 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
 
                   {isProteinBowl && (
-                    <div className="p-4 rounded-2xl bg-[#FBF7EE] border border-[#D49B35]/50 space-y-3.5">
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-xs font-black text-[#0B261A] uppercase tracking-wider">
-                            Protein Bowl • Choose 1 Meal Session
-                          </span>
-                          <span className="text-[11px] font-black text-[#7A1F28] bg-[#FFFBEB] border border-[#D49B35]/40 px-2.5 py-0.5 rounded-full">
-                            ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}/mo
-                          </span>
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#0B0B0C] text-white border border-[#27272A] space-y-4">
+                      <div className="flex items-start justify-between gap-2 flex-wrap">
+                        <div>
+                          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FB923C]">
+                            EXCLUSIVE FOR GYMS &amp; GYM RATS
+                          </div>
+                          <div className="text-sm font-black text-white mt-0.5">
+                            STUVVY PRO • Your Workout. Our Fuel.
+                          </div>
+                          <p className="text-[11px] text-zinc-300 mt-1">
+                            High-protein Chicken, Eggs, Paneer &amp; Soya bowls • {STUVVY_PRO_BOWLS_PER_WEEK} bowls/week (Sunday off by default, or pick your rest day)
+                          </p>
                         </div>
+                        <span className="text-[11px] font-black text-white bg-[#EA580C] px-3 py-1 rounded-full shrink-0 tabular-nums">
+                          {proteinPackType === 'trial'
+                            ? `₹${STUVVY_PRO_SINGLE_TRIAL_PRICE} Trial Bowl`
+                            : `₹${PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')} / mo`}
+                        </span>
+                      </div>
 
+                      {/* Pack Type: Monthly Pack vs Single Trial Pack */}
+                      <div className="space-y-2 pt-3 border-t border-white/10">
+                        <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                          Choose Pack Option
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setProteinPackType('monthly')}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                              proteinPackType === 'monthly'
+                                ? 'bg-[#EA580C] text-white border-[#FB923C] shadow-sm'
+                                : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-black">Monthly Pack</span>
+                              <span className="text-xs font-black tabular-nums">₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}</span>
+                            </div>
+                            <div className="text-[10.5px] opacity-90 mt-0.5">
+                              {STUVVY_PRO_MONTHLY_BOWLS} Bowls ({STUVVY_PRO_BOWLS_PER_WEEK} bowls/wk × 4 wks)
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProteinPackType('trial')}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                              proteinPackType === 'trial'
+                                ? 'bg-[#EA580C] text-white border-[#FB923C] shadow-sm'
+                                : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-black">Single Trial Bowl</span>
+                              <span className="text-xs font-black tabular-nums">₹{STUVVY_PRO_SINGLE_TRIAL_PRICE}</span>
+                            </div>
+                            <div className="text-[10.5px] opacity-90 mt-0.5">
+                              1 Trial Bowl (₹5,699 / 24 bowls)
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Meal Session Toggle */}
+                      <div className="space-y-2 pt-3 border-t border-white/10">
+                        <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                          Select Meal Session (1 Protein Bowl / Day)
+                        </span>
                         <div className="grid grid-cols-2 gap-2.5">
                           {(['Breakfast', 'Dinner'] as const).map((meal) => {
                             const checked = selectedMeals[0] === meal;
@@ -871,10 +1029,11 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 key={meal}
                                 type="button"
                                 onClick={() => setSelectedMeals([meal])}
-                                className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
-                                  ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
-                                  : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
-                                  }`}
+                                className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                                  checked
+                                    ? 'bg-white text-[#0B0B0C] border-white shadow-2xs'
+                                    : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                                }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
                                 <span>{meal} Bowl</span>
@@ -884,48 +1043,84 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-[#E4D9C5] space-y-2">
-                        <span className="text-xs font-black text-[#0B261A] uppercase tracking-wider block">
-                          Subscription Period
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          {([
-                            { id: '1M', label: '1 Month' },
-                            { id: '3M', label: '3 Months' },
-                            { id: '6M', label: '6 Months' },
-                            { id: 'CUSTOM', label: 'Custom' },
-                          ] as const).map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => handleApplySubscriptionPeriod(opt.id)}
-                              className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${subscriptionPeriod === opt.id
-                                ? 'bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] shadow-2xs'
-                                : 'bg-white text-[#525B55] border border-[#E4D9C5] hover:bg-[#EFECE6]'
-                                }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                          {subscriptionPeriod === 'CUSTOM' && (
-                            <div className="flex items-center gap-1.5">
-                              <label className="text-[11px] font-bold text-[#525B55]">Months:</label>
-                              <input
-                                type="number"
-                                min={1}
-                                max={12}
-                                value={customMonthsCount}
-                                onChange={(e) => {
-                                  const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
-                                  setCustomMonthsCount(m);
-                                  handleApplySubscriptionPeriod('CUSTOM', m * 30);
-                                }}
-                                className="w-16 min-h-[38px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-white text-xs font-black text-[#181A18]"
-                              />
+                      {/* Weekly Off-Day Selector + Period for Monthly Pack */}
+                      {proteinPackType === 'monthly' && (
+                        <>
+                          <div className="pt-3 border-t border-white/10 space-y-2">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider">
+                                Weekly Rest / Off Day (6 Bowls / Week)
+                              </span>
+                              <span className="text-[10.5px] font-bold text-[#FB923C]">
+                                Selected Off Day: {proteinOffDay}
+                              </span>
                             </div>
-                          )}
-                        </div>
-                      </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {PRO_WEEKDAY_OFF_OPTIONS.map((opt) => {
+                                const isActive = proteinOffDay === opt.day;
+                                return (
+                                  <button
+                                    key={opt.day}
+                                    type="button"
+                                    onClick={() => setProteinOffDay(opt.day)}
+                                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                      isActive
+                                        ? 'bg-[#EA580C] text-white border-[#FB923C]'
+                                        : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#EA580C]'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-white/10 space-y-2">
+                            <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                              Subscription Period
+                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {([
+                                { id: '1M', label: '1 Month (24 Bowls)' },
+                                { id: '3M', label: '3 Months (72 Bowls)' },
+                                { id: '6M', label: '6 Months (144 Bowls)' },
+                                { id: 'CUSTOM', label: 'Custom' },
+                              ] as const).map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => handleApplySubscriptionPeriod(opt.id)}
+                                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                                    subscriptionPeriod === opt.id
+                                      ? 'bg-white text-[#0B0B0C] border-white'
+                                      : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#EA580C]'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                              {subscriptionPeriod === 'CUSTOM' && (
+                                <div className="flex items-center gap-1.5">
+                                  <label className="text-[11px] font-bold text-zinc-300">Months:</label>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={12}
+                                    value={customMonthsCount}
+                                    onChange={(e) => {
+                                      const m = Math.max(1, Math.min(12, parseInt(e.target.value || '1', 10)));
+                                      setCustomMonthsCount(m);
+                                      handleApplySubscriptionPeriod('CUSTOM', m * 28);
+                                    }}
+                                    className="w-16 min-h-[36px] px-2.5 py-1 rounded-xl border border-white/20 bg-white text-xs font-black text-[#0B0B0C]"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
                   )}
 
@@ -1792,7 +1987,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       {currentMode === 'cart'
                         ? 'Food Items Subtotal'
                         : isProteinBowl
-                          ? `Protein Bowl (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} days)`
+                          ? proteinPackType === 'trial'
+                            ? `STUVVY PRO Single Trial (${selectedMeals[0] || 'Breakfast'} • ${activeFoodDays} bowl)`
+                            : `STUVVY PRO Monthly (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} bowls • ${proteinOffDay} Off)`
                           : isMonthlyStandard
                             ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
                             : `Active Meal Days (${activeFoodDays} days)`}

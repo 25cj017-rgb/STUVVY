@@ -188,10 +188,11 @@ export function calculateServiceEndDate(
 export function getPlanDurationDays(planName?: string): number {
   if (!planName) return 7; // Default to 7 days
   const norm = planName.toLowerCase().trim();
+  if (norm.includes('trial') || norm.includes('single')) return 1;
   if (norm.includes('3+1') || norm.includes('3plus1') || norm.includes('3 plus 1') || norm.includes('three') || (norm.includes('meal pass') && !norm.includes('week') && !norm.includes('daily'))) {
     return 120;
   }
-  if (norm.includes('month') || norm.includes('protein') || norm.includes('bowl')) return 30;
+  if (norm.includes('month') || norm.includes('stuvvy pro') || norm.includes('stuvvypro') || norm.includes('protein') || norm.includes('bowl')) return 30;
   if (norm.includes('week')) return 7;
   if (norm.includes('day') || norm.includes('daily')) return 1;
   return 7;
@@ -345,11 +346,20 @@ export const MONTHLY_MEAL_TIERS = {
   threeMeals: 2499,
 } as const;
 
-export const PROTEIN_BOWL_MONTHLY_PRICE = 3499;
+export const PROTEIN_BOWL_MONTHLY_PRICE = 5699;
+export const STUVVY_PRO_MONTHLY_PRICE = 5699;
+export const STUVVY_PRO_BOWLS_PER_WEEK = 6;
+export const STUVVY_PRO_MONTHLY_BOWLS = 24;
+export const STUVVY_PRO_SINGLE_TRIAL_PRICE = Math.round(PROTEIN_BOWL_MONTHLY_PRICE / STUVVY_PRO_MONTHLY_BOWLS); // 237
 
 export function isProteinBowlPlanName(planName?: string): boolean {
   const lower = (planName || '').toLowerCase();
-  return lower.includes('protein') || lower.includes('bowl');
+  return (
+    lower.includes('stuvvy pro') ||
+    lower.includes('stuvvypro') ||
+    lower.includes('protein') ||
+    lower.includes('bowl')
+  );
 }
 
 export function resolveProteinBowlPricing(params: {
@@ -357,11 +367,16 @@ export function resolveProteinBowlPricing(params: {
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
 }) {
-  const baseMonthlyPrice = PROTEIN_BOWL_MONTHLY_PRICE;
   const numericPaid =
     typeof params.paidAmountInput === 'number'
       ? Math.max(0, Math.round(params.paidAmountInput))
       : parseInt(String(params.paidAmountInput || '').replace(/\D/g, ''), 10) || 0;
+
+  // Preserve historical ₹3,499 base when evaluating legacy paid rows (< ₹5,699)
+  const baseMonthlyPrice =
+    numericPaid >= 3499 && numericPaid < PROTEIN_BOWL_MONTHLY_PRICE
+      ? 3499
+      : PROTEIN_BOWL_MONTHLY_PRICE;
 
   let depositAmount = 0;
   if (numericPaid > baseMonthlyPrice) {
@@ -386,7 +401,7 @@ export function resolveProteinBowlPricing(params: {
     numericPaid > 0 ? Math.max(0, numericPaid - depositAmount) : baseMonthlyPrice;
 
   return {
-    mealTierLabel: 'Protein Bowl Monthly (₹3,499)',
+    mealTierLabel: `STUVVY PRO Monthly (₹${baseMonthlyPrice.toLocaleString('en-IN')})`,
     baseMonthlyPrice,
     subscriptionFee,
     depositAmount,
@@ -462,9 +477,9 @@ export type PlanTransitionType =
 export function getPlanTierRank(planName?: string): 1 | 2 | 3 | 0 {
   const lower = (planName || '').toLowerCase();
   if (!lower) return 0;
-  if (lower.includes('month') || lower.includes('3+1') || lower.includes('3plus1')) return 3;
+  if (lower.includes('trial') || lower.includes('single') || lower.includes('daily') || lower.includes('day')) return 1;
+  if (lower.includes('month') || lower.includes('stuvvy pro') || lower.includes('stuvvypro') || lower.includes('protein') || lower.includes('3+1') || lower.includes('3plus1')) return 3;
   if (lower.includes('week')) return 2;
-  if (lower.includes('daily') || lower.includes('day')) return 1;
   return 0;
 }
 

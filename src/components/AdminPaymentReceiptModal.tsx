@@ -99,7 +99,8 @@ const RECEIPT_PLAN_OPTIONS = [
   { key: 'monthly-3', label: 'Monthly Plan (3 Meals • ₹2,499)', planName: 'Monthly Plan', amount: '2499', meals: ['Breakfast', 'Lunch', 'Dinner'] },
   { key: 'monthly-2', label: 'Monthly Plan (2 Meals • ₹1,899)', planName: 'Monthly Plan', amount: '1899', meals: ['Lunch', 'Dinner'] },
   { key: 'monthly-1', label: 'Monthly Plan (1 Meal • ₹1,399)', planName: 'Monthly Plan', amount: '1399', meals: ['Lunch'] },
-  { key: 'protein-bowl', label: 'Protein Bowl Plan (₹3,499)', planName: 'Protein Bowl Plan', amount: '3499', meals: ['Breakfast', 'Dinner'] },
+  { key: 'protein-bowl', label: 'STUVVY PRO Monthly (₹5,699)', planName: 'STUVVY PRO', amount: '5699', meals: ['Breakfast', 'Dinner'] },
+  { key: 'stuvvy-pro-trial', label: 'STUVVY PRO Trial Bowl (₹237)', planName: 'STUVVY PRO Trial Bowl', amount: '237', meals: ['Breakfast'] },
   { key: '3plus1-3', label: 'Stuvvy 3+1 Meal Pass (3 Meals • ₹7,999)', planName: 'Stuvvy 3+1 Meal Pass', amount: '7999', meals: ['Breakfast', 'Lunch', 'Dinner'] },
   { key: '3plus1-2', label: 'Stuvvy 3+1 Meal Pass (2 Meals • ₹5,697)', planName: 'Stuvvy 3+1 Meal Pass', amount: '5697', meals: ['Breakfast', 'Lunch'] },
   { key: '3plus1-1', label: 'Stuvvy 3+1 Meal Pass (1 Meal • ₹4,197)', planName: 'Stuvvy 3+1 Meal Pass', amount: '4197', meals: ['Lunch'] },
@@ -134,7 +135,10 @@ async function resolveLogoDataUri(logoPath: string): Promise<string> {
 function matchReceiptPlanKey(planNameRaw: string, amtRaw: string): string {
   const p = (planNameRaw || '').toLowerCase();
   const amt = String(amtRaw || '').replace(/[^\d]/g, '');
-  if (p.includes('protein')) return 'protein-bowl';
+  if (p.includes('stuvvy pro') || p.includes('stuvvypro') || p.includes('protein')) {
+    if (p.includes('trial') || p.includes('single') || amt === '237') return 'stuvvy-pro-trial';
+    return 'protein-bowl';
+  }
   if (p.includes('3+1') || p.includes('3plus1') || p.includes('pass')) {
     if (amt === '4197') return '3plus1-1';
     if (amt === '5697') return '3plus1-2';

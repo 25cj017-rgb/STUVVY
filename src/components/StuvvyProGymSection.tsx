@@ -73,6 +73,7 @@ export const StuvvyProGymSection: React.FC = () => {
         athleteUrl: `${origin}/images/stuvvy-pro-athlete.jpg`,
         proteinSpreadUrl: `${origin}/images/stuvvy-pro-protein-spread.jpg`,
         paneerBowlUrl: `${origin}/bowls/paneer-bell-pepper.jpg`,
+        qrCodeUrl: `${origin}/images/stuvvy-pro-qr.png`,
       },
       {
         contactPhone,
@@ -174,6 +175,62 @@ export const StuvvyProGymSection: React.FC = () => {
               className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-[#EA580C]"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Gym Reception QR Standee Kit Card */}
+      <div className="bg-white border border-zinc-200 rounded-3xl p-5 sm:p-7 grid grid-cols-1 md:grid-cols-[1fr_180px] gap-6 items-center shadow-xs">
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF5EC] border border-[#FDBA74] text-[#EA580C] text-[10px] font-black uppercase tracking-wider">
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Gym Reception Desk Scanner Kit</span>
+          </div>
+          <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B0B0C]">
+            Printable Reception QR Standee (Links Directly to STUVVY PRO)
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+            Place this QR standee at your gym reception counter. Scanning opens{' '}
+            <strong className="font-mono text-[#0B0B0C]">stuvvy.in/pro</strong> where gym members can order a{' '}
+            <strong>Single Trial Bowl (₹237)</strong> or <strong>Monthly 24-Bowl Pack (₹5,699 • 6/wk • Sunday Off or Chosen Day)</strong>.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href="/brochures/stuvvy-pro-gym-reception-qr-standee.pdf"
+              download="STUVVY-PRO-Gym-Reception-QR-Standee.pdf"
+              className="px-4 py-2.5 rounded-xl bg-[#0B0B0C] hover:bg-zinc-800 text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+            >
+              <Download className="w-4 h-4 text-[#FB923C]" />
+              <span>Download Reception QR Standee (A4 PDF)</span>
+            </a>
+            <a
+              href="/images/stuvvy-pro-qr.png"
+              download="STUVVY-PRO-Reception-QR.png"
+              className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-[#0B0B0C] text-xs font-bold inline-flex items-center gap-2 transition-colors"
+            >
+              <QrCode className="w-4 h-4" />
+              <span>Download QR PNG</span>
+            </a>
+            <a
+              href="/pro"
+              className="px-4 py-2.5 rounded-xl border border-[#EA580C] text-[#EA580C] hover:bg-[#FFF5EC] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Open STUVVY PRO Scanner Page</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="bg-[#0B0B0C] rounded-2xl p-4 flex flex-col items-center justify-center text-center border border-zinc-800">
+          <div className="bg-white rounded-xl p-2">
+            <img
+              src="/images/stuvvy-pro-qr.png"
+              alt="STUVVY PRO Gym Reception QR Code"
+              className="w-28 h-28 object-contain"
+            />
+          </div>
+          <span className="font-mono text-[10px] font-bold text-white mt-2">stuvvy.in/pro</span>
+          <span className="text-[9px] font-black uppercase tracking-wider text-[#FB923C]">
+            Scan • Gym Exclusive
+          </span>
         </div>
       </div>
 
@@ -536,10 +593,13 @@ export const StuvvyProGymSection: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <div className="border border-dashed border-zinc-400 rounded-lg bg-zinc-50 p-3 flex flex-col items-center justify-center text-center h-28">
-                  <QrCode className="w-6 h-6 text-[#0B0B0C] mb-1" />
-                  <span className="text-[9px] font-extrabold uppercase text-zinc-800">QR CODE</span>
-                  <span className="text-[8px] text-zinc-500">Partner Scan</span>
+                <div className="border border-zinc-800 rounded-lg bg-white p-2 flex flex-col items-center justify-center text-center h-28">
+                  <img
+                    src="/images/stuvvy-pro-qr.png"
+                    alt="STUVVY PRO QR Code"
+                    className="w-16 h-16 object-contain"
+                  />
+                  <span className="text-[8.5px] font-extrabold uppercase text-[#EA580C] mt-1">STUVVY.IN/PRO</span>
                 </div>
               </div>
             </div>

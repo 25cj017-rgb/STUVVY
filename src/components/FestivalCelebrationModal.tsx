@@ -434,16 +434,16 @@ export const FestivalCelebrationModal: React.FC = () => {
                         New Year Resolution
                       </div>
                       <div className="font-heading text-sm sm:text-base font-semibold text-[#0B261A] leading-tight">
-                        Start Your Health Bowl Plan
+                        Start Your STUVVY PRO Plan
                       </div>
                       <div className="text-[11px] font-medium text-[#525B55]">
-                        Protein Bowl • ₹3,499 / 30 Days • Swiggy Live Jan 01
+                        STUVVY PRO • ₹5,699 / Mo (24 Bowls) • Trial ₹237
                       </div>
                     </div>
                   </div>
 
                   <Link
-                    href="/plans?plan=protein-bowl"
+                    href="/pro"
                     onClick={handleClose}
                     className="group pl-4 pr-1.5 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
                   >

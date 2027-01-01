@@ -125,9 +125,12 @@ function normalizePlanLabel(rawPlan?: string): string {
   if (!rawPlan) return '';
   const trimmed = rawPlan.trim();
   const lower = trimmed.toLowerCase();
+  if (lower.includes('stuvvy pro') || lower.includes('stuvvypro') || lower.includes('protein') || lower.includes('bowl')) {
+    if (lower.includes('trial') || lower.includes('single')) return 'STUVVY PRO Trial Bowl';
+    return 'STUVVY PRO';
+  }
   if (lower.includes('daily')) return '₹149 Daily Plan';
   if (lower.includes('weekly')) return 'Weekly Plan';
-  if (lower.includes('protein') || lower.includes('bowl')) return 'Protein Bowl Plan';
   if (lower.includes('monthly')) return 'Monthly Plan';
   return trimmed;
 }
