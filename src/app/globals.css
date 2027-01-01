@@ -598,16 +598,16 @@ html {
   }
 }
 
-/* Universal Corporate SaaS & Courier Workspace Scope (Admin & Executive Portals only) */
+/* Editorial Print Workspace Scope (Admin & Executive Portals only) */
 .stuvvy-ops-portal {
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-fraunces), Georgia, serif;
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #faf8f2;
+  color: #1a2b21;
 }
 
 .stuvvy-ops-portal .font-heading {
-  font-family: var(--font-sans);
+  font-family: var(--font-fraunces), Georgia, serif;
   letter-spacing: -0.02em;
 }
 
@@ -620,8 +620,19 @@ html {
 
 .stuvvy-ops-portal .bento-core {
   background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  border: 1px solid #e4dccb !important;
+  box-shadow: none !important;
+}
+
+/* Editorial Print Band: full-width single-column rhythm with hairline rules */
+.stuvvy-editorial-band {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e4dccb;
+}
+
+.stuvvy-editorial-band:last-child {
+  border-bottom: none;
 }
 
 /* Unified Global Layout & Table Alignment Standards */

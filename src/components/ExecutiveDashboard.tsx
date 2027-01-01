@@ -1664,8 +1664,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             </div>
 
             {/* Unified Today's Delivery Stats + Meal Session Quick Links */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200">
+            <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#EAE2D3]">
                 <button
                   type="button"
                   onClick={() => openDeliveryView('all')}
@@ -1756,8 +1756,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             </div>
 
             {/* Customer Portfolio & Lifetime Delivered Summary */}
-            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-              <div className="px-4 py-2 bg-[#FBF7EE] border-b border-[#E4D9C5] flex items-center justify-between">
+            <div className="bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
+              <div className="px-4 py-2 bg-[#FBF7EE] border-b border-[#E4DCCB] flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#525B55]">
                   My Customer Portfolio
                 </span>
@@ -1834,7 +1834,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             </div>
 
             {/* Compact Route Alerts Preview */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2.5">
+            <div className="bg-white rounded-2xl border border-[#E4DCCB] p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                   <Bell className="w-4 h-4 text-amber-600" />
