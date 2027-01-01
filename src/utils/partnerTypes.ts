@@ -1,6 +1,6 @@
 import { formatStandardDate } from './subscriptionUtils';
 
-export type PartnerApplicationType = 'franchise' | 'location_partner';
+export type PartnerApplicationType = 'franchise' | 'location_partner' | 'gym_partner';
 
 export type PartnerApplicationStatus =
   | 'submitted'
@@ -90,6 +90,7 @@ export interface PartnerPublicTrackView {
 export const PARTNER_TRACK_LABELS: Record<PartnerApplicationType, string> = {
   franchise: 'Cloud Kitchen Franchise',
   location_partner: 'Location-Based Delivery Partner',
+  gym_partner: 'STUVVY PRO Gym Partner',
 };
 
 export const PARTNER_STATUS_LABELS: Record<PartnerApplicationStatus, string> = {
@@ -160,14 +161,38 @@ export function validatePartnerSubmissionInput(raw: any): {
   >;
 } | { ok: false; error: string } {
   const applicationType: PartnerApplicationType =
-    raw?.applicationType === 'location_partner' ? 'location_partner' : raw?.applicationType === 'franchise' ? 'franchise' : ('' as any);
-  if (applicationType !== 'franchise' && applicationType !== 'location_partner') {
-    return { ok: false, error: 'Please select whether you are applying for a Franchise or Location-Based Partner.' };
+    raw?.applicationType === 'location_partner'
+      ? 'location_partner'
+      : raw?.applicationType === 'gym_partner'
+      ? 'gym_partner'
+      : raw?.applicationType === 'franchise'
+      ? 'franchise'
+      : ('' as any);
+  if (
+    applicationType !== 'franchise' &&
+    applicationType !== 'location_partner' &&
+    applicationType !== 'gym_partner'
+  ) {
+    return {
+      ok: false,
+      error: 'Please select whether you are applying for a Franchise, Location-Based Partner, or Gym Partner.',
+    };
   }
 
   const applicantName = String(raw?.applicantName || '').trim();
   if (applicantName.length < 2) {
-    return { ok: false, error: 'Please enter the applicant full name.' };
+    return {
+      ok: false,
+      error:
+        applicationType === 'gym_partner'
+          ? 'Please enter the gym owner or manager name.'
+          : 'Please enter the applicant full name.',
+    };
+  }
+
+  const businessOrKitchenName = String(raw?.businessOrKitchenName || '').trim();
+  if (applicationType === 'gym_partner' && businessOrKitchenName.length < 2) {
+    return { ok: false, error: 'Please enter your Gym or Fitness Studio name.' };
   }
 
   const mobileNumber = cleanIndianMobile(String(raw?.mobileNumber || ''));
@@ -179,7 +204,10 @@ export function validatePartnerSubmissionInput(raw: any): {
   const whatsappNumber = whatsappRaw.length === 10 ? whatsappRaw : mobileNumber;
 
   const email = String(raw?.email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (applicationType !== 'gym_partner' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: 'Please enter a valid email address.' };
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: 'Please enter a valid email address.' };
   }
 
@@ -195,13 +223,19 @@ export function validatePartnerSubmissionInput(raw: any): {
   }
 
   const pincode = String(raw?.pincode || '').replace(/\D/g, '').slice(0, 6);
-  if (pincode.length !== 6) {
+  if (applicationType !== 'gym_partner' && pincode.length !== 6) {
     return { ok: false, error: 'Please enter a valid 6-digit pincode for your location.' };
   }
 
   const fullAddress = String(raw?.fullAddress || '').trim();
   if (fullAddress.length < 8) {
-    return { ok: false, error: 'Please enter the full kitchen or proposed premises address.' };
+    return {
+      ok: false,
+      error:
+        applicationType === 'gym_partner'
+          ? 'Please enter the complete gym address.'
+          : 'Please enter the full kitchen or proposed premises address.',
+    };
   }
 
   const rawAreas: string[] = Array.isArray(raw?.serviceableAreas)
@@ -251,11 +285,16 @@ export function validatePartnerSubmissionInput(raw: any): {
     payload: {
       applicationType,
       applicantName,
-      businessOrKitchenName: String(raw?.businessOrKitchenName || '').trim(),
+      businessOrKitchenName,
       mobileNumber,
       whatsappNumber,
       email,
-      experienceBackground: String(raw?.experienceBackground || 'Existing Cloud Kitchen Operator').trim(),
+      experienceBackground: String(
+        raw?.experienceBackground ||
+          (applicationType === 'gym_partner'
+            ? 'Gym / Fitness Centre Partnership'
+            : 'Existing Cloud Kitchen Operator')
+      ).trim(),
       city,
       state,
       primaryArea,

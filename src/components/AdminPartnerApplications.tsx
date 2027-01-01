@@ -250,6 +250,7 @@ export const AdminPartnerApplications: React.FC<AdminPartnerApplicationsProps> =
             className="px-3 py-2 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-xs font-bold text-zinc-800"
           >
             <option value="all">All Collaboration Tracks</option>
+            <option value="gym_partner">STUVVY PRO Gym Partner</option>
             <option value="franchise">Cloud Kitchen Franchise</option>
             <option value="location_partner">Location-Based Partner</option>
           </select>
@@ -335,13 +336,15 @@ export const AdminPartnerApplications: React.FC<AdminPartnerApplicationsProps> =
                         <Phone className="w-3.5 h-3.5" />
                         <span>+91 {app.mobileNumber}</span>
                       </a>
-                      <a
-                        href={`mailto:${app.email}`}
-                        className="inline-flex items-center gap-1 hover:underline"
-                      >
-                        <Mail className="w-3.5 h-3.5" />
-                        <span>{app.email}</span>
-                      </a>
+                      {app.email && (
+                        <a
+                          href={`mailto:${app.email}`}
+                          className="inline-flex items-center gap-1 hover:underline"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>{app.email}</span>
+                        </a>
+                      )}
                       <span className="inline-flex items-center gap-1 text-zinc-500">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Applied: {formatIstShortDate(app.createdAt)}</span>
@@ -370,7 +373,7 @@ export const AdminPartnerApplications: React.FC<AdminPartnerApplicationsProps> =
                       <span>Location &amp; Coverage</span>
                     </div>
                     <div className="font-bold text-zinc-900">
-                      {app.primaryArea}, {app.city}, {app.state} – {app.pincode}
+                      {app.primaryArea}, {app.city}, {app.state}{app.pincode ? ` (${app.pincode})` : ''}
                     </div>
                     <div className="text-zinc-600">{app.fullAddress}</div>
                     <div className="text-zinc-700 pt-1">

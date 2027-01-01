@@ -95,13 +95,18 @@ export async function POST(req: NextRequest) {
         ? `FSSAI: ${rec.fssaiNumber}`
         : FSSAI_STATUS_LABELS[rec.fssaiStatus];
 
+    const notifMessage =
+      rec.applicationType === 'gym_partner'
+        ? `${rec.businessOrKitchenName || rec.applicantName} (${rec.applicantName}) applied as a STUVVY PRO Gym Partner in ${rec.primaryArea}, ${rec.city} • +91 ${rec.mobileNumber} • Address: ${rec.fullAddress} • Tracking ID: ${rec.id}`
+        : `${rec.applicantName}${rec.businessOrKitchenName ? ` (${rec.businessOrKitchenName})` : ''} applied for ${trackLabel} covering ${rec.primaryArea}, ${rec.city} (${rec.pincode}) • +91 ${rec.mobileNumber} • Capacity: ${rec.dailyMealCapacity} • ${fssaiLabel} • Tracking ID: ${rec.id}`;
+
     after(async () => {
       await dispatchAdminNotification({
         category: 'enquiry',
         priority: 'high',
         createdBy: 'customer',
-        title: `New ${trackLabel} Request: ${rec.applicantName} (${rec.city})`,
-        message: `${rec.applicantName}${rec.businessOrKitchenName ? ` (${rec.businessOrKitchenName})` : ''} applied for ${trackLabel} covering ${rec.primaryArea}, ${rec.city} (${rec.pincode}) • +91 ${rec.mobileNumber} • Capacity: ${rec.dailyMealCapacity} • ${fssaiLabel} • Tracking ID: ${rec.id}`,
+        title: `New ${trackLabel} Request: ${rec.businessOrKitchenName || rec.applicantName} (${rec.city})`,
+        message: notifMessage,
         dedupeKey: `partner-app-${rec.id}`,
         metadata: {
           customerName: rec.applicantName,

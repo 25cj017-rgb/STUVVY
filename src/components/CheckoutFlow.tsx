@@ -710,7 +710,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           startDate: checkoutStartDate,
         })
       );
-    } catch {}
+    } catch { }
   };
 
   if (isSuccess && paidSummary) {
@@ -746,7 +746,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   paymentStatus: 'PAID',
                 })
               );
-            } catch {}
+            } catch { }
             onCompleteCheckout(
               currentMode === 'subscription' ? calendarDays : undefined,
               {
@@ -1003,11 +1003,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           <button
                             type="button"
                             onClick={() => setProteinPackType('monthly')}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                              proteinPackType === 'monthly'
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${proteinPackType === 'monthly'
                                 ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47] ring-1 ring-[#82CAA0] shadow-2xs'
                                 : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-black">Monthly Pack</span>
@@ -1020,11 +1019,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                           <button
                             type="button"
                             onClick={() => setProteinPackType('trial')}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                              proteinPackType === 'trial'
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${proteinPackType === 'trial'
                                 ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C] ring-1 ring-[#FDBA74] shadow-2xs'
                                 : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#FDBA74]'
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-black">Single Trial Bowl</span>
@@ -1050,11 +1048,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 key={meal}
                                 type="button"
                                 onClick={() => setSelectedMeals([meal])}
-                                className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                                  checked
+                                className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${checked
                                     ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
                                     : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
-                                }`}
+                                  }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
                                 <span>{meal} Bowl</span>
@@ -1084,11 +1081,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                     key={opt.day}
                                     type="button"
                                     onClick={() => setProteinOffDay(opt.day)}
-                                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                                      isActive
+                                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isActive
                                         ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C]'
                                         : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
-                                    }`}
+                                      }`}
                                   >
                                     {opt.label}
                                   </button>
@@ -1112,11 +1108,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                   key={opt.id}
                                   type="button"
                                   onClick={() => handleApplySubscriptionPeriod(opt.id)}
-                                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                                    subscriptionPeriod === opt.id
+                                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${subscriptionPeriod === opt.id
                                       ? 'bg-[#FEF0C7] border-[#E6C26B] text-[#6E470A]'
                                       : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:bg-[#EFECE6]'
-                                  }`}
+                                    }`}
                                 >
                                   {opt.label}
                                 </button>
@@ -1699,9 +1694,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
             <div className="space-y-4">
               <div className="bg-white border border-[#E4D9C5] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-                    <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
-                      Confirm &amp; Pay
-                    </h2>
+                  <h2 className="text-base sm:text-lg font-black font-heading text-[#0B261A]">
+                    Confirm &amp; Pay
+                  </h2>
                   <button
                     type="button"
                     onClick={() => setCheckoutStep(2)}
