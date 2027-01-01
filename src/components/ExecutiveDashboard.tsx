@@ -1573,9 +1573,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </div>
         )}
 
-        {/* VIEW 1: DASHBOARD OVERVIEW (Universal SaaS & Courier App Layout) */}
+        {/* VIEW 1: DASHBOARD OVERVIEW (Unified Hairline Split-Card Layout) */}
         {activeNav === 'dashboard' && (
-          <div className="space-y-4 text-left">
+          <div className="max-w-5xl mx-auto space-y-4 text-left">
             {/* Compact Attendance & Live GPS Bar */}
             <div
               className={`rounded-xl border p-4 sm:p-5 shadow-2xs space-y-3 bg-white ${

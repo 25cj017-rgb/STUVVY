@@ -1062,7 +1062,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   }, [anchorDate, rawSubmissions, plansDirectory, cancellationRecords, customerPauseStates, registrationOverrides, getAssignedExecName]);
 
   return (
-    <div className="space-y-5 text-left">
+    <div className="max-w-6xl mx-auto space-y-5 text-left">
       {/* 0. ANALYTICS PERIOD BAR (Universal SaaS Control Strip) */}
       <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -1677,10 +1677,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         )}
       </div>
 
-      {/* 2. SUBSCRIBER PLAN BREAKDOWN (Full-Width Editorial Band — Single-Column Focus) */}
-      <div className="space-y-0 divide-y divide-[#E4DCCB] bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
-        {/* Plan Active vs Inactive + Clickable Meal-Tier Breakdown */}
-        <div className="p-5 sm:p-6 space-y-4">
+      {/* 2. SUBSCRIBER PLAN BREAKDOWN & ACQUISITION CHANNELS (Unified Hairline Split Card) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl border border-[#E4DCCB] divide-y lg:divide-y-0 lg:divide-x divide-[#E4DCCB] overflow-hidden">
+        {/* Left: Plan Active vs Inactive + Clickable Meal-Tier Breakdown */}
+        <div className="lg:col-span-7 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -1843,8 +1843,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           )}
         </div>
 
-        {/* Referral Channels SVG Donut + Revenue Attribution */}
-        <div className="p-5 sm:p-6 space-y-3 bg-[#FFFEFA]">
+        {/* Right: Referral Channels SVG Donut + Revenue Attribution */}
+        <div className="lg:col-span-5 p-5 space-y-3 bg-[#FFFEFA]">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -1937,10 +1937,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       </div>
 
-      {/* 3. REVENUE COLLECTION BAR CHART + INTERACTIVE PAYMENT CALENDAR (Single-Column Editorial Band) */}
-      <div className="space-y-0 divide-y divide-[#E4DCCB] bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
-        {/* Collections Bar Chart with Y-axis Gridlines & Granularity Switch */}
-        <div className="p-5 sm:p-6 space-y-3">
+      {/* 3. REVENUE COLLECTION BAR CHART + INTERACTIVE PAYMENT CALENDAR (Unified Hairline Split Card) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 bg-white rounded-2xl border border-[#E4DCCB] divide-y lg:divide-y-0 lg:divide-x divide-[#E4DCCB] overflow-hidden">
+        {/* Left: Collections Bar Chart with Y-axis Gridlines & Granularity Switch */}
+        <div className="p-5 space-y-3 flex flex-col">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -2068,8 +2068,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
         </div>
 
-        {/* Interactive Financial Ledger Payment Calendar */}
-        <div className="p-5 sm:p-6 space-y-3.5 bg-[#FFFEFA]">
+        {/* Right: Interactive Financial Ledger Payment Calendar */}
+        <div className="p-5 space-y-3 bg-[#FFFEFA]">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -2208,10 +2208,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       </div>
 
-      {/* 4. DAILY MEAL DISPATCH & STATUS (Single-Column Editorial Band) */}
-      <div className="space-y-0 divide-y divide-[#E4DCCB] bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
-        {/* Meal Session Breakdown */}
-        <div className="p-5 sm:p-6 space-y-3">
+      {/* 4. DAILY MEAL DISPATCH & DELIVERY STATUS (Unified Hairline Split Card) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl border border-[#E4DCCB] divide-y lg:divide-y-0 lg:divide-x divide-[#E4DCCB] overflow-hidden">
+        {/* Left: Meal Session Breakdown */}
+        <div className="lg:col-span-7 p-5 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-black font-heading text-[#181A18]">
@@ -2269,8 +2269,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
         </div>
 
-        {/* Delivery Status Donut */}
-        <div className="p-5 sm:p-6 space-y-3 bg-[#FFFEFA]">
+        {/* Right: Delivery Status Donut */}
+        <div className="lg:col-span-5 p-5 space-y-3 bg-[#FFFEFA]">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black font-heading text-[#181A18]">
               Delivery Status
@@ -2399,10 +2399,10 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
       )}
 
-      {/* 5. TODAY'S MEAL PREVIEW & RECENT SUBSCRIPTIONS (Single-Column Editorial Band) */}
-      <div className="space-y-0 divide-y divide-[#E4DCCB] bg-white rounded-2xl border border-[#E4DCCB] overflow-hidden">
-        {/* Breakfast | Lunch | Dinner Menu Strip */}
-        <div className="p-5 sm:p-6 space-y-4">
+      {/* 5. TODAY'S MEAL PREVIEW & ACTIVE SUBSCRIPTIONS (Unified Hairline Split Card) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 bg-white rounded-2xl border border-[#E4DCCB] divide-y lg:divide-y-0 lg:divide-x divide-[#E4DCCB] overflow-hidden">
+        {/* Left: Breakfast | Lunch | Dinner Menu Strip */}
+        <div className="p-5 space-y-3.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5">
               {(['breakfast', 'lunch', 'dinner'] as const).map((meal) => (
@@ -2454,8 +2454,8 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           </div>
         </div>
 
-        {/* Recent Subscriptions & Quick Executive Assignment */}
-        <div className="p-5 sm:p-6 space-y-3 bg-[#FFFEFA]">
+        {/* Right: Recent Subscriptions & Quick Executive Assignment */}
+        <div className="p-5 space-y-3 bg-[#FFFEFA]">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#EA7317]" />
