@@ -28,8 +28,10 @@ import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
 import { formatDisplayDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import {
   computeMonthlyLeaveBalance,
+  formatLeaveTypeLabel,
   getGovernmentHolidayForDate,
   MONTHLY_PAID_LEAVE_QUOTA,
+  normalizeLeaveType,
   type ExecutiveLeaveRecord,
   type GovernmentHolidayEntry,
 } from '@/utils/executivePayrollUtils';
@@ -534,7 +536,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                 monthKey: lv.date.slice(0, 7),
                 leaveRecords: execMonthLeaves,
               });
-              const willBeLop = bal.remainingPaidLeaves === 0;
+              const lvNorm = normalizeLeaveType(lv.leaveType);
+              const willBeLop = lvNorm !== 'casual' || bal.remainingPaidLeaves === 0;
               return (
                 <div key={lv.id} className="bg-white rounded-xl border border-[#C6E1CF] p-3.5 space-y-2 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -546,13 +549,33 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
                           : 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
                       }`}
                     >
-                      {willBeLop ? 'Loss of Pay (>2d)' : `Paid (${bal.paidLeavesUsed + 1}/${MONTHLY_PAID_LEAVE_QUOTA})`}
+                      {willBeLop
+                        ? lvNorm === 'casual'
+                          ? 'Loss of Pay (>2 CL)'
+                          : 'Unpaid / LOP'
+                        : `Paid CL (${bal.paidLeavesUsed + 1}/${MONTHLY_PAID_LEAVE_QUOTA})`}
                     </span>
                   </div>
                   <div className="font-bold text-[#144D2E]">
-                    {formatDisplayDate(parseDateFlexible(lv.date))} • {lv.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'}
+                    {formatDisplayDate(parseDateFlexible(lv.date))} • {formatLeaveTypeLabel(lv.leaveType)}
                   </div>
                   {lv.reason && <p className="text-[11px] text-zinc-600">{lv.reason}</p>}
+                  {(lv.receiptFileName || lv.receiptNote || lv.receiptDataUrl) && (
+                    <div className="text-[10.5px] font-bold text-[#144D2E] bg-[#FAF8F2] border border-[#E4D9C5] px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                      <span className="truncate">
+                        Hospital Receipt: {lv.receiptFileName || lv.receiptNote || 'Attached'}
+                      </span>
+                      {lv.receiptDataUrl && (
+                        <a
+                          href={lv.receiptDataUrl}
+                          download={lv.receiptFileName || `hospital-receipt-${lv.date}`}
+                          className="underline shrink-0"
+                        >
+                          View
+                        </a>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"

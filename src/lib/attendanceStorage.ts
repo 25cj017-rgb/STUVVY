@@ -4,6 +4,7 @@ import os from 'os';
 import { fetchGistJsonFile, patchGistJsonFile } from '@/lib/gistClient';
 import {
   getGovernmentHolidayForDate,
+  normalizeLeaveType,
   type GovernmentHolidayEntry,
   type ExecutiveLeaveRecord,
   type ExecutiveLeaveType,
@@ -565,6 +566,9 @@ export async function applyExecutiveLeave(params: {
   date: string;
   leaveType: ExecutiveLeaveType;
   reason?: string;
+  receiptNote?: string;
+  receiptFileName?: string;
+  receiptDataUrl?: string;
 }): Promise<{ record: ExecutiveLeaveRecord; store: AttendanceStoreData }> {
   const date = String(params.date || '').trim().slice(0, 10);
   const execName = String(params.executiveName || '').trim().toUpperCase();
@@ -592,6 +596,18 @@ export async function applyExecutiveLeave(params: {
     throw new Error(`A leave request for ${date} already exists (${dup.status}).`);
   }
 
+  const normType = normalizeLeaveType(params.leaveType);
+  const defaultReason =
+    normType === 'sick'
+      ? 'Sick Leave'
+      : normType === 'emergency'
+      ? 'Emergency Leave'
+      : 'Casual Leave';
+  const cleanReceiptData =
+    params.receiptDataUrl && params.receiptDataUrl.length <= 450_000
+      ? params.receiptDataUrl
+      : undefined;
+
   const nowIso = new Date().toISOString();
   const record: ExecutiveLeaveRecord = {
     id: `LVE-${date}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
@@ -599,8 +615,11 @@ export async function applyExecutiveLeave(params: {
     executiveId: execId,
     executiveName: execName,
     executiveMobile: cleanMob || undefined,
-    leaveType: params.leaveType === 'paid' ? 'paid' : 'casual',
-    reason: params.reason?.trim() || (params.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'),
+    leaveType: normType,
+    reason: params.reason?.trim() || defaultReason,
+    receiptNote: params.receiptNote?.trim() || undefined,
+    receiptFileName: params.receiptFileName?.trim() || undefined,
+    receiptDataUrl: cleanReceiptData,
     status: 'pending',
     appliedAt: nowIso,
   };

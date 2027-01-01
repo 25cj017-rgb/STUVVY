@@ -4,10 +4,12 @@ import React, { useMemo, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, CalendarPlus, X, Trash2 } from 'lucide-react';
 import {
   computeMonthlyLeaveBalance,
+  formatLeaveTypeLabel,
   getAllMergedHolidays,
   getGovernmentHolidayForDate,
   getGovernmentHolidaysForMonth,
   MONTHLY_PAID_LEAVE_QUOTA,
+  normalizeLeaveType,
   type ExecutiveLeaveRecord,
   type ExecutiveLeaveType,
   type GovernmentHolidayEntry,
@@ -29,7 +31,12 @@ interface ExecutiveAttendanceCalendarProps {
   leaveRequests?: ExecutiveLeaveRecord[];
   defaultIsoDate?: string;
   executiveLabel?: string;
-  onApplyLeave?: (dateIso: string, leaveType: ExecutiveLeaveType, reason: string) => Promise<void>;
+  onApplyLeave?: (
+    dateIso: string,
+    leaveType: ExecutiveLeaveType,
+    reason: string,
+    meta?: { receiptNote?: string; receiptFileName?: string; receiptDataUrl?: string }
+  ) => Promise<void>;
   adminControls?: {
     onAddHoliday: (dateIso: string, name: string) => Promise<void>;
     onRemoveHoliday?: (dateIso: string) => Promise<void>;
@@ -69,6 +76,9 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   const [leaveDate, setLeaveDate] = useState<string>(defaultIsoDate || '');
   const [leaveType, setLeaveType] = useState<ExecutiveLeaveType>('casual');
   const [leaveReason, setLeaveReason] = useState('');
+  const [receiptNote, setReceiptNote] = useState('');
+  const [receiptFileName, setReceiptFileName] = useState('');
+  const [receiptDataUrl, setReceiptDataUrl] = useState('');
   const [submittingLeave, setSubmittingLeave] = useState(false);
 
   const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -96,18 +106,28 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
   );
 
   const leaveByDate = useMemo(() => {
-    const map = new Map<string, { record: ExecutiveLeaveRecord; isLop: boolean }>();
+    const map = new Map<string, { record: ExecutiveLeaveRecord; isLop: boolean; normType: 'casual' | 'sick' | 'emergency' }>();
     const monthApproved = (leaveRequests || [])
       .filter((l) => l.status === 'approved' && l.date.startsWith(`${monthKey}-`))
       .sort((a, b) => a.date.localeCompare(b.date));
-    monthApproved.forEach((l, idx) => {
-      map.set(l.date, { record: l, isLop: idx >= MONTHLY_PAID_LEAVE_QUOTA });
-    });
+    let casualApprovedCount = 0;
+    for (const l of monthApproved) {
+      const nt = normalizeLeaveType(l.leaveType);
+      if (nt === 'casual') {
+        map.set(l.date, { record: l, normType: nt, isLop: casualApprovedCount >= MONTHLY_PAID_LEAVE_QUOTA });
+        casualApprovedCount++;
+      } else {
+        // Sick & Emergency leaves are always non-paid (LOP)
+        map.set(l.date, { record: l, normType: nt, isLop: true });
+      }
+    }
     for (const l of leaveRequests || []) {
       if (l.status !== 'rejected' && l.date.startsWith(`${monthKey}-`) && !map.has(l.date)) {
+        const nt = normalizeLeaveType(l.leaveType);
         map.set(l.date, {
           record: l,
-          isLop: monthApproved.length >= MONTHLY_PAID_LEAVE_QUOTA,
+          normType: nt,
+          isLop: nt !== 'casual' || casualApprovedCount >= MONTHLY_PAID_LEAVE_QUOTA,
         });
       }
     }
@@ -142,8 +162,15 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
     if (!onApplyLeave || !leaveDate) return;
     setSubmittingLeave(true);
     try {
-      await onApplyLeave(leaveDate, leaveType, leaveReason);
+      await onApplyLeave(leaveDate, leaveType, leaveReason, {
+        receiptNote: leaveType === 'sick' ? receiptNote.trim() || undefined : undefined,
+        receiptFileName: leaveType === 'sick' ? receiptFileName || undefined : undefined,
+        receiptDataUrl: leaveType === 'sick' ? receiptDataUrl || undefined : undefined,
+      });
       setLeaveReason('');
+      setReceiptNote('');
+      setReceiptFileName('');
+      setReceiptDataUrl('');
       setShowLeaveForm(false);
     } finally {
       setSubmittingLeave(false);
@@ -251,7 +278,12 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
                 shortTag = 'CL';
               } else if (effectiveStatus === 'lop') {
                 cellCls = 'bg-red-50 border-red-300 text-red-800 font-bold';
-                shortTag = 'LOP';
+                shortTag =
+                  lvInfo?.normType === 'sick'
+                    ? 'SL'
+                    : lvInfo?.normType === 'emergency'
+                    ? 'EL'
+                    : 'LOP';
               } else if (effectiveStatus === 'leave_pending') {
                 cellCls = 'bg-purple-50 border-purple-200 text-purple-900 font-bold';
                 shortTag = 'REQ';
@@ -283,7 +315,7 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
                     hol
                       ? `${formatStandardDate(iso)} — ${hol.name} (Paid Holiday)`
                       : lvInfo
-                      ? `${formatStandardDate(iso)} — ${lvInfo.record.leaveType === 'paid' ? 'Paid' : 'Casual'} Leave (${lvInfo.isLop ? 'LOP' : 'Paid'})`
+                      ? `${formatStandardDate(iso)} — ${formatLeaveTypeLabel(lvInfo.normType)} (${lvInfo.isLop ? 'LOP' : 'Paid'})`
                       : rec
                       ? `${formatStandardDate(iso)} — ${rec.status}`
                       : formatStandardDate(iso)
@@ -315,21 +347,21 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
               <span className="w-2.5 h-2.5 rounded-sm bg-[#FEF3C7] border border-[#F59E0B]" /> Paid Holiday
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#E0F2FE] border border-[#7DD3FC]" /> Paid Leave
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#E0F2FE] border border-[#7DD3FC]" /> CL (Paid)
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm bg-red-50 border border-red-300" /> LOP / Absent
+              <span className="w-2.5 h-2.5 rounded-sm bg-red-50 border border-red-300" /> SL / EL / LOP (Unpaid)
             </span>
           </div>
         </div>
 
         {/* Right: Compact Quota, Holidays & Actions Rail */}
         <div className="lg:col-span-5 divide-y divide-[#EAE6DF] text-xs flex flex-col justify-between bg-[#FAF8F2]/40">
-          {/* Leave Quota (2 Paid / Month, >2 = LOP) */}
+          {/* Leave Quota (Casual Leave = 2/mo Paid; Sick & Emergency = Unpaid LOP) */}
           <div className="p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
-                Leave Balance ({MONTHLY_PAID_LEAVE_QUOTA}/Mo Paid)
+                Casual Leave ({MONTHLY_PAID_LEAVE_QUOTA}/Mo Paid)
               </span>
               {monthLeaveBal.pendingLeavesCount > 0 && (
                 <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900">
@@ -339,19 +371,19 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
             </div>
             <div className="grid grid-cols-3 gap-1.5 text-center tabular-nums">
               <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
-                <span className="text-[9px] font-bold uppercase text-[#6D7A72] block">Used</span>
+                <span className="text-[9px] font-bold uppercase text-[#6D7A72] block">CL Used</span>
                 <strong className="text-sm font-black text-[#0B261A]">
                   {monthLeaveBal.paidLeavesUsed}/{MONTHLY_PAID_LEAVE_QUOTA}
                 </strong>
               </div>
               <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
-                <span className="text-[9px] font-bold uppercase text-[#144D2E] block">Left</span>
+                <span className="text-[9px] font-bold uppercase text-[#144D2E] block">CL Left</span>
                 <strong className="text-sm font-black text-[#144D2E]">
                   {monthLeaveBal.remainingPaidLeaves}
                 </strong>
               </div>
               <div className="py-1.5 px-2 rounded-lg bg-white border border-[#E4D9C5]">
-                <span className="text-[9px] font-bold uppercase text-red-700 block">LOP</span>
+                <span className="text-[9px] font-bold uppercase text-red-700 block">Unpaid / LOP</span>
                 <strong className={`text-sm font-black ${monthLeaveBal.lopDays > 0 ? 'text-red-700' : 'text-[#0B261A]'}`}>
                   {monthLeaveBal.lopDays}d
                 </strong>
@@ -362,13 +394,13 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
           {/* Inline Apply Leave Form */}
           {showLeaveForm && onApplyLeave && (
             <form onSubmit={handleLeaveSubmit} className="p-3 bg-[#EFF7F1] space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase text-[#144D2E]">
-                  New Leave Request
+                  Apply Leave
                 </span>
-                {monthLeaveBal.remainingPaidLeaves === 0 && (
+                {(leaveType !== 'casual' || monthLeaveBal.remainingPaidLeaves === 0) && (
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-100 text-red-800">
-                    Loss of Pay
+                    Unpaid / LOP
                   </span>
                 )}
               </div>
@@ -382,13 +414,52 @@ export const ExecutiveAttendanceCalendar: React.FC<ExecutiveAttendanceCalendarPr
                 />
                 <select
                   value={leaveType}
-                  onChange={(e) => setLeaveType(e.target.value === 'paid' ? 'paid' : 'casual')}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setLeaveType(v === 'sick' ? 'sick' : v === 'emergency' ? 'emergency' : 'casual');
+                  }}
                   className="px-2 py-1.5 rounded-lg border border-[#C6E1CF] bg-white text-[11px] font-bold outline-none"
                 >
-                  <option value="casual">Casual Leave</option>
-                  <option value="paid">Paid Leave</option>
+                  <option value="casual">Casual Leave (Paid • 2/mo)</option>
+                  <option value="sick">Sick Leave (Unpaid • LOP)</option>
+                  <option value="emergency">Emergency Leave (Unpaid)</option>
                 </select>
               </div>
+              {leaveType === 'sick' && (
+                <div className="space-y-1">
+                  <input
+                    type="text"
+                    value={receiptNote}
+                    onChange={(e) => setReceiptNote(e.target.value)}
+                    placeholder="Hospital / clinic receipt ref (optional)"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#C6E1CF] bg-white text-[11px] outline-none"
+                  />
+                  <label className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-white border border-dashed border-[#82CAA0] text-[10.5px] font-bold text-[#144D2E] cursor-pointer">
+                    <span className="truncate">
+                      {receiptFileName ? `Attached: ${receiptFileName}` : 'Attach hospital receipt (optional)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setReceiptFileName(file.name);
+                        if (file.size <= 300_000) {
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') setReceiptDataUrl(reader.result);
+                          };
+                          reader.readAsDataURL(file);
+                        } else {
+                          setReceiptDataUrl('');
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              )}
               <div className="flex items-center gap-1.5">
                 <input
                   type="text"

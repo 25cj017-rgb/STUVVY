@@ -132,8 +132,11 @@ export async function POST(request: Request) {
         executiveName: String(body.executiveName || ''),
         executiveMobile: body.executiveMobile,
         date: String(body.date || ''),
-        leaveType: body.leaveType === 'paid' ? 'paid' : 'casual',
+        leaveType: body.leaveType || 'casual',
         reason: body.reason,
+        receiptNote: body.receiptNote,
+        receiptFileName: body.receiptFileName,
+        receiptDataUrl: body.receiptDataUrl,
       });
       return NextResponse.json({
         success: true,

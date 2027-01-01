@@ -3,10 +3,24 @@ import { formatDisplayDate } from './subscriptionUtils';
 export type SalaryMonthStatus = 'not_processed' | 'approved' | 'processed';
 export type PetrolClaimStatus = 'submitted' | 'verified' | 'approved' | 'paid' | 'rejected';
 export type PayoutMethod = 'gpay' | 'phonepe' | 'upi' | 'bank' | 'cash';
-export type ExecutiveLeaveType = 'casual' | 'paid';
+export type ExecutiveLeaveType = 'casual' | 'sick' | 'emergency' | 'paid';
 export type ExecutiveLeaveStatus = 'pending' | 'approved' | 'rejected';
 
 export const MONTHLY_PAID_LEAVE_QUOTA = 2;
+
+export function normalizeLeaveType(raw?: string): 'casual' | 'sick' | 'emergency' {
+  const v = String(raw || '').trim().toLowerCase();
+  if (v === 'sick') return 'sick';
+  if (v === 'emergency') return 'emergency';
+  return 'casual'; // 'casual' and legacy 'paid' both map to Casual Leave (Paid)
+}
+
+export function formatLeaveTypeLabel(raw?: string): string {
+  const norm = normalizeLeaveType(raw);
+  if (norm === 'sick') return 'Sick Leave (Unpaid)';
+  if (norm === 'emergency') return 'Emergency Leave (Unpaid)';
+  return 'Casual Leave (Paid)';
+}
 
 export interface ExecutiveLeaveRecord {
   id: string;
@@ -16,6 +30,9 @@ export interface ExecutiveLeaveRecord {
   executiveMobile?: string;
   leaveType: ExecutiveLeaveType;
   reason?: string;
+  receiptNote?: string;
+  receiptFileName?: string;
+  receiptDataUrl?: string;
   status: ExecutiveLeaveStatus;
   appliedAt: string;
   reviewedBy?: string;
@@ -26,7 +43,9 @@ export interface MonthlyLeaveBalanceSummary {
   monthKey: string;
   quota: number;
   casualUsed: number;
-  paidUsed: number;
+  sickUsed: number;
+  emergencyUsed: number;
+  paidUsed: number; // kept for legacy callers (= casualPaidUsed)
   totalApprovedLeaves: number;
   paidLeavesUsed: number;
   remainingPaidLeaves: number;
@@ -45,18 +64,22 @@ export function computeMonthlyLeaveBalance(params: {
   const approved = inMonth.filter((l) => l.status === 'approved');
   const pending = inMonth.filter((l) => l.status === 'pending');
 
-  const casualUsed = approved.filter((l) => l.leaveType === 'casual').length;
-  const paidUsed = approved.filter((l) => l.leaveType === 'paid').length;
+  const casualUsed = approved.filter((l) => normalizeLeaveType(l.leaveType) === 'casual').length;
+  const sickUsed = approved.filter((l) => normalizeLeaveType(l.leaveType) === 'sick').length;
+  const emergencyUsed = approved.filter((l) => normalizeLeaveType(l.leaveType) === 'emergency').length;
   const totalApprovedLeaves = approved.length;
-  const paidLeavesUsed = Math.min(MONTHLY_PAID_LEAVE_QUOTA, totalApprovedLeaves);
-  const remainingPaidLeaves = Math.max(0, MONTHLY_PAID_LEAVE_QUOTA - totalApprovedLeaves);
-  const lopDays = Math.max(0, totalApprovedLeaves - MONTHLY_PAID_LEAVE_QUOTA);
+  const paidLeavesUsed = Math.min(MONTHLY_PAID_LEAVE_QUOTA, casualUsed);
+  const remainingPaidLeaves = Math.max(0, MONTHLY_PAID_LEAVE_QUOTA - casualUsed);
+  const excessCasualLop = Math.max(0, casualUsed - MONTHLY_PAID_LEAVE_QUOTA);
+  const lopDays = excessCasualLop + sickUsed + emergencyUsed;
 
   return {
     monthKey: cleanMonth,
     quota: MONTHLY_PAID_LEAVE_QUOTA,
     casualUsed,
-    paidUsed,
+    sickUsed,
+    emergencyUsed,
+    paidUsed: paidLeavesUsed,
     totalApprovedLeaves,
     paidLeavesUsed,
     remainingPaidLeaves,
@@ -510,7 +533,9 @@ export function calculateMonthlySalaryBreakdown(params: {
       statusByDate.set(hol.date, 'present');
     }
 
-    // Apply Executive Leaves: first 2 approved leaves/month = Paid Leave (present), beyond 2 = Loss of Pay (absent)
+    // Apply Executive Leaves:
+    // - First 2 approved Casual Leaves/month = Paid (present)
+    // - 3rd+ Casual Leave, Sick Leave, and Emergency Leave = Unpaid / Loss of Pay (absent)
     const approvedLeaves = (params.leaveRecords || [])
       .filter(
         (l) =>
@@ -521,13 +546,16 @@ export function calculateMonthlySalaryBreakdown(params: {
       )
       .sort((a, b) => a.date.localeCompare(b.date));
 
-    approvedLeaves.forEach((lv, idx) => {
-      if (idx < MONTHLY_PAID_LEAVE_QUOTA) {
+    let casualPaidCount = 0;
+    for (const lv of approvedLeaves) {
+      const kind = normalizeLeaveType(lv.leaveType);
+      if (kind === 'casual' && casualPaidCount < MONTHLY_PAID_LEAVE_QUOTA) {
         statusByDate.set(lv.date, 'present');
+        casualPaidCount++;
       } else {
         statusByDate.set(lv.date, 'absent');
       }
-    });
+    }
   }
   const holidayDays = isPreJoining ? 0 : monthHolidays.length;
   const holidayDates = isPreJoining ? [] : monthHolidays.map((h) => h.date);

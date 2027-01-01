@@ -55,6 +55,7 @@ import { formatStandardDate } from '@/utils/subscriptionUtils';
 import { ExecutivePayrollSection, ExecutivePayrollPayload } from './ExecutivePayrollSection';
 import { ExecutiveAttendanceCalendar } from './ExecutiveAttendanceCalendar';
 import {
+  formatLeaveTypeLabel,
   getGovernmentHolidayForDate,
   MONTHLY_PAID_LEAVE_QUOTA,
   type ExecutiveLeaveType,
@@ -820,7 +821,8 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
   const handleApplyLeave = async (
     dateIso: string,
     leaveType: ExecutiveLeaveType,
-    reason: string
+    reason: string,
+    meta?: { receiptNote?: string; receiptFileName?: string; receiptDataUrl?: string }
   ) => {
     try {
       const res = await fetch('/api/executive/payroll', {
@@ -831,6 +833,9 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           date: dateIso,
           leaveType,
           reason,
+          receiptNote: meta?.receiptNote,
+          receiptFileName: meta?.receiptFileName,
+          receiptDataUrl: meta?.receiptDataUrl,
         }),
       });
       if (res.status === 401 || res.status === 403) {
@@ -2339,7 +2344,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       My Leave Applications ({payrollData?.leaveRequests?.length || 0})
                     </h4>
                     <span className="text-[10.5px] font-bold text-[#525B55]">
-                      Policy: {MONTHLY_PAID_LEAVE_QUOTA} Paid Leaves/Month (Casual + Paid) • Beyond 2 days = Loss of Pay (LOP)
+                      Casual Leave: {MONTHLY_PAID_LEAVE_QUOTA}/mo Paid • Sick &amp; Emergency: Unpaid (LOP)
                     </span>
                   </div>
                   <div className="divide-y divide-[#F2E9D5] rounded-xl border border-[#E4D9C5]">
@@ -2348,9 +2353,14 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-black text-[#144D2E]">{formatStandardDate(lv.date)}</span>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F2] border border-[#E4D9C5] text-[#0B261A]">
-                            {lv.leaveType === 'paid' ? 'Paid Leave' : 'Casual Leave'}
+                            {formatLeaveTypeLabel(lv.leaveType)}
                           </span>
                           <span className="text-zinc-600">{lv.reason}</span>
+                          {(lv.receiptFileName || lv.receiptNote) && (
+                            <span className="text-[10px] font-bold text-[#144D2E] bg-[#EFF7F1] px-2 py-0.5 rounded">
+                              Receipt: {lv.receiptFileName || lv.receiptNote}
+                            </span>
+                          )}
                         </div>
                         <span
                           className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${

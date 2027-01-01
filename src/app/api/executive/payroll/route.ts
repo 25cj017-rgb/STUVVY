@@ -290,8 +290,11 @@ export async function POST(request: NextRequest) {
         executiveName: exec.name,
         executiveMobile: exec.mobile,
         date: String(body.date || ''),
-        leaveType: body.leaveType === 'paid' ? 'paid' : 'casual',
+        leaveType: body.leaveType || 'casual',
         reason: body.reason,
+        receiptNote: body.receiptNote,
+        receiptFileName: body.receiptFileName,
+        receiptDataUrl: body.receiptDataUrl,
       });
       const execLeaves = filterLeaveRecordsForExecutive(res.store.leaveRequests, exec);
       return NextResponse.json({
