@@ -1806,65 +1806,85 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
             </div>
 
             {deliveryTab === 'customers' ? (
-              <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 shadow-2xs space-y-3 text-left">
+              <div className="space-y-3 text-left">
                 {assignedCustomers.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-zinc-500">
+                  <div className="bg-white rounded-2xl border border-[#EAE6DF] py-8 text-center text-xs text-zinc-500">
                     No verified subscribers assigned to your routes right now.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
-                    <table className="w-full border-collapse text-left table-auto text-xs">
-                      <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
-                        <tr>
-                          <th className="py-2 px-3">Subscriber &amp; Zone</th>
-                          <th className="py-2 px-2.5">Plan &amp; Meals</th>
-                          <th className="py-2 px-2.5">Delivery Address</th>
-                          <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
-                          <th className="py-2 px-3 text-right whitespace-nowrap">Call &amp; Maps</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F2E9D5]">
-                        {assignedCustomers.map((c) => (
-                          <tr key={c.customerKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
-                            <td className="py-2.5 px-3">
-                              <div className="font-black text-[#0B261A]">{c.customerName}</div>
-                              <span className="text-[10px] font-bold text-[#525B55]">{c.area}</span>
-                            </td>
-                            <td className="py-2.5 px-2.5">
-                              <div className="font-bold text-[#0B261A]">{c.planName}</div>
-                              <div className="text-[10.5px] text-zinc-600">{c.subscribedMeals.join(', ')}</div>
-                            </td>
-                            <td className="py-2.5 px-2.5 text-[11px] text-zinc-700 break-words">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {assignedCustomers.map((c) => {
+                      const isExtended = /extended|paused/i.test(c.subscriptionStatus || '');
+                      return (
+                        <div
+                          key={c.customerKey}
+                          className="bg-white rounded-2xl border border-[#EAE6DF] hover:border-[#C9E7D2] p-3.5 shadow-2xs flex flex-col justify-between gap-2.5 transition-colors"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-black text-[#0B261A] truncate">
+                                  {c.customerName}
+                                </div>
+                                <div className="text-[10.5px] font-bold text-[#525B55] flex items-center gap-1 truncate">
+                                  <MapPin className="w-3 h-3 text-[#144D2E] shrink-0" />
+                                  <span className="truncate">{c.area}</span>
+                                </div>
+                              </div>
+                              <span className="shrink-0 text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FBF7EE] text-[#0B261A] border border-[#E4D9C5]">
+                                {c.planName}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-1">
+                              {c.subscribedMeals.map((m) => (
+                                <span
+                                  key={`${c.customerKey}-${m}`}
+                                  className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-zinc-50 text-zinc-700 border border-zinc-200/80"
+                                >
+                                  {m}
+                                </span>
+                              ))}
+                            </div>
+
+                            <p className="text-[11px] leading-snug text-zinc-600 line-clamp-2 min-h-[2rem]">
                               {c.deliveryAddress}
-                            </td>
-                            <td className="py-2.5 px-2.5">
-                              <span className="inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] whitespace-nowrap">
+                            </p>
+
+                            <div>
+                              <span
+                                className={`inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                  isExtended
+                                    ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                    : 'bg-[#EAF7EE] text-[#134E26] border-[#C9E7D2]'
+                                }`}
+                              >
                                 {c.subscriptionStatus}
                               </span>
-                            </td>
-                            <td className="py-2.5 px-3 text-right">
-                              <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                <a
-                                  href={`tel:+91${c.customerMobile}`}
-                                  className="px-2 py-1 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10.5px] font-black inline-flex items-center gap-1 tabular-nums"
-                                >
-                                  <Phone className="w-3 h-3" />
-                                  <span>{c.customerMobile}</span>
-                                </a>
-                                <a
-                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.deliveryAddress)}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 text-[10.5px] font-black"
-                                >
-                                  Maps
-                                </a>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-[#F2E9D5] flex items-center gap-2">
+                            <a
+                              href={`tel:+91${c.customerMobile}`}
+                              className="flex-1 px-2.5 py-1.5 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-[11px] font-black inline-flex items-center justify-center gap-1.5 tabular-nums transition-colors"
+                            >
+                              <Phone className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{c.customerMobile}</span>
+                            </a>
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.deliveryAddress)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-black inline-flex items-center justify-center gap-1 shrink-0 transition-colors"
+                            >
+                              <Navigation className="w-3 h-3 shrink-0" />
+                              <span>Maps</span>
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
