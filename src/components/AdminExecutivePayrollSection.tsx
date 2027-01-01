@@ -17,6 +17,7 @@ import {
   Search,
   BadgeIndianRupee,
   FileCheck2,
+  FileText,
   Send,
   Trash2,
   Plus,
@@ -667,7 +668,11 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                             </div>
                           </td>
 
-                          <td className="py-3.5 px-3 tabular-nums">
+                          <td
+                            onClick={() => onOpenProfileModal(p, 'salary')}
+                            title={`Click to view ${monthLabel} & all monthly salary details`}
+                            className="py-3.5 px-3 tabular-nums cursor-pointer hover:bg-[#EFF7F1]/70 transition-colors"
+                          >
                             {p.selectedMonthSalary?.breakdown ? (
                               p.selectedMonthSalary.breakdown.isPreJoining ? (
                                 <span className="text-red-700 font-black">
@@ -690,7 +695,7 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                                   </div>
                                   <div className="whitespace-nowrap">
                                     Earned:{' '}
-                                    <strong className="text-[#134E26]">
+                                    <strong className="text-[#134E26] underline decoration-[#82CAA0]">
                                       ₹{p.selectedMonthSalary.breakdown.checkInEarnedSalary.toLocaleString('en-IN')}
                                     </strong>
                                   </div>
@@ -761,6 +766,15 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                               >
                                 <Edit3 className="w-3 h-3" />
                                 <span>Modify</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenProfileModal(p, 'salary')}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#EFF7F1] hover:bg-[#DCF2E3] border border-[#C6E1CF] text-[#144D2E] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                title={`View ${monthLabel} & all monthly salary details & payslips`}
+                              >
+                                <FileText className="w-3 h-3" />
+                                <span>Details / Payslip</span>
                               </button>
                               <button
                                 type="button"
@@ -997,6 +1011,14 @@ export const AdminExecutivePayrollSection: React.FC<AdminExecutivePayrollSection
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Modify {monthLabel} Salary</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfileModal(p, 'salary')}
+                          className="px-3 py-1.5 rounded-xl bg-[#EFF7F1] hover:bg-[#DCF2E3] border border-[#C6E1CF] text-[#144D2E] text-xs font-black flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Details &amp; Payslip</span>
                         </button>
                       </div>
 

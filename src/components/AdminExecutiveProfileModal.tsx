@@ -66,6 +66,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
   const [nextClaimDate, setNextClaimDate] = useState('');
   const [nextClaimStatus, setNextClaimStatus] = useState('');
   const [previewPayslipMonthKey, setPreviewPayslipMonthKey] = useState<string | null>(null);
+  const [expandedMonthKey, setExpandedMonthKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) return;
@@ -464,10 +465,24 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                       {profile.salarySchedule.map((row) => {
                         const isProc = row.status === 'processed';
                         const isAppr = row.status === 'approved';
+                        const isExpanded = expandedMonthKey === row.monthKey;
                         return (
-                          <tr key={row.monthKey} className="align-top hover:bg-[#FBF7EE]/65">
+                          <React.Fragment key={row.monthKey}>
+                          <tr
+                            onClick={() =>
+                              setExpandedMonthKey(isExpanded ? null : row.monthKey)
+                            }
+                            className={`align-top hover:bg-[#FBF7EE]/65 cursor-pointer ${
+                              isExpanded ? 'bg-[#EFF7F1]/50' : ''
+                            }`}
+                          >
                             <td className="py-2.5 px-3">
-                              <div className="font-black text-zinc-950">{row.monthLabel}</div>
+                              <div className="font-black text-zinc-950 flex items-center gap-1.5">
+                                <span>{row.monthLabel}</span>
+                                <span className="text-[9.5px] font-bold text-[#144D2E] underline">
+                                  {isExpanded ? 'Hide' : 'Details'}
+                                </span>
+                              </div>
                               <div className="text-[10px] font-bold text-zinc-500 flex items-center gap-1 whitespace-nowrap tabular-nums">
                                 <Calendar className="w-3 h-3 shrink-0" />
                                 <span>{row.salaryDayDisplay}</span>
@@ -502,7 +517,7 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                                 <div className="font-mono text-[10px] text-zinc-500 truncate">Ref: {row.paymentReference}</div>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 text-right">
+                            <td className="py-2.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
                               <div className="inline-flex items-center justify-end gap-1.5">
                                 <button
                                   type="button"
@@ -535,6 +550,36 @@ export const AdminExecutiveProfileModal: React.FC<AdminExecutiveProfileModalProp
                               </div>
                             </td>
                           </tr>
+                          {isExpanded && row.breakdown && (
+                            <tr className="bg-[#FAF8F2]/80">
+                              <td colSpan={4} className="p-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                                  <div className="p-2 rounded-lg bg-white border border-[#E4D9C5]">
+                                    <span className="text-[9.5px] uppercase font-bold text-zinc-500 block">Attendance</span>
+                                    <strong>
+                                      {row.breakdown.presentDays}P • {row.breakdown.halfDays}H • {row.breakdown.absentDays}A
+                                      {(row.breakdown.holidayDays || 0) > 0 ? ` (+${row.breakdown.holidayDays} Hol)` : ''}
+                                    </strong>
+                                  </div>
+                                  <div className="p-2 rounded-lg bg-white border border-[#E4D9C5]">
+                                    <span className="text-[9.5px] uppercase font-bold text-zinc-500 block">Payable Days</span>
+                                    <strong>{row.breakdown.checkInWorkedDays}/{row.breakdown.daysInMonth} days</strong>
+                                  </div>
+                                  <div className="p-2 rounded-lg bg-white border border-[#E4D9C5]">
+                                    <span className="text-[9.5px] uppercase font-bold text-zinc-500 block">Daily Rate</span>
+                                    <strong>₹{Math.round(row.breakdown.perDayRate)}/day</strong>
+                                  </div>
+                                  <div className="p-2 rounded-lg bg-white border border-[#E4D9C5]">
+                                    <span className="text-[9.5px] uppercase font-bold text-zinc-500 block">Earned / Suggested</span>
+                                    <strong className="text-[#144D2E]">
+                                      ₹{row.breakdown.suggestedPayableSalary.toLocaleString('en-IN')}
+                                    </strong>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                          </React.Fragment>
                         );
                       })}
                     </tbody>

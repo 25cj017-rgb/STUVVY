@@ -293,6 +293,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
     monthKey: statementMonthKey,
     todayIst: data.todayIst,
     isPreJoining: statementMonthRow?.breakdown?.isPreJoining,
+    salaryStatus: statementMonthRow?.status,
   });
 
   const openPayslip = (monthKey: string, focus: 'combined' | 'petrol') => {
@@ -301,12 +302,13 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
       monthKey,
       todayIst: data.todayIst,
       isPreJoining: row?.breakdown?.isPreJoining,
+      salaryStatus: row?.status,
     });
     if (!avail.isReleased) {
       onShowToast(
         avail.isPreJoining
           ? `${avail.monthLabel} is before your joining date.`
-          : `${avail.monthLabel} payslip unlocks on ${avail.releaseDateDisplay} (3 days after salary day ${avail.salaryDayDisplay}).`
+          : `${avail.monthLabel} payslip unlocks once salary is marked Credited & Processed by Admin.`
       );
       return;
     }
@@ -494,7 +496,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   <span>Monthly Payslip Downloads (Includes Total Petrol Claims)</span>
                 </h3>
                 <p className="text-[11px] text-zinc-600 mt-0.5">
-                  Payslips &amp; petrol statements unlock 3 days after month-end salary day.
+                  Payslips &amp; petrol statements unlock immediately once salary is marked Credited &amp; Processed.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
@@ -526,7 +528,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   <span>
                     {statementAvailability.isReleased
                       ? 'Download Payslip'
-                      : `Unlocks ${statementAvailability.releaseDateDisplay}`}
+                      : 'Locked Until Credited'}
                   </span>
                 </button>
               </div>
@@ -552,9 +554,16 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                       monthKey: row.monthKey,
                       todayIst: data.todayIst,
                       isPreJoining: row.breakdown?.isPreJoining,
+                      salaryStatus: row.status,
                     });
                     return (
-                      <tr key={row.monthKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                      <tr
+                        key={row.monthKey}
+                        onClick={() => setSelectedStatementMonth(row.monthKey)}
+                        className={`align-top hover:bg-[#FBF7EE]/65 transition-colors cursor-pointer ${
+                          selectedStatementMonth === row.monthKey ? 'bg-[#EFF7F1]/60' : ''
+                        }`}
+                      >
                         <td className="py-3 px-4">
                           <div className="font-black text-zinc-950">{row.monthLabel}</div>
                           {row.breakdown && (
@@ -610,8 +619,8 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                               avail.isPreJoining
                                 ? 'Pre-joining'
                                 : avail.isReleased
-                                ? `Payslip released ${avail.releaseDateDisplay}`
-                                : `Unlocks ${avail.releaseDateDisplay}`
+                                ? 'Credited & Processed — Click to view Payslip'
+                                : 'Unlocks once salary is Credited & Processed'
                             }
                           >
                             {avail.isReleased ? <Download className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
@@ -634,6 +643,7 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                   monthKey: row.monthKey,
                   todayIst: data.todayIst,
                   isPreJoining: row.breakdown?.isPreJoining,
+                  salaryStatus: row.status,
                 });
                 return (
                   <div
@@ -680,8 +690,8 @@ export const ExecutivePayrollSection: React.FC<ExecutivePayrollSectionProps> = (
                         {avail.isPreJoining
                           ? 'Pre-joining'
                           : avail.isReleased
-                          ? `Payslip released ${avail.releaseDateDisplay}`
-                          : `Unlocks ${avail.releaseDateDisplay} (3d post salary)`}
+                          ? 'Credited & Processed — Payslip Ready'
+                          : 'Unlocks when Credited & Processed'}
                       </span>
                       <button
                         type="button"

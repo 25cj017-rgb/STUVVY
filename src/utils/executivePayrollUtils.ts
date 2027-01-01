@@ -617,12 +617,14 @@ export function getPayslipReleaseDateIso(monthKey: string): string {
 
 /**
  * Computes whether an executive's monthly payslip (and petrol statement) is unlocked.
- * Unlocks starting `salaryDay + 3 days` (e.g., after the 3rd following a 30th salary date).
+ * Unlocks immediately once salaryStatus === 'processed' (Credited & Processed by Admin),
+ * never on 'approved' or 'not_processed'. Falls back to date-window check when salaryStatus is omitted.
  */
 export function getPayslipAvailabilityStatus(params: {
   monthKey: string;
   todayIst?: string;
   isPreJoining?: boolean;
+  salaryStatus?: SalaryMonthStatus;
 }): PayslipReleaseInfo {
   const todayIst = params.todayIst || getTodayIstIsoDate();
   const salaryDayIso = getMonthSalaryDayIso(params.monthKey);
@@ -644,6 +646,26 @@ export function getPayslipAvailabilityStatus(params: {
       isPreJoining: true,
       daysRemaining: 0,
       statusLabel: `Pre-joining (${monthLabel})`,
+    };
+  }
+
+  if (params.salaryStatus !== undefined) {
+    const isReleased = params.salaryStatus === 'processed';
+    return {
+      monthKey: params.monthKey,
+      monthLabel,
+      salaryDayIso,
+      salaryDayDisplay,
+      releaseDateIso,
+      releaseDateDisplay,
+      isReleased,
+      isPreJoining: false,
+      daysRemaining: 0,
+      statusLabel: isReleased
+        ? 'Unlocked • Credited & Processed'
+        : params.salaryStatus === 'approved'
+        ? 'Approved • Unlocks when Credited & Processed'
+        : 'Locked until Credited & Processed',
     };
   }
 
@@ -859,10 +881,12 @@ export function buildExecutiveMonthlyPayslipData(params: {
       todayIso: todayIst,
     });
 
+  // Pass salaryStatus so processed/credited unlocks immediately in ExecutivePayslipModal
   const releaseInfo = getPayslipAvailabilityStatus({
     monthKey,
     todayIst,
     isPreJoining: fallbackBreakdown.isPreJoining,
+    salaryStatus: salaryMonth.status,
   });
 
   const petrol = summarizePetrolClaimsForMonth(params.petrolClaims || [], monthKey);

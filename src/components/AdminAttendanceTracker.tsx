@@ -72,8 +72,8 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
   const [selectedShift, setSelectedShift] = useState<AttendanceShift>('Full Day');
   const [attendanceNote, setAttendanceNote] = useState('');
 
-  // Log view filters
-  const [viewSection, setViewSection] = useState<'both' | 'live' | 'attendance'>('both');
+  // Log view filters (compact tabbed view so page is never overly lengthy)
+  const [viewSection, setViewSection] = useState<'attendance' | 'calendar' | 'live'>('attendance');
   const [logViewMode, setLogViewMode] = useState<'records' | 'timeline'>('records');
   const [dateScope, setDateScope] = useState<'selected' | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'present' | 'half_day' | 'absent'>('all');
@@ -464,18 +464,18 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           </div>
         </div>
 
-        {/* MERGED VIEW SWITCHER */}
+        {/* COMPACT TAB SWITCHER */}
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100">
-          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mr-1">View:</span>
+          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mr-1">Tab:</span>
           {[
-            { id: 'both', label: 'All Together (GPS + Attendance)' },
-            { id: 'live', label: 'Live GPS Map Only' },
-            { id: 'attendance', label: 'Attendance Ledger' },
+            { id: 'attendance', label: 'Quick Attendance & Logs' },
+            { id: 'calendar', label: 'Paid Holiday Calendar' },
+            { id: 'live', label: 'Live GPS Fleet' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setViewSection(tab.id as 'both' | 'live' | 'attendance')}
+              onClick={() => setViewSection(tab.id as 'attendance' | 'calendar' | 'live')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 viewSection === tab.id
                   ? 'bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] shadow-2xs'
@@ -483,6 +483,7 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
               }`}
             >
               {tab.id === 'live' && <Navigation className="w-3 h-3" />}
+              {tab.id === 'calendar' && <Calendar className="w-3 h-3" />}
               {tab.id === 'attendance' && <UserCheck className="w-3 h-3" />}
               <span>{tab.label}</span>
             </button>
@@ -490,13 +491,28 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
         </div>
       </div>
 
-      {/* LIVE GPS TRACKER SECTION (MERGED) */}
-      {viewSection !== 'attendance' && (
+      {/* LIVE GPS TRACKER TAB */}
+      {viewSection === 'live' && (
         <AdminLiveFleetTracker onShowToast={onShowToast} embedded />
       )}
 
-      {viewSection !== 'live' && (
-        <div className="space-y-6">
+      {/* PAID HOLIDAY CALENDAR TAB */}
+      {viewSection === 'calendar' && (
+        <ExecutiveAttendanceCalendar
+          records={records}
+          customHolidays={customHolidays}
+          defaultIsoDate={selectedDate}
+          executiveLabel={execName.trim() || undefined}
+          adminControls={{
+            onAddHoliday: handleAddHoliday,
+            onRemoveHoliday: handleRemoveHoliday,
+            busy: submitting,
+          }}
+        />
+      )}
+
+      {viewSection === 'attendance' && (
+        <div className="space-y-4">
       {/* PENDING REGULARISATION APPROVALS (EXCLUDED FROM SALARY UNTIL APPROVED BY ADMIN) */}
       {pendingRegularisations.length > 0 && (
         <div className="bg-[#FDF6E7] border-2 border-[#E6C26B] rounded-2xl p-5 sm:p-6 shadow-sm space-y-3 text-left">
@@ -870,19 +886,6 @@ export const AdminAttendanceTracker: React.FC<AdminAttendanceTrackerProps> = ({
           </div>
         </div>
       )}
-
-      {/* MONTHLY ATTENDANCE & PAID HOLIDAY CALENDAR */}
-      <ExecutiveAttendanceCalendar
-        records={records}
-        customHolidays={customHolidays}
-        defaultIsoDate={selectedDate}
-        executiveLabel={execName.trim() || undefined}
-        adminControls={{
-          onAddHoliday: handleAddHoliday,
-          onRemoveHoliday: handleRemoveHoliday,
-          busy: submitting,
-        }}
-      />
 
       {/* 4. SAVED ATTENDANCE LOGS & ADMIN AUDIT TRAIL */}
       <div className="bg-white border border-[#EAE6DF] rounded-2xl p-6 sm:p-8 shadow-sm space-y-4 text-left">
