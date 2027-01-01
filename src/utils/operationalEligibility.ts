@@ -50,8 +50,10 @@ export interface RegistrationStatusOverride {
   customerKey: string;
   customerName: string;
   customerMobile: string;
+  dob?: string;
   email?: string;
   address?: string;
+  secondaryAddress?: string;
   locality?: string;
   planName: string;
   requestedMeals?: string[];
@@ -60,6 +62,11 @@ export interface RegistrationStatusOverride {
   paymentAmount?: string;
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  subscriberType?: string;
+  previousPlan?: string;
+  howHeard?: string;
+  sheetSyncStatus?: 'synced' | 'skipped' | 'failed';
+  sheetSyncedAt?: string;
   registrationSubmitted: boolean;
   paymentState: PaymentVerificationState;
   subscriptionState: SubscriptionActivationState;

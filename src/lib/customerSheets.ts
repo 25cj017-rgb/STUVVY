@@ -650,8 +650,15 @@ async function applyRegistrationOverridesOverlay(
       }
 
       matchedOverrideIds.add(match.id);
+      const ovAddresses = Array.from(
+        new Set([match.address || r.address || '', match.secondaryAddress || ''].filter(Boolean))
+      );
       updated[i] = {
         ...r,
+        dob: match.dob || r.dob,
+        addresses: ovAddresses.length > 0 ? ovAddresses : r.addresses,
+        subscriberType: match.subscriberType || r.subscriberType,
+        previousPlan: match.previousPlan || r.previousPlan,
         paymentStatus: mapPaymentToCsvStatus(match.paymentState),
         orderStatus: mapSubToCsvStatus(match.subscriptionState),
         paymentAmount: match.paymentAmount || r.paymentAmount,
@@ -665,14 +672,17 @@ async function applyRegistrationOverridesOverlay(
 
   for (const ov of entries) {
     if (matchedOverrideIds.has(ov.id)) continue;
+    const ovAddrs = Array.from(
+      new Set([ov.address || '', ov.secondaryAddress || ''].filter(Boolean))
+    );
     updated.push({
       sNo: updated.length + 1,
       name: ov.customerName,
       mobileNo: ov.customerMobile,
-      dob: '',
+      dob: ov.dob || '',
       email: ov.email,
-      address: ov.address || '',
-      addresses: ov.address ? [ov.address] : [],
+      address: ovAddrs[0] || '',
+      addresses: ovAddrs,
       locality: ov.locality,
       plan: ov.planName,
       startDate: ov.startDate,
@@ -683,6 +693,9 @@ async function applyRegistrationOverridesOverlay(
       requestedMeals: ov.requestedMeals,
       hasInsulatedLunchBox: ov.hasInsulatedLunchBox,
       lunchBoxDeposit: ov.lunchBoxDeposit,
+      subscriberType: ov.subscriberType,
+      previousPlan: ov.previousPlan,
+      rawReferral: ov.howHeard,
     });
   }
 

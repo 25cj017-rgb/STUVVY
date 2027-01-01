@@ -11,7 +11,11 @@ import {
   Clock,
   ShieldCheck,
   Sparkles,
+  ExternalLink,
+  Leaf,
 } from 'lucide-react';
+import { STUVVY_RICH_BOWLS } from '@/data/richBowlsData';
+import { STUVVY_CORPORATE } from '@/config/corporateConfig';
 import { useAuth } from '@/context/AuthContext';
 import { SUBSCRIPTION_PLANS } from './PricingSection';
 import { CheckoutFlow, type StuvvyProOffDay } from './CheckoutFlow';
@@ -466,6 +470,96 @@ export const StuvvyProOrderClient: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* STUVVY'S RICH BOWLS (11 HEALTH BOWLS ON SWIGGY & STUVVY PRO)       */}
+      {/* ================================================================= */}
+      <section className="bg-white border border-[#E4D9C5] rounded-3xl p-5 sm:p-8 space-y-5 shadow-2xs text-left">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#ECE2D0] pb-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF5EB] border border-[#F0B48A] text-[10px] font-black uppercase tracking-wider text-[#9A3412]">
+              <span>Healthy Start of 2027 • Stuvvy&apos;s Rich Bowls (11)</span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#144D2E] tracking-tight">
+              All 11 Health Bowls Included in STUVVY PRO &amp; Live on Swiggy
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4D6155] max-w-2xl">
+              Try any single bowl today directly on Swiggy (₹249–₹349), or subscribe to the 24-bowl STUVVY PRO Monthly Pack at just ₹237/bowl.
+            </p>
+          </div>
+          <a
+            href={STUVVY_CORPORATE.swiggy.orderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#FC8019] hover:bg-[#E56D0C] text-white text-xs font-extrabold inline-flex items-center gap-2 shrink-0 self-start md:self-auto shadow-xs"
+          >
+            <span>Order Single Bowl on Swiggy</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {STUVVY_RICH_BOWLS.map((bowl) => (
+            <div
+              key={bowl.id}
+              className="rounded-2xl border border-[#E4D9C5] bg-[#FFFEFA] hover:border-[#82CAA0] transition-all p-3.5 flex flex-col justify-between gap-3"
+            >
+              <div className="flex items-start gap-3">
+                <img
+                  src={bowl.image}
+                  alt={bowl.name}
+                  className="w-20 h-20 rounded-xl object-cover border border-[#E4D9C5] shrink-0"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                    <span
+                      className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                        bowl.isVeg
+                          ? 'bg-[#ECFDF5] text-[#0F4F2B] border-[#BBF7D0]'
+                          : 'bg-[#FEF2F2] text-[#C62828] border-[#FECACA]'
+                      }`}
+                    >
+                      <Leaf className="w-2.5 h-2.5" />
+                      <span>{bowl.isVeg ? 'Veg' : bowl.category}</span>
+                    </span>
+                    <span className="font-mono text-xs font-black text-[#144D2E]">
+                      ₹{bowl.swiggyPrice}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#0B261A] leading-snug">
+                    {bowl.name}
+                  </h3>
+                  <p className="text-[11px] text-[#525B55] line-clamp-2 leading-relaxed">
+                    {bowl.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFE7D8] text-[11px]">
+                <a
+                  href={STUVVY_CORPORATE.swiggy.orderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-extrabold text-[#C2410C] hover:underline inline-flex items-center gap-1"
+                >
+                  <span>Swiggy ₹{bowl.swiggyPrice}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPackType('monthly');
+                    setIsCheckoutOpen(true);
+                  }}
+                  className="font-extrabold text-[#144D2E] bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] px-2.5 py-1 rounded-lg cursor-pointer"
+                >
+                  STUVVY PRO (₹237/bowl)
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

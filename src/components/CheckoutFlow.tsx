@@ -24,6 +24,7 @@ import {
   isMonthlyReferralEligiblePlan,
   normalizeStuvvyIdInput,
 } from '../utils/referralEngine';
+import { STUVVY_CORPORATE } from '../config/corporateConfig';
 import {
   ArrowLeft, CheckCircle2, ShieldCheck, Lock, Phone, MessageSquare,
   Check, Plus, Minus, Lightbulb, Sparkles, ArrowRight, Calendar as CalendarIcon,
@@ -180,8 +181,21 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [mobileNumber, setMobileNumber] = useState(user?.mobileNumber || '');
-  const [email, setEmail] = useState('orders@stuvvy.in');
+  const [email, setEmail] = useState(() =>
+    user?.email && user.email.includes('@') && !user.email.endsWith('@stuvvy.in')
+      ? user.email
+      : ''
+  );
+  const [dob, setDob] = useState(user?.dob || '');
+  const [locality, setLocality] = useState(user?.locality || 'Saravanampatti');
   const [address, setAddress] = useState(user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || '');
+  const [secondaryAddress, setSecondaryAddress] = useState(
+    user?.addresses && user.addresses.length > 1 ? user.addresses[1] : ''
+  );
+  const [subscriberType, setSubscriberType] = useState<'New Subscriber' | 'Renewal / Re-activation' | 'Plan Upgrade'>('New Subscriber');
+  const [previousPlan, setPreviousPlan] = useState(user?.previousPlan || '');
+  const [howHeard, setHowHeard] = useState('Direct Website');
+  const [savingRegistration, setSavingRegistration] = useState(false);
   const [deliverySlot, setDeliverySlot] = useState('Morning Breakfast (7:30 - 8:30 AM)');
   const [referredByGymChoice, setReferredByGymChoice] = useState<'no' | 'yes'>(() =>
     initialReferredByGym || Boolean(initialGymName.trim()) ? 'yes' : 'no'
@@ -204,7 +218,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
     else if (user?.addresses && user.addresses.length > 0) setAddress(user.addresses[0]);
     if (user?.fullName) setFullName(user.fullName);
     if (user?.mobileNumber) setMobileNumber(user.mobileNumber);
-  }, [user?.address, user?.selectedAddress, user?.addresses, user?.fullName, user?.mobileNumber]);
+    if (user?.email && user.email.includes('@') && !user.email.endsWith('@stuvvy.in')) setEmail(user.email);
+    if (user?.dob) setDob(user.dob);
+    if (user?.locality) setLocality(user.locality);
+  }, [user?.address, user?.selectedAddress, user?.addresses, user?.fullName, user?.mobileNumber, user?.email, user?.dob, user?.locality]);
 
   const [showAdminPaymentNotify, setShowAdminPaymentNotify] = useState<boolean>(false);
   const [orderId] = useState<string>(() => 'STV-' + Math.floor(100000 + Math.random() * 900000));
@@ -517,9 +534,14 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
           orderId,
           customerName: fullName.trim(),
           customerMobile: cleanMob,
+          dob: dob.trim(),
           address: address.trim(),
-          locality: user?.locality || '',
+          secondaryAddress: secondaryAddress.trim(),
+          locality: locality || user?.locality || 'Coimbatore',
           email: email.trim(),
+          subscriberType,
+          previousPlan: subscriberType === 'New Subscriber' ? '' : previousPlan.trim(),
+          howHeard,
           planName:
             currentMode === 'cart'
               ? 'Custom Meal Order'
@@ -640,21 +662,29 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   };
 
   const handleOpenGoogleRegistrationForm = async () => {
+    if (!validateCheckoutDetails()) {
+      setCheckoutStep(2);
+      return;
+    }
     if (isEligibleForDeposit && !includeLunchBoxDeposit && !hasConfirmedSkipDeposit) {
       setSkipDepositIntent('register');
       setShowSkipDepositModal(true);
       return;
     }
-    if (typeof window !== 'undefined') {
-      window.open(STUVVY_REGISTRATION_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
-    }
-    setGoogleFormOpened(true);
-    // Notify Admin Command Center immediately when customer opens/submits registration
-    await submitRegistrationToBackend(
+    setSavingRegistration(true);
+    setModalError('');
+    const saved = await submitRegistrationToBackend(
       'submit_registration',
       'payment_pending',
-      'Customer clicked Click Here to Register (Official Google Registration Form)'
+      'Direct Website Registration Form submitted by customer; payment pending'
     );
+    setSavingRegistration(false);
+    if (!saved.ok) {
+      setModalError(saved.error || 'Could not save registration details. Please check your entries.');
+      return;
+    }
+    setGoogleFormOpened(true);
+    setRegistrationSubmittedConfirmed(true);
   };
 
   const handleSubmitPayment = async (e: React.FormEvent) => {
@@ -1543,6 +1573,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value.toUpperCase())}
+                      placeholder="Your Full Name"
                       className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                     />
                   </div>
@@ -1554,8 +1585,90 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       required
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
+                      placeholder="10-digit WhatsApp / Mobile"
                       className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Email Address (For Receipt)</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Date of Birth (YYYY/MM/DD)</label>
+                    <input
+                      type="text"
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      placeholder="e.g. 1998/05/14"
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Coimbatore Service Area</label>
+                    <select
+                      value={locality}
+                      onChange={(e) => setLocality(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0] cursor-pointer"
+                    >
+                      {STUVVY_CORPORATE.serviceAreas.map((area) => (
+                        <option key={area} value={area}>
+                          {area}
+                        </option>
+                      ))}
+                      <option value="Other Coimbatore Area">Other Coimbatore Area</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Registration Type</label>
+                    <select
+                      value={subscriberType}
+                      onChange={(e) => setSubscriberType(e.target.value as any)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0] cursor-pointer"
+                    >
+                      <option value="New Subscriber">New Subscriber</option>
+                      <option value="Renewal / Re-activation">Renewal / Re-activation</option>
+                      <option value="Plan Upgrade">Plan Upgrade</option>
+                    </select>
+                  </div>
+
+                  {subscriberType !== 'New Subscriber' && (
+                    <div>
+                      <label className="block text-xs font-bold text-zinc-700 mb-1">Previous Plan Name</label>
+                      <input
+                        type="text"
+                        value={previousPlan}
+                        onChange={(e) => setPreviousPlan(e.target.value)}
+                        placeholder="e.g. Weekly / Monthly Plan"
+                        className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0]"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">How Did You Hear About Stuvvy?</label>
+                    <select
+                      value={howHeard}
+                      onChange={(e) => setHowHeard(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#82CAA0] cursor-pointer"
+                    >
+                      <option value="Direct Website">Direct Website</option>
+                      <option value="Referred by Friend">Referred by Friend / Family</option>
+                      <option value="Swiggy">Swiggy</option>
+                      <option value="Gym Partner">Gym Partner</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="Google Search">Google Search</option>
+                    </select>
                   </div>
 
                   {user?.addresses && user.addresses.length > 1 ? (
@@ -1862,7 +1975,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   )
                 )}
 
-                {/* STEP 3A: REGISTER NOW (REQUIRED FIRST) -> STEP 3B: PAY NEXT */}
+                {/* STEP 3A: DIRECT WEBSITE REGISTRATION (REPLACES GOOGLE FORM) -> STEP 3B: PAY NEXT */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#EFF7F1] border border-[#BCE0CA] space-y-3.5">
                   <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div className="flex items-start gap-3">
@@ -1871,68 +1984,42 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
                       <div className="space-y-0.5">
                         <div className="text-[10px] font-black uppercase tracking-wider text-[#227347]">
-                          Registration Form
+                          Direct Website Registration
                         </div>
                         <div className="text-xs sm:text-sm font-black text-[#1A3B2A]">
-                          Register to Unlock Payment
+                          Save Registration Directly to Stuvvy Cloud &amp; Sheet Ledger
                         </div>
                       </div>
                     </div>
-                    {registrationSubmittedConfirmed ? (
+                    {registrationSubmittedConfirmed && (
                       <span className="text-[10px] font-black uppercase bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] px-2.5 py-1 rounded-full shrink-0">
-                        Registered ✓
+                        Saved &amp; Ready to Pay ✓
                       </span>
-                    ) : googleFormOpened ? (
-                      <span className="text-[10px] font-black uppercase bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B] px-2.5 py-1 rounded-full shrink-0">
-                        Form Opened
-                      </span>
-                    ) : null}
+                    )}
                   </div>
 
-                  {/* Primary Register Now Button */}
-                  <button
-                    type="button"
-                    id="checkout-google-form-btn"
-                    onClick={handleOpenGoogleRegistrationForm}
-                    className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-all"
-                  >
-                    <ExternalLink className="w-4 h-4 text-[#227347]" />
-                    <span>
-                      {googleFormOpened
-                        ? 'Open Registration Form Again'
-                        : 'Register Now (Open Google Form)'}
-                    </span>
-                  </button>
-
-                  {/* Confirm Submission Step -> Unlocks Pay Next */}
-                  {googleFormOpened && !registrationSubmittedConfirmed && (
-                    <div className="p-3.5 rounded-xl bg-white border-2 border-[#D49B35] space-y-2.5">
-                      <div className="text-xs font-extrabold text-[#0B261A]">
-                        Finished submitting your Google Registration Form?
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRegistrationSubmittedConfirmed(true);
-                          submitRegistrationToBackend(
-                            'submit_registration',
-                            'payment_pending',
-                            'Customer confirmed Google Registration Form submitted; ready for Pay Next'
-                          );
-                        }}
-                        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Yes, I Submitted Registration (Unlock Pay Next →)</span>
-                      </button>
-                    </div>
+                  {!registrationSubmittedConfirmed && (
+                    <button
+                      type="button"
+                      id="checkout-google-form-btn"
+                      disabled={savingRegistration}
+                      onClick={handleOpenGoogleRegistrationForm}
+                      className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] disabled:opacity-60 text-[#144D2E] text-xs font-black flex items-center justify-center gap-2 shadow-2xs cursor-pointer transition-all"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#227347]" />
+                      <span>
+                        {savingRegistration
+                          ? 'Saving Registration Details...'
+                          : 'Save & Confirm Website Registration (Unlock Payment →)'}
+                      </span>
+                    </button>
                   )}
 
                   {registrationSubmittedConfirmed && (
                     <div className="p-3.5 rounded-xl bg-white border border-[#BBF7D0] space-y-2.5">
                       <div className="text-[11px] font-bold text-[#0F4F2B] flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0F4F2B]" />
-                        <span>Registration saved. Proceed to pay below.</span>
+                        <span>Direct registration saved to Stuvvy Storage (+ Google Sheet ledger). Complete payment below to activate.</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <button
@@ -1951,7 +2038,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             submitRegistrationToBackend(
                               'report_payment_status',
                               'payment_verification_pending',
-                              'Customer submitted registration & notified Administrator on WhatsApp for payment'
+                              'Customer submitted website registration & notified Administrator on WhatsApp for payment'
                             );
                           }}
                           className="min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm"
@@ -2190,30 +2277,17 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       : 'Continue to Review & Pay →'}
                   </span>
                 </button>
-              ) : !googleFormOpened ? (
-                <button
-                  type="button"
-                  onClick={handleOpenGoogleRegistrationForm}
-                  className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] text-[#1A3B2A] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Register Now (Google Form) →</span>
-                </button>
               ) : !registrationSubmittedConfirmed ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setRegistrationSubmittedConfirmed(true);
-                    submitRegistrationToBackend(
-                      'submit_registration',
-                      'payment_pending',
-                      'Customer confirmed Google Registration Form submitted; ready for Pay Next'
-                    );
-                  }}
-                  className="w-full bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={savingRegistration}
+                  onClick={handleOpenGoogleRegistrationForm}
+                  className="w-full bg-[#F7D774] hover:bg-[#F2CA52] border border-[#DFB642] disabled:opacity-60 text-[#1A3B2A] font-black py-4 rounded-2xl text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>I Submitted Registration (Unlock Pay Next →)</span>
+                  <span>
+                    {savingRegistration ? 'Saving Registration...' : 'Save Direct Registration & Pay →'}
+                  </span>
                 </button>
               ) : (
                 <button
@@ -2350,15 +2424,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     setCheckoutStep(3);
                     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
                   } else if (skipDepositIntent === 'register') {
-                    if (typeof window !== 'undefined') {
-                      window.open(STUVVY_REGISTRATION_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
-                    }
-                    setGoogleFormOpened(true);
-                    await submitRegistrationToBackend(
+                    setSavingRegistration(true);
+                    const saved = await submitRegistrationToBackend(
                       'submit_registration',
                       'payment_pending',
-                      'Customer opened Google Registration Form (Regular Packaging Confirmed)'
+                      'Direct Website Registration Form submitted (Regular Packaging Confirmed)'
                     );
+                    setSavingRegistration(false);
+                    if (saved.ok) {
+                      setGoogleFormOpened(true);
+                      setRegistrationSubmittedConfirmed(true);
+                    } else {
+                      setModalError(saved.error || 'Could not save registration details.');
+                    }
                   } else {
                     setModalError('');
                     setShowAdminPaymentNotify(true);

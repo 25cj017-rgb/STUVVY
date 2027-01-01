@@ -202,6 +202,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ compact = false }) => {
                 </Link>
               </li>
               <li>
+                <Link href="/register" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
+                  Registration Form
+                </Link>
+              </li>
+              <li>
                 <Link href="/delivery-areas" className="hover:text-[#0B261A] hover:underline transition-colors whitespace-nowrap">
                   Our Outlets &amp; Areas
                 </Link>

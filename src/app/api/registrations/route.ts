@@ -5,6 +5,9 @@ import {
   upsertRegistrationStatus,
   recordGatewayPaymentEvent,
   removeRegistrationOverrideForCustomer,
+  syncRegistrationToGoogleSheetWebhook,
+  buildPaidPaymentsLedger,
+  GOOGLE_SHEET_APPS_SCRIPT_TEMPLATE,
 } from '@/lib/registrationStatusStorage';
 import {
   evaluateOperationalEligibility,
@@ -100,6 +103,13 @@ export async function GET(request: NextRequest) {
       adminRemarks?: string;
       hasInsulatedLunchBox?: boolean;
       lunchBoxDeposit?: number;
+      dob?: string;
+      secondaryAddress?: string;
+      subscriberType?: string;
+      previousPlan?: string;
+      howHeard?: string;
+      sheetSyncStatus?: 'synced' | 'skipped' | 'failed';
+      sheetSyncedAt?: string;
       referredByGym?: boolean;
       gymName?: string;
       gymLocation?: string;
@@ -179,6 +189,13 @@ export async function GET(request: NextRequest) {
           adminRemarks: override?.adminRemarks,
           hasInsulatedLunchBox: row.hasInsulatedLunchBox || override?.hasInsulatedLunchBox,
           lunchBoxDeposit: row.lunchBoxDeposit || override?.lunchBoxDeposit,
+          dob: row.dob || override?.dob,
+          secondaryAddress: override?.secondaryAddress,
+          subscriberType: row.subscriberType || override?.subscriberType,
+          previousPlan: row.previousPlan || override?.previousPlan,
+          howHeard: row.rawReferral || override?.howHeard,
+          sheetSyncStatus: override?.sheetSyncStatus,
+          sheetSyncedAt: override?.sheetSyncedAt,
           referredByGym: override?.referredByGym,
           gymName: override?.gymName,
           gymLocation: override?.gymLocation,
@@ -265,6 +282,13 @@ export async function GET(request: NextRequest) {
         adminRemarks: sanitizedRemarks,
         hasInsulatedLunchBox: override.hasInsulatedLunchBox,
         lunchBoxDeposit: override.lunchBoxDeposit,
+        dob: override.dob,
+        secondaryAddress: override.secondaryAddress,
+        subscriberType: override.subscriberType,
+        previousPlan: override.previousPlan,
+        howHeard: override.howHeard,
+        sheetSyncStatus: override.sheetSyncStatus,
+        sheetSyncedAt: override.sheetSyncedAt,
         referredByGym: override.referredByGym,
         gymName: override.gymName,
         gymLocation: override.gymLocation,
@@ -297,6 +321,8 @@ export async function GET(request: NextRequest) {
     });
 
     const gatewayEvents = (regStore.paymentEvents || []).slice(0, 120);
+    const paidLedger = buildPaidPaymentsLedger(regStore.records || {});
+    const totalPaidLedgerRevenue = paidLedger.reduce((sum, entry) => sum + entry.paymentAmountNum, 0);
 
     return NextResponse.json(
       {
@@ -304,6 +330,9 @@ export async function GET(request: NextRequest) {
         targetDate,
         pendingItems,
         gatewayEvents,
+        paidLedger,
+        webhookConfigured: Boolean(process.env.GOOGLE_SHEET_WEBHOOK_URL),
+        appsScriptTemplate: GOOGLE_SHEET_APPS_SCRIPT_TEMPLATE,
         counts: {
           pendingTotal: pendingItems.filter(
             (i) => i.subscriptionState !== 'rejected' && i.paymentState !== 'payment_verified'
@@ -314,6 +343,8 @@ export async function GET(request: NextRequest) {
           rejectedTotal: rejectedCount,
           verifiedActiveCount,
           gatewayEventsCount: gatewayEvents.length,
+          paidLedgerCount: paidLedger.length,
+          paidLedgerRevenue: totalPaidLedgerRevenue,
           gymReferralsCount: pendingItems.filter((i) => Boolean(i.referredByGym && i.gymName)).length,
         },
         overrides: regStore.records,
@@ -422,8 +453,10 @@ export async function POST(request: NextRequest) {
       const record = await upsertRegistrationStatus({
         customerName,
         customerMobile,
+        dob: body.dob ? String(body.dob).trim() : undefined,
         email: body.email,
         address: body.address,
+        secondaryAddress: body.secondaryAddress ? String(body.secondaryAddress).trim() : undefined,
         locality: body.locality,
         planName,
         requestedMeals,
@@ -431,6 +464,9 @@ export async function POST(request: NextRequest) {
         paymentAmount,
         hasInsulatedLunchBox: Boolean(body.hasInsulatedLunchBox),
         lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
+        subscriberType: body.subscriberType ? String(body.subscriberType).trim() : undefined,
+        previousPlan: body.previousPlan ? String(body.previousPlan).trim() : undefined,
+        howHeard: body.howHeard ? String(body.howHeard).trim() : undefined,
         referredByGym: body.referredByGym !== undefined ? Boolean(body.referredByGym) : undefined,
         gymName: body.gymName ? String(body.gymName).trim() : undefined,
         gymLocation: body.gymLocation ? String(body.gymLocation).trim() : undefined,
@@ -646,6 +682,9 @@ export async function POST(request: NextRequest) {
       }
 
       await Promise.allSettled(notifCalls);
+      after(async () => {
+        await syncRegistrationToGoogleSheetWebhook(record).catch(() => {});
+      });
       return NextResponse.json({
         success: true,
         record,
@@ -812,6 +851,7 @@ export async function POST(request: NextRequest) {
           : Promise.resolve(null);
 
       await Promise.allSettled([
+        syncRegistrationToGoogleSheetWebhook(record).catch(() => {}),
         dispatchAdminNotification({
           category: 'payment',
           priority: 'high',
@@ -1064,6 +1104,31 @@ export async function POST(request: NextRequest) {
           commStatus === 'paid'
             ? `Marked gym commission PAID${commAmount ? ` (₹${commAmount})` : ''} for ${record.gymName || customerName}.`
             : `Updated gym commission to Pending for ${record.gymName || customerName}.`,
+      });
+    }
+
+    if (action === 'sync_all_paid') {
+      const store = await getRegistrationStatusStore(true);
+      const paidRecords = Object.values(store.records || {}).filter(
+        (r) => r && r.paymentState === 'payment_verified' && r.subscriptionState !== 'rejected'
+      );
+      let syncedCount = 0;
+      let skippedCount = 0;
+      for (const rec of paidRecords) {
+        const res = await syncRegistrationToGoogleSheetWebhook(rec);
+        if (res.status === 'synced') syncedCount++;
+        else if (res.status === 'skipped') skippedCount++;
+      }
+      return NextResponse.json({
+        success: true,
+        syncedCount,
+        skippedCount,
+        totalPaid: paidRecords.length,
+        webhookConfigured: Boolean(process.env.GOOGLE_SHEET_WEBHOOK_URL),
+        message:
+          !process.env.GOOGLE_SHEET_WEBHOOK_URL
+            ? 'Set GOOGLE_SHEET_WEBHOOK_URL to auto-push rows to your Google Sheet, or export CSV directly.'
+            : `Synced ${syncedCount} of ${paidRecords.length} paid records to Google Sheet.`,
       });
     }
 

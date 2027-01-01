@@ -26,6 +26,7 @@ export interface AuthSessionUser {
   selectedAddress?: string;
   addresses?: string[];
   location?: string;
+  locality?: string;
   plan?: string;
   currentPlan?: string;
   planDurationDays?: number;

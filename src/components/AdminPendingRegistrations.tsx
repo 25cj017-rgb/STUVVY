@@ -13,10 +13,13 @@ import {
   Receipt,
   Trash2,
   Dumbbell,
+  FileSpreadsheet,
+  Copy,
 } from 'lucide-react';
 import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
 import type { GatewayPaymentEventRecord } from '@/utils/operationalEligibility';
+import type { PaidLedgerEntry } from '@/lib/registrationStatusStorage';
 import {
   AdminPaymentReceiptModal,
   PaymentReceiptCustomerOption,
@@ -105,13 +108,17 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
 }) => {
   const [items, setItems] = useState<PendingRegistrationRow[]>([]);
   const [gatewayEvents, setGatewayEvents] = useState<GatewayPaymentEventRecord[]>([]);
-  const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0, gymReferralsCount: 0 });
+  const [paidLedger, setPaidLedger] = useState<PaidLedgerEntry[]>([]);
+  const [webhookConfigured, setWebhookConfigured] = useState(false);
+  const [appsScriptTemplate, setAppsScriptTemplate] = useState('');
+  const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0, paidLedgerCount: 0, paidLedgerRevenue: 0, gymReferralsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'gym-referrals' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'paid-ledger' | 'sheet-sync' | 'gym-referrals' | 'gateway' | 'rejected' | 'all'>('pending');
   const [commissionInputs, setCommissionInputs] = useState<Record<string, { amount: string; ref: string }>>({});
   const [recentlyApprovedKeys, setRecentlyApprovedKeys] = useState<string[]>([]);
   const [actioningKey, setActioningKey] = useState<string | null>(null);
+  const [exportingCsv, setExportingCsv] = useState(false);
 
   // Payment Receipt Modal state
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -128,7 +135,10 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
       if (json.success) {
         setItems(json.pendingItems || []);
         setGatewayEvents(Array.isArray(json.gatewayEvents) ? json.gatewayEvents : []);
-        setCounts(json.counts || { pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
+        setPaidLedger(Array.isArray(json.paidLedger) ? json.paidLedger : []);
+        setWebhookConfigured(Boolean(json.webhookConfigured));
+        if (json.appsScriptTemplate) setAppsScriptTemplate(String(json.appsScriptTemplate));
+        setCounts(json.counts || { pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0, paidLedgerCount: 0, paidLedgerRevenue: 0, gymReferralsCount: 0 });
       }
     } catch {
       onShowToast('Could not load pending registrations.');
@@ -150,6 +160,9 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
             if (json?.success) {
               setItems(json.pendingItems || []);
               setGatewayEvents(Array.isArray(json.gatewayEvents) ? json.gatewayEvents : []);
+              setPaidLedger(Array.isArray(json.paidLedger) ? json.paidLedger : []);
+              setWebhookConfigured(Boolean(json.webhookConfigured));
+              if (json.appsScriptTemplate) setAppsScriptTemplate(String(json.appsScriptTemplate));
               setCounts(
                 json.counts || {
                   pendingTotal: 0,
@@ -157,6 +170,9 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                   rejectedTotal: 0,
                   verifiedActiveCount: 0,
                   gatewayEventsCount: 0,
+                  paidLedgerCount: 0,
+                  paidLedgerRevenue: 0,
+                  gymReferralsCount: 0,
                 }
               );
             }
@@ -166,6 +182,39 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
     }, 8000);
     return () => window.clearInterval(poll);
   }, [loadPending, selectedDate]);
+
+  const handleDownloadPaidCsv = async (scope: 'paid' | 'all') => {
+    if (exportingCsv) return;
+    setExportingCsv(true);
+    try {
+      const res = await fetch(`/api/registrations/export?scope=${scope}`, {
+        headers: { 'x-admin-pin': '8825' },
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        onShowToast('Could not export CSV right now.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = scope === 'paid' ? 'stuvvy-paid-payments.csv' : 'stuvvy-all-registrations.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      onShowToast(
+        scope === 'paid'
+          ? 'Exported Paid-Only Payments CSV (Google Sheet format).'
+          : 'Exported All Website Registrations CSV.'
+      );
+    } catch {
+      onShowToast('Download failed. Please retry.');
+    } finally {
+      setExportingCsv(false);
+    }
+  };
 
   const callRegistrationAction = async (payload: Record<string, any>) => {
     setActioningKey(payload.customerMobile || 'busy');
@@ -252,6 +301,15 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           <div className="flex items-center gap-2 flex-wrap self-start md:self-center">
             <button
               type="button"
+              disabled={exportingCsv}
+              onClick={() => handleDownloadPaidCsv('paid')}
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#D8C79D] text-[#0B261A] text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#144D2E]" />
+              <span>Export Paid CSV</span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setReceiptDraft({ startDate: selectedDate });
                 setReceiptModalOpen(true);
@@ -315,6 +373,8 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               [
                 { id: 'pending', label: `Pending (${counts.pendingTotal})` },
                 { id: 'approved', label: `Approved (${counts.approvedTotal ?? 0})` },
+                { id: 'paid-ledger', label: `Paid Payments Sheet (${paidLedger.length})` },
+                { id: 'sheet-sync', label: webhookConfigured ? 'Sheet Sync: Live ✓' : 'Sheet Sync Setup' },
                 { id: 'gym-referrals', label: `Gym Referrals (${counts.gymReferralsCount ?? items.filter((i) => i.referredByGym && i.gymName).length})` },
                 { id: 'gateway', label: `Gateway Tracker (${gatewayEvents.length})` },
                 { id: 'rejected', label: `Rejected (${counts.rejectedTotal})` },
@@ -337,7 +397,167 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
           </div>
         </div>
 
-        {statusFilter === 'gateway' ? (
+        {statusFilter === 'paid-ledger' ? (
+          <div className="space-y-4">
+            <div className="p-4 rounded-2xl bg-[#EFF7F1] border border-[#C6E1CF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                  Verified Paid Payments Ledger (Same Format as Google Sheet)
+                </div>
+                <div className="text-sm font-black text-[#0B261A] mt-0.5">
+                  {paidLedger.length} Verified Payments • Total Captured: ₹{(counts.paidLedgerRevenue || paidLedger.reduce((s, e) => s + e.paymentAmountNum, 0)).toLocaleString('en-IN')}
+                </div>
+                <p className="text-[11px] text-[#456352]">
+                  Captures only confirmed PAID &amp; Admin-verified website registrations (excludes unpaid pending signups).
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPaidCsv('paid')}
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF8F2] border border-[#82CAA0] text-[#144D2E] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Download Paid CSV / Excel</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => callRegistrationAction({ action: 'sync_all_paid', customerMobile: '9999999999', customerName: 'ADMIN', planName: 'Sync' })}
+                  className="px-3.5 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Push All Paid to Google Sheet</span>
+                </button>
+              </div>
+            </div>
+
+            {paidLedger.length === 0 ? (
+              <div className="py-10 text-center text-xs font-bold text-zinc-500">
+                No verified PAID website payments captured yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-[#EAE6DF] bg-white">
+                <table className="w-full border-collapse text-left table-auto text-xs">
+                  <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                    <tr>
+                      <th className="py-2.5 px-3 whitespace-nowrap">Verified Date</th>
+                      <th className="py-2.5 px-3">Subscriber &amp; DOB</th>
+                      <th className="py-2.5 px-3">Plan &amp; Start</th>
+                      <th className="py-2.5 px-3 whitespace-nowrap">Paid Amount</th>
+                      <th className="py-2.5 px-3">Mode / UTR</th>
+                      <th className="py-2.5 px-3 text-right whitespace-nowrap">Sheet Sync</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F2E9D5]">
+                    {paidLedger
+                      .filter((pl) => {
+                        if (!search.trim()) return true;
+                        const q = search.toLowerCase().trim();
+                        return (
+                          pl.customerName.toLowerCase().includes(q) ||
+                          pl.customerMobile.includes(q) ||
+                          pl.planName.toLowerCase().includes(q) ||
+                          (pl.paymentReference || '').toLowerCase().includes(q)
+                        );
+                      })
+                      .map((pl) => (
+                        <tr key={pl.id} className="hover:bg-[#FBF7EE]/60">
+                          <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-zinc-700">
+                            {formatStandardDate(parseDateFlexible(pl.verifiedAt || pl.purchaseDate))}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-black text-[#0B261A]">{pl.customerName}</div>
+                            <div className="text-[11px] font-mono text-zinc-600">
+                              +91 {pl.customerMobile}
+                              {pl.dob ? ` • DOB: ${pl.dob}` : ''}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-bold text-[#144D2E]">{pl.planName}</div>
+                            <div className="text-[11px] text-zinc-500">
+                              {pl.requestedMeals.join(', ')} • Start: {pl.startDate ? formatStandardDate(parseDateFlexible(pl.startDate)) : 'Pending'}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap tabular-nums">
+                            <div className="font-black text-sm text-[#144D2E]">
+                              ₹{pl.paymentAmountNum.toLocaleString('en-IN')}
+                            </div>
+                            {pl.lunchBoxDeposit > 0 && (
+                              <div className="text-[10px] font-bold text-amber-800">
+                                Incl. ₹{pl.lunchBoxDeposit} Box
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <div className="font-bold text-zinc-800">{pl.paymentMethod}</div>
+                            {pl.paymentReference && (
+                              <div className="font-mono text-[11px] text-zinc-600">{pl.paymentReference}</div>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            <span
+                              className={`inline-block text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                pl.sheetSyncStatus === 'synced'
+                                  ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]'
+                                  : pl.sheetSyncStatus === 'failed'
+                                  ? 'bg-red-50 border-red-200 text-red-700'
+                                  : 'bg-amber-50 border-amber-200 text-amber-900'
+                              }`}
+                            >
+                              {pl.sheetSyncStatus === 'synced'
+                                ? 'Sheet Synced ✓'
+                                : pl.sheetSyncStatus === 'failed'
+                                ? 'Retry Sync'
+                                : webhookConfigured
+                                ? 'Ready'
+                                : 'CSV Export Only'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ) : statusFilter === 'sheet-sync' ? (
+          <div className="space-y-4 p-5 rounded-2xl bg-[#FAF8F2] border border-[#E4D9C5]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border ${webhookConfigured ? 'bg-[#DCF2E3] border-[#82CAA0] text-[#144D2E]' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+                  {webhookConfigured ? 'Google Sheet Webhook Connected ✓' : 'Optional Live Google Sheet Sync Ready'}
+                </span>
+                <h3 className="text-base font-black font-heading text-[#0B261A] mt-1">
+                  Auto-Push Website Form &amp; Paid Transactions Directly to Your Google Sheet
+                </h3>
+                <p className="text-xs text-[#4D6155] mt-0.5">
+                  All website registrations &amp; payments already save automatically in Stuvvy Cloud DB (Upstash + GitHub Gist). Connect this 30-line Google Apps Script once so paid rows also write straight into your Google Sheet.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (appsScriptTemplate && typeof navigator !== 'undefined' && navigator.clipboard) {
+                    navigator.clipboard.writeText(appsScriptTemplate);
+                    onShowToast('Copied Google Apps Script to clipboard!');
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy Apps Script</span>
+              </button>
+            </div>
+            <ol className="list-decimal list-inside space-y-1.5 text-xs text-[#0B261A] font-medium bg-white p-4 rounded-xl border border-[#E4D9C5]">
+              <li>Open your Stuvvy Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
+              <li>Paste the script below, click <strong>Deploy → New deployment → Web app</strong> (Execute as: Me, Who has access: Anyone).</li>
+              <li>Copy the Web App URL and add it as <code className="bg-[#FAF8F2] px-1.5 py-0.5 rounded font-mono text-[11px]">GOOGLE_SHEET_WEBHOOK_URL</code> in Vercel Environment Variables.</li>
+            </ol>
+            <pre className="p-4 rounded-xl bg-white border border-[#E4D9C5] text-[11px] font-mono text-[#1A3B2A] overflow-x-auto leading-relaxed">
+              {appsScriptTemplate || '// Loading Apps Script template...'}
+            </pre>
+          </div>
+        ) : statusFilter === 'gateway' ? (
           gatewayEvents.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <Clock className="w-8 h-8 text-zinc-300 mx-auto" />
