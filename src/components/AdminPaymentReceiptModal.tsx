@@ -777,7 +777,13 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
     doc.open();
     doc.write(printableHtml);
     doc.close();
-    await new Promise((r) => setTimeout(r, 350));
+    try {
+      const f = (iframe.contentWindow.document as any).fonts;
+      if (f?.ready) {
+        await Promise.race([f.ready, new Promise((r) => setTimeout(r, 1500))]);
+      }
+    } catch {}
+    await new Promise((r) => setTimeout(r, 250));
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
     setTimeout(() => {
@@ -1471,7 +1477,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                       />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-base font-black tracking-wide text-[#144D2E]">{liveReceipt.companyName}</div>
+                      <div className="font-heading text-lg font-bold tracking-tight text-[#144D2E] leading-tight">{liveReceipt.companyName}</div>
                       <div className="text-[11px] font-bold text-[#8C5B12]">Sit back and relax, let Stuvvy serve you.</div>
                       <div className="text-[10px] text-[#3F5C4B] mt-0.5 font-semibold">
                         {liveReceipt.companyLocation} • FSSAI Reg. No: {liveReceipt.fssaiNumber}
@@ -1513,7 +1519,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E4D9C5] bg-[#FAF8F2] border border-[#E4D9C5] rounded-xl overflow-hidden">
                   <div className="p-3 space-y-0.5 min-w-0">
                     <div className="text-[9px] font-black uppercase text-[#6E470A] tracking-wider">Billed To / Subscriber</div>
-                    <div className="font-black text-[#0B261A] text-xs">{liveReceipt.customerName}</div>
+                    <div className="font-heading font-bold text-[#0B261A] text-sm">{liveReceipt.customerName}</div>
                     <div className="font-mono font-bold text-[#2B3E33] text-[11px]">+91 {liveReceipt.customerMobile}</div>
                     {liveReceipt.customerEmail && (
                       <div className="text-[10px] text-[#456352] [overflow-wrap:anywhere]">{liveReceipt.customerEmail}</div>
@@ -1607,7 +1613,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                         {liveReceipt.paymentMode} • UTR / Ref: {liveReceipt.paymentReference}
                       </div>
                     </div>
-                    <div className="text-lg font-black text-[#0B261A] tabular-nums shrink-0">{formatInr(liveReceipt.totalPaid)}</div>
+                    <div className="font-heading text-xl font-bold text-[#0B261A] tabular-nums shrink-0">{formatInr(liveReceipt.totalPaid)}</div>
                   </div>
                   {(liveReceipt.subscriptionStatus !== 'active' || liveReceipt.refundedAmount > 0) && (
                     <div
@@ -1689,7 +1695,7 @@ export const AdminPaymentReceiptModal: React.FC<AdminPaymentReceiptModalProps> =
                 {/* Minimal Authorised Signatory & Scannable QR ONLY */}
                 <div className="bg-[#FAF6EC] border border-[#D8C79D] rounded-xl p-3 flex items-center justify-between gap-3 relative z-20">
                   <div className="space-y-0.5 text-[11px] min-w-0 flex-1">
-                    <div className="font-black text-[#144D2E]">
+                    <div className="font-heading font-bold text-xs text-[#144D2E]">
                       Authorised Signatory &bull; Stuvvy.in
                     </div>
                     <div className="text-[10px] text-[#3F5C4B]">

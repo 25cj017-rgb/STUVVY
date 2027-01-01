@@ -509,9 +509,10 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       `${window.location.origin}/stuvvy-full-logo.png`,
       item.qrDataUri
     );
+    const printScript = '<script>window.onload=function(){var d=false;function g(){if(d)return;d=true;window.print();}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){setTimeout(g,150);}).catch(g);setTimeout(g,1500);}else{g();}};</script>';
     const printReadyHtml = html.includes('</body>')
-      ? html.replace('</body>', '<script>window.onload=function(){window.print();};</script></body>')
-      : `${html}<script>window.onload=function(){window.print();};</script>`;
+      ? html.replace('</body>', `${printScript}</body>`)
+      : `${html}${printScript}`;
     const win = window.open('', '_blank', 'width=900,height=1050');
     if (!win) {
       setStatusMessage('Please allow popups to print or save receipt as PDF.');

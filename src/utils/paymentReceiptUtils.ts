@@ -579,29 +579,29 @@ export function buildPaymentReceiptEmailPayload(
   let rowNum = 1;
   const pastHistoryHtml =
     pastSubs.length > 0 || pastRecs.length > 0
-      ? `<div style="margin-bottom:16px;border:1px solid #D8CCB6;border-radius:10px;overflow:hidden;background:#FAF8F2;">
-          <div style="background:#F2E9D5;padding:7px 12px;font-size:10px;font-weight:800;color:#6E470A;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid #D8CCB6;">
+      ? `<div class="stuvvy-receipt-block" style="margin-bottom:10px;border:1px solid #D8CCB6;border-radius:10px;overflow:hidden;background:#FAF8F2;page-break-inside:avoid;break-inside:avoid;">
+          <div style="background:#F2E9D5;padding:5px 11px;font-size:9.5px;font-weight:800;color:#6E470A;text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid #D8CCB6;">
             Subscriber Continuity • Past Subscriptions &amp; Prior Receipt IDs
           </div>
           ${
             pastSubs.length > 0
-              ? `<table style="width:100%;border-collapse:collapse;font-size:11px;background:#FFFFFF;table-layout:fixed;">
+              ? `<table style="width:100%;border-collapse:collapse;font-size:10.5px;background:#FFFFFF;table-layout:fixed;">
                   <thead>
                     <tr style="background:#FAF8F2;color:#5A6D61;border-bottom:1px solid #E4D9C5;">
-                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Past Plan</th>
-                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Validity</th>
-                      <th style="width:28%;padding:6px 10px;text-align:left;font-weight:700;">Status / Prior Receipt ID</th>
-                      <th style="width:16%;padding:6px 10px;text-align:right;font-weight:700;">Paid</th>
+                      <th style="width:26%;padding:5px 9px;text-align:left;font-weight:700;">Past Plan</th>
+                      <th style="width:29%;padding:5px 9px;text-align:left;font-weight:700;">Validity</th>
+                      <th style="width:30%;padding:5px 9px;text-align:left;font-weight:700;">Status / Prior Receipt ID</th>
+                      <th style="width:15%;padding:5px 9px;text-align:right;font-weight:700;">Paid</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${pastSubs
                       .map(
                         (ps) => `<tr>
-                          <td style="padding:7px 10px;font-weight:700;color:#0B261A;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.planName)}</td>
-                          <td style="padding:7px 10px;color:#4D6155;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.validityDisplay || 'Prior Cycle')}</td>
-                          <td style="padding:7px 10px;color:#144D2E;font-family:monospace;font-size:10px;border-bottom:1px solid #F3EDE2;vertical-align:middle;word-break:break-word;">${escapeHtml(ps.status || 'Completed')}${ps.pastReceiptId ? ` • <strong>${escapeHtml(ps.pastReceiptId)}</strong>` : ''}</td>
-                          <td style="padding:7px 10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid'}</td>
+                          <td style="padding:5px 9px;font-weight:700;color:#0B261A;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.planName)}</td>
+                          <td style="padding:5px 9px;color:#4D6155;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${escapeHtml(ps.validityDisplay || 'Prior Cycle')}</td>
+                          <td style="padding:5px 9px;color:#144D2E;font-family:'JetBrains Mono',monospace;font-size:9.5px;border-bottom:1px solid #F3EDE2;vertical-align:middle;word-break:break-word;">${escapeHtml(ps.status || 'Completed')}${ps.pastReceiptId ? ` • <strong>${escapeHtml(ps.pastReceiptId)}</strong>` : ''}</td>
+                          <td style="padding:5px 9px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;border-bottom:1px solid #F3EDE2;vertical-align:middle;">${ps.amountPaid && ps.amountPaid > 0 ? formatInr(ps.amountPaid) : 'Paid'}</td>
                         </tr>`
                       )
                       .join('')}
@@ -611,11 +611,11 @@ export function buildPaymentReceiptEmailPayload(
           }
           ${
             pastRecs.length > 0
-              ? `<div style="padding:8px 12px;border-top:1px solid #E4D9C5;background:#FFFCF6;font-size:11px;color:#2B3E33;">
-                  <div style="font-size:10px;font-weight:800;color:#144D2E;text-transform:uppercase;margin-bottom:4px;">Earlier Payment Receipt IDs on File</div>
+              ? `<div style="padding:6px 11px;border-top:1px solid #E4D9C5;background:#FFFCF6;font-size:10.5px;color:#2B3E33;">
+                  <div style="font-size:9px;font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;">Earlier Payment Receipt IDs on File</div>
                   ${pastRecs
                     .map(
-                      (pr) => `<div style="margin-top:2px;font-family:monospace;font-size:10.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) | ${escapeHtml(pr.planName)} | <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}</div>`
+                      (pr) => `<div style="margin-top:1.5px;font-family:'JetBrains Mono',monospace;font-size:9.5px;">• <strong>${escapeHtml(pr.receiptId)}</strong> (${escapeHtml(pr.receiptDateDisplay)}) | ${escapeHtml(pr.planName)} | <strong>${formatInr(pr.totalPaid)}</strong>${pr.paymentMode ? ` via ${escapeHtml(pr.paymentMode)}` : ''}</div>`
                     )
                     .join('')}
                 </div>`
@@ -627,25 +627,60 @@ export function buildPaymentReceiptEmailPayload(
   const html = `
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8" /></head>
-<body style="margin:0;padding:16px;background:#FBF7EE;font-family:Inter,Arial,sans-serif;color:#1A2B21;">
-  <div style="max-width:650px;margin:0 auto;background:#FFFFFF;background-image:url('data:image/svg+xml,${watermarkSvg}');border:1.5px solid #D4C7AE;border-radius:16px;overflow:hidden;position:relative;">
+<head>
+  <meta charset="utf-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 7mm; }
+    * { box-sizing: border-box; }
+    .stuvvy-font-display { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; }
+    .stuvvy-font-sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif; }
+    .stuvvy-font-mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .stuvvy-receipt-sheet {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .stuvvy-receipt-header { padding: 10px 16px !important; }
+      .stuvvy-receipt-inner { padding: 11px 16px !important; }
+      .stuvvy-receipt-block { margin-bottom: 8px !important; }
+    }
+  </style>
+</head>
+<body class="stuvvy-font-sans" style="margin:0;padding:12px;background:#FBF7EE;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;color:#1A2B21;">
+  <div class="stuvvy-receipt-sheet" style="max-width:670px;margin:0 auto;background:#FFFFFF;background-image:url('data:image/svg+xml,${watermarkSvg}');border:1.5px solid #D4C7AE;border-radius:14px;overflow:hidden;position:relative;">
     <div style="height:4px;background:linear-gradient(90deg,#D49B35,#E6BE68,#D49B35);"></div>
-    <div style="background:linear-gradient(120deg,#EAF6EE 0%,#FAF6EC 55%,#FEF6DF 100%);color:#144D2E;padding:18px 22px;border-bottom:1.5px solid #D8C79D;">
+    <div class="stuvvy-receipt-header" style="background:linear-gradient(120deg,#EAF6EE 0%,#FAF6EC 55%,#FEF6DF 100%);color:#144D2E;padding:13px 18px;border-bottom:1.5px solid #D8C79D;">
       <table style="width:100%;border-collapse:collapse;">
         <tr>
-          <td style="width:58px;vertical-align:middle;padding-right:12px;">
-            <div style="width:52px;height:52px;border-radius:12px;background:#FFFFFF;padding:4px;border:1.5px solid #D49B35;text-align:center;">
-              <img src="${escapeHtml(logoSrc)}" alt="Stuvvy Logo" style="width:44px;height:44px;object-fit:contain;display:block;margin:0 auto;" />
+          <td style="width:52px;vertical-align:middle;padding-right:11px;">
+            <div style="width:46px;height:46px;border-radius:10px;background:#FFFFFF;padding:3px;border:1.5px solid #D49B35;text-align:center;">
+              <img src="${escapeHtml(logoSrc)}" alt="Stuvvy Logo" style="width:38px;height:38px;object-fit:contain;display:block;margin:0 auto;" />
             </div>
           </td>
           <td style="vertical-align:middle;">
-            <div style="font-size:20px;font-weight:800;letter-spacing:0.4px;color:#144D2E;">${escapeHtml(receipt.companyName)}</div>
-            <div style="font-size:11px;color:#8C5B12;font-weight:700;margin-top:2px;">Sit back and relax, let Stuvvy serve you.</div>
-            <div style="font-size:11px;color:#3F5C4B;margin-top:3px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
+            <div class="stuvvy-font-display" style="font-family:'Fraunces',Georgia,serif;font-size:21px;font-weight:700;letter-spacing:-0.2px;color:#144D2E;line-height:1.1;">${escapeHtml(receipt.companyName)}</div>
+            <div style="font-size:10.5px;color:#8C5B12;font-weight:700;margin-top:2px;">Sit back and relax, let Stuvvy serve you.</div>
+            <div style="font-size:10.5px;color:#3F5C4B;margin-top:2px;">${escapeHtml(receipt.companyLocation)} • <strong>FSSAI Reg. No: ${escapeHtml(receipt.fssaiNumber)}</strong></div>
           </td>
           <td style="text-align:right;vertical-align:middle;">
-            <span style="display:inline-block;background:${subStatus === 'cancelled' ? '#FEE2E2' : subStatus === 'closed' ? '#F2E9D5' : '#DCF2E3'};color:${subStatus === 'cancelled' ? '#991B1B' : subStatus === 'closed' ? '#6E470A' : '#144D2E'};font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : subStatus === 'closed' ? '#D4B475' : '#82CAA0'};letter-spacing:0.5px;">
+            <span style="display:inline-block;background:${subStatus === 'cancelled' ? '#FEE2E2' : subStatus === 'closed' ? '#F2E9D5' : '#DCF2E3'};color:${subStatus === 'cancelled' ? '#991B1B' : subStatus === 'closed' ? '#6E470A' : '#144D2E'};font-size:9.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : subStatus === 'closed' ? '#D4B475' : '#82CAA0'};letter-spacing:0.6px;">
               ${escapeHtml(receipt.statusLabel)}
             </span>
           </td>
@@ -653,62 +688,62 @@ export function buildPaymentReceiptEmailPayload(
       </table>
     </div>
 
-    <div style="padding:20px 24px;">
-      <table style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
+    <div class="stuvvy-receipt-inner" style="padding:14px 18px;">
+      <table class="stuvvy-receipt-block" style="width:100%;border-collapse:collapse;margin-bottom:10px;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
         <tr>
-          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;vertical-align:middle;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Official Receipt No</div>
-            <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.receiptId)}</div>
+          <td style="padding:7px 12px;border-right:1px solid #E4D9C5;width:36%;vertical-align:middle;">
+            <div style="font-size:8.5px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;">Official Receipt No</div>
+            <div class="stuvvy-font-mono" style="font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.receiptId)}</div>
           </td>
-          <td style="padding:10px 14px;border-right:1px solid #E4D9C5;width:34%;vertical-align:middle;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Customer Stuvvy ID</div>
-            <div style="font-size:13px;font-weight:900;font-family:monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.stuvvyPassId)}</div>
+          <td style="padding:7px 12px;border-right:1px solid #E4D9C5;width:34%;vertical-align:middle;">
+            <div style="font-size:8.5px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;">Customer Stuvvy ID</div>
+            <div class="stuvvy-font-mono" style="font-size:12px;font-weight:800;font-family:'JetBrains Mono',monospace;color:#144D2E;margin-top:2px;">${escapeHtml(receipt.stuvvyPassId)}</div>
           </td>
-          <td style="padding:10px 14px;width:32%;text-align:right;vertical-align:middle;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.5px;">Receipt Date</div>
-            <div style="font-size:12px;font-weight:800;color:#1A3B2A;margin-top:2px;">${escapeHtml(receipt.receiptDateDisplay)}</div>
+          <td style="padding:7px 12px;width:30%;text-align:right;vertical-align:middle;">
+            <div style="font-size:8.5px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;">Receipt Date</div>
+            <div style="font-size:11.5px;font-weight:800;color:#1A3B2A;margin-top:2px;">${escapeHtml(receipt.receiptDateDisplay)}</div>
           </td>
         </tr>
       </table>
 
-      <table style="width:100%;border-collapse:separate;border-spacing:0;margin-bottom:16px;border:1px solid #E4D9C5;border-radius:10px;background:#FAF8F2;">
+      <table class="stuvvy-receipt-block" style="width:100%;border-collapse:separate;border-spacing:0;margin-bottom:10px;border:1px solid #E4D9C5;border-radius:10px;background:#FAF8F2;">
         <tr>
-          <td style="width:50%;padding:12px 16px;vertical-align:top;border-right:1px solid #E4D9C5;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;margin-bottom:6px;">Billed To / Subscriber</div>
-            <div style="font-size:13px;font-weight:900;color:#0B261A;">${escapeHtml(receipt.customerName)}</div>
-            <div style="font-size:11px;color:#2B3E33;margin-top:4px;font-family:monospace;font-weight:700;">+91 ${escapeHtml(receipt.customerMobile)}</div>
-            ${receipt.customerEmail ? `<div style="font-size:11px;color:#456352;margin-top:2px;word-break:break-all;">${escapeHtml(receipt.customerEmail)}</div>` : ''}
-            ${receipt.customerAddress ? `<div style="font-size:10.5px;color:#5A6D61;margin-top:4px;line-height:1.45;">${escapeHtml(receipt.customerAddress)}</div>` : ''}
+          <td style="width:52%;padding:9px 13px;vertical-align:top;border-right:1px solid #E4D9C5;">
+            <div style="font-size:8.5px;font-weight:800;text-transform:uppercase;color:#6E470A;letter-spacing:0.6px;margin-bottom:4px;">Billed To / Subscriber</div>
+            <div class="stuvvy-font-display" style="font-family:'Fraunces',Georgia,serif;font-size:13.5px;font-weight:700;color:#0B261A;">${escapeHtml(receipt.customerName)}</div>
+            <div class="stuvvy-font-mono" style="font-size:10.5px;color:#2B3E33;margin-top:2px;font-family:'JetBrains Mono',monospace;font-weight:700;">+91 ${escapeHtml(receipt.customerMobile)}</div>
+            ${receipt.customerEmail ? `<div style="font-size:10px;color:#456352;margin-top:1.5px;word-break:break-all;">${escapeHtml(receipt.customerEmail)}</div>` : ''}
+            ${receipt.customerAddress ? `<div style="font-size:10px;color:#5A6D61;margin-top:3px;line-height:1.35;">${escapeHtml(receipt.customerAddress)}</div>` : ''}
           </td>
-          <td style="width:50%;padding:12px 16px;vertical-align:top;">
-            <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#144D2E;letter-spacing:0.6px;margin-bottom:6px;">Issued By / Merchant</div>
-            <div style="font-size:12px;font-weight:800;color:#0B261A;">${escapeHtml(receipt.companyName)} (${escapeHtml(receipt.companySubTitle)})</div>
-            <div style="font-size:10.5px;color:#456352;margin-top:3px;">${escapeHtml(receipt.companyLocation)}</div>
-            <div style="font-size:10.5px;color:#456352;margin-top:2px;">FSSAI: <strong>${escapeHtml(receipt.fssaiNumber)}</strong></div>
-            <div style="font-size:10.5px;color:#456352;margin-top:2px;">Desk: ${escapeHtml(receipt.supportPhone)}</div>
+          <td style="width:48%;padding:9px 13px;vertical-align:top;">
+            <div style="font-size:8.5px;font-weight:800;text-transform:uppercase;color:#144D2E;letter-spacing:0.6px;margin-bottom:4px;">Issued By / Merchant</div>
+            <div class="stuvvy-font-display" style="font-family:'Fraunces',Georgia,serif;font-size:12.5px;font-weight:700;color:#0B261A;">${escapeHtml(receipt.companyName)} <span style="font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:10.5px;font-weight:600;color:#456352;">(${escapeHtml(receipt.companySubTitle)})</span></div>
+            <div style="font-size:10px;color:#456352;margin-top:2px;">${escapeHtml(receipt.companyLocation)}</div>
+            <div style="font-size:10px;color:#456352;margin-top:1.5px;">FSSAI: <strong>${escapeHtml(receipt.fssaiNumber)}</strong></div>
+            <div style="font-size:10px;color:#456352;margin-top:1.5px;">Desk: ${escapeHtml(receipt.supportPhone)}</div>
           </td>
         </tr>
       </table>
 
-      <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px;border:1px solid #E4D9C5;border-radius:10px;background:#FFFFFF;">
+      <table class="stuvvy-receipt-block" style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;border:1px solid #E4D9C5;border-radius:10px;background:#FFFFFF;">
         <tr style="background:#FAF8F2;border-bottom:1px solid #E4D9C5;">
-          <td style="padding:7px 12px;font-size:10px;font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.5px;" colspan="2">
+          <td style="padding:5px 11px;font-size:9px;font-weight:800;color:#144D2E;text-transform:uppercase;letter-spacing:0.6px;" colspan="2">
             Current Subscription Coverage
           </td>
         </tr>
         <tr>
-          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;border-bottom:1px solid #F2ECE0;width:36%;">Plan &amp; Included Meals</td>
-          <td style="padding:8px 12px;font-weight:800;color:#0B261A;text-align:right;border-bottom:1px solid #F2ECE0;">${escapeHtml(receipt.planName)} (${escapeHtml(receipt.mealsDisplay)})</td>
+          <td style="padding:6px 11px;color:#5A6D61;font-weight:600;border-bottom:1px solid #F2ECE0;width:36%;">Plan &amp; Included Meals</td>
+          <td style="padding:6px 11px;font-weight:800;color:#0B261A;text-align:right;border-bottom:1px solid #F2ECE0;">${escapeHtml(receipt.planName)} (${escapeHtml(receipt.mealsDisplay)})</td>
         </tr>
         <tr>
-          <td style="padding:8px 12px;color:#5A6D61;font-weight:600;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">Validity Window</td>
-          <td style="padding:8px 12px;font-weight:700;color:#0B261A;text-align:right;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">${escapeHtml(receipt.validityDisplay)}</td>
+          <td style="padding:6px 11px;color:#5A6D61;font-weight:600;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">Validity Window</td>
+          <td style="padding:6px 11px;font-weight:700;color:#0B261A;text-align:right;${receipt.transferredFromName ? 'border-bottom:1px solid #F2ECE0;' : ''}">${escapeHtml(receipt.validityDisplay)}</td>
         </tr>
         ${
           receipt.transferredFromName
             ? `<tr style="background:#F4F8FD;">
-          <td style="padding:8px 12px;color:#1D4ED8;font-weight:700;">Transferred From</td>
-          <td style="padding:8px 12px;font-weight:800;color:#1E3A8A;text-align:right;">
+          <td style="padding:6px 11px;color:#1D4ED8;font-weight:700;">Transferred From</td>
+          <td style="padding:6px 11px;font-weight:800;color:#1E3A8A;text-align:right;">
             ${escapeHtml(receipt.transferredFromName)}${
               receipt.transferredFromMobile ? ` (+91 ${escapeHtml(receipt.transferredFromMobile)})` : ''
             }${receipt.transferredAt ? ` &bull; ${escapeHtml(receipt.transferredAt)}` : ''}
@@ -718,68 +753,68 @@ export function buildPaymentReceiptEmailPayload(
         }
       </table>
 
-      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;border:1px solid #B8DEC5;">
+      <table class="stuvvy-receipt-block" style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;border:1px solid #B8DEC5;page-break-inside:avoid;break-inside:avoid;">
         <thead>
           <tr style="background:#E4F2E9;color:#144D2E;">
-            <th style="padding:8px 10px;text-align:center;width:38px;border-bottom:1px solid #B8DEC5;border-right:1px solid #CBE6D5;">#</th>
-            <th style="padding:8px 12px;text-align:left;border-bottom:1px solid #B8DEC5;">Particulars / Description</th>
-            <th style="padding:8px 12px;text-align:right;width:132px;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
+            <th style="padding:6px 8px;text-align:center;width:34px;border-bottom:1px solid #B8DEC5;border-right:1px solid #CBE6D5;">#</th>
+            <th style="padding:6px 11px;text-align:left;border-bottom:1px solid #B8DEC5;">Particulars / Description</th>
+            <th style="padding:6px 11px;text-align:right;width:128px;border-bottom:1px solid #B8DEC5;">Amount (INR)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="padding:9px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
-            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">${escapeHtml(receipt.planName)} Subscription Charge</td>
-            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.planAmount)}</td>
+            <td style="padding:7px 8px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">${escapeHtml(receipt.planName)} Subscription Charge</td>
+            <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.planAmount)}</td>
           </tr>
           ${
             receipt.lunchBoxDeposit > 0
               ? `<tr>
-            <td style="padding:9px 10px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
-            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">Insulated Lunch Box Deposit (Refundable)</td>
-            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.lunchBoxDeposit)}</td>
+            <td style="padding:7px 8px;text-align:center;color:#5A6D61;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;font-weight:600;vertical-align:middle;">Insulated Lunch Box Deposit (Refundable)</td>
+            <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">${formatInr(receipt.lunchBoxDeposit)}</td>
           </tr>`
               : hasCarriedDeposit
                 ? `<tr style="background:#FFFBF0;">
-            <td style="padding:9px 10px;text-align:center;color:#8C5B12;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
-            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;vertical-align:middle;">
+            <td style="padding:7px 8px;text-align:center;color:#8C5B12;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">0${rowNum++}</td>
+            <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;vertical-align:middle;">
               <div style="font-weight:700;color:#6E470A;">Insulated Box Deposit (Carried Forward &bull; Refund Eligible: ${formatInr(priorDepAmt)})</div>
-              <div style="font-size:10.5px;color:#5A4625;margin-top:2px;">Already paid on <strong>${escapeHtml(
+              <div style="font-size:10px;color:#5A4625;margin-top:1.5px;">Already paid on <strong>${escapeHtml(
                 receipt.priorDepositPaidDate || 'Earlier Cycle'
               )}</strong>${
                   receipt.priorDepositReceiptId
-                    ? ` &bull; Old Receipt: <span style="font-family:monospace;font-weight:700;">${escapeHtml(
+                    ? ` &bull; Old Receipt: <span style="font-family:'JetBrains Mono',monospace;font-weight:700;">${escapeHtml(
                         receipt.priorDepositReceiptId
                       )}</span>`
                     : ''
                 } &bull; Eligible on cancellation &amp; box return</div>
             </td>
-            <td style="padding:9px 12px;text-align:right;font-weight:800;color:#144D2E;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">₹0 <div style="font-size:9.5px;color:#8C5B12;font-weight:700;">(Held: ${formatInr(priorDepAmt)})</div></td>
+            <td style="padding:7px 11px;text-align:right;font-weight:800;color:#144D2E;font-variant-numeric:tabular-nums;border-bottom:1px solid #F0EAE0;vertical-align:middle;">₹0 <div style="font-size:9px;color:#8C5B12;font-weight:700;">(Held: ${formatInr(priorDepAmt)})</div></td>
           </tr>`
                 : ''
           }
           ${
             receipt.referralDiscount > 0
               ? `<tr>
-            <td style="padding:9px 10px;text-align:center;color:#144D2E;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">-</td>
-            <td style="padding:9px 12px;border-bottom:1px solid #F0EAE0;color:#144D2E;font-weight:700;vertical-align:middle;">Refer &amp; Eat Credit Discount</td>
-            <td style="padding:9px 12px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#144D2E;border-bottom:1px solid #F0EAE0;vertical-align:middle;">- ${formatInr(receipt.referralDiscount)}</td>
+            <td style="padding:7px 8px;text-align:center;color:#144D2E;border-bottom:1px solid #F0EAE0;border-right:1px solid #F0EAE0;vertical-align:middle;">-</td>
+            <td style="padding:7px 11px;border-bottom:1px solid #F0EAE0;color:#144D2E;font-weight:700;vertical-align:middle;">Refer &amp; Eat Credit Discount</td>
+            <td style="padding:7px 11px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#144D2E;border-bottom:1px solid #F0EAE0;vertical-align:middle;">- ${formatInr(receipt.referralDiscount)}</td>
           </tr>`
               : ''
           }
           <tr style="background:#DCF2E3;">
-            <td style="padding:10px 12px;font-weight:800;color:#144D2E;vertical-align:middle;" colspan="2">
+            <td style="padding:8px 11px;font-weight:800;color:#144D2E;vertical-align:middle;" colspan="2">
               Total Amount Received (Paid)
-              <div style="font-size:10.5px;font-family:monospace;font-weight:700;color:#2B4E3A;margin-top:2px;">Mode: ${escapeHtml(receipt.paymentMode)} • UTR / Ref: ${escapeHtml(receipt.paymentReference)}</div>
+              <div class="stuvvy-font-mono" style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:700;color:#2B4E3A;margin-top:2px;">Mode: ${escapeHtml(receipt.paymentMode)} • UTR / Ref: ${escapeHtml(receipt.paymentReference)}</div>
             </td>
-            <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#0B261A;vertical-align:middle;">${formatInr(receipt.totalPaid)}</td>
+            <td class="stuvvy-font-display" style="padding:8px 11px;text-align:right;font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#0B261A;vertical-align:middle;">${formatInr(receipt.totalPaid)}</td>
           </tr>
           ${
             hasClosureSettlement
               ? `<tr style="background:${subStatus === 'cancelled' ? '#FEF2F2' : '#FAF6EC'};border-top:1px solid ${subStatus === 'cancelled' ? '#FCA5A5' : '#D8C79D'};">
-            <td style="padding:9px 12px;font-weight:800;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;" colspan="2">
+            <td style="padding:7px 11px;font-weight:800;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;" colspan="2">
               Subscription Status: ${subStatus === 'cancelled' ? 'CANCELLED' : subStatus === 'closed' ? 'CLOSED' : 'SETTLED'}
-              <div style="font-size:10.5px;font-weight:600;color:${subStatus === 'cancelled' ? '#7F1D1D' : '#5A4625'};margin-top:2px;">
+              <div style="font-size:10px;font-weight:600;color:${subStatus === 'cancelled' ? '#7F1D1D' : '#5A4625'};margin-top:1.5px;">
                 ${
                   refundedAmt > 0
                     ? `Refunded Amount: ${formatInr(refundedAmt)} • Net Settled: ${formatInr(netRetained)}`
@@ -789,7 +824,7 @@ export function buildPaymentReceiptEmailPayload(
                 }
               </div>
             </td>
-            <td style="padding:9px 12px;text-align:right;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;">
+            <td style="padding:7px 11px;text-align:right;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;color:${subStatus === 'cancelled' ? '#991B1B' : '#6E470A'};vertical-align:middle;">
               ${refundedAmt > 0 ? `Refunded: ${formatInr(refundedAmt)}` : 'Refund: ₹0'}
             </td>
           </tr>`
@@ -802,24 +837,24 @@ export function buildPaymentReceiptEmailPayload(
 
       ${
         receipt.notes
-          ? `<div style="font-size:11px;color:#456352;background:#FAF8F2;border:1px solid #E4D9C5;padding:9px 12px;border-radius:8px;margin-bottom:14px;"><strong>Note:</strong> ${escapeHtml(receipt.notes)}</div>`
+          ? `<div class="stuvvy-receipt-block" style="font-size:10.5px;color:#456352;background:#FAF8F2;border:1px solid #E4D9C5;padding:7px 11px;border-radius:8px;margin-bottom:9px;"><strong>Note:</strong> ${escapeHtml(receipt.notes)}</div>`
           : ''
       }
 
-      <table role="presentation" style="width:100%;border-collapse:collapse;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;">
+      <table role="presentation" style="width:100%;border-collapse:collapse;background:#FAF6EC;border:1px solid #D8C79D;border-radius:10px;page-break-inside:avoid;break-inside:avoid;">
         <tr>
-          <td style="padding:12px 16px;vertical-align:middle;font-size:11px;color:#3F5C4B;">
-            <div style="font-weight:800;color:#144D2E;font-size:12px;">Authorised Signatory &bull; Stuvvy.in</div>
-            <div style="margin-top:4px;font-size:10.5px;">${escapeHtml(receipt.companySubTitle)} &bull; ${escapeHtml(receipt.companyLocation)}</div>
-            <div style="margin-top:2px;font-size:10.5px;">Desk: ${escapeHtml(receipt.supportPhone)} &bull; ${escapeHtml(receipt.supportEmail)}</div>
+          <td style="padding:9px 13px;vertical-align:middle;font-size:10.5px;color:#3F5C4B;">
+            <div class="stuvvy-font-display" style="font-family:'Fraunces',Georgia,serif;font-weight:700;color:#144D2E;font-size:12.5px;">Authorised Signatory &bull; Stuvvy.in</div>
+            <div style="margin-top:2px;font-size:10px;">${escapeHtml(receipt.companySubTitle)} &bull; ${escapeHtml(receipt.companyLocation)}</div>
+            <div style="margin-top:1.5px;font-size:10px;">Desk: ${escapeHtml(receipt.supportPhone)} &bull; ${escapeHtml(receipt.supportEmail)}</div>
           </td>
           ${
             qrCodeDataUri
-              ? `<td style="padding:10px 14px;width:88px;text-align:center;vertical-align:middle;">
+              ? `<td style="padding:7px 11px;width:78px;text-align:center;vertical-align:middle;">
                   <a href="${escapeHtml(effectiveVerifyUrl)}" style="display:inline-block;background:#FFFFFF;border:1px solid #D4C7AE;border-radius:8px;padding:3px;">
-                    <img src="${escapeHtml(qrCodeDataUri)}" alt="Scan QR" style="width:66px;height:66px;display:block;" />
+                    <img src="${escapeHtml(qrCodeDataUri)}" alt="Scan QR" style="width:58px;height:58px;display:block;" />
                   </a>
-                  <div style="font-size:9px;font-weight:700;color:#6E470A;margin-top:3px;">Scan QR</div>
+                  <div style="font-size:8.5px;font-weight:700;color:#6E470A;margin-top:2px;">Scan QR</div>
                 </td>`
               : ''
           }
