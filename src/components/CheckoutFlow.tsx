@@ -177,6 +177,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [email, setEmail] = useState('orders@stuvvy.in');
   const [address, setAddress] = useState(user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || '');
   const [deliverySlot, setDeliverySlot] = useState('Morning Breakfast (7:30 - 8:30 AM)');
+  const [referredByGymChoice, setReferredByGymChoice] = useState<'no' | 'yes'>('no');
+  const [gymName, setGymName] = useState<string>('');
+  const [gymLocation, setGymLocation] = useState<string>('');
 
   // Sync address, fullName, and mobile when user updates from customers.csv
   useEffect(() => {
@@ -462,6 +465,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       document.getElementById('checkout-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return false;
     }
+    if (isProteinBowl && referredByGymChoice === 'yes') {
+      if (gymName.trim().length < 2) {
+        setFormError('Please enter the Gym Name that referred you, or select "No" for individual orders.');
+        document.getElementById('gym-referral-dropdown-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+      }
+      if (gymLocation.trim().length < 2) {
+        setFormError('Please enter the Gym Location / Area for commission tracking.');
+        document.getElementById('gym-referral-dropdown-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+      }
+    }
     setFormError('');
     return true;
   };
@@ -498,6 +513,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   : 'STUVVY PRO'
                 : currentPlan.name,
           restDay: isProteinBowl && proteinPackType === 'monthly' ? proteinOffDay : undefined,
+          referredByGym: isProteinBowl ? referredByGymChoice === 'yes' : undefined,
+          gymName: isProteinBowl && referredByGymChoice === 'yes' ? gymName.trim() : undefined,
+          gymLocation: isProteinBowl && referredByGymChoice === 'yes' ? gymLocation.trim() : undefined,
           requestedMeals: isProteinBowl || isMonthlyStandard || is3Plus1 ? selectedMeals : ['Breakfast', 'Lunch', 'Dinner'],
           startDate: checkoutStartDate,
           paymentAmount: String(finalPayableTotal),
@@ -577,6 +595,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
       `Plan: ${currentMode === 'cart' ? 'Custom Meal Order' : currentPlan.name} (${mealSummary})`,
       `Start Date: ${checkoutStartDate}`,
       `Packaging: ${isEligibleForDeposit && includeLunchBoxDeposit ? 'Insulated Lunch Box (₹699 Deposit)' : 'Regular Packaging'}`,
+      ...(isProteinBowl && referredByGymChoice === 'yes' && gymName.trim()
+        ? [`Gym Referral: ${gymName.trim()}${gymLocation.trim() ? ` (${gymLocation.trim()})` : ''}`]
+        : []),
       ...(verifiedReferrer ? [`Referred By: ${verifiedReferrer.referrerName} (${verifiedReferrer.stuvvyId})`] : []),
       ...(referralDiscountApplied > 0 ? [`Refer & Eat Discount Applied: -₹${referralDiscountApplied}`] : []),
       `Total Payable: ₹${finalPayableTotal}`,
@@ -1580,6 +1601,77 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       />
                     </div>
                   )}
+
+                  {isProteinBowl && (
+                    <div
+                      id="gym-referral-dropdown-section"
+                      className="sm:col-span-2 p-4 rounded-2xl bg-[#FFF5EC] border border-[#FDBA74] space-y-3"
+                    >
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="gym-referral-select"
+                          className="block text-xs font-black text-[#0B0B0C]"
+                        >
+                          Are you referred by any gym?
+                        </label>
+                        <select
+                          id="gym-referral-select"
+                          value={referredByGymChoice}
+                          onChange={(e) => {
+                            const val = e.target.value === 'yes' ? 'yes' : 'no';
+                            setReferredByGymChoice(val);
+                            if (val === 'no') {
+                              setGymName('');
+                              setGymLocation('');
+                            }
+                            setFormError('');
+                          }}
+                          className="w-full px-3.5 py-2.5 bg-white border border-[#EA580C]/40 rounded-xl text-xs font-bold text-[#0B0B0C] focus:outline-none focus:border-[#EA580C] cursor-pointer"
+                        >
+                          <option value="no">No — Individual (Not Referred by a Gym)</option>
+                          <option value="yes">Yes — Referred by a Gym</option>
+                        </select>
+                      </div>
+
+                      {referredByGymChoice === 'yes' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div>
+                            <label className="block text-[11px] font-bold text-zinc-800 mb-1">
+                              Gym Name
+                            </label>
+                            <input
+                              type="text"
+                              value={gymName}
+                              onChange={(e) => {
+                                setGymName(e.target.value);
+                                setFormError('');
+                              }}
+                              placeholder="e.g. Iron Core Fitness / Slam Fitness"
+                              className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#EA580C]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-zinc-800 mb-1">
+                              Gym Location / Area
+                            </label>
+                            <input
+                              type="text"
+                              value={gymLocation}
+                              onChange={(e) => {
+                                setGymLocation(e.target.value);
+                                setFormError('');
+                              }}
+                              placeholder="e.g. RS Puram, Peelamedu, Coimbatore"
+                              className="w-full px-3.5 py-2.5 bg-white border border-zinc-300 rounded-xl text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#EA580C]"
+                            />
+                          </div>
+                          <p className="sm:col-span-2 text-[11px] font-semibold text-[#9A3412]">
+                            These gym details go directly to Stuvvy Admin so we can provide partner commissions.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -2017,6 +2109,18 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                     <span>Insulated Lunch Box Deposit (Refundable)</span>
                   </span>
                   <span className="font-mono font-black text-[#9A5B12] shrink-0 text-right">+₹{INSULATED_LUNCH_BOX_DEPOSIT}</span>
+                </div>
+              )}
+
+              {/* GYM REFERRAL LINE ITEM */}
+              {isProteinBowl && referredByGymChoice === 'yes' && gymName.trim() && (
+                <div className="flex items-start justify-between gap-3 text-[#C2410C] pt-1 border-t border-[#D7E8DD]">
+                  <span className="font-bold min-w-0">
+                    Gym Referral ({gymName.trim()})
+                  </span>
+                  <span className="font-semibold shrink-0 text-right">
+                    {gymLocation.trim() || 'Linked for Commission'}
+                  </span>
                 </div>
               )}
 

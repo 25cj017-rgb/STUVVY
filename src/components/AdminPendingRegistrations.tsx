@@ -12,6 +12,7 @@ import {
   Search,
   Receipt,
   Trash2,
+  Dumbbell,
 } from 'lucide-react';
 import { formatStandardDate, parseDateFlexible } from '@/utils/subscriptionUtils';
 import { splitReceiptPlanAndBoxDeposit } from '@/utils/paymentReceiptUtils';
@@ -46,6 +47,14 @@ export interface PendingRegistrationRow {
   adminRemarks?: string;
   hasInsulatedLunchBox?: boolean;
   lunchBoxDeposit?: number;
+  referredByGym?: boolean;
+  gymName?: string;
+  gymLocation?: string;
+  restDay?: string;
+  gymCommissionStatus?: 'pending' | 'paid';
+  gymCommissionAmount?: number;
+  gymCommissionPaidAt?: string;
+  gymCommissionRef?: string;
   updatedAt?: string;
 }
 
@@ -96,10 +105,11 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
 }) => {
   const [items, setItems] = useState<PendingRegistrationRow[]>([]);
   const [gatewayEvents, setGatewayEvents] = useState<GatewayPaymentEventRecord[]>([]);
-  const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0 });
+  const [counts, setCounts] = useState({ pendingTotal: 0, approvedTotal: 0, rejectedTotal: 0, verifiedActiveCount: 0, gatewayEventsCount: 0, gymReferralsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'gym-referrals' | 'gateway' | 'rejected' | 'all'>('pending');
+  const [commissionInputs, setCommissionInputs] = useState<Record<string, { amount: string; ref: string }>>({});
   const [recentlyApprovedKeys, setRecentlyApprovedKeys] = useState<string[]>([]);
   const [actioningKey, setActioningKey] = useState<string | null>(null);
 
@@ -201,19 +211,23 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
     const isRejected = item.subscriptionState === 'rejected';
     const isApproved = item.paymentState === 'payment_verified' && !isRejected;
     const isSessionApproved = isApproved && recentlyApprovedKeys.includes(item.mobile);
+    const isGymRef = Boolean(item.referredByGym && item.gymName);
 
     if (statusFilter === 'pending') {
       if (isRejected) return false;
       if (isApproved && !isSessionApproved) return false;
     }
     if (statusFilter === 'approved' && !isApproved) return false;
+    if (statusFilter === 'gym-referrals' && !isGymRef) return false;
     if (statusFilter === 'rejected' && !isRejected) return false;
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       return (
         item.name.toLowerCase().includes(q) ||
         item.mobile.includes(q) ||
-        item.plan.toLowerCase().includes(q)
+        item.plan.toLowerCase().includes(q) ||
+        (item.gymName || '').toLowerCase().includes(q) ||
+        (item.gymLocation || '').toLowerCase().includes(q)
       );
     }
     return true;
@@ -301,6 +315,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
               [
                 { id: 'pending', label: `Pending (${counts.pendingTotal})` },
                 { id: 'approved', label: `Approved (${counts.approvedTotal ?? 0})` },
+                { id: 'gym-referrals', label: `Gym Referrals (${counts.gymReferralsCount ?? items.filter((i) => i.referredByGym && i.gymName).length})` },
                 { id: 'gateway', label: `Gateway Tracker (${gatewayEvents.length})` },
                 { id: 'rejected', label: `Rejected (${counts.rejectedTotal})` },
                 { id: 'all', label: 'All' },
@@ -482,6 +497,74 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                           )}
                           {item.adminRemarks && (
                             <p className="text-[10px] italic text-amber-800">{item.adminRemarks}</p>
+                          )}
+                          {item.referredByGym && item.gymName && (
+                            <div className="mt-1.5 p-2 rounded-xl bg-orange-50 border border-orange-200 space-y-1.5">
+                              <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#EA580C]">
+                                  <Dumbbell className="w-3 h-3" />
+                                  <span>Gym Referral</span>
+                                </span>
+                                <span
+                                  className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                    item.gymCommissionStatus === 'paid'
+                                      ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                      : 'bg-white text-orange-800 border-orange-300'
+                                  }`}
+                                >
+                                  {item.gymCommissionStatus === 'paid'
+                                    ? `Paid${item.gymCommissionAmount ? ` ₹${item.gymCommissionAmount}` : ''}`
+                                    : 'Commission Pending'}
+                                </span>
+                              </div>
+                              <div className="text-[11px] font-extrabold text-zinc-900">
+                                {item.gymName}
+                                {item.gymLocation ? ` • ${item.gymLocation}` : ''}
+                              </div>
+                              {item.restDay && (
+                                <div className="text-[10px] font-bold text-zinc-600">
+                                  Weekly Off Day: {item.restDay}
+                                </div>
+                              )}
+                              {item.gymCommissionStatus !== 'paid' && (
+                                <div className="flex items-center gap-1 pt-0.5">
+                                  <input
+                                    type="number"
+                                    placeholder="₹ Comm."
+                                    value={commissionInputs[item.customerKey]?.amount || ''}
+                                    onChange={(e) =>
+                                      setCommissionInputs((prev) => ({
+                                        ...prev,
+                                        [item.customerKey]: {
+                                          amount: e.target.value,
+                                          ref: prev[item.customerKey]?.ref || '',
+                                        },
+                                      }))
+                                    }
+                                    className="w-20 px-2 py-1 rounded-md border border-orange-300 bg-white text-[10.5px] font-bold text-zinc-900 outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={actioningKey === item.mobile}
+                                    onClick={() => {
+                                      const val = commissionInputs[item.customerKey];
+                                      callRegistrationAction({
+                                        action: 'update_gym_commission',
+                                        customerName: item.name,
+                                        customerMobile: item.mobile,
+                                        planName: item.plan,
+                                        gymCommissionStatus: 'paid',
+                                        gymCommissionAmount: val?.amount ? Number(val.amount) : undefined,
+                                        gymCommissionRef: val?.ref || 'Admin Settled',
+                                      });
+                                    }}
+                                    className="px-2 py-1 rounded-md bg-[#0B0B0C] hover:bg-zinc-800 text-white text-[10px] font-black cursor-pointer"
+                                  >
+                                    Mark Paid
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           )}
                         </td>
 
@@ -705,6 +788,74 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                         )}
                         {item.adminRemarks && (
                           <p className="text-[10.5px] italic text-amber-800">{item.adminRemarks}</p>
+                        )}
+                        {item.referredByGym && item.gymName && (
+                          <div className="mt-1.5 p-2.5 rounded-xl bg-orange-50 border border-orange-200 space-y-1.5">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#EA580C]">
+                                <Dumbbell className="w-3 h-3" />
+                                <span>Gym Referral Commission</span>
+                              </span>
+                              <span
+                                className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                  item.gymCommissionStatus === 'paid'
+                                    ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                    : 'bg-white text-orange-800 border-orange-300'
+                                }`}
+                              >
+                                {item.gymCommissionStatus === 'paid'
+                                  ? `Commission Paid${item.gymCommissionAmount ? ` ₹${item.gymCommissionAmount}` : ''}`
+                                  : 'Commission Pending'}
+                              </span>
+                            </div>
+                            <div className="text-xs font-extrabold text-zinc-900">
+                              {item.gymName}
+                              {item.gymLocation ? ` • ${item.gymLocation}` : ''}
+                            </div>
+                            {item.restDay && (
+                              <div className="text-[10.5px] font-bold text-zinc-600">
+                                Weekly Off Day: {item.restDay}
+                              </div>
+                            )}
+                            {item.gymCommissionStatus !== 'paid' && (
+                              <div className="flex items-center gap-1.5 pt-1">
+                                <input
+                                  type="number"
+                                  placeholder="₹ Comm. Amount"
+                                  value={commissionInputs[item.customerKey]?.amount || ''}
+                                  onChange={(e) =>
+                                    setCommissionInputs((prev) => ({
+                                      ...prev,
+                                      [item.customerKey]: {
+                                        amount: e.target.value,
+                                        ref: prev[item.customerKey]?.ref || '',
+                                      },
+                                    }))
+                                  }
+                                  className="w-28 px-2.5 py-1.5 rounded-lg border border-orange-300 bg-white text-xs font-bold text-zinc-900 outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={actioningKey === item.mobile}
+                                  onClick={() => {
+                                    const val = commissionInputs[item.customerKey];
+                                    callRegistrationAction({
+                                      action: 'update_gym_commission',
+                                      customerName: item.name,
+                                      customerMobile: item.mobile,
+                                      planName: item.plan,
+                                      gymCommissionStatus: 'paid',
+                                      gymCommissionAmount: val?.amount ? Number(val.amount) : undefined,
+                                      gymCommissionRef: val?.ref || 'Admin Settled',
+                                    });
+                                  }}
+                                  className="px-3 py-1.5 rounded-lg bg-[#0B0B0C] hover:bg-zinc-800 text-white text-xs font-black cursor-pointer"
+                                >
+                                  Mark Commission Paid
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                       <div className="text-left sm:text-right shrink-0 tabular-nums">

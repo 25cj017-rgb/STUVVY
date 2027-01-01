@@ -100,6 +100,14 @@ export async function GET(request: NextRequest) {
       adminRemarks?: string;
       hasInsulatedLunchBox?: boolean;
       lunchBoxDeposit?: number;
+      referredByGym?: boolean;
+      gymName?: string;
+      gymLocation?: string;
+      restDay?: string;
+      gymCommissionStatus?: 'pending' | 'paid';
+      gymCommissionAmount?: number;
+      gymCommissionPaidAt?: string;
+      gymCommissionRef?: string;
       updatedAt?: string;
     }> = [];
 
@@ -171,6 +179,14 @@ export async function GET(request: NextRequest) {
           adminRemarks: override?.adminRemarks,
           hasInsulatedLunchBox: row.hasInsulatedLunchBox || override?.hasInsulatedLunchBox,
           lunchBoxDeposit: row.lunchBoxDeposit || override?.lunchBoxDeposit,
+          referredByGym: override?.referredByGym,
+          gymName: override?.gymName,
+          gymLocation: override?.gymLocation,
+          restDay: override?.restDay,
+          gymCommissionStatus: override?.gymCommissionStatus,
+          gymCommissionAmount: override?.gymCommissionAmount,
+          gymCommissionPaidAt: override?.gymCommissionPaidAt,
+          gymCommissionRef: override?.gymCommissionRef,
           updatedAt: override?.updatedAt,
         });
       }
@@ -249,6 +265,14 @@ export async function GET(request: NextRequest) {
         adminRemarks: sanitizedRemarks,
         hasInsulatedLunchBox: override.hasInsulatedLunchBox,
         lunchBoxDeposit: override.lunchBoxDeposit,
+        referredByGym: override.referredByGym,
+        gymName: override.gymName,
+        gymLocation: override.gymLocation,
+        restDay: override.restDay,
+        gymCommissionStatus: override.gymCommissionStatus,
+        gymCommissionAmount: override.gymCommissionAmount,
+        gymCommissionPaidAt: override.gymCommissionPaidAt,
+        gymCommissionRef: override.gymCommissionRef,
         updatedAt: override.updatedAt,
       });
     }
@@ -290,6 +314,7 @@ export async function GET(request: NextRequest) {
           rejectedTotal: rejectedCount,
           verifiedActiveCount,
           gatewayEventsCount: gatewayEvents.length,
+          gymReferralsCount: pendingItems.filter((i) => Boolean(i.referredByGym && i.gymName)).length,
         },
         overrides: regStore.records,
       },
@@ -406,6 +431,10 @@ export async function POST(request: NextRequest) {
         paymentAmount,
         hasInsulatedLunchBox: Boolean(body.hasInsulatedLunchBox),
         lunchBoxDeposit: body.lunchBoxDeposit ? Number(body.lunchBoxDeposit) : undefined,
+        referredByGym: body.referredByGym !== undefined ? Boolean(body.referredByGym) : undefined,
+        gymName: body.gymName ? String(body.gymName).trim() : undefined,
+        gymLocation: body.gymLocation ? String(body.gymLocation).trim() : undefined,
+        restDay: body.restDay ? String(body.restDay).trim() : undefined,
         paymentState,
         subscriptionState,
         clearAdminRemarks: true,
@@ -587,6 +616,29 @@ export async function POST(request: NextRequest) {
               customerName,
               customerMobile,
               amount: Number(body.lunchBoxDeposit),
+              targetScreen: 'pending-registrations',
+            },
+          })
+        );
+      }
+
+      if (body.referredByGym && String(body.gymName || '').trim()) {
+        const gName = String(body.gymName || '').trim();
+        const gLoc = String(body.gymLocation || '').trim();
+        const rDay = body.restDay ? String(body.restDay).trim() : '';
+        notifCalls.push(
+          dispatchAdminNotification({
+            category: 'subscription',
+            priority: 'high',
+            createdBy: 'customer',
+            title: `Gym Referral Order: ${customerName} (${gName})`,
+            message: `${customerName} (+91 ${customerMobile}) ordered ${planName} (₹${amtNum}${rDay ? ` • ${rDay} Off` : ''}) referred by Gym: ${gName}${gLoc ? ` — ${gLoc}` : ''}. Track for gym partner commission.`,
+            dedupeKey: `gymref-${customerMobile}-${gName.toLowerCase()}`,
+            metadata: {
+              customerName,
+              customerMobile,
+              planName,
+              amount: amtNum,
               targetScreen: 'pending-registrations',
             },
           })
@@ -982,6 +1034,36 @@ export async function POST(request: NextRequest) {
         success: true,
         record,
         message: `Registration rejected for ${customerName}.`,
+      });
+    }
+
+    if (action === 'update_gym_commission') {
+      const commStatus = body.gymCommissionStatus === 'paid' ? 'paid' : 'pending';
+      const commAmount =
+        body.gymCommissionAmount !== undefined && Number.isFinite(Number(body.gymCommissionAmount))
+          ? Math.max(0, Number(body.gymCommissionAmount))
+          : undefined;
+      const commRef = body.gymCommissionRef ? String(body.gymCommissionRef).trim() : undefined;
+      const nowIso = new Date().toISOString();
+      const record = await upsertRegistrationStatus({
+        customerName,
+        customerMobile,
+        planName,
+        referredByGym: true,
+        gymCommissionStatus: commStatus,
+        gymCommissionAmount: commAmount,
+        gymCommissionRef: commRef,
+        gymCommissionPaidAt: commStatus === 'paid' ? nowIso : undefined,
+        source: 'admin',
+        actorName: 'Stuvvy Admin',
+      });
+      return NextResponse.json({
+        success: true,
+        record,
+        message:
+          commStatus === 'paid'
+            ? `Marked gym commission PAID${commAmount ? ` (₹${commAmount})` : ''} for ${record.gymName || customerName}.`
+            : `Updated gym commission to Pending for ${record.gymName || customerName}.`,
       });
     }
 

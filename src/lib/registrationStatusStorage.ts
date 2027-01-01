@@ -151,6 +151,14 @@ export async function upsertRegistrationStatus(input: {
   receiptNote?: string;
   adminRemarks?: string;
   clearAdminRemarks?: boolean;
+  referredByGym?: boolean;
+  gymName?: string;
+  gymLocation?: string;
+  restDay?: string;
+  gymCommissionStatus?: 'pending' | 'paid';
+  gymCommissionAmount?: number;
+  gymCommissionPaidAt?: string;
+  gymCommissionRef?: string;
   source?: 'checkout' | 'sheet_override' | 'admin';
   actorName?: string;
 }): Promise<RegistrationStatusOverride> {
@@ -191,6 +199,39 @@ export async function upsertRegistrationStatus(input: {
     adminRemarks: input.clearAdminRemarks
       ? undefined
       : input.adminRemarks ?? existing?.adminRemarks,
+    referredByGym:
+      input.referredByGym !== undefined ? Boolean(input.referredByGym) : existing?.referredByGym,
+    gymName:
+      input.referredByGym === false
+        ? undefined
+        : input.gymName !== undefined
+        ? input.gymName.trim() || undefined
+        : existing?.gymName,
+    gymLocation:
+      input.referredByGym === false
+        ? undefined
+        : input.gymLocation !== undefined
+        ? input.gymLocation.trim() || undefined
+        : existing?.gymLocation,
+    restDay: input.restDay !== undefined ? input.restDay.trim() || undefined : existing?.restDay,
+    gymCommissionStatus:
+      input.referredByGym === false
+        ? undefined
+        : input.gymCommissionStatus ??
+          existing?.gymCommissionStatus ??
+          (input.referredByGym ? 'pending' : undefined),
+    gymCommissionAmount:
+      input.gymCommissionAmount !== undefined
+        ? input.gymCommissionAmount
+        : existing?.gymCommissionAmount,
+    gymCommissionPaidAt:
+      input.gymCommissionPaidAt !== undefined
+        ? input.gymCommissionPaidAt
+        : existing?.gymCommissionPaidAt,
+    gymCommissionRef:
+      input.gymCommissionRef !== undefined
+        ? input.gymCommissionRef
+        : existing?.gymCommissionRef,
     source: input.source || existing?.source || 'checkout',
     verifiedBy:
       nextPaymentState === 'payment_verified'

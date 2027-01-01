@@ -68,6 +68,14 @@ export interface RegistrationStatusOverride {
   paymentReference?: string;
   receiptNote?: string;
   adminRemarks?: string;
+  referredByGym?: boolean;
+  gymName?: string;
+  gymLocation?: string;
+  restDay?: string;
+  gymCommissionStatus?: 'pending' | 'paid';
+  gymCommissionAmount?: number;
+  gymCommissionPaidAt?: string;
+  gymCommissionRef?: string;
   source: 'checkout' | 'sheet_override' | 'admin';
   verifiedBy?: string;
   verifiedAt?: string;
