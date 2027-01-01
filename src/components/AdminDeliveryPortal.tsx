@@ -47,6 +47,7 @@ import {
   derivePaymentStateFromRaw,
   isSubscriptionTransitionClosedStatus,
   resolveDeliveryAddressForMeal,
+  formatMealLocationsSummary,
   type MealDeliveryLocations,
   RegistrationStatusOverride,
 } from '../utils/operationalEligibility';
@@ -5039,30 +5040,79 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
         })()}
 
         {/* ========================================================================= */}
-        {/* 5. VIEW PLAN DETAILS MODAL (REQUIREMENT 5)                                */}
+        {/* 5. VIEW PLAN DETAILS MODAL (CLEAN STRUCTURED DOSSIER FOR ALL CUSTOMERS)   */}
         {/* ========================================================================= */}
         {activePlanDetailsModalCustomer && (() => {
           const item = activePlanDetailsModalCustomer;
           const cleanMob = item.mobile.replace(/\D/g, '').slice(-10);
           const pState = customerPauseStates[cleanMob];
-          const totalPausedDays = pState?.totalPausedDays || 0;
-          const revisedEndDate = pState?.currentEndDate || item.currentPlan.endDate;
           const duration = item.currentPlan.durationDays || getPlanDurationDays(item.currentPlan.name);
+          const startObj = parseDateFlexible(item.currentPlan.startDate);
+          const cycleExt = computeCyclePauseExtension({
+            startDateObj: startObj,
+            durationDays: duration,
+            planName: item.currentPlan.name,
+            pauseState: pState,
+            requestedMeals: item.currentPlan.requestedMeals,
+          });
+          const originalEndDisplay = cycleExt.nominalEndDisplay;
+          const revisedEndDisplay = cycleExt.effectiveEndDisplay;
+          const totalPausedDays = cycleExt.extensionDays;
+          const assignedExec = getCustomerAssignmentInfo(item.name, item.mobile);
+          const mealsList: string[] =
+            Array.isArray(item.currentPlan.requestedMeals) && item.currentPlan.requestedMeals.length > 0
+              ? item.currentPlan.requestedMeals
+              : ['Breakfast', 'Lunch', 'Dinner'];
+          const primaryAddr = item.addresses?.[0] || item.address || 'Not provided';
+          const secondaryAddr = item.addresses?.[1] || '';
+          const totalAmtNum = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
+          const splitBilling = splitReceiptPlanAndBoxDeposit({
+            planName: item.currentPlan.name,
+            requestedMeals: mealsList,
+            totalPaid: totalAmtNum,
+            hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
+            lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
+          });
+          const sentMatch = findMatchingSentReceiptForCustomer({
+            mobile: item.mobile,
+            customerName: item.name,
+            planName: item.currentPlan.name,
+            startDate: item.currentPlan.startDate,
+            totalPaid: totalAmtNum,
+            issuedReceipts: issuedReceiptsList,
+          }).matchedReceipt;
 
           return (
-            <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-              <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 border border-zinc-200 shadow-2xl space-y-6 text-left max-h-[90vh] overflow-y-auto">
-                {/* Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#EAF7EE] text-[#134E26] flex items-center justify-center font-bold">
-                      <Package className="w-6 h-6 text-[#134E26]" />
+            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+              <div className="bg-white rounded-3xl max-w-2xl w-full border border-[#E4D9C5] shadow-2xl overflow-hidden text-left max-h-[92vh] flex flex-col">
+                {/* Clean Editorial Header */}
+                <div className="px-6 py-4 bg-[#FBF7EE] border-b border-[#E4D9C5] flex items-center justify-between gap-3 shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-[#144D2E] text-white flex items-center justify-center shrink-0">
+                      <Package className="w-5 h-5" />
                     </div>
-                    <div>
-                      <div className="text-[10px] font-black uppercase tracking-wider text-[#134E26]">
-                        Customer Plan Dossier
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                          STUVVY-{cleanMob.slice(-4)}
+                        </span>
+                        <span
+                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                            item.isCancelled
+                              ? 'bg-red-50 text-red-700 border-red-200'
+                              : totalPausedDays > 0
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0]'
+                              : 'bg-white text-[#144D2E] border-[#C6E1CF]'
+                          }`}
+                        >
+                          {item.isCancelled
+                            ? 'Cancelled'
+                            : totalPausedDays > 0
+                            ? `Active (+${totalPausedDays}d Extended)`
+                            : item.currentPlan.status || 'Active'}
+                        </span>
                       </div>
-                      <h3 className="text-xl font-black font-heading text-zinc-950">
+                      <h3 className="text-lg sm:text-xl font-black font-heading text-[#0B261A] truncate">
                         {item.name}
                       </h3>
                     </div>
@@ -5070,261 +5120,286 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => setActivePlanDetailsModalCustomer(null)}
-                    className="w-8 h-8 rounded-full bg-zinc-100 text-zinc-600 hover:bg-zinc-200 flex items-center justify-center font-bold cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white border border-[#E4D9C5] text-[#525B55] hover:text-[#0B261A] flex items-center justify-center cursor-pointer shrink-0"
+                    aria-label="Close dossier"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* 1. SUBSCRIPTION INFORMATION */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
-                    <Package className="w-4 h-4 text-[#134E26]" />
-                    <span>Subscription Information</span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Customer ID</span>
-                      <span className="font-mono font-black text-zinc-900">STUVVY-{cleanMob.slice(-4)}</span>
+                {/* Scrollable Body */}
+                <div className="p-5 sm:p-6 space-y-5 overflow-y-auto text-xs">
+                  {/* Subscription & Billing Ledger */}
+                  <div className="space-y-2">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                      Subscription &amp; Billing Summary
                     </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Contact Number</span>
-                      <span className="font-mono font-bold text-zinc-900">+91 {item.mobile}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#EAF7EE] border border-[#C9E7D2]">
-                      <span className="text-[10px] text-[#1A5D30] block font-bold uppercase">Plan Type</span>
-                      <span className="font-black text-[#102A18]">{item.currentPlan.name}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Purchase Date</span>
-                      <span className="font-bold text-zinc-900">
-                        {item.currentPlan.purchaseDate ? formatDisplayDate(parseDateFlexible(item.currentPlan.purchaseDate)) : 'Payment Verified'}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Delivery Start Date</span>
-                      <span className="font-bold text-zinc-900">{formatDisplayDate(parseDateFlexible(item.currentPlan.startDate))}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Original End Date</span>
-                      <span className="font-bold text-zinc-900">{formatDisplayDate(parseDateFlexible(item.currentPlan.endDate))}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                      <span className="text-[10px] text-emerald-800 block font-bold uppercase">Current End Date</span>
-                      <span className="font-black text-emerald-950 flex items-center gap-1">
-                        {formatDisplayDate(parseDateFlexible(revisedEndDate))}
-                        {totalPausedDays > 0 && (
-                          <span className="text-[9px] bg-emerald-200 text-emerald-950 px-1 py-0.2 rounded font-mono font-bold">
-                            +{totalPausedDays}d
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                      <span className="text-[10px] text-emerald-800 block font-bold uppercase">Total Paid Amount</span>
-                      <span className="font-black text-emerald-950">
-                        {item.currentPlan.paymentAmount
-                          ? `${item.currentPlan.paymentAmount.includes('₹') ? item.currentPlan.paymentAmount : `₹${item.currentPlan.paymentAmount}`} (${item.currentPlan.paymentStatus || 'PAID'})`
-                          : `Not Paid Yet (${item.currentPlan.paymentStatus || 'PENDING'})`}
-                      </span>
-                      {(item.currentPlan.hasInsulatedLunchBox || (item.currentPlan.lunchBoxDeposit || 0) > 0) && (
-                        <span className="text-[10px] font-bold text-emerald-800 block mt-0.5">
-                          Includes Insulated Box Deposit: ₹{item.currentPlan.lunchBoxDeposit || 699}
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Subscription Status</span>
-                      <span className={`font-black ${item.isCancelled ? 'text-red-700 uppercase' : 'text-zinc-900 capitalize'}`}>
-                        {item.isCancelled ? 'CANCELLED' : totalPausedDays > 0 ? 'Active (Paused Extended)' : item.currentPlan.status || 'Active & Running'}
-                      </span>
-                    </div>
-                    {(item.email || item.referralSource) && (
-                      <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 col-span-2 sm:col-span-3 flex flex-wrap gap-4">
-                        {item.email && (
-                          <div>
-                            <span className="text-[10px] text-zinc-400 block font-bold uppercase">Email Address</span>
-                            <span className="font-bold text-zinc-900">{item.email}</span>
-                          </div>
-                        )}
-                        {item.referralSource && (
-                          <div>
-                            <span className="text-[10px] text-zinc-400 block font-bold uppercase">Acquisition / Referral</span>
-                            <span className="font-bold text-zinc-900">{item.referralSource}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {!item.isCancelled && (
-                      <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 col-span-2 sm:col-span-3 flex items-center justify-between gap-2 flex-wrap">
-                        <div>
-                          <span className="text-[10px] text-emerald-800 block font-bold uppercase">
-                            Assigned Delivery Executive
-                          </span>
-                          <span className="font-black text-emerald-950">
-                            {getCustomerAssignmentInfo(item.name, item.mobile)?.executiveName || 'Not Assigned Yet'}
+                    <div className="rounded-2xl border border-[#E4D9C5] divide-y divide-[#F2E9D5] bg-white">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#F2E9D5]">
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Plan</span>
+                          <span className="font-black text-[#0B261A]">{item.currentPlan.name}</span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Meals</span>
+                          <span className="font-bold text-[#144D2E]">{mealsList.join(', ')}</span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Total Paid</span>
+                          <span className="font-black text-[#144D2E] tabular-nums">
+                            {totalAmtNum > 0
+                              ? `₹${totalAmtNum.toLocaleString('en-IN')} (${item.currentPlan.paymentStatus || 'PAID'})`
+                              : item.currentPlan.paymentStatus || 'PENDING'}
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
-                            setActivePlanDetailsModalCustomer(null);
-                            setAssignModalMeal('ALL');
-                            setAssignModalCustomer({
-                              customerKey: makeCustomerKey(item.name, item.mobile),
-                              name: item.name,
-                              mobile: item.mobile,
-                              area: item.locality || 'Coimbatore',
-                              address: item.address,
-                              assignedExecutiveId: assigned?.executiveId || null,
-                              assignedExecutiveName: assigned?.executiveName || null,
-                            });
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black cursor-pointer flex items-center gap-1"
-                        >
-                          <Truck className="w-3.5 h-3.5" />
-                          <span>Assign Delivery Executive</span>
-                        </button>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Service Days</span>
+                          <span className="font-black text-[#0B261A] tabular-nums">
+                            {duration}d{totalPausedDays > 0 ? ` + ${totalPausedDays}d Ext` : ''}
+                          </span>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                </div>
 
-                {/* 2. MEAL PAUSE INFORMATION */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
-                    <PauseCircle className="w-4 h-4 text-[#134E26]" />
-                    <span>Meal Pause Information</span>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 text-xs">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div>
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase block">Total Paused Days</span>
-                        <span className="text-base font-black text-[#102A18] font-mono">
-                          {totalPausedDays} Days Paused
-                        </span>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#F2E9D5] bg-[#FAF8F2]/60">
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Purchase Date</span>
+                          <span className="font-bold text-[#0B261A]">
+                            {item.currentPlan.purchaseDate
+                              ? formatDisplayDate(parseDateFlexible(item.currentPlan.purchaseDate))
+                              : 'Verified'}
+                          </span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Start Date</span>
+                          <span className="font-bold text-[#0B261A]">
+                            {formatDisplayDate(startObj)}
+                          </span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Original End</span>
+                          <span className="font-bold text-[#0B261A]">{originalEndDisplay}</span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#144D2E] block">Current End</span>
+                          <span className="font-black text-[#144D2E]">{revisedEndDisplay}</span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase block">Current Pause Status</span>
-                        <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full ${totalPausedDays > 0 ? 'bg-[#EAF7EE] text-[#134E26]' : 'bg-zinc-200 text-zinc-700'
-                          }`}>
-                          {totalPausedDays > 0 ? 'Pauses Active' : 'No Pauses Active'}
-                        </span>
-                      </div>
+
+                      {(splitBilling.lunchBoxDeposit > 0 || item.currentPlan.hasInsulatedLunchBox) && (
+                        <div className="px-3.5 py-2.5 bg-[#EFF7F1] text-[11px] font-bold text-[#144D2E] flex items-center justify-between gap-2 flex-wrap">
+                          <span>
+                            Insulated Steel Box Deposit: ₹{splitBilling.lunchBoxDeposit || item.currentPlan.lunchBoxDeposit || 699} (Refundable)
+                          </span>
+                          <span>Plan Fee: ₹{splitBilling.planAmount.toLocaleString('en-IN')}</span>
+                        </div>
+                      )}
                     </div>
+                  </div>
 
-                    <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-zinc-400 block mb-1">
-                        All Paused Dates Detail
+                  {/* Contact, Delivery & Executive */}
+                  <div className="space-y-2">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                      Contact &amp; Delivery Route
+                    </div>
+                    <div className="rounded-2xl border border-[#E4D9C5] divide-y divide-[#F2E9D5] bg-white">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#F2E9D5]">
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Mobile</span>
+                          <span className="font-mono font-bold text-[#0B261A]">+91 {item.mobile}</span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Email</span>
+                          <span className="font-bold text-[#0B261A] break-all">{item.email || '-'}</span>
+                        </div>
+                        <div className="p-3">
+                          <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">Source</span>
+                          <span className="font-bold text-[#0B261A]">{item.referralSource || 'Direct'}</span>
+                        </div>
+                      </div>
+
+                      <div className="p-3 space-y-1">
+                        <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">
+                          Delivery Address{secondaryAddr ? 'es' : ''}{item.locality ? ` (${item.locality})` : ''}
+                        </span>
+                        <div className="font-semibold text-[#0B261A]">{primaryAddr}</div>
+                        {secondaryAddr && (
+                          <div className="text-[11px] font-semibold text-[#144D2E]">
+                            Address 2: {secondaryAddr}
+                            {item.mealDeliveryLocations
+                              ? ` (${formatMealLocationsSummary({
+                                  requestedMeals: mealsList,
+                                  sameLocationForAllMeals: item.sameLocationForAllMeals,
+                                  mealDeliveryLocations: item.mealDeliveryLocations,
+                                })})`
+                              : ''}
+                          </div>
+                        )}
+                      </div>
+
+                      {!item.isCancelled && (
+                        <div className="p-3 bg-[#FAF8F2] flex items-center justify-between gap-2 flex-wrap">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase text-[#6D7A72] block">
+                              Assigned Delivery Executive
+                            </span>
+                            <span className="font-black text-[#144D2E]">
+                              {assignedExec?.executiveName || 'Not Assigned Yet'}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActivePlanDetailsModalCustomer(null);
+                              setAssignModalMeal('ALL');
+                              setAssignModalCustomer({
+                                customerKey: makeCustomerKey(item.name, item.mobile),
+                                name: item.name,
+                                mobile: item.mobile,
+                                area: item.locality || 'Coimbatore',
+                                address: item.address,
+                                assignedExecutiveId: assignedExec?.executiveId || null,
+                                assignedExecutiveName: assignedExec?.executiveName || null,
+                              });
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-black cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <Truck className="w-3.5 h-3.5" />
+                            <span>{assignedExec ? 'Change Executive' : 'Assign Executive'}</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Meal Pause History */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                        Meal Pause History ({totalPausedDays}d Extended)
                       </span>
-                      {!pState?.pausedDatesDetails || pState.pausedDatesDetails.length === 0 ? (
-                        <p className="text-zinc-500 italic text-[11px]">No paused dates recorded for this subscriber.</p>
-                      ) : (
-                        <div className="space-y-1.5">
-                          {pState.pausedDatesDetails.map((detail: any, dIdx: number) => {
-                            const dMeals = getPausedMealsForDate(pState, detail.date, item.currentPlan.requestedMeals);
-                            const activeLeft = getActiveMealsForDate(pState, detail.date, item.currentPlan.requestedMeals);
-                            return (
-                              <div
-                                key={dIdx}
-                                className="p-2.5 rounded-xl bg-white border border-zinc-200 flex items-center justify-between gap-2 text-xs flex-wrap"
-                              >
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-mono font-black text-[#134E26]">
-                                    {formatDisplayDate(parseDateFlexible(detail.date))}
-                                  </span>
-                                  <span className="text-[10px] font-black bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded">
-                                    Paused: {formatPausedMealsSummary(dMeals, detail.date, item.currentPlan.requestedMeals)}
-                                  </span>
-                                  {activeLeft.length > 0 && (
-                                    <span className="text-[10px] font-bold text-emerald-700">
-                                      Active: {activeLeft.join(', ')}
-                                    </span>
-                                  )}
-                                  <span className="text-zinc-500 text-[11px]">({detail.reason || 'Personal Leave'})</span>
-                                </div>
-                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${detail.performedBy === 'admin' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'
-                                  }`}>
-                                  Initiated by: {detail.performedBy === 'admin' ? 'Stuvvy Admin' : 'Customer'}
+                      <span className="text-[10px] font-bold text-[#525B55]">
+                        {pState?.pausedDatesDetails?.length
+                          ? `${pState.pausedDatesDetails.length} logged date(s)`
+                          : 'No pauses logged'}
+                      </span>
+                    </div>
+                    {!pState?.pausedDatesDetails || pState.pausedDatesDetails.length === 0 ? (
+                      <div className="p-3 rounded-2xl border border-[#E4D9C5] bg-[#FAF8F2]/60 text-zinc-500 italic text-[11px]">
+                        No paused dates recorded for this subscriber.
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-[#E4D9C5] divide-y divide-[#F2E9D5] bg-white">
+                        {pState.pausedDatesDetails.map((detail: any, dIdx: number) => {
+                          const dMeals = getPausedMealsForDate(pState, detail.date, mealsList);
+                          return (
+                            <div
+                              key={dIdx}
+                              className="px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap"
+                            >
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-mono font-black text-[#144D2E]">
+                                  {formatDisplayDate(parseDateFlexible(detail.date))}
                                 </span>
+                                <span className="text-[10px] font-black bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">
+                                  {formatPausedMealsSummary(dMeals, detail.date, mealsList)}
+                                </span>
+                                <span className="text-zinc-500 text-[11px]">{detail.reason || 'Personal Leave'}</span>
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
+                              <span
+                                className={`text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                  detail.performedBy === 'admin'
+                                    ? 'bg-amber-100 text-amber-900'
+                                    : 'bg-blue-100 text-blue-900'
+                                }`}
+                              >
+                                {detail.performedBy === 'admin' ? 'Admin' : 'Customer'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                {/* 3. SUBSCRIPTION EXTENSION INFORMATION */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
-                    <CalendarRange className="w-4 h-4 text-[#134E26]" />
-                    <span>Subscription Extension Information</span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Original Duration</span>
-                      <span className="font-black text-zinc-900">{duration} Days</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-[10px] text-emerald-800 block font-bold uppercase">Total Extended Days</span>
-                      <span className="font-black text-emerald-950">+{totalPausedDays} Days Added</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
-                      <span className="text-[10px] text-zinc-400 block font-bold uppercase">Current Validity</span>
-                      <span className="font-bold text-zinc-900 font-mono text-[11px]">
-                        {item.currentPlan.startDate} ➔ {revisedEndDate}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-[#EAF7EE] border border-[#C9E7D2]">
-                      <span className="text-[10px] text-[#1A5D30] block font-bold uppercase">Meal Entitlement</span>
-                      <span className="font-black text-[#102A18]">{duration} Meals Guaranteed</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 4. PAYMENT HISTORY & PAST PLANS */}
-                {Array.isArray(item.previousPlans) && item.previousPlans.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#102A18] border-b border-[#C9E7D2] pb-1.5">
-                      <FileText className="w-4 h-4 text-[#134E26]" />
-                      <span>4. Past Plans &amp; Payment History ({item.previousPlans.length})</span>
-                    </div>
+                  {/* Past Plans & Payment History */}
+                  {Array.isArray(item.previousPlans) && item.previousPlans.length > 0 && (
                     <div className="space-y-2">
-                      {item.previousPlans.map((prev: any, pIdx: number) => (
-                        <div
-                          key={pIdx}
-                          className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2 text-xs flex-wrap"
-                        >
-                          <div className="space-y-0.5">
-                            <div className="font-black text-zinc-950">{prev.name}</div>
-                            <div className="text-[11px] text-zinc-600">
-                              {prev.startDate ? formatDisplayDate(parseDateFlexible(prev.startDate)) : '-'}
-                              {prev.endDate ? ` ➔ ${prev.endDate}` : ''}
+                      <div className="text-[10px] font-black uppercase tracking-wider text-[#144D2E]">
+                        Past Plans &amp; Payment History ({item.previousPlans.length})
+                      </div>
+                      <div className="rounded-2xl border border-[#E4D9C5] divide-y divide-[#F2E9D5] bg-white">
+                        {item.previousPlans.map((prev: any, pIdx: number) => (
+                          <div
+                            key={pIdx}
+                            className="px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap"
+                          >
+                            <div>
+                              <span className="font-black text-[#0B261A]">{prev.name}</span>
+                              <span className="text-[11px] text-[#525B55] ml-2">
+                                {prev.startDate ? formatDisplayDate(parseDateFlexible(prev.startDate)) : '-'}
+                                {prev.endDate ? ` → ${prev.endDate}` : ''}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#EFF7F1] text-[#144D2E] border border-[#C6E1CF]">
+                                {prev.paymentAmount
+                                  ? `₹${String(prev.paymentAmount).replace(/[^\d]/g, '')} (${prev.paymentStatus || 'PAID'})`
+                                  : prev.paymentStatus || 'Recorded'}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F2] border border-[#E4D9C5] text-[#525B55]">
+                                {prev.status}
+                              </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
-                              {prev.paymentAmount
-                                ? `₹${String(prev.paymentAmount).replace(/[^\d]/g, '')} (${prev.paymentStatus || 'PAID'})`
-                                : prev.paymentStatus || 'Recorded'}
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-800">
-                              {prev.status}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 {/* Actions Footer */}
-                <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3 flex-wrap">
+                <div className="px-5 sm:px-6 py-3.5 bg-[#FBF7EE] border-t border-[#E4D9C5] flex items-center justify-between gap-2 flex-wrap shrink-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    {!item.isCancelled ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const st = String(item.currentPlan?.status || '').toLowerCase();
+                        const pSt = String(item.currentPlan?.paymentStatus || '').toUpperCase();
+                        setEditSubDraft({
+                          name: item.name,
+                          mobile: item.mobile,
+                          email: item.email,
+                          dob: item.dob,
+                          locality: item.locality,
+                          address: item.addresses?.[0] || item.address,
+                          secondaryAddress: item.addresses?.[1] || '',
+                          sameLocationForAllMeals: item.sameLocationForAllMeals,
+                          mealDeliveryLocations: item.mealDeliveryLocations,
+                          planName: item.currentPlan?.name || 'Monthly Plan',
+                          requestedMeals: mealsList,
+                          startDate: item.currentPlan?.startDate,
+                          paymentAmount: item.currentPlan?.paymentAmount,
+                          paymentState: pSt.includes('PAID')
+                            ? 'payment_verified'
+                            : pSt.includes('FAIL')
+                            ? 'payment_failed'
+                            : 'payment_pending',
+                          subscriptionState: item.isCancelled
+                            ? 'cancelled'
+                            : st.includes('closed')
+                            ? 'expired'
+                            : 'active',
+                          hasInsulatedLunchBox: item.currentPlan?.hasInsulatedLunchBox,
+                          lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+                        });
+                        setActivePlanDetailsModalCustomer(null);
+                      }}
+                      className="bg-[#144D2E] hover:bg-[#0B261A] text-white font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <span>Edit / Change Plan</span>
+                    </button>
+
+                    {!item.isCancelled && (
                       <>
                         <button
                           type="button"
@@ -5336,22 +5411,21 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               startDate: item.currentPlan.startDate,
                               endDate: item.currentPlan.endDate,
                               durationDays: duration,
-                              requestedMeals: item.currentPlan.requestedMeals,
+                              requestedMeals: mealsList,
                             };
                             setActivePlanDetailsModalCustomer(null);
                             setActivePauseCustomer(custToPause);
                             setShowAdminPauseModal(true);
                           }}
-                          className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                          className="bg-[#DCF2E3] border border-[#82CAA0] hover:bg-[#CBEAD5] text-[#144D2E] font-black text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <PauseCircle className="w-4 h-4 text-[#B8E6C5]" />
-                          <span>Manage Meal Pauses</span>
+                          <PauseCircle className="w-3.5 h-3.5" />
+                          <span>Pause Meals</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => {
-                            const assigned = getCustomerAssignmentInfo(item.name, item.mobile);
                             const custToTransfer = {
                               name: item.name,
                               mobile: item.mobile,
@@ -5360,17 +5434,17 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                               endDate: item.currentPlan.endDate,
                               address: item.address,
                               locality: item.locality,
-                              requestedMeals: item.currentPlan.requestedMeals,
-                              assignedExecName: assigned?.executiveName || null,
+                              requestedMeals: mealsList,
+                              assignedExecName: assignedExec?.executiveName || null,
                             };
                             setActivePlanDetailsModalCustomer(null);
                             setActiveTransferCustomer(custToTransfer);
                             setShowAdminTransferModal(true);
                           }}
-                          className="bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] border border-[#BFDBFE] font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="bg-white hover:bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] font-black text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <ArrowLeftRight className="w-4 h-4" />
-                          <span>Transfer Subscription</span>
+                          <ArrowLeftRight className="w-3.5 h-3.5" />
+                          <span>Transfer</span>
                         </button>
 
                         <button
@@ -5399,124 +5473,60 @@ export const AdminDeliveryPortal: React.FC<AdminDeliveryPortalProps> = ({
                             setActiveCancelCustomer(custToCancel);
                             setShowAdminCancelModal(true);
                           }}
-                          className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                          className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-black text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Ban className="w-4 h-4 text-red-600" />
-                          <span>Cancel Subscription</span>
+                          <Ban className="w-3.5 h-3.5" />
+                          <span>Cancel</span>
                         </button>
                       </>
-                    ) : (
-                      <span className="px-4 py-2 rounded-xl text-xs font-black uppercase bg-red-600 text-white border border-red-700 inline-flex items-center gap-1.5">
-                        <Ban className="w-4 h-4" />
-                        <span>CANCELLED</span>
-                      </span>
                     )}
 
-                    {(() => {
-                      const totalAmt = Number(String(item.currentPlan.paymentAmount || '0').replace(/[^0-9.]/g, '') || 0);
-                      const sentMatch = findMatchingSentReceiptForCustomer({
-                        mobile: item.mobile,
-                        customerName: item.name,
-                        planName: item.currentPlan.name,
-                        startDate: item.currentPlan.startDate,
-                        totalPaid: totalAmt,
-                        issuedReceipts: issuedReceiptsList,
-                      }).matchedReceipt;
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const split = splitReceiptPlanAndBoxDeposit({
-                              planName: item.currentPlan.name,
-                              requestedMeals: item.currentPlan.requestedMeals,
-                              totalPaid: totalAmt,
-                              hasInsulatedLunchBox: item.currentPlan.hasInsulatedLunchBox,
-                              lunchBoxDeposit: item.currentPlan.lunchBoxDeposit,
-                            });
-                            setReceiptModalDraft({
-                              customerName: item.name,
-                              customerMobile: item.mobile,
-                              customerEmail: item.email,
-                              customerAddress: item.address,
-                              planName: item.currentPlan.name,
-                              requestedMeals: item.currentPlan.requestedMeals,
-                              startDate: item.currentPlan.startDate,
-                              endDate: revisedEndDate,
-                              planAmount: split.planAmount,
-                              lunchBoxDeposit: split.lunchBoxDeposit,
-                              subscriptionStatus: item.isCancelled
-                                ? 'cancelled'
-                                : item.currentPlan.status === 'Closed'
-                                  ? 'closed'
-                                  : 'active',
-                              refundedAmount: item.isCancelled
-                                ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
-                                : 0,
-                              transferredFromName: item.transferredFromName,
-                              transferredFromMobile: item.transferredFromMobile,
-                              transferredAt: item.transferredAt,
-                            });
-                            setShowReceiptModal(true);
-                          }}
-                          className={`border font-black text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${sentMatch
-                            ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
-                            : 'bg-[#FAF8F2] hover:bg-[#F2E9D5] text-[#0B261A] border-[#D8C79D]'
-                            }`}
-                        >
-                          <FileText className="w-4 h-4 text-[#144D2E]" />
-                          <span>{sentMatch ? `Receipt Sent (${sentMatch.receiptId})` : 'Payment Receipt'}</span>
-                        </button>
-                      );
-                    })()}
-                  </div>
-
-                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
-                        const st = String(item.currentPlan?.status || '').toLowerCase();
-                        const pSt = String(item.currentPlan?.paymentStatus || '').toUpperCase();
-                        setEditSubDraft({
-                          name: item.name,
-                          mobile: item.mobile,
-                          email: item.email,
-                          dob: item.dob,
-                          locality: item.locality,
-                          address: item.addresses?.[0] || item.address,
-                          secondaryAddress: item.addresses?.[1] || '',
-                          sameLocationForAllMeals: item.sameLocationForAllMeals,
-                          mealDeliveryLocations: item.mealDeliveryLocations,
-                          planName: item.currentPlan?.name || 'Monthly Plan',
-                          requestedMeals: item.currentPlan?.requestedMeals || ['Breakfast', 'Lunch', 'Dinner'],
-                          startDate: item.currentPlan?.startDate,
-                          paymentAmount: item.currentPlan?.paymentAmount,
-                          paymentState: pSt.includes('PAID')
-                            ? 'payment_verified'
-                            : pSt.includes('FAIL')
-                            ? 'payment_failed'
-                            : 'payment_pending',
-                          subscriptionState: item.isCancelled
+                        setReceiptModalDraft({
+                          customerName: item.name,
+                          customerMobile: item.mobile,
+                          customerEmail: item.email,
+                          customerAddress: item.address,
+                          planName: item.currentPlan.name,
+                          requestedMeals: mealsList,
+                          startDate: item.currentPlan.startDate,
+                          endDate: revisedEndDisplay,
+                          planAmount: splitBilling.planAmount,
+                          lunchBoxDeposit: splitBilling.lunchBoxDeposit,
+                          subscriptionStatus: item.isCancelled
                             ? 'cancelled'
-                            : st.includes('closed')
-                            ? 'expired'
+                            : item.currentPlan.status === 'Closed'
+                            ? 'closed'
                             : 'active',
-                          hasInsulatedLunchBox: item.currentPlan?.hasInsulatedLunchBox,
-                          lunchBoxDeposit: item.currentPlan?.lunchBoxDeposit,
+                          refundedAmount: item.isCancelled
+                            ? Math.max(0, Math.round(Number(item.cancellationRecord?.refundableAmount || 0)))
+                            : 0,
+                          transferredFromName: item.transferredFromName,
+                          transferredFromMobile: item.transferredFromMobile,
+                          transferredAt: item.transferredAt,
                         });
-                        setActivePlanDetailsModalCustomer(null);
+                        setShowReceiptModal(true);
                       }}
-                      className="bg-[#144D2E] hover:bg-[#0B261A] text-white font-black text-xs px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                      className={`border font-black text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer ${
+                        sentMatch
+                          ? 'bg-[#DCF2E3] hover:bg-[#CBEAD5] text-[#144D2E] border-[#82CAA0]'
+                          : 'bg-white hover:bg-[#F2E9D5] text-[#0B261A] border-[#D8C79D]'
+                      }`}
                     >
-                      <span>Edit / Change Plan</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActivePlanDetailsModalCustomer(null)}
-                      className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer"
-                    >
-                      Close Dossier
+                      <FileText className="w-3.5 h-3.5 text-[#144D2E]" />
+                      <span>{sentMatch ? `Receipt (${sentMatch.receiptId})` : 'Receipt'}</span>
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActivePlanDetailsModalCustomer(null)}
+                    className="bg-white hover:bg-zinc-100 border border-[#E4D9C5] text-[#525B55] font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer"
+                  >
+                    Close
+                  </button>
                 </div>
               </div>
             </div>
