@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -36,7 +36,7 @@ const OFF_DAYS: Array<{ day: StuvvyProOffDay; label: string }> = [
 const GYM_POINTERS = [
   {
     icon: Dumbbell,
-    title: 'Exclusive for Gyms & Gym Rats',
+    title: 'Built for Gyms & Fitness Members',
     detail:
       'Designed specifically for gym members, personal trainers, strength athletes, and serious fitness routines.',
   },
@@ -66,6 +66,17 @@ export const StuvvyProOrderClient: React.FC = () => {
   const [offDay, setOffDay] = useState<StuvvyProOffDay>('Sun');
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [completedBanner, setCompletedBanner] = useState(false);
+  const [scannedGymName, setScannedGymName] = useState('');
+  const [scannedGymLocation, setScannedGymLocation] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const gym = (sp.get('gym') || '').trim();
+    const loc = (sp.get('loc') || '').trim();
+    if (gym) setScannedGymName(gym);
+    if (loc) setScannedGymLocation(loc);
+  }, []);
 
   const proPlan =
     SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || {
@@ -75,7 +86,7 @@ export const StuvvyProOrderClient: React.FC = () => {
       period: '/ month',
       billingText: 'Gym Exclusive • 24 Bowls (6/wk) • Trial ₹237',
       description:
-        'Built exclusively for gyms & gym rats — Weekly 6 protein bowls or Single Trial Bowl.',
+        'Designed for gyms, athletes and fitness communities: 6 protein bowls/week or Single Trial Bowl.',
       defaultDays: 28,
       ratePerDay: 237.46,
       features: [],
@@ -137,6 +148,9 @@ export const StuvvyProOrderClient: React.FC = () => {
           initialPrice={activePrice}
           initialProPack={packType}
           initialProOffDay={offDay}
+          initialReferredByGym={Boolean(scannedGymName)}
+          initialGymName={scannedGymName}
+          initialGymLocation={scannedGymLocation}
           user={(user as any) || undefined}
           checkoutMode="subscription"
           onBack={() => setIsCheckoutOpen(false)}
@@ -193,8 +207,13 @@ export const StuvvyProOrderClient: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FDBA74] text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
                   <Dumbbell className="w-3.5 h-3.5" />
-                  <span>Exclusive for Gyms &amp; Gym Rats</span>
+                  <span>Exclusive for Gyms &amp; Fitness Members</span>
                 </span>
+                {scannedGymName && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCF2E3] border border-[#82CAA0] text-[10px] font-black uppercase tracking-[0.14em] text-[#144D2E]">
+                    <span>Gym Partner: {scannedGymName}{scannedGymLocation ? ` • ${scannedGymLocation}` : ''}</span>
+                  </span>
+                )}
               </div>
 
               <div className="space-y-2">

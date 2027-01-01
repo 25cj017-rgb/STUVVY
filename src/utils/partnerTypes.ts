@@ -37,6 +37,8 @@ export interface PartnerApplicationRecord {
   primaryArea: string;
   pincode: string;
   fullAddress: string;
+  mapLocationUrl?: string;
+  scannerUrl?: string;
   serviceableAreas: string[];
   deliveryRadiusKm: string;
   kitchenReadiness: KitchenReadinessStatus;
@@ -72,6 +74,8 @@ export interface PartnerPublicTrackView {
   state: string;
   primaryArea: string;
   pincode: string;
+  mapLocationUrl?: string;
+  scannerUrl?: string;
   serviceableAreas: string[];
   deliveryRadiusKm: string;
   kitchenReadiness: KitchenReadinessStatus;
@@ -280,6 +284,10 @@ export function validatePartnerSubmissionInput(raw: any): {
   const mealSessions: Array<'Breakfast' | 'Lunch' | 'Dinner'> =
     validSessions.length > 0 ? [...validSessions] : ['Breakfast', 'Lunch', 'Dinner'];
 
+  const mapLocationUrl = String(raw?.mapLocationUrl || '').trim();
+  const buildGymScannerUrl = (gym: string, areaLoc: string) =>
+    `https://stuvvy.in/pro?gym=${encodeURIComponent(gym)}&loc=${encodeURIComponent(areaLoc)}`;
+
   return {
     ok: true,
     payload: {
@@ -300,6 +308,11 @@ export function validatePartnerSubmissionInput(raw: any): {
       primaryArea,
       pincode,
       fullAddress,
+      mapLocationUrl: mapLocationUrl || undefined,
+      scannerUrl:
+        applicationType === 'gym_partner'
+          ? buildGymScannerUrl(businessOrKitchenName, `${primaryArea}, ${city}`)
+          : undefined,
       serviceableAreas,
       deliveryRadiusKm: String(raw?.deliveryRadiusKm || '3–5 km').trim(),
       kitchenReadiness,
@@ -330,6 +343,12 @@ export function toPublicPartnerTrackView(record: PartnerApplicationRecord): Part
     state: record.state,
     primaryArea: record.primaryArea,
     pincode: record.pincode,
+    mapLocationUrl: record.mapLocationUrl,
+    scannerUrl:
+      record.applicationType === 'gym_partner'
+        ? record.scannerUrl ||
+          `https://stuvvy.in/pro?gym=${encodeURIComponent(record.businessOrKitchenName || record.applicantName)}&loc=${encodeURIComponent(`${record.primaryArea}, ${record.city}`)}&partner=${encodeURIComponent(record.id)}`
+        : undefined,
     serviceableAreas: record.serviceableAreas,
     deliveryRadiusKm: record.deliveryRadiusKm,
     kitchenReadiness: record.kitchenReadiness,

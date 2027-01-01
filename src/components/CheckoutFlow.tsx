@@ -73,6 +73,9 @@ interface CheckoutFlowProps {
   initialPrice?: number;
   initialProPack?: 'monthly' | 'trial';
   initialProOffDay?: StuvvyProOffDay;
+  initialReferredByGym?: boolean;
+  initialGymName?: string;
+  initialGymLocation?: string;
   user?: UserProfile;
   cart?: CartItem[];
   checkoutMode?: 'subscription' | 'cart';
@@ -97,6 +100,9 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   initialPrice,
   initialProPack,
   initialProOffDay = 'Sun',
+  initialReferredByGym = false,
+  initialGymName = '',
+  initialGymLocation = '',
   user,
   cart = [],
   checkoutMode = 'subscription',
@@ -177,9 +183,19 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const [email, setEmail] = useState('orders@stuvvy.in');
   const [address, setAddress] = useState(user?.selectedAddress || user?.address || (user?.addresses && user.addresses[0]) || '');
   const [deliverySlot, setDeliverySlot] = useState('Morning Breakfast (7:30 - 8:30 AM)');
-  const [referredByGymChoice, setReferredByGymChoice] = useState<'no' | 'yes'>('no');
-  const [gymName, setGymName] = useState<string>('');
-  const [gymLocation, setGymLocation] = useState<string>('');
+  const [referredByGymChoice, setReferredByGymChoice] = useState<'no' | 'yes'>(() =>
+    initialReferredByGym || Boolean(initialGymName.trim()) ? 'yes' : 'no'
+  );
+  const [gymName, setGymName] = useState<string>(initialGymName);
+  const [gymLocation, setGymLocation] = useState<string>(initialGymLocation);
+
+  useEffect(() => {
+    if (initialGymName.trim()) {
+      setReferredByGymChoice('yes');
+      setGymName(initialGymName);
+      if (initialGymLocation.trim()) setGymLocation(initialGymLocation);
+    }
+  }, [initialGymName, initialGymLocation]);
 
   // Sync address, fullName, and mobile when user updates from customers.csv
   useEffect(() => {
@@ -978,7 +994,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div>
                           <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
-                            EXCLUSIVE FOR GYMS &amp; GYM RATS
+                            EXCLUSIVE FOR GYMS &amp; FITNESS MEMBERS
                           </div>
                           <div className="text-sm font-black text-[#144D2E] mt-0.5">
                             STUVVY PRO &bull; Your Workout. Our Fuel.

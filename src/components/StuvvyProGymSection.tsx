@@ -18,7 +18,9 @@ import {
   AlertCircle,
   Copy,
   Building2,
+  MapPin,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 
 const OFFERINGS = [
   {
@@ -71,11 +73,41 @@ export const StuvvyProGymSection: React.FC = () => {
   const [city, setCity] = useState('Coimbatore');
   const [area, setArea] = useState('');
   const [fullAddress, setFullAddress] = useState('');
+  const [mapLocationUrl, setMapLocationUrl] = useState('');
+  const [detectingGps, setDetectingGps] = useState(false);
   const [memberNotes, setMemberNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [submittedTrackingId, setSubmittedTrackingId] = useState<string | null>(null);
+  const [submittedApp, setSubmittedApp] = useState<{
+    trackingId: string;
+    gymName: string;
+    areaCity: string;
+    scannerUrl: string;
+    qrDataUrl: string;
+  } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
+
+  const handleUseCurrentGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setSubmitError('GPS location is not supported on this device. Please paste a Google Maps link or enter your address.');
+      return;
+    }
+    setDetectingGps(true);
+    setSubmitError('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        setMapLocationUrl(`https://maps.google.com/?q=${lat},${lng}`);
+        setDetectingGps(false);
+      },
+      () => {
+        setDetectingGps(false);
+        setSubmitError('Could not read GPS permission. You can paste your gym Google Maps link directly.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const handleGymApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,15 +130,21 @@ export const StuvvyProGymSection: React.FC = () => {
       setSubmitError('Please enter your Gym Area / Locality and Complete Address.');
       return;
     }
+    if (mapLocationUrl.trim().length < 6) {
+      setSubmitError('Please paste your Gym Google Maps link or tap "Use My GPS Map Pin".');
+      return;
+    }
 
     setSubmitting(true);
     try {
+      const savedGymName = gymName.trim();
+      const savedAreaCity = `${area.trim()}, ${city.trim() || 'Coimbatore'}`;
       const res = await fetch('/api/partners', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           applicationType: 'gym_partner',
-          businessOrKitchenName: gymName.trim(),
+          businessOrKitchenName: savedGymName,
           applicantName: ownerName.trim(),
           mobileNumber: digits,
           whatsappNumber: digits,
@@ -116,9 +154,10 @@ export const StuvvyProGymSection: React.FC = () => {
           primaryArea: area.trim(),
           pincode: '',
           fullAddress: fullAddress.trim(),
+          mapLocationUrl: mapLocationUrl.trim(),
           serviceableAreas: [area.trim()],
           fssaiStatus: 'not_yet',
-          notes: memberNotes.trim() || `STUVVY PRO Gym Partner Application from ${gymName.trim()}`,
+          notes: memberNotes.trim() || `STUVVY PRO Gym Partner Application from ${savedGymName}`,
         }),
       });
       const json = await res.json().catch(() => null);
@@ -126,13 +165,30 @@ export const StuvvyProGymSection: React.FC = () => {
         setSubmitError(json?.error || 'Could not submit your gym partnership application. Please try again.');
         return;
       }
-      setSubmittedTrackingId(json.application?.id || 'SUBMITTED');
+      const trackingId = json.application?.id || 'SUBMITTED';
+      const scannerUrl =
+        json.application?.scannerUrl ||
+        `https://stuvvy.in/pro?gym=${encodeURIComponent(savedGymName)}&loc=${encodeURIComponent(savedAreaCity)}&partner=${encodeURIComponent(trackingId)}`;
+      const qrDataUrl = await QRCode.toDataURL(scannerUrl, {
+        width: 720,
+        margin: 2,
+        color: { dark: '#144D2E', light: '#FFFFFF' },
+        errorCorrectionLevel: 'H',
+      });
+      setSubmittedApp({
+        trackingId,
+        gymName: savedGymName,
+        areaCity: savedAreaCity,
+        scannerUrl,
+        qrDataUrl,
+      });
       setGymName('');
       setOwnerName('');
       setMobileNumber('');
       setEmail('');
       setArea('');
       setFullAddress('');
+      setMapLocationUrl('');
       setMemberNotes('');
     } catch {
       setSubmitError('Network error submitting your application. Please retry.');
@@ -196,38 +252,72 @@ export const StuvvyProGymSection: React.FC = () => {
           </div>
         </div>
 
-        {submittedTrackingId ? (
-          <div className="bg-[#ECFDF5] border border-[#82CAA0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-[#144D2E] shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <div className="text-sm font-black text-[#144D2E]">
-                  Gym Partnership Application Received
+        {submittedApp ? (
+          <div className="bg-[#ECFDF5] border border-[#82CAA0] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="w-6 h-6 text-[#144D2E] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="text-sm font-black text-[#144D2E]">
+                      Gym Registered &amp; Dedicated Reception QR Generated for {submittedApp.gymName}
+                    </div>
+                    <p className="text-xs text-[#3D5245]">
+                      Your gym name, map location, address, and contact number are now saved with Stuvvy Admin. Members scanning your custom QR below will auto-tag <strong>{submittedApp.gymName}</strong> for partner commissions.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-[#3D5245]">
-                  Your gym details have been sent to Stuvvy Admin. You can download your reception QR kit below or track status anytime.
-                </p>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <div className="flex items-center gap-2 bg-white border border-[#96D4AE] rounded-xl px-3.5 py-2">
+                    <div>
+                      <div className="text-[9.5px] font-bold uppercase text-[#4D6155]">Tracking ID</div>
+                      <div className="text-xs font-mono font-black text-[#144D2E]">{submittedApp.trackingId}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(submittedApp.trackingId);
+                          setCopiedId(true);
+                          setTimeout(() => setCopiedId(false), 2000);
+                        }
+                      }}
+                      className="p-1.5 rounded-lg bg-[#FBF7EE] hover:bg-[#DCF2E3] text-[#144D2E] cursor-pointer"
+                      title="Copy Tracking ID"
+                    >
+                      {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+
+                  <a
+                    href={submittedApp.qrDataUrl}
+                    download={`STUVVY-PRO-${submittedApp.gymName.replace(/[^a-zA-Z0-9]+/g, '-')}-QR.png`}
+                    className="px-4 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-extrabold inline-flex items-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download {submittedApp.gymName} QR PNG</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubmittedApp(null)}
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FBF7EE] border border-[#C6E1CF] text-[#144D2E] text-xs font-bold cursor-pointer"
+                  >
+                    Register Another Gym
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2 bg-white border border-[#96D4AE] rounded-xl px-4 py-2.5 shrink-0">
-              <div>
-                <div className="text-[10px] font-bold uppercase text-[#4D6155]">Tracking ID</div>
-                <div className="text-xs font-mono font-black text-[#144D2E]">{submittedTrackingId}</div>
+
+              <div className="bg-white border-2 border-[#144D2E] rounded-2xl p-4 flex flex-col items-center justify-center text-center shrink-0">
+                <img
+                  src={submittedApp.qrDataUrl}
+                  alt={`QR Code for ${submittedApp.gymName}`}
+                  className="w-32 h-32 object-contain"
+                />
+                <span className="text-[11px] font-black text-[#144D2E] mt-2">{submittedApp.gymName}</span>
+                <span className="text-[9.5px] font-semibold text-[#C2410C]">{submittedApp.areaCity}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                    navigator.clipboard.writeText(submittedTrackingId);
-                    setCopiedId(true);
-                    setTimeout(() => setCopiedId(false), 2000);
-                  }
-                }}
-                className="p-1.5 rounded-lg bg-[#FBF7EE] hover:bg-[#DCF2E3] text-[#144D2E] cursor-pointer"
-                title="Copy Tracking ID"
-              >
-                {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
             </div>
           </div>
         ) : (
@@ -337,7 +427,32 @@ export const StuvvyProGymSection: React.FC = () => {
                 />
               </div>
 
-              <div>
+              <div className="sm:col-span-2 lg:col-span-3">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-bold text-[#144D2E]">
+                    Map Location Link / Pin (Stored in Admin for QR Distribution) *
+                  </label>
+                  <button
+                    type="button"
+                    disabled={detectingGps}
+                    onClick={handleUseCurrentGps}
+                    className="px-3 py-1 rounded-lg bg-[#EFF7F1] hover:bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-[#C2410C]" />
+                    <span>{detectingGps ? 'Detecting GPS...' : 'Use My GPS Map Pin'}</span>
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={mapLocationUrl}
+                  onChange={(e) => setMapLocationUrl(e.target.value)}
+                  placeholder="Paste Google Maps URL (e.g. https://maps.google.com/?q=11.0168,76.9558) or tap GPS Pin"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#D8C79D] text-xs font-semibold text-[#163022] outline-none focus:border-[#1F7A47]"
+                />
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-3">
                 <label className="block text-xs font-bold text-[#144D2E] mb-1">
                   Note / Active Members (Optional)
                 </label>
@@ -345,7 +460,7 @@ export const StuvvyProGymSection: React.FC = () => {
                   type="text"
                   value={memberNotes}
                   onChange={(e) => setMemberNotes(e.target.value)}
-                  placeholder="e.g. 250 members, want counter QR"
+                  placeholder="e.g. 250 active members, need counter standee for reception"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-[#D8C79D] text-xs font-semibold text-[#163022] outline-none focus:border-[#1F7A47]"
                 />
               </div>

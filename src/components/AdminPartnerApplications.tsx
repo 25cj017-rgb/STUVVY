@@ -376,12 +376,40 @@ export const AdminPartnerApplications: React.FC<AdminPartnerApplicationsProps> =
                       {app.primaryArea}, {app.city}, {app.state}{app.pincode ? ` (${app.pincode})` : ''}
                     </div>
                     <div className="text-zinc-600">{app.fullAddress}</div>
-                    <div className="text-zinc-700 pt-1">
-                      <strong>Serviceable Areas:</strong> {app.serviceableAreas.join(', ')}
-                    </div>
-                    <div className="text-zinc-700">
-                      <strong>Radius:</strong> {app.deliveryRadiusKm}
-                    </div>
+                    {app.mapLocationUrl && (
+                      <div className="pt-1">
+                        <a
+                          href={app.mapLocationUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#144D2E] hover:underline"
+                        >
+                          <MapPin className="w-3 h-3 text-[#C2410C]" />
+                          <span>Open Map Location</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
+                    {app.applicationType === 'gym_partner' ? (
+                      <div className="pt-1.5 mt-1.5 border-t border-[#E4D9C5] space-y-1">
+                        <div className="text-[10px] font-black uppercase text-[#C2410C]">
+                          Gym Reception Scanner URL
+                        </div>
+                        <div className="font-mono text-[10.5px] text-[#144D2E] break-all select-all">
+                          {app.scannerUrl ||
+                            `https://stuvvy.in/pro?gym=${encodeURIComponent(app.businessOrKitchenName || app.applicantName)}&loc=${encodeURIComponent(`${app.primaryArea}, ${app.city}`)}&partner=${encodeURIComponent(app.id)}`}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="text-zinc-700 pt-1">
+                          <strong>Serviceable Areas:</strong> {app.serviceableAreas.join(', ')}
+                        </div>
+                        <div className="text-zinc-700">
+                          <strong>Radius:</strong> {app.deliveryRadiusKm}
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* KITCHEN & DELIVERY */}

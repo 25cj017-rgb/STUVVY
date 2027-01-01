@@ -105,7 +105,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
     period: '/ month',
     billingText: 'Gym Exclusive • 24 Bowls (6/wk) • Trial ₹237',
     savingsBadge: 'GYM EXCLUSIVE • YOUR WORKOUT. OUR FUEL.',
-    description: 'Built exclusively for gyms & gym rats — Weekly 6 protein bowls (Sunday off or your day) or ₹237 Single Trial.',
+    description: 'Designed exclusively for gyms, athletes and fitness communities: 6 protein bowls/week (Sunday off or custom day) or ₹237 Single Trial.',
     defaultDays: 28,
     ratePerDay: 237.46,
     features: [

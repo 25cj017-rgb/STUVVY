@@ -291,7 +291,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                 <div className="space-y-2.5">
                   <div className="inline-flex items-center gap-2 text-xs font-bold text-[#EA580C] bg-[#FFF5EC] px-4 py-1.5 rounded-full border border-[#FDBA74]">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                    <span>Exclusive for Gyms &amp; Gym Rats • 6 Bowls / Wk • Sunday Off (or Your Day)</span>
+                    <span>Exclusive for Gyms &amp; Athletes • 6 Bowls / Week • Sunday Off (or Custom Day)</span>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
                     {[
