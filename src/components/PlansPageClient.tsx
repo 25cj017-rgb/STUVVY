@@ -36,8 +36,8 @@ export const PlansPageClient: React.FC = () => {
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0B261A]">
           Meal Subscription Plans
         </h1>
-        <p className="text-sm sm:text-base text-[#525B55] max-w-2xl">
-          You only pay for the <strong>days we deliver</strong>. Monthly plans include up to 5 pause days, and every full day you pause automatically adds an extra day to your plan end date.
+        <p className="text-xs sm:text-sm text-[#525B55]">
+          Flexible Daily, Weekly, Monthly &amp; 3+1 home meal passes.
         </p>
       </section>
 
@@ -55,7 +55,7 @@ export const PlansPageClient: React.FC = () => {
           <div>
             <h2 className="text-xl font-extrabold text-[#0B261A]">Plan Comparison</h2>
             <p className="text-xs text-[#525B55] mt-0.5">
-              Compare service days, pause allowances, validity extension rules, and loyalty milestones side by side.
+              Side-by-side service days, pauses &amp; pricing.
             </p>
           </div>
         </div>

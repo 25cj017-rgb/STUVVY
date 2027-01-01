@@ -323,7 +323,7 @@ export const LoginOverlay: React.FC = () => {
                 {actionBannerText}
               </div>
               <div className="text-xs text-[#525B55] truncate">
-                OTP login takes less than 15 seconds
+                Quick mobile verification
               </div>
             </div>
           </div>
@@ -409,14 +409,14 @@ export const LoginOverlay: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs text-[#525B55] flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#0F4F2B] shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] text-xs text-[#525B55] flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#0F4F2B] shrink-0" />
                   <span>
                     {otpCapabilities.smsConfigured
-                      ? 'SMS OTP enabled: your 6-digit verification code will be sent directly to your mobile.'
+                      ? 'SMS OTP verification enabled.'
                       : otpCapabilities.emailConfigured
-                      ? 'Free Verified Email OTP enabled: enter your email above (or use your registered subscriber email) to receive your 6-digit OTP.'
-                      : 'Instant verification active: existing subscribers automatically unlock their active meal plan, calendar & Stuvvy Card.'}
+                      ? 'Email OTP verification enabled.'
+                      : 'Instant verification active for subscribers.'}
                   </span>
                 </div>
               </form>
