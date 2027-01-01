@@ -1844,7 +1844,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
 
         {/* Right: Referral Channels SVG Donut + Revenue Attribution */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3 self-start">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -1938,9 +1938,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       </div>
 
       {/* 3. REVENUE COLLECTION BAR CHART (DAILY/WEEKLY/MONTHLY) + INTERACTIVE PAYMENT CALENDAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Collections Bar Chart with Y-axis Gridlines & Granularity Switch */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -2209,22 +2209,22 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       </div>
 
       {/* 4. ANALYTICS ROW: MEAL DEMAND BREAKDOWN + DELIVERY STATUS DONUT */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Meal Session Breakdown */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 className="text-base font-black font-heading text-[#181A18]">
-                Daily Meal Dispatch Breakdown
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm font-black font-heading text-[#181A18]">
+                Daily Meal Dispatch
               </h3>
-              <p className="text-xs text-[#6B726C]">
-                Live meal dispatch volume across Breakfast, Lunch, and Dinner ({formattedHeaderDate})
-                {manualMealCount > 0 && (
-                  <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">
-                    Includes {manualMealCount} Manual / Bulk Meals
-                  </span>
-                )}
-              </p>
+              <span className="text-[11px] font-mono font-bold text-[#6B726C]">
+                {formattedHeaderDate}
+              </span>
+              {manualMealCount > 0 && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">
+                  +{manualMealCount} Manual/Bulk
+                </span>
+              )}
             </div>
             <button
               type="button"
@@ -2236,7 +2236,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </button>
           </div>
 
-          <div className="space-y-4 pt-1">
+          <div className="space-y-3">
             {mealStats.map((ms) => {
               const delPct = ms.total > 0 ? Math.round((ms.delivered / ms.total) * 100) : 0;
               const outPct = ms.total > 0 ? Math.round((ms.out / ms.total) * 100) : 0;
@@ -2270,12 +2270,11 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
 
         {/* Right: Delivery Status Donut + Renewals Watchlist */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-black font-heading text-[#181A18]">
-              Delivery Status Overview
+            <h3 className="text-sm font-black font-heading text-[#181A18]">
+              Delivery Status
             </h3>
-            <span className="text-[11px] font-mono font-bold text-[#6B726C]">{formattedHeaderDate}</span>
           </div>
 
           <div className="flex items-center justify-around gap-4 py-1 flex-wrap sm:flex-nowrap">
