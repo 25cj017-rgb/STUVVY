@@ -92,7 +92,7 @@ export const SwiggyLiveShowcase: React.FC = () => {
                 className="px-3.5 py-1.5 rounded-full bg-[#144D2E] hover:bg-[#0B261A] text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Dumbbell className="w-3 h-3 text-[#F7D774]" />
-                <span>STUVVY PRO ₹237/bowl</span>
+                <span>Stuvvy Pro ₹237/bowl</span>
               </Link>
               <Link
                 href="/delivery-areas"
@@ -225,7 +225,7 @@ export const SwiggyLiveShowcase: React.FC = () => {
                   </a>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[10.5px] font-bold text-[#144D2E]">
                     <Sparkles className="w-3 h-3 shrink-0" />
-                    <span>STUVVY PRO: ₹{current.stuvvyProPerBowlPrice}/bowl (Save ₹{proSavings})</span>
+                    <span>Stuvvy Pro: ₹{current.stuvvyProPerBowlPrice}/bowl (Save ₹{proSavings})</span>
                   </span>
                 </div>
 
@@ -233,7 +233,7 @@ export const SwiggyLiveShowcase: React.FC = () => {
                   href="/pro"
                   className="text-[11px] font-extrabold text-[#144D2E] hover:text-[#C2410C] underline underline-offset-4 whitespace-nowrap"
                 >
-                  Open STUVVY PRO Monthly →
+                  Open Stuvvy Pro Monthly →
                 </Link>
               </div>
             </div>

@@ -44,7 +44,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06)'
         }}
       >
-        {/* TOP ROW: STUVVY BRAND LOGO, BADGES & PROMINENT X QUIT BUTTON */}
+        {/* TOP ROW: Stuvvy BRAND LOGO, BADGES & PROMINENT X QUIT BUTTON */}
         <div className="flex items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-2.5 flex-wrap">
             <img
@@ -72,7 +72,7 @@ export const Stuvvy3Plus1Popup: React.FC<Stuvvy3Plus1PopupProps> = ({
           </button>
         </div>
 
-        {/* HEADLINE SECTION (WHITE BACKGROUND WITH BLACK LETTERS & STUVVY OSTRICH DISPLAY FONT) */}
+        {/* HEADLINE SECTION (WHITE BACKGROUND WITH BLACK LETTERS & Stuvvy OSTRICH DISPLAY FONT) */}
         <div className="space-y-1.5 relative z-10 text-left">
           <div className="font-mono text-[10px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
             {STUVVY_3_PLUS_1_CONFIG.headline}

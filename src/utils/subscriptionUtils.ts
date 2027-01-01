@@ -1,5 +1,5 @@
 /**
- * Subscription Calculation and Scheduling Utilities for STUVVY
+ * Subscription Calculation and Scheduling Utilities for Stuvvy
  */
 
 export interface SubscriptionSchedule {
@@ -401,7 +401,7 @@ export function resolveProteinBowlPricing(params: {
     numericPaid > 0 ? Math.max(0, numericPaid - depositAmount) : baseMonthlyPrice;
 
   return {
-    mealTierLabel: `STUVVY PRO Monthly (₹${baseMonthlyPrice.toLocaleString('en-IN')})`,
+    mealTierLabel: `Stuvvy Pro Monthly (₹${baseMonthlyPrice.toLocaleString('en-IN')})`,
     baseMonthlyPrice,
     subscriptionFee,
     depositAmount,

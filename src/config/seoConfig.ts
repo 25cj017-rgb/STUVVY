@@ -288,7 +288,7 @@ export function getSubscriptionPlansSchema() {
       },
       {
         '@type': 'Offer',
-        name: 'STUVVY PRO — Gym & Athlete Protein Bowl Plan (Monthly ₹5,699 • Single Trial ₹237)',
+        name: 'Stuvvy Pro — Gym & Athlete Protein Bowl Plan (Monthly ₹5,699 • Single Trial ₹237)',
         description: 'Built exclusively for gyms and gym enthusiasts: 24 high-protein chicken, egg, paneer, or soya bowls per month (6 bowls/week with Sunday off or custom rest day) for ₹5,699, or ₹237 per single trial bowl.',
         price: '5699',
         priceCurrency: 'INR',

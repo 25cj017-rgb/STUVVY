@@ -101,7 +101,7 @@ export const SUBSCRIPTION_PLANS: PlanOption[] = [
   },
   {
     id: 'protein-bowl',
-    name: 'STUVVY PRO',
+    name: 'Stuvvy Pro',
     price: 5699,
     period: '/ month',
     billingText: 'Gym Exclusive • 24 Bowls (6/wk) • Trial ₹237',
@@ -241,7 +241,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* OBJECTIVE 2: STUVVY 3+1 MEAL PASS - CENTER TOP HORIZONTAL CARD (WHITE BG & BLACK LETTERS) */}
+      {/* OBJECTIVE 2: Stuvvy 3+1 MEAL PASS - CENTER TOP HORIZONTAL CARD (WHITE BG & BLACK LETTERS) */}
       {/* ========================================================================= */}
       <div className="w-full mb-10 text-left">
         <div className="bg-white text-zinc-950 rounded-2xl sm:rounded-2xl border border-[#EAE6DF] p-5 sm:p-7 md:p-8 lg:p-9 shadow-xl relative overflow-hidden transition-all">
@@ -264,7 +264,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 </span>
               </div>
 
-              {/* HEADLINE & PROMOTIONAL COPY (STUVVY OSTRICH DISPLAY FONT) */}
+              {/* HEADLINE & PROMOTIONAL COPY (Stuvvy OSTRICH DISPLAY FONT) */}
               <div className="space-y-1.5">
                 <div className="text-[11px] font-mono font-bold text-zinc-500 uppercase tracking-widest">
                   {STUVVY_3_PLUS_1_CONFIG.headline}

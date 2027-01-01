@@ -963,7 +963,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
     optedPlanPeriod = '/ 4 months';
     optedPlanDefaultDays = 120;
   } else if (rawPlan.includes('stuvvy pro') || rawPlan.includes('protein') || rawPlan.includes('bowl')) {
-    optedPlanName = rawPlan.includes('trial') ? 'STUVVY PRO Trial Bowl' : 'STUVVY PRO';
+    optedPlanName = rawPlan.includes('trial') ? 'Stuvvy Pro Trial Bowl' : 'Stuvvy Pro';
     optedPlanPrice = userPaidAmountNumber || (rawPlan.includes('trial') ? 237 : 5699);
     optedPlanPeriod = rawPlan.includes('trial') ? '/ bowl' : '/ month';
     optedPlanDefaultDays = rawPlan.includes('trial') ? 1 : 30;
@@ -1352,14 +1352,14 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
 
         {/* TIER 2: Full-Width 3+1 Pass Benefit & Active Delivery Location */}
         <div className="pt-3.5 border-t border-[#EFE7D8] space-y-3">
-          {/* STUVVY 3+1 MEAL PASS EXCLUSIVE STATUS BANNER */}
+          {/* Stuvvy 3+1 MEAL PASS EXCLUSIVE STATUS BANNER */}
           {(optedPlanName.toLowerCase().includes('3+1') || optedPlanName.toLowerCase().includes('3plus1') || optedPlanName.toLowerCase().includes('meal pass')) && (() => {
             const freeMonthInfo = getFreeMonthStatus(currentUser.startDate);
             return (
               <div className="p-3.5 bg-gradient-to-br from-[#EDF7F0] to-[#FEF7E4] text-[#1A3B2A] rounded-2xl border border-[#C6E1CF] space-y-2 select-none shadow-2xs">
                 <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#D2E4D8]">
                   <span className="font-mono text-[11px] font-black tracking-widest text-[#144D2E] uppercase">
-                    STUVVY 3+1 MEAL PASS
+                    Stuvvy 3+1 MEAL PASS
                   </span>
                   <span className="text-[9px] font-mono font-bold bg-[#FEF0C7] border border-[#E6C26B] text-[#6E470A] px-2 py-0.5 rounded uppercase">
                     4 Months Total Benefit
@@ -1788,7 +1788,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
       )}
 
       {/* ========================================================================= */}
-      {/* 4. SUB-SCREEN: STUVVY CARDS                                               */}
+      {/* 4. SUB-SCREEN: Stuvvy CARDS                                               */}
       {/* ========================================================================= */}
       {activeScreen === 'stuvvy-cards' && (
         <div id="stuvvy-card-section" className="space-y-6">
@@ -3233,7 +3233,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
                 <p className="text-xs text-zinc-600 max-w-md mx-auto">
                   {isPendingCheckoutPayment
                     ? 'Plan activates once Admin verifies your payment.'
-                    : 'Choose a Daily, Weekly, Monthly, or STUVVY PRO plan to get started.'}
+                    : 'Choose a Daily, Weekly, Monthly, or Stuvvy Pro plan to get started.'}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button
@@ -3468,7 +3468,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#F2E9D5]">
-            {/* STUVVY KITCHEN TEAM */}
+            {/* Stuvvy KITCHEN TEAM */}
             <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">
@@ -3663,7 +3663,7 @@ export const AccountDashboard: React.FC<AccountDashboardProps> = ({
         }}
       />
 
-      {/* CUSTOMER PORTAL REAL-TIME STUVVY PAYMENT PAGE */}
+      {/* CUSTOMER PORTAL REAL-TIME Stuvvy PAYMENT PAGE */}
       <StuvvyPaymentGatewayModal
         isOpen={showCustomerPaymentGateway}
         orderId={customerGatewayOrderId}

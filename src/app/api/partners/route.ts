@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
 
     const notifMessage =
       rec.applicationType === 'gym_partner'
-        ? `${rec.businessOrKitchenName || rec.applicantName} (${rec.applicantName}) applied as a STUVVY PRO Gym Partner in ${rec.primaryArea}, ${rec.city} • +91 ${rec.mobileNumber} • Address: ${rec.fullAddress}${rec.mapLocationUrl ? ` • Map: ${rec.mapLocationUrl}` : ''} • Tracking ID: ${rec.id}`
+        ? `${rec.businessOrKitchenName || rec.applicantName} (${rec.applicantName}) applied as a Stuvvy Pro Gym Partner in ${rec.primaryArea}, ${rec.city} • +91 ${rec.mobileNumber} • Address: ${rec.fullAddress}${rec.mapLocationUrl ? ` • Map: ${rec.mapLocationUrl}` : ''} • Tracking ID: ${rec.id}`
         : `${rec.applicantName}${rec.businessOrKitchenName ? ` (${rec.businessOrKitchenName})` : ''} applied for ${trackLabel} covering ${rec.primaryArea}, ${rec.city} (${rec.pincode}) • +91 ${rec.mobileNumber} • Capacity: ${rec.dailyMealCapacity} • ${fssaiLabel} • Tracking ID: ${rec.id}`;
 
     after(async () => {

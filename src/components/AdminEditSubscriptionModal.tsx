@@ -57,8 +57,8 @@ const PLAN_OPTIONS = [
   'Weekly Plan',
   'Daily Plan',
   'Stuvvy 3+1 Meal Pass',
-  'STUVVY PRO',
-  'STUVVY PRO Trial Bowl',
+  'Stuvvy Pro',
+  'Stuvvy Pro Trial Bowl',
 ];
 
 function toIsoDate(raw?: string): string {

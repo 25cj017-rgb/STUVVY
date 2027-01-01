@@ -424,7 +424,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   const planAnalytics = useMemo(() => {
     const buckets: Record<string, { label: string; active: number; inactive: number }> = {
       Monthly: { label: 'Monthly', active: 0, inactive: 0 },
-      'Protein Bowl': { label: 'STUVVY PRO', active: 0, inactive: 0 },
+      'Protein Bowl': { label: 'Stuvvy Pro', active: 0, inactive: 0 },
       Weekly: { label: 'Weekly', active: 0, inactive: 0 },
       Daily: { label: 'Daily', active: 0, inactive: 0 },
       '3+1 Offer': { label: '3+1 Offer', active: 0, inactive: 0 },
@@ -709,7 +709,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
     ? paymentCalendarData.byDate.get(effectiveSelectedDay) || []
     : [];
 
-  // 4. Referral Channels ("HOW DID YOU HEAR ABOUT STUVVY") SVG Donut + Revenue Attribution
+  // 4. Referral Channels ("HOW DID YOU HEAR ABOUT Stuvvy") SVG Donut + Revenue Attribution
   const referralStats = useMemo(() => {
     const counts = new Map<string, { count: number; revenue: number }>();
     const sourceRows = periodPayments.length > 0 ? periodPayments : normalizedPayments;

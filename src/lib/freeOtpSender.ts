@@ -152,7 +152,7 @@ function buildOtpEmailContent(otpCode: string, mobile: string, customerName?: st
   const html = `
     <div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; background: #FBF7EE; padding: 24px; border-radius: 16px; border: 1px solid #E4D9C5;">
       <div style="background: #0B261A; color: #FFFFFF; padding: 18px 20px; border-radius: 12px 12px 0 0;">
-        <div style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">STUVVY</div>
+        <div style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px;">Stuvvy</div>
         <div style="font-size: 12px; color: #D49B35; margin-top: 2px;">Sit back and relax, let Stuvvy serve you.</div>
       </div>
       <div style="background: #FFFFFF; padding: 24px 20px; border-radius: 0 0 12px 12px; color: #1A1F1C;">

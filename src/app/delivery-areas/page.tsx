@@ -190,7 +190,7 @@ export default function DeliveryAreasPage() {
         <section className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
           <div className="space-y-1">
             <h2 className="text-base font-extrabold text-[#0B261A]">Ready to start your Coimbatore meal subscription?</h2>
-            <p className="text-xs text-[#525B55]">Check your pin code or pick your Daily, Weekly, Monthly, or STUVVY PRO plan.</p>
+            <p className="text-xs text-[#525B55]">Check your pin code or pick your Daily, Weekly, Monthly, or Stuvvy Pro plan.</p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link

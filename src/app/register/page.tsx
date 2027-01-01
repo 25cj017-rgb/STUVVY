@@ -7,7 +7,7 @@ import { buildPageMetadata, STUVVY_KEYWORD_CLUSTERS } from '@/config/seoConfig';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Direct Subscription Registration Form • Stuvvy.in Coimbatore',
   description:
-    'Register directly on Stuvvy.in for Daily, Weekly, Monthly, 3+1 Meal Pass, or STUVVY PRO protein bowls in Coimbatore with instant UPI payment verification.',
+    'Register directly on Stuvvy.in for Daily, Weekly, Monthly, 3+1 Meal Pass, or Stuvvy Pro protein bowls in Coimbatore with instant UPI payment verification.',
   path: '/register',
   keywords: [
     ...STUVVY_KEYWORD_CLUSTERS.coreCommercial,

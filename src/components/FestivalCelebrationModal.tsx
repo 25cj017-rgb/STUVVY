@@ -26,7 +26,7 @@ const AssemblingStuvvyWordmark: React.FC = () => {
   return (
     <div
       className="flex items-center gap-1 sm:gap-1.5 font-heading font-semibold text-2xl sm:text-3xl tracking-[0.24em] overflow-visible relative z-30"
-      aria-label="STUVVY"
+      aria-label="Stuvvy"
     >
       {letters.map((ch, idx) => {
         const cfg = STUVVY_SCATTER_OFFSETS[idx];
@@ -434,10 +434,10 @@ export const FestivalCelebrationModal: React.FC = () => {
                         New Year Resolution
                       </div>
                       <div className="font-heading text-sm sm:text-base font-semibold text-[#0B261A] leading-tight">
-                        Start Your STUVVY PRO Plan
+                        Start Your Stuvvy Pro Plan
                       </div>
                       <div className="text-[11px] font-medium text-[#525B55]">
-                        STUVVY PRO • ₹5,699 / Mo (24 Bowls) • Trial ₹237
+                        Stuvvy Pro • ₹5,699 / Mo (24 Bowls) • Trial ₹237
                       </div>
                     </div>
                   </div>

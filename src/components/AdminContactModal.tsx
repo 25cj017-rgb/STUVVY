@@ -44,7 +44,7 @@ export const AdminContactModal: React.FC<AdminContactModalProps> = ({
 
         {/* CONTACT DIRECTORY CARDS */}
         <div className="space-y-2.5">
-          {/* STUVVY KITCHEN TEAM */}
+          {/* Stuvvy KITCHEN TEAM */}
           <div className="bg-zinc-50 border border-zinc-200/90 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">

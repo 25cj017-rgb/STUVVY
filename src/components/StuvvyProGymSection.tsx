@@ -47,7 +47,7 @@ const OFFERINGS = [
 
 const WORKFLOW_STEPS = [
   { code: 'STEP 01: PARTNER', text: 'Submit your gym details below to join with zero kitchen setup or equipment.' },
-  { code: 'STEP 02: RECEPTION QR', text: 'Keep our STUVVY PRO QR code at your reception counter for gym members.' },
+  { code: 'STEP 02: RECEPTION QR', text: 'Keep our Stuvvy Pro QR code at your reception counter for gym members.' },
   { code: 'STEP 03: ORDER', text: 'Members scan, choose ₹237 Trial or ₹5,699 Monthly, and enter your Gym Name & Location.' },
   { code: 'STEP 04: EARN', text: 'Referred gym member orders go straight to Stuvvy Admin for partner commission payouts.' },
 ];
@@ -157,7 +157,7 @@ export const StuvvyProGymSection: React.FC = () => {
           mapLocationUrl: mapLocationUrl.trim(),
           serviceableAreas: [area.trim()],
           fssaiStatus: 'not_yet',
-          notes: memberNotes.trim() || `STUVVY PRO Gym Partner Application from ${savedGymName}`,
+          notes: memberNotes.trim() || `Stuvvy Pro Gym Partner Application from ${savedGymName}`,
         }),
       });
       const json = await res.json().catch(() => null);
@@ -205,17 +205,17 @@ export const StuvvyProGymSection: React.FC = () => {
           <div className="w-14 h-14 rounded-xl bg-white p-1.5 border border-[#D8C79D] shrink-0 flex items-center justify-center">
             <img
               src="/stuvvy-full-logo.png"
-              alt="STUVVY Logo"
+              alt="Stuvvy Logo"
               className="w-full h-full object-contain"
             />
           </div>
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#C2410C]">
               <Dumbbell className="w-3.5 h-3.5" />
-              <span>STUVVY PRO &bull; YOUR WORKOUT. OUR FUEL.</span>
+              <span>Stuvvy Pro &bull; YOUR WORKOUT. OUR FUEL.</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#144D2E]">
-              STUVVY PRO Gym &amp; Trainer Partnership
+              Stuvvy Pro Gym &amp; Trainer Partnership
             </h2>
             <p className="text-xs sm:text-sm text-[#3D5245] max-w-2xl">
               Offer freshly cooked high-protein meal bowls to your gym members, receive partner commissions, and onboard with zero kitchen setup.
@@ -518,7 +518,7 @@ export const StuvvyProGymSection: React.FC = () => {
               href="/pro"
               className="px-4 py-2.5 rounded-xl border border-[#EA580C] text-[#C2410C] hover:bg-[#FFF7ED] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
-              <span>View STUVVY PRO Order Page</span>
+              <span>View Stuvvy Pro Order Page</span>
             </a>
           </div>
         </div>
@@ -527,7 +527,7 @@ export const StuvvyProGymSection: React.FC = () => {
           <div className="bg-white rounded-xl p-2 border border-[#C6E1CF]">
             <img
               src="/images/stuvvy-pro-qr.png"
-              alt="STUVVY PRO Gym Reception QR Code"
+              alt="Stuvvy Pro Gym Reception QR Code"
               className="w-28 h-28 object-contain"
             />
           </div>
@@ -572,10 +572,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-lg bg-white border border-[#D8C79D] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.16em] uppercase text-[#144D2E]">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.16em] uppercase text-[#144D2E]">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -630,10 +630,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#E4D9C5] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -666,7 +666,7 @@ export const StuvvyProGymSection: React.FC = () => {
               </div>
               <div className="bg-[#EFF7F1] text-[#144D2E] px-4 py-2.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider border-t border-[#C6E1CF]">
                 <span>Bridging Fitness &amp; Nutrition</span>
-                <span className="text-[#C2410C]">STUVVY PRO</span>
+                <span className="text-[#C2410C]">Stuvvy Pro</span>
               </div>
             </div>
           </article>
@@ -678,10 +678,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#E4D9C5] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -732,10 +732,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#E4D9C5] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -784,10 +784,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#E4D9C5] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -797,7 +797,7 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="w-10 h-1 bg-[#EA580C]" />
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#C2410C]">Partnership Benefits</div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">WHY PARTNER WITH STUVVY?</h3>
+                <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">WHY PARTNER WITH Stuvvy?</h3>
               </div>
 
               <div className="space-y-2">
@@ -817,7 +817,7 @@ export const StuvvyProGymSection: React.FC = () => {
 
             <div className="p-5 rounded-xl bg-[#EFF7F1] text-[#144D2E] border border-[#82CAA0] border-t-4 border-t-[#144D2E]">
               <div className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#C2410C] mb-1">
-                STUVVY PRO PROMISE
+                Stuvvy Pro PROMISE
               </div>
               <div className="text-lg font-extrabold tracking-tight">
                 &ldquo;YOU FOCUS ON FITNESS. <span className="text-[#C2410C]">WE TAKE CARE OF THE FOOD.</span>&rdquo;
@@ -832,10 +832,10 @@ export const StuvvyProGymSection: React.FC = () => {
               <div className="flex items-center justify-between border-b border-[#E4D9C5] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#D8C79D] p-1 shrink-0 flex items-center justify-center">
-                    <img src="/stuvvy-full-logo.png" alt="STUVVY Logo" className="w-full h-full object-contain" />
+                    <img src="/stuvvy-full-logo.png" alt="Stuvvy Logo" className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase text-[#144D2E]">STUVVY PRO</div>
+                    <div className="text-xs font-extrabold tracking-[0.14em] uppercase text-[#144D2E]">Stuvvy Pro</div>
                     <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#C2410C]">YOUR WORKOUT. OUR FUEL.</div>
                   </div>
                 </div>
@@ -879,14 +879,14 @@ export const StuvvyProGymSection: React.FC = () => {
                     Official Reception Order QR
                   </div>
                   <p className="text-xs text-[#3D5245] leading-relaxed">
-                    Gym members scan this code to view STUVVY PRO Monthly (₹5,699) and Trial (₹237) bowls and tag your gym during registration.
+                    Gym members scan this code to view Stuvvy Pro Monthly (₹5,699) and Trial (₹237) bowls and tag your gym during registration.
                   </p>
                 </div>
                 <div className="border border-[#82CAA0] rounded-lg bg-[#EFF7F1] p-2 flex flex-col items-center justify-center text-center h-28">
                   <div className="bg-white p-1 rounded">
                     <img
                       src="/images/stuvvy-pro-qr.png"
-                      alt="STUVVY PRO QR Code"
+                      alt="Stuvvy Pro QR Code"
                       className="w-16 h-16 object-contain"
                     />
                   </div>

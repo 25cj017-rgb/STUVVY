@@ -215,7 +215,7 @@ export async function exportReceiptAsWatermarkedPng(params: {
   ctx.fillStyle = '#6E470A';
   ctx.font = `800 10.5px ${FONT_SANS}`;
   ctx.fillText('OFFICIAL RECEIPT NO', 74, y + 22);
-  ctx.fillText('CUSTOMER STUVVY ID', 352, y + 22);
+  ctx.fillText('CUSTOMER Stuvvy ID', 352, y + 22);
   ctx.textAlign = 'right';
   ctx.fillText('RECEIPT DATE', width - 74, y + 22);
   ctx.textAlign = 'left';

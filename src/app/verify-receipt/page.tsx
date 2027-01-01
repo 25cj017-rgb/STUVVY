@@ -166,7 +166,7 @@ function VerifyReceiptContent() {
                 <ShieldAlert className="w-5 h-5 text-red-600 shrink-0" />
               )}
               <span>
-                {result.verified ? 'AUTHENTIC VERIFIED STUVVY RECEIPT' : 'VERIFICATION FAILED / TAMPER ALERT'}
+                {result.verified ? 'AUTHENTIC VERIFIED Stuvvy RECEIPT' : 'VERIFICATION FAILED / TAMPER ALERT'}
               </span>
             </div>
             <p className="text-xs font-semibold">{result.message}</p>

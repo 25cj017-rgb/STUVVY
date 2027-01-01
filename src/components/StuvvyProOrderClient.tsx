@@ -85,7 +85,7 @@ export const StuvvyProOrderClient: React.FC = () => {
   const proPlan =
     SUBSCRIPTION_PLANS.find((p) => p.id === 'protein-bowl') || {
       id: 'protein-bowl',
-      name: 'STUVVY PRO',
+      name: 'Stuvvy Pro',
       price: PROTEIN_BOWL_MONTHLY_PRICE,
       period: '/ month',
       billingText: 'Gym Exclusive • 24 Bowls (6/wk) • Trial ₹237',
@@ -122,13 +122,13 @@ export const StuvvyProOrderClient: React.FC = () => {
             <div className="bg-white rounded-lg px-2.5 py-1.5 border border-[#E4D9C5] shrink-0">
               <img
                 src="/stuvvy-full-logo.png"
-                alt="STUVVY Original Logo"
+                alt="Stuvvy Original Logo"
                 className="h-6 w-auto object-contain"
               />
             </div>
             <div>
               <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
-                STUVVY PRO &bull; GYM RECEPTION ORDER
+                Stuvvy Pro &bull; GYM RECEPTION ORDER
               </div>
               <div className="text-xs font-semibold text-[#3D5245]">
                 {packType === 'trial'
@@ -142,7 +142,7 @@ export const StuvvyProOrderClient: React.FC = () => {
             onClick={() => setIsCheckoutOpen(false)}
             className="text-xs font-bold text-[#144D2E] hover:underline cursor-pointer"
           >
-            Back to STUVVY PRO Details
+            Back to Stuvvy Pro Details
           </button>
         </div>
 
@@ -178,7 +178,7 @@ export const StuvvyProOrderClient: React.FC = () => {
             <CheckCircle2 className="w-5 h-5 text-[#144D2E] shrink-0 mt-0.5" />
             <div>
               <div className="text-sm font-black text-[#0B261A]">
-                STUVVY PRO Request Recorded
+                Stuvvy Pro Request Recorded
               </div>
               <p className="text-xs text-[#3C5647] mt-0.5">
                 Our kitchen verification team will confirm your payment and send your official receipt.
@@ -205,7 +205,7 @@ export const StuvvyProOrderClient: React.FC = () => {
                 <div className="bg-[#FBF7EE] rounded-xl px-3 py-1.5 border border-[#E4D9C5] inline-flex items-center">
                   <img
                     src="/stuvvy-full-logo.png"
-                    alt="STUVVY Logo"
+                    alt="Stuvvy Logo"
                     className="h-7 w-auto object-contain"
                   />
                 </div>
@@ -222,7 +222,7 @@ export const StuvvyProOrderClient: React.FC = () => {
 
               <div className="space-y-2">
                 <div className="text-[11px] font-black uppercase tracking-[0.24em] text-[#C2410C]">
-                  STUVVY PRO &bull; YOUR WORKOUT. OUR FUEL.
+                  Stuvvy Pro &bull; YOUR WORKOUT. OUR FUEL.
                 </div>
                 <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-[#144D2E] leading-[1.06]">
                   Protein Bowls Built for Serious Training.
@@ -273,7 +273,7 @@ export const StuvvyProOrderClient: React.FC = () => {
           <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full bg-[#FBF7EE]">
             <img
               src="/images/stuvvy-pro-chicken-bowl.jpg"
-              alt="STUVVY PRO Grilled Chicken Protein Bowl"
+              alt="Stuvvy Pro Grilled Chicken Protein Bowl"
               className="w-full h-full object-cover"
             />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 bg-white/95 backdrop-blur-md border border-[#E4D9C5] rounded-xl px-3.5 py-2.5 shadow-sm">
@@ -409,7 +409,7 @@ export const StuvvyProOrderClient: React.FC = () => {
             <span>
               {packType === 'trial'
                 ? `Order Single Trial Bowl — ₹${STUVVY_PRO_SINGLE_TRIAL_PRICE}`
-                : `Order STUVVY PRO Monthly (24 Bowls • ${offDay} Off) — ₹${PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}`}
+                : `Order Stuvvy Pro Monthly (24 Bowls • ${offDay} Off) — ₹${PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}`}
             </span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
@@ -426,7 +426,7 @@ export const StuvvyProOrderClient: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-white border border-[#E4D9C5] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs">
             <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#EA580C]">
-              Why Gym Members Switch to STUVVY PRO
+              Why Gym Members Switch to Stuvvy Pro
             </div>
             <div className="space-y-3.5">
               {GYM_POINTERS.map((ptr) => {
@@ -474,7 +474,7 @@ export const StuvvyProOrderClient: React.FC = () => {
       </section>
 
       {/* ================================================================= */}
-      {/* STUVVY'S RICH BOWLS (11 HEALTH BOWLS ON SWIGGY & STUVVY PRO)       */}
+      {/* Stuvvy'S RICH BOWLS (11 HEALTH BOWLS ON SWIGGY & Stuvvy Pro)       */}
       {/* ================================================================= */}
       <section className="bg-white border border-[#E4D9C5] rounded-3xl p-5 sm:p-8 space-y-5 shadow-2xs text-left">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#ECE2D0] pb-4">
@@ -483,10 +483,10 @@ export const StuvvyProOrderClient: React.FC = () => {
               <span>Healthy Start of 2027 • Stuvvy&apos;s Rich Bowls (11)</span>
             </div>
             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#144D2E] tracking-tight">
-              All 11 Health Bowls Included in STUVVY PRO &amp; Live on Swiggy
+              All 11 Health Bowls Included in Stuvvy Pro &amp; Live on Swiggy
             </h2>
             <p className="text-xs sm:text-sm text-[#4D6155] max-w-2xl">
-              Try any single bowl today directly on Swiggy (₹249–₹349), or subscribe to the 24-bowl STUVVY PRO Monthly Pack at just ₹237/bowl.
+              Try any single bowl today directly on Swiggy (₹249–₹349), or subscribe to the 24-bowl Stuvvy Pro Monthly Pack at just ₹237/bowl.
             </p>
           </div>
           <a
@@ -555,7 +555,7 @@ export const StuvvyProOrderClient: React.FC = () => {
                   }}
                   className="font-extrabold text-[#144D2E] bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] px-2.5 py-1 rounded-lg cursor-pointer"
                 >
-                  STUVVY PRO (₹237/bowl)
+                  Stuvvy Pro (₹237/bowl)
                 </button>
               </div>
             </div>
@@ -575,7 +575,7 @@ export const StuvvyProOrderClient: React.FC = () => {
               Are You a Gym Owner or Trainer?
             </div>
             <div className="text-sm font-bold text-[#144D2E] mt-0.5">
-              Download the STUVVY PRO Gym Reception QR Standee &amp; Fitness Partnership Proposal
+              Download the Stuvvy Pro Gym Reception QR Standee &amp; Fitness Partnership Proposal
             </div>
           </div>
           <Link

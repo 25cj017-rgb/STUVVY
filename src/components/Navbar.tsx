@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <img
             src="/stuvvy-logo-horizontal.png"
-            alt="STUVVY - Sit & Relax. Let Stuvvy Serve You."
+            alt="Stuvvy - Sit & Relax. Let Stuvvy Serve You."
             className="h-10 sm:h-11 w-auto max-w-[200px] object-contain group-hover:scale-105 transition-transform"
           />
         </div>

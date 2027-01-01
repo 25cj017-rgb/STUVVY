@@ -340,7 +340,7 @@ export function resolveQuestionWithSavedAiReplies(params: {
       canAutoResolve: true,
       needsLiveAgent: false,
       replyText:
-        'Stuvvy Plans Summary: Daily (₹149), Weekly (₹689), Monthly (₹1,399 1-meal | ₹1,899 2-meal | ₹2,499 3-meal), STUVVY PRO Gym Protein Bowls (₹237 Single Trial | ₹5,699 Monthly 24 Bowls / 6 per week), and 3+1 Meal Pass. Optional insulated box deposit is ₹699 (refundable).',
+        'Stuvvy Plans Summary: Daily (₹149), Weekly (₹689), Monthly (₹1,399 1-meal | ₹1,899 2-meal | ₹2,499 3-meal), Stuvvy Pro Gym Protein Bowls (₹237 Single Trial | ₹5,699 Monthly 24 Bowls / 6 per week), and 3+1 Meal Pass. Optional insulated box deposit is ₹699 (refundable).',
     };
   }
 

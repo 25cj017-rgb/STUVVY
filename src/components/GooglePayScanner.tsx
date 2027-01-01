@@ -27,7 +27,7 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
   const [fallbackOrderId] = useState<string>(() => `STV-${Date.now().toString().slice(-6)}`);
   const effectiveOrderId = orderId || fallbackOrderId;
   const [upiId, setUpiId] = useState<string>(defaultUpiId);
-  const [payeeName, setPayeeName] = useState<string>('STUVVY HOME FOODS');
+  const [payeeName, setPayeeName] = useState<string>('Stuvvy HOME FOODS');
   const [scannerMode, setScannerMode] = useState<'dynamic' | 'custom_image'>('dynamic');
   const [customQrImage, setCustomQrImage] = useState<string | null>(null);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
@@ -293,7 +293,7 @@ export const GooglePayScanner: React.FC<GooglePayScannerProps> = ({
                   type="text"
                   value={payeeName}
                   onChange={(e) => setPayeeName(e.target.value)}
-                  placeholder="STUVVY HOME FOODS"
+                  placeholder="Stuvvy HOME FOODS"
                   className="w-full px-2.5 py-1.5 bg-zinc-50 border border-zinc-200 rounded-lg text-xs font-bold text-zinc-900"
                 />
               </div>

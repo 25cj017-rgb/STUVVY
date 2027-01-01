@@ -94,7 +94,7 @@ export interface PartnerPublicTrackView {
 export const PARTNER_TRACK_LABELS: Record<PartnerApplicationType, string> = {
   franchise: 'Cloud Kitchen Franchise',
   location_partner: 'Location-Based Delivery Partner',
-  gym_partner: 'STUVVY PRO Gym Partner',
+  gym_partner: 'Stuvvy Pro Gym Partner',
 };
 
 export const PARTNER_STATUS_LABELS: Record<PartnerApplicationStatus, string> = {

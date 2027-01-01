@@ -332,7 +332,7 @@ export const PartnerWithUsSection: React.FC = () => {
               Partner or Franchise with Stuvvy
             </h1>
             <p className="text-sm sm:text-base text-[#4D6155] leading-relaxed max-w-2xl">
-              Launch a Cloud Kitchen Franchise, collaborate from your existing kitchen, or partner your gym with STUVVY PRO nutrition bowls.
+              Launch a Cloud Kitchen Franchise, collaborate from your existing kitchen, or partner your gym with Stuvvy Pro nutrition bowls.
             </p>
           </div>
 
@@ -420,7 +420,7 @@ export const PartnerWithUsSection: React.FC = () => {
             }`}
           >
             <Dumbbell className="w-3.5 h-3.5" />
-            <span>Gym Partner (STUVVY PRO)</span>
+            <span>Gym Partner (Stuvvy Pro)</span>
           </button>
 
           <button
@@ -439,7 +439,7 @@ export const PartnerWithUsSection: React.FC = () => {
       </header>
 
       {/* ================================================================= */}
-      {/* STUVVY PRO GYM PARTNERSHIP VIEW                                   */}
+      {/* Stuvvy Pro GYM PARTNERSHIP VIEW                                   */}
       {/* ================================================================= */}
       {activeMode === 'stuvvy_pro' && <StuvvyProGymSection />}
 
@@ -565,7 +565,7 @@ export const PartnerWithUsSection: React.FC = () => {
                     onClick={() => setActiveMode('stuvvy_pro')}
                     className="text-left text-xs font-bold text-[#C2410C] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>Looking for Gym Partnership? Open STUVVY PRO</span>
+                    <span>Looking for Gym Partnership? Open Stuvvy Pro</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1185,7 +1185,7 @@ export const PartnerWithUsSection: React.FC = () => {
         <CustomerReviewsCarousel
           eyebrow="Subscriber Feedback"
           title="Trusted Across Coimbatore"
-          subtitle="Verified reviews from active daily, weekly, monthly, and STUVVY PRO patrons."
+          subtitle="Verified reviews from active daily, weekly, monthly, and Stuvvy Pro patrons."
         />
       </section>
 

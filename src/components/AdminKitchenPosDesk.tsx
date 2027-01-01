@@ -335,10 +335,10 @@ export const AdminKitchenPosDesk: React.FC<AdminKitchenPosDeskProps> = ({
       .join('');
     win.document.write(`
       <html>
-        <head><title>${order.kotNumber} - STUVVY POS</title></head>
+        <head><title>${order.kotNumber} - Stuvvy POS</title></head>
         <body style="font-family:monospace;max-width:300px;margin:0 auto;padding:12px;color:#111;">
           <div style="text-align:center;border-bottom:1px dashed #333;padding-bottom:8px;margin-bottom:8px;">
-            <div style="font-size:16px;font-weight:bold;">STUVVY KITCHEN KOT</div>
+            <div style="font-size:16px;font-weight:bold;">Stuvvy KITCHEN KOT</div>
             <div style="font-size:12px;">${POS_PLATFORM_META[order.platform].label.toUpperCase()} • ${order.kotNumber}</div>
             <div style="font-size:11px;">Ext ID: ${order.externalOrderId}</div>
             <div style="font-size:11px;">${formatShortIstTime(order.createdAt)} IST</div>

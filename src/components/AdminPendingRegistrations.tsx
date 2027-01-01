@@ -469,7 +469,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                     <option value="weekly">Weekly Plan (₹689)</option>
                     <option value="daily">Daily Plan (₹149)</option>
                     <option value="3plus1">Stuvvy 3+1 Meal Pass (From ₹4,197)</option>
-                    <option value="protein-bowl">STUVVY PRO Monthly (₹5,699)</option>
+                    <option value="protein-bowl">Stuvvy Pro Monthly (₹5,699)</option>
                   </select>
                 </div>
 

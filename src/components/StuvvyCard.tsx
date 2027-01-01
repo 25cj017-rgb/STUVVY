@@ -132,7 +132,7 @@ export const StuvvyCard: React.FC<StuvvyCardProps> = ({
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-heading text-base sm:text-lg font-bold tracking-tight text-[#144D2E] leading-none">
-                        STUVVY
+                        Stuvvy
                       </span>
                       <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FEF0C7] text-[#6E470A] border border-[#E6C26B] whitespace-nowrap shrink-0">
                         Kitchen Pass

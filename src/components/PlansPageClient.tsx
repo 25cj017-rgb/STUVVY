@@ -135,7 +135,7 @@ export const PlansPageClient: React.FC = () => {
                 <th className="py-3.5 px-3 w-[16%]">Daily Trial</th>
                 <th className="py-3.5 px-3 w-[16%]">Weekly Plan</th>
                 <th className="py-3.5 px-3 w-[16%] text-[#0B261A] bg-[#ECFDF5]/60">Monthly Plan</th>
-                <th className="py-3.5 px-3 w-[16%] text-[#7A1F28] bg-[#FFFBEB]/60">STUVVY PRO</th>
+                <th className="py-3.5 px-3 w-[16%] text-[#7A1F28] bg-[#FFFBEB]/60">Stuvvy Pro</th>
                 <th className="py-3.5 px-3 w-[16%]">3+1 Meal Pass</th>
               </tr>
             </thead>

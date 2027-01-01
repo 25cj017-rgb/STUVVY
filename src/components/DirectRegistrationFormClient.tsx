@@ -179,8 +179,8 @@ export const DirectRegistrationFormClient: React.FC = () => {
 
   const resolvedPlanName = isPro
     ? proPackType === 'trial'
-      ? 'STUVVY PRO Trial Bowl'
-      : 'STUVVY PRO'
+      ? 'Stuvvy Pro Trial Bowl'
+      : 'Stuvvy Pro'
     : selectedPlan.name;
 
   const toggleMeal = (meal: 'Breakfast' | 'Lunch' | 'Dinner') => {
@@ -456,7 +456,7 @@ export const DirectRegistrationFormClient: React.FC = () => {
                 <div className="border-b border-[#E4D9C5] pb-2.5">
                   <h2 className="text-base font-extrabold text-[#144D2E]">Select Subscription Plan</h2>
                   <p className="text-xs text-[#525B55]">
-                    Choose Daily, Weekly, Monthly, 3+1 Pass, or STUVVY PRO protein bowls.
+                    Choose Daily, Weekly, Monthly, 3+1 Pass, or Stuvvy Pro protein bowls.
                   </p>
                 </div>
 
@@ -492,7 +492,7 @@ export const DirectRegistrationFormClient: React.FC = () => {
             {!isLockedLink && isPro && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E4D9C5]">
                 <div>
-                  <label className="block text-xs font-bold text-[#144D2E] mb-1.5">STUVVY PRO Pack</label>
+                  <label className="block text-xs font-bold text-[#144D2E] mb-1.5">Stuvvy Pro Pack</label>
                   <select
                     value={proPackType}
                     onChange={(e) => setProPackType(e.target.value === 'trial' ? 'trial' : 'monthly')}

@@ -278,7 +278,7 @@ export const StuvvyPaymentGatewayModal: React.FC<StuvvyPaymentGatewayModalProps>
 
   const gatewayCard = (
     <div className="bg-[#FBF7EE] border border-[#D8C79D] rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden text-left">
-      {/* OFFICIAL STUVVY GATEWAY TOP BAR */}
+      {/* OFFICIAL Stuvvy GATEWAY TOP BAR */}
       <div className="bg-gradient-to-r from-[#144D2E] via-[#175B37] to-[#1D6D42] text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-white p-0.5 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">

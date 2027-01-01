@@ -25,7 +25,7 @@ function escapeBrochureHtml(val: string): string {
 
 /**
  * Generates a print-ready, exact 6-page A4 Portrait (210mm x 297mm) HTML document
- * for the STUVVY PRO Fitness Partner Programme in light editorial colors
+ * for the Stuvvy Pro Fitness Partner Programme in light editorial colors
  * (Warm Ivory #FBF7EE, Pure White #FFFFFF, Mint #EFF7F1, Evergreen #144D2E, Amber #C2410C).
  */
 export function buildStuvvyProBrochureHtml(
@@ -42,7 +42,7 @@ export function buildStuvvyProBrochureHtml(
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>STUVVY PRO Fitness Partner Programme</title>
+  <title>Stuvvy Pro Fitness Partner Programme</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -195,10 +195,10 @@ export function buildStuvvyProBrochureHtml(
       <div class="top-bar" style="padding-bottom: 5mm;">
         <div class="brand-lockup">
           <div class="logo-plate" style="width: 16mm; height: 16mm; padding: 1.2mm;">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" />
           </div>
           <div>
-            <div class="brand-meta-title" style="font-size: 11pt; letter-spacing: 0.18em;">STUVVY PRO</div>
+            <div class="brand-meta-title" style="font-size: 11pt; letter-spacing: 0.18em;">Stuvvy Pro</div>
             <div class="brand-meta-sub" style="font-size: 8pt;">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -246,7 +246,7 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; WWW.STUVVY.IN/PRO</span>
+      <span>Stuvvy Pro &bull; WWW.STUVVY.IN/PRO</span>
       <span class="font-mono-tech">PAGE 01 / 06</span>
     </div>
   </section>
@@ -259,10 +259,10 @@ export function buildStuvvyProBrochureHtml(
       <div class="top-bar">
         <div class="brand-lockup">
           <div class="logo-plate">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" />
           </div>
           <div>
-            <div class="brand-meta-title">STUVVY PRO</div>
+            <div class="brand-meta-title">Stuvvy Pro</div>
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -340,23 +340,23 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; THE OPPORTUNITY</span>
+      <span>Stuvvy Pro &bull; THE OPPORTUNITY</span>
       <span class="font-mono-tech">PAGE 02 / 06</span>
     </div>
   </section>
 
   <!-- =================================================================== -->
-  <!-- PAGE 3: WHAT WE OFFER & OFFICIAL STUVVY PRO PRICING (LIGHT PALETTE) -->
+  <!-- PAGE 3: WHAT WE OFFER & OFFICIAL Stuvvy Pro PRICING (LIGHT PALETTE) -->
   <!-- =================================================================== -->
   <section class="a4-page">
     <div>
       <div class="top-bar">
         <div class="brand-lockup">
           <div class="logo-plate">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" />
           </div>
           <div>
-            <div class="brand-meta-title">STUVVY PRO</div>
+            <div class="brand-meta-title">Stuvvy Pro</div>
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -414,7 +414,7 @@ export function buildStuvvyProBrochureHtml(
         <div style="margin-top: 5mm; background: #EFF7F1; border: 1.5px solid #82CAA0; border-radius: 2.5mm; padding: 5mm 5.5mm;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3.5mm;">
             <span style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #144D2E;">
-              STUVVY PRO MEMBER PRICING
+              Stuvvy Pro MEMBER PRICING
             </span>
             <span class="font-mono-tech" style="font-size: 8pt; font-weight: 700; color: #C2410C;">
               ORDER AT STUVVY.IN/PRO
@@ -470,7 +470,7 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; WHAT WE OFFER &amp; PRICING</span>
+      <span>Stuvvy Pro &bull; WHAT WE OFFER &amp; PRICING</span>
       <span class="font-mono-tech">PAGE 03 / 06</span>
     </div>
   </section>
@@ -483,10 +483,10 @@ export function buildStuvvyProBrochureHtml(
       <div class="top-bar">
         <div class="brand-lockup">
           <div class="logo-plate">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" />
           </div>
           <div>
-            <div class="brand-meta-title">STUVVY PRO</div>
+            <div class="brand-meta-title">Stuvvy Pro</div>
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -516,7 +516,7 @@ export function buildStuvvyProBrochureHtml(
             {
               num: '02',
               stepLabel: 'STEP 02: PLACE THE GYM SCANNER',
-              desc: 'Display our printed STUVVY PRO QR Standee at your gym reception desk linking straight to stuvvy.in/pro.',
+              desc: 'Display our printed Stuvvy Pro QR Standee at your gym reception desk linking straight to stuvvy.in/pro.',
               bg: '#FFF7ED',
               border: '#FDBA74',
               text: '#C2410C',
@@ -575,7 +575,7 @@ export function buildStuvvyProBrochureHtml(
           ${
             assets.qrCodeUrl
               ? `<div style="background: #FFFFFF; border: 1.5px solid #82CAA0; border-radius: 2mm; padding: 2.2mm; text-align: center;">
-                   <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="STUVVY PRO Reception Scanner QR" style="width: 27mm; height: 27mm; object-fit: contain; display: block; margin: 0 auto;" />
+                   <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Stuvvy Pro Reception Scanner QR" style="width: 27mm; height: 27mm; object-fit: contain; display: block; margin: 0 auto;" />
                    <div class="font-mono-tech" style="font-size: 6.5pt; font-weight: 700; color: #144D2E; margin-top: 1mm;">STUVVY.IN/PRO</div>
                  </div>`
               : ''
@@ -585,7 +585,7 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; HOW THE PARTNERSHIP WORKS</span>
+      <span>Stuvvy Pro &bull; HOW THE PARTNERSHIP WORKS</span>
       <span class="font-mono-tech">PAGE 04 / 06</span>
     </div>
   </section>
@@ -598,10 +598,10 @@ export function buildStuvvyProBrochureHtml(
       <div class="top-bar">
         <div class="brand-lockup">
           <div class="logo-plate">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" />
           </div>
           <div>
-            <div class="brand-meta-title">STUVVY PRO</div>
+            <div class="brand-meta-title">Stuvvy Pro</div>
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -614,7 +614,7 @@ export function buildStuvvyProBrochureHtml(
           PARTNERSHIP BENEFITS
         </div>
         <h2 class="font-display" style="font-size: 38pt; line-height: 0.98; color: #144D2E; margin-bottom: 6mm;">
-          WHY PARTNER WITH STUVVY?
+          WHY PARTNER WITH Stuvvy?
         </h2>
 
         <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 6mm; align-items: stretch;">
@@ -651,7 +651,7 @@ export function buildStuvvyProBrochureHtml(
 
         <div style="margin-top: 8mm; background: #EFF7F1; color: #144D2E; border: 1.5px solid #82CAA0; border-top: 2mm solid #144D2E; border-radius: 2.5mm; padding: 8mm 8mm;">
           <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #C2410C; margin-bottom: 2mm;">
-            THE STUVVY PRO PROMISE
+            THE Stuvvy Pro PROMISE
           </div>
           <div class="font-display" style="font-size: 27pt; line-height: 1.05; color: #144D2E;">
             &ldquo;YOU FOCUS ON FITNESS. <span class="orange-text">WE TAKE CARE OF THE FOOD.</span>&rdquo;
@@ -661,7 +661,7 @@ export function buildStuvvyProBrochureHtml(
     </div>
 
     <div class="footer-bar">
-      <span>STUVVY PRO &bull; PARTNERSHIP BENEFITS</span>
+      <span>Stuvvy Pro &bull; PARTNERSHIP BENEFITS</span>
       <span class="font-mono-tech">PAGE 05 / 06</span>
     </div>
   </section>
@@ -674,10 +674,10 @@ export function buildStuvvyProBrochureHtml(
       <div class="top-bar">
         <div class="brand-lockup">
           <div class="logo-plate" style="width: 14mm; height: 14mm;">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Official Logo" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Official Logo" />
           </div>
           <div>
-            <div class="brand-meta-title">STUVVY PRO</div>
+            <div class="brand-meta-title">Stuvvy Pro</div>
             <div class="brand-meta-sub">YOUR WORKOUT. OUR FUEL.</div>
           </div>
         </div>
@@ -691,7 +691,7 @@ export function buildStuvvyProBrochureHtml(
           <span class="orange-text">FITNESS COMMUNITY.</span>
         </h2>
         <p style="font-size: 11.5pt; font-weight: 600; color: #3D5245; margin-bottom: 6mm;">
-          Launch STUVVY PRO at your gym with zero setup cost. Reach our Coimbatore desk directly below.
+          Launch Stuvvy Pro at your gym with zero setup cost. Reach our Coimbatore desk directly below.
         </p>
 
         <!-- Official Stuvvy Website & Email Directory -->
@@ -768,7 +768,7 @@ export function buildStuvvyProBrochureHtml(
             ${
               assets.qrCodeUrl
                 ? `<div style="background: #FFFFFF; padding: 1.5mm; border-radius: 1.5mm;">
-                     <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan STUVVY PRO Reception QR" style="width: 36mm; height: 36mm; object-fit: contain; display: block;" />
+                     <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan Stuvvy Pro Reception QR" style="width: 36mm; height: 36mm; object-fit: contain; display: block;" />
                    </div>
                    <div style="font-size: 7pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #144D2E; margin-top: 1.5mm;">
                      SCAN &bull; STUVVY.IN/PRO
@@ -781,11 +781,11 @@ export function buildStuvvyProBrochureHtml(
         <!-- Brand Lockup & Closing Statement -->
         <div style="margin-top: 6mm; display: grid; grid-template-columns: 34mm 1fr; gap: 5mm; align-items: center; background: #EFF7F1; border: 1.5px solid #96D4AE; border-radius: 2.5mm; padding: 4mm;">
           <div style="background: #FFFFFF; border: 1px solid #D8C79D; border-radius: 2mm; padding: 3mm; text-align: center;">
-            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Original Logo" style="width: 22mm; height: 22mm; object-fit: contain; margin: 0 auto; display: block;" />
+            <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Original Logo" style="width: 22mm; height: 22mm; object-fit: contain; margin: 0 auto; display: block;" />
           </div>
           <div style="border-left: 1.5mm solid #EA580C; padding-left: 5mm;">
             <div style="font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #C2410C; margin-bottom: 1.2mm;">
-              STUVVY PRO &bull; COIMBATORE
+              Stuvvy Pro &bull; COIMBATORE
             </div>
             <div class="font-display" style="font-size: 22pt; line-height: 1.05; color: #144D2E;">
               &ldquo;BETTER FOOD. BETTER FUEL. STRONGER COMMUNITIES.&rdquo;
@@ -818,7 +818,7 @@ export function buildGymReceptionQrStandeeHtml(assets: {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>STUVVY PRO Gym Reception QR Standee</title>
+  <title>Stuvvy Pro Gym Reception QR Standee</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
     @page { size: A4 portrait; margin: 0; }
@@ -849,10 +849,10 @@ export function buildGymReceptionQrStandeeHtml(assets: {
     <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #E4D9C5; padding-bottom: 4.5mm;">
       <div style="display: flex; align-items: center; gap: 3.5mm;">
         <div style="width: 14mm; height: 14mm; background: #FFFFFF; border: 1.5px solid #D8C79D; border-radius: 2mm; padding: 1.4mm; display: flex; align-items: center; justify-content: center;">
-          <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="STUVVY Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          <img src="${escapeBrochureHtml(assets.logoUrl)}" alt="Stuvvy Logo" style="width: 100%; height: 100%; object-fit: contain;" />
         </div>
         <div>
-          <div style="font-size: 10pt; font-weight: 800; letter-spacing: 0.14em; color: #144D2E;">STUVVY PRO</div>
+          <div style="font-size: 10pt; font-weight: 800; letter-spacing: 0.14em; color: #144D2E;">Stuvvy Pro</div>
           <div style="font-size: 7.5pt; font-weight: 700; letter-spacing: 0.14em; color: #C2410C;">YOUR WORKOUT. OUR FUEL.</div>
         </div>
       </div>
@@ -874,7 +874,7 @@ export function buildGymReceptionQrStandeeHtml(assets: {
     </div>
 
     <div style="margin: 6mm auto 0; width: 108mm; background: #FFFFFF; color: #163022; border-radius: 4mm; padding: 6mm; border: 2mm solid #144D2E; text-align: center; box-shadow: 0 4px 18px rgba(20,77,46,0.08);">
-      <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan to open STUVVY PRO" style="width: 78mm; height: 78mm; object-fit: contain; margin: 0 auto; display: block;" />
+      <img src="${escapeBrochureHtml(assets.qrCodeUrl)}" alt="Scan to open Stuvvy Pro" style="width: 78mm; height: 78mm; object-fit: contain; margin: 0 auto; display: block;" />
       <div class="font-mono-tech" style="font-size: 10pt; font-weight: 800; color: #144D2E; margin-top: 3mm; letter-spacing: 0.04em;">
         HTTPS://STUVVY.IN/PRO
       </div>
@@ -910,7 +910,7 @@ export function buildGymReceptionQrStandeeHtml(assets: {
     </div>
 
     <div style="margin-top: 5mm; display: grid; grid-template-columns: 38mm 1fr; gap: 4.5mm; align-items: center; background: #FFFFFF; border: 1.5px solid #D8C79D; border-radius: 2.5mm; padding: 3mm;">
-      <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="STUVVY PRO Protein Bowl" style="width: 38mm; height: 24mm; object-fit: cover; border-radius: 1.5mm; display: block;" />
+      <img src="${escapeBrochureHtml(assets.chickenBowlUrl)}" alt="Stuvvy Pro Protein Bowl" style="width: 38mm; height: 24mm; object-fit: cover; border-radius: 1.5mm; display: block;" />
       <div>
         <div style="font-size: 9.5pt; font-weight: 800; color: #144D2E;">
           YOU BUILD STRONGER PEOPLE. WE FUEL THEIR JOURNEY.

@@ -339,7 +339,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
 
   const finalAmount = currentMode === 'cart' ? cartSubtotal : subscriptionPrice;
 
-  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly, Monthly, STUVVY PRO Monthly & 3+1 Plans
+  // Optional Insulated Lunch Box Deposit (₹699) - Applicable to Weekly, Monthly, Stuvvy Pro Monthly & 3+1 Plans
   const isEligibleForDeposit =
     currentMode === 'subscription' &&
     ((isProteinBowl && proteinPackType !== 'trial') ||
@@ -372,7 +372,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
   const isMonthlyReferralPlan =
     currentMode === 'subscription' &&
     isMonthlyReferralEligiblePlan(
-      isProteinBowl && proteinPackType === 'trial' ? 'STUVVY PRO Trial Bowl' : currentPlan.name
+      isProteinBowl && proteinPackType === 'trial' ? 'Stuvvy Pro Trial Bowl' : currentPlan.name
     );
 
   useEffect(() => {
@@ -562,8 +562,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
               ? 'Custom Meal Order'
               : isProteinBowl
                 ? proteinPackType === 'trial'
-                  ? 'STUVVY PRO Trial Bowl'
-                  : 'STUVVY PRO'
+                  ? 'Stuvvy Pro Trial Bowl'
+                  : 'Stuvvy Pro'
                 : currentPlan.name,
           restDay: isProteinBowl && proteinPackType === 'monthly' ? proteinOffDay : undefined,
           referredByGym: isProteinBowl ? referredByGymChoice === 'yes' : undefined,
@@ -1047,7 +1047,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             EXCLUSIVE FOR GYMS &amp; FITNESS MEMBERS
                           </div>
                           <div className="text-sm font-black text-[#144D2E] mt-0.5">
-                            STUVVY PRO &bull; Your Workout. Our Fuel.
+                            Stuvvy Pro &bull; Your Workout. Our Fuel.
                           </div>
                           <p className="text-[11px] text-[#3D5245] mt-1">
                             High-protein Chicken, Eggs, Paneer &amp; Soya bowls &bull; {STUVVY_PRO_BOWLS_PER_WEEK} bowls/week (Sunday off by default, or pick your rest day)
@@ -2294,8 +2294,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                         ? 'Food Items Subtotal'
                         : isProteinBowl
                           ? proteinPackType === 'trial'
-                            ? `STUVVY PRO Single Trial (${selectedMeals[0] || 'Breakfast'} • ${activeFoodDays} bowl)`
-                            : `STUVVY PRO Monthly (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} bowls • ${proteinOffDay} Off)`
+                            ? `Stuvvy Pro Single Trial (${selectedMeals[0] || 'Breakfast'} • ${activeFoodDays} bowl)`
+                            : `Stuvvy Pro Monthly (${selectedMeals[0] || 'Breakfast'} • ${monthsMultiplier} mo • ${activeFoodDays} bowls • ${proteinOffDay} Off)`
                           : isMonthlyStandard
                             ? `${selectedMeals.join(' + ')} (${monthsMultiplier} mo • ${activeFoodDays} days)`
                             : `Active Meal Days (${activeFoodDays} days)`}
@@ -2434,7 +2434,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
         </div>
       )}
 
-      {/* OFFICIAL REAL-TIME STUVVY PAYMENT GATEWAY MODAL */}
+      {/* OFFICIAL REAL-TIME Stuvvy PAYMENT GATEWAY MODAL */}
       <StuvvyPaymentGatewayModal
         isOpen={showAdminPaymentNotify}
         orderId={orderId}

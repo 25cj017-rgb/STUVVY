@@ -1,5 +1,5 @@
 export const STUVVY_CORPORATE = {
-  brandName: 'STUVVY',
+  brandName: 'Stuvvy',
   displayName: 'Stuvvy',
   cloudKitchenName: 'Stuvvy.in',
   websiteUrl: 'https://www.stuvvy.in',

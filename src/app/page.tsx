@@ -600,7 +600,7 @@ export default function Home() {
   return (
     <div className="min-h-dvh bg-[#FBF7EE] text-[#181A18] flex flex-col font-sans relative overflow-x-clip selection:bg-[#EA7317] selection:text-white">
 
-      {/* NAVBAR PRESENT ONLY ON EXECUTIVE LOGIN FORM (LOGGED-IN EXECUTIVE USES STUVVY SIDEBAR SHELL) */}
+      {/* NAVBAR PRESENT ONLY ON EXECUTIVE LOGIN FORM (LOGGED-IN EXECUTIVE USES Stuvvy SIDEBAR SHELL) */}
       {activeTab === 'executive' && !authenticatedExecutive && (
         <Navbar
           activeTab={activeTab}
@@ -1268,7 +1268,7 @@ export default function Home() {
         <SiteFooter compact />
       )}
 
-      {/* STUVVY 3+1 MEAL PASS PROMOTIONAL POPUP (HIDDEN IN ADMIN/EXECUTIVE PORTALS) */}
+      {/* Stuvvy 3+1 MEAL PASS PROMOTIONAL POPUP (HIDDEN IN ADMIN/EXECUTIVE PORTALS) */}
       <Stuvvy3Plus1Popup
         isOpen={show3Plus1Popup && activeTab !== 'admin' && activeTab !== 'executive'}
         onClose={() => {

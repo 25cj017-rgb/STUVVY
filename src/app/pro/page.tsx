@@ -9,13 +9,13 @@ import {
 } from '@/config/seoConfig';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'STUVVY PRO — Gym & Athlete Protein Bowls (₹237 Trial • ₹5,699/mo)',
+  title: 'Stuvvy Pro — Gym & Athlete Protein Bowls (₹237 Trial • ₹5,699/mo)',
   description:
-    'Exclusive STUVVY PRO high-protein meal bowls for gyms, trainers, and gym enthusiasts in Coimbatore. Weekly 6 bowls/week (Sunday off or your choice) for ₹5,699/month or order a ₹237 Single Trial Bowl.',
+    'Exclusive Stuvvy Pro high-protein meal bowls for gyms, trainers, and gym enthusiasts in Coimbatore. Weekly 6 bowls/week (Sunday off or your choice) for ₹5,699/month or order a ₹237 Single Trial Bowl.',
   path: '/pro',
   keywords: [
     ...STUVVY_KEYWORD_CLUSTERS.coreCommercial,
-    'STUVVY PRO',
+    'Stuvvy Pro',
     'gym protein bowl Coimbatore',
     'high protein meal subscription Coimbatore',
     '5699 protein bowl plan',
@@ -30,7 +30,7 @@ export default function StuvvyProPage() {
         data={buildBreadcrumbSchema([
           { name: 'Home', path: '/' },
           { name: 'Meal Plans', path: '/plans' },
-          { name: 'STUVVY PRO', path: '/pro' },
+          { name: 'Stuvvy Pro', path: '/pro' },
         ])}
       />
       <StuvvyProOrderClient />

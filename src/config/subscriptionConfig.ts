@@ -2,7 +2,7 @@ import { UserProfile } from '../types';
 import { parseDateFlexible } from '../utils/subscriptionUtils';
 
 /**
- * Authoritative Business Configuration for STUVVY 3+1 MEAL PASS
+ * Authoritative Business Configuration for Stuvvy 3+1 MEAL PASS
  * 
  * Rules:
  * - 3 months paid (90 days) + 1 month completely free (30 days) = 120 days total.

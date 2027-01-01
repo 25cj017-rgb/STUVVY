@@ -250,7 +250,7 @@ export const AdminPartnerApplications: React.FC<AdminPartnerApplicationsProps> =
             className="px-3 py-2 rounded-xl bg-[#FAF8F2] border border-[#E4D9C5] text-xs font-bold text-zinc-800"
           >
             <option value="all">All Collaboration Tracks</option>
-            <option value="gym_partner">STUVVY PRO Gym Partner</option>
+            <option value="gym_partner">Stuvvy Pro Gym Partner</option>
             <option value="franchise">Cloud Kitchen Franchise</option>
             <option value="location_partner">Location-Based Partner</option>
           </select>
