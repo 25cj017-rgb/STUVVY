@@ -228,7 +228,8 @@ export type ExecutiveDeliveryTab =
   | 'pending'
   | 'completed'
   | 'failed'
-  | 'history';
+  | 'history'
+  | 'customers';
 
 interface AssignedCustomerEntry {
   customerKey: string;
@@ -276,6 +277,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
 
   const [activeNav, _setActiveNav] = useState<ExecutiveNavScreen>('dashboard');
   const [deliveryTab, setDeliveryTab] = useState<ExecutiveDeliveryTab>('all');
+  const [deliveryViewStyle, setDeliveryViewStyle] = useState<'cards' | 'table'>('cards');
   const [profileSubSection, setProfileSubSection] = useState<'salary' | 'petrol' | 'notifications' | 'support'>('salary');
   const setActiveNav = (nextScreen: ExecutiveNavScreen) => {
     _setActiveNav(nextScreen);
@@ -292,16 +294,17 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     try {
       const savedNav = sessionStorage.getItem(`stuvvy_exec_nav_screen_${executive.id}`);
       if (savedNav) {
-        if (savedNav === 'dashboard' || savedNav === 'deliveries' || savedNav === 'customers' || savedNav === 'attendance' || savedNav === 'profile') {
+        if (savedNav === 'dashboard' || savedNav === 'deliveries' || savedNav === 'attendance' || savedNav === 'profile') {
           _setActiveNav(savedNav);
+        } else if (savedNav === 'customers' || savedNav === 'assigned-orders') {
+          _setActiveNav('deliveries');
+          setDeliveryTab('customers');
         } else if (savedNav === 'today-deliveries') {
           _setActiveNav('deliveries');
           setDeliveryTab('all');
         } else if (['breakfast', 'lunch', 'dinner', 'pending', 'completed', 'failed', 'history'].includes(savedNav)) {
           _setActiveNav('deliveries');
           setDeliveryTab(savedNav as ExecutiveDeliveryTab);
-        } else if (savedNav === 'assigned-orders') {
-          _setActiveNav('customers');
         } else if (savedNav === 'notifications') {
           _setActiveNav('profile');
           setProfileSubSection('notifications');
@@ -1139,7 +1142,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     setActiveNav('deliveries');
   };
 
-  // CLEAN 5-ITEM LEFT SIDEBAR (+ Logout bottomAction)
+  // CLEAN 4-ITEM LEFT SIDEBAR (+ Logout bottomAction)
   const sidebarNavItems: SidebarNavItem[] = [
     {
       id: 'dashboard',
@@ -1148,17 +1151,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
     },
     {
       id: 'deliveries',
-      label: 'Deliveries',
+      label: 'Deliveries & Customers',
       icon: <Truck className="w-4 h-4" />,
-      badge: pendingBadgeCount > 0 ? pendingBadgeCount : metrics.totalAssigned > 0 ? metrics.totalAssigned : undefined,
+      badge: pendingBadgeCount > 0 ? pendingBadgeCount : assignedCustomers.length > 0 ? assignedCustomers.length : undefined,
       badgeColor: pendingBadgeCount > 0 ? 'orange' : 'neutral',
-    },
-    {
-      id: 'customers',
-      label: 'Customers',
-      icon: <Users className="w-4 h-4" />,
-      badge: assignedCustomers.length > 0 ? assignedCustomers.length : undefined,
-      badgeColor: 'neutral',
     },
     {
       id: 'attendance',
@@ -1186,10 +1182,10 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       subtitle: `${formattedDateDisplay} • ${attendanceLabel}`,
     },
     deliveries: {
-      title: 'Deliveries',
+      title: 'Deliveries & Customers',
       subtitle: isSelectedSunday
-        ? `${formattedDateDisplay} • Sunday Lunch-Only Schedule active`
-        : `${formattedDateDisplay} • Breakfast, Lunch, Dinner & History`,
+        ? `${formattedDateDisplay} • Sunday Lunch-Only • ${assignedCustomers.length} Assigned`
+        : `${formattedDateDisplay} • Daily Routes, History & Customer Directory`,
     },
     customers: {
       title: 'Customers',
@@ -1751,39 +1747,128 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
           </div>
         )}
 
-        {/* VIEW 2: UNIFIED DELIVERIES (All Today | Breakfast | Lunch | Dinner | Pending | Completed | Failed | History) */}
+        {/* VIEW 2: UNIFIED DELIVERIES & CUSTOMERS (With Cards & Table Style Switchers) */}
         {isDeliveryListNav && (
-          <div className="space-y-4">
-            {/* Clean Wrapping Delivery Sub-Tabs */}
-            <div className="inline-flex max-w-full bg-slate-100 rounded-xl border border-slate-200/80 p-1 flex-wrap items-center gap-1">
-              {(
-                [
-                  { id: 'all', label: `All (${metrics.totalAssigned})` },
-                  { id: 'breakfast', label: isSelectedSunday ? 'Breakfast (Sun Off)' : `Breakfast (${mealCounts.Breakfast})` },
-                  { id: 'lunch', label: `Lunch (${mealCounts.Lunch})` },
-                  { id: 'dinner', label: isSelectedSunday ? 'Dinner (Sun Off)' : `Dinner (${mealCounts.Dinner})` },
-                  { id: 'pending', label: `Pending (${metrics.pending})` },
-                  { id: 'completed', label: `Completed (${metrics.completed})` },
-                  { id: 'failed', label: `Failed (${metrics.notDelivered})` },
-                  { id: 'history', label: `History (${historyLogs.length})` },
-                ] as Array<{ id: ExecutiveDeliveryTab; label: string }>
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setDeliveryTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    deliveryTab === tab.id
-                      ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          <div className="space-y-3">
+            {/* Compact Toolbar: Sub-tabs + Cards/Table Style Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex max-w-full bg-slate-100 rounded-xl border border-slate-200/80 p-1 flex-wrap items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: `All (${metrics.totalAssigned})` },
+                    { id: 'breakfast', label: isSelectedSunday ? 'Breakfast (Off)' : `Breakfast (${mealCounts.Breakfast})` },
+                    { id: 'lunch', label: `Lunch (${mealCounts.Lunch})` },
+                    { id: 'dinner', label: isSelectedSunday ? 'Dinner (Off)' : `Dinner (${mealCounts.Dinner})` },
+                    { id: 'pending', label: `Pending (${metrics.pending})` },
+                    { id: 'completed', label: `Done (${metrics.completed})` },
+                    { id: 'failed', label: `Failed (${metrics.notDelivered})` },
+                    { id: 'history', label: `History (${historyLogs.length})` },
+                    { id: 'customers', label: `Customers (${assignedCustomers.length})` },
+                  ] as Array<{ id: ExecutiveDeliveryTab; label: string }>
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDeliveryTab(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                      deliveryTab === tab.id
+                        ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {deliveryTab !== 'history' && deliveryTab !== 'customers' && (
+                <div className="inline-flex items-center bg-white border border-[#E4D9C5] rounded-xl p-0.5 text-[11px] font-bold shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryViewStyle('cards')}
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer ${
+                      deliveryViewStyle === 'cards' ? 'bg-[#144D2E] text-white' : 'text-[#525B55]'
+                    }`}
+                  >
+                    Cards
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryViewStyle('table')}
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer ${
+                      deliveryViewStyle === 'table' ? 'bg-[#144D2E] text-white' : 'text-[#525B55]'
+                    }`}
+                  >
+                    Route Table
+                  </button>
+                </div>
+              )}
             </div>
 
-            {deliveryTab === 'history' ? (
+            {deliveryTab === 'customers' ? (
+              <div className="bg-white rounded-2xl border border-[#EAE6DF] p-4 shadow-2xs space-y-3 text-left">
+                {assignedCustomers.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-zinc-500">
+                    No verified subscribers assigned to your routes right now.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-[#EAE6DF] bg-white">
+                    <table className="w-full border-collapse text-left table-auto text-xs">
+                      <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                        <tr>
+                          <th className="py-2 px-3">Subscriber &amp; Zone</th>
+                          <th className="py-2 px-2.5">Plan &amp; Meals</th>
+                          <th className="py-2 px-2.5">Delivery Address</th>
+                          <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
+                          <th className="py-2 px-3 text-right whitespace-nowrap">Call &amp; Maps</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F2E9D5]">
+                        {assignedCustomers.map((c) => (
+                          <tr key={c.customerKey} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                            <td className="py-2.5 px-3">
+                              <div className="font-black text-[#0B261A]">{c.customerName}</div>
+                              <span className="text-[10px] font-bold text-[#525B55]">{c.area}</span>
+                            </td>
+                            <td className="py-2.5 px-2.5">
+                              <div className="font-bold text-[#0B261A]">{c.planName}</div>
+                              <div className="text-[10.5px] text-zinc-600">{c.subscribedMeals.join(', ')}</div>
+                            </td>
+                            <td className="py-2.5 px-2.5 text-[11px] text-zinc-700 break-words">
+                              {c.deliveryAddress}
+                            </td>
+                            <td className="py-2.5 px-2.5">
+                              <span className="inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full bg-[#EAF7EE] text-[#134E26] border border-[#C9E7D2] whitespace-nowrap">
+                                {c.subscriptionStatus}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3 text-right">
+                              <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                <a
+                                  href={`tel:+91${c.customerMobile}`}
+                                  className="px-2 py-1 rounded-lg bg-[#DCF2E3] border border-[#82CAA0] text-[#144D2E] text-[10.5px] font-black inline-flex items-center gap-1 tabular-nums"
+                                >
+                                  <Phone className="w-3 h-3" />
+                                  <span>{c.customerMobile}</span>
+                                </a>
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.deliveryAddress)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 text-[10.5px] font-black"
+                                >
+                                  Maps
+                                </a>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ) : deliveryTab === 'history' ? (
               <div className="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-2xs space-y-4 text-left">
                 <div className="border-b border-zinc-100 pb-3">
                   <h3 className="text-base font-black font-heading text-zinc-950">
@@ -1967,8 +2052,90 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
                       Only payment-verified, activated, unpaused subscriptions assigned to you appear here.
                     </p>
                   </div>
+                ) : deliveryViewStyle === 'table' ? (
+                  <div className="bg-white rounded-2xl border border-[#EAE6DF] overflow-hidden shadow-2xs">
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse text-left table-auto text-xs">
+                        <thead className="bg-[#FBF7EE] border-b border-[#E4D9C5] text-[10px] font-black uppercase tracking-wider text-[#525B55]">
+                          <tr>
+                            <th className="py-2 px-3">Customer &amp; Meal</th>
+                            <th className="py-2 px-2.5">Address / Zone</th>
+                            <th className="py-2 px-2.5 whitespace-nowrap">Status</th>
+                            <th className="py-2 px-3 text-right whitespace-nowrap">Quick Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F2E9D5]">
+                          {visibleDeliveriesForNav.map((card) => (
+                            <tr key={card.id} className="align-top hover:bg-[#FBF7EE]/65 transition-colors">
+                              <td className="py-2.5 px-3">
+                                <div className="font-black text-[#0B261A]">{card.customerName}</div>
+                                <div className="text-[10.5px] font-bold text-[#144D2E]">
+                                  {card.mealSession} • {card.planName}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-2.5 text-[11px] text-zinc-700 break-words max-w-[260px]">
+                                {card.deliveryAddress}
+                              </td>
+                              <td className="py-2.5 px-2.5 whitespace-nowrap">
+                                <span
+                                  className={`inline-block text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                    card.status === 'delivered'
+                                      ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                                      : card.status === 'out_for_delivery'
+                                      ? 'bg-blue-100 text-blue-900 border-blue-200'
+                                      : card.status === 'not_received'
+                                      ? 'bg-red-100 text-red-800 border-red-200'
+                                      : card.status === 'paused'
+                                      ? 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                      : 'bg-amber-50 text-amber-900 border-amber-200'
+                                  }`}
+                                >
+                                  {card.status === 'delivered'
+                                    ? 'Delivered'
+                                    : card.status === 'out_for_delivery'
+                                    ? 'Out for Delivery'
+                                    : card.status === 'not_received'
+                                    ? 'Not Received'
+                                    : card.status === 'paused'
+                                    ? 'Paused'
+                                    : 'Pending'}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                  <a
+                                    href={`tel:+91${card.customerMobile}`}
+                                    className="px-2 py-1 rounded-lg bg-[#FAF8F2] border border-[#E4D9C5] text-[#144D2E] text-[10.5px] font-bold"
+                                  >
+                                    Call
+                                  </a>
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(card.deliveryAddress)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[10.5px] font-bold"
+                                  >
+                                    Maps
+                                  </a>
+                                  {card.status !== 'delivered' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateDeliveryStatus(card, 'delivered')}
+                                      className="px-2.5 py-1 rounded-lg bg-[#144D2E] hover:bg-[#0B261A] text-white text-[10.5px] font-black cursor-pointer"
+                                    >
+                                      Delivered
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {visibleDeliveriesForNav.map((card) => renderDeliveryCard(card))}
                   </div>
                 )}
