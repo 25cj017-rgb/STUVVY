@@ -1678,9 +1678,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       </div>
 
       {/* 2. SUBSCRIBER PLAN BREAKDOWN (CLICKABLE DRILL-DOWN) & REFERRAL DONUT */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: Plan Active vs Inactive + Clickable Meal-Tier Breakdown */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-4 h-full flex flex-col">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -1844,7 +1844,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
 
         {/* Right: Referral Channels SVG Donut + Revenue Attribution */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3 self-start">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3 h-full flex flex-col">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -1938,9 +1938,9 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
       </div>
 
       {/* 3. REVENUE COLLECTION BAR CHART (DAILY/WEEKLY/MONTHLY) + INTERACTIVE PAYMENT CALENDAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: Collections Bar Chart with Y-axis Gridlines & Granularity Switch */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-4 sm:p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3">
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3 h-full flex flex-col">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
@@ -2042,7 +2042,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+          <div className="grid grid-cols-3 gap-2 pt-2 mt-auto text-center">
             <div className="p-2.5 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF]">
               <div className="text-[10px] font-bold text-[#6B726C] flex items-center justify-center gap-1">
                 <span className="w-2 h-2 rounded-xs bg-[#48A670]" /> Plan Fees
@@ -2069,7 +2069,7 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
         </div>
 
         {/* Right: Interactive Financial Ledger Payment Calendar */}
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5">
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6DF] p-5 shadow-[0_2px_10px_rgba(19,78,38,0.03)] space-y-3.5 h-full flex flex-col">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h3 className="text-base font-black font-heading text-[#181A18] flex items-center gap-2">
