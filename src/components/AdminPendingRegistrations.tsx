@@ -558,7 +558,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                         gymCommissionRef: val?.ref || 'Admin Settled',
                                       });
                                     }}
-                                    className="px-2 py-1 rounded-md bg-[#0B0B0C] hover:bg-zinc-800 text-white text-[10px] font-black cursor-pointer"
+                                    className="px-2 py-1 rounded-md bg-[#144D2E] hover:bg-[#0F3B22] text-white text-[10px] font-black cursor-pointer"
                                   >
                                     Mark Paid
                                   </button>
@@ -849,7 +849,7 @@ export const AdminPendingRegistrations: React.FC<AdminPendingRegistrationsProps>
                                       gymCommissionRef: val?.ref || 'Admin Settled',
                                     });
                                   }}
-                                  className="px-3 py-1.5 rounded-lg bg-[#0B0B0C] hover:bg-zinc-800 text-white text-xs font-black cursor-pointer"
+                                  className="px-3 py-1.5 rounded-lg bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs font-black cursor-pointer"
                                 >
                                   Mark Commission Paid
                                 </button>

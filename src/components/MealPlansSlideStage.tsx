@@ -314,8 +314,8 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
                           onClick={() => setProPackType(opt.pack)}
                           className={`px-4 py-2 rounded-full text-left transition-all cursor-pointer border inline-flex items-baseline gap-2 ${
                             activePack
-                              ? 'bg-[#0B0B0C] text-white border-[#0B0B0C] shadow-2xs'
-                              : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#DFD4BE] hover:border-[#EA580C]'
+                              ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47] shadow-2xs'
+                              : 'bg-[#FAF8F2] text-[#1A3B2A] border-[#DFD4BE] hover:border-[#82CAA0]'
                           }`}
                         >
                           <span className="text-[11px] font-bold opacity-85">{opt.label}</span>

@@ -102,9 +102,9 @@ export const StuvvyProOrderClient: React.FC = () => {
   if (isCheckoutOpen) {
     return (
       <div className="space-y-6">
-        <div className="bg-[#0B0B0C] text-white rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3 border border-white/10">
+        <div className="bg-[#FBF7EE] text-[#144D2E] rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3 border border-[#D8C79D]">
           <div className="flex items-center gap-3">
-            <div className="bg-white rounded-lg px-2.5 py-1.5 shrink-0">
+            <div className="bg-white rounded-lg px-2.5 py-1.5 border border-[#E4D9C5] shrink-0">
               <img
                 src="/stuvvy-full-logo.png"
                 alt="STUVVY Original Logo"
@@ -112,10 +112,10 @@ export const StuvvyProOrderClient: React.FC = () => {
               />
             </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FB923C]">
-                STUVVY PRO • GYM RECEPTION ORDER
+              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
+                STUVVY PRO &bull; GYM RECEPTION ORDER
               </div>
-              <div className="text-xs font-semibold text-zinc-300">
+              <div className="text-xs font-semibold text-[#3D5245]">
                 {packType === 'trial'
                   ? 'Single Trial Bowl (₹237)'
                   : `Monthly Pack (₹5,699 • 24 Bowls • ${offDay} Off)`}
@@ -125,7 +125,7 @@ export const StuvvyProOrderClient: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCheckoutOpen(false)}
-            className="text-xs font-bold text-white/85 hover:text-white underline cursor-pointer"
+            className="text-xs font-bold text-[#144D2E] hover:underline cursor-pointer"
           >
             Back to STUVVY PRO Details
           </button>
@@ -177,93 +177,92 @@ export const StuvvyProOrderClient: React.FC = () => {
       )}
 
       {/* ================================================================= */}
-      {/* HERO BANNER — BLACK / WHITE / SUBTLE ORANGE + ORIGINAL LOGO        */}
+      {/* HERO BANNER — LIGHT IVORY / BOTANICAL GREEN / SUBTLE AMBER         */}
       {/* ================================================================= */}
-      <section className="bg-[#0B0B0C] text-white rounded-3xl overflow-hidden border border-[#27272A] shadow-xl">
+      <section className="bg-white text-[#144D2E] rounded-3xl overflow-hidden border border-[#E4D9C5] shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="bg-white rounded-xl px-3 py-1.5 inline-flex items-center">
+                <div className="bg-[#FBF7EE] rounded-xl px-3 py-1.5 border border-[#E4D9C5] inline-flex items-center">
                   <img
                     src="/stuvvy-full-logo.png"
                     alt="STUVVY Logo"
                     className="h-7 w-auto object-contain"
                   />
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EA580C]/15 border border-[#EA580C]/50 text-[10px] font-black uppercase tracking-[0.2em] text-[#FB923C]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7ED] border border-[#FDBA74] text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
                   <Dumbbell className="w-3.5 h-3.5" />
                   <span>Exclusive for Gyms &amp; Gym Rats</span>
                 </span>
               </div>
 
               <div className="space-y-2">
-                <div className="text-[11px] font-black uppercase tracking-[0.24em] text-[#FB923C]">
-                  STUVVY PRO • YOUR WORKOUT. OUR FUEL.
+                <div className="text-[11px] font-black uppercase tracking-[0.24em] text-[#C2410C]">
+                  STUVVY PRO &bull; YOUR WORKOUT. OUR FUEL.
                 </div>
-                <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.06]">
+                <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-[#144D2E] leading-[1.06]">
                   Protein Bowls Built for Serious Training.
                 </h1>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-xl">
-                  Fuel every session without cooking stress. Freshly prepared grilled chicken, egg, paneer, and soya protein bowls delivered for Breakfast or Dinner across Coimbatore — order a Single Trial Bowl or lock your Monthly 24-Bowl Pack.
+                <p className="text-xs sm:text-sm text-[#3D5245] leading-relaxed max-w-xl">
+                  Fuel every session without cooking stress. Freshly prepared grilled chicken, egg, paneer, and soya protein bowls delivered for Breakfast or Dinner across Coimbatore. Order a Single Trial Bowl or lock your Monthly 24-Bowl Pack.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 border-t border-[#E4D9C5]">
+              <div className="rounded-xl bg-[#EFF7F1] border border-[#C6E1CF] p-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4D6155]">
                   Monthly Pack
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums mt-0.5">
+                <div className="text-lg sm:text-xl font-black text-[#144D2E] tabular-nums mt-0.5">
                   ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}
                 </div>
-                <div className="text-[10.5px] text-[#FB923C] font-semibold">
+                <div className="text-[10.5px] text-[#C2410C] font-bold">
                   {STUVVY_PRO_MONTHLY_BOWLS} Bowls ({STUVVY_PRO_BOWLS_PER_WEEK}/wk)
                 </div>
               </div>
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <div className="rounded-xl bg-[#FFF7ED] border border-[#FDBA74] p-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4D6155]">
                   Single Trial Pack
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums mt-0.5">
+                <div className="text-lg sm:text-xl font-black text-[#C2410C] tabular-nums mt-0.5">
                   ₹{STUVVY_PRO_SINGLE_TRIAL_PRICE}
                 </div>
-                <div className="text-[10.5px] text-[#FB923C] font-semibold">
+                <div className="text-[10.5px] text-[#144D2E] font-bold">
                   Per Single Bowl
                 </div>
               </div>
-              <div className="col-span-2 sm:col-span-1 rounded-xl bg-white/[0.04] border border-white/10 p-3">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <div className="col-span-2 sm:col-span-1 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5] p-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#4D6155]">
                   Rest Day Rule
                 </div>
-                <div className="text-sm sm:text-base font-black text-white mt-0.5">
+                <div className="text-sm sm:text-base font-black text-[#144D2E] mt-0.5">
                   Sunday Off
                 </div>
-                <div className="text-[10.5px] text-zinc-300 font-medium">
+                <div className="text-[10.5px] text-[#43594C] font-medium">
                   Or pick your rest day
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full bg-zinc-900">
+          <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full bg-[#FBF7EE]">
             <img
               src="/images/stuvvy-pro-chicken-bowl.jpg"
               alt="STUVVY PRO Grilled Chicken Protein Bowl"
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0C] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0B0B0C]/65 lg:via-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 bg-black/70 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5">
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 bg-white/95 backdrop-blur-md border border-[#E4D9C5] rounded-xl px-3.5 py-2.5 shadow-sm">
               <div>
-                <div className="text-[10px] font-black uppercase tracking-wider text-[#FB923C]">
+                <div className="text-[10px] font-black uppercase tracking-wider text-[#C2410C]">
                   Breakfast OR Dinner Delivery
                 </div>
-                <div className="text-xs font-bold text-white">
-                  Chicken • Eggs • Paneer • Soya Bowls
+                <div className="text-xs font-bold text-[#144D2E]">
+                  Chicken &bull; Eggs &bull; Paneer &bull; Soya Bowls
                 </div>
               </div>
-              <Sparkles className="w-4 h-4 text-[#FB923C] shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#EA580C] shrink-0" />
             </div>
           </div>
         </div>
@@ -275,10 +274,10 @@ export const StuvvyProOrderClient: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#EA580C]">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
               Instant Gym Checkout
             </span>
-            <h2 className="font-heading text-2xl font-extrabold text-[#0B0B0C]">
+            <h2 className="font-heading text-2xl font-extrabold text-[#144D2E]">
               Select Single Trial or Monthly Package
             </h2>
             <p className="text-xs text-[#525B55]">
@@ -293,22 +292,22 @@ export const StuvvyProOrderClient: React.FC = () => {
               onClick={() => setPackType('monthly')}
               className={`rounded-2xl p-4 sm:p-5 border text-left transition-all cursor-pointer ${
                 packType === 'monthly'
-                  ? 'bg-[#0B0B0C] text-white border-[#EA580C] ring-2 ring-[#EA580C]/25 shadow-md'
-                  : 'bg-[#FBF7EE] text-[#0B0B0C] border-[#E4D9C5] hover:border-[#EA580C]'
+                  ? 'bg-[#EFF7F1] text-[#144D2E] border-[#1F7A47] ring-2 ring-[#82CAA0]/40 shadow-sm'
+                  : 'bg-[#FBF7EE] text-[#144D2E] border-[#E4D9C5] hover:border-[#82CAA0]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EA580C] text-white">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#144D2E] text-white">
                   Monthly Pack
                 </span>
-                <span className="text-xs font-bold opacity-80">6 Bowls / Wk</span>
+                <span className="text-xs font-bold text-[#4D6155]">6 Bowls / Wk</span>
               </div>
-              <div className="text-2xl sm:text-3xl font-black font-heading tabular-nums mt-3">
+              <div className="text-2xl sm:text-3xl font-black font-heading tabular-nums mt-3 text-[#144D2E]">
                 ₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}
                 <span className="text-xs font-semibold opacity-75"> / month</span>
               </div>
-              <p className={`text-xs mt-1 ${packType === 'monthly' ? 'text-zinc-300' : 'text-[#525B55]'}`}>
-                24 bowls across 4 weeks • 1 rest day per week
+              <p className="text-xs mt-1 text-[#3D5245]">
+                24 bowls across 4 weeks &bull; 1 rest day per week
               </p>
             </button>
 
@@ -317,22 +316,22 @@ export const StuvvyProOrderClient: React.FC = () => {
               onClick={() => setPackType('trial')}
               className={`rounded-2xl p-4 sm:p-5 border text-left transition-all cursor-pointer ${
                 packType === 'trial'
-                  ? 'bg-[#0B0B0C] text-white border-[#EA580C] ring-2 ring-[#EA580C]/25 shadow-md'
-                  : 'bg-[#FBF7EE] text-[#0B0B0C] border-[#E4D9C5] hover:border-[#EA580C]'
+                  ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C] ring-2 ring-[#FDBA74]/50 shadow-sm'
+                  : 'bg-[#FBF7EE] text-[#144D2E] border-[#E4D9C5] hover:border-[#FDBA74]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-zinc-200 text-[#0B0B0C]">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EA580C] text-white">
                   Single Trial Pack
                 </span>
-                <span className="text-xs font-bold opacity-80">1 Bowl</span>
+                <span className="text-xs font-bold text-[#525B55]">1 Bowl</span>
               </div>
               <div className="text-2xl sm:text-3xl font-black font-heading tabular-nums mt-3">
                 ₹{STUVVY_PRO_SINGLE_TRIAL_PRICE}
                 <span className="text-xs font-semibold opacity-75"> / single bowl</span>
               </div>
-              <p className={`text-xs mt-1 ${packType === 'trial' ? 'text-zinc-300' : 'text-[#525B55]'}`}>
-                Calculated from ₹5,699 / 24 bowls • Try before monthly
+              <p className="text-xs mt-1 text-[#525B55]">
+                Calculated from ₹5,699 / 24 bowls &bull; Try before monthly
               </p>
             </button>
           </div>
@@ -341,10 +340,10 @@ export const StuvvyProOrderClient: React.FC = () => {
           {packType === 'monthly' && (
             <div className="p-4 rounded-2xl bg-[#FBF7EE] border border-[#E4D9C5] space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-black text-[#0B0B0C] uppercase tracking-wider">
+                <span className="text-xs font-black text-[#144D2E] uppercase tracking-wider">
                   Choose Weekly Off Day (No Delivery Day)
                 </span>
-                <span className="text-[11px] font-bold text-[#EA580C]">
+                <span className="text-[11px] font-bold text-[#C2410C]">
                   Active: {offDay} Off (6 Bowls/Wk)
                 </span>
               </div>
@@ -361,8 +360,8 @@ export const StuvvyProOrderClient: React.FC = () => {
                       onClick={() => setOffDay(opt.day)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#0B0B0C] text-white border-[#0B0B0C]'
-                          : 'bg-white text-[#1A1F1C] border-[#DFD4BE] hover:border-[#EA580C]'
+                          ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47]'
+                          : 'bg-white text-[#1A1F1C] border-[#DFD4BE] hover:border-[#82CAA0]'
                       }`}
                     >
                       {opt.label}
@@ -411,11 +410,11 @@ export const StuvvyProOrderClient: React.FC = () => {
                 const Icon = ptr.icon;
                 return (
                   <div key={ptr.title} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#0B0B0C] text-[#FB923C] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#EFF7F1] border border-[#82CAA0] text-[#144D2E] flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-[#0B0B0C]">{ptr.title}</div>
+                      <div className="text-xs font-black text-[#144D2E]">{ptr.title}</div>
                       <p className="text-[11.5px] text-[#525B55] leading-relaxed mt-0.5">
                         {ptr.detail}
                       </p>
@@ -433,7 +432,7 @@ export const StuvvyProOrderClient: React.FC = () => {
                 alt="Chicken, egg, paneer and soya bowls"
                 className="w-full h-32 object-cover"
               />
-              <div className="p-2.5 text-[11px] font-bold text-[#0B0B0C]">
+              <div className="p-2.5 text-[11px] font-bold text-[#144D2E]">
                 Chicken, Eggs, Paneer &amp; Soya
               </div>
             </div>
@@ -443,7 +442,7 @@ export const StuvvyProOrderClient: React.FC = () => {
                 alt="Gym athlete nutrition fuel"
                 className="w-full h-32 object-cover object-top"
               />
-              <div className="p-2.5 text-[11px] font-bold text-[#0B0B0C]">
+              <div className="p-2.5 text-[11px] font-bold text-[#144D2E]">
                 Post-Workout Macro Consistency
               </div>
             </div>
@@ -457,18 +456,18 @@ export const StuvvyProOrderClient: React.FC = () => {
       <section className="space-y-4">
         <ProteinBowlCalculator compact />
 
-        <div className="bg-[#0B0B0C] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#EFF7F1] text-[#144D2E] border border-[#96D4AE] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FB923C]">
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
               Are You a Gym Owner or Trainer?
             </div>
-            <div className="text-sm font-bold text-white mt-0.5">
+            <div className="text-sm font-bold text-[#144D2E] mt-0.5">
               Download the STUVVY PRO Gym Reception QR Standee &amp; Fitness Partnership Proposal
             </div>
           </div>
           <Link
             href="/partner-with-us?tab=stuvvy-pro"
-            className="px-4 py-2.5 rounded-xl bg-white text-[#0B0B0C] hover:bg-zinc-200 font-black text-xs inline-flex items-center gap-2 shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-white text-[#144D2E] border border-[#82CAA0] hover:bg-[#DCF2E3] font-black text-xs inline-flex items-center gap-2 shrink-0"
           >
             <span>Open Partner Programme</span>
             <ArrowRight className="w-3.5 h-3.5" />

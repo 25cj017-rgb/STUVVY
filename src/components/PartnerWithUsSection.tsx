@@ -373,8 +373,8 @@ export const PartnerWithUsSection: React.FC = () => {
               onClick={() => setActiveMode('stuvvy_pro')}
               className={`px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition-all ${
                 activeMode === 'stuvvy_pro'
-                  ? 'bg-[#0B0B0C] text-white border border-[#0B0B0C] shadow-2xs'
-                  : 'text-[#0B0B0C] hover:bg-white'
+                  ? 'bg-[#DCF2E3] text-[#144D2E] border border-[#82CAA0] shadow-2xs'
+                  : 'text-[#144D2E] hover:bg-white'
               }`}
             >
               <span>STUVVY PRO (Gyms)</span>
@@ -409,16 +409,16 @@ export const PartnerWithUsSection: React.FC = () => {
 
       {/* STUVVY PRO FITNESS PARTNER QUICK BAR (ALWAYS ACCESSIBLE UNDER PARTNERSHIP) */}
       {activeMode !== 'stuvvy_pro' && (
-        <div className="bg-[#0B0B0C] text-white border border-zinc-800 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FBF7EE] text-[#144D2E] border border-[#D8C79D] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-white border border-[#D8C79D] p-1 shrink-0 flex items-center justify-center">
               <img src="/stuvvy-full-logo.png" alt="STUVVY" className="w-full h-full object-contain" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#EA580C]">
+              <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#C2410C]">
                 STUVVY PRO • YOUR WORKOUT. OUR FUEL.
               </div>
-              <div className="text-xs sm:text-sm font-bold text-white">
+              <div className="text-xs sm:text-sm font-bold text-[#144D2E]">
                 Gym &amp; Fitness Centre Partnership Proposal &amp; Reception QR Kit
               </div>
             </div>
@@ -427,21 +427,21 @@ export const PartnerWithUsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveMode('stuvvy_pro')}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0B0C] text-xs font-extrabold cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFF7F1] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold cursor-pointer"
             >
               Open Gym Partner Programme
             </button>
             <a
               href="/brochures/stuvvy-pro-fitness-partnership-brochure.pdf"
               download="STUVVY-PRO-Fitness-Partnership-Brochure.pdf"
-              className="px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#D44E08] text-white text-xs font-extrabold"
+              className="px-3.5 py-2 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-extrabold"
             >
               Download Partner Brochure (PDF)
             </a>
             <a
               href="/brochures/stuvvy-pro-gym-reception-qr-standee.pdf"
               download="STUVVY-PRO-Gym-Reception-QR-Standee.pdf"
-              className="px-3.5 py-2 rounded-xl border border-white/25 hover:border-white text-white text-xs font-extrabold"
+              className="px-3.5 py-2 rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold"
             >
               Reception QR Standee (PDF)
             </a>

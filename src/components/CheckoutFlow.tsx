@@ -974,20 +974,20 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                   </div>
 
                   {isProteinBowl && (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-[#0B0B0C] text-white border border-[#27272A] space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#FBF7EE] text-[#144D2E] border border-[#D8C79D] space-y-4">
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div>
-                          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FB923C]">
+                          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C2410C]">
                             EXCLUSIVE FOR GYMS &amp; GYM RATS
                           </div>
-                          <div className="text-sm font-black text-white mt-0.5">
-                            STUVVY PRO • Your Workout. Our Fuel.
+                          <div className="text-sm font-black text-[#144D2E] mt-0.5">
+                            STUVVY PRO &bull; Your Workout. Our Fuel.
                           </div>
-                          <p className="text-[11px] text-zinc-300 mt-1">
-                            High-protein Chicken, Eggs, Paneer &amp; Soya bowls • {STUVVY_PRO_BOWLS_PER_WEEK} bowls/week (Sunday off by default, or pick your rest day)
+                          <p className="text-[11px] text-[#3D5245] mt-1">
+                            High-protein Chicken, Eggs, Paneer &amp; Soya bowls &bull; {STUVVY_PRO_BOWLS_PER_WEEK} bowls/week (Sunday off by default, or pick your rest day)
                           </p>
                         </div>
-                        <span className="text-[11px] font-black text-white bg-[#EA580C] px-3 py-1 rounded-full shrink-0 tabular-nums">
+                        <span className="text-[11px] font-black text-[#144D2E] bg-[#DCF2E3] border border-[#82CAA0] px-3 py-1 rounded-full shrink-0 tabular-nums">
                           {proteinPackType === 'trial'
                             ? `₹${STUVVY_PRO_SINGLE_TRIAL_PRICE} Trial Bowl`
                             : `₹${PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')} / mo`}
@@ -995,8 +995,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
 
                       {/* Pack Type: Monthly Pack vs Single Trial Pack */}
-                      <div className="space-y-2 pt-3 border-t border-white/10">
-                        <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                      <div className="space-y-2 pt-3 border-t border-[#E4D9C5]">
+                        <span className="text-[10.5px] font-black text-[#144D2E] uppercase tracking-wider block">
                           Choose Pack Option
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1005,8 +1005,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             onClick={() => setProteinPackType('monthly')}
                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                               proteinPackType === 'monthly'
-                                ? 'bg-[#EA580C] text-white border-[#FB923C] shadow-sm'
-                                : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                                ? 'bg-[#DCF2E3] text-[#144D2E] border-[#1F7A47] ring-1 ring-[#82CAA0] shadow-2xs'
+                                : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1014,7 +1014,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               <span className="text-xs font-black tabular-nums">₹{PROTEIN_BOWL_MONTHLY_PRICE.toLocaleString('en-IN')}</span>
                             </div>
                             <div className="text-[10.5px] opacity-90 mt-0.5">
-                              {STUVVY_PRO_MONTHLY_BOWLS} Bowls ({STUVVY_PRO_BOWLS_PER_WEEK} bowls/wk × 4 wks)
+                              {STUVVY_PRO_MONTHLY_BOWLS} Bowls ({STUVVY_PRO_BOWLS_PER_WEEK} bowls/wk &times; 4 wks)
                             </div>
                           </button>
                           <button
@@ -1022,8 +1022,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             onClick={() => setProteinPackType('trial')}
                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                               proteinPackType === 'trial'
-                                ? 'bg-[#EA580C] text-white border-[#FB923C] shadow-sm'
-                                : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                                ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C] ring-1 ring-[#FDBA74] shadow-2xs'
+                                : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#FDBA74]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1038,8 +1038,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       </div>
 
                       {/* Meal Session Toggle */}
-                      <div className="space-y-2 pt-3 border-t border-white/10">
-                        <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                      <div className="space-y-2 pt-3 border-t border-[#E4D9C5]">
+                        <span className="text-[10.5px] font-black text-[#144D2E] uppercase tracking-wider block">
                           Select Meal Session (1 Protein Bowl / Day)
                         </span>
                         <div className="grid grid-cols-2 gap-2.5">
@@ -1052,8 +1052,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                 onClick={() => setSelectedMeals([meal])}
                                 className={`min-h-[42px] px-4 py-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                                   checked
-                                    ? 'bg-white text-[#0B0B0C] border-white shadow-2xs'
-                                    : 'bg-white/5 text-zinc-200 border-white/15 hover:border-[#EA580C]'
+                                    ? 'bg-[#DCF2E3] text-[#144D2E] border-[#82CAA0] shadow-2xs'
+                                    : 'bg-white text-[#4D6155] border-[#E4DCCB] hover:border-[#82CAA0]'
                                 }`}
                               >
                                 <span>{checked ? '✓' : '+'}</span>
@@ -1067,12 +1067,12 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       {/* Weekly Off-Day Selector + Period for Monthly Pack */}
                       {proteinPackType === 'monthly' && (
                         <>
-                          <div className="pt-3 border-t border-white/10 space-y-2">
+                          <div className="pt-3 border-t border-[#E4D9C5] space-y-2">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider">
+                              <span className="text-[10.5px] font-black text-[#144D2E] uppercase tracking-wider">
                                 Weekly Rest / Off Day (6 Bowls / Week)
                               </span>
-                              <span className="text-[10.5px] font-bold text-[#FB923C]">
+                              <span className="text-[10.5px] font-bold text-[#C2410C]">
                                 Selected Off Day: {proteinOffDay}
                               </span>
                             </div>
@@ -1086,8 +1086,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                     onClick={() => setProteinOffDay(opt.day)}
                                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                                       isActive
-                                        ? 'bg-[#EA580C] text-white border-[#FB923C]'
-                                        : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#EA580C]'
+                                        ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C]'
+                                        : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:border-[#82CAA0]'
                                     }`}
                                   >
                                     {opt.label}
@@ -1097,8 +1097,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             </div>
                           </div>
 
-                          <div className="pt-3 border-t border-white/10 space-y-2">
-                            <span className="text-[10.5px] font-black text-zinc-300 uppercase tracking-wider block">
+                          <div className="pt-3 border-t border-[#E4D9C5] space-y-2">
+                            <span className="text-[10.5px] font-black text-[#144D2E] uppercase tracking-wider block">
                               Subscription Period
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1114,8 +1114,8 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                   onClick={() => handleApplySubscriptionPeriod(opt.id)}
                                   className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                                     subscriptionPeriod === opt.id
-                                      ? 'bg-white text-[#0B0B0C] border-white'
-                                      : 'bg-white/5 text-zinc-300 border-white/15 hover:border-[#EA580C]'
+                                      ? 'bg-[#FEF0C7] border-[#E6C26B] text-[#6E470A]'
+                                      : 'bg-white text-[#3D5245] border-[#E4D9C5] hover:bg-[#EFECE6]'
                                   }`}
                                 >
                                   {opt.label}
@@ -1123,7 +1123,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                               ))}
                               {subscriptionPeriod === 'CUSTOM' && (
                                 <div className="flex items-center gap-1.5">
-                                  <label className="text-[11px] font-bold text-zinc-300">Months:</label>
+                                  <label className="text-[11px] font-bold text-[#3D5245]">Months:</label>
                                   <input
                                     type="number"
                                     min={1}
@@ -1134,7 +1134,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                                       setCustomMonthsCount(m);
                                       handleApplySubscriptionPeriod('CUSTOM', m * 28);
                                     }}
-                                    className="w-16 min-h-[36px] px-2.5 py-1 rounded-xl border border-white/20 bg-white text-xs font-black text-[#0B0B0C]"
+                                    className="w-16 min-h-[36px] px-2.5 py-1 rounded-xl border border-[#E4D9C5] bg-white text-xs font-black text-[#144D2E]"
                                   />
                                 </div>
                               )}
@@ -1610,7 +1610,7 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                       <div className="space-y-1.5">
                         <label
                           htmlFor="gym-referral-select"
-                          className="block text-xs font-black text-[#0B0B0C]"
+                          className="block text-xs font-black text-[#144D2E]"
                         >
                           Are you referred by any gym?
                         </label>
@@ -1626,10 +1626,10 @@ export const CheckoutFlow: React.FC<CheckoutFlowProps> = ({
                             }
                             setFormError('');
                           }}
-                          className="w-full px-3.5 py-2.5 bg-white border border-[#EA580C]/40 rounded-xl text-xs font-bold text-[#0B0B0C] focus:outline-none focus:border-[#EA580C] cursor-pointer"
+                          className="w-full px-3.5 py-2.5 bg-white border border-[#FDBA74] rounded-xl text-xs font-bold text-[#144D2E] focus:outline-none focus:border-[#EA580C] cursor-pointer"
                         >
-                          <option value="no">No — Individual (Not Referred by a Gym)</option>
-                          <option value="yes">Yes — Referred by a Gym</option>
+                          <option value="no">No: Individual Order (Not Referred by a Gym)</option>
+                          <option value="yes">Yes: Referred by a Gym</option>
                         </select>
                       </div>
 
