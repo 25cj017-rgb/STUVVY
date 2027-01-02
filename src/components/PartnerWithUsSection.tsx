@@ -128,6 +128,8 @@ export const PartnerWithUsSection: React.FC = () => {
   const [fssaiStatus, setFssaiStatus] = useState<FssaiComplianceStatus>('have_fssai');
   const [fssaiNumber, setFssaiNumber] = useState('');
   const [fssaiExpiryDate, setFssaiExpiryDate] = useState('');
+  const [fssaiFileName, setFssaiFileName] = useState('');
+  const [formStep, setFormStep] = useState<1 | 2 | 3>(1);
   const [gstNumber, setGstNumber] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -600,8 +602,41 @@ export const PartnerWithUsSection: React.FC = () => {
               </div>
             )}
 
+            {/* Step Progress Header */}
+            <div className="grid grid-cols-3 gap-2 p-1.5 rounded-xl bg-[#FBF7EE] border border-[#E4D9C5]">
+              {[
+                { step: 1 as const, label: 'Contact Details' },
+                { step: 2 as const, label: 'Location & Kitchen' },
+                { step: 3 as const, label: 'FSSAI & Submit' },
+              ].map((s) => {
+                const active = formStep === s.step;
+                const done = formStep > s.step;
+                return (
+                  <button
+                    key={s.step}
+                    type="button"
+                    onClick={() => {
+                      if (s.step < formStep) {
+                        setSubmitError('');
+                        setFormStep(s.step);
+                      }
+                    }}
+                    className={`px-2.5 py-2 rounded-lg text-[11px] font-bold transition-colors text-center truncate ${
+                      active
+                        ? 'bg-[#144D2E] text-white'
+                        : done
+                        ? 'bg-[#DCF2E3] text-[#144D2E] cursor-pointer'
+                        : 'text-[#6B726C] cursor-default'
+                    }`}
+                  >
+                    {done ? `✓ ${s.label}` : s.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {/* 1. CONTACT & BACKGROUND */}
-            <div className="space-y-4">
+            <div className={formStep === 1 ? 'space-y-4' : 'hidden'}>
               <div className="border-b border-[#E4D9C5] pb-2.5">
                 <h3 className="text-base font-extrabold text-[#144D2E]">
                   Contact Details
@@ -702,7 +737,7 @@ export const PartnerWithUsSection: React.FC = () => {
             </div>
 
             {/* 2. LOCATION & SERVICE COVERAGE */}
-            <div className="space-y-4 pt-2 border-t border-[#E4D9C5]">
+            <div className={formStep === 2 ? 'space-y-4' : 'hidden'}>
               <div className="pt-2">
                 <h3 className="text-base font-extrabold text-[#144D2E]">
                   Location &amp; Delivery Coverage
@@ -805,7 +840,7 @@ export const PartnerWithUsSection: React.FC = () => {
             </div>
 
             {/* 3. KITCHEN & OPERATIONS */}
-            <div className="space-y-4 pt-2 border-t border-[#E4D9C5]">
+            <div className={formStep === 2 ? 'space-y-4 pt-4 border-t border-[#E4D9C5]' : 'hidden'}>
               <div className="pt-2">
                 <h3 className="text-base font-extrabold text-[#144D2E]">
                   Kitchen Readiness &amp; Operations
@@ -915,7 +950,7 @@ export const PartnerWithUsSection: React.FC = () => {
             </div>
 
             {/* 4. FSSAI & SUBMIT */}
-            <div className="space-y-4 pt-2 border-t border-[#E4D9C5]">
+            <div className={formStep === 3 ? 'space-y-4' : 'hidden'}>
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-[#144D2E]">FSSAI Compliance</h3>
                 <span className="text-xs text-[#525B55]">No FSSAI yet? Stuvvy guides onboarding.</span>
@@ -991,6 +1026,39 @@ export const PartnerWithUsSection: React.FC = () => {
                 </div>
               </div>
 
+              {/* Optional FSSAI Certificate Upload */}
+              <div>
+                <label className="block text-xs font-bold text-[#1E3B2B] mb-1">
+                  Upload FSSAI Certificate (Optional)
+                </label>
+                <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] border border-dashed border-[#82CAA0] text-xs font-semibold text-[#144D2E] cursor-pointer hover:bg-[#EFF7F1] transition-colors">
+                  <span className="truncate">
+                    {fssaiFileName
+                      ? `Selected: ${fssaiFileName}`
+                      : 'Choose PDF or image — optional if you do not have one yet'}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-white border border-[#C6E1CF] text-[10.5px] font-bold shrink-0">
+                    {fssaiFileName ? 'Change' : 'Browse'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setFssaiFileName(file.name);
+                        setNotes((prev) =>
+                          prev.includes(file.name)
+                            ? prev
+                            : `${prev ? `${prev} | ` : ''}FSSAI file: ${file.name}`
+                        );
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-[#1E3B2B] mb-1">
                   Additional Notes (Optional)
@@ -1006,23 +1074,74 @@ export const PartnerWithUsSection: React.FC = () => {
             </div>
 
             <div className="pt-4 border-t border-[#E4D9C5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="text-xs text-[#525B55]">
-                Our partnerships desk responds within 24 hours.
-              </span>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="min-h-[46px] px-7 py-3 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] disabled:bg-zinc-400 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>
-                  {submitting
-                    ? 'Submitting Application...'
-                    : applicationType === 'franchise'
-                    ? 'Submit Franchise Application'
-                    : 'Submit Partner Application'}
+              {formStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitError('');
+                    setFormStep((s) => (s === 3 ? 2 : 1));
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FBF7EE] hover:bg-[#F2E9D5] border border-[#E4D9C5] text-[#144D2E] text-xs font-bold cursor-pointer"
+                >
+                  ← Back
+                </button>
+              ) : (
+                <span className="text-xs text-[#525B55]">
+                  Our partnerships desk responds within 24 hours.
                 </span>
-              </button>
+              )}
+
+              {formStep < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitError('');
+                    if (formStep === 1) {
+                      if (applicantName.trim().length < 2) {
+                        setSubmitError('Please enter your full name to continue.');
+                        return;
+                      }
+                      if (mobileNumber.replace(/\D/g, '').length < 10) {
+                        setSubmitError('Please enter a valid 10-digit mobile number.');
+                        return;
+                      }
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                        setSubmitError('Please enter a valid email address.');
+                        return;
+                      }
+                      setFormStep(2);
+                    } else if (formStep === 2) {
+                      if (!city.trim() || !state.trim() || !primaryArea.trim()) {
+                        setSubmitError('Please enter city, state, and primary locality.');
+                        return;
+                      }
+                      if (pincode.replace(/\D/g, '').length < 6) {
+                        setSubmitError('Please enter a valid 6-digit pincode.');
+                        return;
+                      }
+                      setFormStep(3);
+                    }
+                  }}
+                  className="min-h-[44px] px-7 py-2.5 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                >
+                  <span>Next Step →</span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="min-h-[46px] px-7 py-3 rounded-xl bg-[#144D2E] hover:bg-[#0F3B22] disabled:bg-zinc-400 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {submitting
+                      ? 'Submitting Application...'
+                      : applicationType === 'franchise'
+                      ? 'Submit Franchise Application'
+                      : 'Submit Partner Application'}
+                  </span>
+                </button>
+              )}
             </div>
           </form>
         </div>

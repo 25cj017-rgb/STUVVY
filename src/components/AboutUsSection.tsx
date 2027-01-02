@@ -165,8 +165,8 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
       </section>
 
       {/* 3. OUR BEGINNING & OUR FOOD CULTURE */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col space-y-4">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-7 shadow-2xs flex flex-col space-y-4 h-full">
           <div className="space-y-4">
             <div className="flex items-center gap-3 pb-4 border-b border-[#F2E9D5]">
               <div className="w-11 h-11 rounded-2xl bg-[#FFF4E6] text-[#7A1F28] border border-[#FADCB9] flex items-center justify-center shrink-0">
@@ -195,13 +195,13 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F2E9D5] border border-[#D49B35]/40 text-xs font-extrabold text-[#0B261A] flex items-center justify-between gap-2">
+          <div className="p-4 mt-auto rounded-xl bg-[#F2E9D5] border border-[#D49B35]/40 text-xs font-extrabold text-[#0B261A] flex items-center justify-between gap-2">
             <span>Officially launched on {STUVVY_CORPORATE.foundedDate} in Coimbatore.</span>
             <Sparkles className="w-4 h-4 text-[#D49B35] shrink-0" />
           </div>
         </div>
 
-        <div className="bg-white border border-[#E4D9C5] rounded-3xl p-6 sm:p-8 shadow-2xs flex flex-col space-y-4">
+        <div className="bg-white border border-[#E4D9C5] rounded-2xl p-6 sm:p-7 shadow-2xs flex flex-col space-y-4 h-full">
           <div className="space-y-4">
             <div className="flex items-center gap-3 pb-4 border-b border-[#F2E9D5]">
               <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] text-[#0F4F2B] border border-[#BBF7D0] flex items-center justify-center shrink-0">
@@ -224,12 +224,15 @@ export const AboutUsSection: React.FC<AboutUsSectionProps> = ({
               <p>
                 Our rotating menu celebrates native South Indian rice varieties, slow-simmered kolambu, fresh vegetable poriyal, steamed millet breakfasts, wholesome meals, juices, and fruit combinations.
               </p>
+              <p>
+                Every batch is cooked fresh each morning with cold-pressed oils, no palm oil, and balanced portions you can rely on every day.
+              </p>
             </div>
           </div>
 
           <Link
             href="/menu"
-            className="p-4 rounded-2xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
+            className="p-4 mt-auto rounded-xl bg-[#DCF2E3] hover:bg-[#CBEAD5] border border-[#82CAA0] text-[#144D2E] text-xs font-extrabold flex items-center justify-between gap-2 transition-colors"
           >
             <span>Explore This Week&apos;s Fresh Kitchen Menu</span>
             <ArrowRight className="w-4 h-4 text-[#227347]" />
