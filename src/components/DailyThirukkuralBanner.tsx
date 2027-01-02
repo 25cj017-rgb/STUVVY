@@ -53,7 +53,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className="relative w-full max-w-3xl rounded-2xl overflow-hidden bg-white border border-[#E5E7E3] shadow-2xl grid grid-cols-1 md:grid-cols-12 text-left">
+      <div className="relative w-full max-w-4xl rounded-2xl overflow-hidden bg-white border border-[#E5E7E3] shadow-2xl grid grid-cols-1 md:grid-cols-12 text-left">
         {/* Close button */}
         <button
           type="button"
@@ -113,10 +113,10 @@ export const DailyThirukkuralBanner: React.FC = () => {
               </div>
             </div>
 
-            {/* Tamil couplet */}
-            <blockquote className="pl-4 border-l-2 border-[#0F291E] font-heading text-base sm:text-lg font-medium text-[#0F291E] leading-relaxed">
-              <div>{entry.line1}</div>
-              <div>{entry.line2}</div>
+            {/* Tamil couplet — strictly 2 lines (4 words + 3 words) */}
+            <blockquote className="pl-4 border-l-2 border-[#0F291E] font-heading text-[12px] sm:text-[14px] md:text-[13.5px] lg:text-[15px] font-medium text-[#0F291E] leading-relaxed overflow-x-auto">
+              <div className="whitespace-nowrap">{entry.line1}</div>
+              <div className="whitespace-nowrap">{entry.line2}</div>
             </blockquote>
 
             {/* Concise meaning */}
