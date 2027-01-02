@@ -69,7 +69,7 @@ export const DailyThirukkuralBanner: React.FC = () => {
           <img
             src="/images/thiruvalluvar-heritage.jpg"
             alt="Thiruvalluvar"
-            className="absolute inset-0 w-full h-full object-cover object-top"
+            className="absolute inset-0 w-full h-full object-cover object-right"
           />
           <div
             aria-hidden="true"
