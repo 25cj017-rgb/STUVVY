@@ -420,6 +420,58 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
   );
   const totalPeriodRevenue = totalPlanFees + totalBoxDeposits;
 
+  // Recurring (Repeat / Renewed) vs First-Time Subscribers computed from live paid submissions
+  const retentionStats = useMemo(() => {
+    const orderCountByMobile = new Map<string, number>();
+    for (const r of rawSubmissions) {
+      const st = String(r.paymentStatus || '').toUpperCase();
+      const paid = Number(String(r.paymentAmount || '0').replace(/[^\d.]/g, '')) > 0 || st.includes('PAID');
+      if (!paid) continue;
+      const mob = String(r.mobileNo || '').replace(/\D/g, '').slice(-10);
+      if (!mob) continue;
+      orderCountByMobile.set(mob, (orderCountByMobile.get(mob) || 0) + 1);
+    }
+
+    const seenInPeriod = new Set<string>();
+    let recurringCount = 0;
+    let firstTimeCount = 0;
+    let recurringRevenue = 0;
+    let firstTimeRevenue = 0;
+
+    for (const p of paidPeriodRecords) {
+      const mob = String(p.mobile || '').replace(/\D/g, '').slice(-10);
+      const isRepeat = mob ? (orderCountByMobile.get(mob) || 0) >= 2 : false;
+      if (isRepeat) {
+        recurringRevenue += p.amount;
+        if (!seenInPeriod.has(mob)) {
+          seenInPeriod.add(mob);
+          recurringCount++;
+        }
+      } else {
+        firstTimeRevenue += p.amount;
+        if (!mob || !seenInPeriod.has(mob)) {
+          if (mob) seenInPeriod.add(mob);
+          firstTimeCount++;
+        }
+      }
+    }
+
+    const totalUnique = recurringCount + firstTimeCount;
+    const recurringPct = totalUnique > 0 ? Math.round((recurringCount / totalUnique) * 100) : 0;
+    const avgOrderValue = paidPeriodRecords.length > 0 ? Math.round(totalPeriodRevenue / paidPeriodRecords.length) : 0;
+
+    return {
+      recurringCount,
+      firstTimeCount,
+      totalUnique,
+      recurringPct,
+      newPct: totalUnique > 0 ? 100 - recurringPct : 0,
+      recurringRevenue,
+      firstTimeRevenue,
+      avgOrderValue,
+    };
+  }, [rawSubmissions, paidPeriodRecords, totalPeriodRevenue]);
+
   // 1. Active vs Inactive Subscriber Plan Breakdown + Monthly Meal-Tier Breakdown + Drilldown Records
   const planAnalytics = useMemo(() => {
     const buckets: Record<string, { label: string; active: number; inactive: number }> = {
@@ -1933,6 +1985,75 @@ export const AdminOverviewDashboard: React.FC<AdminOverviewDashboardProps> = ({
           <div className="p-3 rounded-xl bg-[#FBF7EE] border border-[#EAE6DF] text-[11px] text-[#525B55] flex items-center justify-between">
             <span>Word-of-mouth friend referrals in window:</span>
             <span className="font-black text-[#0B261A]">{referralStats.friendsCount} subscribers</span>
+          </div>
+
+          {/* Recurring vs First-Time Subscribers Analysis (fills column height with live retention data) */}
+          <div className="pt-3.5 border-t border-[#EAE6DF] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-bold text-[#181A18]">
+                  Recurring vs First-Time Subscribers
+                </h4>
+                <p className="text-[10.5px] text-[#6B726C]">
+                  Repeat renewals &amp; retention in selected window
+                </p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-[#EAF7EE] border border-[#C9E7D2] text-[10px] font-bold text-[#144D2E] shrink-0 tabular-nums">
+                {retentionStats.recurringPct}% Repeat
+              </span>
+            </div>
+
+            {/* Dual-Segment Retention Bar */}
+            <div className="h-2.5 w-full rounded-full bg-[#F3F0EA] overflow-hidden flex">
+              <div
+                className="h-full bg-[#144D2E] transition-all duration-500"
+                style={{ width: `${retentionStats.recurringPct}%` }}
+                title={`Recurring: ${retentionStats.recurringCount} (${retentionStats.recurringPct}%)`}
+              />
+              <div
+                className="h-full bg-[#D49B35] transition-all duration-500"
+                style={{ width: `${retentionStats.newPct}%` }}
+                title={`First-Time: ${retentionStats.firstTimeCount} (${retentionStats.newPct}%)`}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-left">
+              <div className="p-2.5 rounded-xl bg-[#F4FAF6] border border-[#D4E6DA]">
+                <div className="text-[10px] font-bold text-[#355E47] flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#144D2E] shrink-0" />
+                  <span>Recurring</span>
+                </div>
+                <div className="text-sm font-black text-[#0B261A] mt-0.5 tabular-nums">
+                  {retentionStats.recurringCount}
+                </div>
+                <div className="text-[10px] font-mono text-[#525B55] tabular-nums">
+                  ₹{retentionStats.recurringRevenue.toLocaleString('en-IN')}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-[#FEF9EC] border border-[#EED9A4]">
+                <div className="text-[10px] font-bold text-[#7A5410] flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#D49B35] shrink-0" />
+                  <span>First-Time</span>
+                </div>
+                <div className="text-sm font-black text-[#0B261A] mt-0.5 tabular-nums">
+                  {retentionStats.firstTimeCount}
+                </div>
+                <div className="text-[10px] font-mono text-[#525B55] tabular-nums">
+                  ₹{retentionStats.firstTimeRevenue.toLocaleString('en-IN')}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-[#FAF8F2] border border-[#E4DCCB]">
+                <div className="text-[10px] font-bold text-[#525B55]">Avg Order</div>
+                <div className="text-sm font-black text-[#0B261A] mt-0.5 tabular-nums">
+                  ₹{retentionStats.avgOrderValue.toLocaleString('en-IN')}
+                </div>
+                <div className="text-[10px] text-[#6B726C] tabular-nums">
+                  {retentionStats.totalUnique} unique
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
