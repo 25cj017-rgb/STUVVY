@@ -166,16 +166,16 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
         </div>
       </div>
 
-      {/* Modern Luxe Bento Plan Stage */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Active Spotlight Plan Inside Double-Bezel */}
+      {/* Equal-Height Meal Plan Stage */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Active Spotlight Plan */}
         <div
           key={currentPlan.id}
-          className="lg:col-span-8 bento-bezel flex flex-col"
+          className="lg:col-span-8 flex flex-col h-full"
         >
           <div
-            className={`bento-core p-5 sm:p-7 flex-1 flex flex-col gap-6 ${
-              isHeroDark ? 'bg-gradient-to-br from-[#FFFDF5] via-[#FFFEFA] to-[#EFF7F1]' : ''
+            className={`h-full rounded-2xl border border-[#DCE0D8] bg-white p-5 sm:p-7 flex flex-col gap-5 shadow-[0_1px_3px_rgba(17,24,20,0.04)] ${
+              isHeroDark ? 'bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#F3F8F5]' : ''
             }`}
           >
             <div className="space-y-5">
@@ -339,7 +339,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 mt-auto border-t border-[#E5E7E3]">
               <button
                 type="button"
                 onClick={() =>
@@ -401,9 +401,9 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               setActivePlanIdx(nextIdx);
             }
           }}
-          className="lg:col-span-4 bento-bezel cursor-pointer group flex flex-col"
+          className="lg:col-span-4 cursor-pointer group flex flex-col h-full"
         >
-          <div className="bento-core p-5 sm:p-6 flex-1 flex flex-col gap-5 bg-gradient-to-br from-[#FFFEFA] to-[#F6EFE0]/80">
+          <div className="h-full rounded-2xl border border-[#DCE0D8] hover:border-[#144D2E]/50 p-5 sm:p-6 flex flex-col gap-4 bg-white shadow-[0_1px_3px_rgba(17,24,20,0.04)] transition-colors">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#8C3B2B]">
@@ -454,7 +454,7 @@ export const MealPlansSlideStage: React.FC<MealPlansSlideStageProps> = ({
               <p className="text-xs leading-relaxed text-[#4D6155]">{nextPlan.description}</p>
             </div>
 
-            <div className="space-y-3 pt-3 border-t border-[#E2D8C4]">
+            <div className="space-y-3 pt-4 mt-auto border-t border-[#E5E7E3]">
               <div className="flex items-center justify-between text-xs font-bold text-[#144D2E]">
                 <span>Preview plan</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
